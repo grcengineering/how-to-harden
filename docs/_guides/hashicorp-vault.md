@@ -6,6 +6,7 @@ slug: "hashicorp-vault"
 platform: "HashiCorp"
 platform_slug: "hashicorp"
 product: "Vault"
+platform_baseline_label: "HCP Portal organization controls"
 tier: "1"
 category: "Security"
 description: "Secrets management security including auth methods, policies, and audit logging"
@@ -16,8 +17,6 @@ last_updated: "2026-08-08"
 
 
 ## Overview
-
-For the separate platform baseline, see [HCP Portal organization controls](/guides/hashicorp-cloud-platform/). It does not configure the product controls below.
 
 HashiCorp Vault is the industry-standard secrets management solution used enterprise-wide for database credentials, API keys, PKI certificates, and dynamic secrets. The **Codecov breach (2021)** exposed HashiCorp's GPG signing key through supply chain attack, forcing rotation of all signing keys and validation of all software releases. CI/CD integrations with CircleCI, GitLab, and Jenkins create numerous OAuth and token-based access points.
 

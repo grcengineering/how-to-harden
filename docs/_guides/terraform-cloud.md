@@ -6,6 +6,7 @@ slug: "terraform-cloud"
 platform: "HashiCorp"
 platform_slug: "hashicorp"
 product: "HCP Terraform"
+platform_baseline_label: "HCP Portal organization controls"
 tier: "3"
 category: "IaC"
 description: "IaC platform security for HCP Terraform (formerly Terraform Cloud): workspace variables, team access, audit trails, and run triggers"
@@ -16,8 +17,6 @@ last_updated: "2026-08-08"
 
 
 ## Overview
-
-For the separate platform baseline, see [HCP Portal organization controls](/guides/hashicorp-cloud-platform/). It does not configure the product controls below.
 
 **HCP Terraform** is the product HashiCorp renamed from **Terraform Cloud** in 2024 ([HCP Terraform overview](https://developer.hashicorp.com/terraform/cloud-docs/overview)); documentation still lives under `/terraform/cloud-docs/` paths. HCP Terraform state files containing plaintext secrets, cloud provider credentials, and workspace configurations make IaC platforms high-value targets. Vault-backed dynamic credentials via OIDC federation represent best practice for eliminating stored secrets. State file exposure reveals database passwords and API keys; malicious provider backdoors infrastructure.
 

@@ -6,6 +6,7 @@ slug: "azure-devops"
 platform: "Microsoft"
 platform_slug: "microsoft-365"
 product: "Azure DevOps"
+platform_baseline_label: "Microsoft Common Controls guide"
 tier: "2"
 category: "DevOps"
 description: "Microsoft DevOps security for pipelines, service connections, and artifact feeds"
@@ -16,8 +17,6 @@ last_updated: "2026-08-08"
 
 
 ## Overview
-
-See the [Microsoft Common Controls guide](/guides/microsoft-365/) for the separate Microsoft 365 tenant baseline. It does not configure Azure DevOps product settings.
 
 Azure DevOps provides deep Microsoft ecosystem integration with enterprise-wide pipeline and repository access. Service connections store long-lived credentials for Azure Resource Manager, AWS, and GCP. OIDC federation (workload identity federation) should replace static secrets, but legacy configurations with stored credentials remain vulnerable to supply chain attacks.
 

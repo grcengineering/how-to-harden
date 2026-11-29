@@ -6,6 +6,7 @@ slug: "aws-iam-identity-center"
 platform: "Amazon Web Services (AWS)"
 platform_slug: "aws"
 product: "IAM Identity Center"
+platform_baseline_label: "AWS Organizations and CloudTrail"
 tier: "1"
 category: "Identity"
 description: "AWS identity management hardening for IAM Identity Center including MFA, permission sets, and account access"
@@ -15,8 +16,6 @@ last_updated: "2026-10-04"
 ---
 
 ## Overview
-
-For the separate platform baseline, see [AWS Organizations and CloudTrail](/guides/aws/). It does not configure the product controls below.
 
 AWS IAM Identity Center (formerly AWS SSO) is the recommended service for managing workforce access to AWS accounts and applications. As the central identity service for AWS Organizations, IAM Identity Center security configurations directly impact cloud access security.
 

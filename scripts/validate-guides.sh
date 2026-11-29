@@ -316,6 +316,11 @@ for slug, (fm, body) in guides.items():
         plat_issues.append(f"{slug}.md: sets {', '.join(set_keys)} but platform, platform_slug and product must be set together")
     if fm.get("platform_kind") and (len(set_keys) != 3 or fm["platform_kind"] != "portfolio"):
         plat_issues.append(f"{slug}.md: platform_kind must be 'portfolio' and requires all platform fields")
+    if fm.get("platform_baseline_label") and (
+        len(set_keys) != 3 or fm.get("platform_kind") == "portfolio"
+        or fm.get("product") == "Common Controls"
+    ):
+        plat_issues.append(f"{slug}.md: platform_baseline_label requires a separate Common Controls hub in the same platform")
     if fm.get("platform_slug"):
         platforms.setdefault(fm["platform_slug"], []).append(slug)
 for pslug, members in sorted(platforms.items()):
@@ -338,7 +343,7 @@ for pslug, members in sorted(platforms.items()):
     for s in sorted(members):
         if s == hub:
             continue
-        if f"/guides/{hub}/" not in guides[s][1]:
+        if not guides[s][0].get("platform_baseline_label") and f"/guides/{hub}/" not in guides[s][1]:
             plat_issues.append(f"{s}.md: product guide never links its hub /guides/{hub}/")
         if f"/guides/{s}/" not in guides[hub][1]:
             plat_issues.append(f"{hub}.md: hub never links its product guide /guides/{s}/")

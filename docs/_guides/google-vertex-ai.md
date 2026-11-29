@@ -6,6 +6,7 @@ slug: "google-vertex-ai"
 platform: "Google Cloud"
 platform_slug: "google-cloud"
 product: "Vertex AI / Gemini Enterprise Agent Platform"
+platform_baseline_label: "Google Cloud organization hardening"
 tier: "3"
 category: "AI/ML Platform"
 description: "Google Vertex AI provides managed model inference and deployment on Google Cloud"
@@ -17,8 +18,6 @@ last_updated: "2026-11-27"
 **Product Editions Covered:** Vertex AI API (aiplatform.googleapis.com) and the corresponding Gemini Enterprise Agent Platform administration surfaces
 
 ## Overview
-
-For the separate platform baseline, see [Google Cloud organization hardening](/guides/google-cloud/). It does not configure the product controls below.
 
 Google Vertex AI provides managed model inference and deployment on Google Cloud. Current Google documentation places these capabilities under Gemini Enterprise Agent Platform; the Vertex AI API service and model policy identifiers still apply to the controls cited here.
 
