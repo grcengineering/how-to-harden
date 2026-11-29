@@ -67,6 +67,8 @@ Microsoft is a multi-product platform. This guide is the **Common Controls hub**
 | **Microsoft Defender for Office 365** | [Microsoft Defender for Office 365 guide](/guides/microsoft-defender-for-office-365/) | Preset policies, Safe Links, Safe Attachments and monitoring; not Defender for Endpoint or Cloud. |
 | **Microsoft Dynamics 365** | [Microsoft Dynamics 365 guide](/guides/microsoft-dynamics-365/) | Dataverse-backed Dynamics 365 Online app access and audit; not every Dynamics workload. |
 | **Microsoft Power Platform** | [Microsoft Power Platform guide](/guides/microsoft-power-platform/) | Environment and tenant data policy governance; separate from an individual agent’s settings. |
+| **Azure DevOps** | [Azure DevOps guide](/guides/azure-devops/) | Pipeline permissions, service connections and credentials; configured in Azure DevOps. |
+| **Power BI** | [Power BI guide](/guides/power-bi/) | Tenant and workspace sharing and integration settings; configured in Power BI and Fabric. |
 | **Exchange Online** | — | No product guide yet — mail flow, Direct Send, external forwarding, and SPF/DKIM/DMARC are covered in this hub (§8) |
 | **Microsoft Teams** | — | No product guide yet — external access and unmanaged-account federation are covered in this hub (§9) |
 

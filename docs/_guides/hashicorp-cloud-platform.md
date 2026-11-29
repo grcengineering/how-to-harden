@@ -3,6 +3,9 @@ layout: guide
 title: "HashiCorp Cloud Platform Hardening Guide"
 vendor: "HashiCorp Cloud Platform"
 slug: "hashicorp-cloud-platform"
+platform: "HashiCorp"
+platform_slug: "hashicorp"
+product: "Common Controls"
 tier: "2"
 category: "IaC"
 description: "Harden HCP organization sign-in, scoped project authorization and audit delivery."
@@ -28,6 +31,16 @@ Pilot sign-in and project role restrictions first, then ensure evidence reaches 
 ### Scope
 
 HCP Portal identity, organization and project roles, and HCP-managed audit streaming. [HCP Terraform](/guides/terraform-cloud/) and [Vault](/guides/hashicorp-vault/) product settings remain distinct, even where the tenant uses the same provider or credentials.
+
+
+### Products in This Platform
+
+| Guide | Control scope |
+|-------|---------------|
+| [Vault](/guides/hashicorp-vault/) | Vault-specific authentication, secret engines and audit settings. |
+| [HCP Terraform](/guides/terraform-cloud/) | Workspace policy, state and workload credentials; separate product settings. |
+
+The common baseline does not configure these product-specific controls.
 
 ## Table of Contents
 

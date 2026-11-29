@@ -1,8 +1,11 @@
 ---
 layout: guide
-title: "AWS Hardening Guide"
-vendor: "AWS"
+title: "AWS Organizations and CloudTrail Hardening Guide"
+vendor: "Amazon Web Services (AWS)"
 slug: "aws"
+platform: "Amazon Web Services (AWS)"
+platform_slug: "aws"
+product: "Common Controls"
 tier: "3"
 category: "IT Operations"
 description: "Harden the AWS Organizations control plane, trusted integrations and organization audit trail."
@@ -29,6 +32,16 @@ Platform owners, identity administrators, and security reviewers.
 ### Scope
 
 This is a bounded AWS Organizations and CloudTrail baseline for the commercial partition, not workload, service, identity-provider or network hardening. See [AWS IAM Identity Center](/guides/aws-iam-identity-center/) for the distinct workforce identity plane.
+
+
+### Products in This Platform
+
+| Guide | Control scope |
+|-------|---------------|
+| [IAM Identity Center](/guides/aws-iam-identity-center/) | Workforce federation, authentication and permission sets. |
+| [Amazon Bedrock](/guides/amazon-bedrock/) | Regional model safeguards, network isolation and invocation logging. |
+
+The common baseline does not configure these product-specific controls.
 
 ## Table of Contents
 

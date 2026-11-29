@@ -1,8 +1,12 @@
 ---
 layout: guide
 title: "AWS IAM Identity Center Hardening Guide"
-vendor: "Amazon Web Services"
+vendor: "AWS IAM Identity Center"
 slug: "aws-iam-identity-center"
+platform: "Amazon Web Services (AWS)"
+platform_slug: "aws"
+product: "IAM Identity Center"
+platform_baseline_label: "AWS Organizations and CloudTrail"
 tier: "1"
 category: "Identity"
 description: "AWS identity management hardening for IAM Identity Center including MFA, permission sets, and account access"

@@ -304,7 +304,8 @@ for fpath in files:
 # not lintable — who acquired whom is a research fact, checked by the
 # create-hth-guide and update-hth-guide skills — but its fingerprints are:
 #   - platform, platform_slug and product are set together or not at all
-#   - each platform has exactly one hub (product "Common Controls") and one name
+#   - each platform has one name and one hub (product "Common Controls"), or
+#     every member explicitly marks a portfolio with distinct control planes
 #   - the hub links every product guide, and every product guide links the hub
 #   - no standalone guide carries a platform's name as its vendor
 #   - no two standalone guides share a vendor (that is a platform not yet made)
@@ -313,6 +314,13 @@ for slug, (fm, body) in guides.items():
     set_keys = [k for k in ("platform", "platform_slug", "product") if fm.get(k)]
     if set_keys and len(set_keys) != 3:
         plat_issues.append(f"{slug}.md: sets {', '.join(set_keys)} but platform, platform_slug and product must be set together")
+    if fm.get("platform_kind") and (len(set_keys) != 3 or fm["platform_kind"] != "portfolio"):
+        plat_issues.append(f"{slug}.md: platform_kind must be 'portfolio' and requires all platform fields")
+    if fm.get("platform_baseline_label") and (
+        len(set_keys) != 3 or fm.get("platform_kind") == "portfolio"
+        or fm.get("product") == "Common Controls"
+    ):
+        plat_issues.append(f"{slug}.md: platform_baseline_label requires a separate Common Controls hub in the same platform")
     if fm.get("platform_slug"):
         platforms.setdefault(fm["platform_slug"], []).append(slug)
 for pslug, members in sorted(platforms.items()):
@@ -320,6 +328,14 @@ for pslug, members in sorted(platforms.items()):
     if len(names) > 1:
         plat_issues.append(f"platform '{pslug}': members disagree on the platform name {names}")
     hubs = [s for s in members if guides[s][0].get("product") == "Common Controls"]
+    products = [guides[s][0].get("product", "").casefold() for s in members]
+    if len(set(products)) != len(products):
+        plat_issues.append(f"platform '{pslug}': duplicate product labels")
+    portfolio = [s for s in members if guides[s][0].get("platform_kind") == "portfolio"]
+    if portfolio:
+        if len(portfolio) != len(members) or len(members) < 2 or hubs:
+            plat_issues.append(f"platform '{pslug}': a portfolio must have at least two uniformly marked products and no Common Controls hub")
+        continue
     if len(hubs) != 1:
         plat_issues.append(f"platform '{pslug}': expected exactly one hub (product \"Common Controls\"), found {', '.join(hubs) if hubs else 'none'}")
         continue
@@ -327,22 +343,25 @@ for pslug, members in sorted(platforms.items()):
     for s in sorted(members):
         if s == hub:
             continue
-        if f"/guides/{hub}/" not in guides[s][1]:
+        if not guides[s][0].get("platform_baseline_label") and f"/guides/{hub}/" not in guides[s][1]:
             plat_issues.append(f"{s}.md: product guide never links its hub /guides/{hub}/")
         if f"/guides/{s}/" not in guides[hub][1]:
             plat_issues.append(f"{hub}.md: hub never links its product guide /guides/{s}/")
 platform_names = {}
 for pslug, members in platforms.items():
     for s in members:
-        platform_names.setdefault(guides[s][0].get("platform", ""), pslug)
+        label = guides[s][0].get("platform", "").casefold()
+        if label in platform_names and platform_names[label] != pslug:
+            plat_issues.append(f"platform '{pslug}': shares its platform name with '{platform_names[label]}'")
+        platform_names[label] = pslug
 standalone_by_vendor = {}
 for slug, (fm, body) in sorted(guides.items()):
     if fm.get("platform_slug"):
         continue
     vendor = fm.get("vendor", "")
-    if vendor in platform_names:
-        plat_issues.append(f"{slug}.md: standalone guide's vendor '{vendor}' is the name of platform '{platform_names[vendor]}' — join that platform or correct the vendor")
-    standalone_by_vendor.setdefault(vendor, []).append(slug)
+    if vendor.casefold() in platform_names:
+        plat_issues.append(f"{slug}.md: standalone guide's vendor '{vendor}' is the name of platform '{platform_names[vendor.casefold()]}' — join that platform or correct the vendor")
+    standalone_by_vendor.setdefault(vendor.casefold(), []).append(slug)
 for vendor, slugs in sorted(standalone_by_vendor.items()):
     if vendor and len(slugs) > 1:
         plat_issues.append(f"vendor '{vendor}': {len(slugs)} standalone guides ({', '.join(slugs)}) — group them into one platform")
@@ -399,14 +418,14 @@ fi
 echo ""
 
 # Parse Test 5c results
-echo "▸ Test 5c: Platform grouping is consistent (one hub, linked both ways, no duplicate company cards)"
+echo "▸ Test 5c: Platform grouping is consistent (linked hubs or explicit portfolios; no duplicate company cards)"
 plat_section=$(echo "$meta_results" | sed -n '/===PLAT===/,/===FM===/p' | sed '$d' | tail -n +2)
 plat_count=$(echo "$plat_section" | head -1)
 if [ "$plat_count" -gt 0 ]; then
   fail "${plat_count} platform-integrity problems found:"
   echo "$plat_section" | tail -n +2
 else
-  pass "Every platform has one hub, hub and products link each other, and no company has two cards"
+  pass "Every platform has a linked hub or an explicit portfolio, with unique product labels and no duplicate company cards"
 fi
 echo ""
 

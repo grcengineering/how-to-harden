@@ -190,6 +190,32 @@ belong duplicated onto the one line meant to be scannable at a glance. {% endcom
     {% endif %}
   </div>
 
+  {% if page.platform_baseline_label %}
+    {% assign baseline = site.guides | where: "platform_slug", page.platform_slug | where: "product", "Common Controls" | first %}
+    {% if baseline and baseline.slug != page.slug %}
+      <nav class="guide-header" aria-label="Related platform baseline">
+        <p>For the separate platform baseline, see <a href="{{ baseline.url | relative_url }}">{{ page.platform_baseline_label | escape }}</a>. It does not configure this product’s settings.</p>
+      </nav>
+    {% endif %}
+  {% endif %}
+
+  {% if page.platform_kind == "portfolio" %}
+    {% assign related = site.guides | where: "platform_slug", page.platform_slug | sort: "product" %}
+    <nav class="guide-header" aria-label="{{ page.platform | escape }} guides">
+      <p><strong>Other {{ page.platform | escape }} guides:</strong>
+      {% assign first_related = true %}
+      {% for sibling in related %}
+        {% unless sibling.slug == page.slug %}
+          {% unless first_related %} · {% endunless %}
+          <a href="{{ sibling.url | relative_url }}">{{ sibling.product | escape }}</a>
+          {% assign first_related = false %}
+        {% endunless %}
+      {% endfor %}
+      </p>
+      <p>Each guide covers its own product settings. This group does not imply shared controls.</p>
+    </nav>
+  {% endif %}
+
   {% include cheat-sheet.html %}
 
   <div class="guide-content">
