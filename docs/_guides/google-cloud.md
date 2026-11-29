@@ -3,6 +3,9 @@ layout: guide
 title: "Google Cloud Hardening Guide"
 vendor: "Google Cloud"
 slug: "google-cloud"
+platform: "Google Cloud"
+platform_slug: "google-cloud"
+product: "Common Controls"
 tier: "3"
 category: "IT Operations"
 description: "Harden the Google Cloud organization hierarchy, workload credentials and central evidence."
@@ -29,6 +32,17 @@ Platform owners, identity administrators, and security reviewers.
 ### Scope
 
 Google Cloud resource-manager organization, folders and projects only. See the separate guides for [Google Workspace](/guides/google-workspace/), [Google Vertex AI](/guides/google-vertex-ai/), and [Google Gemini Enterprise](/guides/google-gemini-enterprise/).
+
+
+### Products in This Platform
+
+| Guide | Control scope |
+|-------|---------------|
+| [Vertex AI / Gemini Enterprise Agent Platform](/guides/google-vertex-ai/) | Model access, service perimeters and audit logging. |
+| [Gemini Enterprise apps](/guides/google-gemini-enterprise/) | Application IAM, connected data and usage logging. |
+| [Looker](/guides/looker/) | Looker instance and user hardening; separate from the Google Cloud hierarchy baseline. |
+
+The common baseline does not configure these product-specific controls.
 
 ## Table of Contents
 

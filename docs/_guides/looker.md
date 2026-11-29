@@ -3,6 +3,9 @@ layout: guide
 title: "Looker Hardening Guide"
 vendor: "Looker"
 slug: "looker"
+platform: "Google Cloud"
+platform_slug: "google-cloud"
+product: "Looker"
 tier: "5"
 category: "Data"
 description: "Google BI security for model access, embed secrets, and database connections"
@@ -13,6 +16,8 @@ last_updated: "2026-08-08"
 
 
 ## Overview
+
+For the separate platform baseline, see [Google Cloud organization hardening](/guides/google-cloud/). It does not configure the product controls below.
 
 Looker (Google Cloud) provides business intelligence with LookML modeling and data exploration. REST API, embed secrets, and database connections access enterprise data warehouses. Compromised access exposes business metrics, customer analytics, and data warehouse credentials.
 

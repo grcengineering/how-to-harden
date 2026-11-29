@@ -3,6 +3,9 @@ layout: guide
 title: "Amazon Bedrock Hardening Guide"
 vendor: "Amazon Bedrock"
 slug: "amazon-bedrock"
+platform: "Amazon Web Services (AWS)"
+platform_slug: "aws"
+product: "Amazon Bedrock"
 tier: "3"
 category: "AI/ML Platform"
 description: "Amazon Bedrock exposes foundation model inference and security configuration within AWS accounts"
@@ -14,6 +17,8 @@ last_updated: "2026-11-27"
 **Product Editions Covered:** Amazon Bedrock in supported commercial AWS Regions
 
 ## Overview
+
+For the separate platform baseline, see [AWS Organizations and CloudTrail](/guides/aws/). It does not configure the product controls below.
 
 Amazon Bedrock exposes foundation model inference and security configuration within AWS accounts. Treat an account and Region as explicit evidence dimensions: model invocation logging and account-level enforced guardrails are regional, and an Organizations policy is a separate enforcement plane.
 

@@ -3,6 +3,9 @@ layout: guide
 title: "Google Gemini Enterprise Hardening Guide"
 vendor: "Google Gemini Enterprise"
 slug: "google-gemini-enterprise"
+platform: "Google Cloud"
+platform_slug: "google-cloud"
+product: "Gemini Enterprise apps"
 tier: "3"
 category: "AI/ML Platform"
 description: "Google Cloud Gemini Enterprise combines enterprise search, data connectors and app or agent experiences"
@@ -14,6 +17,8 @@ last_updated: "2026-11-27"
 **Product Editions Covered:** Google Cloud Gemini Enterprise apps and data stores in global, US and EU multi-regions
 
 ## Overview
+
+For the separate platform baseline, see [Google Cloud organization hardening](/guides/google-cloud/). It does not configure the product controls below.
 
 Google Cloud Gemini Enterprise combines enterprise search, data connectors and app or agent experiences. Its Discovery Engine administration is separate from Google Workspace Gemini controls, the consumer Gemini application and Gemini Enterprise Agent Platform for building on Vertex AI.
 

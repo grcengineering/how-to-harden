@@ -252,11 +252,14 @@ title: Home
       {% assign platform_groups = site.guides | where_exp: "g", "g.platform_slug" | group_by: "platform_slug" %}
       {% for pg in platform_groups %}
         {% assign prods = pg.items | sort: "product" %}
+        {% assign hubs = prods | where: "product", "Common Controls" %}
+        {% assign products = prods | where_exp: "g", "g.product != 'Common Controls'" %}
+        {% assign prods = hubs | concat: products %}
         {% assign p0 = pg.items | first %}
         {% assign p_has_pack = false %}
         {% assign p_names = "" %}
         {% assign p_pack_status = "" %}
-        {% for g in pg.items %}{% if site.data.packs[g.slug] %}{% assign p_has_pack = true %}{% endif %}{% assign p_names = p_names | append: " " | append: g.slug %}{% if g.content contains "<!--hth-pack-mark:ai-validated-->" %}{% assign p_pack_status = p_pack_status | append: " ai-validated-pack" %}{% endif %}{% if g.content contains "<!--hth-pack-mark:ni-validated-->" %}{% assign p_pack_status = p_pack_status | append: " ni-validated-pack" %}{% endif %}{% endfor %}
+        {% for g in pg.items %}{% if site.data.packs[g.slug] %}{% assign p_has_pack = true %}{% endif %}{% assign p_names = p_names | append: " " | append: g.slug | append: " " | append: g.vendor | append: " " | append: g.product %}{% if g.content contains "<!--hth-pack-mark:ai-validated-->" %}{% assign p_pack_status = p_pack_status | append: " ai-validated-pack" %}{% endif %}{% if g.content contains "<!--hth-pack-mark:ni-validated-->" %}{% assign p_pack_status = p_pack_status | append: " ni-validated-pack" %}{% endif %}{% endfor %}
         {% assign p_pack_attr = p_pack_status | strip | split: " " | uniq | join: " " %}
         {% comment %} Platform card categories are the UNION of every member
         guide's category (hub + products), slugified with the same chain the
@@ -285,17 +288,18 @@ title: Home
         {% assign p_status_list = "" %}
         {% for g in pg.items %}
           {% include status-set.html guide=g %}
-          {% assign p_status_list = p_status_list | append: " " | append: statuses | join: " " %}
+          {% assign member_statuses = statuses | join: " " %}
+          {% assign p_status_list = p_status_list | append: " " | append: member_statuses %}
         {% endfor %}
         {% assign p_statuses = p_status_list | strip | split: " " | uniq | sort %}
-        <div class="guide-card platform-card" data-category="{{ p_cats | join: ' ' }}" data-name="{{ p_names }}" data-status="{{ p_statuses | join: ' ' }}" data-has-pack="{{ p_has_pack }}" data-pack-status="{{ p_pack_attr }}">
+        <div class="guide-card platform-card" data-category="{{ p_cats | join: ' ' }}" data-name="{{ p_names | strip | escape }}" data-platform="{{ pg.name | escape }}" data-status="{{ p_statuses | join: ' ' }}" data-has-pack="{{ p_has_pack }}" data-pack-status="{{ p_pack_attr }}">
           <div class="guide-card-header platform-card-header">
-            <h3>{{ p0.platform }}</h3>
-            <span class="platform-count">{{ pg.items.size }} guides
-              <svg class="platform-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </span>
+            <h3>{{ p0.platform | escape }}</h3>
+            <button type="button" class="platform-count" aria-expanded="false" aria-controls="platform-products-{{ pg.name | escape }}" aria-label="{{ p0.platform | escape }}: {{ pg.items.size }} guides">{{ pg.items.size }} guides
+              <svg class="platform-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
           </div>
-          <p class="guide-card-description">Multi-product platform &mdash; {{ pg.items.size }} product guides. Click to expand.</p>
+          <p class="guide-card-description">Explore {{ pg.items.size }} guides in this collection.</p>
           <div class="guide-card-meta">
             {% for pc in p_cats %}{% case pc %}
               {% when "identity" %}{% assign pc_label = "Identity" %}
@@ -310,10 +314,10 @@ title: Home
             {% endfor %}
             {% if p_has_pack %}<span class="pack-badge"><span class="pack-badge-text">&lt;/&gt; Code Pack</span></span>{% endif %}
           </div>
-          <div class="platform-products">
+          <div class="platform-products" id="platform-products-{{ pg.name | escape }}" inert>
             {% for g in prods %}
             <a class="product-subcard" href="{{ g.url | relative_url }}">
-              <span class="product-subcard-name">{{ g.product }}</span>
+              <span class="product-subcard-name">{{ g.product | escape }}</span>
               <span class="product-subcard-desc">{{ g.description | truncate: 110 }}</span>
             </a>
             {% endfor %}
@@ -469,7 +473,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   function filterGuides() {
-    const searchTerm = searchInput.value.toLowerCase();
+    const searchTerm = searchInput.value.trim().toLowerCase();
 
     guideCards.forEach(card => {
       const name = card.dataset.name.toLowerCase();
@@ -579,12 +583,28 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Make entire guide card clickable; platform cards expand in place instead of navigating
   guideCards.forEach(function(card) {
-    card.addEventListener('click', function(e) {
-      if (e.target.tagName === 'A' || e.target.closest('a')) return;
-      if (this.classList.contains('platform-card')) {
-        this.classList.toggle('expanded');
-        return;
+    if (card.classList.contains('platform-card')) {
+      const disclosure = card.querySelector('.platform-count');
+      const products = card.querySelector('.platform-products');
+      function setExpanded(expanded) {
+        card.classList.toggle('expanded', expanded);
+        disclosure.setAttribute('aria-expanded', String(expanded));
+        products.toggleAttribute('inert', !expanded);
       }
+      card.addEventListener('click', function(e) {
+        if (e.target.closest('a')) return;
+        setExpanded(disclosure.getAttribute('aria-expanded') !== 'true');
+      });
+      card.addEventListener('keydown', function(e) {
+        if (e.key !== 'Escape' || disclosure.getAttribute('aria-expanded') !== 'true') return;
+        e.preventDefault();
+        setExpanded(false);
+        disclosure.focus();
+      });
+      return;
+    }
+    card.addEventListener('click', function(e) {
+      if (e.target.closest('a')) return;
       var link = this.querySelector('h3 a');
       if (link) link.click();
     });

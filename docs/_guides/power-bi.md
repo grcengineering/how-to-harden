@@ -3,6 +3,9 @@ layout: guide
 title: "Power BI Hardening Guide"
 vendor: "Power BI"
 slug: "power-bi"
+platform: "Microsoft"
+platform_slug: "microsoft-365"
+product: "Power BI"
 tier: "5"
 category: "Data"
 description: "Microsoft BI security for tenant settings, gateway credentials, and embed controls"
@@ -13,6 +16,8 @@ last_updated: "2026-08-08"
 
 
 ## Overview
+
+See the [Microsoft Common Controls guide](/guides/microsoft-365/) for the separate Microsoft 365 tenant baseline. It does not configure Power BI product settings.
 
 Microsoft Power BI provides business intelligence with data connections across enterprise sources. REST API, embed tokens, and dataflows access sensitive business data. Compromised access exposes executive dashboards, financial reports, and aggregated business intelligence through the Microsoft 365 ecosystem.
 

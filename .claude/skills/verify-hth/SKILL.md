@@ -19,7 +19,7 @@ For a new guide, full currency pass or newly researched product area, read the [
 bash scripts/validate-guides.sh
 ```
 
-**Pass:** output ends `ALL TESTS PASSED`. Covers pack-YAML validity, code-block languages, table separators, table blank lines, unescaped Liquid, valid categories, maturity sets (Test 5b — list form, the six status names, and the rule that a `*-reviewed`/`*-validated` claim rests on a `*-drafted` one), platform integrity (Test 5c — platform fields set together, one `Common Controls` hub and one name per platform, hub and product guides linking each other, and no company left with two homepage cards), required frontmatter, required structural sections.
+**Pass:** output ends `ALL TESTS PASSED`. Covers pack-YAML validity, code-block languages, table separators, table blank lines, unescaped Liquid, valid categories, maturity sets (Test 5b — list form, the six status names, and the rule that a `*-reviewed`/`*-validated` claim rests on a `*-drafted` one), platform integrity (Test 5c — platform fields set together, one name per platform, a reciprocally linked `Common Controls` hub or an explicit no-hub portfolio, unique product labels, and no duplicate company cards), required frontmatter, required structural sections.
 **On fail:** the failing test names the file/line. Unescaped Liquid → wrap the literal `{{...}}` in `{% raw %}...{% endraw %}`.
 
 ## Check 2 — Zero inline fences in guides
