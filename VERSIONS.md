@@ -197,7 +197,7 @@ A guide is listed here because it exists on disk — presence in this table is b
 | [Devin & Cognition](docs/_guides/devin.md) | v0.2.0 | ai-drafted | 2026-11-05 |
 | [Envoy](docs/_guides/envoy.md) | v0.1.0 | ai-drafted | 2026-11-27 |
 | [Expiration Reminder](docs/_guides/expiration-reminder.md) | v0.1.0 | ai-drafted | 2026-11-27 |
-| [GitHub](docs/_guides/github.md) | v0.8.0 | ai-drafted | 2026-11-12 |
+| [GitHub](docs/_guides/github.md) | v0.8.1 | ai-drafted | 2026-12-05 |
 | [Gmail](docs/_guides/gmail.md) | v0.1.0 | ai-drafted | 2026-08-03 |
 | [Google Chat](docs/_guides/google-chat.md) | v0.3.0 | ai-drafted | 2026-08-12 |
 | [Google Drive](docs/_guides/google-drive.md) | v0.2.0 | ai-drafted | 2026-08-08 |

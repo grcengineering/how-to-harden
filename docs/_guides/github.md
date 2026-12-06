@@ -6,9 +6,9 @@ slug: "github"
 tier: "1"
 category: "DevOps"
 description: "Comprehensive source control and CI/CD security hardening for GitHub organizations, Actions, supply chain protection, and Enterprise Cloud/Server"
-version: "0.8.0"
+version: "0.8.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-12"
+last_updated: "2026-12-05"
 ---
 
 
@@ -175,7 +175,7 @@ Set default organization member permissions to minimal access. Members should on
 
 **Least Privilege Principle:** Default to no repository access; grant write access only as needed.
 
-#### ClickOps Implementation{% include status-mark.html status="ai-validated" evidence="Base permission confirm dialog opened and closed unconfirmed; member privileges re-read on a live org" date="2026-09-24" %}
+#### ClickOps Implementation
 
 **Step 1: Set Base Permissions**
 1. **Organization Settings** -> **Member privileges**
@@ -196,11 +196,18 @@ Set default organization member permissions to minimal access. Members should on
    - **Repository forking:** untick **Allow forking of private repositories**, then **Save**
    - **Pages creation:** untick **Public** (and/or **Private**) as needed, then **Save**
 
+**Step 4: Restrict Repository Deletion and Transfer**
+1. In **Organization Settings** → **Member privileges**, locate **Repository deletion and transfer**.
+2. Clear **Allow members to delete or transfer repositories for this organization** and save. If an enterprise policy controls the setting, verify it at the enterprise level instead.
+3. Review targeted repository policies if your edition supports them. Base permissions and repository creation controls are separate from deletion or transfer. [GitHub deletion and transfer settings](https://docs.github.com/en/enterprise-cloud@latest/organizations/managing-organization-settings/setting-permissions-for-deleting-or-transferring-repositories)
+
 #### Code Implementation
 
 {% include pack-code.html vendor="github" section="1.2" %}
 {% include pack-code.html vendor="github" section="1.3" %}
 {% include pack-code.html vendor="github" section="1.4" %}
+**Deletion and transfer automation:** Use ClickOps for the organization blanket setting. The API and GitHub CLI packs read the documented organization policy; they do not update creation, base permissions, or deletion settings. An omitted field or denied read is unknown, not a pass. Review inherited and targeted policies separately. The Sigma rule detects deletion events; it does not verify prevention. [Organization API](https://docs.github.com/en/rest/orgs/orgs#get-an-organization)
+
 {% include pack-code.html vendor="github" section="1.6" %}
 
 #### Compliance Mappings
@@ -4108,6 +4115,7 @@ Before allowing any third-party integration access to GitHub, assess risk:
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.8.1 | ai-drafted | Correct the deletion and transfer guidance and replace unrelated write packs with read-only organization policy verification. | OpenAI |
 | 2026-11-12 | 0.8.0 | ai-drafted | [BREAKING] Pluto reconciliation: bind attestation verification to approved signer/ref/commit, correct provenance guarantees, and protect executable agent/IDE/MCP configuration with non-destructive CODEOWNERS generation. Narrowed guide maturity after substantive unvalidated changes. | OpenAI |
 | 2026-09-24 | 0.7.2 | ai-drafted · ai-validated | validate-hth-guide run (live Phase 4 by four section agents, then fix and re-validate) against a disposable GitHub Free organization and its public repository: 36 of 112 surfaces came back VERIFIED-LIVE (34 ClickOps, 2 Code) and each carries a mark (an independent audit withdrew three marks the run had over-claimed: 8.3 ClickOps, whose GitHub-recommended step was never seen live, and the 3.13 and 3.16 Code audits, which only ran against repos with nothing risky to find); no Code pack that needs a token was executed, because none could be minted (GitHub sudo re-authentication is operator-held), and the Enterprise Cloud trial was never activated, so enterprise-only steps stay unexercised. Corrected console paths and labels in the 28 controls whose ClickOps failed against the live console, plus smaller path fixes in 4.2 and 7.1 (Advanced Security replaces Code security and analysis; People tab and its 2FA and Membership filters; Third-party Access; PAT policy tabs; rulesets path and plan gates; Actions Policies, OIDC, runner groups and Actions policies; release immutability; environments; custom properties); replaced the retired OpenSSF-hosted Allstar app in 3.7 with the self-hosted setup. Fixed Code Packs that could not work: nonexistent REST endpoints and body fields, gh `{org}` placeholders, a GraphQL-only IP allow list, fail-open packs that reported success when every API call failed, two local workflow audits (3.25, 3.33) whose here-string loops could silently read nothing and report zero findings, a 3.33 trigger check that missed the inline and list forms of `on: pull_request_target`, Terraform schema errors and repository packs that would create a repository, an unpinned deprecated provider, invalid workflow files, unpinned or credential-persisting actions, a broken expression-injection audit, a Renovate rule that dropped the cool-down for every patch; added packs for immutable releases (2.7), default GITHUB_TOKEN permissions (3.2), Actions policies (3.15), cache-poisoning audit (3.16) and Dependabot cooldown (6.7); added Automation verdicts to 1.1, 1.8, 4.1, 4.3, 5.7 and 6.8; resolved the 5.8/8.3 pack collision and moved misplaced pack includes | Claude Code (Opus 5.5) |
 | 2026-08-08 | 0.7.1 | ai-drafted | Cheat-sheet cell repairs: added missing Why This Matters / Attack Prevented labels to 37 controls (no content-facts changed) | Claude Code (Fable 5) |
