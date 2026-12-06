@@ -44,6 +44,8 @@ jobs:
       - run: make lint-content
       - name: Source-discovery fixture integrity (offline)
         run: make test-source-discovery-fixtures
+      - name: GitHub signature policy pack tests (offline)
+        run: python3 -m unittest discover -s tests -p 'test_github_signature_policy.py'
       - name: Coding-agent hardening pack safety tests (offline)
         run: make test-agent-hardening-packs
       - name: Factory pack safety tests (offline)
@@ -61,6 +63,8 @@ jobs:
         run: |
           python3 scripts/test-slack-token-rotation.py
           python3 scripts/test-snowflake-weekly.py
+      - name: GitHub deletion policy pack safety tests (offline)
+        run: python3 scripts/test-github-deletion-policy.py
       - name: Claude self-hosted runner pack safety tests (offline)
         run: make test-claude-runner-packs
 
