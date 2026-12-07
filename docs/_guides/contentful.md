@@ -9,9 +9,9 @@ product: "Contentful"
 tier: "3"
 category: "Productivity"
 description: "Harden Contentful organization roles, SSO and audit delivery."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -61,6 +61,8 @@ Use the minimum organization role and independently restrict space membership.
 
 - A broad organization role grants settings access beyond any one space. Lowering organization privileges does not remove permissions granted inside spaces.
 
+**Attack Prevented:** Privilege escalation through excess organization roles, misuse of stale Owner or Admin accounts
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and effective administrative permissions in the [vendor documentation](https://www.contentful.com/help/roles/organization-roles/).
@@ -99,6 +101,8 @@ Configure and enforce SAML for intended users, with MFA enforced by the identity
 **Why This Matters:**
 
 - Activating an identity provider does not necessarily require users to use it. Exemptions and old sign-in methods can leave gaps.
+
+**Attack Prevented:** Credential theft against non-SSO logins, SSO bypass, password reuse
 
 #### ClickOps Implementation
 
@@ -141,6 +145,8 @@ Export CMA audit events to protected organization-controlled storage.
 
 - Independent logs let administrators investigate unexpected identity, role and integration changes after the fact.
 
+**Attack Prevented:** Unnoticed role grants, covert API token creation, undetected integration changes
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and effective administrative permissions in the [vendor documentation](https://www.contentful.com/developers/docs/concepts/near-real-time-audit-logs/).
@@ -178,6 +184,8 @@ These mappings support control design; they are not evidence of certification or
 - [Daily audit logs](https://www.contentful.com/developers/docs/tutorials/general/audit-logs/)
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 1.2 and 2.1 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 2.1.
 

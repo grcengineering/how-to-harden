@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "2"
 category: "HR/Finance"
 description: "Harden procurement-realm authentication, user provisioning and administrative evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -51,7 +51,11 @@ Configure SAML federation through the procurement realm's documented workflow an
 
 #### Rationale
 
+**Why This Matters:**
+
 - An erroneous authentication update can deny the whole realm access. A separate review of metadata and a tested recovery path reduce both lockout and misrouting risk.
+
+**Attack Prevented:** Misrouted or unreviewed SAML federation changes, sign-in outside the approved IdP's MFA, realm-wide lockout
 
 #### ClickOps Implementation
 
@@ -83,7 +87,11 @@ Keep procurement group membership and the authority to change it narrowly scoped
 
 #### Rationale
 
+**Why This Matters:**
+
 - Group grants can influence buying, approvals and access to supplier or commercial data. SCIM access can change identities when the configured application is authorized for writes.
+
+**Attack Prevented:** Retained approval-group membership, unapproved group changes through SCIM, purchasing authority beyond duties
 
 #### ClickOps Implementation
 
@@ -115,7 +123,11 @@ Collect and review procurement audit events for user and group changes; keep ICM
 
 #### Rationale
 
+**Why This Matters:**
+
 - Successful sign-in changes and permission changes occur in different management surfaces. Evidence from one does not demonstrate monitoring of the other.
+
+**Attack Prevented:** Unreviewed group and user changes, persistence through quiet permission grants
 
 #### ClickOps Implementation
 
@@ -154,5 +166,6 @@ These mappings support control objectives; they are not claims of certification 
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1, 1.3. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial controls and evidence pack; no live tenant verification. |

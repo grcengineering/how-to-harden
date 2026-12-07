@@ -6,9 +6,9 @@ slug: "confluent-cloud"
 tier: "3"
 category: "Data"
 description: "Harden workload identities, network filtering, and audit evidence in managed Kafka."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -58,6 +58,8 @@ Assign each workload a dedicated service account; grant only the required resour
 
 - Shared accounts obscure attribution and make rotation or retirement affect unrelated services.
 
+**Attack Prevented:** Lateral access through a shared service account key, privilege misuse across workloads, unattributable changes
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and effective administrative permissions in the [vendor documentation](https://docs.confluent.io/cloud/current/security/authenticate/workload-identities/service-accounts/create-service-accounts.html).
@@ -99,6 +101,8 @@ Limit publicly reachable management or Kafka operations to intended public egres
 
 - A valid credential alone should not enable covered public operations from anywhere. Private connectivity is outside this filter boundary.
 
+**Attack Prevented:** Stolen API key replay from unapproved networks, management access from attacker infrastructure
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and effective administrative permissions in the [vendor documentation](https://docs.confluent.io/cloud/current/security/access-control/ip-filtering/manage-ip-filters.html).
@@ -134,6 +138,8 @@ Retain and monitor administrative changes and supported authorization events.
 
 - Unexpected key creation, role grants and network-filter changes can go unnoticed without an independent audit trail.
 
+**Attack Prevented:** Unnoticed API key creation, covert role grants, undetected IP filter changes
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and effective administrative permissions in the [vendor documentation](https://docs.confluent.io/cloud/current/monitoring/audit-logging/cloud-audit-log-categories.html).
@@ -167,5 +173,7 @@ These mappings support control design; they are not evidence of certification or
 - [Service Accounts API](https://docs.confluent.io/cloud/current/ccloud/list-iam-v-2-service-accounts/)
 
 ## Changelog
+
+- **0.1.1 (2026-12-07):** Add Attack Prevented rationale to 1.1, 2.1 and 2.2 for the Threat & Control Model.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

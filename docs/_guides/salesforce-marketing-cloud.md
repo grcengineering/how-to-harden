@@ -9,9 +9,9 @@ product: "Marketing Cloud Engagement"
 tier: "2"
 category: "Marketing"
 description: "Protect Marketing Cloud Engagement login, integration scope and security evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 This is a product guide in the [Salesforce platform](/guides/salesforce/). The CRM guide does not configure the Engagement tenant.
@@ -52,7 +52,11 @@ Put human and integration logins behind approved, stable egress before using blo
 
 #### Rationale
 
+**Why This Matters:**
+
 - Source IP restrictions limit where newly authenticated sessions can originate. A permissive entry can defeat the boundary; an incomplete list can lock out users and break business integrations.
+
+**Attack Prevented:** Sign-in from unapproved networks with stolen credentials, integration logins from unexpected origins
 
 #### ClickOps Implementation
 
@@ -84,7 +88,11 @@ Limit a server-to-server package to one approved workload and the minimum API sc
 
 #### Rationale
 
+**Why This Matters:**
+
 - The installed package uses client credentials without an end-user context. Its allowed scopes and business-unit access define its effective reach.
+
+**Attack Prevented:** Abuse of a leaked client secret, over-scoped API access, cross-business-unit data access
 
 #### ClickOps Implementation
 
@@ -116,7 +124,11 @@ Enable Audit Trail and collect a bounded sample of security events using an audi
 
 #### Rationale
 
+**Why This Matters:**
+
 - Without log collection, identity misuse and unexpected integration authentication are difficult to investigate. An empty page alone does not establish either successful coverage or absence of activity.
+
+**Attack Prevented:** Uninvestigated identity misuse, unnoticed integration authentication, silent audit collection failure
 
 #### ClickOps Implementation
 
@@ -148,7 +160,11 @@ Verify that native sign-ins use Marketing Cloud Engagement MFA and that federate
 
 #### Rationale
 
+**Why This Matters:**
+
 - A federated sign-in without MFA leaves the session dependent on one factor. Legacy and alternate access paths require separate validation instead of an assumption that SSO covers all users.
+
+**Attack Prevented:** Password-only sign-in, credential stuffing and phishing against native or federated accounts, reuse of unattended sessions
 
 #### ClickOps Implementation
 
@@ -185,5 +201,6 @@ These mappings support control objectives; they are not claims of certification 
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.4 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial controls and evidence pack; no live tenant verification. |

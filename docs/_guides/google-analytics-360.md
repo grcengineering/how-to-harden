@@ -6,9 +6,9 @@ slug: "google-analytics-360"
 tier: "2"
 category: "Marketing"
 description: "Harden Analytics 360 GA4 property access, event-data retention and web stream redaction."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -54,6 +54,8 @@ Limit account-level and property-level grants to the minimum needed. A more rest
 
 - A high-level analytics account grant can extend to multiple properties or undermine a least-privilege property design.
 
+**Attack Prevented:** Privilege escalation through inherited account-level roles
+
 #### ClickOps Implementation
 
 1. In **Admin → Account access management** and **Property access management**, review both direct and inherited access. Separate Administrator, Editor and read roles. [Roles and data restrictions](https://support.google.com/analytics/answer/9305587?hl=en).
@@ -92,6 +94,8 @@ Use the shortest approved user and event data windows. Decide whether user lifet
 **Why This Matters:**
 
 - Long retention keeps raw user- and event-level data available longer. Shortening a window leads to deletion in Google’s monthly processing and does not erase every export or standard aggregated report.
+
+**Attack Prevented:** Over-retention of user and event data, larger exposure after an account compromise
 
 #### ClickOps Implementation
 
@@ -132,6 +136,8 @@ Configure email and approved query-parameter redaction where applicable. Prevent
 
 - The vendor says web redaction is client-side and best effort; server-side Measurement Protocol and Data Import are not protected by it.
 
+**Attack Prevented:** Collection of email addresses and sensitive query parameters into analytics data
+
 #### ClickOps Implementation
 
 1. Open **Admin → Data collection and modification → Data streams** and select the web stream. Under **Events**, open **Redact data**.
@@ -167,5 +173,6 @@ Control mappings are not a certification claim.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1, 1.2 and 1.3 for the Threat & Control Model. | Claude Code |
 | 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Analytics 360 access, retention and redaction baseline | Jai |

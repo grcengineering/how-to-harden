@@ -6,9 +6,9 @@ slug: "captivateiq"
 tier: "2"
 category: "HR/Finance"
 description: "Harden CaptivateIQ administrative access and verify scoped control evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -47,7 +47,11 @@ Limit who the identity provider can provision and who receives high-impact roles
 
 #### Rationale
 
+**Why This Matters:**
 - Identity lifecycle checks prevent access from outlasting approved assignments.
+- An HR record or IdP group can carry elevated product roles, not only payee rights.
+
+**Attack Prevented:** Orphaned payee access, roles retained after a transfer, unintended inheritance of elevated roles
 
 #### ClickOps Implementation
 
@@ -79,7 +83,11 @@ Keep commission-plan edits, exception review, and release approval with separate
 
 #### Rationale
 
+**Why This Matters:**
 - Independent review reduces the chance that one person can make and release an unauthorized financial change.
+- Exception handling and payout routing are as sensitive as the plan itself.
+
+**Attack Prevented:** Self-approved payouts, unauthorized commission plan changes, payout routing changes without authorization
 
 #### ClickOps Implementation
 
@@ -107,7 +115,11 @@ Review a selected payout against the approved plan version and independently ide
 
 #### Rationale
 
+**Why This Matters:**
+- Tracing a payout to its approved plan version and approval chain shows whether the release was independently authorized.
 - Review source records and minimize the confidential information written into evidence systems.
+
+**Attack Prevented:** Undetected self-approval, payouts released against an unapproved plan version, exposure of compensation data in evidence records
 
 #### ClickOps Implementation
 
@@ -140,5 +152,6 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial source-backed control guide. |

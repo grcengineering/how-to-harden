@@ -6,9 +6,9 @@ slug: "black-kite"
 tier: "1"
 category: "Security"
 description: "Harden the customer side of the Black Kite third-party cyber risk portal."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -55,6 +55,8 @@ Keep cross-instance and tenant administrator access to named personnel and choos
 
 - A broad role can expose vendor risk information outside the assigned ecosystem.
 
+**Attack Prevented:** Over-broad role abuse, cross-ecosystem data exposure, privileged account misuse
+
 #### Prerequisites
 
 Tenant role administration and a reviewed role-to-job matrix.
@@ -98,6 +100,8 @@ Separate approved integration identities by purpose and control where Black Kite
 **Why This Matters:**
 
 - Ratings, findings or third-party records may be sensitive and have contractual output restrictions.
+
+**Attack Prevented:** Integration credential misuse, risk data sent to unapproved destinations
 
 #### Prerequisites
 
@@ -143,6 +147,8 @@ Limit Bridge outreach to verified vendor recipients and only the approved findin
 
 - A sent message can reveal information about vendors, vulnerabilities or procurement priorities.
 
+**Attack Prevented:** Disclosure to the wrong vendor contact, impersonated vendor recipients, oversharing of findings
+
 #### Prerequisites
 
 Bridge entitlement, verified recipient, approved report and external disclosure policy.
@@ -184,6 +190,8 @@ Track recipient-approved outreach and follow-up decisions in Bridge Activities; 
 **Why This Matters:**
 
 - A resolved discussion can be mistaken for a verified control fix without independent evidence.
+
+**Attack Prevented:** Unverified remediation claims, untraceable vendor outreach
 
 #### Prerequisites
 
@@ -232,6 +240,7 @@ The public Swagger UI did not expose a readable customer role/credential audit s
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and verification guidance | How to Harden Community |
 

@@ -9,9 +9,9 @@ product: "Agentforce"
 tier: "2"
 category: "AI/ML Platform"
 description: "Harden Salesforce Agentforce execution identities, exposed actions and release evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 This is a product guide in the [Salesforce platform](/guides/salesforce/). Apply the CRM baseline first and verify agent controls separately.
@@ -52,7 +52,11 @@ Limit agent and signed-in identities to the records, fields and actions required
 
 #### Rationale
 
+**Why This Matters:**
+
 - A service agent running as a dedicated user can see or modify data granted to that user. A customer context variable identifies a subject but does not itself restrict record access.
+
+**Attack Prevented:** Over-broad agent user access, disclosure of unrelated records through a conversation, customer context mistaken for access control
 
 #### ClickOps Implementation
 
@@ -84,7 +88,11 @@ Expose only reviewed business actions and the minimum relevant grounding sources
 
 #### Rationale
 
+**Why This Matters:**
+
 - Every enabled action is an additional route from a conversation to data retrieval or mutation. Descriptive prompts are not an authorization boundary.
+
+**Attack Prevented:** Indirect prompt injection through untrusted records, data exfiltration through agent actions, unreviewed writes from added actions
 
 #### ClickOps Implementation
 
@@ -116,7 +124,11 @@ Require named, reviewed agent tests before deployment, and keep the result separ
 
 #### Rationale
 
+**Why This Matters:**
+
 - An unrestricted or untested action can ship when the agent behavior changes even though baseline Salesforce controls did not change.
+
+**Attack Prevented:** Activation of untested agent changes, unreviewed write actions reaching customers
 
 #### ClickOps Implementation
 
@@ -155,5 +167,6 @@ These mappings support control objectives; they are not claims of certification 
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial controls and evidence pack; no live tenant verification. |

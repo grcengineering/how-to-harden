@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "1"
 category: "Security"
 description: "Harden the current Cisco Secure Access Security Service Edge tenant."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -59,6 +59,8 @@ Review profile defaults, profile reporting state, and assignment to Internet and
 
 - A reusable profile provides no protection to traffic that does not match an attached rule.
 
+**Attack Prevented:** Unprotected traffic on unbound profiles, policy bypass through unattached rules
+
 #### Prerequisites
 
 Secure Access organization access and current rule inventory; optional read-only policies.securityProfiles:read token.
@@ -104,6 +106,8 @@ Review applicable Web protection, acceptable use, and TLS inspection settings in
 **Why This Matters:**
 
 - Defaults and regular exceptions may not satisfy organizational policy; careless decryption changes can break applications or violate privacy requirements.
+
+**Attack Prevented:** Malware delivery, access to malicious or unapproved web destinations
 
 #### Prerequisites
 
@@ -153,6 +157,8 @@ Scope private access by authorized identities and resources, adding applicable p
 
 - Overlapping resources and broad policies can allow unnecessary private access or obscure application dependencies.
 
+**Attack Prevented:** Unauthorized private application access, lateral movement from noncompliant clients
+
 #### Prerequisites
 
 Private resources and application dependencies, approved test users and devices, known route and recovery owner.
@@ -194,6 +200,8 @@ Review administrative settings changes alongside activity evidence.
 **Why This Matters:**
 
 - A policy change with no attributable owner or logging gap can go undetected.
+
+**Attack Prevented:** Unattributed policy changes, undetected weakening of access controls
 
 #### Prerequisites
 
@@ -242,6 +250,7 @@ Use Secure Access API scopes and the Secure Access OAuth endpoint, not Umbrella 
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

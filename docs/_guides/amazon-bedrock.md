@@ -10,9 +10,9 @@ platform_baseline_label: "AWS Organizations and CloudTrail"
 tier: "3"
 category: "AI/ML Platform"
 description: "Amazon Bedrock exposes foundation model inference and security configuration within AWS accounts"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Amazon Bedrock in supported commercial AWS Regions
@@ -58,7 +58,11 @@ Apply a published, numeric guardrail version at the account level in each suppor
 
 #### Rationale
 
+**Why This Matters:**
+
 - An application-level guardrail configuration may be absent or differ across workloads. Account-level enforcement supplies a separate safeguard; model exclusions, endpoint coverage and Organizations inheritance still matter.
+
+**Attack Prevented:** Prompt injection, jailbreak attempts, harmful content generation, inconsistent app-level guardrails
 
 #### Prerequisites
 
@@ -108,7 +112,11 @@ Provision an interface VPC endpoint for each in-scope Bedrock service plane from
 
 #### Rationale
 
+**Why This Matters:**
+
 - A private endpoint keeps supported traffic on private AWS routes, but does not on its own prevent the same role from using a public endpoint.
+
+**Attack Prevented:** Inference over unapproved network routes, use of stolen keys from outside the VPC
 
 #### Prerequisites
 
@@ -157,7 +165,11 @@ Make an explicit regional decision on invocation payload collection, limit enabl
 
 #### Rationale
 
+**Why This Matters:**
+
 - Invocation logs may contain model inputs and outputs. Collecting all payloads can create a new sensitive store; leaving logging disabled where required can eliminate evidence.
+
+**Attack Prevented:** Disclosure of prompts and responses through logs, loss of invocation evidence
 
 #### Prerequisites
 
@@ -219,6 +231,7 @@ REST control-plane operations require AWS Signature Version 4; the official CLI 
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.1 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1, 2.1 and 3.1 for the Threat & Control Model. | Claude Code |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

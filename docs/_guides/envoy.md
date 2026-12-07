@@ -6,9 +6,9 @@ slug: "envoy"
 tier: "1"
 category: "IT Operations"
 description: "Harden the Envoy workplace tenant supporting Envoy Visitors."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -55,6 +55,8 @@ Stage SAML for administrators and employees, with phishing-resistant MFA in the 
 
 - Envoy’s Required setting does not remove global administrator password sign-in.
 
+**Attack Prevented:** Password attacks on workforce accounts, sign-in outside IdP MFA policy, stale access after offboarding
+
 #### Prerequisites
 
 Global admin, IdP administrator, pilot identities and tested recovery access.
@@ -100,6 +102,8 @@ Assign location or narrowly scoped custom roles for daily visitor operations; se
 **Why This Matters:**
 
 - A global grant can expose visitor records at every site. Some front-desk walk-up interactions also have a documented access exception.
+
+**Attack Prevented:** Visitor data exposure across sites, excess global administrator privileges
 
 #### Prerequisites
 
@@ -149,6 +153,8 @@ Set the minimum legally and operationally necessary retention across site and si
 
 - Shortening retention may delete data immediately; deleted data cannot be recovered. Omitting sensitive fields from a field-level policy can leave them accessible.
 
+**Attack Prevented:** Over-retention of visitor personal data, sensitive fields left out of retention
+
 #### Prerequisites
 
 Privacy, legal and data owner approval, documented holds and plan-specific impact review.
@@ -194,6 +200,8 @@ Use a dedicated scoped OAuth app to inventory configured locations without reque
 **Why This Matters:**
 
 - A stale site or broad OAuth grant can expose location metadata or lead to gaps in site hardening.
+
+**Attack Prevented:** Stale sites escaping hardening review, over-broad OAuth inventory grants
 
 #### Prerequisites
 
@@ -242,6 +250,7 @@ Read-only location evidence is sampled from the v1 endpoint using a preissued sc
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

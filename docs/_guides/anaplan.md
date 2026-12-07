@@ -6,9 +6,9 @@ slug: "anaplan"
 tier: "2"
 category: "HR/Finance"
 description: "Restrict Anaplan authentication origins and model grants and preserve audit evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -47,7 +47,11 @@ Restrict authentication to approved stable network paths for supported users and
 
 #### Rationale
 
+**Why This Matters:**
+
 - IP rules reduce exposure of credentialed access paths, but do not replace MFA and do not cover all visitors or clients.
+
+**Attack Prevented:** Login from unapproved networks, use of stolen credentials from attacker infrastructure
 
 #### ClickOps Implementation
 
@@ -79,7 +83,11 @@ Grant model roles, workspace administration and selective access separately.
 
 #### Rationale
 
+**Why This Matters:**
+
 - Workspace administration and Full Access are broader than a normal financial operator needs. List and cell access can introduce further exposure even when model roles appear reasonable.
+
+**Attack Prevented:** Privilege misuse, excessive data access, unauthorized changes to planning data
 
 #### ClickOps Implementation
 
@@ -111,7 +119,11 @@ Use the dedicated tenant auditor role on a licensed tenant and collect a short a
 
 #### Rationale
 
+**Why This Matters:**
+
 - Anaplan Audit retains only the documented edition-dependent history window; untreated expiry can eliminate useful evidence.
+
+**Attack Prevented:** Unattributed administrative changes, covering tracks through log expiry
 
 #### ClickOps Implementation
 
@@ -151,5 +163,6 @@ These relationships support the named control objectives. They are not certifica
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer controls and a read-only evidence pack; no live tenant validation. |

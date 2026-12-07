@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "3"
 category: "IT Operations"
 description: "Harden the Google Cloud organization hierarchy, workload credentials and central evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -70,6 +70,8 @@ Prevent new persistent service account keys and uploads except through reviewed,
 
 - Organization defaults, explicit policies, folder/project replacement and conditional rule cases can differ. Existing user-managed keys are not revoked by disabling future creation.
 
+**Attack Prevented:** Leaked or unapproved long-lived service account keys, persistence through new key creation or upload
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://docs.cloud.google.com/resource-manager/docs/manage-baseline-constraints).
@@ -109,6 +111,8 @@ Review highly privileged and third-party IAM on every ancestor of the intended r
 
 - An inherited organization-level grant can affect all projects. A posture collector may require sensitive read visibility without management rights.
 
+**Attack Prevented:** Privilege escalation through inherited organization grants, abuse of over-privileged posture connectors
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control).
@@ -146,6 +150,8 @@ Route relevant evidence from covered projects to a destination managed by the lo
 
 - Admin Activity and Data Access differ; sink filters and excluded child resources can produce gaps.
 
+**Attack Prevented:** Audit evidence gaps from excluded child resources, disabled or misrouted log sinks
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://docs.cloud.google.com/logging/docs/export/aggregated_sinks).
@@ -178,6 +184,8 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Protect organization audit and log routing | AU-9, AU-12 |
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 1.2 and 2.1 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-05):** Link offline monitoring checks for 2.1.
 

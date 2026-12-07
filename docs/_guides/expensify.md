@@ -6,9 +6,9 @@ slug: "expensify"
 tier: "2"
 category: "HR/Finance"
 description: "Harden Expensify administrative access and verify scoped control evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -47,7 +47,11 @@ Confirm organizational ownership and place matching workforce accounts under cen
 
 #### Rationale
 
+**Why This Matters:**
+
 - Managed authentication reduces exposure when local credentials or identity assignments survive ordinary personnel changes.
+
+**Attack Prevented:** Password-only login to workforce accounts, access surviving offboarding
 
 #### ClickOps Implementation
 
@@ -79,7 +83,11 @@ Require an independent expense reviewer and limit exceptions to the approved fin
 
 #### Rationale
 
+**Why This Matters:**
+
 - Independent review reduces the chance that one person can make and release an unauthorized financial change.
+
+**Attack Prevented:** Self-approval of fraudulent expenses, single-person payment fraud
 
 #### ClickOps Implementation
 
@@ -111,7 +119,11 @@ Identify the role the read endpoint returns for a known workspace without sharin
 
 #### Rationale
 
+**Why This Matters:**
+
 - Constrain effective entitlement to the minimum needed and review privileged claims rather than assuming UI and API access are identical.
+
+**Attack Prevented:** Over-privileged integration credentials, workspace data exposure through broad API roles
 
 #### ClickOps Implementation
 
@@ -148,5 +160,6 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

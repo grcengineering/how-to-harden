@@ -6,9 +6,9 @@ slug: "island"
 tier: "1"
 category: "Security"
 description: "Island Enterprise Browser applies customer-managed policy inside supported browser sessions."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -54,6 +54,8 @@ Federate the Enterprise Browser to the approved IdP and use a pilot population b
 **Why This Matters:**
 
 - An unscoped application assignment can defeat otherwise narrow browser policy. Just-in-time creation means a successful sign-in may provision an account.
+
+**Attack Prevented:** Over-broad SSO assignment, unintended just-in-time account creation
 
 #### Prerequisites
 
@@ -102,6 +104,8 @@ Use scoped user/group provisioning to disable access for removed users. Coordina
 **Why This Matters:**
 
 - Users removed from the source directory can retain access if provisioning is unhealthy, incorrectly scoped or blocked by accidental-deletion protection.
+
+**Attack Prevented:** Orphaned accounts after offboarding, departed-user access
 
 #### Prerequisites
 
@@ -153,6 +157,8 @@ Limit actions such as copy/paste, downloads, uploads and capture according to th
 
 - A least-privilege session can reduce accidental exposure during sensitive SaaS access, but only on the paths where the browser policy actually applies.
 
+**Attack Prevented:** Data exfiltration through copy, paste, download or screen capture, access from unmanaged contexts
+
 #### Prerequisites
 
 Management Console access, sensitive-app inventory, representative device and role contexts, and synthetic test content.
@@ -196,6 +202,8 @@ Route the minimum allowed user and administrative audit data through an approved
 **Why This Matters:**
 
 - Without a connected audit pipeline, a quiet search can be mistaken for absence of control drift.
+
+**Attack Prevented:** Undetected policy tampering, blind spots from missing audit events
 
 #### Prerequisites
 
@@ -244,6 +252,7 @@ The SPL pack queries an operator-confirmed dedicated Splunk index; it assumes no
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1, 1.2, 2.1 and 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

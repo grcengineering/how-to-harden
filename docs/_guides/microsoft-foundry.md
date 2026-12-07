@@ -9,9 +9,9 @@ product: "Microsoft Foundry"
 tier: "3"
 category: "AI/ML Platform"
 description: "Harden Microsoft Foundry account authentication, project identity and agent networking."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 This product is listed under the [Microsoft platform](/guides/microsoft-365/). It requires its own control-plane settings.
@@ -61,6 +61,8 @@ Use supported Entra authentication and verify that local keys are disabled for t
 
 - ARM settings can change before the data plane stops accepting previously valid keys. Other connected services can retain their own credentials.
 
+**Attack Prevented:** Leaked API key reuse, unauthorized model use and cost abuse, access without an Entra identity
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth).
@@ -99,6 +101,8 @@ Review account, project, agent and connected-service roles separately and prefer
 **Why This Matters:**
 
 - A project agent can inherit access to Storage, Search or Cosmos DB through its project identity. Management permissions and data access are not interchangeable.
+
+**Attack Prevented:** Over-privileged project identities, agent access to connected Storage, Search or Cosmos DB beyond need
 
 #### ClickOps Implementation
 
@@ -141,6 +145,8 @@ Use approved private access and narrow agent egress where supported.
 
 - An account-level public network flag is only an inbound control. Managed networking, private endpoints, dependency DNS and outbound isolation vary by agent setup and region.
 
+**Attack Prevented:** Data exfiltration by agents to unapproved hosts, prompt-injected outbound calls
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://learn.microsoft.com/en-us/azure/foundry/how-to/managed-virtual-network).
@@ -174,6 +180,7 @@ These mappings support control design; they are not evidence of certification or
 
 ## Changelog
 
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 1.2 and 2.1 for the Threat & Control Model.
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.2, 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

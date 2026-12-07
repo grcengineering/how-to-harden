@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "3"
 category: "IT Operations"
 description: "Harden Freshdesk helpdesk authentication, agent privileges, network restrictions and audit review."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -62,6 +62,8 @@ Apply agent sign-in policy in Freshworks Neo Admin Center; enforce MFA at the ap
 
 - Customer and agent authentication serve different users. Confusing their policies can weaken privileged sign-in or disrupt external support.
 
+**Attack Prevented:** Agent account takeover, Password-only agent sign-in.
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and effective administrative permissions in the [vendor documentation](https://support.freshdesk.com/support/solutions/articles/50000003133-what-is-freshworks-neo-admin-center-).
@@ -96,6 +98,8 @@ Grant agents only the permissions and data scope their work requires.
 **Why This Matters:**
 
 - Agent scope governs ticket visibility separately from a role; a service account with broad role and global scope exposes support records.
+
+**Attack Prevented:** Over-broad ticket access, Bulk exposure of customer records.
 
 #### ClickOps Implementation
 
@@ -138,6 +142,8 @@ Restrict access to the agent portal from approved egress where plan and operatin
 
 - Immediately effective restrictions can break legitimate agent access or public support if applied across all channels unintentionally.
 
+**Attack Prevented:** Agent console access from untrusted networks, Use of stolen agent credentials off-network.
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and effective administrative permissions in the [vendor documentation](https://support.freshdesk.com/support/solutions/articles/195168-restrict-access-to-your-support-portal-using-ip-address).
@@ -173,6 +179,8 @@ Review documented agent, authentication and automation audit events on eligible 
 
 - Administrative access drift can otherwise persist until an incident or periodic review.
 
+**Attack Prevented:** Undetected changes to agents and automations, Unattributed administrative changes.
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and effective administrative permissions in the [vendor documentation](https://support.freshdesk.com/support/solutions/articles/235745-track-helpdesk-changes-using-audit-log).
@@ -207,5 +215,7 @@ These mappings support control design; they are not evidence of certification or
 - [Freshworks Neo Admin Center](https://support.freshdesk.com/support/solutions/articles/50000003133-what-is-freshworks-neo-admin-center-)
 
 ## Changelog
+
+- **0.1.1 (2026-12-07):** Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

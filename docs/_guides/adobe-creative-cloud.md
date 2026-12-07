@@ -9,9 +9,9 @@ product: "Creative Cloud"
 tier: "2"
 category: "Productivity"
 description: "Restrict external asset sharing, desktop package installation, and content audit collection."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 This is a product guide in the [Adobe platform](/guides/adobe-admin-console/). Shared identity controls do not configure each product’s separate security settings.
@@ -52,7 +52,11 @@ Select the least-permissive organization-approved sharing policy for owned asset
 
 #### Rationale
 
+**Why This Matters:**
+
 - Public links can be forwarded; changing to a stricter policy can also delete existing links or remove active collaborations. Confirming the policy is a consequential production change.
+
+**Attack Prevented:** Data exposure through public links, Oversharing to external collaborators
 
 #### ClickOps Implementation
 
@@ -84,7 +88,11 @@ Disable self-service app or plug-in installation for managed groups where centra
 
 #### Rationale
 
+**Why This Matters:**
+
 - Unreviewed plug-ins and outdated app builds expand the code and content that runs on a fleet. The managed package is an endpoint setting rather than a proof of tenancy policy.
+
+**Attack Prevented:** Installation of unreviewed plug-ins, Outdated vulnerable app builds on managed workstations
 
 #### ClickOps Implementation
 
@@ -116,7 +124,11 @@ Collect bounded evidence of asset-related event delivery separately from Admin C
 
 #### Rationale
 
+**Why This Matters:**
+
 - Shared admin events describe changes to the console. Content events describe operations on owned assets and have different entitlement and collection settings.
+
+**Attack Prevented:** Unobserved asset sharing or deletion, Missing evidence for asset activity review
 
 #### ClickOps Implementation
 
@@ -156,5 +168,6 @@ These mappings support control objectives. They are not claims of certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer configuration and read-only evidence pack. No live tenant verification. |

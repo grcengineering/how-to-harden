@@ -6,9 +6,9 @@ slug: "greenhouse"
 tier: "2"
 category: "HR/Finance"
 description: "Harden Greenhouse Recruiting administrative access and verify scoped control evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -47,7 +47,12 @@ Pilot SAML with selected workforce users before committing to the finalized logi
 
 #### Rationale
 
+**Why This Matters:**
+
 - Managed authentication reduces exposure when local credentials or identity assignments survive ordinary personnel changes.
+- Until SSO is finalized, local passwords still open Greenhouse without the identity provider.
+
+**Attack Prevented:** Password reuse against recruiting accounts, access by departed users with local passwords
 
 #### ClickOps Implementation
 
@@ -79,7 +84,12 @@ Delegate job-level access and limit credentials that can manage settings or reac
 
 #### Rationale
 
+**Why This Matters:**
+
 - Constrain effective entitlement to the minimum needed and review privileged claims rather than assuming UI and API access are identical.
+- Site Admin and broad developer permissions reach every candidate record and offer.
+
+**Attack Prevented:** Over-privileged candidate data access, bulk export through broad API keys
 
 #### ClickOps Implementation
 
@@ -111,7 +121,12 @@ Confirm that approved Harvest access events are retrievable without storing raw 
 
 #### Rationale
 
+**Why This Matters:**
+
 - Review source records and minimize the confidential information written into evidence systems.
+- Sampling audit events confirms that API activity on hiring data is recorded and attributable.
+
+**Attack Prevented:** Unattributed API access to hiring data, missed investigation of key misuse
 
 #### ClickOps Implementation
 
@@ -148,5 +163,6 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

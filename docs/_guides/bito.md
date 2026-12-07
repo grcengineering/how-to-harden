@@ -6,9 +6,9 @@ slug: "bito"
 tier: "3"
 category: "AI/ML Platform"
 description: "Bito’s AI Code Review Agent reads pull requests and repository context and posts reviews"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Bito-hosted GitHub AI Code Review Agent and documented self-hosted review configuration
@@ -53,7 +53,11 @@ Use selected repositories for the Bito GitHub App installation and activate Bito
 
 #### Rationale
 
+**Why This Matters:**
+
 - Disabling review in Bito does not remove the app’s repository access granted at GitHub.
+
+**Attack Prevented:** Source exposure through an over-broad app grant, AI review of unapproved repositories
 
 #### Prerequisites
 
@@ -102,7 +106,11 @@ Keep production review settings centrally managed. Disable repository config ove
 
 #### Rationale
 
+**Why This Matters:**
+
 - Bito documents reading the configuration file from the source branch of the pull request. Repository-controlled settings and instructions are not equivalent to admin-approved policy.
+
+**Attack Prevented:** Pull request prompt injection, review policy tampering through repository config, unapproved agent rules
 
 #### Prerequisites
 
@@ -149,7 +157,11 @@ Enable Bito Secret Scanner feedback where approved, and keep an independent non-
 
 #### Rationale
 
+**Why This Matters:**
+
 - A supplemental review signal may miss findings or repeat sensitive context in comments. Independent checks and private remediation remain necessary.
+
+**Attack Prevented:** Committed secrets missed by AI review, credential exposure in review comments
 
 #### Prerequisites
 
@@ -210,6 +222,7 @@ Bito-hosted agent settings and GitHub App grants require console or Git-host ver
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

@@ -6,9 +6,9 @@ slug: "imanage-work"
 tier: "2"
 category: "Productivity"
 description: "Harden iManage Work Cloud administrative access and verify scoped control evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -47,7 +47,11 @@ Use managed workforce authentication while retaining the supported emergency pat
 
 #### Rationale
 
+**Why This Matters:**
+
 - Managed authentication reduces exposure when local credentials or identity assignments survive ordinary personnel changes.
+
+**Attack Prevented:** Account takeover with stolen local credentials, access retained after personnel changes, administrator lockout during an identity provider outage
 
 #### ClickOps Implementation
 
@@ -79,7 +83,11 @@ Limit library access and app token authority to the smallest useful group.
 
 #### Rationale
 
+**Why This Matters:**
+
 - Constrain effective entitlement to the minimum needed and review privileged claims rather than assuming UI and API access are identical.
+
+**Attack Prevented:** Over-broad access to matter content, over-privileged registered application tokens, exposure through stale direct grants
 
 #### ClickOps Implementation
 
@@ -111,7 +119,11 @@ Detect a change to the service-provider metadata used for the approved identity 
 
 #### Rationale
 
-- Require independent approval and an expected build outcome before a software change can be released.
+**Why This Matters:**
+
+- The service-provider metadata ties workforce sign-in to the approved custom subdomain, so an unreviewed change can break or redirect the identity cutover.
+
+**Attack Prevented:** Unreviewed change to SAML service-provider metadata, sign-in routed through an unapproved identity configuration
 
 #### ClickOps Implementation
 
@@ -148,5 +160,6 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

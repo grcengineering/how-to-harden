@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "1"
 category: "IT Operations"
 description: "Cisco Meraki Dashboard is the hosted network management plane."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -58,6 +58,8 @@ Require Dashboard two-factor authentication for direct login and apply identity 
 **Why This Matters:**
 
 - A stolen dashboard password can otherwise grant access across managed networks.
+
+**Attack Prevented:** Credential theft, password reuse, dashboard account takeover
 
 #### Prerequisites
 
@@ -105,6 +107,8 @@ Map users to task-specific SAML roles through approved IdP groups. Use network-l
 
 - Overbroad assertions enlarge the network and device blast radius of a compromised identity.
 
+**Attack Prevented:** Privilege escalation through overbroad SAML assertions, loss of emergency administration
+
 #### Prerequisites
 
 A tested IdP application, planned role mapping, and two usable direct emergency administrator paths under the approved design.
@@ -150,6 +154,8 @@ Limit full organization access to named operators. Report API credential presenc
 **Why This Matters:**
 
 - An integration or network-only operator should not have permission to change authentication for every managed network.
+
+**Attack Prevented:** Privilege escalation, unauthorized authentication changes across networks
 
 #### Prerequisites
 
@@ -199,6 +205,8 @@ Apply organization Login IP ranges only after validating administrator and autom
 
 - A stolen administrative API key or password is less useful outside the approved paths where the restriction applies.
 
+**Attack Prevented:** Use of stolen administrator credentials or API keys from unapproved networks
+
 #### Prerequisites
 
 Approved administrative egress, tested recovery site, inventory of roaming operators, service runners and SAML cases.
@@ -246,6 +254,7 @@ The Cisco REST API and official Python SDK can read these administrator settings
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.1 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.1 for the Threat & Control Model. | Claude Code |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

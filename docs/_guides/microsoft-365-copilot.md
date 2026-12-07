@@ -6,9 +6,9 @@ slug: "microsoft-365-copilot"
 tier: "1"
 category: "AI/ML Platform"
 description: "Microsoft 365 Copilot and Copilot Chat use tenant data and tools under product-specific policies."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 platform: "Microsoft"
 platform_slug: "microsoft-365"
 product: "Microsoft 365 Copilot"
@@ -58,6 +58,8 @@ Use the Microsoft 365 Cloud Policy setting **Allow web search in Copilot** to co
 
 - Copilot may derive terms from prompts for external search. A grounding boundary limits that class of outbound data processing.
 
+**Attack Prevented:** Prompt terms sent to public web search, unapproved external grounding of sensitive questions
+
 #### Prerequisites
 
 Cloud Policy management rights, scoped pilot group, and approved business requirements for web-grounded answers.
@@ -105,6 +107,8 @@ Restrict uploading of advanced agent and plugin packages to the minimum approved
 **Why This Matters:**
 
 - Without independent package and deployment gates, an unauthorized package can add tools or change data connections.
+
+**Attack Prevented:** Unreviewed agent or plugin packages, malicious agent tools, data exfiltration through agent actions
 
 #### Prerequisites
 
@@ -156,6 +160,8 @@ Use a Purview DLP policy at the documented Microsoft Copilot, Copilot Chat and C
 
 - Existing permission to read a file is not automatically permission to use it to generate summaries or AI responses.
 
+**Attack Prevented:** Copilot summarizing labeled confidential content, sensitive data surfacing in AI responses
+
 #### Prerequisites
 
 Appropriate Purview subscription, administrator permissions and published sensitivity labels with fully synthetic test fixtures.
@@ -204,6 +210,8 @@ Query the unified audit log for the test account and time window, then compare r
 
 - Without tested logs, a missing signal can be misread as an absence of usage. Prompt and response evidence may be sensitive and access must be controlled.
 
+**Attack Prevented:** Undetected Copilot access to files and mail, audit log gaps that hide AI-assisted collection
+
 #### Prerequisites
 
 Purview audit access, Exchange Online PowerShell for the pack, test user and a known benign event in UTC.
@@ -251,6 +259,7 @@ Exchange Online PowerShell is a documented read surface for audit evidence. Clou
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1, 1.2, 2.1 and 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

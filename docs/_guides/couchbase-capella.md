@@ -6,9 +6,9 @@ slug: "couchbase-capella"
 tier: "2"
 category: "Data"
 description: "Restrict Capella Operational public access, federate console sign-in, and audit cluster changes."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Allow only approved IPv4 addresses and add expiration for temporary access.
 **Why This Matters:**
 
 - An open ingress list unnecessarily exposes the service to public network clients.
+
+**Attack Prevented:** Internet scanning of exposed clusters, database credential guessing from any network
 
 #### Prerequisites
 
@@ -94,6 +96,8 @@ Use SAML or OIDC with IdP-managed MFA for authorized staff; keep programmatic cr
 
 - Enforcing workforce authentication independently of cluster credentials makes access changes reviewable.
 
+**Attack Prevented:** Credential theft, orphaned local accounts, unapproved console access
+
 #### Prerequisites
 
 Paid Capella support plan, a supported IdP, and an organization owner.
@@ -135,6 +139,8 @@ Enable Capella Operational cluster audit logging and document required filterabl
 **Why This Matters:**
 
 - Management and data activity must leave evidence for accountable review and investigations.
+
+**Attack Prevented:** Undetected data access, unattributed administrative changes
 
 #### Prerequisites
 
@@ -182,4 +188,5 @@ Data event volume and content can be sensitive. Stage toward the approved loggin
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

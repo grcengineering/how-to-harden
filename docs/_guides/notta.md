@@ -6,7 +6,7 @@ slug: "notta"
 tier: "3"
 category: "AI/ML Platform"
 description: "Notta workspaces contain recording and transcription data"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -53,7 +53,11 @@ Use owner-coordinated SAML with an approved IdP and verified domain.
 
 #### Rationale
 
+**Why This Matters:**
 - SAML centralizes access, but activation signs out members and users outside the verified domain can lose access.
+- Routing members through the IdP means one offboarding step ends Notta access too.
+
+**Attack Prevented:** Stale account reuse, password attacks on workspace logins, access by accounts outside the verified domain
 
 #### Prerequisites
 
@@ -99,7 +103,11 @@ Limit the Owner and Admin roles to approved maintainers and compare them against
 
 #### Rationale
 
+**Why This Matters:**
 - Owners control workspace settings and admins can manage privileged roles. A role count alone cannot establish authorization.
+- An extra Owner or Admin can change sharing and deletion settings for the whole workspace.
+
+**Attack Prevented:** Privilege retention after role change, unauthorized workspace administration
 
 #### Prerequisites
 
@@ -148,7 +156,11 @@ Disable public sharing on Business and Enterprise workspaces with sensitive tran
 
 #### Rationale
 
+**Why This Matters:**
 - Existing public links may expose recordings and transcripts. Disabling public sharing invalidates previous links.
+- Anyone holding a public link can open the transcript without signing in.
+
+**Attack Prevented:** Transcript exposure through public links, data leakage to external parties
 
 #### Prerequisites
 
@@ -194,7 +206,11 @@ Do not share new transcripts with the entire workspace by default. Disable whole
 
 #### Rationale
 
+**Why This Matters:**
 - Workspace-wide sharing can expose transcripts without business need. Historical records and folder access need separate review.
+- Defaulting new transcripts to the creator keeps meeting content inside the intended group.
+
+**Attack Prevented:** Over-broad internal transcript exposure, unauthorized internal access to meeting content
 
 #### Prerequisites
 
@@ -240,7 +256,11 @@ Set an approved workspace file lifecycle after checking retention requirements, 
 
 #### Rationale
 
+**Why This Matters:**
 - Recordings are sensitive. Auto deletion is not an access control or straightforward rollback.
+- Deleting files after the approved period shrinks what a compromised account or bad share can expose.
+
+**Attack Prevented:** Excess data exposure from over-retained recordings, retention beyond approved periods
 
 #### Prerequisites
 
@@ -304,6 +324,7 @@ The local roster verifier is not a live account check. The Enterprise operation 
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 2.3 for the Threat & Control Model. | Claude Code |
 | 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 2.2, 2.3. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

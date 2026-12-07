@@ -6,9 +6,9 @@ slug: "pipedrive"
 tier: "2"
 category: "Marketing"
 description: "Harden Pipedrive administrative access and verify scoped control evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -47,7 +47,11 @@ Require a managed identity provider and preserve a documented emergency recovery
 
 #### Rationale
 
+**Why This Matters:**
 - Managed authentication reduces exposure when local credentials or identity assignments survive ordinary personnel changes.
+- Enforced SSO puts every workforce sign-in behind the IdP MFA and offboarding, instead of a local Pipedrive password.
+
+**Attack Prevented:** Credential stuffing, phished local passwords, sign-in after offboarding
 
 #### ClickOps Implementation
 
@@ -79,7 +83,11 @@ Limit access to user-scoped personal tokens and separately approve app connectio
 
 #### Rationale
 
+**Why This Matters:**
 - Constrain effective entitlement to the minimum needed and review privileged claims rather than assuming UI and API access are identical.
+- A personal API token gives scripted access to CRM data that browser security rules do not cover.
+
+**Attack Prevented:** API token theft, bulk CRM export through personal tokens
 
 #### ClickOps Implementation
 
@@ -111,7 +119,11 @@ Identify which company and identity an existing integration token actually repre
 
 #### Rationale
 
+**Why This Matters:**
 - An integration can appear healthy while bound to the wrong account or user.
+- Checking the company and user behind a token shows when an integration acts as the wrong identity.
+
+**Attack Prevented:** Integration bound to the wrong company or user, unnoticed token misuse
 
 #### ClickOps Implementation
 
@@ -148,5 +160,6 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

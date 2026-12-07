@@ -6,7 +6,7 @@ slug: "idrive"
 tier: "2"
 category: "IT Operations"
 description: "Protect managed backup sign-in, offboarding, and backup evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -49,6 +49,8 @@ Where entitled, configure SAML for workforce subaccounts and require MFA in the 
 **Why This Matters:**
 
 - Backup access keys and subaccounts must not outlive the identities authorized to use them.
+
+**Attack Prevented:** Backup access retained after departure, account takeover with a stolen password, sign-in without IdP MFA
 
 #### Prerequisites
 
@@ -96,6 +98,8 @@ Reconcile backup users to the authorized roster and suspend access before consid
 
 - A former employee's access should end without deleting backups subject to a retention or legal requirement.
 
+**Attack Prevented:** Former employee access to backups, accidental loss of retained backup data during offboarding
+
 #### Prerequisites
 
 Authorized organization backup admin; determine retention, ownership and legal hold applicability.
@@ -137,6 +141,8 @@ Review backup outcomes and missing device coverage independently from an individ
 **Why This Matters:**
 
 - File availability is not guaranteed merely because a device is enrolled.
+
+**Attack Prevented:** Silent backup failures, unprotected devices going unnoticed until a recovery is needed
 
 #### Prerequisites
 
@@ -184,5 +190,6 @@ Report data can identify users and devices. Keep the raw export in a controlled 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-07 | Link offline monitoring checks for 1.1. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

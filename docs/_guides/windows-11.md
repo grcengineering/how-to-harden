@@ -9,7 +9,7 @@ product: "Windows 11"
 tier: "3"
 category: "IT Operations"
 description: "Dual-track security and privacy hardening for Windows 11 — enterprise (baselines, Defender, BitLocker, Credential Guard, LAPS, ASR) and consumer (Home/Pro), with an honest, edition-scoped answer to minimizing Microsoft telemetry and connected-experience data collection."
-version: "0.1.2"
+version: "0.1.3"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -738,7 +738,7 @@ Set Windows diagnostic data to the minimum your edition supports. The three curr
 - On Home/Pro, the honest ceiling is **Required**: crash metadata plus device/configuration data at 100% collection. Optional (Full) adds typed/inked content sampling, browsing, and richer usage — moving from Optional to Required is the biggest single privacy gain available to a consumer
 - Microsoft's caveat is worth heeding: if you rely on Windows Update, "off" collects no update-failure data, so Required is Microsoft's recommended minimum for update-dependent fleets — a deliberate tradeoff, not an oversight
 
-**Attack Prevented (privacy):** Excess telemetry egress; over-collection of user content and usage under Optional diagnostics
+**Attack Prevented:** (privacy) Excess telemetry egress; over-collection of user content and usage under Optional diagnostics
 
 #### Prerequisites
 - Enterprise/Education for the `0` (off) level; any edition for Required
@@ -798,7 +798,7 @@ Disable the connected experiences that reach out to Microsoft services — web-c
 - Microsoft's own warning is the guardrail: disabling **Windows Update, Automatic Root Certificates Update, or Microsoft Defender** to chase privacy makes the device *less* secure — do not disable those, and note that CRL/OCSP revocation traffic "cannot be disabled" regardless
 - **SmartScreen** is a specific privacy-vs-security fork: disabling it removes URL/app reputation checks (a real anti-phishing/anti-malware control). This guide's recommendation is to **keep SmartScreen on** and accept its reputation lookups as a security necessity, rather than disable it for marginal privacy
 
-**Attack Prevented (privacy):** Connected-experience data collection, cloud sync of settings/activity, feed/Spotlight content requests
+**Attack Prevented:** (privacy) Connected-experience data collection, cloud sync of settings/activity, feed/Spotlight content requests
 
 #### Prerequisites
 - Enterprise/Server for the full policy baseline; Pro honors many `Policies` registry keys (verify per setting); Home uses Settings toggles
@@ -861,7 +861,7 @@ Turn off the per-user data collection that feeds personalization and ads: the **
 - Tailored experiences explicitly use "your Windows diagnostic data to offer you personalized tips, ads, and recommendations" — disabling it severs diagnostics from personalization
 - Location has a device-wide off switch (admin) plus per-app control; note desktop apps are exempt from per-app control, so device-wide off is the stronger lever
 
-**Attack Prevented (privacy):** Ad-targeting identifiers, diagnostics-driven personalization, behavioral/location history accumulation
+**Attack Prevented:** (privacy) Ad-targeting identifiers, diagnostics-driven personalization, behavioral/location history accumulation
 
 #### ClickOps Implementation
 
@@ -920,7 +920,7 @@ Control the two AI surfaces that carry the largest privacy footprint. **Recall**
 - The policy `WindowsAI/DisableAIDataAnalysis` ("turn off saving snapshots") and `WindowsAI/AllowRecallEnablement` ("remove Recall") are **available on Pro**, not just Enterprise/Education — so managed Pro fleets can enforce this
 - The legacy `TurnOffWindowsCopilot` policy is **deprecated** and does not govern the current Copilot app; remove the app itself (`Remove-AppxPackage`) or use App Control/AppLocker
 
-**Attack Prevented (privacy + security):** Bulk capture of on-screen credentials and sensitive content; standard-user extraction of the Recall database; unwanted AI data analysis
+**Attack Prevented:** (privacy and security) Bulk capture of on-screen credentials and sensitive content; standard-user extraction of the Recall database; unwanted AI data analysis
 
 #### Prerequisites
 - Recall applies only to Copilot+ PCs (NPU-class hardware); the AI policies require Windows 11 24H2 with the relevant KB
@@ -1256,6 +1256,7 @@ Turn on the audit events that make an endpoint investigable — process creation
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.3 | ai-drafted | Put the privacy Attack Prevented lines in 5.1 to 5.4 in the standard Attack Prevented form for the Threat & Control Model. | Claude Code |
 | 2026-12-07 | 0.1.2 | ai-drafted | Link offline monitoring Code Packs for sections 2.3. | Codex |
 | 2026-10-10 | 0.1.1 | ai-drafted | Became a product guide in the Microsoft platform (`platform: "Microsoft"`, `platform_slug: "microsoft-365"`, `product: "Windows 11"`, vendor `Windows 11`) with the product-guide pointer to the hub; the home page had shown it as a second card titled Microsoft beside the Microsoft platform card. Moved the §5.2 pack from `config/` to `sdk/`, where every other Windows 11 PowerShell pack lives: `config/` does not take `.ps1`. No control changed | Claude Code (Opus 5.5) |
 | 2026-08-15 | 0.1.0 | ai-drafted | Initial Windows 11 hardening guide — the repo's first OS guide. 18 controls across identity/credential protection, OS/boot integrity, attack-surface reduction, data protection, privacy/telemetry, network/update hardening, and monitoring, each dual-tracked for consumer (Home/Pro) and enterprise (Pro/Enterprise/Education) with edition-gated automation surfaces. Privacy section gives an honest, edition-scoped answer to "zero Microsoft telemetry": policy-enforced zero diagnostic data on Enterprise/Education, Required floor plus connected-experience restriction on Home/Pro. Every technical string (GPO paths, Policy CSP URIs, cmdlets, registry keys) traced to fetch-verified Microsoft documentation; CIS (Enterprise v5.1.0 / Stand-alone v5.0.0) and DISA STIG (V2R8) versions verified; Tier 3/4 research (Windows Downdate, Recall extraction, bitpixie, CVE-2025-33073, EDR-Freeze) folded into rationale. Authored by Claude Code (Opus 5). | Claude Code (Opus 5) |

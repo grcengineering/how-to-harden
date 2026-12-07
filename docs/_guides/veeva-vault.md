@@ -6,9 +6,9 @@ slug: "veeva-vault"
 tier: "2"
 category: "Productivity"
 description: "Harden Veeva Vault administrative access and verify scoped control evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -47,7 +47,11 @@ Use the intended authentication policy for each user and avoid domain-wide locko
 
 #### Rationale
 
+**Why This Matters:**
+
 - Managed authentication reduces exposure when local credentials or identity assignments survive ordinary personnel changes.
+
+**Attack Prevented:** Password-based account takeover, sign-in under an unintended authentication policy, domain-wide administrator lockout
 
 #### ClickOps Implementation
 
@@ -79,7 +83,11 @@ Review domain-wide grants, per-Vault profiles and object access independently.
 
 #### Rationale
 
+**Why This Matters:**
+
 - Constrain effective entitlement to the minimum needed and review privileged claims rather than assuming UI and API access are identical.
+
+**Attack Prevented:** Privilege escalation through broad permission sets, excessive Domain Admin rights, unreviewed object access
 
 #### ClickOps Implementation
 
@@ -111,7 +119,11 @@ Retrieve a known user record’s security profile reference and account state.
 
 #### Rationale
 
+**Why This Matters:**
+
 - Identity lifecycle checks prevent access from outlasting approved assignments.
+
+**Attack Prevented:** Unapproved security profile assignments, access that outlasts a role change
 
 #### ClickOps Implementation
 
@@ -148,5 +160,6 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

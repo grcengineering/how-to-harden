@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "1"
 category: "Security"
 description: "Harden the Cisco AI Defense Runtime management plane in Security Cloud Control."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -59,6 +59,8 @@ Restrict AI Defense and Security Cloud Control administrative roles to approved 
 
 - An inspection integration should not possess a credential that administers the tenant.
 
+**Attack Prevented:** Privilege escalation through over-broad roles, administrative takeover with an inspection credential
+
 #### Prerequisites
 
 SCC organization admin, approved role matrix and tested recovery access.
@@ -104,6 +106,8 @@ Inventory AI Defense Runtime connections and compare active or pending connectio
 **Why This Matters:**
 
 - A disconnected, unregistered, or unintended connection can leave traffic unprotected or use the wrong data plane.
+
+**Attack Prevented:** Unprotected AI application traffic, traffic routed to an unintended data plane
 
 #### Prerequisites
 
@@ -153,6 +157,8 @@ Configure runtime Security, Safety and Privacy guardrails suitable to the use ca
 
 - A policy object does not enforce anything on an unassociated connection; broad enforcement may cause disruptive false positives.
 
+**Attack Prevented:** Prompt injection, sensitive data leakage through AI responses, unenforced runtime policy
+
 #### Prerequisites
 
 Approved synthetic test inputs, known-good request corpus, staging connection and policy rollback owner.
@@ -198,6 +204,8 @@ Route review of runtime violations to a named SOC owner with defined evidence ha
 **Why This Matters:**
 
 - Detection without triage leaves policy gaps unresolved; raw event detail may contain sensitive information.
+
+**Attack Prevented:** Undetected guardrail violations, exposure of sensitive payloads during review
 
 #### Prerequisites
 
@@ -246,6 +254,7 @@ The pack reads only a single page of management connection metadata; it does not
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

@@ -6,9 +6,9 @@ slug: "ringcentral-ringex"
 tier: "3"
 category: "Productivity"
 description: "Harden RingCentral RingEX identities, extension access and the administrative audit trail."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Enforce approved SAML SSO and review per-user exceptions.
 
 - Account enforcement can coexist with exceptions for RingCentral credentials.
 
+**Attack Prevented:** Password attacks on SSO-excepted accounts, sign-in that bypasses IdP MFA and offboarding
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://assets.ringcentral.com/us/guide/ringex_admin_guide.pdf).
@@ -94,6 +96,8 @@ Reconcile user extensions to current workforce and approved privileges, separate
 **Why This Matters:**
 
 - An extension can represent a person, fax or system function. Their lifecycle and privilege must not be conflated.
+
+**Attack Prevented:** Use of a departed employee's extension, misuse of service or shared lines as personal accounts
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Collect the RingEX Audit Trail with a reviewed reporting identity.
 
 - Documented login coverage differs by client and successful versus unsuccessful login events.
 
+**Attack Prevented:** Unreviewed role grants, unexplained account setting changes, sign-ins missing from review
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://assets.ringcentral.com/us/guide/ringex_admin_guide.pdf).
@@ -168,6 +174,8 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Monitor account and user changes | AU-6, AU-12 |
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 1.2 and 2.1 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.1, 2.1.
 

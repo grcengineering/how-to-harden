@@ -6,9 +6,9 @@ slug: "dynatrace"
 tier: "2"
 category: "Security"
 description: "Harden Dynatrace account SAML, IAM groups, OAuth clients and administrative evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Verify the organization's domain and pilot corporate SAML authentication before 
 **Why This Matters:**
 
 - An unverified domain or incorrect assertion mapping can cause sign-in failures and leave alternate sign-in paths ungoverned.
+
+**Attack Prevented:** Sign-in outside corporate IdP policy, stale local accounts after offboarding, password attacks on non-federated users
 
 #### Prerequisites
 
@@ -96,6 +98,8 @@ Use defined groups for the narrowest role and policy grants. Check account versu
 
 - Overbroad group bindings can allow unrelated operators to administer environments or view telemetry beyond their duties.
 
+**Attack Prevented:** Excess environment privileges, privilege escalation through inherited group grants, unauthorized telemetry access
+
 #### Prerequisites
 
 View and manage users and groups permission, approved role ownership map and account UUID. API inventory requires account-idm-read.
@@ -139,6 +143,8 @@ Separate each Account Management integration into a purpose-specific OAuth clien
 **Why This Matters:**
 
 - Shared client credentials hide ownership and allow one application's leak to affect multiple integrations.
+
+**Attack Prevented:** Shared OAuth client credential abuse, over-scoped integration tokens, unattributed account changes
 
 #### Prerequisites
 
@@ -188,5 +194,6 @@ Rotation may interrupt integrations. Stage replacement credentials before deleti
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.1, 1.3. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

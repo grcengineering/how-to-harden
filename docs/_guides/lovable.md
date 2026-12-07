@@ -6,7 +6,7 @@ slug: "lovable"
 tier: "3"
 category: "AI/ML Platform"
 description: "Security and privacy hardening for Lovable workspaces and the apps they publish — SSO/SCIM, workspace access governance, AI-agent and MCP surface controls, Lovable Cloud data protection (RLS, secrets, storage), security scanning gates, AI training opt-out, and audit logging."
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -751,7 +751,7 @@ Enterprise workspaces get a DLP layer, **disabled by default**: **Sensitive data
 - Database-row and bucket sampling catches PII that arrived through the app, not just through chat — the scan follows the data, not the door
 - The publish gate turns findings into a hard control instead of a report
 
-**Attack Prevented (privacy):** PII/credential leakage into prompts, model providers, and published apps
+**Attack Prevented:** PII/credential leakage into prompts, model providers, and published apps
 
 #### Prerequisites
 - Enterprise plan; workspace owner/admin
@@ -1044,7 +1044,7 @@ From **September 9, 2026**, Free and Pro customer content — "prompts (includin
 - Because the toggle is per-member on Free/Pro, one un-flipped account leaks the whole team's shared-project content — verify every member or upgrade to a plan with the workspace-level guarantee
 - End-user data inside your apps is excluded from training scope — the exposure is your *build* content: prompts, code, uploads
 
-**Attack Prevented (privacy):** Proprietary prompts, code, and files entering third-party model training
+**Attack Prevented:** Proprietary prompts, code, and files entering third-party model training
 
 #### ClickOps Implementation
 1. Every member (Free/Pro): **Account settings → AI model training** → disable **Use my Lovable content for model training** — now: training use began 2026-09-09 and the opt-out only applies going forward
@@ -1091,7 +1091,7 @@ Three low-visibility channels expose project content or user data: **public prev
 - A remix copies code and database **schema** (not records) plus optionally chat history — enabling it on a proprietary project is a source-code disclosure decision
 - Analytics is privacy-positive as shipped (aggregate, no visitor profiles per the docs) but is still a data-collection surface to declare in your app's privacy notice — or switch off
 
-**Attack Prevented (privacy):** Unintended source/context disclosure via shareable artifacts
+**Attack Prevented:** Unintended source/context disclosure via shareable artifacts
 
 #### ClickOps Implementation
 1. Enterprise: **Settings → Security → Privacy & security → Preview link sharing** → disable; otherwise train builders to treat preview links as ephemeral secrets (on Business, require a password and a short expiry per link)
@@ -1138,7 +1138,7 @@ Most of Lovable's privacy floor has **no console toggle** and belongs in your ri
 - With no pass-through or no-storage commitment in the policy, treat prompts as data shared with the listed sub-processors (and open to quality review by Lovable staff), and govern *what goes into them* (4.3 is your enforcement layer)
 - Deletion timelines (30/60-day) belong in your records-retention and offboarding docs verbatim
 
-**Attack Prevented (privacy):** Compliance surprises — undisclosed processor flows and retention mismatches
+**Attack Prevented:** Compliance surprises: undisclosed processor flows and retention mismatches
 
 #### ClickOps Implementation
 1. Record the current sub-processor list and the policy's retention terms in your vendor-risk file (re-check whenever the policy's effective date changes); for Enterprise, negotiate provider terms in the DPA
@@ -1337,6 +1337,7 @@ Mappings in this guide therefore reference CIS Controls v8 (the general framewor
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.2.2 | ai-drafted | Relabel the Attack Prevented rationale in 4.3, 6.1, 6.2 and 6.3 for the Threat & Control Model. | Claude Code |
 | 2026-12-07 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.4, 2.2, 3.2, 3.3, 4.2, 4.4, 5.2, 5.4, 6.1, 6.2, 7.1. | Codex |
 | 2026-09-25 | 0.2.0 | ai-drafted | `validate-hth-guide` run, Phases 4–5. The console was signed out, so no surface came back VERIFIED-LIVE and the guide stays `ai-drafted`. Automation story corrected for Lovable's public REST API (GA 2026-09-11): seven read-only audit packs (1.2, 2.1, 2.3, 2.4, 4.3, 5.3, 7.2) plus a SQL-editor RLS audit (5.1), each exercised offline against documented response shapes, and an evidenced **Automation:** line on the other 16 controls; the SCIM pack (1.3) now fails closed. Doc-drift fixes: Enterprise's Require two-factor authentication (1.2, 1.4); Settings → Workspace for the default member credit limit (2.1); connector sharing labels (3.1); MCP toggle plan gates (3.2); Settings → Knowledge and Settings → Skills (3.3); More → Cloud paths (4.1, 4.2, 4.4, 5.1, 5.2); Quick scan and "Block publishing with critical issues" naming (5.1, 5.3, 7.2); no workspace training toggle on Business/Enterprise (6.1); preview-link settings (6.2); privacy floor re-derived from the 2026-09-15 policy plus Extended-retention models (6.3). | Claude Code (Opus 5.5) |
 | 2026-08-15 | 0.1.0 | ai-drafted | Initial guide: 25 controls across identity (SSO/SCIM/2FA/verified domains), workspace access governance (roles, invitations, project access, publishing, GitHub), AI-agent surfaces (connectors with the not-enforced-after-publishing boundary, MCP toggles, workspace knowledge), data protection (secrets, storage, DLP, data boundaries), published-app security (RLS/CVE-2025-48757, app auth, scan gates, custom domains/VibeScamming), privacy (training opt-out deadline 2026-09-09, passive channels, non-configurable floor), and monitoring (audit-log export cadence, Security Center). Honest automation story: no admin API/CLI exists; SCIM is the sole programmatic surface (one pack). Tier 2 negatives (no CIS/STIG/SCuBA) cited. Authored by Claude Code (Opus 5). | Claude Code (Opus 5) |

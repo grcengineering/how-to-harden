@@ -6,9 +6,9 @@ slug: "glean"
 tier: "3"
 category: "AI/ML Platform"
 description: "Glean indexes enterprise content and exposes it through search and AI features"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Glean enterprise deployments with the documented Admin console and supported connectors
@@ -54,7 +54,11 @@ Configure tenant-specific SSO, prefer OIDC where feasible, and activate it for u
 
 #### Rationale
 
+**Why This Matters:**
+
 - SSO centralizes authentication and identity provider policy. Central Workspace Setup magic links and separate People Data synchronization do not prove SSO is active or current.
+
+**Attack Prevented:** Password spraying, phished or reused credentials, sign-in that skips identity provider policy
 
 #### Prerequisites
 
@@ -101,7 +105,11 @@ Keep Super Admin assignments minimal and use Setup Admin or Admin only when auth
 
 #### Rationale
 
+**Why This Matters:**
+
 - Some Glean admin powers include sensitive data access, audit and token operations. A role name is not evidence that permissions are needed.
+
+**Attack Prevented:** Privilege escalation, misuse of a compromised Super Admin account
 
 #### Prerequisites
 
@@ -150,7 +158,11 @@ Retain explicit document ACLs and test selected user/document pairs in a synthet
 
 #### Rationale
 
+**Why This Matters:**
+
 - An integration can ingest content successfully while applying the wrong permissions or an incomplete user/group graph. A successful sync alone does not show that unauthorized users are denied.
+
+**Attack Prevented:** Overshared documents in search and Assistant answers, permission sync errors that expose restricted content
 
 #### Prerequisites
 
@@ -200,7 +212,11 @@ Review Glean administrative activity and export narrowly filtered evidence into 
 
 #### Rationale
 
+**Why This Matters:**
+
 - Administrative audit logs support review of settings and privilege changes, but do not contain end-user activity or connector crawl metrics. Those need separate telemetry.
+
+**Attack Prevented:** Unreviewed admin changes, persistence through new API tokens or roles
 
 #### Prerequisites
 
@@ -265,6 +281,7 @@ Glean’s official Indexing API and SDK/CLI cover diagnostics and content integr
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1, 1.2, 2.1 and 3.1 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 3.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

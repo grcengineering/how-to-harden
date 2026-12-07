@@ -6,9 +6,9 @@ slug: "egnyte"
 tier: "3"
 category: "Productivity"
 description: "Harden Egnyte user authentication, external file sharing and audit streams."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Apply the approved IdP to managed users, require MFA at the IdP, and minimize ad
 
 - Changing the provider alone does not necessarily migrate existing users. Account role and authentication method are independent.
 
+**Attack Prevented:** Privileged sign-in outside the IdP, administrator and Power User account takeover, standing excess admin roles
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://helpdesk.egnyte.com/hc/en-us/articles/201638954-Single-Sign-On-SSO-Configuration).
@@ -94,6 +96,8 @@ Use named recipients and bounded link expiration; restrict sensitive folders at 
 **Why This Matters:**
 
 - A publicly accessible link can be forwarded, and folder inheritance may have exceptions. New defaults do not prove the state of existing links.
+
+**Attack Prevented:** Public link forwarding, file exposure to unintended recipients, uncontrolled external sharing
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Collect organization events under a reporting identity and monitor continuity.
 
 - A successful poll can cover only a 30-minute window. No rows in one poll does not prove there were no events or that monitoring is healthy.
 
+**Attack Prevented:** Undetected administrative or sharing changes, silent audit collection gaps
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://developers.egnyte.com/docs/read/Audit_Reporting_API_V2).
@@ -172,6 +178,8 @@ These mappings support control design; they are not evidence of certification or
 - [Links dashboard](https://helpdesk.egnyte.com/hc/en-us/articles/115000040772-Managing-Share-Links)
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1 to 2.1 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-05):** Link offline monitoring checks for 1.2.
 

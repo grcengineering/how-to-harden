@@ -6,9 +6,9 @@ slug: "aqua-security"
 tier: "1"
 category: "Security"
 description: "Harden the Aqua Platform SaaS control plane with a scoped focus on the Wave/CSPM management surface."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -55,6 +55,8 @@ Review available Aqua SaaS authentication routes and confirm the authorized tena
 
 - A federated route does not by itself disable alternate sign-ins or enforce the IdP’s MFA policy.
 
+**Attack Prevented:** Credential theft, phishing, alternate sign-in bypass
+
 #### Prerequisites
 
 Aqua tenant and IdP administrators plus the current plan-specific setup and recovery procedure.
@@ -96,6 +98,8 @@ Use a separate API-only identity and minimal rights for Aqua SaaS automation whe
 **Why This Matters:**
 
 - Broad credentials can operate outside the purpose of the posture collector.
+
+**Attack Prevented:** API key theft, privilege misuse by automation credentials
 
 #### Prerequisites
 
@@ -140,6 +144,8 @@ Review the hosted CSPM cloud accounts exposed to the credential and compare agai
 **Why This Matters:**
 
 - A credential-scoped inventory can omit required accounts or include unexpected sources.
+
+**Attack Prevented:** Cloud accounts hidden from posture monitoring, misattributed findings
 
 #### Prerequisites
 
@@ -187,6 +193,8 @@ Verify that CSPM results for critical accounts are recent and route findings to 
 
 - Old scans can produce false confidence; an unreviewed change to source access or network configuration can cause disruption.
 
+**Attack Prevented:** Stale posture data hiding exposures, disruptive unreviewed remediation
+
 #### Prerequisites
 
 Approved cloud source, expected scan cadence, named source owner and change process.
@@ -230,6 +238,7 @@ The SaaS pack implements the vendor sample’s read-only Wave/CSPM cloud-account
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.1 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

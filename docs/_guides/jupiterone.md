@@ -6,7 +6,7 @@ slug: "jupiterone"
 tier: "1"
 category: "Security"
 description: "Harden the JupiterOne hosted workspace."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -55,6 +55,8 @@ Enable federated authentication where supported, require MFA for local users tha
 
 - Administrative entitlements and local password access can undermine SSO if left unchecked.
 
+**Attack Prevented:** Password-only sign-in to local accounts, stale access through over-privileged default groups, SSO bypass
+
 #### Prerequisites
 
 JupiterOne Administrators membership, authorized IdP admin, and tested recovery path.
@@ -100,6 +102,8 @@ Use the workspace IP allowlist only after identifying approved stable egress for
 **Why This Matters:**
 
 - The workspace control covers web and API use; an incomplete list can disrupt both.
+
+**Attack Prevented:** Use of stolen credentials or keys from unapproved networks, API access from attacker infrastructure
 
 #### Prerequisites
 
@@ -149,6 +153,8 @@ Keep scoped ingestion keys and account-level keys separate; issue only necessary
 
 - Using an account key for ingestion can expose sensitive graph data to systems that only need to sync one integration.
 
+**Attack Prevented:** Over-privileged integration key abuse, stolen account key replay, lateral access to unrelated graph data
+
 #### Prerequisites
 
 Integration owners, key inventory and secure secret manager.
@@ -190,6 +196,8 @@ Review audit events and optionally stream the audit log to an approved Amazon S3
 **Why This Matters:**
 
 - Workspace changes are harder to attribute without verified event delivery and controlled retention.
+
+**Attack Prevented:** Unattributed workspace changes, undetected key or permission tampering
 
 #### Prerequisites
 
@@ -238,6 +246,7 @@ The GraphQL pack uses a fixed query, not a mutation, and reads one bounded page 
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

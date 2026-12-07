@@ -6,9 +6,9 @@ slug: "sumo-logic"
 tier: "2"
 category: "Security"
 description: "Harden Sumo Logic sign-in, service allowlisting and tenant auditing."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Require the enterprise SAML path with IdP MFA for ordinary workforce users. Mini
 **Why This Matters:**
 
 - A permissive alternate sign-in path defeats an access decision at the IdP.
+
+**Attack Prevented:** Password login that bypasses SAML, credential stuffing against password exceptions, access by users disabled at the IdP
 
 #### Prerequisites
 
@@ -96,6 +98,8 @@ Limit tenant login and API traffic to approved IP addresses and CIDR ranges. Tre
 
 - A stolen credential is less useful from unapproved egress when login and API enforcement are both active for that path.
 
+**Attack Prevented:** Stolen credential and access key use from unapproved networks, API abuse from attacker infrastructure
+
 #### Prerequisites
 
 Administrator or role with allowlisting capability; have approved egress ranges and a tested recovery route.
@@ -139,6 +143,8 @@ Enable the account Audit Index where supported and confirm that events generated
 **Why This Matters:**
 
 - Identity and settings regressions can go unnoticed when audit visibility is disabled.
+
+**Attack Prevented:** Unnoticed administrative changes, undetected security setting rollback
 
 #### Prerequisites
 
@@ -186,5 +192,6 @@ Auditing consumes volume quota. Investigate gaps without silently disabling audi
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.1. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

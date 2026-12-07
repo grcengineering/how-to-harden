@@ -6,9 +6,9 @@ slug: "coralogix"
 tier: "2"
 category: "Security"
 description: "Harden team login policies, network restrictions, and team-scoped access in Coralogix."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Apply the team IP login allowlist where stable managed IPv4 egress exists. Scope
 **Why This Matters:**
 
 - Team data can expose operational secrets or security telemetry; network access policy limits where interactive logins may originate.
+
+**Attack Prevented:** Credential replay from unapproved networks, console logins from attacker infrastructure
 
 #### Prerequisites
 
@@ -93,6 +95,8 @@ Enforce approved SSO and require MFA at the relevant identity layer. Separately 
 **Why This Matters:**
 
 - Without centrally controlled identity, a lingering password or reseller identity can bypass offboarding and MFA.
+
+**Attack Prevented:** Credential theft, password reuse, SSO bypass through a lingering local password
 
 #### Prerequisites
 
@@ -140,6 +144,8 @@ Limit group access and issue purpose-specific API keys; distinguish key-manageme
 
 - A shared high-privilege key can bypass user-level access policies that individual users would otherwise have to satisfy.
 
+**Attack Prevented:** Abuse of a leaked shared API key, privilege escalation through over-scoped keys or groups
+
 #### Prerequisites
 
 An administrator with the necessary role/key management permissions and an approved group and automation roster.
@@ -186,5 +192,6 @@ Revoking access can break telemetry. Switch consumers to a verified replacement 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.2. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

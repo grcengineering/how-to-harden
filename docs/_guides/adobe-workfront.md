@@ -9,9 +9,9 @@ product: "Workfront"
 tier: "2"
 category: "Productivity"
 description: "Secure Adobe Workfront product profiles, access levels, technical accounts and audit events."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 For organization-wide identity and entitlements, start with the [Adobe Admin Console common controls](/guides/adobe-admin-console/). Workfront has additional product controls below.
@@ -52,7 +52,11 @@ Use the Adobe Admin Console to separate Workfront product-profile administration
 
 #### Rationale
 
+**Why This Matters:**
+
 - Product Profile Administrator is a high-impact entitlement. Workfront's in-product access display alone is not the governing source for creating or removing those administrators.
+
+**Attack Prevented:** Excess administrative privilege, Retained administrator access after a role change
 
 #### ClickOps Implementation
 
@@ -84,7 +88,11 @@ Assign the narrowest Workfront access level and grant object-level permissions o
 
 #### Rationale
 
+**Why This Matters:**
+
 - A user must have an access level, and the combination of that level and object permissions determines effective access. Reviewing just one layer can miss inappropriate capabilities.
+
+**Attack Prevented:** Excess access through access levels, Oversharing of projects and documents
 
 #### ClickOps Implementation
 
@@ -116,7 +124,11 @@ Use Adobe Developer Console credentials with one reviewed technical account per 
 
 #### Rationale
 
+**Why This Matters:**
+
 - Technical accounts have a Workfront user and can gain access independently from human users. Legacy OAuth registrations are being retired, and migrating without rechecking Workfront grants can break or overprivilege the integration.
+
+**Attack Prevented:** Over-privileged technical account abuse, Stolen integration credential reuse
 
 #### ClickOps Implementation
 
@@ -148,7 +160,11 @@ Collect administrator audit records for changes to users and access levels.
 
 #### Rationale
 
+**Why This Matters:**
+
 - A role change that is not reconciled to the approved workflow can go unnoticed until the next access review.
+
+**Attack Prevented:** Unreviewed access changes, Privilege escalation that goes unnoticed
 
 #### ClickOps Implementation
 
@@ -189,5 +205,6 @@ These relationships support the named control objectives. They are not certifica
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.4 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.2, 1.3, 1.4. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer controls and a read-only evidence pack; no live tenant validation. |
