@@ -40,6 +40,10 @@ def point(value):
     return isinstance(value, list) and len(value) == 2 and all(map(number, value))
 
 
+def drawn(edge):
+    return not (isinstance(edge, dict) and edge.get("drawn") is False)
+
+
 def edge_ends(name, edge, nodes):
     """An edge is [from, to], [from, to, label] or a mapping with drawing hints.
     drawn: false marks a hop that only attack paths use; it is not drawn as a flow."""
@@ -73,7 +77,11 @@ def validate_layout(model, nodes):
     if layout is None:
         require(not any({"col", "row"} & set(n) for n in nodes.values()), "node col and row need a layout")
         return
-    fields(layout, "columns rows", "layout", "node_height size")
+    fields(layout, "columns rows", "layout", "node_height size zones")
+    boxes = layout.get("zones", {})
+    require(isinstance(boxes, dict) and set(boxes) <= set(model["zones"])
+            and all(isinstance(b, list) and len(b) in (4, 6) and all(map(number, b)) for b in boxes.values()),
+            "layout: zones must map zone names to [x, y, width, height] or [x, y, width, height, label x, label y]")
     columns, rows = layout["columns"], layout["rows"]
     require(isinstance(columns, list) and columns and all(map(point, columns)), "layout: columns must be [x, width] pairs")
     require(isinstance(rows, list) and rows and all(map(number, rows)), "layout: rows must be y values")
@@ -222,7 +230,8 @@ def validate(model, guide, catalogs=None):
         try:
             validate_path(threat, edges, nodes)
             on_path = {edges[threat["path"][0]][0], *(edges[e][1] for e in threat["path"])}
-            require(threat["marker"] in on_path, f"marker {threat['marker']!r} is not on the attack path")
+            on_path |= {e for e in threat["path"] if drawn(model["edges"][e])}
+            require(threat["marker"] in on_path, f"marker {threat['marker']!r} is not a part or drawn flow on the attack path")
             stride = threat["stride"]
             require(isinstance(stride, list) and stride and len(set(stride)) == len(stride)
                     and all(s in STRIDE for s in stride), f"stride must list categories from {STRIDE}")

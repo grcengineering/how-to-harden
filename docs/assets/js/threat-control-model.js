@@ -152,6 +152,9 @@
   const MID = ['tm-z-enc', 'tm-z-ven', 'tm-z-ops'];
   const ZRECTS = ZONES.map((z, i) => {
     const cls = ZONE_CLASS[ZSTYLE[z]] || (i === 0 ? 'tm-z-int' : i === ZONES.length - 1 ? 'tm-z-org' : MID[(i - 1) % MID.length]);
+    // A hand layout may place a zone itself, for zones nested inside another or shorter than the diagram.
+    const fixed = raw.layout && raw.layout.zones && raw.layout.zones[z];
+    if (fixed) { const [x, y, w, h, lx, ly] = fixed; return {id: 'z' + i, label: z, cls, x, y, w, h, lx: lx ?? x + 12, ly: ly ?? y + 20}; }
     const cols = [...new Set(NODES.filter(n => n.zone === z).map(n => n.col))].map(c => COL[c]).filter(Boolean);
     if (!cols.length) return null;
     const lo = Math.min(...cols.map(c => c.x)), hi = Math.max(...cols.map(c => c.x + c.w));
@@ -279,10 +282,16 @@
     s += '<g id="tm-ap-layer" aria-hidden="true"></g>';
     const slots = {};
     THREATS.forEach(t => {
-      const node = NODE(t.marker) ? t.marker : t.target, b = box(node);
-      const slot = slots[node] = (slots[node] ?? -1) + 1;
-      const perRow = Math.max(1, Math.floor((b.w - 16) / 26));
-      const x = b.x + b.w - 8 - (slot % perRow) * 26, y = b.y + Math.floor(slot / perRow) * b.h;
+      let x, y;
+      if (!NODE(t.marker) && ROUTES.has(t.marker)) {
+        // A marker on a flow sits on the middle of that flow's first segment.
+        const p = ROUTES.get(t.marker).pts; x = (p[0][0] + p[1][0]) / 2; y = (p[0][1] + p[1][1]) / 2;
+      } else {
+        const node = NODE(t.marker) ? t.marker : t.target, b = box(node);
+        const slot = slots[node] = (slots[node] ?? -1) + 1;
+        const perRow = Math.max(1, Math.floor((b.w - 16) / 26));
+        x = b.x + b.w - 8 - (slot % perRow) * 26; y = b.y + Math.floor(slot / perRow) * b.h;
+      }
       s += `<g class="tm-el tm-mk" data-t="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.n + ': ' + t.title)}. Show which guidelines cover it." transform="translate(${x},${y})"><circle r="11.5"/><text text-anchor="middle" y="3.4">${esc(t.n)}</text></g>`;
     });
     svg.innerHTML = s;
