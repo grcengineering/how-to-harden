@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PREVIEW Fivetran Hardening Guide</title><link rel="stylesheet" href="../assets/css/style.css"><link rel="stylesheet" href="faces.css"></head>
+<body><main class="main-content">
+<div class="status-banner"><span class="status-banner-version">v0.2.1</span><span class="status-chip status-chip-ai-drafted"><svg class="status-icon status-icon-ai-drafted " width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></g><path d="M20 0.5 20.5 1.7 21.7 2.2 20.5 2.7 20 3.9 19.5 2.7 18.3 2.2 19.5 1.7 Z" fill="currentColor" stroke-width="1"></path></svg><span class="status-chip-label">AI Drafted</span></span></div>
+<article class="guide"><div class="guide-header">
+<div class="breadcrumb"><a href="#">Home</a><span class="separator">/</span><a href="#">Guides</a><span class="separator">/</span><span class="current">Fivetran</span></div>
+<h1>Fivetran Hardening Guide</h1>
+<div class="guide-meta"><span class="category category-tag">Data</span><span class="updated">Last updated: 2026-12-05</span></div>
+<p class="guide-description">Data integration platform hardening for Fivetran including SSO configuration, role-based access, and connector security</p>
+<div class="guide-doc-links"><a href="#" class="doc-link-btn doc-link-product">Product Docs</a><button type="button" id="tm-open" class="doc-link-btn tm-open-btn" aria-haspopup="dialog" aria-controls="tm-dialog" hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="7" height="6" rx="1.5"/><rect x="15" y="3" width="7" height="6" rx="1.5"/><rect x="8.5" y="15" width="7" height="6" rx="1.5"/><path d="M5.5 9v3h13V9M12 12v3"/></svg>
+        Threat &amp; Control Model <span class="tm-new-tag">NEW</span>
+      </button></div>
+</div>
+<div class="guide-content"><aside class="guide-sidebar"><nav class="toc"><h3>On this page</h3><ul id="toc-list"></ul></nav></aside>
+<div class="guide-body"><h2 id="overview">Overview</h2>
+<p>Fivetran is a leading data integration platform that automates data pipelines for <strong>thousands of organizations</strong> worldwide. As a tool that moves data between systems including databases, SaaS applications, and data warehouses, Fivetran security configurations directly impact data confidentiality and integrity across your data ecosystem.</p>
+<h3 id="intended-audience">Intended Audience</h3>
+<ul>
+<li>Security engineers managing data platforms</li>
+<li>IT administrators configuring Fivetran</li>
+<li>Data engineers securing data pipelines</li>
+<li>GRC professionals assessing data integration security</li>
+</ul>
+<h3 id="how-to-use-this-guide">How to Use This Guide</h3>
+<ul>
+<li><strong>L1 (Crawl):</strong> Essential controls for all organizations</li>
+<li><strong>L2 (Walk):</strong> Enhanced controls for security-sensitive environments</li>
+<li><strong>L3 (Run):</strong> Strictest controls for regulated industries</li>
+</ul>
+<h3 id="scope">Scope</h3>
+<p>This guide covers Fivetran Dashboard security including SAML SSO, role-based access control, connector security, and session management.</p>
+<hr />
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol>
+<li><a href="#1-authentication--sso">Authentication &amp; SSO</a></li>
+<li><a href="#2-access-controls">Access Controls</a></li>
+<li><a href="#3-connector-security">Connector Security</a></li>
+<li><a href="#4-monitoring--compliance">Monitoring &amp; Compliance</a></li>
+<li><a href="#5-compliance-quick-reference">Compliance Quick Reference</a></li>
+</ol>
+<hr />
+<h2 id="authentication--sso">1. Authentication &amp; SSO</h2>
+<h3 id="configure-saml-single-sign-on">1.1 Configure SAML Single Sign-On</h3>
+<p><strong>Profile Level:</strong> L1 (Crawl)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>6.3, 12.5</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>IA-2, IA-8</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description">Description</h4>
+<p>Configure SAML SSO to centralize authentication for Fivetran users.</p>
+<h4 id="rationale">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- Centralizes identity management
+- Enables enforcement of organizational MFA policies
+- Supports just-in-time provisioning
+- Simplifies user lifecycle management</p>
+<p><strong>Attack Prevented:</strong> Credential theft, phishing, password reuse, unmanaged account sprawl</p>
+<h4 id="prerequisites">Prerequisites</h4>
+<ul>
+<li>Fivetran account with Account Administrator role</li>
+<li>SAML 2.0 compatible identity provider</li>
+<li>IdP SuperAdmin or AppAdmin access</li>
+</ul>
+<h4 id="clickops-implementation">ClickOps Implementation</h4>
+<p><strong>Step 1: Access SSO Configuration</strong>
+1. Navigate to: <strong>Account Settings</strong> → <strong>General</strong>
+2. Locate the <strong>Authentication Settings</strong> section
+3. Review current authentication configuration</p>
+<p><strong>Step 2: Configure Identity Provider</strong>
+1. Create SAML application in your IdP:
+   - Okta
+   - Microsoft Entra ID
+   - Google Workspace
+   - PingOne
+   - CyberArk Identity
+2. Configure attribute mappings, observing Fivetran's two mandatory SAML requirements:
+   - The SAML <strong>NameID</strong> must be the user's email address — Fivetran matches users by email, and any other NameID format breaks sign-in
+   - The IdP must <strong>sign SAML assertions using RSA-SHA256</strong>; other signature algorithms are not accepted</p>
+<p><strong>Step 3: Configure Fivetran SSO</strong>
+1. Navigate to: <strong>Account Settings</strong> → <strong>Single Sign-On</strong>
+2. Enable SAML authentication
+3. Enter IdP metadata:
+   - IdP SSO URL
+   - IdP Entity ID
+   - X.509 Certificate
+4. Save configuration</p>
+<p><strong>Step 4: Test and Enforce</strong>
+1. Test SSO authentication
+2. Verify user can sign in via IdP
+3. Enable SSO enforcement (see 1.2)</p>
+<p><strong>Time to Complete:</strong> ~1 hour</p>
+<h4 id="code-implementation">Code Implementation</h4>
+<hr />
+<h3 id="restrict-authentication-to-sso">1.2 Restrict Authentication to SSO</h3>
+<p><strong>Profile Level:</strong> L2 (Walk)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>6.3</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>IA-2</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_1">Description</h4>
+<p>Require all users to authenticate via SSO only.</p>
+<h4 id="rationale_1">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- Forcing SAML-only authentication closes the local password login path that bypasses IdP-enforced MFA and conditional access
+- Password logins are vulnerable to credential stuffing, phishing, and reuse of breached credentials
+- Centralizing every login through the IdP means deprovisioning a user in the IdP instantly revokes Fivetran access
+- Fivetran holds the credentials and data flows for your entire pipeline, so any non-SSO login is a high-value bypass</p>
+<p><strong>Attack Prevented:</strong> Credential stuffing, phishing, MFA bypass, password reuse, orphaned-account access</p>
+<h4 id="clickops-implementation_1">ClickOps Implementation</h4>
+<p><strong>Step 1: Configure Authentication Restriction</strong>
+1. Navigate to: <strong>Account Settings</strong> → <strong>General</strong>
+2. Find the <strong>Authentication Settings</strong> section
+3. Review the configured login type. Fivetran offers three:
+   - <strong>No restrictions</strong> — email/password, Google OAuth, and SAML all permitted
+   - <strong>Google OAuth</strong> — Google sign-in permitted
+   - <strong>SAML</strong> — SAML sign-in only</p>
+<p><strong>Step 2: Set Required Authentication</strong>
+1. Set the required authentication type to <strong>SAML</strong>
+2. This closes both the local password login path <strong>and</strong> the Google OAuth login path — Google OAuth is a second non-SAML entry point that bypasses your IdP's conditional access, and leaving the account on <strong>No restrictions</strong> leaves it open
+3. All users must then sign in through the IdP</p>
+<p><strong>Step 3: Verify Enforcement</strong>
+1. Test login with password (should fail)
+2. Test login with Google OAuth (should fail)
+3. Verify SSO login works
+4. Document emergency access procedures</p>
+<h4 id="code-implementation_1">Code Implementation</h4>
+<hr />
+<h3 id="configure-just-in-time-provisioning">1.3 Configure Just-In-Time Provisioning</h3>
+<p><strong>Profile Level:</strong> L2 (Walk)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>5.3</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>AC-2</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_2">Description</h4>
+<p>Enable automatic user provisioning on first login.</p>
+<h4 id="rationale_2">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- JIT provisioning creates accounts only when an IdP-authenticated user signs in for the first time, eliminating pre-created dormant accounts
+- New users are created with no permissions by default, enforcing least privilege until roles are explicitly assigned
+- Tying account creation to the IdP keeps the user lifecycle authoritative in one place rather than scattered across manual Fivetran account creation
+- Manual account creation is error-prone and tends to leave stale, over-privileged accounts behind</p>
+<p><strong>Attack Prevented:</strong> Orphaned-account access, privilege creep, manual provisioning errors, dormant account abuse</p>
+<h4 id="clickops-implementation_2">ClickOps Implementation</h4>
+<p><strong>Step 1: Enable JIT Provisioning</strong>
+1. Navigate to: <strong>Account Settings</strong> → <strong>Single Sign-On</strong>
+2. Enable <strong>Enable SAML authentication</strong>
+3. Enable <strong>Enable user provisioning</strong></p>
+<p><strong>Step 2: Configure SAML Attributes</strong>
+1. Configure IdP to send:
+   - Email address (this must also be the SAML NameID — see 1.1)
+   - First name
+   - Last name
+2. New users created automatically on SAML sign-on</p>
+<p><strong>Step 3: Configure Default Permissions</strong>
+1. Note: JIT users created with no permissions by default
+2. Assign the user's team membership and role in Fivetran after the account is created — Fivetran does not derive roles from IdP group membership, including when SCIM is enabled (see 2.3)
+3. Treat role assignment as a required post-provisioning step in your onboarding runbook, not something the IdP will do for you</p>
+<h4 id="code-implementation_2">Code Implementation</h4>
+<hr />
+<h3 id="configure-session-timeout">1.4 Configure Session Timeout</h3>
+<p><strong>Profile Level:</strong> L1 (Crawl)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>6.2</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>AC-12</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_3">Description</h4>
+<p>Configure session timeout for dashboard access.</p>
+<h4 id="rationale_3">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- Bounded session lifetimes limit the window in which a stolen or hijacked session token can be reused
+- Shorter timeouts protect against unattended-workstation access to the dashboard and its connector configurations
+- Aligning timeout length to data sensitivity forces re-authentication in high-risk environments
+- A default 24-hour session is a long exposure window for an admin console that controls data movement</p>
+<p><strong>Attack Prevented:</strong> Session hijacking, token replay, unattended-session abuse, idle-session takeover</p>
+<h4 id="prerequisites_1">Prerequisites</h4>
+<ul>
+<li>Enterprise or Business Critical plan (for custom timeout)</li>
+</ul>
+<h4 id="clickops-implementation_3">ClickOps Implementation</h4>
+<p><strong>Step 1: Access Session Settings</strong>
+1. Navigate to: <strong>Account Settings</strong> → <strong>General</strong>
+2. Find session timeout settings</p>
+<p><strong>Step 2: Configure Timeout Duration</strong>
+1. Select session timeout:
+   - 15 minutes
+   - 30 minutes
+   - 1 hour
+   - 4 hours
+   - 1 day
+   - 2 weeks
+2. Default is 1 day (24 hours)</p>
+<p><strong>Step 3: Apply Restrictions</strong>
+1. Shorter timeouts for sensitive data
+2. Sessions end when browser closes
+3. Document timeout policy</p>
+<h4 id="code-implementation_3">Code Implementation</h4>
+<hr />
+<h2 id="access-controls">2. Access Controls</h2>
+<h3 id="configure-role-based-access-control">2.1 Configure Role-Based Access Control</h3>
+<p><strong>Profile Level:</strong> L1 (Crawl)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>5.4</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>AC-6</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_4">Description</h4>
+<p>Implement role-based permissions for Fivetran access.</p>
+<h4 id="rationale_4">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- Assigning the least-privileged role to each user limits the blast radius if any single account is compromised
+- Restricting Account Administrator to a small number of users reduces the count of high-value targets
+- Read-only Analyst roles let users see status without the ability to alter connectors, credentials, or destinations
+- Over-broad administrative access lets a single compromised account reconfigure pipelines or exfiltrate source and destination data</p>
+<p><strong>Attack Prevented:</strong> Privilege escalation, lateral movement, insider misuse, blast-radius expansion</p>
+<h4 id="clickops-implementation_4">ClickOps Implementation</h4>
+<p><strong>Step 1: Review Account Roles</strong>
+1. Navigate to: <strong>Account Settings</strong> → <strong>Users</strong>
+2. Review the account-level roles available in your tenant. As of this guide's last verification these were <strong>Account Administrator</strong> (full account control), <strong>Account Analyst</strong> (view-only), <strong>Account Billing</strong> (billing management), and <strong>Team Manager</strong> (team administration). Fivetran's public roles reference page is not currently resolvable, so confirm the exact role names and their scopes in your own account's Users page rather than relying on this list.</p>
+<p><strong>Step 2: Assign Appropriate Roles</strong>
+1. Limit the full-control account administrator role to 2-3 users
+2. Use the view-only analyst role for read-only needs
+3. Use custom roles where a built-in role is broader than the job requires — <strong>custom roles require an Enterprise or Business Critical plan</strong>; on Standard you are limited to the built-in roles, so compensate by keeping team scoping tight (see 2.2)</p>
+<p><strong>Step 3: Configure Destination/Connector Roles</strong>
+1. Assign connector-level permissions
+2. Assign destination-level permissions
+3. Apply minimum necessary access</p>
+<h4 id="code-implementation_4">Code Implementation</h4>
+<hr />
+<h3 id="configure-team-structure">2.2 Configure Team Structure</h3>
+<p><strong>Profile Level:</strong> L2 (Walk)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>5.4</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>AC-6(1)</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_5">Description</h4>
+<p>Organize users into teams for granular access control.</p>
+<h4 id="rationale_5">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- Teams scope connector and destination access to the users who actually need it, enforcing need-to-know
+- Inherited team permissions make access consistent and auditable rather than ad hoc per user
+- Limiting Team Manager assignments controls who can grant access to pipelines and data
+- Without segmentation, every user can potentially reach every connector and destination across the account</p>
+<p><strong>Attack Prevented:</strong> Over-broad data access, lateral movement, unauthorized pipeline changes, insider misuse</p>
+<h4 id="clickops-implementation_5">ClickOps Implementation</h4>
+<p><strong>Step 1: Create Teams</strong>
+1. Navigate to: <strong>Account Settings</strong> → <strong>Teams</strong>
+2. Click <strong>Create Team</strong>
+3. Name team by function or project</p>
+<p><strong>Step 2: Assign Team Managers</strong>
+1. Only Team Managers and Account Admins can manage teams
+2. Assign Team Manager role
+3. Limit managers to necessary personnel</p>
+<p><strong>Step 3: Configure Team Permissions</strong>
+1. Assign connectors to teams
+2. Assign destinations to teams
+3. Users inherit team permissions</p>
+<h4 id="code-implementation_5">Code Implementation</h4>
+<hr />
+<h3 id="configure-scim-provisioning">2.3 Configure SCIM Provisioning</h3>
+<p><strong>Profile Level:</strong> L2 (Walk)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>5.3</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>AC-2</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_6">Description</h4>
+<p>Configure SCIM for automated user and group provisioning.</p>
+<h4 id="rationale_6">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- SCIM automates account creation, updates, and deprovisioning from the IdP so access mirrors employment status in near real time
+- Automatic deprovisioning removes departed users immediately, eliminating orphaned accounts with standing data access
+- Once SCIM is enabled, users can only be created, updated, and removed from the IdP — that single authoritative path removes the drift that comes from parallel manual account management
+- Manual offboarding is slow and easily missed, leaving credentials that can be abused after a user leaves</p>
+<p><strong>Attack Prevented:</strong> Orphaned-account access, offboarding gaps, privilege drift, manual provisioning errors</p>
+<h4 id="clickops-implementation_6">ClickOps Implementation</h4>
+<p><strong>Step 1: Enable SCIM</strong>
+1. Navigate to: <strong>Account Settings</strong> → <strong>SCIM</strong>
+2. Generate SCIM API token
+3. Copy SCIM base URL</p>
+<p><strong>Step 2: Configure IdP SCIM</strong>
+1. Add SCIM integration in IdP
+2. Enter Fivetran SCIM endpoint
+3. Enter API token</p>
+<p><strong>Step 3: Configure User Sync and Assign Roles in Fivetran</strong>
+1. <strong>Fivetran SCIM does not support mapping IdP groups to Fivetran teams or roles.</strong> SCIM synchronizes user accounts only — team membership and role assignment remain Fivetran-side operations performed by an account administrator or team manager
+2. Once SCIM is enabled, <strong>users must be managed exclusively in the IdP</strong> — creating, editing, or deleting users directly in Fivetran is no longer the supported path, and changes made there will be out of step with the IdP
+3. Build role assignment into your onboarding runbook as an explicit Fivetran-side step, and include Fivetran role review in periodic access reviews since the IdP cannot enforce it
+4. Test user creation, update, and deactivation end to end before relying on SCIM for offboarding</p>
+<h4 id="code-implementation_6">Code Implementation</h4>
+<hr />
+<h2 id="connector-security">3. Connector Security</h2>
+<h3 id="secure-connector-credentials">3.1 Secure Connector Credentials</h3>
+<p><strong>Profile Level:</strong> L1 (Crawl)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>3.11</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>SC-12</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_7">Description</h4>
+<p>Secure credentials used for data source connections.</p>
+<h4 id="rationale_7">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- Fivetran stores credentials for data sources
+- Compromised credentials expose source systems
+- Apply least privilege to connector accounts</p>
+<p><strong>Attack Prevented:</strong> Source-system compromise via stolen connector credentials, privilege abuse, lateral movement into source databases</p>
+<h4 id="clickops-implementation_7">ClickOps Implementation</h4>
+<p><strong>Step 1: Create Dedicated Service Accounts</strong>
+1. Create service accounts for each connector
+2. Grant minimum required permissions:
+   - Read access for data extraction
+   - SELECT only for database connectors
+3. Never use admin credentials</p>
+<p><strong>Step 2: Use SSH Tunnels</strong>
+1. For database connectors, enable SSH tunnels
+2. More secure than direct connections
+3. Encrypt data in transit</p>
+<p><strong>Step 3: Rotate Credentials</strong>
+1. Establish rotation schedule (90 days)
+2. Update credentials in Fivetran
+3. Verify connector after rotation</p>
+<h4 id="code-implementation_7">Code Implementation</h4>
+<hr />
+<h3 id="configure-network-security">3.2 Configure Network Security</h3>
+<p><strong>Profile Level:</strong> L2 (Walk)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>13.5</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>AC-17</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_8">Description</h4>
+<p>Secure network access for Fivetran connections.</p>
+<h4 id="rationale_8">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- IP allowlisting restricts source-system access to known Fivetran addresses, shrinking the attack surface to a defined set of origins
+- PrivateLink and private networking keep data off the public internet, removing exposure to interception and internet-facing scanning
+- Requiring SSL/TLS with certificate validation protects pipeline data in transit and defends against man-in-the-middle attacks
+- Source databases exposed to the public internet are routinely scanned and brute-forced by attackers</p>
+<p><strong>Attack Prevented:</strong> Man-in-the-middle interception, network eavesdropping, unauthorized source access, internet-exposed database attacks</p>
+<h4 id="clickops-implementation_8">ClickOps Implementation</h4>
+<p><strong>Step 1: Configure Allowlisting</strong>
+1. Retrieve the Fivetran IP addresses for your account's cloud region from Fivetran's published IP list
+2. <strong>Prefer domain/hostname allowlisting over IP allowlisting where your firewall supports it.</strong> Fivetran states its IP addresses may change in the future without notice, so a hostname-based rule survives address changes that would otherwise break syncs or tempt an operator into loosening the rule
+3. Allowlist only Fivetran's addresses or hostnames on source systems and block other external access
+4. If you must allowlist by IP, subscribe to Fivetran's IP change communications and re-check the published list on a schedule</p>
+<p><strong>Step 2: Enable Private Networking</strong>
+1. Use Fivetran PrivateLink if available
+2. Connect via private networks
+3. Avoid public internet</p>
+<p><strong>Step 3: Configure Database Security</strong>
+1. Enable SSL/TLS for database connections
+2. Require encrypted connections
+3. Verify certificate validation</p>
+<h4 id="code-implementation_8">Code Implementation</h4>
+<hr />
+<h3 id="configure-destination-security">3.3 Configure Destination Security</h3>
+<p><strong>Profile Level:</strong> L1 (Crawl)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>3.11</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>SC-8</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_9">Description</h4>
+<p>Secure data warehouse and destination configurations.</p>
+<h4 id="rationale_9">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- Dedicated least-privilege service accounts for the destination limit what a compromised Fivetran connection can write or alter
+- Encryption in transit and at rest protects the consolidated warehouse data, which is often more sensitive than any single source
+- Restricting who can change destination settings prevents redirection of data or weakening of warehouse controls
+- The destination aggregates data from many sources, making it a concentrated, high-value target</p>
+<p><strong>Attack Prevented:</strong> Data exfiltration, unauthorized warehouse writes, data redirection, eavesdropping on data in transit and at rest</p>
+<h4 id="clickops-implementation_9">ClickOps Implementation</h4>
+<p><strong>Step 1: Secure Destination Credentials</strong>
+1. Use service accounts for destinations
+2. Grant minimum write permissions
+3. Avoid using admin credentials</p>
+<p><strong>Step 2: Enable Encryption</strong>
+1. Ensure destination supports encryption
+2. Enable TLS for connections
+3. Verify data encrypted at rest</p>
+<p><strong>Step 3: Configure Access Controls</strong>
+1. Limit who can modify destination settings
+2. Restrict data access in destination
+3. Apply column-level security if needed</p>
+<h4 id="code-implementation_9">Code Implementation</h4>
+<hr />
+<h3 id="use-an-external-secret-manager-for-connector-credentials">3.4 Use an External Secret Manager for Connector Credentials</h3>
+<p><strong>Profile Level:</strong> L3 (Run)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>3.11, 5.2</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>SC-12, SC-28, IA-5</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_10">Description</h4>
+<p>Store connector and destination credentials in your own secret manager instead of in Fivetran, so Fivetran retrieves secrets at runtime from a vault you control, rotate, and audit.</p>
+<h4 id="rationale_10">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- Keeping the authoritative copy of every connector credential in your own vault means rotation, revocation, and access auditing happen on infrastructure you own rather than inside a SaaS console
+- Centralizing secrets removes the pattern where credentials are pasted into a vendor UI and then live there indefinitely with no rotation record
+- A vault-backed secret can be revoked in one place the moment a connector, employee, or integration is compromised, without touching every Fivetran connector individually</p>
+<p><strong>Attack Prevented:</strong> Standing credential exposure in a third-party console, rotation gaps, delayed revocation after compromise</p>
+<h4 id="prerequisites_2">Prerequisites</h4>
+<ul>
+<li>Business Critical plan</li>
+<li>Account Administrator role</li>
+<li>A supported external secret manager: Azure Key Vault, AWS Secrets Manager, Google Secret Manager, or HashiCorp Vault</li>
+<li><strong>This feature is in private preview.</strong> It is not self-serve — request access through your Fivetran account team, and confirm current availability and supported connectors before designing around it.</li>
+</ul>
+<h4 id="clickops-implementation_10">ClickOps Implementation</h4>
+<p><strong>Step 1: Confirm Availability</strong>
+1. Confirm your account is on the Business Critical plan and that you hold the Account Administrator role
+2. Request private-preview access to External Secrets Managers through your Fivetran account team</p>
+<p><strong>Step 2: Prepare the Vault</strong>
+1. Create the secrets your connectors need in Azure Key Vault, AWS Secrets Manager, Google Secret Manager, or HashiCorp Vault
+2. Grant Fivetran only the read access it needs to those specific secrets — never a broad vault-wide read grant
+3. Record the rotation schedule and owner for each secret in your vault</p>
+<p><strong>Step 3: Connect Fivetran to the Vault</strong>
+1. Navigate to: <strong>Account Settings</strong> → <strong>General</strong> → <strong>External Secrets Managers</strong>
+2. Add your secret manager and supply the connection details for the chosen provider
+3. Reference the vault-held secrets from the connectors that should use them</p>
+<p><strong>Step 4: Retire In-Console Credentials</strong>
+1. Once a connector is sourcing from the vault, remove or rotate the credential value that was previously stored in Fivetran
+2. Verify the connector still syncs after the change</p>
+<h4 id="code-implementation_10">Code Implementation</h4>
+<h4 id="validation--testing">Validation &amp; Testing</h4>
+<ul>
+<li>Rotate a secret in the vault and confirm the connector picks up the new value without a Fivetran-side edit</li>
+<li>Revoke Fivetran's read access to a test secret and confirm the connector fails closed rather than falling back to a cached credential</li>
+<li>Confirm your vault's audit log shows Fivetran's reads</li>
+</ul>
+<hr />
+<h3 id="govern-hybrid-deployment-agents">3.5 Govern Hybrid Deployment Agents</h3>
+<p><strong>Profile Level:</strong> L2 (Walk)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>1.1, 5.2, 12.6</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>CM-8, IA-5, SC-7</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_11">Description</h4>
+<p>Inventory, credential-rotate, and retire the Hybrid Deployment agents that run pipelines inside your own environment, so no stale agent retains a valid token into your network.</p>
+<h4 id="rationale_11">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- Hybrid Deployment runs the data processing inside your environment on an agent you host (via Docker, Podman, or Kubernetes), so the agent — and its authentication token — is a persistent inbound trust relationship you own and must manage
+- Only metadata and logs leave your environment for Fivetran's control plane, which means the agent itself is where your actual data is handled and is therefore the asset worth hardening
+- A forgotten agent left registered after a project ends keeps a valid token and a running workload in your infrastructure with nobody watching it</p>
+<p><strong>Attack Prevented:</strong> Abuse of stale or orphaned agent tokens, unmanaged compute in the data path, undetected agent compromise</p>
+<h4 id="prerequisites_3">Prerequisites</h4>
+<ul>
+<li>Hybrid Deployment enabled for the account</li>
+<li>Account Administrator role</li>
+<li>A container runtime you operate: Docker, Podman, or Kubernetes</li>
+</ul>
+<h4 id="clickops-implementation_11">ClickOps Implementation</h4>
+<p><strong>Step 1: Inventory Agents</strong>
+1. Navigate to: <strong>Account Settings</strong> → <strong>Hybrid Deployment Agents</strong>
+2. Record every registered agent, the environment it runs in, its owner, and the connectors bound to it
+3. Reconcile that list against the container workloads actually running in your environment — an agent present in one list and not the other is a finding</p>
+<p><strong>Step 2: Rotate Agent Tokens</strong>
+1. Regenerate the authentication token for each agent on a defined schedule and immediately after any suspected compromise or operator departure
+2. Update the token in the agent's runtime configuration and confirm the agent reconnects
+3. Treat the token as a secret with the same handling as any other production credential</p>
+<p><strong>Step 3: Delete Stale Agents</strong>
+1. Delete any agent that is no longer running, no longer owned, or no longer bound to an active connector
+2. Confirm the corresponding container workload is torn down in your environment, not merely deregistered</p>
+<p><strong>Step 4: Harden the Agent Host</strong>
+1. Run the agent on a dedicated, patched host or namespace with least-privilege network egress
+2. Apply your standard container hardening and monitoring to the agent workload</p>
+<h4 id="code-implementation_11">Code Implementation</h4>
+<h4 id="validation--testing_1">Validation &amp; Testing</h4>
+<ul>
+<li>Confirm the registered-agent list in the dashboard matches your running workloads exactly</li>
+<li>After a token regeneration, confirm the old token no longer authenticates</li>
+<li>Confirm a deleted agent's workload stops processing and its connectors report the expected failure</li>
+</ul>
+<hr />
+<h2 id="monitoring--compliance">4. Monitoring &amp; Compliance</h2>
+<h3 id="configure-activity-logging">4.1 Configure Activity Logging</h3>
+<p><strong>Profile Level:</strong> L1 (Crawl)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>8.2</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>AU-2</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_12">Description</h4>
+<p>Monitor user and connector activity.</p>
+<h4 id="rationale_12">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- Activity logs provide the audit trail needed to detect unauthorized logins, permission changes, and connector tampering
+- Exporting logs to a SIEM enables correlation, alerting, and retention beyond the dashboard's native view
+- Monitoring credential and SSO configuration changes catches attacker attempts to weaken authentication controls
+- Without logging, account compromise and configuration drift go undetected and forensic investigation is impossible</p>
+<p><strong>Attack Prevented:</strong> Undetected account compromise, configuration tampering, insider misuse, post-incident blind spots</p>
+<h4 id="clickops-implementation_12">ClickOps Implementation</h4>
+<p><strong>Step 1: Access Activity Logs</strong>
+1. Navigate to: <strong>Account Settings</strong> → <strong>Activity Log</strong>
+2. Review logged events:
+   - User logins
+   - Configuration changes
+   - Connector modifications
+   - Sync activities</p>
+<p><strong>Step 2: Export Logs to an External Service</strong>
+1. Configure an external logging service on the destination. Fivetran supports AWS CloudWatch, Azure Monitor, Datadog, Dynatrace, Google Cloud Logging, Grafana Loki, New Relic Log, and Splunk
+2. Note the one-per-destination constraint: <strong>a destination can be connected to only one external logging service at a time</strong>, so pick the system that is actually your investigation surface rather than the one that is easiest to wire up
+3. <strong>Plan gate:</strong> external logging and the Audit Trail require an Enterprise or Business Critical plan
+4. If you are on a plan without external logging, use the <strong>Fivetran Platform Connector</strong> instead — it is available on all plans at no additional cost and lands log and metadata tables in your destination, which you can then query or forward to your SIEM
+5. Set retention and alerting on the receiving system, not just on Fivetran's dashboard view</p>
+<p><strong>Step 3: Monitor Key Events</strong>
+1. User provisioning/deprovisioning
+2. SSO configuration changes
+3. Connector credential updates
+4. Permission modifications</p>
+<h4 id="code-implementation_12">Code Implementation</h4>
+<hr />
+<h3 id="configure-sync-monitoring">4.2 Configure Sync Monitoring</h3>
+<p><strong>Profile Level:</strong> L1 (Crawl)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>8.2</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>CA-7</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_13">Description</h4>
+<p>Monitor data sync status and errors.</p>
+<h4 id="rationale_13">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- Sync failure alerts surface broken or tampered pipelines quickly, protecting data freshness and integrity
+- Webhook integration with monitoring systems enables automated detection and response to abnormal sync behavior
+- Prompt investigation of errors distinguishes routine failures from credential revocation or malicious interference
+- Silent sync failures can mask data manipulation, exfiltration, or a compromised source connection</p>
+<p><strong>Attack Prevented:</strong> Undetected pipeline tampering, data integrity loss, silent connector compromise, delayed incident response</p>
+<h4 id="clickops-implementation_13">ClickOps Implementation</h4>
+<p><strong>Step 1: Configure Notifications</strong>
+1. Navigate to: <strong>Notification Settings</strong>
+2. Enable sync failure alerts
+3. Configure email recipients</p>
+<p><strong>Step 2: Monitor Sync Health</strong>
+1. Review sync dashboard
+2. Identify failed syncs
+3. Investigate errors promptly</p>
+<p><strong>Step 3: Configure Webhooks</strong>
+1. Set up webhooks for events
+2. Integrate with monitoring systems
+3. Automate incident response</p>
+<h4 id="code-implementation_13">Code Implementation</h4>
+<hr />
+<h3 id="data-governance">4.3 Data Governance</h3>
+<p><strong>Profile Level:</strong> L2 (Walk)</p>
+<table>
+<thead>
+<tr>
+<th>Framework</th>
+<th>Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Controls</td>
+<td>3.1</td>
+</tr>
+<tr>
+<td>NIST 800-53</td>
+<td>AC-3</td>
+</tr>
+</tbody>
+</table>
+<h4 id="description_14">Description</h4>
+<p>Implement data governance controls for sensitive data.</p>
+<h4 id="rationale_14">Rationale</h4>
+<p><strong>Why This Matters:</strong>
+- Column blocking prevents sensitive fields such as PII from ever being replicated into the destination, reducing the data footprint
+- Column hashing protects sensitive values while preserving referential integrity for analytics
+- Documented data flows and lineage support compliance audits and rapid scoping during an incident
+- Replicating unnecessary sensitive data expands breach impact and regulatory exposure across every destination</p>
+<p><strong>Attack Prevented:</strong> PII over-exposure, sensitive-data sprawl, compliance violations, expanded breach blast radius</p>
+<h4 id="clickops-implementation_14">ClickOps Implementation</h4>
+<p><strong>Step 1: Configure Column Blocking</strong>
+1. Navigate to connector settings
+2. Block sensitive columns from sync so they are never written to the destination
+3. <strong>Primary-key columns cannot be blocked or hashed</strong> — Fivetran needs them to identify and update rows. If a primary key is itself sensitive (an email address, a national ID), the fix is upstream schema design or a different sync strategy, not column blocking
+4. Column blocking and hashing apply to all connectors <strong>except Magic Folder</strong>
+5. <strong>Blocking a column does not reduce your MAR (monthly active rows).</strong> Treat column blocking as a privacy and data-minimization control, not a cost control — budgeting on the assumption that blocked columns are free will be wrong</p>
+<p><strong>Step 2: Configure Hashing</strong>
+1. Enable column hashing for sensitive columns you still need to join or count on
+2. Hashing is <strong>one-way</strong> — the original value cannot be recovered from the destination, so hash only what you will never need to read back
+3. Fivetran salts hashes <strong>per destination</strong>, so a hashed value is joinable across tables within one destination but <strong>not</strong> across two different destinations. Design cross-destination joins accordingly rather than discovering the mismatch in production</p>
+<p><strong>Step 3: Document Data Flows</strong>
+1. Inventory all connectors
+2. Document data destinations
+3. Maintain data lineage</p>
+<h4 id="code-implementation_14">Code Implementation</h4>
+<hr />
+<h2 id="compliance-quick-reference">5. Compliance Quick Reference</h2>
+<h3 id="soc-2-trust-services-criteria-mapping">SOC 2 Trust Services Criteria Mapping</h3>
+<table>
+<thead>
+<tr>
+<th>Control ID</th>
+<th>Fivetran Control</th>
+<th>Guide Section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CC6.1</td>
+<td>SSO/SAML</td>
+<td><a href="#11-configure-saml-single-sign-on">1.1</a></td>
+</tr>
+<tr>
+<td>CC6.2</td>
+<td>RBAC</td>
+<td><a href="#21-configure-role-based-access-control">2.1</a></td>
+</tr>
+<tr>
+<td>CC6.6</td>
+<td>Session timeout</td>
+<td><a href="#14-configure-session-timeout">1.4</a></td>
+</tr>
+<tr>
+<td>CC6.7</td>
+<td>Encryption</td>
+<td><a href="#33-configure-destination-security">3.3</a></td>
+</tr>
+<tr>
+<td>CC7.2</td>
+<td>Activity logging</td>
+<td><a href="#41-configure-activity-logging">4.1</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="nist-800-53-rev-5-mapping">NIST 800-53 Rev 5 Mapping</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Fivetran Control</th>
+<th>Guide Section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IA-2</td>
+<td>SSO</td>
+<td><a href="#11-configure-saml-single-sign-on">1.1</a></td>
+</tr>
+<tr>
+<td>AC-2</td>
+<td>SCIM provisioning</td>
+<td><a href="#23-configure-scim-provisioning">2.3</a></td>
+</tr>
+<tr>
+<td>AC-6</td>
+<td>Least privilege</td>
+<td><a href="#21-configure-role-based-access-control">2.1</a></td>
+</tr>
+<tr>
+<td>SC-12</td>
+<td>Credential security</td>
+<td><a href="#31-secure-connector-credentials">3.1</a></td>
+</tr>
+<tr>
+<td>IA-5</td>
+<td>External secret management</td>
+<td><a href="#34-use-an-external-secret-manager-for-connector-credentials">3.4</a></td>
+</tr>
+<tr>
+<td>CM-8</td>
+<td>Hybrid Deployment agent inventory</td>
+<td><a href="#35-govern-hybrid-deployment-agents">3.5</a></td>
+</tr>
+<tr>
+<td>AU-2</td>
+<td>Audit logging</td>
+<td><a href="#41-configure-activity-logging">4.1</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="appendix-a-plan-compatibility">Appendix A: Plan Compatibility</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Standard</th>
+<th>Enterprise</th>
+<th>Business Critical</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SAML SSO</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Custom Session Timeout</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>SCIM Provisioning</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Custom Roles</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>External Logging &amp; Audit Trail</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Fivetran Platform Connector</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>External Secrets Managers (private preview)</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Private Networking</td>
+<td>❌</td>
+<td>Add-on</td>
+<td>Add-on</td>
+</tr>
+<tr>
+<td>Advanced Security</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="appendix-b-references">Appendix B: References</h2>
+<p><strong>Official Fivetran Documentation:</strong>
+- <a href="https://fivetran.com/docs/security">Fivetran Security Documentation</a>
+- <a href="https://fivetran.com/docs/getting-started">Getting Started</a>
+- <a href="https://fivetran.com/docs/using-fivetran/fivetran-dashboard/account-settings/sso">Single Sign-On</a>
+- <a href="https://fivetran.com/docs/using-fivetran/fivetran-dashboard/account-settings">Account Settings</a>
+- <a href="https://fivetran.com/docs/using-fivetran/fivetran-dashboard/account-settings/scim">SCIM Provisioning</a>
+- <a href="https://fivetran.com/docs/using-fivetran/fivetran-dashboard/account-settings/external-secret-managers">External Secrets Managers</a>
+- <a href="https://fivetran.com/docs/using-fivetran/fivetran-dashboard/account-settings/hybrid-deployment-agents">Hybrid Deployment Agents</a>
+- <a href="https://fivetran.com/docs/using-fivetran/features/column-blocking-hashing">Column Blocking and Hashing</a>
+- <a href="https://fivetran.com/docs/logs">Logs and External Logging Services</a>
+- <a href="https://fivetran.com/docs/security-and-privacy/ips">Fivetran IP Addresses</a>
+- <a href="https://fivetran.com/docs/using-fivetran/fivetran-dashboard/account-settings/sso/okta-saml-sso">SSO with Okta</a>
+- <a href="https://fivetran.com/docs/getting-started/account/azure-saml-sso">SSO with Microsoft Entra ID</a></p>
+<p><strong>API &amp; Developer Documentation:</strong>
+- <a href="https://fivetran.com/docs/rest-api/api-reference">REST API Reference</a></p>
+<p><strong>Security Incidents:</strong>
+- No major public security incidents identified affecting the Fivetran platform.</p>
+<hr />
+<h2 id="changelog">Changelog</h2>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Version</th>
+<th>Maturity</th>
+<th>Changes</th>
+<th>Author</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-05</td>
+<td>0.2.1</td>
+<td>ai-drafted</td>
+<td>Link offline monitoring Code Packs for sections 3.2, 3.4, 3.5.</td>
+<td>Codex</td>
+</tr>
+<tr>
+<td>2026-08-08</td>
+<td>0.2.0</td>
+<td>ai-drafted</td>
+<td>Currency pass against Fivetran docs: corrected 2.3 (SCIM does NOT map IdP groups to teams/roles; IdP becomes the only user-management path), 1.1/1.3 (Single Sign-On page name, mandatory email NameID and RSA-SHA256 assertion signing), 1.2 (named Google OAuth as a third login path to close), 4.1 (real external logging destination list, one service per destination, Enterprise/Business Critical gate, all-plans Platform Connector alternative), 4.3 (primary keys cannot be blocked or hashed, one-way per-destination-salted hashing, blocking does not reduce MAR, Magic Folder exception), 3.2 (prefer hostname over IP allowlisting; IPs may change without notice), 2.1 (custom roles are Enterprise/Business Critical; role names softened pending a resolvable roles doc); added 3.4 External Secrets Managers (private preview) and 3.5 Hybrid Deployment agent governance; added missing Attack Prevented lines to 1.1 and 3.1; pruned Trust Center, /security marketing, compliance-badge, and whitepaper links from Appendix B and added the IP, logs, SCIM, secrets-manager, hybrid-agent, and column-blocking docs. Tier 2 survey found no CIS Benchmark, DISA STIG, or CISA SCuBA baseline for Fivetran; Tier 3/4 not surveyed this pass.</td>
+<td>Claude Code (Opus 4.8)</td>
+</tr>
+<tr>
+<td>2025-02-05</td>
+<td>0.1.0</td>
+<td>ai-drafted</td>
+<td>Initial guide with SSO, access controls, and connector security</td>
+<td>Claude Code (Opus 4.5)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="contributing">Contributing</h2>
+<p>Found an issue or want to improve this guide?</p>
+<ul>
+<li><strong>Report outdated information:</strong> <a href="https://github.com/grcengineering/how-to-harden/issues">Open an issue</a> with tag <code>content-outdated</code></li>
+<li><strong>Propose new controls:</strong> <a href="https://github.com/grcengineering/how-to-harden/issues">Open an issue</a> with tag <code>new-control</code></li>
+<li><strong>Submit improvements:</strong> See <a href="/contributing/">Contributing Guide</a></li>
+</ul></div></div></article>
+<link rel="stylesheet" href="../assets/css/threat-control-model.css">
+
+
+
+
+
+
+<dialog id="tm-dialog" class="tm-modal" aria-labelledby="tm-title" aria-describedby="tm-scope" data-mview="d"
+        data-guide="fivetran" data-name="Fivetran"
+        data-model="{&quot;ai_components&quot;: false, &quot;sources&quot;: {}, &quot;scope&quot;: &quot;Fivetran account identity, delegated data movement, connection configuration and sync evidence.&quot;, &quot;caveats&quot;: [&quot;ATT&amp;CK, ATLAS and D3FEND ids are checked against ATT&amp;CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&amp;CK records no campaign against Fivetran, so no campaign badge shows.&quot;, &quot;ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.&quot;, &quot;Account eligibility and connector-specific fields vary. Team, user, destination-group and connection IDs are distinct. The evidence owner must identify the account, role, connection and applicable schema before minimizing any response.&quot;], &quot;zones&quot;: [&quot;Caller&quot;, &quot;Control boundary&quot;, &quot;Product&quot;], &quot;zone_styles&quot;: {&quot;Caller&quot;: &quot;external&quot;, &quot;Control boundary&quot;: &quot;boundary&quot;, &quot;Product&quot;: &quot;tenant&quot;}, &quot;nodes&quot;: {&quot;actor&quot;: {&quot;label&quot;: &quot;Unapproved identity&quot;, &quot;sub&quot;: &quot;Outside integration team&quot;, &quot;kind&quot;: &quot;actor&quot;, &quot;zone&quot;: &quot;Caller&quot;}, &quot;boundary-1&quot;: {&quot;label&quot;: &quot;Federation, sessions&quot;, &quot;sub&quot;: &quot;SAML, login methods&quot;, &quot;kind&quot;: &quot;boundary&quot;, &quot;zone&quot;: &quot;Control boundary&quot;}, &quot;asset-1&quot;: {&quot;label&quot;: &quot;Account console&quot;, &quot;sub&quot;: &quot;Fivetran dashboard&quot;, &quot;kind&quot;: &quot;asset&quot;, &quot;zone&quot;: &quot;Product&quot;}, &quot;boundary-2&quot;: {&quot;label&quot;: &quot;Account roles&quot;, &quot;sub&quot;: &quot;Users, teams, SCIM&quot;, &quot;kind&quot;: &quot;boundary&quot;, &quot;zone&quot;: &quot;Control boundary&quot;}, &quot;asset-2&quot;: {&quot;label&quot;: &quot;Pipeline admin&quot;, &quot;sub&quot;: &quot;Connectors, destinations&quot;, &quot;kind&quot;: &quot;asset&quot;, &quot;zone&quot;: &quot;Product&quot;}, &quot;boundary-3&quot;: {&quot;label&quot;: &quot;Credential boundary&quot;, &quot;sub&quot;: &quot;Secrets, network, agent&quot;, &quot;kind&quot;: &quot;boundary&quot;, &quot;zone&quot;: &quot;Control boundary&quot;}, &quot;asset-3&quot;: {&quot;label&quot;: &quot;Replicated data&quot;, &quot;sub&quot;: &quot;Source to destination&quot;, &quot;kind&quot;: &quot;asset&quot;, &quot;zone&quot;: &quot;Product&quot;}, &quot;boundary-4&quot;: {&quot;label&quot;: &quot;Replication controls&quot;, &quot;sub&quot;: &quot;Logs, status, hashing&quot;, &quot;kind&quot;: &quot;boundary&quot;, &quot;zone&quot;: &quot;Control boundary&quot;}, &quot;asset-4&quot;: {&quot;label&quot;: &quot;Destination history&quot;, &quot;sub&quot;: &quot;Synced tables&quot;, &quot;kind&quot;: &quot;asset&quot;, &quot;zone&quot;: &quot;Product&quot;}, &quot;entry-1&quot;: {&quot;label&quot;: &quot;Dashboard login&quot;, &quot;sub&quot;: &quot;SAML or password&quot;, &quot;kind&quot;: &quot;entry&quot;, &quot;zone&quot;: &quot;Control boundary&quot;}, &quot;entry-2&quot;: {&quot;label&quot;: &quot;User assignment&quot;, &quot;sub&quot;: &quot;Role or team grant&quot;, &quot;kind&quot;: &quot;entry&quot;, &quot;zone&quot;: &quot;Control boundary&quot;}, &quot;entry-3&quot;: {&quot;label&quot;: &quot;Connection or agent&quot;, &quot;sub&quot;: &quot;Credential, hybrid agent&quot;, &quot;kind&quot;: &quot;entry&quot;, &quot;zone&quot;: &quot;Control boundary&quot;}, &quot;entry-4&quot;: {&quot;label&quot;: &quot;Sync or schema change&quot;, &quot;sub&quot;: &quot;New column, failed run&quot;, &quot;kind&quot;: &quot;entry&quot;, &quot;zone&quot;: &quot;Control boundary&quot;}}, &quot;edges&quot;: {&quot;cross-1&quot;: [&quot;actor&quot;, &quot;entry-1&quot;, &quot;signs in&quot;], &quot;reach-1&quot;: [&quot;boundary-1&quot;, &quot;asset-1&quot;, &quot;opens console&quot;], &quot;cross-2&quot;: [&quot;actor&quot;, &quot;entry-2&quot;, &quot;is assigned&quot;], &quot;reach-2&quot;: [&quot;boundary-2&quot;, &quot;asset-2&quot;, &quot;administers&quot;], &quot;cross-3&quot;: [&quot;actor&quot;, &quot;entry-3&quot;, &quot;connects&quot;], &quot;reach-3&quot;: [&quot;boundary-3&quot;, &quot;asset-3&quot;, &quot;moves data&quot;], &quot;cross-4&quot;: [&quot;actor&quot;, &quot;entry-4&quot;, &quot;changes sync&quot;], &quot;reach-4&quot;: [&quot;boundary-4&quot;, &quot;asset-4&quot;, &quot;writes&quot;], &quot;apply-1&quot;: [&quot;entry-1&quot;, &quot;boundary-1&quot;, &quot;checked by&quot;], &quot;apply-2&quot;: [&quot;entry-2&quot;, &quot;boundary-2&quot;, &quot;scoped by&quot;], &quot;apply-3&quot;: [&quot;entry-3&quot;, &quot;boundary-3&quot;, &quot;bounded by&quot;], &quot;apply-4&quot;: [&quot;entry-4&quot;, &quot;boundary-4&quot;, &quot;watched by&quot;]}, &quot;threats&quot;: {&quot;t1&quot;: {&quot;title&quot;: &quot;An unintended login route remains available&quot;, &quot;impact&quot;: &quot;Alternate authentication or a persistent session exposes the administrative console.&quot;, &quot;description&quot;: &quot;A user keeps a password login beside SAML, or an unattended session stays open, so a phished password or a stolen session reaches the Fivetran dashboard.&quot;, &quot;target&quot;: &quot;asset-1&quot;, &quot;marker&quot;: &quot;boundary-1&quot;, &quot;path&quot;: [&quot;cross-1&quot;, &quot;apply-1&quot;, &quot;reach-1&quot;], &quot;stride&quot;: [&quot;Spoofing&quot;], &quot;attack&quot;: [{&quot;id&quot;: &quot;T1078.004&quot;, &quot;tactic&quot;: &quot;Initial Access&quot;}, {&quot;id&quot;: &quot;T1110.004&quot;, &quot;tactic&quot;: &quot;Credential Access&quot;}, {&quot;id&quot;: &quot;T1539&quot;, &quot;tactic&quot;: &quot;Credential Access&quot;}], &quot;atlas&quot;: [], &quot;phantom_b&quot;: [], &quot;pasta&quot;: {&quot;threat_analysis&quot;: &quot;Fivetran holds credentials to production databases and warehouses, so its console is a pivot point.&quot;, &quot;weakness&quot;: &quot;Alternate login methods and long idle sessions.&quot;, &quot;attack_path&quot;: &quot;Use a phished password or stolen session cookie to open the dashboard.&quot;, &quot;impact&quot;: &quot;Connector settings and destinations changed by an outsider.&quot;}, &quot;incidents&quot;: []}, &quot;t2&quot;: {&quot;title&quot;: &quot;An assignment outlasts its authorized purpose&quot;, &quot;impact&quot;: &quot;Overbroad or stale membership permits changes to integrations.&quot;, &quot;description&quot;: &quot;A departed user, an over-broad team membership or a high default role for new JIT users lets someone change connectors and destinations.&quot;, &quot;target&quot;: &quot;asset-2&quot;, &quot;marker&quot;: &quot;boundary-2&quot;, &quot;path&quot;: [&quot;cross-2&quot;, &quot;apply-2&quot;, &quot;reach-2&quot;], &quot;stride&quot;: [&quot;Elevation of privilege&quot;], &quot;attack&quot;: [{&quot;id&quot;: &quot;T1078.004&quot;, &quot;tactic&quot;: &quot;Persistence&quot;}, {&quot;id&quot;: &quot;T1098.003&quot;, &quot;tactic&quot;: &quot;Privilege Escalation&quot;}], &quot;atlas&quot;: [], &quot;phantom_b&quot;: [], &quot;pasta&quot;: {&quot;threat_analysis&quot;: &quot;Pipeline admins can repoint data flows, so stale or broad roles carry real reach.&quot;, &quot;weakness&quot;: &quot;Default roles, team inheritance and manual offboarding.&quot;, &quot;attack_path&quot;: &quot;Keep using an old account, or gain admin through a team or JIT default.&quot;, &quot;impact&quot;: &quot;Pipelines changed or created without approval.&quot;}, &quot;incidents&quot;: []}, &quot;t3&quot;: {&quot;title&quot;: &quot;A pipeline uses an unapproved identity or route&quot;, &quot;impact&quot;: &quot;An unintended operator, agent or network path can access replicated data.&quot;, &quot;description&quot;: &quot;A connector credential tied to the wrong person, a leaked connector secret, or a hybrid agent in the wrong group lets someone read source data or send it to an unapproved destination.&quot;, &quot;target&quot;: &quot;asset-3&quot;, &quot;marker&quot;: &quot;boundary-3&quot;, &quot;path&quot;: [&quot;cross-3&quot;, &quot;apply-3&quot;, &quot;reach-3&quot;], &quot;stride&quot;: [&quot;Information disclosure&quot;, &quot;Spoofing&quot;], &quot;attack&quot;: [{&quot;id&quot;: &quot;T1552.001&quot;, &quot;tactic&quot;: &quot;Credential Access&quot;}, {&quot;id&quot;: &quot;T1213.006&quot;, &quot;tactic&quot;: &quot;Collection&quot;}, {&quot;id&quot;: &quot;T1537&quot;, &quot;tactic&quot;: &quot;Exfiltration&quot;}], &quot;atlas&quot;: [], &quot;phantom_b&quot;: [], &quot;pasta&quot;: {&quot;threat_analysis&quot;: &quot;Connector credentials open source databases and SaaS apps that hold the business data.&quot;, &quot;weakness&quot;: &quot;Secrets held in Fivetran with unclear owners, open network paths and loose agent placement.&quot;, &quot;attack_path&quot;: &quot;Reuse a connector secret, or point a pipeline at a destination you control.&quot;, &quot;impact&quot;: &quot;Bulk copy of source data outside approved systems.&quot;}, &quot;incidents&quot;: []}, &quot;t4&quot;: {&quot;title&quot;: &quot;A pipeline diverges from its approved operation&quot;, &quot;impact&quot;: &quot;A failed sync, unexpected column or missing log can conceal data loss or excess collection.&quot;, &quot;description&quot;: &quot;A sync fails, a new column with personal data starts replicating, or log delivery stops, and nobody notices because sync status and logs are not watched.&quot;, &quot;target&quot;: &quot;asset-4&quot;, &quot;marker&quot;: &quot;boundary-4&quot;, &quot;path&quot;: [&quot;cross-4&quot;, &quot;apply-4&quot;, &quot;reach-4&quot;], &quot;stride&quot;: [&quot;Tampering&quot;, &quot;Repudiation&quot;, &quot;Information disclosure&quot;], &quot;attack&quot;: [{&quot;id&quot;: &quot;T1685.002&quot;, &quot;tactic&quot;: &quot;Defense Impairment&quot;}, {&quot;id&quot;: &quot;T1565.001&quot;, &quot;tactic&quot;: &quot;Impact&quot;}], &quot;atlas&quot;: [], &quot;phantom_b&quot;: [], &quot;pasta&quot;: {&quot;threat_analysis&quot;: &quot;Quiet pipeline drift hides both data loss and extra collection.&quot;, &quot;weakness&quot;: &quot;No external logs, no status checks and raw sensitive columns.&quot;, &quot;attack_path&quot;: &quot;Change a sync or stop log delivery and rely on no one watching.&quot;, &quot;impact&quot;: &quot;Missing data, excess personal data in the warehouse and no record of why.&quot;}, &quot;incidents&quot;: []}}, &quot;controls&quot;: {&quot;1.1&quot;: {&quot;at&quot;: [&quot;boundary-1&quot;], &quot;coverage&quot;: {&quot;t1&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t1&quot;: &quot;SAML moves dashboard sign-in to the IdP and its MFA.&quot;}, &quot;basis&quot;: &quot;SAML can place dashboard access under the assigned identity provider.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-APA&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings/sso&quot;, &quot;configuration&quot;: &quot;The identity owner records IdP metadata, signing configuration and covered users.&quot;, &quot;functional&quot;: &quot;Reconcile an existing Fivetran login with an IdP assertion.&quot;, &quot;trigger&quot;: &quot;At certificate or IdP changes.&quot;, &quot;failure&quot;: &quot;A covered session used an unauthorized identity provider.&quot;, &quot;unknown&quot;: &quot;The reviewed SSO settings do not provide typed effective enforcement for all users.&quot;, &quot;status&quot;: &quot;gap&quot;}}, &quot;1.2&quot;: {&quot;at&quot;: [&quot;boundary-1&quot;], &quot;coverage&quot;: {&quot;t1&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t1&quot;: &quot;Turning off password and other login methods closes the routes around SAML.&quot;}, &quot;basis&quot;: &quot;Closing alternate login methods reduces paths around federation.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-APA&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings/troubleshooting/users-bypass-sso&quot;, &quot;configuration&quot;: &quot;The account owner records SAML, password and Google login options and approved exceptions.&quot;, &quot;functional&quot;: &quot;Review retained sign-in evidence for an account subject to SSO-only policy.&quot;, &quot;trigger&quot;: &quot;On login-policy changes and quarterly.&quot;, &quot;failure&quot;: &quot;A covered user logs in using a disallowed method.&quot;, &quot;unknown&quot;: &quot;An SSO connection alone cannot establish that other methods are closed.&quot;, &quot;status&quot;: &quot;gap&quot;}}, &quot;1.3&quot;: {&quot;at&quot;: [&quot;boundary-2&quot;], &quot;coverage&quot;: {&quot;t2&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t2&quot;: &quot;A low default role means new JIT users start without admin rights.&quot;}, &quot;basis&quot;: &quot;An approved initial role limits the authority available to a newly provisioned user.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-UAP&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://github.com/fivetran/go-fivetran/blob/main/users/common_types.go&quot;, &quot;configuration&quot;: &quot;The account owner binds the named new user to a trusted JIT onboarding case and its independently approved starting role. Vendor configuration reference: https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings/sso&quot;, &quot;functional&quot;: &quot;Match the account creation and first login to the IdP assignment.&quot;, &quot;trigger&quot;: &quot;On JIT onboarding and default-role edits.&quot;, &quot;failure&quot;: &quot;The new user holds a different starting role from approval.&quot;, &quot;unknown&quot;: &quot;A user read without the JIT case cannot establish the source or default for future users.&quot;, &quot;status&quot;: &quot;pack&quot;, &quot;technique&quot;: &quot;monitor-fivetran-1-3-onboarding-role&quot;}}, &quot;1.4&quot;: {&quot;at&quot;: [&quot;boundary-1&quot;], &quot;coverage&quot;: {&quot;t1&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t1&quot;: &quot;Idle timeouts end unattended or stolen sessions sooner.&quot;}, &quot;basis&quot;: &quot;Idle session limits shorten the period of unattended dashboard access.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-ST&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings&quot;, &quot;configuration&quot;: &quot;The account owner captures the timeout for the eligible account and the date of enforcement.&quot;, &quot;functional&quot;: &quot;Compare existing qualifying idle sessions to their logout times.&quot;, &quot;trigger&quot;: &quot;After session-policy changes and quarterly.&quot;, &quot;failure&quot;: &quot;A session exceeds the approved idle threshold.&quot;, &quot;unknown&quot;: &quot;No typed timeout readback for this account was verified. Last login does not establish expiration.&quot;, &quot;status&quot;: &quot;gap&quot;}}, &quot;2.1&quot;: {&quot;at&quot;: [&quot;boundary-2&quot;], &quot;coverage&quot;: {&quot;t2&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t2&quot;: &quot;Least account roles keep most users away from pipeline administration.&quot;}, &quot;basis&quot;: &quot;An account role constrains access to Fivetran administration.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-UAP&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://github.com/fivetran/go-fivetran/blob/main/users/common_types.go&quot;, &quot;configuration&quot;: &quot;The access owner reconciles the named user\u2019s role with approved duties.&quot;, &quot;functional&quot;: &quot;Review an existing account action against the permissions behind that role.&quot;, &quot;trigger&quot;: &quot;At role changes and monthly.&quot;, &quot;failure&quot;: &quot;The recorded account role differs from the approved role.&quot;, &quot;unknown&quot;: &quot;Destination and connection grants may add rights.&quot;, &quot;status&quot;: &quot;pack&quot;, &quot;technique&quot;: &quot;monitor-fivetran-2-1-account-role&quot;}}, &quot;2.2&quot;: {&quot;at&quot;: [&quot;boundary-2&quot;], &quot;coverage&quot;: {&quot;t2&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t2&quot;: &quot;Reviewing team roles stops permissions spreading quietly through membership.&quot;}, &quot;basis&quot;: &quot;Team roles can distribute permissions beyond individual assignments.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-UAP&quot;}, {&quot;id&quot;: &quot;D3-UGPH&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://github.com/fivetran/go-fivetran/blob/main/teams/common_types.go&quot;, &quot;configuration&quot;: &quot;The team owner reconciles the named team\u2019s assigned role with its delegated responsibilities.&quot;, &quot;functional&quot;: &quot;Review existing member actions together with membership and inherited assignments.&quot;, &quot;trigger&quot;: &quot;After team reorganizations and monthly.&quot;, &quot;failure&quot;: &quot;The team\u2019s role differs from its approval.&quot;, &quot;unknown&quot;: &quot;A team role does not enumerate members or prove least privilege.&quot;, &quot;status&quot;: &quot;pack&quot;, &quot;technique&quot;: &quot;monitor-fivetran-2-2-team-role&quot;}}, &quot;2.3&quot;: {&quot;at&quot;: [&quot;boundary-2&quot;], &quot;coverage&quot;: {&quot;t2&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t2&quot;: &quot;SCIM deactivates users when the IdP removes them, ending standing access.&quot;}, &quot;basis&quot;: &quot;Deactivation reduces standing access after an IdP lifecycle decision.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-UAP&quot;}, {&quot;id&quot;: &quot;D3-AL&quot;, &quot;fit&quot;: &quot;Closest fit: deprovisioning disables the account when the directory removes the user.&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://github.com/fivetran/go-fivetran/blob/main/users/common_types.go&quot;, &quot;configuration&quot;: &quot;The provisioning owner compares one account\u2019s active flag to the IdP lifecycle record. Vendor configuration reference: https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings/scim&quot;, &quot;functional&quot;: &quot;Check the corresponding deprovisioning history and remaining sessions after departure.&quot;, &quot;trigger&quot;: &quot;At departures and daily during reconciliation.&quot;, &quot;failure&quot;: &quot;A retained user has a different active state than expected.&quot;, &quot;unknown&quot;: &quot;Missing user records are inconclusive. SCIM does not map IdP groups to Fivetran team roles.&quot;, &quot;status&quot;: &quot;pack&quot;, &quot;technique&quot;: &quot;monitor-fivetran-2-3-account-state&quot;}}, &quot;3.1&quot;: {&quot;at&quot;: [&quot;boundary-3&quot;], &quot;coverage&quot;: {&quot;t3&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t3&quot;: &quot;Tracking who owns each connection credential exposes ones tied to the wrong person.&quot;}, &quot;basis&quot;: &quot;Tracking connection ownership helps identify a credential tied to the wrong operator.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-CI&quot;, &quot;fit&quot;: &quot;Closest fit: it inventories connection credentials and their owners.&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://github.com/fivetran/go-fivetran/blob/main/connections/common_types.go&quot;, &quot;configuration&quot;: &quot;The integration owner binds connection and destination group to approved connected_by metadata. Omit credential material.&quot;, &quot;functional&quot;: &quot;Check the source system\u2019s existing authentication and rotation records for the actual principal.&quot;, &quot;trigger&quot;: &quot;At owner changes or credential rotation.&quot;, &quot;failure&quot;: &quot;The captured connection identifies an unapproved connecting user.&quot;, &quot;unknown&quot;: &quot;The connecting user cannot establish source account privileges or current credential storage.&quot;, &quot;status&quot;: &quot;pack&quot;, &quot;technique&quot;: &quot;monitor-fivetran-3-1-connected-by&quot;}}, &quot;3.2&quot;: {&quot;at&quot;: [&quot;boundary-3&quot;], &quot;coverage&quot;: {&quot;t3&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t3&quot;: &quot;SSH tunnels, private links or IP allowlists keep connector traffic on approved routes.&quot;}, &quot;basis&quot;: &quot;A connection\u2019s networking method identifies which transport boundary applies.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-ITF&quot;}, {&quot;id&quot;: &quot;D3-ET&quot;, &quot;fit&quot;: &quot;Closest fit for SSH tunnels and private links.&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://github.com/fivetran/go-fivetran/blob/main/connections/common_types.go&quot;, &quot;configuration&quot;: &quot;The network owner compares the named connection\u2019s networking method with the private or public route decision.&quot;, &quot;functional&quot;: &quot;Review retained network or private-endpoint evidence for an actual sync.&quot;, &quot;trigger&quot;: &quot;On endpoint changes and quarterly.&quot;, &quot;failure&quot;: &quot;The recorded networking method differs from the approved route.&quot;, &quot;unknown&quot;: &quot;This readback omits source firewall rules and observed traffic.&quot;, &quot;status&quot;: &quot;pack&quot;, &quot;technique&quot;: &quot;monitor-fivetran-3-2-network-method&quot;}}, &quot;3.3&quot;: {&quot;at&quot;: [&quot;boundary-3&quot;], &quot;coverage&quot;: {&quot;t3&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t3&quot;: &quot;Destination roles limit who can change where data lands.&quot;}, &quot;basis&quot;: &quot;Destination-group roles constrain who may administer a destination.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-UAP&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://github.com/fivetran/go-fivetran/blob/main/users/user_group_membership_details.go&quot;, &quot;configuration&quot;: &quot;The destination owner binds a user, destination group and assigned role to its approval.&quot;, &quot;functional&quot;: &quot;Correlate an existing destination configuration change with effective grants and warehouse audit history.&quot;, &quot;trigger&quot;: &quot;At destination grant changes and monthly.&quot;, &quot;failure&quot;: &quot;The selected destination-group role differs from the access register.&quot;, &quot;unknown&quot;: &quot;The group grant does not establish database account privilege, TLS or encryption at rest.&quot;, &quot;status&quot;: &quot;pack&quot;, &quot;technique&quot;: &quot;monitor-fivetran-3-3-destination-grant&quot;}}, &quot;3.4&quot;: {&quot;at&quot;: [&quot;boundary-3&quot;], &quot;coverage&quot;: {&quot;t3&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t3&quot;: &quot;An external secret manager keeps connector secrets in your custody, where you can rotate and revoke them.&quot;}, &quot;basis&quot;: &quot;An external secret manager can centralize custody of connector secrets.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-CH&quot;, &quot;fit&quot;: &quot;Closest fit: it protects stored credentials. D3FEND has no external secret store technique.&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://fivetran.com/docs/developer-resources/rest-api/api-reference/external-secrets-managers/get-esm-details&quot;, &quot;configuration&quot;: &quot;The secrets owner reconciles the registered manager type with the approved provider for its instance ID. Omit provider config.&quot;, &quot;functional&quot;: &quot;Review provider-side access and rotation evidence for the particular connector reference.&quot;, &quot;trigger&quot;: &quot;At secret reference changes and quarterly.&quot;, &quot;failure&quot;: &quot;The registered manager type differs from the approved provider.&quot;, &quot;unknown&quot;: &quot;A registered instance does not prove the connection uses it, provider permissions or rotation.&quot;, &quot;status&quot;: &quot;pack&quot;, &quot;technique&quot;: &quot;monitor-fivetran-3-4-secret-provider&quot;}}, &quot;3.5&quot;: {&quot;at&quot;: [&quot;boundary-3&quot;], &quot;coverage&quot;: {&quot;t3&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t3&quot;: &quot;Binding each agent to its group keeps hybrid deployments running only where approved.&quot;}, &quot;basis&quot;: &quot;Binding the agent to its intended group helps constrain where a hybrid deployment runs.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-AA&quot;, &quot;fit&quot;: &quot;Closest fit: it ties each hybrid agent to an authorized identity and group.&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://github.com/fivetran/go-fivetran/blob/main/hybrid_deployment_agent/common_types.go&quot;, &quot;configuration&quot;: &quot;The platform owner compares the registered agent ID and group with the deployment inventory.&quot;, &quot;functional&quot;: &quot;Review recent agent use and host-side patch or isolation evidence.&quot;, &quot;trigger&quot;: &quot;At registration, reassignment and monthly.&quot;, &quot;failure&quot;: &quot;The agent belongs to an unapproved group.&quot;, &quot;unknown&quot;: &quot;Registration cannot prove host configuration or runtime health.&quot;, &quot;status&quot;: &quot;pack&quot;, &quot;technique&quot;: &quot;monitor-fivetran-3-5-agent-group&quot;}}, &quot;4.1&quot;: {&quot;at&quot;: [&quot;boundary-4&quot;], &quot;coverage&quot;: {&quot;t4&quot;: &quot;detects&quot;}, &quot;coverage_notes&quot;: {&quot;t4&quot;: &quot;External log delivery keeps evidence outside Fivetran and shows when events stop arriving.&quot;}, &quot;basis&quot;: &quot;A configured external log service can deliver evidence outside Fivetran.&quot;, &quot;d3fend&quot;: [], &quot;d3fend_note&quot;: &quot;D3FEND has no technique for forwarding SaaS audit logs to an external store.&quot;, &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://github.com/fivetran/go-fivetran/blob/main/external_logging/common_types.go&quot;, &quot;configuration&quot;: &quot;The audit owner compares the known log service\u2019s enabled flag with the export decision and confirms plan entitlement.&quot;, &quot;functional&quot;: &quot;Reconcile an existing sync or admin event with its retained copy at the log destination.&quot;, &quot;trigger&quot;: &quot;After log configuration changes and weekly.&quot;, &quot;failure&quot;: &quot;The export is disabled contrary to approval.&quot;, &quot;unknown&quot;: &quot;Enablement does not establish delivery or complete event coverage.&quot;, &quot;status&quot;: &quot;pack&quot;, &quot;technique&quot;: &quot;monitor-fivetran-4-1-log-enabled&quot;}}, &quot;4.2&quot;: {&quot;at&quot;: [&quot;boundary-4&quot;], &quot;coverage&quot;: {&quot;t4&quot;: &quot;detects&quot;}, &quot;coverage_notes&quot;: {&quot;t4&quot;: &quot;Status snapshots flag failed or paused syncs for investigation.&quot;}, &quot;basis&quot;: &quot;A connection status snapshot can identify a sync that needs investigation.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-APM&quot;, &quot;fit&quot;: &quot;Closest fit: it watches the health of a running service, here each sync.&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://github.com/fivetran/go-fivetran/blob/main/connections/common_types.go&quot;, &quot;configuration&quot;: &quot;The pipeline owner records the expected update state for a known connection and review interval.&quot;, &quot;functional&quot;: &quot;Reconcile a captured status with run history and the latest expected destination data.&quot;, &quot;trigger&quot;: &quot;After schedule changes and each SLA review.&quot;, &quot;failure&quot;: &quot;The reported update state conflicts with the expected outcome.&quot;, &quot;unknown&quot;: &quot;A status snapshot alone omits row completeness and duration.&quot;, &quot;status&quot;: &quot;pack&quot;, &quot;technique&quot;: &quot;monitor-fivetran-4-2-update-state&quot;}}, &quot;4.3&quot;: {&quot;at&quot;: [&quot;boundary-4&quot;], &quot;coverage&quot;: {&quot;t4&quot;: &quot;limits&quot;}, &quot;coverage_notes&quot;: {&quot;t4&quot;: &quot;Hashing a selected column keeps its raw value out of the destination.&quot;}, &quot;basis&quot;: &quot;Hashing a selected non-key column can reduce destination exposure.&quot;, &quot;d3fend&quot;: [{&quot;id&quot;: &quot;D3-CNS&quot;, &quot;fit&quot;: &quot;Closest fit: the raw value is replaced by its hash before it reaches the destination.&quot;}], &quot;public_use&quot;: [], &quot;monitoring&quot;: {&quot;source&quot;: &quot;https://github.com/fivetran/go-fivetran/blob/main/connections/connection_schema_config_column.go&quot;, &quot;configuration&quot;: &quot;The data owner binds the connection, schema and table capture to a selected column and its approved hashing requirement. Column configuration reference: https://fivetran.com/docs/developer-resources/rest-api/api-reference/connection-schema/connection-column-config&quot;, &quot;functional&quot;: &quot;Inspect a retained destination validation for the same column without collecting sensitive values.&quot;, &quot;trigger&quot;: &quot;At schema changes and monthly.&quot;, &quot;failure&quot;: &quot;The selected column\u2019s hashed flag differs from its classification.&quot;, &quot;unknown&quot;: &quot;A renamed column, missing flag or unconfirmed table scope is unknown. Existing replicated copies need separate review.&quot;, &quot;status&quot;: &quot;pack&quot;, &quot;technique&quot;: &quot;monitor-fivetran-4-3-column-hashed&quot;}}}, &quot;guide_gaps&quot;: [&quot;The account API can identify the system key used by an integration. Inventory of account-level system keys is separate from the guide\u2019s connector credential controls. https://github.com/fivetran/go-fivetran/blob/main/account/account_info.go&quot;]}"
+        data-taxonomy="{&quot;versions&quot;: {&quot;attack&quot;: &quot;Enterprise ATT&amp;CK 20.1&quot;, &quot;atlas&quot;: &quot;ATLAS 2026.11&quot;, &quot;d3fend&quot;: &quot;D3FEND 1.6.0&quot;}, &quot;campaign&quot;: null, &quot;techniques&quot;: {&quot;T1003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;OS Credential Dumping&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1003.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;LSASS Memory&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1003/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1005&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Data from Local System&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1005/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1006&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Direct Volume Access&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1006/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1020&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Automated Exfiltration&quot;, &quot;tactics&quot;: [&quot;Exfiltration&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1020/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1021&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Remote Services&quot;, &quot;tactics&quot;: [&quot;Lateral Movement&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1021/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1021.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;SMB/Windows Admin Shares&quot;, &quot;tactics&quot;: [&quot;Lateral Movement&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1021/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1021.004&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;SSH&quot;, &quot;tactics&quot;: [&quot;Lateral Movement&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1021/004/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1036.005&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Match Legitimate Resource Name or Location&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1036/005/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1040&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Network Sniffing&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;, &quot;Discovery&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1040/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1053&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Scheduled Task/Job&quot;, &quot;tactics&quot;: [&quot;Execution&quot;, &quot;Persistence&quot;, &quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1053/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1056&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Input Capture&quot;, &quot;tactics&quot;: [&quot;Collection&quot;, &quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1056/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1059&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Command and Scripting Interpreter&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1059/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1059.004&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Unix Shell&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1059/004/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1059.006&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Python&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1059/006/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1059.007&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;JavaScript&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1059/007/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1059.009&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud API&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1059/009/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1068&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Exploitation for Privilege Escalation&quot;, &quot;tactics&quot;: [&quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1068/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1070&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Indicator Removal&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1070/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1070.008&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Clear Mailbox Data&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1070/008/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1071&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Application Layer Protocol&quot;, &quot;tactics&quot;: [&quot;Command and Control&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1071/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1071.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Web Protocols&quot;, &quot;tactics&quot;: [&quot;Command and Control&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1071/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1071.004&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;DNS&quot;, &quot;tactics&quot;: [&quot;Command and Control&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1071/004/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1072&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Software Deployment Tools&quot;, &quot;tactics&quot;: [&quot;Execution&quot;, &quot;Lateral Movement&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1072/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1078&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Valid Accounts&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;, &quot;Persistence&quot;, &quot;Privilege Escalation&quot;, &quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1078/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1078.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Default Accounts&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;, &quot;Persistence&quot;, &quot;Privilege Escalation&quot;, &quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1078/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1078.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Domain Accounts&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;, &quot;Persistence&quot;, &quot;Privilege Escalation&quot;, &quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1078/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1078.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Local Accounts&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;, &quot;Persistence&quot;, &quot;Privilege Escalation&quot;, &quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1078/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1078.004&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud Accounts&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;, &quot;Persistence&quot;, &quot;Privilege Escalation&quot;, &quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1078/004/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1080&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Taint Shared Content&quot;, &quot;tactics&quot;: [&quot;Lateral Movement&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1080/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1098&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Account Manipulation&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;, &quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1098/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1098.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Additional Cloud Credentials&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;, &quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1098/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1098.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Additional Cloud Roles&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;, &quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1098/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1098.005&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Device Registration&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;, &quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1098/005/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1105&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Ingress Tool Transfer&quot;, &quot;tactics&quot;: [&quot;Command and Control&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1105/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1110&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Brute Force&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1110/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1110.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Password Guessing&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1110/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1110.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Password Cracking&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1110/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1110.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Password Spraying&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1110/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1110.004&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Credential Stuffing&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1110/004/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1113&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Screen Capture&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1113/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1114.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Remote Email Collection&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1114/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1114.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Email Forwarding Rule&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1114/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1119&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Automated Collection&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1119/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1123&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Audio Capture&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1123/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1125&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Video Capture&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1125/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1133&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;External Remote Services&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;, &quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1133/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1136.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud Account&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1136/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1176&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Software Extensions&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1176/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1176.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Browser Extensions&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1176/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1176.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;IDE Extensions&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1176/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1185&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Browser Session Hijacking&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1185/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1189&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Drive-by Compromise&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1189/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1190&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Exploit Public-Facing Application&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1190/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1195&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Supply Chain Compromise&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1195/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1195.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Compromise Software Dependencies and Development Tools&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1195/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1195.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Compromise Software Supply Chain&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1195/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1199&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Trusted Relationship&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1199/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1200&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Hardware Additions&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1200/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1203&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Exploitation for Client Execution&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1203/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1204.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Malicious File&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1204/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1204.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Malicious Image&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1204/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1210&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Exploitation of Remote Services&quot;, &quot;tactics&quot;: [&quot;Lateral Movement&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1210/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1213&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Data from Information Repositories&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1213/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1213.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Confluence&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1213/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1213.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Sharepoint&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1213/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1213.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Code Repositories&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1213/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1213.004&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Customer Relationship Management Software&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1213/004/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1213.005&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Messaging Applications&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1213/005/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1213.006&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Databases&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1213/006/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1217&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Browser Information Discovery&quot;, &quot;tactics&quot;: [&quot;Discovery&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1217/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1219&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Remote Access Tools&quot;, &quot;tactics&quot;: [&quot;Command and Control&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1219/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1484&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Domain or Tenant Policy Modification&quot;, &quot;tactics&quot;: [&quot;Defense Impairment&quot;, &quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1484/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1484.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Trust Modification&quot;, &quot;tactics&quot;: [&quot;Defense Impairment&quot;, &quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1484/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1485&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Data Destruction&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1485/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1486&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Data Encrypted for Impact&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1486/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1490&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Inhibit System Recovery&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1490/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1496&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Resource Hijacking&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1496/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1496.004&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud Service Hijacking&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1496/004/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1498&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Network Denial of Service&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1498/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1499&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Endpoint Denial of Service&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1499/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1499.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Application Exhaustion Flood&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1499/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1525&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Implant Internal Image&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1525/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1528&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Steal Application Access Token&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1528/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1530&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Data from Cloud Storage&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1530/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1534&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Internal Spearphishing&quot;, &quot;tactics&quot;: [&quot;Lateral Movement&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1534/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1537&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Transfer Data to Cloud Account&quot;, &quot;tactics&quot;: [&quot;Exfiltration&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1537/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1538&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud Service Dashboard&quot;, &quot;tactics&quot;: [&quot;Discovery&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1538/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1539&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Steal Web Session Cookie&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1539/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1542.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Bootkit&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;, &quot;Persistence&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1542/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1546&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Event Triggered Execution&quot;, &quot;tactics&quot;: [&quot;Privilege Escalation&quot;, &quot;Persistence&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1546/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1546.004&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Unix Shell Configuration Modification&quot;, &quot;tactics&quot;: [&quot;Privilege Escalation&quot;, &quot;Persistence&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1546/004/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1548.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Sudo and Sudo Caching&quot;, &quot;tactics&quot;: [&quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1548/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1550.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Application Access Token&quot;, &quot;tactics&quot;: [&quot;Lateral Movement&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1550/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1550.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Pass the Hash&quot;, &quot;tactics&quot;: [&quot;Lateral Movement&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1550/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1550.004&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Web Session Cookie&quot;, &quot;tactics&quot;: [&quot;Lateral Movement&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1550/004/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1552&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Unsecured Credentials&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1552/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1552.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Credentials In Files&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1552/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1552.004&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Private Keys&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1552/004/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1552.005&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud Instance Metadata API&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1552/005/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1552.008&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Chat Messages&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1552/008/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1555&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Credentials from Password Stores&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1555/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1555.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Credentials from Web Browsers&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1555/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1555.005&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Password Managers&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1555/005/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1555.006&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud Secrets Management Stores&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1555/006/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1556&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Modify Authentication Process&quot;, &quot;tactics&quot;: [&quot;Defense Impairment&quot;, &quot;Persistence&quot;, &quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1556/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1556.006&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Multi-Factor Authentication&quot;, &quot;tactics&quot;: [&quot;Defense Impairment&quot;, &quot;Persistence&quot;, &quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1556/006/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1556.009&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Conditional Access Policies&quot;, &quot;tactics&quot;: [&quot;Defense Impairment&quot;, &quot;Persistence&quot;, &quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1556/009/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1557&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Adversary-in-the-Middle&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;, &quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1557/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1557.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Name Resolution Poisoning and SMB Relay&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;, &quot;Collection&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1557/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1564.008&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Email Hiding Rules&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1564/008/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1564.012&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;File/Path Exclusions&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1564/012/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1565&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Data Manipulation&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1565/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1565.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Stored Data Manipulation&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1565/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1565.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Transmitted Data Manipulation&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1565/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1566&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Phishing&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1566/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1566.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Spearphishing Attachment&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1566/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1566.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Spearphishing Link&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1566/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1566.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Spearphishing via Service&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1566/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1567&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Exfiltration Over Web Service&quot;, &quot;tactics&quot;: [&quot;Exfiltration&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1567/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1567.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Exfiltration to Cloud Storage&quot;, &quot;tactics&quot;: [&quot;Exfiltration&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1567/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1570&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Lateral Tool Transfer&quot;, &quot;tactics&quot;: [&quot;Lateral Movement&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1570/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1572&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Protocol Tunneling&quot;, &quot;tactics&quot;: [&quot;Command and Control&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1572/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1573&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Encrypted Channel&quot;, &quot;tactics&quot;: [&quot;Command and Control&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1573/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1580&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud Infrastructure Discovery&quot;, &quot;tactics&quot;: [&quot;Discovery&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1580/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1584.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Domains&quot;, &quot;tactics&quot;: [&quot;Resource Development&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1584/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1586.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Email Accounts&quot;, &quot;tactics&quot;: [&quot;Resource Development&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1586/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1586.003&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud Accounts&quot;, &quot;tactics&quot;: [&quot;Resource Development&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1586/003/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1593&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Search Open Websites/Domains&quot;, &quot;tactics&quot;: [&quot;Reconnaissance&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1593/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1593.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Search Engines&quot;, &quot;tactics&quot;: [&quot;Reconnaissance&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1593/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1595&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Active Scanning&quot;, &quot;tactics&quot;: [&quot;Reconnaissance&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1595/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1598.004&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Spearphishing Voice&quot;, &quot;tactics&quot;: [&quot;Reconnaissance&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1598/004/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1606&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Forge Web Credentials&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1606/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1606.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Web Cookies&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1606/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1606.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;SAML Tokens&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1606/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1611&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Escape to Host&quot;, &quot;tactics&quot;: [&quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1611/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1619&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud Storage Object Discovery&quot;, &quot;tactics&quot;: [&quot;Discovery&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1619/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1621&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Multi-Factor Authentication Request Generation&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1621/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1648&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Serverless Execution&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1648/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1651&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud Administration Command&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1651/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1657&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Financial Theft&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1657/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1659&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Content Injection&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;, &quot;Command and Control&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1659/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1666&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Modify Cloud Resource Hierarchy&quot;, &quot;tactics&quot;: [&quot;Defense Impairment&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1666/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1671&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud Application Integration&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1671/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1677&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Poisoned Pipeline Execution&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1677/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1684.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Impersonation&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1684/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1684.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Email Spoofing&quot;, &quot;tactics&quot;: [&quot;Stealth&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1684/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1685&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Disable or Modify Tools&quot;, &quot;tactics&quot;: [&quot;Defense Impairment&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1685/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1685.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Disable or Modify Windows Event Log&quot;, &quot;tactics&quot;: [&quot;Defense Impairment&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1685/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1685.002&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Disable or Modify Cloud Log&quot;, &quot;tactics&quot;: [&quot;Defense Impairment&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1685/002/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1685.005&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Clear Windows Event Logs&quot;, &quot;tactics&quot;: [&quot;Defense Impairment&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1685/005/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1686.001&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Cloud Firewall&quot;, &quot;tactics&quot;: [&quot;Defense Impairment&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1686/001/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1689&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Downgrade Attack&quot;, &quot;tactics&quot;: [&quot;Defense Impairment&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1689/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1698&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Indirect Prompt Injection&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1698/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;T1699&quot;: {&quot;catalog&quot;: &quot;attack&quot;, &quot;name&quot;: &quot;Direct Prompt Injection&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://attack.mitre.org/techniques/T1699/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0007&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Discover AI Artifacts&quot;, &quot;tactics&quot;: [&quot;Discovery&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0007&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0010&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Supply Chain Compromise&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0010&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0010.001&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Supply Chain Compromise: Software&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0010.001&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0010.003&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Supply Chain Compromise: Model Repository&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0010.003&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0010.005&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Supply Chain Compromise: AI Agent Tool&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0010.005&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0011.000&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;User Execution: Unsafe AI Artifacts&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0011.000&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0011.002&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;User Execution: Poisoned AI Agent Tool&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0011.002&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0012&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Valid Accounts&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;, &quot;Lateral Movement&quot;, &quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0012&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0025&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Exfiltration via Cyber Means&quot;, &quot;tactics&quot;: [&quot;Exfiltration&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0025&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0034&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Cost Harvesting&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0034&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0034.002&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Cost Harvesting: Agentic Resource Consumption&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0034.002&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0035&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;AI Artifact Collection&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0035&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0036&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Data from Information Repositories&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0036&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0040&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;AI Model Inference API Access&quot;, &quot;tactics&quot;: [&quot;AI Model Access&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0040&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0047&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;AI-Enabled Product or Service&quot;, &quot;tactics&quot;: [&quot;AI Model Access&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0047&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0048.000&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;External Harms: Financial Harm&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0048.000&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0050&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Command and Scripting Interpreter&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0050&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0051&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;LLM Prompt Injection&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0051&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0051.000&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;LLM Prompt Injection: Direct&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0051.000&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0051.001&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;LLM Prompt Injection: Indirect&quot;, &quot;tactics&quot;: [&quot;Execution&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0051.001&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0053&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;AI Agent Tool Invocation&quot;, &quot;tactics&quot;: [&quot;Execution&quot;, &quot;Lateral Movement&quot;, &quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0053&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0054&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;LLM Jailbreak&quot;, &quot;tactics&quot;: [&quot;Defense Evasion&quot;, &quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0054&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0055&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Unsecured Credentials&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0055&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0068&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;LLM Prompt Obfuscation&quot;, &quot;tactics&quot;: [&quot;Defense Evasion&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0068&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0070&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;RAG Poisoning&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0070&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0077&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;LLM Response Rendering&quot;, &quot;tactics&quot;: [&quot;Exfiltration&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0077&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0080&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;AI Agent Context Poisoning&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0080&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0080.000&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;AI Agent Context Poisoning: Memory&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0080.000&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0081&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Modify AI Agent Configuration&quot;, &quot;tactics&quot;: [&quot;Defense Evasion&quot;, &quot;Persistence&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0081&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0083&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Credentials from AI Agent Configuration&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0083&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0084&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Discover AI Agent Configuration&quot;, &quot;tactics&quot;: [&quot;Discovery&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0084&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0085&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Data from AI Services&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0085&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0085.000&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Data from AI Services: RAG Databases&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0085.000&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0085.001&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Data from AI Services: AI Agent Tools&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0085.001&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0085.002&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Data from AI Services: Conversation Context and Memory&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0085.002&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0085.003&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Data from AI Services: System Instructions&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0085.003&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0086&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Exfiltration via AI Agent Tool Invocation&quot;, &quot;tactics&quot;: [&quot;Exfiltration&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0086&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0091.000&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Use Alternate Authentication Material: Application Access Token&quot;, &quot;tactics&quot;: [&quot;Lateral Movement&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0091.000&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0093&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Prompt Infiltration via Public-Facing Application&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;, &quot;Persistence&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0093&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0098&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;AI Agent Tool Credential Harvesting&quot;, &quot;tactics&quot;: [&quot;Credential Access&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0098&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0101&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Data Destruction via AI Agent Tool Invocation&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0101&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0105&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Escape to Host&quot;, &quot;tactics&quot;: [&quot;Privilege Escalation&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0105&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0110&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;AI Agent Tool Poisoning&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0110&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0110.001&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;AI Agent Tool Poisoning: Implementation&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0110.001&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0112.000&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Machine Compromise: Local AI Agent&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0112.000&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0130&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;AI Agent Response Biasing&quot;, &quot;tactics&quot;: [&quot;Impact&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0130&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0132&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Misconfigured or Publicly Exposed AI Services&quot;, &quot;tactics&quot;: [&quot;Initial Access&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0132&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0136&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Exfiltration via AI User Interface&quot;, &quot;tactics&quot;: [&quot;Exfiltration&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0136&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0137.003&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Training Data Information from AI Models: Extract Memorized Data&quot;, &quot;tactics&quot;: [&quot;Collection&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0137.003&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;AML.T0142&quot;: {&quot;catalog&quot;: &quot;atlas&quot;, &quot;name&quot;: &quot;Event Triggered Execution&quot;, &quot;tactics&quot;: [&quot;Persistence&quot;], &quot;url&quot;: &quot;https://atlas.mitre.org/techniques/AML.T0142&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-AA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Agent Authentication&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:AgentAuthentication/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-ACH&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Application Configuration Hardening&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ApplicationConfigurationHardening/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-AI&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Asset Inventory&quot;, &quot;tactics&quot;: [&quot;Model&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:AssetInventory/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-AL&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Account Locking&quot;, &quot;tactics&quot;: [&quot;Evict&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:AccountLocking/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-AM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Access Modeling&quot;, &quot;tactics&quot;: [&quot;Model&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:AccessModeling/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-AMED&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Access Mediation&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:AccessMediation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-ANAA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Administrative Network Activity Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:AdministrativeNetworkActivityAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-ANCI&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Authentication Cache Invalidation&quot;, &quot;tactics&quot;: [&quot;Evict&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:AuthenticationCacheInvalidation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-ANET&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Authentication Event Thresholding&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:AuthenticationEventThresholding/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-APA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Access Policy Administration&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:AccessPolicyAdministration/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-APM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Application Performance Monitoring&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ApplicationPerformanceMonitoring/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-AVE&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Asset Vulnerability Enumeration&quot;, &quot;tactics&quot;: [&quot;Model&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:AssetVulnerabilityEnumeration/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-AZET&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Authorization Event Thresholding&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:AuthorizationEventThresholding/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-BA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Bootloader Authentication&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:BootloaderAuthentication/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-BAN&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Biometric Authentication&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:BiometricAuthentication/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Certificate Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:CertificateAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CBAN&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Certificate-based Authentication&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:Certificate-basedAuthentication/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CCSA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Credential Compromise Scope Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:CredentialCompromiseScopeAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CDP&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Change Default Password&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ChangeDefaultPassword/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CE&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Credential Eviction&quot;, &quot;tactics&quot;: [&quot;Evict&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:CredentialEviction/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CERO&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Certificate Rotation&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:CertificateRotation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CF&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Content Filtering&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ContentFiltering/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CFC&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Content Format Conversion&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ContentFormatConversion/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CH&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Credential Hardening&quot;, &quot;tactics&quot;: [&quot;Harden&quot;, &quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:CredentialHardening/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CI&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Configuration Inventory&quot;, &quot;tactics&quot;: [&quot;Model&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ConfigurationInventory/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Content Modification&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ContentModification/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CNE&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Content Excision&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ContentExcision/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CNS&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Content Substitution&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ContentSubstitution/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CP&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Certificate Pinning&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:CertificatePinning/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CQ&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Content Quarantine&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ContentQuarantine/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CR&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Credential Revocation&quot;, &quot;tactics&quot;: [&quot;Evict&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:CredentialRevocation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CRO&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Credential Rotation&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:CredentialRotation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CS&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Credential Scrubbing&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:CredentialScrubbing/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CTS&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Credential Transmission Scoping&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:CredentialTransmissionScoping/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-CV&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Content Validation&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ContentValidation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Dynamic Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DynamicAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DAM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Domain Account Monitoring&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DomainAccountMonitoring/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DEM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Data Exchange Mapping&quot;, &quot;tactics&quot;: [&quot;Model&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DataExchangeMapping/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DENCR&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Disk Encryption&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DiskEncryption/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DI&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Data Inventory&quot;, &quot;tactics&quot;: [&quot;Model&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DataInventory/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DLIC&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Driver Load Integrity Checking&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DriverLoadIntegrityChecking/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DLV&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Domain Logic Validation&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DomainLogicValidation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DNSAL&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;DNS Allowlisting&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DNSAllowlisting/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DNSDL&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;DNS Denylisting&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DNSDenylisting/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DNSTA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;DNS Traffic Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DNSTrafficAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DQSA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Database Query String Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DatabaseQueryStringAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DRA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Disable Remote Access&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DisableRemoteAccess/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-DTP&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Domain Trust Policy&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:DomainTrustPolicy/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-EAL&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Executable Allowlisting&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ExecutableAllowlisting/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-EDL&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Executable Denylisting&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ExecutableDenylisting/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-EF&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Email Filtering&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:EmailFiltering/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-EHB&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Endpoint Health Beacon&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:EndpointHealthBeacon/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-EI&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Execution Isolation&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;, &quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ExecutionIsolation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-ET&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Encrypted Tunnels&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:EncryptedTunnels/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-FA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;File Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;, &quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:FileAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-FAPA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;File Access Pattern Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:FileAccessPatternAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-FCOA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;File Content Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:FileContentAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-FCR&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;File Content Rules&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:FileContentRules/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-FE&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;File Encryption&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:FileEncryption/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-FEV&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;File Eviction&quot;, &quot;tactics&quot;: [&quot;Evict&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:FileEviction/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-FH&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;File Hashing&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:FileHashing/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-FIM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;File Integrity Monitoring&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:FileIntegrityMonitoring/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-HBPI&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Hardware-based Process Isolation&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:Hardware-basedProcessIsolation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-HD&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Homoglyph Detection&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:HomoglyphDetection/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-HDDL&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Hierarchical Domain Denylisting&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:HierarchicalDomainDenylisting/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-HS&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Host Shutdown&quot;, &quot;tactics&quot;: [&quot;Evict&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:HostShutdown/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-IPRA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;IP Reputation Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:IPReputationAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-IRA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Identifier Reputation Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:IdentifierReputationAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-ISVA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Inbound Session Volume Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:InboundSessionVolumeAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-ITF&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Inbound Traffic Filtering&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:InboundTrafficFiltering/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-JFAPA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Job Function Access Pattern Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:JobFunctionAccessPatternAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-KBPI&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Kernel-based Process Isolation&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:Kernel-basedProcessIsolation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-LAM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Local Account Monitoring&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:LocalAccountMonitoring/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-LFAM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Local File Access Mediation&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:LocalFileAccessMediation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-LFP&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Local File Permissions&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:LocalFilePermissions/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-MA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Message Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;, &quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:MessageAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-MAN&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Message Authentication&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:MessageAuthentication/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-MENCR&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Message Encryption&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:MessageEncryption/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-MFA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Multi-factor Authentication&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:Multi-factorAuthentication/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-NAM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Network Access Mediation&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:NetworkAccessMediation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-NI&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Network Isolation&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;, &quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:NetworkIsolation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-NNI&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Network Node Inventory&quot;, &quot;tactics&quot;: [&quot;Model&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:NetworkNodeInventory/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-NRAM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Network Resource Access Mediation&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:NetworkResourceAccessMediation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-NTA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Network Traffic Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;, &quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:NetworkTrafficAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-NTF&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Network Traffic Filtering&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:NetworkTrafficFiltering/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-NTPM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Network Traffic Policy Mapping&quot;, &quot;tactics&quot;: [&quot;Model&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:NetworkTrafficPolicyMapping/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-OE&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Object Eviction&quot;, &quot;tactics&quot;: [&quot;Evict&quot;, &quot;Evict&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ObjectEviction/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-ORA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Operational Risk Assessment&quot;, &quot;tactics&quot;: [&quot;Model&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:OperationalRiskAssessment/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-OSM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Operating System Monitoring&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:OperatingSystemMonitoring/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-OTF&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Outbound Traffic Filtering&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:OutboundTrafficFiltering/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-OTP&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;One-time Password&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:One-timePassword/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-PA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Process Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;, &quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ProcessAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-PBWSAM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Proxy-based Web Server Access Mediation&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:Proxy-basedWebServerAccessMediation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-PH&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Platform Hardening&quot;, &quot;tactics&quot;: [&quot;Harden&quot;, &quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:PlatformHardening/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-PLA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Process Lineage Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ProcessLineageAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-PM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Platform Monitoring&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:PlatformMonitoring/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-PR&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Password Rotation&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:PasswordRotation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-PSA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Process Spawn Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ProcessSpawnAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-PT&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Process Termination&quot;, &quot;tactics&quot;: [&quot;Evict&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ProcessTermination/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-RAPA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Resource Access Pattern Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ResourceAccessPatternAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-RD&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Restore Database&quot;, &quot;tactics&quot;: [&quot;Restore&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:RestoreDatabase/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-RF&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Restore File&quot;, &quot;tactics&quot;: [&quot;Restore&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:RestoreFile/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-RFAM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Remote File Access Mediation&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:RemoteFileAccessMediation/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-RO&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Restore Object&quot;, &quot;tactics&quot;: [&quot;Restore&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:RestoreObject/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-RS&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Restore Software&quot;, &quot;tactics&quot;: [&quot;Restore&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:RestoreSoftware/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-RUAA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Restore User Account Access&quot;, &quot;tactics&quot;: [&quot;Restore&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:RestoreUserAccountAccess/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-SBV&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Service Binary Verification&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ServiceBinaryVerification/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-SCH&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Source Code Hardening&quot;, &quot;tactics&quot;: [&quot;Harden&quot;, &quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:SourceCodeHardening/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-SCP&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;System Configuration Permissions&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:SystemConfigurationPermissions/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-SEA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Script Execution Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ScriptExecutionAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-SJA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Scheduled Job Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ScheduledJobAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-SPP&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Strong Password Policy&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:StrongPasswordPolicy/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-SRA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Sender Reputation Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:SenderReputationAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-ST&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Session Termination&quot;, &quot;tactics&quot;: [&quot;Evict&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:SessionTermination/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-SU&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Software Update&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:SoftwareUpdate/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-SVCDM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Service Dependency Mapping&quot;, &quot;tactics&quot;: [&quot;Model&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:ServiceDependencyMapping/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-SWI&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Software Inventory&quot;, &quot;tactics&quot;: [&quot;Model&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:SoftwareInventory/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-SYSVA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;System Vulnerability Assessment&quot;, &quot;tactics&quot;: [&quot;Model&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:SystemVulnerabilityAssessment/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-TAAN&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Transfer Agent Authentication&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:TransferAgentAuthentication/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-TB&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Token Binding&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:TokenBinding/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-TBA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Token-based Authentication&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:Token-basedAuthentication/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-TBI&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;TPM Boot Integrity&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:TPMBootIntegrity/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-TL&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Trusted Library&quot;, &quot;tactics&quot;: [&quot;Harden&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:TrustedLibrary/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-UA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;URL Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:URLAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-UAP&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;User Account Permissions&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:UserAccountPermissions/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-UBA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;User Behavior Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;, &quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:UserBehaviorAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-UDTA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;User Data Transfer Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:UserDataTransferAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-UGLPA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;User Geolocation Logon Pattern Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:UserGeolocationLogonPatternAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-UGPH&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;User Group Permissions&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:UserGroupPermissions/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-URA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;URL Reputation Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:URLReputationAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-WSAA&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Web Session Activity Analysis&quot;, &quot;tactics&quot;: [&quot;Detect&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:WebSessionActivityAnalysis/&quot;, &quot;status&quot;: &quot;active&quot;}, &quot;D3-WSAM&quot;: {&quot;catalog&quot;: &quot;d3fend&quot;, &quot;name&quot;: &quot;Web Session Access Mediation&quot;, &quot;tactics&quot;: [&quot;Isolate&quot;], &quot;url&quot;: &quot;https://d3fend.mitre.org/technique/d3f:WebSessionAccessMediation/&quot;, &quot;status&quot;: &quot;active&quot;}}}">
+  <div class="tm-head">
+    <div><h2 id="tm-title">Fivetran Threat &amp; Control Model</h2><p id="tm-scope">Fivetran account identity, delegated data movement, connection configuration and sync evidence.</p></div>
+    <div class="tm-head-r">
+      <span class="status-chip status-chip-ai-drafted tm-chip"><svg class="status-icon status-icon-ai-drafted " width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></g><path d="M20 0.5 20.5 1.7 21.7 2.2 20.5 2.7 20 3.9 19.5 2.7 18.3 2.2 19.5 1.7 Z" fill="currentColor" stroke-width="1"></path></svg><span class="status-chip-label">AI Drafted</span></span>
+      <button type="button" class="tm-icon-btn" id="tm-close" aria-label="Close the Threat &amp; Control Model"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+  </div>
+  <div class="tm-bar">
+    <div class="tm-tabs" role="tablist" aria-label="Threat &amp; Control Model views">
+      <button type="button" role="tab" id="tm-tab-d" aria-selected="true" aria-controls="tm-view-d">Diagram</button>
+      <button type="button" role="tab" id="tm-tab-m" aria-selected="false" aria-controls="tm-view-m" tabindex="-1"><span class="tm-t-lg">Coverage matrix</span><span class="tm-t-sm">Matrix</span></button>
+      <button type="button" role="tab" id="tm-tab-p" class="tm-tab-p" aria-selected="false" aria-controls="tm-panel" tabindex="-1">Details</button>
+    </div>
+    <div class="tm-stepper">
+      <button type="button" class="tm-step-btn" id="tm-all" aria-pressed="true"><span class="tm-t-lg">Whole model</span><span class="tm-t-sm">All</span></button>
+      <div class="tm-pick">
+        <label class="tm-pick-l" for="tm-control">Choose a control</label>
+        <div class="tm-pick-r">
+          <button type="button" class="tm-step-btn" data-picker="control" data-step="-1" aria-label="Previous control"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <select class="tm-sel" id="tm-control"><option value="">Choose a control</option></select>
+          <button type="button" class="tm-step-btn" data-picker="control" data-step="1" aria-label="Next control"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </div>
+      <div class="tm-pick">
+        <label class="tm-pick-l" for="tm-threat">Choose a threat</label>
+        <div class="tm-pick-r">
+          <button type="button" class="tm-step-btn" data-picker="threat" data-step="-1" aria-label="Previous threat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <select class="tm-sel" id="tm-threat"><option value="">Choose a threat</option></select>
+          <button type="button" class="tm-step-btn" data-picker="threat" data-step="1" aria-label="Next threat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tm-body">
+    <div class="tm-stage">
+      <div id="tm-view-d" class="tm-view" role="tabpanel" aria-labelledby="tm-tab-d">
+        <div class="tm-cwrap">
+          <div class="tm-canvas" id="tm-canvas"><div id="tm-svg-host"><svg id="tm-graph" role="img" aria-labelledby="tm-graph-title tm-graph-desc"></svg></div></div>
+          <div class="tm-zoom" role="group" aria-label="Zoom the diagram">
+            <button type="button" id="tm-zm-out" aria-label="Zoom out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <button type="button" id="tm-zm-fit" aria-label="Fit the whole diagram">Fit</button>
+            <button type="button" id="tm-zm-in" aria-label="Zoom in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </div>
+        <div class="tm-peek" id="tm-peek" aria-live="polite"></div>
+        <details class="tm-legend-d" id="tm-legend-d" open><summary>Legend</summary>
+          <div class="tm-legend" aria-label="Legend">
+            <span><i class="tm-lg-shape tm-lg-actor"></i>Actor</span><span><i class="tm-lg-shape tm-lg-entry"></i>Entry point</span><span><i class="tm-lg-shape"></i>Component</span><span><i class="tm-lg-shape tm-lg-asset"></i>Data asset</span>
+            <span><i class="tm-lg-enf"><svg width="9" height="10" viewBox="0 0 10 12" aria-hidden="true"><path d="M5 1 1 2.6v3C1 8.4 2.8 10.3 5 11c2.2-.7 4-2.6 4-5.4v-3Z" fill="none" stroke="#fff" stroke-width="1.5"/></svg></i>Configured here</span>
+            <span><i class="tm-lg-ap"></i>Attack path</span><span><i class="tm-lg-mark tm-d-blocks"></i>Blocks</span><span><i class="tm-lg-mark tm-d-limits"></i>Limits</span><span><i class="tm-lg-mark tm-d-detects"></i>Detects</span>
+          </div>
+        </details>
+      </div>
+      <div id="tm-view-m" class="tm-view" role="tabpanel" aria-labelledby="tm-tab-m" hidden><div class="tm-matrix" id="tm-mx"></div></div>
+    </div>
+    <aside class="tm-panel" id="tm-panel" aria-label="Details" aria-live="polite" tabindex="-1"></aside>
+  </div>
+  <template id="tm-notes">
+    <details class="tm-notes">
+      <summary>Scope and mapping caveats</summary>
+      <p>Blocks, limits and detects are proposed coverage judgments. Review the evidence and scope for each control. Suggested review intervals can be adapted to local requirements.</p>
+      <ul><li>ATT&amp;CK, ATLAS and D3FEND ids are checked against ATT&amp;CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&amp;CK records no campaign against Fivetran, so no campaign badge shows.</li><li>ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.</li><li>Account eligibility and connector-specific fields vary. Team, user, destination-group and connection IDs are distinct. The evidence owner must identify the account, role, connection and applicable schema before minimizing any response.</li></ul>
+      
+      <p class="tm-p-h">Gaps in this guide</p>
+      <ul><li>The account API can identify the system key used by an integration. Inventory of account-level system keys is separate from the guide’s connector credential controls. https://github.com/fivetran/go-fivetran/blob/main/account/account_info.go</li></ul>
+      
+    </details>
+  </template>
+</dialog>
+<script src="../assets/js/threat-control-model.js" defer></script>
+
+</main></body></html>

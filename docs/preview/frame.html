@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>frame</title>
+<style>body{margin:0;background:#ddd} iframe{border:0;display:block;background:#fff}</style></head>
+<body><iframe id="f"></iframe>
+<script>
+// frame.html?slug=x&w=390&h=844&hash=threat-control-model
+const q = new URLSearchParams(location.search), f = document.getElementById('f');
+f.width = q.get('w') || 390; f.height = q.get('h') || 844;
+f.src = (q.get('slug') || 'claude-tag') + '.html#' + (q.get('hash') || 'threat-control-model');
+</script></body></html>
