@@ -11,20 +11,23 @@ const fams = new Set();
 let fontReport = 'fonts not checked yet';
 let bad = 0, done = 0, maxLines = 0, wrapped = 0, nodes = 0, maxH = 0;
 function load(slug) { return new Promise(res => { f.onload = () => res(); f.src = slug + '.html'; }); }
-// Loads each face the diagram and page use, and checks the browser decoded the real file
-// (status "loaded") and that it draws differently from the system fallback.
+// Forces every declared face to load and reports, per family, whether one of its faces
+// decoded (status "loaded") and whether text in it measures differently from the fallback.
+// The page's own rules point at /assets/fonts on the live site, which this preview host does
+// not serve, so those copies error here; faces.css carries the same committed files inline.
 async function fontCheck(w, d) {
+  const by = {};
+  for (const ff of [...w.document.fonts]) { try { await ff.load(); } catch (e) {} (by[ff.family.replace(/"/g, '')] ||= []).push(ff.status); }
   const parts = [];
-  for (const [fam, wt] of [['Archivo', 400], ['Archivo', 600], ['Archivo', 800], ['Martian Mono', 400], ['Martian Mono', 700], ['General Sans', 500], ['Satoshi', 500]]) {
-    let st;
-    try { const faces = await w.document.fonts.load(`${wt} 16px "${fam}"`); st = faces.length ? faces.map(x => x.status).join('+') : 'no face'; }
-    catch (e) { st = 'error'; }
+  let ok = true;
+  for (const fam of ['Archivo', 'Martian Mono', 'General Sans', 'Satoshi']) {
     const c = d.createElement('canvas').getContext('2d');
-    c.font = `${wt} 40px "${fam}", monospace`; const a = c.measureText('Hamburgefonstiv 0123').width;
-    c.font = `${wt} 40px monospace`; const b = c.measureText('Hamburgefonstiv 0123').width;
-    parts.push(`${fam} ${wt} ${st}${Math.abs(a - b) > 1 ? '' : ' SAME-AS-FALLBACK'}`);
+    c.font = `600 40px "${fam}", monospace`; const a = c.measureText('Hamburgefonstiv 0123').width;
+    c.font = '600 40px monospace'; const b = c.measureText('Hamburgefonstiv 0123').width;
+    const loaded = (by[fam] || []).includes('loaded'), differs = Math.abs(a - b) > 1;
+    if (!loaded || !differs) ok = false;
+    parts.push(`${fam} ${loaded ? 'loaded' : 'NOT LOADED'}${differs ? '' : ' SAME-AS-FALLBACK'}`);
   }
-  const ok = parts.every(x => / loaded$/.test(x));
   return (ok ? 'FONTS OK: ' : 'FONTS BAD: ') + parts.join(', ');
 }
 async function check(slug) {
