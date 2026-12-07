@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-databricks-com-159b76:
+    title: Databricks release notes, August 2026
+    date: Aug 2026
+    by: Databricks
+    url: https://docs.databricks.com/aws/en/release-notes/product/2026/august
+  vc-docs-databricks-com-c7e29f:
+    title: Databricks release notes, September 2026
+    date: Sep 2026
+    by: Databricks
+    url: https://docs.databricks.com/aws/en/release-notes/product/2026/september
+  vc-docs-databricks-com-750f4e:
+    title: Databricks release notes, November 2026
+    date: Nov 2026
+    by: Databricks
+    url: https://docs.databricks.com/aws/en/release-notes/product/2026/november
+  vc-docs-databricks-com-bfd280:
+    title: Databricks release notes, October 2026
+    date: Undated, read Dec 2026
+    by: Databricks
+    url: https://docs.databricks.com/aws/en/release-notes/product/2026/october
+  vc-docs-databricks-com-5d2351:
+    title: Databricks release notes, December 2026
+    date: Undated, read Dec 2026
+    by: Databricks
+    url: https://docs.databricks.com/aws/en/release-notes/product/2026/december
 scope: Databricks account and workspace controls, Unity Catalog data, compute, secret scopes, and scheduled review.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -208,6 +233,24 @@ controls:
       unknown: Databricks audit metadata alone does not establish the IdP challenge or all available sign-in routes.
       status: gap
   '1.2':
+    changed_since_guide:
+    - note: Service principal OAuth secrets can now be limited to specific API scopes such as sql or jobs, and unused service
+        principal OAuth secrets are deleted automatically after 90 days. Step 3 scopes only PATs; scope the preferred OAuth M2M
+        secrets too.
+      date: Aug 2026
+      sources:
+      - vc-docs-databricks-com-159b76
+      - vc-docs-databricks-com-c7e29f
+    - note: Scope modifiers for PATs and OAuth are now GA. They narrow an API scope to a subset of operations, such as read-only,
+        beyond the API-level scoping the guide describes.
+      date: Nov 2026
+      sources:
+      - vc-docs-databricks-com-750f4e
+    - note: OAuth on-behalf-of for service principals is now GA and on by default. Users with the Service Principal Manager role
+        can act as a service principal through U2M OAuth without an OAuth secret, so review who holds that role.
+      date: Nov 2026
+      sources:
+      - vc-docs-databricks-com-750f4e
     at: [boundary-1]
     coverage:
       t1: limits
@@ -286,6 +329,17 @@ controls:
       status: pack
       technique: monitor-databricks-2-2-column-mask
   '2.3':
+    changed_since_guide:
+    - note: Query text is now masked by default, including SQL-definition keys in system.access.audit. Only account admins and
+        the databricks_pii_access group see the values. Step 2's point about reading commandText now depends on that group.
+      date: Aug 2026
+      sources:
+      - vc-docs-databricks-com-159b76
+    - note: Configurable system table retention is now GA. Account admins set 30 to 3,650 days, with the first 395 days free.
+        This is the setting behind the guide's step to configure the retention period.
+      date: Nov 2026
+      sources:
+      - vc-docs-databricks-com-750f4e
     at: [boundary-4]
     coverage:
       t4: detects
@@ -307,6 +361,13 @@ controls:
       status: pack
       technique: monitor-databricks-2-3-data-audit-action
   '3.1':
+    changed_since_guide:
+    - note: New jobs compute now defaults to Auto access mode instead of Dedicated. Cluster policies that enforce a mode still
+        take precedence, so set the access mode explicitly in the secure policy. Compliance security profile workspaces get this
+        default in December 2026.
+      date: Nov 2026
+      sources:
+      - vc-docs-databricks-com-750f4e
     at: [boundary-3]
     coverage:
       t3: limits
@@ -427,6 +488,12 @@ controls:
       status: pack
       technique: monitor-databricks-4-1-scope-acl
   '4.2':
+    changed_since_guide:
+    - note: External secrets in Unity Catalog (Beta) now connect a schema to AWS Secrets Manager, exposing read-only secrets that
+        are read on demand. This is a native alternative to the integration patterns the control describes.
+      date: Sep 2026
+      sources:
+      - vc-docs-databricks-com-c7e29f
     at: [boundary-2]
     coverage:
       t2: limits
@@ -510,3 +577,13 @@ controls:
 guide_gaps:
 - The Unity Catalog table schema separately exposes a row filter. No dedicated leveled control reviews row-filter function
   assignment and effective rows. https://raw.githubusercontent.com/databricks/databricks-sdk-py/main/databricks/sdk/service/catalog.py
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-03'
+  result: changes
+  sources:
+  - vc-docs-databricks-com-159b76
+  - vc-docs-databricks-com-c7e29f
+  - vc-docs-databricks-com-bfd280
+  - vc-docs-databricks-com-750f4e
+  - vc-docs-databricks-com-5d2351

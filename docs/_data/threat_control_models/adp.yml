@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-support-adp-com-c21463:
+    title: ADP Registration Best Practices (PDF)
+    date: Undated, read Dec 2026
+    by: ADP
+    url: https://support.adp.com/netsecure/pages/pub/docs/9.0/en_us/ADP_Registration_Best_Practices.pdf
+  vc-support-adp-com-f36103:
+    title: ADP Security Management Service Online Help (PDF)
+    date: Undated, read Dec 2026
+    by: ADP
+    url: https://support.adp.com/netsecure/pages/pub/docs/9.0/en_us/ADP_Security_Management_OnlineHelp.pdf
   krebs-adp-2016:
     title: Fraudsters Steal Tax, Salary Data From ADP
     date: May 2016
@@ -231,6 +241,13 @@ controls:
       status: pack
       technique: monitor-adp-1-2-reported-security-role
   '1.3':
+    changed_since_guide:
+    - note: ADP's undated registration guide now says Setup > Profile > Identity Verification Options only shows the option, which
+        an ADP representative selects (personal code only, or personal or organization code). Automatic codes for terminated employees
+        are set on Setup > Profile > Personal Registration Code. Step 1's self-service toggles may not match.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-support-adp-com-c21463
     at: [boundary-1]
     coverage:
       t1: limits
@@ -336,3 +353,10 @@ controls:
 guide_gaps:
 - Marketplace data-consent approvals have a separate lifecycle from delegated service profiles. No numbered control reconciles
   both inventories. https://marketplace-cdn.adp.com/dev-portal/pdf/Using_Consent_Manager_to_Control_Access_to_Your_Data_chapter_1
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-support-adp-com-f36103
+  - vc-support-adp-com-c21463

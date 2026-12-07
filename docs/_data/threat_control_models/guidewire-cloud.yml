@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-guidewire-com-fb1e2e:
+    title: Cloud Platform release notes for December 3, 2026
+    date: Dec 2026
+    by: Guidewire
+    url: https://docs.guidewire.com/cloud/gwcprelnotes/latest/topics/c_gwcp-rn-tooling-2.47.1.html
+  vc-docs-guidewire-com-48000a:
+    title: merge checks - Guidewire Cloud Console insurer developer guide
+    date: Undated, read Dec 2026
+    by: Guidewire
+    url: https://docs.guidewire.com/cloud/gcc-guide/insurer-developer/latest/merge-checks
+  vc-docs-guidewire-com-8727b8:
+    title: Cloud Platform release notes for December 1, 2026 (GWCP-Tooling 2.47.0)
+    date: Undated, read Dec 2026
+    by: Guidewire
+    url: https://docs.guidewire.com/cloud/gwcprelnotes/latest/topics/c_gwcp-rn-tooling-2.47.0.html
 scope: Guidewire Cloud Platform star systems, InsuranceSuite Cloud API roles and managed repository merge checks.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -141,6 +156,14 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: From December 3, 2026 Access Management offers six predefined GWCP roles (Readonly, Developers, Insurer-admin, Ciconfigmanagers,
+        Certmanagers, Secretmanagers). Guidewire adds all new permissions for GWCP apps and tools to these roles automatically,
+        so their effective scope can grow without an admin change; review assignments with that in mind. Rollout can take up to
+        three weeks.
+      date: Dec 2026
+      sources:
+      - vc-docs-guidewire-com-fb1e2e
     at: [boundary-1]
     coverage:
       t1: limits
@@ -214,3 +237,11 @@ controls:
 guide_gaps:
 - Missing separate coverage for default reviewers and branch restrictions. A minimum count cannot identify who reviewed a
   change or establish that all changes used pull requests. https://docs.guidewire.com/cloud/gcc-guide/insurer-developer/latest/repository-settings/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-docs-guidewire-com-48000a
+  - vc-docs-guidewire-com-8727b8
+  - vc-docs-guidewire-com-fb1e2e

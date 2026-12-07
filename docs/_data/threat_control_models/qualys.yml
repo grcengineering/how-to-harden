@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-qualys-com-24c186:
+    title: Release 10.40
+    date: Sep 2026
+    by: Qualys
+    url: https://docs.qualys.com/en/vm/release-notes/qweb/release_10_40.htm
+  vc-notifications-qualys-com-ec6a8d:
+    title: Qualys Enterprise TruRisk Platform (VM Release 10.41) API Notification
+    date: Undated, read Dec 2026
+    by: Qualys
+    url: https://notifications.qualys.com/api/2026/10/19/qualys-enterprise-trurisk-platform-vm-release-10-41-api-notification
+  vc-docs-qualys-com-fae20b:
+    title: Qualys Enterprise TruRisk Platform (VM/PC, SCA) release notes hub
+    date: Undated, read Dec 2026
+    by: Qualys
+    url: https://docs.qualys.com/en/vm/release-notes/qweb/cloud_platform.htm
 scope: Qualys platform identity and VM/VMDR administration, Cloud Agent, Policy Audit or SCA and separately licensed connector
   and job approval surfaces.
 caveats:
@@ -211,6 +226,13 @@ controls:
       status: pack
       technique: monitor-qualys-1-1-user-saml
   '1.2':
+    changed_since_guide:
+    - note: 'Release 10.40 (Sep 2026) unified the password rules for the UI and API: passwords may only use characters supported
+        by both, unsupported whitespace is rejected, and users whose existing passwords contain unsupported whitespace, tabs or
+        special characters must reset them. Vault-generated passwords for non-SSO admins should follow the new character rules.'
+      date: Sep 2026
+      sources:
+      - vc-docs-qualys-com-24c186
     at: [boundary-1]
     coverage:
       t1: limits
@@ -522,3 +544,11 @@ controls:
 guide_gaps:
 - The subscription also supports an absolute session timeout. This independent maximum lifetime has no numbered control in
   the guide. https://docs.qualys.com/en/vm/latest/setup/win_security.htm
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-qualys-com-24c186
+  - vc-notifications-qualys-com-ec6a8d
+  - vc-docs-qualys-com-fae20b

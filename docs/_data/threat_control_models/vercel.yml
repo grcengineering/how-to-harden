@@ -1,5 +1,25 @@
 ai_components: false
 sources:
+  vc-vercel-com-1afbe8:
+    title: Vercel CLI supports OIDC token exchange
+    date: Dec 2026
+    by: Vercel
+    url: https://vercel.com/changelog/vercel-cli-supports-oidc-token-exchange
+  vc-vercel-com-5c8efd:
+    title: Vercel Changelog
+    date: Undated, read Dec 2026
+    by: Vercel
+    url: https://vercel.com/changelog
+  vc-vercel-com-8d676f:
+    title: Vercel Security Dashboard is now generally available
+    date: Undated, read Dec 2026
+    by: Vercel
+    url: https://vercel.com/changelog/vercel-security-dashboard-is-now-generally-available
+  vc-vercel-com-9c493c:
+    title: Security Bulletins
+    date: Undated, read Dec 2026
+    by: Vercel
+    url: https://vercel.com/kb/bulletin
   vercel-apr-2026:
     title: Vercel April 2026 security incident
     date: Apr 2026
@@ -348,6 +368,13 @@ controls:
       status: pack
       technique: monitor-vercel-1-3-team-role-alias
   '1.4':
+    changed_since_guide:
+    - note: Since December 2026 the Vercel CLI can swap OIDC tokens from trusted workloads such as GitHub workflows for short-lived
+        CLI access tokens, governed by team OIDC Policies. CI can drop long-lived personal access tokens, though some CLI commands
+        still need a user token. Control 1.4 applies OIDC only to cloud-provider access.
+      date: Dec 2026
+      sources:
+      - vc-vercel-com-1afbe8
     at: [boundary-1]
     coverage:
       t1: limits
@@ -1039,3 +1066,12 @@ controls:
 guide_gaps:
 - Vercel documents separately governed deployment-protection bypass exceptions. No independent numbered control reconciles
   expiry and ownership of those exceptions after a project changes hands. https://vercel.com/docs/deployment-protection
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-10'
+  result: changes
+  sources:
+  - vc-vercel-com-5c8efd
+  - vc-vercel-com-1afbe8
+  - vc-vercel-com-8d676f
+  - vc-vercel-com-9c493c

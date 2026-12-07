@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-tresorit-com-8af79e:
+    title: Team Policies and Advanced Control
+    date: Undated, read Dec 2026
+    by: Tresorit
+    url: https://support.tresorit.com/hc/en-us/articles/115000237013-Team-Policies-and-Advanced-Control
+  vc-support-tresorit-com-b80b90:
+    title: Microsoft Sentinel event schema
+    date: Undated, read Dec 2026
+    by: Tresorit
+    url: https://support.tresorit.com/hc/en-us/articles/36913629530002-Microsoft-Sentinel-event-schema
 scope: Tresorit Business and Enterprise subscription roles, policy templates and entitled Microsoft Sentinel forwarding.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -224,3 +234,10 @@ controls:
       technique: monitor-tresorit-2-1-received-invitation-result
 guide_gaps:
 - Lost-device remote wipe is a separate lifecycle decision. No numbered control covers its approval and completion. https://support.tresorit.com/hc/en-us/articles/115000242374-Remote-wipe-user-devices
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-tresorit-com-8af79e
+  - vc-support-tresorit-com-b80b90

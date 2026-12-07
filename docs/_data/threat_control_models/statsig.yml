@@ -1,5 +1,15 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-statsig-com-918d4d:
+    title: Statsig docs index (llms.txt)
+    date: Undated, read Dec 2026
+    by: Statsig
+    url: https://docs.statsig.com/llms.txt
+  vc-docs-statsig-com-2782bc:
+    title: Statsig MCP overview
+    date: Undated, read Dec 2026
+    by: Statsig
+    url: https://docs.statsig.com/integrations/mcp/overview
 scope: Statsig organization identity, project configuration and change review, client capture, external integrations and data
   lifecycle.
 caveats:
@@ -573,3 +583,10 @@ controls:
       technique: monitor-statsig-5-2-deletion-outcome
 guide_gaps:
 - Review and retirement of stale feature gates has no dedicated numbered control. https://docs.statsig.com/feature-flags/permanent-and-stale-gates
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: none
+  sources:
+  - vc-docs-statsig-com-918d4d
+  - vc-docs-statsig-com-2782bc

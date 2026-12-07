@@ -1,5 +1,10 @@
 ai_components: false
 sources:
+  vc-github-blog-e7bcdd:
+    title: pull_request_target blocked by default December 2
+    date: Nov 2026
+    by: GitHub
+    url: https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/
   cisa-tj-actions:
     title: Supply Chain Compromise of Third-Party tj-actions/changed-files (CVE-2025-30066) and reviewdog/action-setup@v1
       (CVE-2025-30154)
@@ -791,6 +796,13 @@ controls:
         verdict.
       status: gap
   '3.8':
+    changed_since_guide:
+    - note: Since December 2, 2026, GitHub Actions blocks pull_request_target events by default in all public repositories on
+        Free, Team and Enterprise Cloud unless an Actions event policy explicitly allows them; private and internal repos and
+        GHES are unaffected. The guide does not yet reflect this platform default or the need for an explicit allow.
+      date: Nov 2026
+      sources:
+      - vc-github-blog-e7bcdd
     at: [boundary-3]
     coverage:
       t3: limits
@@ -1529,3 +1541,9 @@ controls:
 guide_gaps:
 - GitHub documents separate bypass modes and actors on a ruleset. No numbered control maintains a standalone inventory of
   bypass owners and their review dates across inherited rulesets. https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-12-05'
+  result: changes
+  sources:
+  - vc-github-blog-e7bcdd

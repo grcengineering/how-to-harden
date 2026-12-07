@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-experienceleague-adobe-com-fe21f8:
+    title: Security update available for Adobe Commerce - APSB26-153
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-49323
+  vc-experienceleague-adobe-com-db0b59:
+    title: Adobe Commerce 2.4.8 Security Patch Release Notes
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/commerce-operations/release/notes/security-patches/2-4-8-patches
   sansec-cosmicsting:
     title: Thousands of Adobe Commerce stores hacked in competing CosmicSting campaigns
     date: Oct 2024
@@ -226,3 +236,10 @@ guide_gaps:
 - Missing numbered coverage for periodic review of machine users and cloud account API tokens used with project-level MFA.
   https://experienceleague.adobe.com/en/docs/commerce-on-cloud/user-guide/project/user-access?lang=en
 - Evidence for native resource selection cannot establish the separately administered Commerce SaaS integration role. https://experienceleague.adobe.com/en/docs/commerce/cloud-service/security/access-control
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-experienceleague-adobe-com-fe21f8
+  - vc-experienceleague-adobe-com-db0b59

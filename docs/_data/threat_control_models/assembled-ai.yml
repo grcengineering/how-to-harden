@@ -1,5 +1,20 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-assembled-com-44fbfc:
+    title: Assembled API documentation (Changelog)
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://docs.assembled.com/
+  vc-support-assembled-com-59f7bc:
+    title: MCP connectors
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/42078579457549-MCP-connectors
+  vc-support-assembled-com-c146d9:
+    title: November 13, 2026 security incident
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/50413354064909-November-13-2026-security-incident
 scope: Assembled AI agents and Copilot. A customer chat agent, a staff Copilot session, a workflow's email activation and
   its destination service each have distinct authorization boundaries. Availability depends on channel and entitlement.
 caveats:
@@ -469,3 +484,11 @@ controls:
 guide_gaps:
 - Handoff configuration has its own edit/view/no-access permission. Review who can change escalation settings separately from
   workflow authors and QA reviewers. https://support.assembled.com/hc/en-us/articles/43989515767565-AI-agent-permissions
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-16'
+  result: none
+  sources:
+  - vc-docs-assembled-com-44fbfc
+  - vc-support-assembled-com-59f7bc
+  - vc-support-assembled-com-c146d9

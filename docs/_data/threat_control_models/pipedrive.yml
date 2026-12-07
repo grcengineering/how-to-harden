@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-pipedrive-com-1d7840:
+    title: 'Pipedrive Support: Can all users access the Pipedrive API?'
+    date: Undated, read Dec 2026
+    by: Pipedrive
+    url: https://support.pipedrive.com/en/article/can-all-users-access-the-pipedrive-api?category=account-settings
+  vc-support-pipedrive-com-082711:
+    title: 'Pipedrive Support: Troubleshoot single sign-on issues'
+    date: Undated, read Dec 2026
+    by: Pipedrive
+    url: https://support.pipedrive.com/en/article/troubleshoot-single-sign-on-issues
 scope: Pipedrive company account, web SSO, permission sets and an existing OAuth integration identity.
 caveats:
 - Web SSO settings and OAuth identity are distinct boundaries. A captured identity response cannot enumerate grants or establish
@@ -175,3 +185,10 @@ controls:
       technique: monitor-pipedrive-1-3-company-and-principal
 guide_gaps:
 - Security rules can constrain access by location or time. Their configuration is outside the three numbered controls. https://support.pipedrive.com/en/article/security-rules
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-pipedrive-com-1d7840
+  - vc-support-pipedrive-com-082711

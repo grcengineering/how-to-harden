@@ -1,5 +1,21 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-oracle-com-94eee6:
+    title: 'Oracle Fusion Cloud Common Technologies 26C: Important Actions and Considerations (Upgrade to OCI Identity and Access
+      Management)'
+    date: Undated, read Dec 2026
+    by: Oracle
+    url: https://docs.oracle.com/en/cloud/saas/readiness/common/26c/common26c/26C-common-wn-t75708.htm
+  vc-docs-oracle-com-03ccbf:
+    title: 'Oracle Cloud Applications Readiness: News'
+    date: Undated, read Dec 2026
+    by: Oracle Fusion Cloud HCM
+    url: https://docs.oracle.com/en/cloud/saas/readiness/news.html
+  vc-docs-oracle-com-f3c9b1:
+    title: 'Oracle Fusion Cloud HCM Common 26C What''s New: Revision History'
+    date: Undated, read Dec 2026
+    by: Oracle Fusion Cloud HCM
+    url: https://docs.oracle.com/en/cloud/saas/readiness/hcm/26c/hcom26c/26C-hcm-common-wn-t74701.htm
 scope: Fusion HCM workforce access, integration authorization, retention and audit evidence. Only administrative metadata
   is in scope.
 caveats:
@@ -184,6 +200,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Oracle's 26C readiness notes now say Fusion IAM environments are being upgraded to OCI Identity and Access Management
+        in the coming months. After the upgrade, sign-on policy, SSO and MFA are managed in the Oracle Cloud Console, with federated
+        SSO settings migrated. Step 1's Security Console SSO path may no longer apply to upgraded environments.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-oracle-com-94eee6
     at: [boundary-1]
     coverage:
       t1: limits
@@ -399,3 +422,11 @@ guide_gaps:
   does not establish data-at-rest encryption. https://docs.oracle.com/en/cloud/saas/readiness/hcm/25a/hure-25a/25A-hr-wn-f35916.htm
 - Storage assurance for 3.1. Oracle documents TDE separately. Role metadata cannot establish tenant encryption or transport
   outcomes. https://docs.oracle.com/en/cloud/saas/human-resources/ochus/securing-hcm.pdf
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2025-12-14'
+  result: changes
+  sources:
+  - vc-docs-oracle-com-94eee6
+  - vc-docs-oracle-com-03ccbf
+  - vc-docs-oracle-com-f3c9b1

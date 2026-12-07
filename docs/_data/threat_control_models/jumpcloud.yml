@@ -1,5 +1,10 @@
 ai_components: false
 sources:
+  vc-jumpcloud-com-a56d76:
+    title: 'Release Notes 2026 (Aug 10, 2026: Monitor Mode for Conditional Access Policies)'
+    date: Aug 2026
+    by: JumpCloud
+    url: https://jumpcloud.com/support/release-notes-2026
   jumpcloud-2023-incident:
     title: '[Security Update] Incident Details'
     date: Jul 2023
@@ -212,6 +217,12 @@ controls:
       status: pack
       technique: monitor-jumpcloud-1-1-admin-mfa-requirement
   '1.2':
+    changed_since_guide:
+    - note: Custom admin roles now include an Agent Management permission for the AI Gateway, set to View or Full Access (public
+        preview). Least-privilege role reviews should cover it.
+      date: Nov 2026
+      sources:
+      - vc-jumpcloud-com-a56d76
     at: [boundary-1]
     coverage:
       t1: limits
@@ -304,6 +315,18 @@ controls:
       unknown: Portal MFA and unsupported device login paths are outside this observation.
       status: gap
   '3.1':
+    changed_since_guide:
+    - note: Conditional Access Policies now have a Monitor Mode that runs a policy audit-only, with impact analytics, before it
+        is enforced. New or changed policies can be tested this way instead of taking effect immediately.
+      date: Aug 2026
+      sources:
+      - vc-jumpcloud-com-a56d76
+    - note: Access Risk Detection is now generally available. It flags risky logins to the Admin Portal, User Portal, devices
+        and SSO apps, and a successful MFA can resolve the risk automatically. It adds a risk signal that access policies can
+        use.
+      date: Aug 2026
+      sources:
+      - vc-jumpcloud-com-a56d76
     at: [boundary-2]
     coverage:
       t2: limits
@@ -323,6 +346,12 @@ controls:
       unknown: One policy snapshot cannot resolve competing assignments or historical device state.
       status: gap
   '3.2':
+    changed_since_guide:
+    - note: Device Trust now covers mobile devices managed by a third-party MDM. They register with a shared secret and an SSO
+        Extension profile, so mobile device trust no longer requires JumpCloud's own MDM.
+      date: Aug 2026
+      sources:
+      - vc-jumpcloud-com-a56d76
     at: [boundary-2]
     coverage:
       t2: limits
@@ -341,6 +370,12 @@ controls:
       unknown: Certificate issuance alone cannot establish posture, possession or active trust.
       status: gap
   '4.1':
+    changed_since_guide:
+    - note: Agent Uninstall Protection is on by default for agent v2.179.2 and later. Uninstalling needs a per-device maintenance
+        token, which Manager-level admins can view; failed uninstalls and exemption changes are logged to Directory Insights.
+      date: Oct 2026
+      sources:
+      - vc-jumpcloud-com-a56d76
     at: [boundary-3]
     coverage:
       t3: limits
@@ -379,6 +414,12 @@ controls:
       unknown: RADIUS outcomes cannot attest to LDAP transport or clients without MFA support.
       status: gap
   '5.1':
+    changed_since_guide:
+    - note: Directory Insights now has a built-in SIEM integration. It continuously pulls from the Events API with an existing
+        API key in RAW or OCSF format, and allows historical exports in windows of up to 7 days across a 13-month retention lookback.
+      date: Oct 2026
+      sources:
+      - vc-jumpcloud-com-a56d76
     at: [boundary-4]
     coverage:
       t4: detects
@@ -401,3 +442,9 @@ controls:
       technique: monitor-jumpcloud-5-1-directory-event-result
 guide_gaps:
 - Separate governance of backup-factor enrollment and recovery has no dedicated numbered control. https://www.jumpcloud.com/support/multi-factor-authentication-mfa-enrollment-settings-for-organizations
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-jumpcloud-com-a56d76

@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-cyera-com-7aa299:
+    title: Cyera Latest Innovations
+    date: Undated, read Dec 2026
+    by: Cyera
+    url: https://www.cyera.com/latest-innovations
+  vc-cyera-com-c53ded:
+    title: Cyera MCP (latest release)
+    date: Undated, read Dec 2026
+    by: Cyera
+    url: https://www.cyera.com/latest-releases/cyera-mcp
 scope: Cyera DSPM source authorization, discovery coverage and downstream metadata access.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -191,3 +201,10 @@ controls:
 guide_gaps:
 - Guide gap for verifying revocation of downstream metadata access on client retirement. Public MCP material describes the
   access surface but leaves revocation evidence unresolved. https://www.cyera.com/blog/cyera-mcp
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-cyera-com-7aa299
+  - vc-cyera-com-c53ded

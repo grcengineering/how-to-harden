@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-github-com-80f484:
+    title: Releases · wandb/server
+    date: Undated, read Dec 2026
+    by: Weights & Biases (CoreWeave)
+    url: https://github.com/wandb/server/releases
+  vc-github-com-76385b:
+    title: 'Update privacy settings docs for current UI labels (wandb/docs PR #3193)'
+    date: Undated, read Dec 2026
+    by: Weights & Biases (CoreWeave)
+    url: https://github.com/wandb/docs/pull/3193
 scope: Weights & Biases organization and team privacy settings, non-human identities and the Multi-tenant Cloud audit interface.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -199,3 +209,10 @@ controls:
 guide_gaps:
 - Disabling creation of new API keys has no dedicated numbered control here. Existing keys and organization service accounts
   require separate treatment. https://github.com/wandb/docs/blob/main/platform/hosting/privacy-settings.mdx
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-github-com-80f484
+  - vc-github-com-76385b

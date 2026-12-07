@@ -1,5 +1,40 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-inspect-com-7a8016:
+    title: Sign-in
+    date: Undated, read Dec 2026
+    by: Inspect (Ramp)
+    url: https://docs.inspect.com/security/sign-in
+  vc-docs-inspect-com-d03783:
+    title: Workload identity
+    date: Undated, read Dec 2026
+    by: Inspect (Ramp)
+    url: https://docs.inspect.com/security/workload-identity
+  vc-docs-inspect-com-c63682:
+    title: Private networking
+    date: Undated, read Dec 2026
+    by: Inspect (Ramp)
+    url: https://docs.inspect.com/security/private-networking
+  vc-docs-inspect-com-268cf1:
+    title: Audit logs
+    date: Undated, read Dec 2026
+    by: Inspect (Ramp)
+    url: https://docs.inspect.com/security/audit-logs
+  vc-docs-inspect-com-ee8802:
+    title: Inspect docs index (llms.txt)
+    date: Undated, read Dec 2026
+    by: Inspect (Ramp)
+    url: https://docs.inspect.com/llms.txt
+  vc-docs-inspect-com-16a1c1:
+    title: Approval agent (Inspect docs)
+    date: Undated, read Dec 2026
+    by: Inspect (Ramp)
+    url: https://docs.inspect.com/code-review/approval-agent
+  vc-docs-inspect-com-d78b38:
+    title: Spend limits (Inspect docs)
+    date: Undated, read Dec 2026
+    by: Inspect (Ramp)
+    url: https://docs.inspect.com/security/spend-limits
 scope: Inspect organization, GitHub installation, agent, repository build and session, connector, and automation boundaries.
 caveats:
 - An Inspect connector identity, direct sandbox workload identity and GitHub app have different audiences. Saved preferences
@@ -232,6 +267,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Inspect's docs now place this at Settings > Security > Sign-in and provisioning, not Organization > Security, and
+        require the Security (read and write) role or Admin. They also document approved email domains (up to 50), OIDC sign-in,
+        SCIM directory sync and verified domains. The docs give no date for this.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-inspect-com-7a8016
     at: [boundary-1]
     coverage:
       t1: limits
@@ -475,6 +517,13 @@ controls:
       status: pack
       technique: monitor-inspect-3-2-script-repositories
   '3.3':
+    changed_since_guide:
+    - note: The workload identity docs now give the path as Settings > Security > Workload identities rather than Organization
+        > Security. They state tokens last one hour, a removed identity's token file disappears on the next five-minute poll,
+        and AWS sessions can be cut at once with Revoke active sessions on the IAM role. The docs give no date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-inspect-com-d03783
     at: [boundary-3]
     coverage:
       t3: limits
@@ -495,6 +544,13 @@ controls:
       unknown: Connector OIDC evidence or a workload identity name cannot establish the relying party's effective rules.
       status: gap
   '3.4':
+    changed_since_guide:
+    - note: The private networking docs now put the setting under Settings > Security > Private networking, changeable with the
+        Security (read and write) role or Admin, rather than Organization > Security as step 1 says. Default off and start-time
+        application are unchanged. The docs give no date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-inspect-com-c63682
     at: [boundary-3]
     coverage:
       t3: limits
@@ -624,6 +680,13 @@ controls:
       status: pack
       technique: monitor-inspect-4-5-automation-enabled
   '5.1':
+    changed_since_guide:
+    - note: The audit log docs now give the path as Settings > Audit log, readable with the Audit logs and usage (read) role or
+        Admin, and document a read API, GET /api/v2/audit-logs with the audit_logs:read scope, though API responses omit IP and
+        user agent. There is still no streaming or SIEM forwarding. The docs give no date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-inspect-com-268cf1
     at: [boundary-4]
     coverage:
       t4: detects
@@ -671,3 +734,15 @@ guide_gaps:
   and enforcement in a particular deployment remain unverified. The published guide describes them as forthcoming. https://docs.inspect.com/pull-requests/approval-agent
 - Current audit documentation identifies automatic revocation of personal keys unused for 21 days and an audit reason for
   that action. The published key-ownership control does not cover reconciliation of this automatic revocation. https://docs.inspect.com/security/audit-logs
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-23'
+  result: changes
+  sources:
+  - vc-docs-inspect-com-ee8802
+  - vc-docs-inspect-com-7a8016
+  - vc-docs-inspect-com-268cf1
+  - vc-docs-inspect-com-16a1c1
+  - vc-docs-inspect-com-d78b38
+  - vc-docs-inspect-com-d03783
+  - vc-docs-inspect-com-c63682

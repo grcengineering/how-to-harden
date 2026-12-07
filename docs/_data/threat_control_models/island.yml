@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-island-io-736c97:
+    title: Island blog index (posts through Dec 2, 2026)
+    date: Undated, read Dec 2026
+    by: Island
+    url: https://www.island.io/blog?c491b0c8_page=1
+  vc-island-io-ce8210:
+    title: Least-privilege browser policy (Island, Nov 5, 2026)
+    date: Undated, read Dec 2026
+    by: Island
+    url: https://www.island.io/article/least-privilege-browser-policy
+  vc-island-io-28834d:
+    title: Using your browser as an auditing support tool (Island)
+    date: Undated, read Dec 2026
+    by: Island
+    url: https://www.island.io/resource/using-your-browser-as-an-auditing-support-tool
+  vc-learn-microsoft-com-924409:
+    title: Configure Island for automatic user provisioning with Microsoft Entra ID (Microsoft Learn, updated 2026-05-05)
+    date: Undated, read Dec 2026
+    by: Island
+    url: https://learn.microsoft.com/en-us/entra/identity/saas-apps/island-provisioning-tutorial
+  vc-learn-microsoft-com-2ddd0c:
+    title: Configure Island for Single sign-on with Microsoft Entra ID (Microsoft Learn)
+    date: Undated, read Dec 2026
+    by: Island
+    url: https://learn.microsoft.com/en-us/entra/identity/saas-apps/island-tutorial
 scope: Island Enterprise Browser. Microsoft Entra integration, browser last-mile policy and Island audit delivery.
 caveats:
 - The Entra tutorial describes that integration only. JIT, SCIM and existing browser sessions are distinct. Public evidence
@@ -194,3 +219,13 @@ controls:
 guide_gaps:
 - Island documents session evidence such as screen capture. No numbered control separately governs capture retention or reviewer
   access. https://www.island.io/resource/using-your-browser-as-an-auditing-support-tool
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-island-io-736c97
+  - vc-island-io-ce8210
+  - vc-island-io-28834d
+  - vc-learn-microsoft-com-924409
+  - vc-learn-microsoft-com-2ddd0c

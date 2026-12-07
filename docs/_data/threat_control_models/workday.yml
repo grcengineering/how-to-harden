@@ -1,5 +1,20 @@
 ai_components: false
 sources:
+  vc-doc-workday-com-f1eb65:
+    title: Tenant Setup - Security (Workday Administrator Guide)
+    date: Undated, read Dec 2026
+    by: Workday
+    url: https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/tenant-setup/dan1370796470031.html
+  vc-doc-workday-com-1756f1:
+    title: About Workday Documentation release notes
+    date: Undated, read Dec 2026
+    by: Workday
+    url: https://doc.workday.com/admin-guide/en-us/administrator-guide-release-notes/about-workday-documentation-relnotes.html
+  vc-doc-workday-com-e1783d:
+    title: Workday Documentation home
+    date: Undated, read Dec 2026
+    by: Workday
+    url: https://doc.workday.com/
   msft-payroll-pirate:
     title: Investigating targeted "payroll pirate" attacks affecting US universities
     date: Oct 2025
@@ -515,3 +530,11 @@ controls:
 guide_gaps:
 - Workday documents dynamic certificate pinning for supported mobile SSO configurations. No dedicated published control governs
   that trust configuration. https://doc.workday.com/admin-guide/en-us/manage-workday/tenant-configuration/tenant-setup/dan1370796470031.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-doc-workday-com-f1eb65
+  - vc-doc-workday-com-1756f1
+  - vc-doc-workday-com-e1783d

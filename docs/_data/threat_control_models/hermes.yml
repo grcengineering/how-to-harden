@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-github-com-251f93:
+    title: Releases - NousResearch/hermes-agent
+    date: Undated, read Dec 2026
+    by: Nous Research (Hermes Agent)
+    url: https://github.com/NousResearch/hermes-agent/releases
+  vc-github-com-930dd1:
+    title: NousResearch/hermes-agent repository page
+    date: Undated, read Dec 2026
+    by: Nous Research (Hermes Agent)
+    url: https://github.com/NousResearch/hermes-agent
   gitlab-cve-2026-9353:
     title: 'CVE-2026-9353: hermes-agent has an Injection issue'
     date: May 2026
@@ -409,3 +419,15 @@ controls:
       status: gap
 guide_gaps:
 - The private-URL access exception deserves separate review for individual URL-capable tools and browser overrides. https://hermes-agent.nousresearch.com/docs/user-guide/security
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-15'
+  result: unchecked
+  sources:
+  - vc-github-com-251f93
+  - vc-github-com-930dd1
+  reason: No dated official release history after the guide's v0.23.1 pin could be read. The GitHub releases page is still
+    served only as a cached copy from 29 Oct 2026 (newest v0.22.5), the tags page is blocked to fetch tools (robots), and
+    the repository page was a 16 Nov 2026 copy that showed no release. The official docs at hermes-agent.nousresearch.com
+    now redirect to hermesagent.com, and no changelog or release-notes page could be found there. Without dated release notes,
+    no post-baseline change could be confirmed or ruled out.

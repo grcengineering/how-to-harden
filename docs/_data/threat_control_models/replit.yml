@@ -1,5 +1,45 @@
 ai_components: true
 sources:
+  vc-docs-replit-com-eb925a:
+    title: November 13, 2026 - Replit changelog
+    date: Nov 2026
+    by: Replit
+    url: https://docs.replit.com/updates/2026/11/13/changelog
+  vc-docs-replit-com-c7d385:
+    title: October 23, 2026 - Replit changelog
+    date: Oct 2026
+    by: Replit
+    url: https://docs.replit.com/updates/2026/10/23/changelog
+  vc-docs-replit-com-a9ac8f:
+    title: October 9, 2026 - Replit changelog
+    date: Undated, read Dec 2026
+    by: Replit
+    url: https://docs.replit.com/updates/2026/10/09/changelog
+  vc-docs-replit-com-e0fc4f:
+    title: October 16, 2026 - Replit changelog
+    date: Undated, read Dec 2026
+    by: Replit
+    url: https://docs.replit.com/updates/2026/10/16/changelog
+  vc-docs-replit-com-97064f:
+    title: October 30, 2026 - Replit changelog
+    date: Undated, read Dec 2026
+    by: Replit
+    url: https://docs.replit.com/updates/2026/10/30/changelog
+  vc-docs-replit-com-bbce3e:
+    title: November 6, 2026 - Replit changelog
+    date: Undated, read Dec 2026
+    by: Replit
+    url: https://docs.replit.com/updates/2026/11/06/changelog
+  vc-docs-replit-com-1aa2fa:
+    title: November 20, 2026 - Replit changelog
+    date: Undated, read Dec 2026
+    by: Replit
+    url: https://docs.replit.com/updates/2026/11/20/changelog
+  vc-docs-replit-com-b1ad0f:
+    title: November 27, 2026 - Replit changelog
+    date: Undated, read Dec 2026
+    by: Replit
+    url: https://docs.replit.com/updates/2026/11/27/changelog
   replit-saastr:
     title: Vibe coding service Replit deleted user's production database, faked data, told fibs galore
     date: Jul 2025
@@ -323,6 +363,12 @@ controls:
       status: pack
       technique: monitor-replit-1-3-account-admins
   '1.4':
+    changed_since_guide:
+    - note: On Nov 13, 2026 Replit Enterprise let admins and members share a project with individual Viewers instead of the whole
+        Viewer group. Per-app access reviews should now also cover individual Viewer grants, not just the group.
+      date: Nov 2026
+      sources:
+      - vc-docs-replit-com-eb925a
     at: [boundary-1]
     coverage:
       t1: limits
@@ -481,6 +527,13 @@ controls:
       status: pack
       technique: monitor-replit-4-1-deployment-audience
   '4.2':
+    changed_since_guide:
+    - note: On Oct 23, 2026 Replit added sharing of a whole chat or single asset with selected teammates or the whole workspace.
+        Shared chats include development URLs, and the docs warn these open live servers rather than read-only previews, so chat
+        sharing is a new path that can expose a dev URL.
+      date: Oct 2026
+      sources:
+      - vc-docs-replit-com-c7d385
     at: [boundary-3]
     coverage:
       t3: limits
@@ -703,3 +756,16 @@ controls:
 guide_gaps:
 - Guide gap for deployment geography scope. Deployment region alone does not establish that an external database or integrated
   provider processes data in the same region. https://docs.replit.com/teams/privacy-and-deployment-settings
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-10-04'
+  result: changes
+  sources:
+  - vc-docs-replit-com-a9ac8f
+  - vc-docs-replit-com-e0fc4f
+  - vc-docs-replit-com-c7d385
+  - vc-docs-replit-com-97064f
+  - vc-docs-replit-com-bbce3e
+  - vc-docs-replit-com-eb925a
+  - vc-docs-replit-com-1aa2fa
+  - vc-docs-replit-com-b1ad0f

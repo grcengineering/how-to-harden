@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-tableau-com-4da38c:
+    title: Authentication (Tableau Cloud)
+    date: Undated, read Dec 2026
+    by: Tableau (Salesforce)
+    url: https://help.tableau.com/current/online/en-us/security_auth.htm
+  vc-help-tableau-com-72f307:
+    title: Activity Log overview
+    date: Undated, read Dec 2026
+    by: Tableau (Salesforce)
+    url: https://help.tableau.com/current/online/en-us/activity_log_overview.htm
 scope: Tableau Cloud site and tenant administration, published workbooks, data connections and event evidence.
 caveats:
 - Separate site permissions, tenant administration and identity-provider policy. Tableau Server trusted tickets are deployment-specific.
@@ -355,3 +365,10 @@ controls:
 guide_gaps:
 - Tenant events separately cover unified access token revocation. The guide has no dedicated numbered revocation control.
   https://help.tableau.com/current/online/en-us/activity_log_tenant_schema.htm
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-help-tableau-com-4da38c
+  - vc-help-tableau-com-72f307

@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-datadoghq-com-5f7ba7:
+    title: API and Application Keys
+    date: Undated, read Dec 2026
+    by: Datadog
+    url: https://docs.datadoghq.com/account_management/api-app-keys/
+  vc-docs-datadoghq-com-e5370b:
+    title: Personal Access Tokens
+    date: Undated, read Dec 2026
+    by: Datadog
+    url: https://docs.datadoghq.com/account_management/personal-access-tokens/
+  vc-docs-datadoghq-com-fad26d:
+    title: Single Sign On With SAML
+    date: Undated, read Dec 2026
+    by: Datadog
+    url: https://docs.datadoghq.com/account_management/saml/
 scope: Datadog organization access, scoped keys, audit evidence, telemetry redaction and delegated cloud integrations.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -411,6 +426,14 @@ controls:
       status: pack
       technique: monitor-datadog-3-1-key-last-use
   '3.2':
+    changed_since_guide:
+    - note: Datadog's key docs now recommend Personal Access Tokens or Service Access Tokens instead of application keys for new
+        integrations, including AI agents and MCP clients. These tokens need no API key, require at least one scope, and must
+        expire between 24 hours and one year. The docs are undated, so the change date is unknown.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-datadoghq-com-5f7ba7
+      - vc-docs-datadoghq-com-e5370b
     at: [boundary-3]
     coverage:
       t3: limits
@@ -541,3 +564,11 @@ controls:
 guide_gaps:
 - User-specific identity provider overrides have a separate documented read surface in the Users API. The guide does not number
   a review of these per-user overrides.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-03'
+  result: changes
+  sources:
+  - vc-docs-datadoghq-com-5f7ba7
+  - vc-docs-datadoghq-com-e5370b
+  - vc-docs-datadoghq-com-fad26d

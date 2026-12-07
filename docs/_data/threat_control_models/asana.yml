@@ -1,5 +1,30 @@
 ai_components: true
 sources:
+  vc-forum-asana-com-48ab53:
+    title: Role-based access control now available for Divisions
+    date: Nov 2026
+    by: Asana
+    url: https://forum.asana.com/t/role-based-access-control-now-available-for-divisions/1156955
+  vc-developers-asana-com-76a4cf:
+    title: Using Asana's MCP server
+    date: Feb 2026
+    by: Asana
+    url: https://developers.asana.com/docs/using-asanas-mcp-server
+  vc-forum-asana-com-362b3d:
+    title: Product Updates - Asana Community
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://forum.asana.com/c/forum-en/news/product-updates/60
+  vc-forum-asana-com-b56e7f:
+    title: Asana Release Notes October 2026
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://forum.asana.com/t/asana-release-notes-october-2026/1161706
+  vc-forum-asana-com-bc22e9:
+    title: A clearer way to find your Admin settings
+    date: Undated, read Dec 2026
+    by: Asana
+    url: https://forum.asana.com/t/a-clearer-way-to-find-your-admin-settings/1157252
   register-asana-mcp:
     title: Asana's cutting-edge AI feature ran into a little data leakage problem
     date: Jun 2025
@@ -260,6 +285,13 @@ controls:
       unknown: A license is not a project permission, and a SAML assertion alone cannot prove provisioning.
       status: gap
   '2.1':
+    changed_since_guide:
+    - note: Since November 2026, Division Admins can assign roles and create custom roles (built on Member or Guest) from their
+        Division admin console. This needs Enterprise with the Permissions add-on, or Enterprise+, not only Enterprise+ as the
+        guide says. Include Division Admins and Division-level custom roles in the admin and role review.
+      date: Nov 2026
+      sources:
+      - vc-forum-asana-com-48ab53
     at: [roles]
     coverage:
       t2: limits
@@ -359,6 +391,13 @@ controls:
       status: pack
       technique: monitor-asana-2-5-app-revocation
   '2.6':
+    changed_since_guide:
+    - note: Asana's MCP guide says the beta v1 MCP server is deprecated and shuts down on 05/11/2026 (date as written), after
+        which only the v2 server, with per-client allow or block on Enterprise+, works. The guide's statement that the v1 app
+        stays reachable on other tiers unless Support blocks it should be rechecked against the shutdown.
+      date: Feb 2026
+      sources:
+      - vc-developers-asana-com-76a4cf
     at: [apps]
     coverage:
       t4: limits
@@ -517,3 +556,13 @@ controls:
 guide_gaps:
 - Role export permission is separate from prior copies and external data handling. No numbered control verifies destruction
   of exported files.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-10-04'
+  result: changes
+  sources:
+  - vc-forum-asana-com-362b3d
+  - vc-forum-asana-com-b56e7f
+  - vc-forum-asana-com-bc22e9
+  - vc-forum-asana-com-48ab53
+  - vc-developers-asana-com-76a4cf

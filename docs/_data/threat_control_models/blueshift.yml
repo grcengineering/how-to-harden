@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-blueshift-blueconic-com-7cc46c:
+    title: Users & User Roles - Blueshift support
+    date: Undated, read Dec 2026
+    by: Blueshift (BlueConic)
+    url: https://support-blueshift.blueconic.com/en/articles/809459-users-user-roles
+  vc-support-blueshift-blueconic-com-5f0cca:
+    title: Email Authentication (SPF, DKIM, DMARC) - Blueshift support
+    date: Undated, read Dec 2026
+    by: Blueshift (BlueConic)
+    url: https://support-blueshift.blueconic.com/en/articles/810285-email-authentication-spf-dkim-dmarc
 scope: Blueshift account administration and authentication of email from a single approved sending domain. Identity-provider
   policy, account roles, DNS publication and actual message alignment have different evidence owners.
 caveats:
@@ -153,3 +163,10 @@ controls:
 guide_gaps:
 - The vendor documents privacy implications for forensic DMARC reporting. Approval of report recipients and handling of these
   reports has no dedicated numbered control. https://support-blueshift.blueconic.com/en/articles/810285-email-authentication-spf-dkim-dmarc
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-blueshift-blueconic-com-7cc46c
+  - vc-support-blueshift-blueconic-com-5f0cca

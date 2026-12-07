@@ -1,5 +1,20 @@
 ai_components: false
 sources:
+  vc-support-atlassian-com-e38de7:
+    title: Configure SSO for Trello with Atlassian Guard
+    date: Undated, read Dec 2026
+    by: Trello (Atlassian)
+    url: https://support.atlassian.com/trello/docs/configure-sso-for-trello-with-atlassian-guard/
+  vc-support-atlassian-com-498479:
+    title: Managing public boards within an Enterprise
+    date: Undated, read Dec 2026
+    by: Trello (Atlassian)
+    url: https://support.atlassian.com/trello/docs/managing-public-boards-within-an-enterprise/
+  vc-support-atlassian-com-afc437:
+    title: Change the visibility of a board
+    date: Undated, read Dec 2026
+    by: Trello (Atlassian)
+    url: https://support.atlassian.com/trello/docs/changing-the-visibility-of-a-board
   intercept-un-trello:
     title: United Nations Accidentally Exposed Passwords and Sensitive Information to the Whole Internet
     date: Sep 2018
@@ -198,3 +213,11 @@ controls:
 guide_gaps:
 - This guide identifies personal-space boards as outside the Enterprise dashboard. It has no separate control to reconcile
   them with the organization's asset inventory.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-atlassian-com-e38de7
+  - vc-support-atlassian-com-498479
+  - vc-support-atlassian-com-afc437

@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-nintex-com-3647ab:
+    title: Nintex Workflow release notes
+    date: Undated, read Dec 2026
+    by: Nintex
+    url: https://help.nintex.com/en-US/platform/ReleaseNotes/NintexWorkflowCloud.htm
+  vc-help-nintex-com-767c12:
+    title: Workflow settings
+    date: Undated, read Dec 2026
+    by: Nintex
+    url: https://help.nintex.com/en-us/nwc/content/Settings/Workflow%20settings.htm
+  vc-help-nintex-com-d78b71:
+    title: Connection settings
+    date: Undated, read Dec 2026
+    by: Nintex
+    url: https://help.nintex.com/en-us/nwc/Content/Settings/ConnectionSettings.htm
 scope: Nintex Automation Cloud workflow publishing, external connections and component-workflow start authorization.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -173,3 +188,11 @@ controls:
 guide_gaps:
 - Nintex documents requiring version comments when publishing. No separate numbered control reviews that accountability setting.
   https://help.nintex.com/en-us/nwc/content/Settings/Workflow%20settings.htm
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-nintex-com-3647ab
+  - vc-help-nintex-com-767c12
+  - vc-help-nintex-com-d78b71

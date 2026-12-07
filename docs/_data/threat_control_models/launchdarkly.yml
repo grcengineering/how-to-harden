@@ -1,5 +1,35 @@
 ai_components: false
-sources: {}
+sources:
+  vc-launchdarkly-com-11aeb2:
+    title: 'New: Access Token Expiration'
+    date: Aug 2026
+    by: LaunchDarkly
+    url: https://launchdarkly.com/changelog/new-access-token-expiration/
+  vc-launchdarkly-com-084470:
+    title: API access token expiration dates
+    date: Undated, read Dec 2026
+    by: LaunchDarkly
+    url: https://launchdarkly.com/docs/home/account/api-reset
+  vc-launchdarkly-com-9685d9:
+    title: 'LaunchDarkly Changelog: Assign access faster with preset roles'
+    date: Nov 2026
+    by: LaunchDarkly
+    url: https://launchdarkly.com/changelog/
+  vc-launchdarkly-com-8dfbef:
+    title: SDK credentials
+    date: Undated, read Dec 2026
+    by: LaunchDarkly
+    url: https://launchdarkly.com/docs/home/account/environment/keys
+  vc-launchdarkly-com-11d605:
+    title: Changelog (LaunchDarkly docs)
+    date: Aug 2026
+    by: LaunchDarkly
+    url: https://launchdarkly.com/docs/home/changelog
+  vc-launchdarkly-com-74096f:
+    title: Roles
+    date: Undated, read Dec 2026
+    by: LaunchDarkly
+    url: https://launchdarkly.com/docs/home/account/roles
 scope: LaunchDarkly account administration and project/environment flag governance.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -164,6 +194,13 @@ controls:
       status: pack
       technique: monitor-launchdarkly-1-1-sso-required
   '1.2':
+    changed_since_guide:
+    - note: In Nov 2026 LaunchDarkly added preset organization and project roles on Enterprise and Guardian plans and now calls
+        Reader, Writer and Admin 'Classic roles'. Presets that can change flags deny bypassing required approvals by default,
+        so the guide's four-role table and custom-role-only advice no longer reflect the available role options.
+      date: Nov 2026
+      sources:
+      - vc-launchdarkly-com-9685d9
     at: [boundary-1]
     coverage:
       t1: limits
@@ -187,6 +224,14 @@ controls:
       status: pack
       technique: monitor-launchdarkly-1-2-member-roles
   '2.1':
+    changed_since_guide:
+    - note: The current SDK credentials docs (undated) manage keys under Organization settings > Security > SDK keys, not Project
+        settings > Environments. Rotation is now create a new key, migrate, then delete the old key or set an expiration on it;
+        environments can hold several SDK and mobile keys at once, and Relay Proxy gained multi-key support in Aug 2026.
+      date: Aug 2026
+      sources:
+      - vc-launchdarkly-com-8dfbef
+      - vc-launchdarkly-com-11d605
     at: [boundary-1]
     coverage:
       t1: limits
@@ -207,6 +252,14 @@ controls:
       unknown: The presence of a client identifier cannot establish server key custody or successful rotation.
       status: gap
   '2.2':
+    changed_since_guide:
+    - note: LaunchDarkly added an expiry field for personal and service access tokens in Aug 2026, replacing token reset (now
+        headed for end of life), with warnings 30, 7 and 1 day before expiry. Expiry is set under Organization settings > Authorization
+        > Tokens > Edit token (7, 30, 60, 90 days or a custom date), so step 3's claim that no expiration exists is now wrong.
+      date: Aug 2026
+      sources:
+      - vc-launchdarkly-com-11aeb2
+      - vc-launchdarkly-com-084470
     at: [boundary-1]
     coverage:
       t1: limits
@@ -301,3 +354,14 @@ guide_gaps:
   separate review. https://launchdarkly.com/docs/home/account/tags
 - Missing numbered coverage for reviewing stale flags and lifecycle criteria before retiring a flag. Tag and edit controls
   do not establish safe retirement. https://launchdarkly.com/changelog/lifecycle-settings/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-launchdarkly-com-11aeb2
+  - vc-launchdarkly-com-9685d9
+  - vc-launchdarkly-com-11d605
+  - vc-launchdarkly-com-084470
+  - vc-launchdarkly-com-8dfbef
+  - vc-launchdarkly-com-74096f

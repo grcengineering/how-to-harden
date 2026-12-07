@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-huggingface-co-88787f:
+    title: Hugging Face Changelog
+    date: Undated, read Dec 2026
+    by: Hugging Face
+    url: https://huggingface.co/changelog
+  vc-huggingface-co-97bec7:
+    title: Tokens Management - Hugging Face Hub docs
+    date: Undated, read Dec 2026
+    by: Hugging Face
+    url: https://huggingface.co/docs/hub/enterprise-tokens-management
   hf-space-secrets:
     title: Space secrets leak disclosure
     date: May 2024
@@ -232,3 +242,10 @@ controls:
       technique: monitor-hugging-face-3-1-audit-window-count
 guide_gaps:
 - Managed SSO session timeout has no separate numbered lifecycle control here. https://huggingface.co/docs/hub/security-sso-basic
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-huggingface-co-88787f
+  - vc-huggingface-co-97bec7

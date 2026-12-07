@@ -1,5 +1,15 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-bito-ai-6ddcec:
+    title: Bito Changelog
+    date: Undated, read Dec 2026
+    by: Bito
+    url: https://docs.bito.ai/changelog
+  vc-docs-bito-ai-c51ef4:
+    title: Create or customize an Agent instance - Bito Docs
+    date: Undated, read Dec 2026
+    by: Bito
+    url: https://docs.bito.ai/ai-code-reviews-in-git/install-run-using-bito-cloud/create-or-customize-an-agent-instance
 scope: Bito Cloud GitHub App installation and agent instance configuration, plus the separate self-hosted AI Code Review Agent
   property file.
 caveats:
@@ -190,3 +200,10 @@ controls:
 guide_gaps:
 - Branch inclusion filters constrain which pull requests trigger automated review. No published numbered control reconciles
   source/target branch patterns with the intended review scope. https://docs.bito.ai/ai-code-reviews-in-git/install-run-using-bito-cloud/create-or-customize-an-agent-instance
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-bito-ai-6ddcec
+  - vc-docs-bito-ai-c51ef4

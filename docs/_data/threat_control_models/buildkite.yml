@@ -1,5 +1,55 @@
 ai_components: false
 sources:
+  vc-buildkite-com-2e63f5:
+    title: Set agent token expiry on the dashboard
+    date: Nov 2026
+    by: Buildkite
+    url: https://buildkite.com/resources/changelog/440-set-agent-token-expiry-on-the-dashboard/
+  vc-buildkite-com-5c6cd4:
+    title: Give agents only the access they need
+    date: Nov 2026
+    by: Buildkite
+    url: https://buildkite.com/resources/changelog/443-give-agents-only-the-access-they-need/
+  vc-buildkite-com-080f97:
+    title: Require SSO sign-in again for your organization
+    date: Nov 2026
+    by: Buildkite
+    url: https://buildkite.com/resources/changelog/436-require-sso-sign-in-again-for-your-organization/
+  vc-buildkite-com-d685a5:
+    title: Revoke OAuth access for your organization
+    date: Nov 2026
+    by: Buildkite
+    url: https://buildkite.com/resources/changelog/438-revoke-oauth-access-for-your-organization/
+  vc-buildkite-com-ab1b13:
+    title: Manage secrets from pipeline settings
+    date: Sep 2026
+    by: Buildkite
+    url: https://buildkite.com/resources/changelog/414-manage-secrets-from-pipeline-settings/
+  vc-buildkite-com-7163c1:
+    title: Search the audit log by pipeline, actor and subject
+    date: Aug 2026
+    by: Buildkite
+    url: https://buildkite.com/resources/changelog/397-search-the-audit-log-by-pipeline-actor-and-subject/
+  vc-buildkite-com-35d914:
+    title: Job acquisition tokens for ephemeral agents
+    date: Aug 2026
+    by: Buildkite
+    url: https://buildkite.com/resources/changelog/401-job-acquisition-tokens-for-ephemeral-agents/
+  vc-buildkite-com-e677c3:
+    title: Buildkite Changelog
+    date: Undated, read Dec 2026
+    by: Buildkite
+    url: https://buildkite.com/changelog
+  vc-buildkite-com-13f1b1:
+    title: Buildkite Changelog, page 2
+    date: Undated, read Dec 2026
+    by: Buildkite
+    url: https://buildkite.com/resources/changelog/page/2/
+  vc-buildkite-com-4591f7:
+    title: Buildkite Changelog, page 3
+    date: Undated, read Dec 2026
+    by: Buildkite
+    url: https://buildkite.com/resources/changelog/page/3/
   buildkite-stuffing-2019:
     title: Credential stuffing attack
     date: May 2019
@@ -230,6 +280,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Admins can now revoke all organization SSO sessions, forcing members to sign in again through the identity provider.
+        Buildkite notes API and agent tokens are not revoked by this. The guide has no step for forcing SSO re-authentication,
+        which also suits the incident steps in 4.2.
+      date: Nov 2026
+      sources:
+      - vc-buildkite-com-080f97
     at: [boundary-1]
     coverage:
       t1: limits
@@ -355,6 +412,13 @@ controls:
       status: pack
       technique: monitor-buildkite-2-4-provider-forks
   '2.5':
+    changed_since_guide:
+    - note: Admins can now revoke OAuth access and refresh tokens granted to the organization, for example during an incident;
+        personal API access tokens are not affected. The token hygiene control covers API access tokens only and does not mention
+        this new OAuth revocation.
+      date: Nov 2026
+      sources:
+      - vc-buildkite-com-d685a5
     at: [boundary-1]
     coverage:
       t1: limits
@@ -410,6 +474,19 @@ controls:
       unknown: A rule in isolation omits overlapping rules and feature availability.
       status: gap
   '3.1':
+    changed_since_guide:
+    - note: Agent token expiry can now be set in the dashboard when a token is created, as a duration or a custom date, and stays
+        immutable. Step 2 still says expirations are API-only and that tokens made in the web UI have no expiry, which is no longer
+        true.
+      date: Nov 2026
+      sources:
+      - vc-buildkite-com-2e63f5
+    - note: Agent tokens gained opt-in permissions (run jobs, upload artifacts, upload steps, read secrets, request OIDC tokens)
+        and queue scopes that limit which self-hosted queues a token can register with. New tokens default to full permissions
+        unless restricted, so the control should tell admins to narrow them.
+      date: Nov 2026
+      sources:
+      - vc-buildkite-com-5c6cd4
     at: [boundary-3]
     coverage:
       t3: limits
@@ -452,6 +529,13 @@ controls:
       status: pack
       technique: monitor-buildkite-3-2-pipeline-cluster
   '3.3':
+    changed_since_guide:
+    - note: Job acquisition tokens let an ephemeral agent take one job with a short-lived token (15 minutes by default, up to
+        an hour), and the Agent Stack for Kubernetes uses them by default. The agent infrastructure control does not mention them
+        as a way to avoid long-lived registration tokens.
+      date: Aug 2026
+      sources:
+      - vc-buildkite-com-35d914
     at: [boundary-3]
     coverage:
       t3: limits
@@ -489,6 +573,13 @@ controls:
       unknown: Signature presence alone does not establish verification or signer authorization.
       status: gap
   '3.5':
+    changed_since_guide:
+    - note: Pipeline settings now has a Secrets area that creates cluster secrets restricted to that pipeline, with optional conditions
+        on branch, queue, build source or creator, and values hidden after creation. Step 3 says never put secrets in pipeline
+        settings, which now reads as a ban on this managed feature.
+      date: Sep 2026
+      sources:
+      - vc-buildkite-com-ab1b13
     at: [boundary-4]
     coverage:
       t4: limits
@@ -621,6 +712,12 @@ controls:
       unknown: An outbound cloud-role policy does not establish inbound registry trust.
       status: gap
   '4.1':
+    changed_since_guide:
+    - note: Audit log search now accepts pipeline, actor and subject terms, where before it took only event type. Step 1 describes
+        the search limits but not these filters, which make the console more useful for scoping an investigation.
+      date: Aug 2026
+      sources:
+      - vc-buildkite-com-7163c1
     at: [boundary-5]
     coverage:
       t5: detects
@@ -660,3 +757,18 @@ controls:
       status: gap
 guide_gaps:
 - Organization-wide default and maximum command step timeouts have no dedicated numbered control. https://buildkite.com/docs/pipelines/configure/build-timeouts
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-18'
+  result: changes
+  sources:
+  - vc-buildkite-com-e677c3
+  - vc-buildkite-com-13f1b1
+  - vc-buildkite-com-4591f7
+  - vc-buildkite-com-ab1b13
+  - vc-buildkite-com-2e63f5
+  - vc-buildkite-com-5c6cd4
+  - vc-buildkite-com-080f97
+  - vc-buildkite-com-d685a5
+  - vc-buildkite-com-7163c1
+  - vc-buildkite-com-35d914

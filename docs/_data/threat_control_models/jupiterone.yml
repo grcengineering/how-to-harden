@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-jupiterone-io-127875:
+    title: SAML SSO
+    date: Undated, read Dec 2026
+    by: JupiterOne
+    url: https://docs.jupiterone.io/features/admin/saml-sso
+  vc-docs-jupiterone-io-46f20a:
+    title: SCIM 2.0
+    date: Undated, read Dec 2026
+    by: JupiterOne
+    url: https://docs.jupiterone.io/features/admin/scim2
+  vc-docs-jupiterone-io-6cdbf2:
+    title: Admin settings
+    date: Undated, read Dec 2026
+    by: JupiterOne
+    url: https://docs.jupiterone.io/features/admin/admin-settings
+  vc-docs-jupiterone-io-f8dafd:
+    title: API authentication (JupiterOne docs)
+    date: Undated, read Dec 2026
+    by: JupiterOne
+    url: https://docs.jupiterone.io/api/authentication
+  vc-docs-jupiterone-io-89cb95:
+    title: What's new in Assistant 0.7 (latest release notes, Nov 2026)
+    date: Undated, read Dec 2026
+    by: JupiterOne
+    url: https://docs.jupiterone.io/features/jupiterone-ai/assistant-0-7
 scope: JupiterOne workspace access, account and integration keys, and existing audit evidence.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -107,6 +132,14 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: JupiterOne's SAML and SCIM docs now describe an 'Assign default groups to SSO users without group claims' switch in
+        Settings > Security & Access, on by default. Turned off, an SSO sign-in without a group_names claim creates no user and
+        lands in no default group; the docs say to turn it off when SCIM manages users. Step 1 does not mention it.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-jupiterone-io-127875
+      - vc-docs-jupiterone-io-46f20a
     at: [boundary-1]
     coverage:
       t1: limits
@@ -152,6 +185,13 @@ controls:
       status: pack
       technique: monitor-jupiterone-1-2-source-ranges
   '2.1':
+    changed_since_guide:
+    - note: The admin settings docs now describe a 'User API token expiration' setting that caps the lifetime of newly created
+        personal User API tokens; unset, tokens can last up to one year and existing tokens keep their expiry. The guide asks
+        admins to review expiry but does not name this cap.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-jupiterone-io-6cdbf2
     at: [boundary-2]
     coverage:
       t2: limits
@@ -199,3 +239,13 @@ controls:
 guide_gaps:
 - Administrators can set an inactivity timeout and an account-wide lifetime cap on newly created personal user tokens. The
   cap does not shorten existing tokens. Neither setting has a numbered guide control. https://docs.jupiterone.io/features/admin/admin-settings
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-docs-jupiterone-io-6cdbf2
+  - vc-docs-jupiterone-io-127875
+  - vc-docs-jupiterone-io-46f20a
+  - vc-docs-jupiterone-io-f8dafd
+  - vc-docs-jupiterone-io-89cb95

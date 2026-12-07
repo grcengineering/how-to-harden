@@ -1,5 +1,10 @@
 ai_components: false
-sources: {}
+sources:
+  vc-compass-coupa-com-3e9f87:
+    title: MFA FAQ and Security Best Practices (Supplier Portal)
+    date: Undated, read Dec 2026
+    by: Coupa
+    url: https://compass.coupa.com/en-us/products/product-documentation/supplier-resources/for-suppliers/core-supplier-onboarding/announcements-and-general-info/mfa-faq-and-security-best-practices
 scope: Coupa Core buyer users, content groups, approval records and OAuth clients. Supplier Portal controls apply only in
   that portal.
 caveats:
@@ -400,3 +405,12 @@ controls:
 guide_gaps:
 - The Users API separately exposes invoice self-approval limits. There is no dedicated numbered control reconciling per-user
   self-approval exceptions. https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/reference-data-resources/users-api-%28users%29
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: unchecked
+  sources:
+  - vc-compass-coupa-com-3e9f87
+  reason: Coupa's buyer-tenant admin documentation and release notes on compass.coupa.com are behind a customer login, as
+    the guide itself notes, so the console settings in sections 1-5 could not be compared with current docs. Only the public
+    Supplier Portal MFA FAQ was readable; it was last edited in September 2025, before the baseline.

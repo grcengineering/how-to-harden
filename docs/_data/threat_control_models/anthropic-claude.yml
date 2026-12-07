@@ -1,5 +1,15 @@
 ai_components: true
-sources: {}
+sources:
+  vc-platform-claude-com-db8bf5:
+    title: 'Claude Platform release notes (December 4, 2026: file checks for Inference hooks)'
+    date: Dec 2026
+    by: Anthropic
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  vc-claude-com-c9f9f4:
+    title: 'Claude changelog (Dec 4, 2026: Inference hooks can now check uploaded files)'
+    date: Dec 2026
+    by: Anthropic
+    url: https://claude.com/changelog
 scope: Common administration across Claude Console and Claude Enterprise, including parent management where enrolled.
 caveats:
 - Choose the child organization and product before interpreting SSO, role or key settings. Enterprise inference hooks do not
@@ -415,6 +425,14 @@ controls:
       unknown: The API key list cannot establish every application holding a copy.
       status: gap
   '2.3':
+    changed_since_guide:
+    - note: 'Since December 4, 2026, Inference hooks can check files (beta) for Claude Enterprise: the AI security server can
+        allow or deny some files members upload on claude.ai before they are stored. The guide''s statement that raw files are
+        never sent to the hook is no longer complete; review the new file-check option and its coverage.'
+      date: Dec 2026
+      sources:
+      - vc-platform-claude-com-db8bf5
+      - vc-claude-com-c9f9f4
     at: [boundary-4]
     coverage:
       t4: limits
@@ -440,3 +458,10 @@ controls:
 guide_gaps:
 - Centralized management supports multiple IdPs and split domains. The numbered SSO control does not independently reconcile
   each population's directory routing. https://support.claude.com/en/articles/18246779-set-up-multiple-identity-providers-and-split-domains
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-platform-claude-com-db8bf5
+  - vc-claude-com-c9f9f4

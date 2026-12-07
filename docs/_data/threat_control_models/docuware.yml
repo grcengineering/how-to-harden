@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-knowledgecenter-docuware-com-c478d0:
+    title: 'DocuWare Knowledge Center: Audit Reports'
+    date: Undated, read Dec 2026
+    by: DocuWare
+    url: https://knowledgecenter.docuware.com/docs/audit-reports
+  vc-support-docuware-com-9e02e9:
+    title: 'DocuWare Support KBA-36912: Enforce single sign-on'
+    date: Undated, read Dec 2026
+    by: DocuWare
+    url: https://support.docuware.com/en-US/knowledgebase/article/KBA-36912
 scope: DocuWare Cloud organization sign-in, cabinet grants and organization audit reports.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -216,3 +226,10 @@ controls:
       technique: monitor-docuware-2-1-organization-audit-count
 guide_gaps:
 - Scheduled deletion by file-cabinet policy has no dedicated control in this guide. https://knowledgecenter.docuware.com/help/docs/deletion-policies
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-knowledgecenter-docuware-com-c478d0
+  - vc-support-docuware-com-9e02e9

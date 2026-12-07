@@ -1,5 +1,10 @@
 ai_components: true
 sources:
+  vc-developers-openai-com-337afc:
+    title: 'OpenAI API changelog (Dec 4, 2026 entry: Admin API organization settings)'
+    date: Dec 2026
+    by: OpenAI
+    url: https://developers.openai.com/api/docs/changelog
   sysdig-deepseek:
     title: LLMjacking targets DeepSeek
     date: Feb 2025
@@ -320,6 +325,13 @@ controls:
       status: pack
       technique: monitor-openai-api-1-1-project-role
   '1.2':
+    changed_since_guide:
+    - note: OpenAI added Admin API endpoints, including v1/organization/api_key_settings, that control creation of user-owned
+        project keys and service-account keys, also usable through the CLI, SDKs and Terraform provider. The guide says no write
+        path for the key creation policy was verified, so that setting can now be managed and read back as code.
+      date: Dec 2026
+      sources:
+      - vc-developers-openai-com-337afc
     at: [boundary-1]
     coverage:
       t1: limits
@@ -573,3 +585,9 @@ controls:
 guide_gaps:
 - Private Link and mutual TLS are separate ingress capabilities with their own enrollment and coverage. A project IP allowlist
   cannot establish either. https://developers.openai.com/api/docs/guides/private-link
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-developers-openai-com-337afc

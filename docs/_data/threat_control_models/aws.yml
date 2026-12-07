@@ -1,5 +1,20 @@
 ai_components: false
 sources:
+  vc-docs-aws-amazon-com-081441:
+    title: Service control policies (SCPs) - AWS Organizations
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+  vc-docs-aws-amazon-com-117e6d:
+    title: AWS Organizations Release Notes (RSS)
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/organizations/latest/userguide/aws-organizations-release-notes.rss
+  vc-docs-aws-amazon-com-b9d2e3:
+    title: Creating a trail for an organization - AWS CloudTrail
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (AWS)
+    url: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html
   unit42-env-extortion:
     title: Leaked Environment Variables Allow Large-Scale Extortion Operation in Cloud Environments
     date: Aug 2024
@@ -191,3 +206,11 @@ controls:
 guide_gaps:
 - The guide identifies the management-account SCP exemption. A dedicated privileged-session review control for that account
   is outside these three numbered controls.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-aws-amazon-com-081441
+  - vc-docs-aws-amazon-com-117e6d
+  - vc-docs-aws-amazon-com-b9d2e3

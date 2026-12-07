@@ -1,5 +1,60 @@
 ai_components: false
-sources: {}
+sources:
+  vc-amplitude-com-deb689:
+    title: Set up single sign-on (SSO) for Amplitude using Okta
+    date: Sep 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/api/content/admin/single-sign-on/okta
+  vc-amplitude-com-362464:
+    title: Single sign-on (SSO) in Amplitude
+    date: Nov 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/admin/single-sign-on/sso
+  vc-amplitude-com-b51fc5:
+    title: Passkeys are now available in Amplitude
+    date: Oct 2026
+    by: Amplitude
+    url: https://amplitude.com/releases/passkeys-are-now-available-in-amplitude
+  vc-amplitude-com-4ede9e:
+    title: Centralized Role Based Access Controls (RBAC) with Custom Roles
+    date: Jan 2026
+    by: Amplitude
+    url: https://amplitude.com/releases/centralized-role-based-access-controls-rbac-with-custom-roles
+  vc-amplitude-com-8b043f:
+    title: Role-based Access Controls (RBAC)
+    date: Sep 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/admin/account-management/role-based-access-controls-rbac
+  vc-amplitude-com-f35b76:
+    title: Manage your API keys and secret keys
+    date: Oct 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/admin/account-management/manage-your-api-keys-and-secret-keys
+  vc-amplitude-com-31cff1:
+    title: Audit Logs
+    date: Mar 2026
+    by: Amplitude
+    url: https://amplitude.com/releases/audit-logs-v1
+  vc-amplitude-com-42a364:
+    title: Audit log
+    date: Sep 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/admin/audit-log
+  vc-amplitude-com-f779d3:
+    title: Audit Logs API
+    date: Sep 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/apis/audit-logs
+  vc-amplitude-com-70e318:
+    title: Amplitude Changelog
+    date: Undated, read Dec 2026
+    by: Amplitude
+    url: https://amplitude.com/releases
+  vc-amplitude-com-566f6e:
+    title: User roles and permissions in Amplitude
+    date: Undated, read Dec 2026
+    by: Amplitude
+    url: https://amplitude.com/docs/admin/account-management/user-roles-permissions
 scope: Amplitude organization access, project-level analytics data, ingestion credentials and audit history.
 caveats:
 - The effective-access API is Early Access for eligible Enterprise organizations. Confirm the organization, region and licensing
@@ -182,6 +237,14 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Amplitude's SSO guides now place SSO under Settings > Organization settings > Access & SSO Settings, not Organization
+        Settings > Security. Enforcing SSO turns off email and password sign-in, and turning SSO off to recover requires Amplitude
+        Support, so step 3's admin fallback is not self-service.
+      date: Nov 2026
+      sources:
+      - vc-amplitude-com-deb689
+      - vc-amplitude-com-362464
     at: [boundary-1]
     coverage:
       t1: limits
@@ -201,6 +264,13 @@ controls:
       unknown: A configured connection alone omits enforcement and recovery exceptions.
       status: gap
   '1.2':
+    changed_since_guide:
+    - note: Amplitude added passkey sign-in (device biometrics, passkey managers or hardware keys) in October 2026, managed per
+        user under Personal Settings > Security > Passkeys, with an optional per-user Require passkey setting. Organization SSO
+        requirements still apply. This gives non-SSO admins a phishing-resistant option the guide does not mention.
+      date: Oct 2026
+      sources:
+      - vc-amplitude-com-b51fc5
     at: [boundary-1]
     coverage:
       t1: limits
@@ -239,6 +309,14 @@ controls:
         population.
       status: gap
   '2.1':
+    changed_since_guide:
+    - note: Amplitude made centralized RBAC with custom roles generally available in January 2026. Admins now assign roles under
+        Settings > Organization settings > Members & Groups (not Settings > Members) and, on Enterprise, build custom roles under
+        Org Settings > Role Management. Groups can carry roles, and the Admin role's permissions cannot be edited.
+      date: Jan 2026
+      sources:
+      - vc-amplitude-com-4ede9e
+      - vc-amplitude-com-8b043f
     at: [boundary-2]
     coverage:
       t2: limits
@@ -295,6 +373,13 @@ controls:
       unknown: An audit entry alone gives neither a complete admin roster nor present authority.
       status: gap
   '3.1':
+    changed_since_guide:
+    - note: API keys now sit under Organization settings > API Keys, not Settings > Projects > API Keys. Managers and Admins can
+        create up to 50 named keys, rotate the legacy key, revoke keys (up to 6 hours to take effect) and create secret keys (beta);
+        each key shows its creator and last action.
+      date: Oct 2026
+      sources:
+      - vc-amplitude-com-f35b76
     at: [boundary-3]
     coverage:
       t3: limits
@@ -334,6 +419,15 @@ controls:
       status: pack
       technique: monitor-amplitude-3-2-taxonomy-event-state
   '4.1':
+    changed_since_guide:
+    - note: Since March 2026 Amplitude has an Admin-only Audit Logs page under Organization Settings > Audit Logs, with risk-tagged
+        events and CSV export. Retention is fixed at 90 days, so the guide's 'Configure retention' step has no setting. Full records
+        come from the Audit Logs API with an org secret key from Support.
+      date: Mar 2026
+      sources:
+      - vc-amplitude-com-31cff1
+      - vc-amplitude-com-42a364
+      - vc-amplitude-com-f779d3
     at: [boundary-4]
     coverage:
       t4: detects
@@ -355,3 +449,19 @@ controls:
       technique: monitor-amplitude-4-1-audit-action
 guide_gaps:
 - SCIM can remove a user after IdP unassignment. The guide has no separately numbered deprovisioning check. https://amplitude.com/docs/admin/account-management/scim-provision
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2025-02-05'
+  result: changes
+  sources:
+  - vc-amplitude-com-70e318
+  - vc-amplitude-com-362464
+  - vc-amplitude-com-deb689
+  - vc-amplitude-com-b51fc5
+  - vc-amplitude-com-8b043f
+  - vc-amplitude-com-4ede9e
+  - vc-amplitude-com-566f6e
+  - vc-amplitude-com-f35b76
+  - vc-amplitude-com-31cff1
+  - vc-amplitude-com-42a364
+  - vc-amplitude-com-f779d3

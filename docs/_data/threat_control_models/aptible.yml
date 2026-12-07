@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-aptible-com-4e81a0:
+    title: Aptible Changelog
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/changelog
+  vc-aptible-com-fc6e42:
+    title: How to set up Single Sign-On (SSO)
+    date: Undated, read Dec 2026
+    by: Aptible
+    url: https://www.aptible.com/docs/how-to-guides/platform-guides/setup-sso
 scope: Aptible organization authentication, application endpoints and Activity.
 caveats:
 - Organization SAML does not determine endpoint exposure; Aptible Account Owners retain a recovery path.
@@ -209,3 +219,10 @@ controls:
       status: gap
 guide_gaps:
 - Password authentication requirements for recovery users deserve a separate lifecycle review. https://www.aptible.com/docs/core-concepts/security-compliance/authentication/password-authentication
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-aptible-com-4e81a0
+  - vc-aptible-com-fc6e42

@@ -1,5 +1,15 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-tabnine-com-24d3a1:
+    title: MCP Governance
+    date: Undated, read Dec 2026
+    by: Tabnine
+    url: https://docs.tabnine.com/main/administering-tabnine/managing-your-team/settings/mcp-governance
+  vc-docs-tabnine-com-09f1c0:
+    title: Access Tokens
+    date: Undated, read Dec 2026
+    by: Tabnine
+    url: https://docs.tabnine.com/main/administering-tabnine/managing-your-team/settings/access-tokens
 scope: Tabnine organization and team administration. Default-team self-registration is scoped to private installations; discovery
   and audit endpoints require a supported deployment and read scope.
 caveats:
@@ -218,3 +228,10 @@ controls:
       technique: monitor-tabnine-3-1-audit-window-count
 guide_gaps:
 - Approved model selection has its own administration surface without a numbered control in the guide. https://docs.tabnine.com/main/administering-tabnine/managing-your-team/settings/models-settings.md
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-tabnine-com-24d3a1
+  - vc-docs-tabnine-com-09f1c0

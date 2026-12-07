@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developer-harness-io-299d91:
+    title: Harness Platform release notes, v1.167.x (PL-68982)
+    date: Sep 2026
+    by: Harness
+    url: https://developer.harness.io/release-notes/platform/platform
+  vc-developer-harness-io-721e33:
+    title: Harness release notes index
+    date: Undated, read Dec 2026
+    by: Harness
+    url: https://developer.harness.io/release-notes/platform
 scope: Harness account, organization and project administration, secret managers, AWS connectors, pipelines and Supply Chain
   Security.
 caveats:
@@ -212,6 +222,13 @@ controls:
       unknown: A configured SAML provider alone cannot establish default assignment.
       status: gap
   '1.2':
+    changed_since_guide:
+    - note: A notice on the release notes page says that from January 5, 2027 a user will have one password for email and password
+        sign-in across all their Harness accounts. The notice itself is undated; it matters wherever this guide allows password
+        sign-in with 2FA rather than SSO only.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-developer-harness-io-299d91
     at: [boundary-1]
     coverage:
       t1: limits
@@ -252,6 +269,13 @@ controls:
       unknown: One enabled list cannot establish coverage of all clients, delegates or scopes.
       status: gap
   '2.1':
+    changed_since_guide:
+    - note: 'Release v1.167.x (Sep 1, 2026) adds OPA governance for users and user groups: policies can now control user invitations,
+        role assignments, user group creation and membership changes. This gives a native guardrail for the RBAC assignments this
+        control reviews by hand.'
+      date: Sep 2026
+      sources:
+      - vc-developer-harness-io-299d91
     at: [boundary-2]
     coverage:
       t2: limits
@@ -345,6 +369,12 @@ controls:
       unknown: A secret reference in a pipeline does not establish effective permission.
       status: gap
   '3.3':
+    changed_since_guide:
+    - note: Release v1.174.x (Oct 30, 2026) adds workload identity for Shell Script and Run steps, so pipeline steps can authenticate
+        to cloud providers without stored long-lived credentials, not only cloud connectors.
+      date: Oct 2026
+      sources:
+      - vc-developer-harness-io-299d91
     at: [boundary-3]
     coverage:
       t3: limits
@@ -426,3 +456,10 @@ controls:
 guide_gaps:
 - Continuous synchronization of SAML group membership and deprovisioning via SCIM is documented separately from enabling SSO
   and has no dedicated control. https://developer.harness.io/docs/platform/authentication/single-sign-on-saml/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-developer-harness-io-299d91
+  - vc-developer-harness-io-721e33

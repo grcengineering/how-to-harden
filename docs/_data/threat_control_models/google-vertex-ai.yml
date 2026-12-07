@@ -1,5 +1,25 @@
 ai_components: true
 sources:
+  vc-docs-cloud-google-com-88063a:
+    title: Gemini Enterprise Agent Platform release notes (feed)
+    date: Undated, read Dec 2026
+    by: Google Cloud
+    url: https://docs.cloud.google.com/feeds/gemini-enterprise-agent-platform-release-notes.xml
+  vc-docs-cloud-google-com-bffabd:
+    title: Vertex AI release notes
+    date: Undated, read Dec 2026
+    by: Google Cloud
+    url: https://docs.cloud.google.com/vertex-ai/docs/release-notes
+  vc-docs-cloud-google-com-8f1e70:
+    title: Organization policy constraints reference
+    date: Undated, read Dec 2026
+    by: Google Cloud
+    url: https://docs.cloud.google.com/organization-policy/reference/org-policy-constraints?hl=en
+  vc-docs-cloud-google-com-b5a8dd:
+    title: IAM release notes
+    date: Undated, read Dec 2026
+    by: Google Cloud
+    url: https://docs.cloud.google.com/iam/docs/release-notes
   unit42-modeleak:
     title: 'ModeLeak: Privilege Escalation to LLM Model Exfiltration in Vertex AI'
     date: Nov 2024
@@ -242,3 +262,12 @@ controls:
 guide_gaps:
 - Customer-managed encryption key coverage depends on the Agent Platform resource and feature. Model admission, service perimeters
   and audit settings do not establish coverage or key lifecycle. https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-cloud-google-com-88063a
+  - vc-docs-cloud-google-com-bffabd
+  - vc-docs-cloud-google-com-8f1e70
+  - vc-docs-cloud-google-com-b5a8dd

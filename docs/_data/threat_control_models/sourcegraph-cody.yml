@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-sourcegraph-com-56cdb2:
+    title: Technical Changelog - Sourcegraph docs
+    date: Undated, read Dec 2026
+    by: Sourcegraph
+    url: https://sourcegraph.com/docs/technical-changelog
+  vc-sourcegraph-com-ae5ef7:
+    title: Cody for Enterprise (enable Cody)
+    date: Undated, read Dec 2026
+    by: Sourcegraph
+    url: https://sourcegraph.com/docs/cody/clients/enable-cody-enterprise
   sourcegraph-2023:
     title: 'Security update: Incident involving unauthorized admin access'
     date: Aug 2023
@@ -194,3 +204,10 @@ controls:
 guide_gaps:
 - Cody provider configuration can use the gateway or a customer-managed provider. Separate retirement of provider access and
   externally retained records has no numbered control. https://sourcegraph.com/docs/cody/clients/enable-cody-enterprise
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-sourcegraph-com-56cdb2
+  - vc-sourcegraph-com-ae5ef7

@@ -1,5 +1,20 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-workato-com-023c07:
+    title: Activity audit log streaming
+    date: Undated, read Dec 2026
+    by: Workato
+    url: https://docs.workato.com/en/features/activity-audit-log-streaming
+  vc-docs-workato-com-6dd861:
+    title: Product Updates (moved notice)
+    date: Undated, read Dec 2026
+    by: Workato
+    url: https://docs.workato.com/product-updates.html
+  vc-docs-workato-com-0f43a1:
+    title: Guardrails
+    date: Undated, read Dec 2026
+    by: Workato
+    url: https://docs.workato.com/en/agentic/agent-studio/guardrails/guardrails
 scope: Workato workspace, environment and project roles, automation data, connectivity, deployment governance, Agent Studio
   and MCP. Applicable permissions model and plan must be established per workspace.
 caveats:
@@ -943,6 +958,13 @@ controls:
       status: pack
       technique: monitor-workato-8-1-audit-window-count
   '8.2':
+    changed_since_guide:
+    - note: Workato's undated streaming doc now places setup at Workspace admin > Settings > Log streaming > Set up audit log
+        streaming. Step 1 of 8.2 gives the path as Settings > Activity audit log > Streaming, which no longer matches the documented
+        path.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-workato-com-023c07
     at: [boundary-5]
     coverage:
       t5: detects
@@ -1115,3 +1137,11 @@ controls:
 guide_gaps:
 - Workato describes separate limits and controls for MCP server activity logs. No standalone numbered control reviews their
   retention and availability for a selected tool. https://docs.workato.com/en/mcp/mcp-control-plane
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-workato-com-6dd861
+  - vc-docs-workato-com-0f43a1
+  - vc-docs-workato-com-023c07

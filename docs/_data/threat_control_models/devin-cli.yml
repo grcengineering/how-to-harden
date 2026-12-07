@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-docs-devin-ai-543e60:
+    title: Devin CLI changelog (stable), v3000.13.4
+    date: Nov 16, 2026
+    by: Cognition
+    url: https://docs.devin.ai/cli/changelog/stable
+  vc-docs-devin-ai-c3a44d:
+    title: Devin CLI enterprise controls
+    date: Undated, read Dec 2026
+    by: Devin CLI (Cognition)
+    url: https://docs.devin.ai/cli/enterprise/controls
   devin-500:
     title: I Spent $500 To Test Devin AI For Prompt Injection So That You Don't Have To
     date: Aug 2025
@@ -236,6 +246,13 @@ controls:
       status: pack
       technique: monitor-devin-cli-1-2-decision
   '2.1':
+    changed_since_guide:
+    - note: Since v3000.13.4, when the sandbox is on, the enterprise domain allowlist is a hard limit and blocked domains are
+        no longer offered for approval. Step 4's advice to treat domain filtering as experimental should be rechecked against
+        current versions.
+      date: Nov 2026
+      sources:
+      - vc-docs-devin-ai-543e60
     at: [boundary-2]
     coverage:
       t2: limits
@@ -343,6 +360,12 @@ controls:
       status: pack
       technique: monitor-devin-cli-3-1-enabled
   '3.2':
+    changed_since_guide:
+    - note: v3000.13.4 discovers skills in .kiro/skills/ and adds a read_config_from.kiro switch to turn that off. The guide's
+        list of import providers to keep false should now include kiro.
+      date: Nov 2026
+      sources:
+      - vc-docs-devin-ai-543e60
     at: [boundary-3]
     coverage:
       t3: limits
@@ -409,6 +432,13 @@ controls:
       status: pack
       technique: monitor-devin-cli-4-2-proxy-mode
   '4.3':
+    changed_since_guide:
+    - note: The CLI now deletes long-output overflow files older than 7 days at startup (v3000.12.57), and devin worker start
+        deletes a terminated session's state directory while keeping suspended sessions (v3000.16.11). The retention inventory
+        should account for this built-in cleanup.
+      date: Nov 2026
+      sources:
+      - vc-docs-devin-ai-543e60
     at: [boundary-3]
     coverage:
       t3: limits
@@ -430,6 +460,13 @@ controls:
       unknown: Diagnostics settings cannot establish retention of every copy.
       status: gap
   '5.1':
+    changed_since_guide:
+    - note: v3000.16.11 loads system-level skills, rules and hooks.json from the Devin system configuration directory first, even
+        when Windsurf imports are disabled, and v3000.13.4 stops a malformed hooks or MCP entry from hiding the other entries
+        in that file.
+      date: Dec 2026
+      sources:
+      - vc-docs-devin-ai-543e60
     at: [boundary-3]
     coverage:
       t3: limits
@@ -454,3 +491,10 @@ controls:
 guide_gaps:
 - Enterprise team settings support a Devin CLI version constraint. The guide does not give version admission its own numbered
   control. https://docs.devin.ai/cli/enterprise/team-settings
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-docs-devin-ai-543e60
+  - vc-docs-devin-ai-c3a44d

@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-changelog-shopify-com-b6aebb:
+    title: Review app access and security information in Shopify admin
+    date: Nov 2026
+    by: Shopify
+    url: https://changelog.shopify.com/posts/review-app-access-and-security-information-in-shopify-admin
+  vc-changelog-shopify-com-b4c7b5:
+    title: Custom apps created in the Shopify admin now appear in the Dev Dashboard
+    date: Nov 2026
+    by: Shopify
+    url: https://changelog.shopify.com/posts/custom-apps-created-in-the-shopify-admin-are-moving-to-the-dev-dashboard
+  vc-shopify-dev-33bb6d:
+    title: 'Security update: Offline token dates, new security features'
+    date: Oct 2026
+    by: Shopify
+    url: https://shopify.dev/changelog/blog/app-security-updates-october-2026
+  vc-changelog-shopify-com-bf0bd5:
+    title: Shopify Changelog
+    date: Undated, read Dec 2026
+    by: Shopify
+    url: https://changelog.shopify.com/
+  vc-changelog-shopify-com-0dbceb:
+    title: Improved bot detection for cart and checkout activity
+    date: Undated, read Dec 2026
+    by: Shopify
+    url: https://changelog.shopify.com/posts/improved-bot-detection-for-cart-and-checkout-activity
 scope: Shopify merchant organization, store staff, app installation and storefront security. Shopify Plus organization features
   and personal account options have different scopes.
 caveats:
@@ -361,6 +386,20 @@ controls:
       status: pack
       technique: monitor-shopify-2-4-group-roles
   '3.1':
+    changed_since_guide:
+    - note: Shopify admin now shows each app's latest activity, security issues, sensitive-data permissions and whether it uses
+        expiring access tokens and enforced IP restrictions, under Settings > Apps. Step 1's app review can use these signals;
+        the guide's path still says Apps and sales channels.
+      date: Nov 2026
+      sources:
+      - vc-changelog-shopify-com-b6aebb
+    - note: Legacy custom apps created in the Shopify admin now appear in the Dev Dashboard, where their credentials can be limited
+        by IP address and their API requests and webhooks reviewed. New custom apps are created in the Dev Dashboard or Shopify
+        CLI. Separately, public apps must move to expiring offline tokens by 1 Jan 2027.
+      date: Nov 2026
+      sources:
+      - vc-changelog-shopify-com-b4c7b5
+      - vc-shopify-dev-33bb6d
     at: [boundary-3]
     coverage:
       t3: limits
@@ -408,3 +447,13 @@ controls:
 guide_gaps:
 - SCIM cannot remove organization or store owners before ownership transfers. No numbered control separately reconciles this
   departure exception. https://help.shopify.com/en/manual/your-account/users/security/advanced-security-features/scim
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-changelog-shopify-com-bf0bd5
+  - vc-changelog-shopify-com-b6aebb
+  - vc-changelog-shopify-com-b4c7b5
+  - vc-shopify-dev-33bb6d
+  - vc-changelog-shopify-com-0dbceb

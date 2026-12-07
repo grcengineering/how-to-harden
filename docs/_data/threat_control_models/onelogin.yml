@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-onelogin-service-now-com-d46e5b:
+    title: 'OneLogin KB0010420: User policies (published and last modified 2025-11-17)'
+    date: Undated, read Dec 2026
+    by: OneLogin (One Identity)
+    url: https://onelogin.service-now.com/kb_view_customer.do?sysparm_article=KB0010420
+  vc-support-oneidentity-com-ce7167:
+    title: 'One Identity support: OneLogin product summary (notifications, documentation, life cycle)'
+    date: Undated, read Dec 2026
+    by: OneLogin (One Identity)
+    url: https://support.oneidentity.com/onelogin/summary
+  vc-support-onelogin-com-0ae7a7:
+    title: OneLogin Product Notification NOTI-00001613
+    date: Undated, read Dec 2026
+    by: OneLogin (One Identity)
+    url: https://support.onelogin.com/product-notification/noti-00001613
 scope: OneLogin tenant user policies, delegated administrators, device trust and event review.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -544,3 +559,11 @@ controls:
 guide_gaps:
 - Manual policy assignments can override group assignments; periodic reconciliation of those overrides lacks a dedicated heading.
   https://support.onelogin.com/kb/4271392/user-policies
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-onelogin-service-now-com-d46e5b
+  - vc-support-oneidentity-com-ce7167
+  - vc-support-onelogin-com-0ae7a7

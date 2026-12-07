@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-platform-veevavault-help-398949:
+    title: Configuring Security Policies - Veeva Vault Platform Help
+    date: Undated, read Dec 2026
+    by: Veeva Systems
+    url: https://platform.veevavault.help/en/lr/1985/
+  vc-platform-veevavault-help-12a74b:
+    title: Security profiles and permission sets - Veeva Vault Platform Help
+    date: Undated, read Dec 2026
+    by: Veeva Systems
+    url: https://platform.veevavault.help/en/lr/23647/
+  vc-general-veevavault-dev-2d248f:
+    title: Developer Features in 26R3
+    date: Undated, read Dec 2026
+    by: Veeva Systems
+    url: https://general.veevavault.dev/rn/26r3
 scope: Vault domain authentication policies, per-Vault profiles and User object assignment metadata.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -178,3 +193,11 @@ guide_gaps:
 - Missing dedicated coverage for security profile management permissions, including who can edit profiles or assign users.
   A profile roster alone does not review delegation. https://platform.veevavault.help/en/lr/23647/
 - Field provenance for the User object profile reference and status is documented separately from VQL transport. https://platform.veevavault.help/en/lr/26607/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-platform-veevavault-help-398949
+  - vc-platform-veevavault-help-12a74b
+  - vc-general-veevavault-dev-2d248f

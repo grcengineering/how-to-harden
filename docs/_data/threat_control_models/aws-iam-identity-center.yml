@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-aws-amazon-com-de5167:
+    title: Document history for the IAM Identity Center User Guide
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (IAM Identity Center)
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/doc-history.html
+  vc-docs-aws-amazon-com-33275c:
+    title: User background sessions
+    date: Undated, read Dec 2026
+    by: Amazon Web Services (IAM Identity Center)
+    url: https://docs.aws.amazon.com/singlesignon/latest/userguide/user-background-sessions.html
 scope: AWS IAM Identity Center workforce access. Organization instance, identity source, application grants and account permission
   sets.
 caveats:
@@ -419,3 +429,10 @@ controls:
 guide_gaps:
 - AWS documents backup authenticator registration; the guide has no separate numbered control for tracking recovery-device
   availability. https://docs.aws.amazon.com/singlesignon/latest/userguide/mfa-configure.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-10-04'
+  result: none
+  sources:
+  - vc-docs-aws-amazon-com-de5167
+  - vc-docs-aws-amazon-com-33275c

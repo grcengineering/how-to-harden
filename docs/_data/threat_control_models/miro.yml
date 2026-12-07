@@ -1,5 +1,10 @@
 ai_components: true
-sources: {}
+sources:
+  vc-miro-com-99481c:
+    title: Miro What's New (Turn on two-factor authentication; Sign in with a passkey)
+    date: Nov 2026
+    by: Miro
+    url: https://miro.com/whats-new/
 scope: Miro Enterprise company, team and board policies. Team settings and audit observations require the documented Enterprise
   administrator access. Intelligent Guardrails additionally requires Enterprise Guard.
 caveats:
@@ -134,6 +139,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: 'Miro''s What''s New lists two sign-in changes after the baseline: authenticator-app 2FA with recovery codes in Profile
+        Settings (Oct 30, 2026) and passkey sign-in (Nov 19, 2026). Step 3 still describes 2FA as covering magic-link sign-ins
+        only, and the list of alternate login paths does not mention passkeys.'
+      date: Nov 2026
+      sources:
+      - vc-miro-com-99481c
     at: [sso]
     coverage:
       t1: limits
@@ -350,3 +362,9 @@ controls:
 guide_gaps:
 - Classification settings alone do not verify that a guardrail was attached to each sensitive board. Capture that relationship
   independently.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-09-25'
+  result: changes
+  sources:
+  - vc-miro-com-99481c

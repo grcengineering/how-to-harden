@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-twilio-com-beea79:
+    title: Audit Trail
+    date: Undated, read Dec 2026
+    by: Twilio Segment
+    url: https://www.twilio.com/docs/segment/segment-app/iam/audit-trail
+  vc-twilio-com-9fdd87:
+    title: Roles
+    date: Undated, read Dec 2026
+    by: Twilio Segment
+    url: https://www.twilio.com/docs/segment/segment-app/iam/roles
+  vc-twilio-com-cbaf0b:
+    title: Single Sign On team management
+    date: Undated, read Dec 2026
+    by: Twilio Segment
+    url: https://www.twilio.com/docs/segment/segment-app/iam/sso
+  vc-twilio-com-7a5e1f:
+    title: Twilio Product Changelog and Announcements
+    date: Undated, read Dec 2026
+    by: Twilio Segment
+    url: https://www.twilio.com/en-us/changelog?943435%40=&page=6
 scope: Twilio Segment workspace identity, source and destination permissions, event controls and review.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -398,3 +418,12 @@ controls:
 guide_gaps:
 - Protocols also documents a separate forwarding source for blocked events. Its destination and ownership have no dedicated
   numbered control. https://raw.githubusercontent.com/segmentio/public-api-sdk-go/master/api/model_source_settings_output_v1.go
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-twilio-com-beea79
+  - vc-twilio-com-9fdd87
+  - vc-twilio-com-cbaf0b
+  - vc-twilio-com-7a5e1f

@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-featureos-app-4b341f:
+    title: Configuring authentication methods - FeatureOS Help
+    date: Undated, read Dec 2026
+    by: FeatureOS
+    url: https://help.featureos.app/en/articles/configuring-authentication-methods
+  vc-help-featureos-app-50d834:
+    title: Public vs private organizations - FeatureOS Help
+    date: Undated, read Dec 2026
+    by: FeatureOS
+    url: https://help.featureos.app/en/articles/public-vs-private-organizations
+  vc-developers-featureos-app-7e5130:
+    title: 'OAuth apps: access tokens - FeatureOS Developers'
+    date: Undated, read Dec 2026
+    by: FeatureOS
+    url: https://developers.featureos.app/docs/oauth-apps/access-tokens
 scope: FeatureOS organization and board access, portal authentication and OAuth session binding.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -172,3 +187,11 @@ controls:
 guide_gaps:
 - A public changelog can be allowed for a private organization. Its separate publication decision has no numbered control.
   https://help.featureos.app/en/articles/public-vs-private-organizations
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-featureos-app-4b341f
+  - vc-help-featureos-app-50d834
+  - vc-developers-featureos-app-7e5130

@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-crowdstrike-com-886c71:
+    title: Quarterly Falcon Platform Release Highlights
+    date: Undated, read Dec 2026
+    by: CrowdStrike
+    url: https://www.crowdstrike.com/en-us/platform/quarterly-falcon-platform-release-highlights/
+  vc-github-com-d552df:
+    title: Releases - CrowdStrike/psfalcon
+    date: Undated, read Dec 2026
+    by: CrowdStrike
+    url: https://github.com/CrowdStrike/psfalcon/releases
   cs-pir-2024:
     title: 'Preliminary Post Incident Review (PIR): Content Configuration Update Impacting the Falcon Sensor and the Windows
       Operating System (BSOD)'
@@ -493,3 +503,15 @@ controls:
 guide_gaps:
 - Bulk maintenance mode is a separate sensor update policy setting relevant to uninstall assurance; it has no independent
   numbered control. https://raw.githubusercontent.com/CrowdStrike/terraform-provider-crowdstrike/main/docs/resources/sensor_update_policy.md
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: unchecked
+  sources:
+  - vc-crowdstrike-com-886c71
+  - vc-github-com-d552df
+  reason: CrowdStrike's Falcon console docs and detailed release notes need a customer login. Of the public official sources,
+    the FalconPy CHANGELOG on GitHub returned only page chrome and its raw file is blocked to fetch tools (robots), and the
+    PSFalcon releases page shows release days without years, so no change could be dated after 2026-08-08. An earlier run
+    found nothing relevant on the public Fall '26 release highlights page, but that alone is not enough to call the guide
+    checked.

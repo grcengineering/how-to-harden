@@ -1,5 +1,25 @@
 ai_components: false
 sources:
+  vc-docs-newrelic-com-49aec1:
+    title: Docs October 26 - October 30, 2026
+    date: Oct 2026
+    by: New Relic
+    url: https://docs.newrelic.com/docs/release-notes/docs-release-notes/docs-10-30-2026/
+  vc-docs-newrelic-com-b373cd:
+    title: New Relic API keys
+    date: Undated, read Dec 2026
+    by: New Relic
+    url: https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/
+  vc-docs-newrelic-com-49467c:
+    title: What's new in New Relic
+    date: Undated, read Dec 2026
+    by: New Relic
+    url: https://docs.newrelic.com/whats-new/
+  vc-docs-newrelic-com-75432d:
+    title: Enhance account security with multi-factor authentication
+    date: Undated, read Dec 2026
+    by: New Relic
+    url: https://docs.newrelic.com/whats-new/2026/01/whats-new-01-28-2026-mfa/
   newrelic-nr23-01:
     title: Security Bulletin NR23-01 — Security Advisory
     date: Nov 2023
@@ -288,6 +308,14 @@ controls:
       unknown: Incomplete inventory or unresolved ownership prevents reconciliation.
       status: gap
   '2.2':
+    changed_since_guide:
+    - note: New Relic's API keys doc (now labelling it the 'Original account key', Oct 2026) says the original account license
+        key cannot be deleted or deactivated in the API keys UI and only support can regenerate it. Rotation means creating extra
+        ingest keys you can later delete, so Step 1's 'deactivate old keys' does not work for the original key.
+      date: Oct 2026
+      sources:
+      - vc-docs-newrelic-com-49aec1
+      - vc-docs-newrelic-com-b373cd
     at: [boundary-2]
     coverage:
       t2: limits
@@ -376,3 +404,12 @@ controls:
       technique: monitor-new-relic-4-1-audit-window-count
 guide_gaps:
 - Public dashboard sharing has a separate access boundary beyond account roles. https://docs.newrelic.com/docs/query-your-data/explore-query-data/dashboards/share-dashboards-publicly/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-newrelic-com-49467c
+  - vc-docs-newrelic-com-75432d
+  - vc-docs-newrelic-com-49aec1
+  - vc-docs-newrelic-com-b373cd

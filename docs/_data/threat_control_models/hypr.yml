@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-hypr-com-639bd3:
+    title: Control Center user roles - HYPR docs (11.5.0)
+    date: Undated, read Dec 2026
+    by: HYPR
+    url: https://docs.hypr.com/docs/cc/ccInstallCfg/ccInstallCfgUserMgmt/cc-install-cfg-user-mgmt-user-roles/
+  vc-docs-hypr-com-71451a:
+    title: 'Release notes: currently supported releases - HYPR docs'
+    date: Undated, read Dec 2026
+    by: HYPR
+    url: https://docs.hypr.com/docs/releaseNotes/currentlySupported/release-notes-currently-supported/
 scope: HYPR Control Center administration, Control Center Admin relying-party trust, reporting tokens and audit events.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -227,3 +237,10 @@ controls:
 guide_gaps:
 - HYPR offers optional logging of administrator page views. The guide has no dedicated control for deciding which Control
   Center read activity to retain. https://docs.hypr.com/docs/cc/ccAnalytics/ccAnalyticsAuditTrail/cc-analytics-audit-trail-events-descriptions/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-hypr-com-639bd3
+  - vc-docs-hypr-com-71451a

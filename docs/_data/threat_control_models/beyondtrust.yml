@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-beyondtrust-com-a02868:
+    title: BT26-05
+    date: Oct 2026
+    by: BeyondTrust
+    url: https://www.beyondtrust.com/trust-center/security-advisories/bt26-05
+  vc-beyondtrust-com-4bf4a7:
+    title: Security Advisories - BeyondTrust Trust Center
+    date: Undated, read Dec 2026
+    by: BeyondTrust
+    url: https://www.beyondtrust.com/trust-center/security-advisories
   beyondtrust-saas-2024:
     title: BeyondTrust SaaS instances breached in cyberattack
     date: Dec 2024
@@ -421,6 +431,13 @@ controls:
       status: pack
       technique: monitor-beyondtrust-5-2-forwarded-login
   '6.2':
+    changed_since_guide:
+    - note: 'BeyondTrust issued advisory BT26-05 on Oct 15, 2026: CVE-2026-102764 (CVSS v4 9.3, critical), improper origin validation
+        in an internal messaging component of Remote Support up to and including 26.2.3. A BT26-05-RS patch covers 24.3.1 to 26.2.3;
+        SaaS was patched Oct 9, self-hosted must apply it. The guide''s CVE table does not list it.'
+      date: Oct 2026
+      sources:
+      - vc-beyondtrust-com-a02868
     at: [boundary-4]
     coverage:
       t4: limits
@@ -440,3 +457,10 @@ controls:
       status: gap
 guide_gaps:
 - Review of group policy priority and explicit non-overridable permissions is a dependency without a dedicated control. https://docs.beyondtrust.com/pra/docs/cloud-group-policies
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-beyondtrust-com-a02868
+  - vc-beyondtrust-com-4bf4a7

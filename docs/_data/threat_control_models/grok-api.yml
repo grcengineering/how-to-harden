@@ -1,5 +1,25 @@
 ai_components: true
 sources:
+  vc-docs-grok-com-6d5ede:
+    title: Watermarking - Grok API docs (Last updated November 30, 2026)
+    date: Nov 2026
+    by: SpaceXAI (xAI)
+    url: https://docs.grok.com/developers/advanced-api-usage/watermarking
+  vc-docs-grok-com-87149c:
+    title: Release Notes - Grok API docs
+    date: Undated, read Dec 2026
+    by: xAI / SpaceXAI (Grok API)
+    url: https://docs.grok.com/developers/release-notes
+  vc-docs-grok-com-9f4339:
+    title: Regions - Grok API docs
+    date: Undated, read Dec 2026
+    by: xAI / SpaceXAI (Grok API)
+    url: https://docs.grok.com/developers/advanced-api-usage/regions
+  vc-docs-grok-com-509de6:
+    title: Management API guide - Grok API docs
+    date: Undated, read Dec 2026
+    by: xAI / SpaceXAI (Grok API)
+    url: https://docs.grok.com/developers/management-api-guide
   krebs-xai-dev:
     title: xAI Dev Leaks API Key for Private SpaceX, Tesla LLMs
     date: May 2025
@@ -374,6 +394,13 @@ controls:
       status: pack
       technique: monitor-grok-api-4-2-ttl-seconds
   '4.3':
+    changed_since_guide:
+    - note: The watermarking docs no longer give a rollout date. They now say text watermarking is off by default and team admins
+        turn it on per model under Team settings > Model output watermarking, with changes applying within 5 minutes; some models
+        may be locked on. Voice audio is watermarked by default. Treat x-watermark as opt-in for text, not a pending rollout.
+      date: Nov 2026
+      sources:
+      - vc-docs-grok-com-6d5ede
     at: [boundary-3]
     coverage:
       t3: limits
@@ -423,3 +450,12 @@ controls:
 guide_gaps:
 - The team postpaid monthly spending limit is distinct from per-key usage limits and lacks a numbered team-billing control.
   https://docs.x.ai/developers/rest-api-reference/management/billing
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-docs-grok-com-87149c
+  - vc-docs-grok-com-6d5ede
+  - vc-docs-grok-com-9f4339
+  - vc-docs-grok-com-509de6

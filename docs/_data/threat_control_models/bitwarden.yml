@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-bitwarden-com-2413b1:
+    title: Bitwarden Release Notes (latest 2026.11.0)
+    date: Undated, read Dec 2026
+    by: Bitwarden
+    url: https://bitwarden.com/help/releasenotes/
+  vc-bitwarden-com-4212a2:
+    title: Enterprise Policies - Bitwarden Help
+    date: Undated, read Dec 2026
+    by: Bitwarden
+    url: https://bitwarden.com/help/policies/
 scope: Bitwarden organization sign-in, assigned collections and Teams or Enterprise event history.
 caveats:
 - Enterprise policies and SSO require Enterprise entitlement. Organization vault access, client decryption and individual
@@ -171,3 +181,10 @@ controls:
 guide_gaps:
 - Hidden-password access still permits use of credentials. A separate review of downstream service authorization is outside
   the published collection controls.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-bitwarden-com-2413b1
+  - vc-bitwarden-com-4212a2

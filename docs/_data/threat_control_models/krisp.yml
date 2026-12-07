@@ -1,5 +1,35 @@
 ai_components: false
-sources: {}
+sources:
+  vc-whatsnew-krisp-ai-b85f19:
+    title: What's new at Krisp (announcements index)
+    date: Undated, read Dec 2026
+    by: Krisp
+    url: https://whatsnew.krisp.ai/
+  vc-whatsnew-krisp-ai-43fda1:
+    title: Krisp 2.85.3 Call Center AI Updates (Dec 1, 2026)
+    date: Undated, read Dec 2026
+    by: Krisp
+    url: https://whatsnew.krisp.ai/announcements/krisp-2-85-3-call-center-ai-updates
+  vc-help-krisp-ai-5d3f2d:
+    title: Manage call data and content for your team (updated Oct 3, 2026)
+    date: Undated, read Dec 2026
+    by: Krisp
+    url: https://help.krisp.ai/hc/en-us/articles/29322678567068-Manage-call-data-and-content-for-your-team
+  vc-help-krisp-ai-221886:
+    title: Share your meetings (updated Oct 2, 2026)
+    date: Undated, read Dec 2026
+    by: Krisp
+    url: https://help.krisp.ai/hc/en-us/articles/30666838645660-Share-your-meetings
+  vc-help-krisp-ai-15c4d6:
+    title: Audit Logs
+    date: Undated, read Dec 2026
+    by: Krisp
+    url: https://help.krisp.ai/hc/en-us/articles/26372960857244-Audit-Logs
+  vc-help-krisp-ai-7ab2e1:
+    title: Verify your domain (updated Oct 3, 2026)
+    date: Undated, read Dec 2026
+    by: Krisp
+    url: https://help.krisp.ai/hc/en-us/articles/6104366488220-Verify-your-domain
 scope: Krisp team domains and meeting sharing, with Contact Center retention scoped to its supported call products.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -196,3 +226,14 @@ controls:
 guide_gaps:
 - Krisp also documents conditional exclusions from call recording. No separate numbered control requires validating each exclusion
   condition. https://help.krisp.ai/hc/en-us/articles/29322678567068-Manage-call-data-and-content-for-your-team
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-whatsnew-krisp-ai-b85f19
+  - vc-whatsnew-krisp-ai-43fda1
+  - vc-help-krisp-ai-5d3f2d
+  - vc-help-krisp-ai-221886
+  - vc-help-krisp-ai-15c4d6
+  - vc-help-krisp-ai-7ab2e1

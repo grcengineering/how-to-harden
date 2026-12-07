@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developers-google-com-ee40f0:
+    title: Google Analytics Admin API changelog
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://developers.google.com/analytics/devguides/config/admin/v1/changelog
+  vc-support-google-com-f7857f:
+    title: '[GA4] Data retention'
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://support.google.com/analytics/answer/7667196?hl=en
+  vc-support-google-com-0cac6c:
+    title: '[GA4] Data redaction'
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://support.google.com/analytics/answer/13544947?hl=en
 scope: Google Analytics 360 account access bindings, property retention and client-side web stream redaction.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -207,3 +222,11 @@ controls:
       technique: monitor-google-analytics-360-1-3-stream-redaction
 guide_gaps:
 - Property data-deletion requests and their cancellation window have no dedicated numbered control. https://support.google.com/analytics/answer/9940393?hl=en
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-developers-google-com-ee40f0
+  - vc-support-google-com-f7857f
+  - vc-support-google-com-0cac6c

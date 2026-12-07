@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-updates-snyk-io-d48197:
+    title: A setting for .snyk file exclusions in Snyk Code
+    date: Undated, read Dec 2026
+    by: Snyk
+    url: https://updates.snyk.io/a-setting-for-snyk-file-exclusions-in-snyk-code/
+  vc-updates-snyk-io-db04a1:
+    title: Snyk Product Updates
+    date: Undated, read Dec 2026
+    by: Snyk
+    url: https://updates.snyk.io/
 scope: Snyk group and Organization identities, integrations, Project findings and Enterprise audit.
 caveats:
 - Snyk Group, Organization and SCM-side grants are distinct. A Broker connection does not establish the effective repository
@@ -254,6 +264,13 @@ controls:
       unknown: Org membership alone does not establish custom view permissions or access through another scope.
       status: gap
   '3.2':
+    changed_since_guide:
+    - note: Snyk added an org setting, Settings > Snyk Code > Apply file exclusions from .snyk (on by default, admin-only, changes
+        audit-logged, also settable by API). Turning it off stops repository .snyk files from excluding paths from Snyk Code scans;
+        CLI v1.1310.0 (slated for 7 Dec) honours it. The update post shows no absolute date.
+      date: Dec 2026
+      sources:
+      - vc-updates-snyk-io-d48197
     at: [boundary-2]
     coverage:
       t2: limits
@@ -304,3 +321,10 @@ controls:
 guide_gaps:
 - Assurance gap for Broker and SCM grant reconciliation. A healthy Broker connection alone gives no inventory of source-side
   effective permissions. https://docs.snyk.io/platform-administration/snyk-broker/universal-broker
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-10-02'
+  result: changes
+  sources:
+  - vc-updates-snyk-io-db04a1
+  - vc-updates-snyk-io-d48197

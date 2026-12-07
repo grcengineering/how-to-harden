@@ -1,5 +1,25 @@
 ai_components: true
 sources:
+  vc-help-vanta-com-d23f43:
+    title: 'Product updates (Week of Oct 25, 2026: New Default Role for Commitments-Only Access)'
+    date: Oct 2026
+    by: Vanta
+    url: https://help.vanta.com/en/articles/11345422-product-updates
+  vc-help-vanta-com-551f8c:
+    title: Managing user roles
+    date: Undated, read Dec 2026
+    by: Vanta
+    url: https://help.vanta.com/en/articles/11345385-managing-user-roles
+  vc-help-vanta-com-2199e9:
+    title: Disabling the magic link
+    date: Undated, read Dec 2026
+    by: Vanta
+    url: https://help.vanta.com/en/articles/11345383-disabling-the-magic-link
+  vc-help-vanta-com-246e44:
+    title: Enabling or disabling Vanta AI
+    date: Undated, read Dec 2026
+    by: Vanta
+    url: https://help.vanta.com/en/articles/11345365-enabling-or-disabling-vanta-ai
   vanta-inc-868:
     title: Root Cause Analysis (RCA) of Product Bug (Inc-868)
     date: Jun 2025
@@ -248,6 +268,13 @@ controls:
       unknown: No universal native Vanta MFA enforcement field was confirmed.
       status: gap
   '1.3':
+    changed_since_guide:
+    - note: Vanta added a Commitments Manager scoped role in late October 2026 for commitments-only access, and the roles article
+        now lists it. The scoped-role list in 1.3 and the role table in 1.4 omit it.
+      date: Oct 2026
+      sources:
+      - vc-help-vanta-com-d23f43
+      - vc-help-vanta-com-551f8c
     at: [boundary-1]
     coverage:
       t1: limits
@@ -335,6 +362,13 @@ controls:
       status: pack
       technique: monitor-vanta-1-6-idle-period-alias
   '1.7':
+    changed_since_guide:
+    - note: In October 2026 Vanta added Vanta Agent Auto Mode, which lets users pre-approve eligible Agent actions while destructive
+        actions still need individual approval. Control 1.7 covers only the account-level Vanta AI toggle and does not address
+        this setting.
+      date: Oct 2026
+      sources:
+      - vc-help-vanta-com-d23f43
     at: [boundary-4]
     coverage:
       t4: limits
@@ -548,6 +582,12 @@ controls:
       unknown: One assessment cannot establish complete coverage of the vendor inventory.
       status: gap
   '4.2':
+    changed_since_guide:
+    - note: Trust Center can now block access requests by country, generally available since October 2026. This is a new access
+        control that step 1 of 4.2 could use.
+      date: Oct 2026
+      sources:
+      - vc-help-vanta-com-d23f43
     at: [boundary-4]
     coverage:
       t4: limits
@@ -572,3 +612,12 @@ controls:
 guide_gaps:
 - Vanta recommends marking sensitive custom documents to restrict access. No numbered control independently reviews sensitivity
   classification of uploaded evidence. https://help.vanta.com/en/articles/12069112-using-vanta-secure-implementation-guidelines
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-help-vanta-com-d23f43
+  - vc-help-vanta-com-551f8c
+  - vc-help-vanta-com-2199e9
+  - vc-help-vanta-com-246e44

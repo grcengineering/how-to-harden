@@ -1,5 +1,10 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-humanlayer-com-c9aca6:
+    title: HumanLayer release notes, 0.203.0
+    date: Nov 2026
+    by: HumanLayer
+    url: https://docs.humanlayer.com/release-notes
 scope: HumanLayer desktop, remote hosts, workspace configuration, automation sessions and HumanLayer Cloud integrations. Factory
   administration is outside this scope.
 caveats:
@@ -241,6 +246,12 @@ controls:
       status: pack
       technique: monitor-humanlayer-3-1-gateway-alias
   '3.2':
+    changed_since_guide:
+    - note: 'Release 0.203.0 (Nov 22, 2026) lists a security fix: Linear image imports now send the Linear access token only to
+        the Linear upload host. Daemons older than 0.203.0 do not have this fix.'
+      date: Nov 2026
+      sources:
+      - vc-docs-humanlayer-com-c9aca6
     at: [boundary-2]
     coverage:
       t2: limits
@@ -287,6 +298,18 @@ controls:
       status: pack
       technique: monitor-humanlayer-3-3-notification-channels
   '4.1':
+    changed_since_guide:
+    - note: Release 0.202.0 (Nov 14, 2026) makes artifacts sync to disk on Windows and auto-approves reads and writes to artifact
+        files there, so synced artifacts on Windows daemons are now written locally without an approval step.
+      date: Nov 2026
+      sources:
+      - vc-docs-humanlayer-com-c9aca6
+    - note: Release 0.203.0 says creating an organization now explains that HumanLayer Cloud is shutting down as HumanLayer joins
+        Factory and points to the open source repo for self-hosting; 0.202.0 adds a self-host skill with reference Pulumi stacks.
+        No shutdown date is given.
+      date: Nov 2026
+      sources:
+      - vc-docs-humanlayer-com-c9aca6
     at: [boundary-2]
     coverage:
       t2: limits
@@ -310,3 +333,9 @@ controls:
 guide_gaps:
 - HumanLayer lists separate production and beta outbound service destinations for the daemon itself. The guide reviews model
   gateway routing but has no control for the daemon's own environment-specific egress. https://docs.humanlayer.com/explanation/remote-daemons
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-docs-humanlayer-com-c9aca6

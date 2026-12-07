@@ -1,5 +1,20 @@
 ai_components: true
-sources: {}
+sources:
+  vc-developer-cisco-com-e40e87:
+    title: AI Defense Management API changelog
+    date: Undated, read Dec 2026
+    by: Cisco
+    url: https://developer.cisco.com/docs/ai-defense-management/api-changelog/
+  vc-developer-cisco-com-b72773:
+    title: 'AI Defense Management API: Getting started'
+    date: Undated, read Dec 2026
+    by: Cisco
+    url: https://developer.cisco.com/docs/ai-defense-management/getting-started/
+  vc-securitydocs-cisco-com-9ade3a:
+    title: 'Security Cloud Control: AI Defense Updates'
+    date: Undated, read Dec 2026
+    by: Cisco
+    url: https://securitydocs.cisco.com/docs/scc/whatsnew/129686.dita
 scope: Cisco Security Cloud Control organization with an AI Defense Runtime subscription and regional application connections.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -252,3 +267,11 @@ controls:
 guide_gaps:
 - The Agent Gateway's upstream MCP authentication mode and identity provider are separate from the numbered application connection
   controls. https://developer.cisco.com/docs/ai-defense-management/api-changelog/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-developer-cisco-com-e40e87
+  - vc-developer-cisco-com-b72773
+  - vc-securitydocs-cisco-com-9ade3a

@@ -1,5 +1,16 @@
 ai_components: false
-sources: {}
+sources:
+  vc-learning-sap-com-9bd5c0:
+    title: Describing Key SAP SuccessFactors Platform 2H 2026 Features and Enhancements (Automatic Migration of Non-Integrated
+      Tenants to Identity Authentication, PLT-86177)
+    date: Nov 2026
+    by: SAP
+    url: https://learning.sap.com/courses/sap-successfactors-career-development-planning/describing-key-sap-successfactors-platform-2h-2026-features-and-enhancements_abb762aa-0b82-4642-ac65-4964cc2599eb
+  vc-help-sap-com-5980e9:
+    title: SAP SuccessFactors Identity Authentication integration admin guide, 2H 2026 PDF (refused by robots rules, not read)
+    date: Undated, read Dec 2026
+    by: SAP SuccessFactors
+    url: https://help.sap.com/doc/0a7a999a75874cd394bba2d4c2ae6619/2611/en-US/SF_PLT_SF-IAS_Integration_Admin_en.pdf
 scope: SAP SuccessFactors HCM platform, Identity Authentication and selected Employee Central integrations.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -186,6 +197,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: 'In 2H 2026 (valid as of 13 Nov 2026) SAP automatically starts the Identity Authentication upgrade for tenants not
+        yet integrated: it provisions an IAS tenant and sets up trust with SuccessFactors through mass enablement. The migration
+        is no longer only customer-driven, so plan MFA and IdP trust in IAS before SAP does it for you.'
+      date: Nov 2026
+      sources:
+      - vc-learning-sap-com-9bd5c0
     at: [boundary-1]
     coverage:
       t1: limits
@@ -504,3 +522,10 @@ controls:
 guide_gaps:
 - SAP documents checking a URI before removing it from the CSP exception list. The guide lacks a dedicated exception-review
   control. https://help.sap.com/docs/successfactors-platform/implementing-security-features-for-sap-successfactors/using-csp-check-before-removing-uris-from-exception-list
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-learning-sap-com-9bd5c0
+  - vc-help-sap-com-5980e9

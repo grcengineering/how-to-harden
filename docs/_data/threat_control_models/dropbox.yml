@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-help-dropbox-com-425951:
+    title: 'Dropbox Help: Web session control (updated Oct 03, 2025)'
+    date: Undated, read Dec 2026
+    by: Dropbox
+    url: https://help.dropbox.com/security/web-session-control
+  vc-help-dropbox-com-cbf483:
+    title: 'Dropbox Help: Security alerts (updated Jul 10, 2026)'
+    date: Undated, read Dec 2026
+    by: Dropbox
+    url: https://help.dropbox.com/security/security-alerts
   dropbox-sign-2024:
     title: A recent security incident involving Dropbox Sign
     date: May 2024, updated Jun 2024
@@ -378,3 +388,10 @@ controls:
 guide_gaps:
 - Connected-app blocking leaves prior authorizations in place. The guide has no separately numbered control for periodic recertification
   of all existing grants.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-09-25'
+  result: none
+  sources:
+  - vc-help-dropbox-com-425951
+  - vc-help-dropbox-com-cbf483

@@ -1,5 +1,16 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-informatica-com-0e6330:
+    title: Web Service Credentials - Address Verification (Cloud) 6.8.0 Developer Guide (updated April 2026; version selector
+      lists no release newer than 6.8.0)
+    date: Undated, read Dec 2026
+    by: Informatica (Address Verification Cloud)
+    url: https://docs.informatica.com/data-as-a-service/address-verification-%28cloud%29/6-8-0/developer-guide/part-1--cloud-operations/rest-call-creation/web-service-credentials.html
+  vc-docs-informatica-com-3c829f:
+    title: Transaction Reporting - Address Verification (Cloud) 6.8.0 Developer Guide (updated April 2026)
+    date: Undated, read Dec 2026
+    by: Informatica (Address Verification Cloud)
+    url: https://docs.informatica.com/data-as-a-service/address-verification-%28cloud%29/6-8-0/developer-guide/part-1--cloud-operations/rest-call-creation/transaction-reporting.html
 scope: Address Verification Cloud 6.x and its Data Quality Center (DQC). Regional processing and transaction reporting are
   separate surfaces.
 caveats:
@@ -175,3 +186,10 @@ controls:
       technique: monitor-informatica-address-verification-1-3-test-pool-production-pool
 guide_gaps:
 - The reporting example includes pool validity dates. Expiry of purchased transactions has no separate numbered control. https://docs.informatica.com/content/dam/source/GUID-E/GUID-E5B8922B-C1A0-400D-9126-8758BDAEA0BC/3/en/IAV_620_DeveloperGuide_en.pdf
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-informatica-com-0e6330
+  - vc-docs-informatica-com-3c829f

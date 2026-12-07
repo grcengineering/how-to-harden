@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-domo-com-4907d1:
+    title: Minor Release Notes (newest entry Dec 2, 2026)
+    date: Undated, read Dec 2026
+    by: Domo
+    url: https://www.domo.com/docs/s/article/Current-Minor-Release-Notes
+  vc-domo-com-14ba19:
+    title: Manage API Clients
+    date: Undated, read Dec 2026
+    by: Domo
+    url: https://www.domo.com/docs/s/article/000005240
 scope: Domo instance roles, transformed DataSet row policies, OAuth clients and Activity Log.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -274,3 +284,10 @@ controls:
       technique: monitor-domo-1-4-activity-view-grant
 guide_gaps:
 - SCIM directory group management is documented separately and has no numbered lifecycle control. https://domo-support.domo.com/minasan/s/article/000005241?language=en_US
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-domo-com-4907d1
+  - vc-domo-com-14ba19

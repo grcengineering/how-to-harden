@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developers-openai-com-f85a49:
+    title: OpenAI Ads developer docs index (llms.txt; no changelog page listed)
+    date: Undated, read Dec 2026
+    by: OpenAI Ads
+    url: https://developers.openai.com/ads/llms.txt
+  vc-developers-openai-com-123511:
+    title: 'Ads API reference: Authentication'
+    date: Undated, read Dec 2026
+    by: OpenAI Ads
+    url: https://developers.openai.com/ads/api-reference/authentication
+  vc-developers-openai-com-35c071:
+    title: 'Ads: Measurement Pixel'
+    date: Undated, read Dec 2026
+    by: OpenAI Ads
+    url: https://developers.openai.com/ads/measurement-pixel
+  vc-developers-openai-com-e4a43a:
+    title: 'Ads API reference: Ad account (account spending limits)'
+    date: Undated, read Dec 2026
+    by: OpenAI Ads
+    url: https://developers.openai.com/ads/api-reference/ad-account
 scope: OpenAI Ads tenant identity, individual advertising accounts, measurement integrations and account-specific audit evidence.
   ChatGPT workspace and API Platform administration have separate grants.
 caveats:
@@ -398,3 +418,12 @@ controls:
 guide_gaps:
 - Brand identity changes can pause delivery pending a new account review. The guide has no dedicated control for authorizing
   public advertiser name changes and reconciling the resulting brand review. https://developers.openai.com/ads/api-reference/ad-account
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: none
+  sources:
+  - vc-developers-openai-com-f85a49
+  - vc-developers-openai-com-123511
+  - vc-developers-openai-com-35c071
+  - vc-developers-openai-com-e4a43a

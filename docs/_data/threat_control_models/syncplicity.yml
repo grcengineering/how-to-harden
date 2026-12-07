@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-syncplicity-com-c4ddc9:
+    title: About user authentication
+    date: Undated, read Dec 2026
+    by: Syncplicity (Axway)
+    url: https://support.syncplicity.com/hc/en-us/articles/12069948158733-About-user-authentication
+  vc-support-syncplicity-com-884673:
+    title: API User and Scope
+    date: Undated, read Dec 2026
+    by: Syncplicity (Axway)
+    url: https://support.syncplicity.com/hc/en-us/articles/115001617623-API-User-and-Scope
 scope: Syncplicity Business or Enterprise workforce federation, API User tokens, managed folders and identity reconciliation.
 caveats:
 - The company authentication policy covers managed employees. API Users authenticate differently. User-console CSV reports
@@ -238,3 +248,10 @@ controls:
       technique: monitor-syncplicity-2-2-leaver-account-state
 guide_gaps:
 - Device remote-wipe policy and its boundaries have no numbered control here. https://support.syncplicity.com/hc/en-us/articles/12060942417933-Remote-Wipe-policies
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-syncplicity-com-c4ddc9
+  - vc-support-syncplicity-com-884673

@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-abnormal-ai-67c504:
+    title: Duplicate Custom Roles in the Abnormal Portal
+    date: Dec 2026
+    by: Abnormal AI
+    url: https://abnormal.ai/platform/whats-new/duplicate-custom-roles
+  vc-abnormal-ai-a0e9d5:
+    title: What's New - Abnormal AI platform updates
+    date: Undated, read Dec 2026
+    by: Abnormal AI
+    url: https://abnormal.ai/platform/whats-new
+  vc-abnormal-ai-c0a1f8:
+    title: New REST API Endpoint for Audit Log Data
+    date: Undated, read Dec 2026
+    by: Abnormal AI
+    url: https://abnormal.ai/platform/whats-new/new-rest-api-endpoint-for-audit-log-data
 scope: Abnormal Portal administration, API delegation, posture management and case review.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -187,6 +202,13 @@ controls:
       unknown: No public portal per-session MFA field was verified.
       status: gap
   '2.1':
+    changed_since_guide:
+    - note: Abnormal added a Duplicate Role action for custom roles in Dec 2026, and now publicly names the path as Settings >
+        User Management > Roles. A copied role starts with all of the original's permissions, so role reviews should cover duplicated
+        roles and trim them before assignment.
+      date: Dec 2026
+      sources:
+      - vc-abnormal-ai-67c504
     at: [boundary-1]
     coverage:
       t1: limits
@@ -362,3 +384,11 @@ controls:
       status: gap
 guide_gaps:
 - The API also exposes absolute session duration. A distinct numbered baseline for maximum session lifetime is absent. https://api.swaggerhub.com/apis/abnormal-security/abx/1.4.3
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-abnormal-ai-a0e9d5
+  - vc-abnormal-ai-67c504
+  - vc-abnormal-ai-c0a1f8

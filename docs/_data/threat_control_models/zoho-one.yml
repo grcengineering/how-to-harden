@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-zoho-com-e8a0d3:
+    title: Configure MFA (Zoho One Admin Guide)
+    date: Undated, read Dec 2026
+    by: Zoho
+    url: https://help.zoho.com/portal/en/kb/one/admin-guide/security/security-1-0/articles/zohoone-configure-mfa
+  vc-help-zoho-com-0a2a6f:
+    title: Filter audit logs (Zoho One Admin Guide)
+    date: Undated, read Dec 2026
+    by: Zoho
+    url: https://help.zoho.com/portal/en/kb/one/admin-guide/reports/audit-logs/articles/filter-audit-logs-zo
 scope: Zoho One group federation, Directory role and account state, and Directory audit review.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -173,3 +183,10 @@ controls:
 guide_gaps:
 - Zoho Directory exposes user invitation state separately from role and status. No numbered control specifically reconciles
   pending invitations with their approved lifetime. https://www.zoho.com/directory/api/v2/users/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-zoho-com-e8a0d3
+  - vc-help-zoho-com-0a2a6f

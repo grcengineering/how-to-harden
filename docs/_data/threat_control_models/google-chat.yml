@@ -1,5 +1,11 @@
 ai_components: false
-sources: {}
+sources:
+  vc-workspaceupdates-googleblog-com-afa0ed:
+    title: 'Google Workspace Updates: November 2026 (post: Expanded Google Vault support for external spaces and group conversations
+      in Google Chat, Nov 20, 2026)'
+    date: Nov 2026
+    by: Google
+    url: https://workspaceupdates.googleblog.com/2026/11/
 scope: Google Workspace Chat app permissions, space boundaries, retention and moderation.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -215,6 +221,13 @@ controls:
       status: pack
       technique: monitor-google-chat-2-2-chat-file-sharing
   '2.3':
+    changed_since_guide:
+    - note: Google announced in November 2026 that, starting mid-February 2027, Vault retention rules and holds will apply automatically
+        to your organization's copy of external spaces and group conversations in Chat. Admins cannot turn this off separately;
+        they can only control whether users join external conversations. Step 3 does not yet mention external conversations.
+      date: Nov 2026
+      sources:
+      - vc-workspaceupdates-googleblog-com-afa0ed
     at: [boundary-2]
     coverage:
       t2: limits
@@ -409,3 +422,9 @@ controls:
       technique: monitor-google-chat-3-4-space-history
 guide_gaps:
 - Google documents a distinct restriction on creating messages and spaces. It has no dedicated numbered control here. https://knowledge.workspace.google.com/admin/getting-started/editions/set-up-chat-restrictions
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-12'
+  result: changes
+  sources:
+  - vc-workspaceupdates-googleblog-com-afa0ed

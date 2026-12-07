@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-freshservice-com-83bf4e:
+    title: Manage integration users in Freshservice (modified 25 Sep 2026)
+    date: Sep 2026
+    by: Freshworks
+    url: https://support.freshservice.com/support/solutions/articles/50000014413-manage-integration-users-in-freshservice
+  vc-support-freshservice-com-88bdf7:
+    title: Freshworks MCP security (modified 10 Sep 2026)
+    date: Sep 2026
+    by: Freshworks
+    url: https://support.freshservice.com/support/solutions/articles/50000014410-freshworks-mcp-security
 scope: Freshservice agent and integration identities, service desk boundaries, asset-related tickets, changes and audit evidence.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -282,6 +292,13 @@ controls:
         coverage.
       status: gap
   '2.1':
+    changed_since_guide:
+    - note: 'Freshservice now has Integration Users: non-interactive system accounts under Global Settings > User Management >
+        Integration Users that hold their own API key, use no agent licence, cannot sign in to the portal and get per-workspace
+        roles (5 to 20 per plan). They are now the built-in way to do step 2''s ''dedicated integration accounts''.'
+      date: Sep 2026
+      sources:
+      - vc-support-freshservice-com-83bf4e
     at: [boundary-2]
     coverage:
       t2: limits
@@ -303,6 +320,13 @@ controls:
         was verified.
       status: gap
   '2.2':
+    changed_since_guide:
+    - note: Freshworks documents an MCP server for Freshservice (article modified September 2026) that lets AI tools act through
+        OAuth 2.0 as the signed-in user or through an API key, with per-tool Always allow, Needs approval or Blocked levels. Connected
+        AI clients are a new delegated-access path to review alongside installed apps.
+      date: Sep 2026
+      sources:
+      - vc-support-freshservice-com-88bdf7
     at: [boundary-2]
     coverage:
       t2: limits
@@ -389,3 +413,10 @@ controls:
 guide_gaps:
 - The API documents a separate bulk audit export delivered by webhook. The guide has no numbered control for protecting that
   export destination.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-support-freshservice-com-83bf4e
+  - vc-support-freshservice-com-88bdf7

@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-knowledgebase-businessmap-io-155f44:
+    title: Configuring SAML Single Sign-On in Businessmap
+    date: Undated, read Dec 2026
+    by: Businessmap
+    url: https://knowledgebase.businessmap.io/hc/en-us/articles/115004165745-Configuring-SAML-Single-Sign-On-in-Businessmap
+  vc-knowledgebase-businessmap-io-53d8a5:
+    title: Good Practices and Recommendations for Your Businessmap Implementation
+    date: Undated, read Dec 2026
+    by: Businessmap
+    url: https://knowledgebase.businessmap.io/hc/en-us/articles/4401915504402-Good-Practices-and-Recommendations-for-Your-Businessmap-Implementation
+  vc-knowledgebase-businessmap-io-87c2a3:
+    title: Product Updates (category)
+    date: Undated, read Dec 2026
+    by: Businessmap
+    url: https://knowledgebase.businessmap.io/hc/en-us/categories/115000399949-Product-Updates
 scope: Businessmap tenant SAML options, role-level API access and the tenant-specific OpenAPI description. Authentication,
   role assignment and advertised API capability require separate evidence.
 caveats:
@@ -101,6 +116,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Businessmap's current SAML article places SSO setup under Administration panel > Integrations > Single Sign-On, not
+        Administration > Security & Audit as step 1 says. The article (undated) also documents a SCIM de-provisioning switch and
+        a secondary IdP certificate for rotation. No release note after the baseline was found.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-knowledgebase-businessmap-io-155f44
     at: [boundary-1]
     coverage:
       t1: limits
@@ -175,3 +197,11 @@ controls:
 guide_gaps:
 - Businessmap recommends restricting file attachments and using approved file-storage links. The guide has no numbered control
   for attachment policy. https://knowledgebase.businessmap.io/hc/en-us/articles/4401915504402-Good-Practices-and-Recommendations-for-Your-Businessmap-Implementation
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-knowledgebase-businessmap-io-155f44
+  - vc-knowledgebase-businessmap-io-53d8a5
+  - vc-knowledgebase-businessmap-io-87c2a3

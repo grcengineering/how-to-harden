@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-expirationreminder-com-e0ca15:
+    title: Two-Factor Authentication - Expiration Reminder Help
+    date: Undated, read Dec 2026
+    by: Expiration Reminder
+    url: https://help.expirationreminder.com/two-factor-authentication
+  vc-help-expirationreminder-com-9d67c2:
+    title: API and Expiration Reminder - Expiration Reminder Help
+    date: Undated, read Dec 2026
+    by: Expiration Reminder
+    url: https://help.expirationreminder.com/api-and-expiration-reminder
+  vc-help-expirationreminder-com-cfbe3b:
+    title: Audit Log - Expiration Reminder Help
+    date: Undated, read Dec 2026
+    by: Expiration Reminder
+    url: https://help.expirationreminder.com/audit-log
 scope: Expiration Reminder user roles and owned records, native authentication, personal API keys and account audit evidence.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -234,3 +249,11 @@ controls:
 guide_gaps:
 - The vendor documents a separate admin-only Advanced Reporting audit report on qualifying plans. Entitlement and distribution
   of that more detailed report are outside the numbered audit-log review. https://help.expirationreminder.com/audit-log
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-expirationreminder-com-e0ca15
+  - vc-help-expirationreminder-com-9d67c2
+  - vc-help-expirationreminder-com-cfbe3b

@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-braze-com-a46c05:
+    title: Security settings
+    date: Undated, read Dec 2026
+    by: Braze
+    url: https://www.braze.com/docs/user_guide/administrative/app_settings/company_settings/security_settings
+  vc-braze-com-e7db02:
+    title: User permissions
+    date: Undated, read Dec 2026
+    by: Braze
+    url: https://www.braze.com/docs/user_guide/administrative/manage_your_braze_users/user_permissions/
+  vc-braze-com-03aaf1:
+    title: What's new in Braze
+    date: Undated, read Dec 2026
+    by: Braze
+    url: https://www.braze.com/docs/releases/home
+  vc-braze-com-3dff0c:
+    title: All releases and deprecations
+    date: Undated, read Dec 2026
+    by: Braze
+    url: https://www.braze.com/docs/releases/history
 scope: Braze company dashboard, workspaces, REST key permissions and security-event evidence.
 caveats:
 - A company administrator, workspace member and REST key carry distinct authority. Product retention schedules vary by data
@@ -216,6 +236,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Braze's docs now place Security Settings at Settings > Company Settings > Admin Settings > Security Settings, not
+        Settings > Security Settings as in steps 1.1, 1.2 and 1.3. Admins can restrict users to password or SSO login there; SAML
+        must be configured before that restriction is enforced. The docs are undated.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-braze-com-a46c05
     at: [boundary-1]
     coverage:
       t1: limits
@@ -239,6 +266,13 @@ controls:
       status: pack
       technique: monitor-braze-1-1-saml-provider
   '1.2':
+    changed_since_guide:
+    - note: Braze's docs now say company-wide 2FA can be enforced only when SSO is not enabled, and codes can come from an authenticator
+        app, email or SMS, with a 'remember this account for 30 days' option. The guide mentions authenticator apps only. The
+        docs are undated.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-braze-com-a46c05
     at: [boundary-1]
     coverage:
       t1: limits
@@ -260,6 +294,13 @@ controls:
       status: pack
       technique: monitor-braze-1-2-company-two-factor
   '1.3':
+    changed_since_guide:
+    - note: Braze's docs now describe a 'Terminate roaming sessions' option, off by default, that ends sessions moving to a non-allowlisted
+        IP; without it the dashboard IP allowlist is checked only at sign-in. The guide's steps do not mention it. The docs are
+        undated.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-braze-com-a46c05
     at: [boundary-1]
     coverage:
       t1: limits
@@ -281,6 +322,13 @@ controls:
       status: pack
       technique: monitor-braze-1-3-dashboard-networks
   '2.1':
+    changed_since_guide:
+    - note: Braze's docs now place permission sets at Settings > User Management > Permission Sets and add Roles (Settings > User
+        Management > Roles) that bind permissions to specific workspaces. The docs list no predefined Admin/Developer/Marketer/Analyst
+        sets as step 1 assumes. The docs are undated.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-braze-com-e7db02
     at: [boundary-2]
     coverage:
       t2: limits
@@ -323,6 +371,12 @@ controls:
       status: pack
       technique: monitor-braze-2-2-workspace-membership
   '2.3':
+    changed_since_guide:
+    - note: Braze's docs now place the company user list at Settings > Company Settings > User Management > Company Users, not
+        Settings > Company Users. The docs are undated.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-braze-com-a46c05
     at: [boundary-2]
     coverage:
       t2: limits
@@ -429,3 +483,12 @@ controls:
       status: gap
 guide_gaps:
 - The numbered controls omit separate governance of the View PII permission for designated attributes. https://www.braze.com/docs/user_guide/administer/global/admin_settings/security_settings
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2025-02-05'
+  result: changes
+  sources:
+  - vc-braze-com-a46c05
+  - vc-braze-com-e7db02
+  - vc-braze-com-03aaf1
+  - vc-braze-com-3dff0c

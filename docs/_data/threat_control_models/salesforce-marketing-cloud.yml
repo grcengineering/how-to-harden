@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-salesforce-com-cc4dce:
+    title: Review New and Upcoming Security Requirements for Marketing Cloud Engagement (Winter '27 release notes)
+    date: Undated, read Dec 2026
+    by: Salesforce Marketing Cloud
+    url: https://help.salesforce.com/s/articleView?id=release-notes.rn_mce_upcoming_security_requirements.htm&language=en_US&type=5
+  vc-help-salesforce-com-db9a8e:
+    title: Phishing Resistant MFA (PR-MFA) for High-Privilege Marketing Cloud Engagement Administrator Accounts
+    date: Undated, read Dec 2026
+    by: Salesforce Marketing Cloud
+    url: https://help.salesforce.com/s/articleView?id=005389129&language=en_US&type=1
 scope: Marketing Cloud Engagement tenant, parent account and business units, Engagement sign-in and server-to-server Installed
   Packages. Salesforce CRM policies do not configure these surfaces.
 caveats:
@@ -234,3 +244,10 @@ controls:
 guide_gaps:
 - The separate Export Email Allowlist restricts authorized export destinations. Engagement login allowlisting does not cover
   this setting. https://help.salesforce.com/s/articleView?id=mktg.mc_overview_export_email_allowlist.htm&language=en_US&type=5
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-salesforce-com-cc4dce
+  - vc-help-salesforce-com-db9a8e

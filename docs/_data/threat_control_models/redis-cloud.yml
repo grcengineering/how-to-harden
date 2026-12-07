@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-redis-io-0b1ce9:
+    title: Redis Cloud changelog
+    date: Undated, read Dec 2026
+    by: Redis
+    url: https://redis.io/docs/latest/operate/rc/changelog/
+  vc-redis-io-3ee74e:
+    title: Transport Layer Security (TLS) - Redis Cloud docs
+    date: Undated, read Dec 2026
+    by: Redis
+    url: https://redis.io/docs/latest/operate/rc/security/database-security/tls-ssl/
+  vc-redis-io-8b3892:
+    title: Configure ACLs - Redis Cloud docs
+    date: Undated, read Dec 2026
+    by: Redis
+    url: https://redis.io/docs/latest/operate/rc/security/access-control/data-access-control/configure-acls/
 scope: Redis Cloud database transport, database network access and data-plane ACLs.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -181,3 +196,11 @@ controls:
       technique: monitor-redis-cloud-1-3-database-acl-bindings
 guide_gaps:
 - Account-console MFA needs separate ownership from database credentials and ACLs. https://redis.io/docs/latest/operate/rc/security/access-control/multi-factor-authentication/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-redis-io-0b1ce9
+  - vc-redis-io-3ee74e
+  - vc-redis-io-8b3892

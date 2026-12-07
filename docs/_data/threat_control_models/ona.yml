@@ -1,5 +1,15 @@
 ai_components: true
-sources: {}
+sources:
+  vc-ona-com-4c0c44:
+    title: 'Ona changelog: Automatically stop expired environments'
+    date: Nov 2026
+    by: Ona
+    url: https://ona.com/changelog
+  vc-ona-com-d92e2b:
+    title: 'Ona docs: Environment lifetime policy'
+    date: Undated, read Dec 2026
+    by: Ona
+    url: https://ona.com/docs/ona/organizations/policies/environment-lifetime
 scope: Ona organization identity, agent policy, environment lifecycle, provider integrations, runner infrastructure and audit.
   Enterprise controls, user settings and external-provider controls are scoped separately.
 caveats:
@@ -635,6 +645,14 @@ controls:
       status: pack
       technique: monitor-ona-3-2-browser-enabled
   '3.3':
+    changed_since_guide:
+    - note: Ona added a Force-stop option under Maximum lifetime (Enterprise, off by default). Ona checks hourly and stops environments
+        past their lifetime even while active, logging the stop in the audit log. Step 1 only covers Strict enforcement, which
+        blocks restarts but does not stop running environments. The docs now give the path as Settings > Organization > Policies.
+      date: Nov 2026
+      sources:
+      - vc-ona-com-4c0c44
+      - vc-ona-com-d92e2b
     at: [boundary-3]
     coverage:
       t3: limits
@@ -941,3 +959,10 @@ controls:
 guide_gaps:
 - Ona supports suspending a member separately from deletion or resetting an invitation link. No numbered control separately
   covers reconciling suspended membership with reactivation approval. https://ona.com/docs/ona/organizations/manage-members.md
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-ona-com-4c0c44
+  - vc-ona-com-d92e2b

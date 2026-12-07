@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-zoom-com-d852ff:
+    title: Zoom Security Bulletin (ZSB-26023, ZSB-26024, ZSB-26020 to ZSB-26022, ZSB-26015 to ZSB-26017)
+    date: Nov 2026
+    by: Zoom
+    url: https://www.zoom.com/en/trust/security-bulletin/
+  vc-developers-zoom-us-e9e8e8:
+    title: OAuth (Zoom Developer docs)
+    date: Undated, read Dec 2026
+    by: Zoom
+    url: https://developers.zoom.us/docs/integrations/oauth/
   bleepingcomputer-zoom-accounts:
     title: Over 500,000 Zoom accounts sold on hacker forums, the dark web
     date: Apr 2020
@@ -263,6 +273,13 @@ controls:
       status: pack
       technique: monitor-zoom-1-2-member-role
   '1.3':
+    changed_since_guide:
+    - note: Since this control set Zoom Workplace for Windows 7.0.0 as the floor, Zoom has published newer client bulletins, including
+        Critical ZSB-26023 for Zoom Workplace for Windows (Nov 10, 2026) and several High client bulletins from Aug to Oct 2026.
+        A 7.0.0 minimum no longer covers these; the floor should follow the fixed versions in each bulletin.
+      date: Nov 2026
+      sources:
+      - vc-zoom-com-d852ff
     at: [boundary-1]
     coverage:
       t1: limits
@@ -495,3 +512,10 @@ controls:
 guide_gaps:
 - Zoom Phone documents licensing and client prerequisites for advanced voicemail encryption. The guide has no separate numbered
   review for users that do not inherit this protection.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-03'
+  result: changes
+  sources:
+  - vc-developers-zoom-us-e9e8e8
+  - vc-zoom-com-d852ff

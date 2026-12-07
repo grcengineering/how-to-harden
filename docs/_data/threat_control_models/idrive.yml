@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-idrive-com-65d729:
+    title: IDrive Dashboard FAQ
+    date: Undated, read Dec 2026
+    by: IDrive
+    url: https://www.idrive.com/new-design/dashboard-faq
+  vc-help-idrive-com-fa0188:
+    title: IDrive Dashboard FAQ (version series 6)
+    date: Undated, read Dec 2026
+    by: IDrive
+    url: https://help.idrive.com/dashboard-faq-6series
 scope: IDrive managed backup subaccounts and reports. Enterprise federation, legacy dashboard controls and newer Business
   interfaces must be identified separately.
 caveats:
@@ -170,3 +180,10 @@ controls:
 guide_gaps:
 - IDrive documents scheduled email delivery of reports to additional recipients. Review of these recipients has no separate
   numbered control. https://help.idrive.com/dashboard-faq-6series
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-idrive-com-65d729
+  - vc-help-idrive-com-fa0188

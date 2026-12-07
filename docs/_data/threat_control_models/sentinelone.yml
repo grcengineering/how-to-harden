@@ -1,5 +1,10 @@
 ai_components: false
 sources:
+  vc-sentinelone-com-9bb271:
+    title: Protection Against Local Upgrade Technique Described in Aon Research
+    date: May 2025
+    by: SentinelOne
+    url: https://www.sentinelone.com/blog/protection-against-local-upgrade-technique-described-in-aon-research/
   s1-byoi:
     title: Protection Against Local Upgrade Technique Described in Aon Research
     date: May 2025
@@ -357,6 +362,13 @@ controls:
       unknown: Rule existence does not establish evidence of matching activity or detection quality.
       status: gap
   '3.3':
+    changed_since_guide:
+    - note: SentinelOne says Local Upgrade Authorization applies only to Windows agents, blocks local upgrades (optionally allowed
+        in set time windows) and is on by default for new customers but not existing ones. It does not describe the approval workflow
+        or approval request the guide's steps and test rely on. It also added a BYOI detection rule.
+      date: May 2025
+      sources:
+      - vc-sentinelone-com-9bb271
     at: [boundary-2]
     coverage:
       t2: limits
@@ -477,3 +489,9 @@ controls:
 guide_gaps:
 - Device control is a distinct licensed Singularity Control capability without a numbered removable-device policy in this
   guide. https://www.sentinelone.com/platform/singularity-control/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2025-02-05'
+  result: changes
+  sources:
+  - vc-sentinelone-com-9bb271

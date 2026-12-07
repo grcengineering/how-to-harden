@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-mural-co-406e5f:
+    title: Mural product release notes
+    date: Undated, read Dec 2026
+    by: Mural
+    url: https://www.mural.co/blog/product-release-notes
+  vc-support-mural-co-7fe281:
+    title: Password-protect visitor links
+    date: Undated, read Dec 2026
+    by: Mural
+    url: https://support.mural.co/s/article/password-protect-visitor-links
+  vc-support-mural-co-056cad:
+    title: Visitor link expiration
+    date: Undated, read Dec 2026
+    by: Mural
+    url: https://support.mural.co/s/article/visitor-link-expiration
 scope: Named collaborators, provisioned identities and caller-visible Mural workspaces.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -185,3 +200,11 @@ controls:
 guide_gaps:
 - The named collaborator listing omits visitor-link state. Visitor expiry belongs to the existing sharing review; the guide
   has no separate periodic expiry-inventory control.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-mural-co-406e5f
+  - vc-support-mural-co-7fe281
+  - vc-support-mural-co-056cad

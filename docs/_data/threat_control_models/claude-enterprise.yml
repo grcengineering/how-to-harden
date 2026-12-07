@@ -1,5 +1,10 @@
 ai_components: true
 sources:
+  vc-claude-com-c9f9f4:
+    title: 'Changelog: Control mobile app access for your organization'
+    date: Dec 2026
+    by: Anthropic
+    url: https://claude.com/changelog
   postmark:
     title: First Malicious MCP Server Found Stealing Emails in Rogue Postmark-MCP Package
     date: Sep 2025
@@ -580,6 +585,13 @@ controls:
       status: pack
       technique: monitor-claude-enterprise-3-5-plugin-scanning
   '3.6':
+    changed_since_guide:
+    - note: Anthropic's changelog (2 Dec 2026) says Team and Enterprise owners can now restrict or block their organization's
+        access from the Claude mobile apps. The guide says its device controls cover Desktop only and not mobile; this org-level
+        mobile setting is a new native option to review alongside the Desktop policy.
+      date: Dec 2026
+      sources:
+      - vc-claude-com-c9f9f4
     at: [boundary-4]
     coverage:
       t4: limits
@@ -781,3 +793,9 @@ controls:
 guide_gaps:
 - Enterprise tenants can route split domains to multiple identity providers. Reconciliation of each population to its approved
   provider is outside this guide’s numbered provisioning control. https://support.claude.com/en/articles/18246779-set-up-multiple-identity-providers-and-split-domains
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-12'
+  result: changes
+  sources:
+  - vc-claude-com-c9f9f4

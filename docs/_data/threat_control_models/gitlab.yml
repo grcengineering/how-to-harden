@@ -1,5 +1,10 @@
 ai_components: true
 sources:
+  vc-docs-gitlab-com-2aa256:
+    title: GitLab 19.6 release notes
+    date: Nov 2026
+    by: GitLab
+    url: https://docs.gitlab.com/releases/19/gitlab-19-6-released/
   legit-duo:
     title: Remote Prompt Injection in GitLab Duo Leads to Source Code Theft
     date: May 2025
@@ -318,6 +323,13 @@ controls:
       status: pack
       technique: monitor-gitlab-1-3-scopes
   '1.4':
+    changed_since_guide:
+    - note: 'GitLab 19.6 adds a malware rule to merge request approval policies (Ultimate): when SBOM-based dependency scanning
+        finds a package listed in GitLab''s malware advisories, the merge request needs approval whatever the finding''s severity
+        or state.'
+      date: Nov 2026
+      sources:
+      - vc-docs-gitlab-com-2aa256
     at: [boundary-2]
     coverage:
       t2: limits
@@ -609,6 +621,13 @@ controls:
       unknown: Missing external provider decision or identity binding leaves access unknown.
       status: gap
   '6.1':
+    changed_since_guide:
+    - note: GitLab 19.6 records an audit event for every action an agent takes through the GitLab MCP server, and for each Agentic
+        Chat web search. These are reviewed under AI > Governance > Audit events in the top-level group, a view the guide's Secure
+        > Audit events steps do not mention.
+      date: Nov 2026
+      sources:
+      - vc-docs-gitlab-com-2aa256
     at: [boundary-4]
     coverage:
       t4: detects
@@ -655,6 +674,13 @@ controls:
       status: pack
       technique: monitor-gitlab-7-1-group-duo-availability
   '7.2':
+    changed_since_guide:
+    - note: GitLab 19.6 lets group Owners set each GitLab MCP server tool to Always Deny, Always Ask or Always Allow (beta), and
+        lets flows in a runner fail instead of running without the sandbox. It also adds a /goal Developer Flow that commits,
+        pushes and opens merge requests without per-action approval, which the human-in-the-loop step should cover.
+      date: Nov 2026
+      sources:
+      - vc-docs-gitlab-com-2aa256
     at: [boundary-5]
     coverage:
       t5: limits
@@ -681,3 +707,9 @@ guide_gaps:
   control establishes a universal efficacy signal. https://docs.gitlab.com/user/gitlab_duo/prompt_guardrails/
 - Missing numbered coverage for group access token expiry and owner notification. The PAT controls do not inventory group-owned
   tokens. https://docs.gitlab.com/user/group/settings/group_access_tokens/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-12'
+  result: changes
+  sources:
+  - vc-docs-gitlab-com-2aa256

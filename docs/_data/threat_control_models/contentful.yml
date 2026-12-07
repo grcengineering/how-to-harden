@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-contentful-com-37e3ff:
+    title: Contentful developer changelog
+    date: Undated, read Dec 2026
+    by: Contentful
+    url: https://contentful.com/developers/changelog/
+  vc-contentful-com-85965e:
+    title: SSO FAQ
+    date: Undated, read Dec 2026
+    by: Contentful
+    url: https://www.contentful.com/help/faq/sso/
+  vc-contentful-com-e91287:
+    title: Near real-time audit logs
+    date: Undated, read Dec 2026
+    by: Contentful
+    url: https://www.contentful.com/developers/docs/concepts/near-real-time-audit-logs/
+  vc-contentful-com-c52460:
+    title: SSO enforcement now includes organization owners
+    date: Undated, read Dec 2026
+    by: Contentful
+    url: https://www.contentful.com/developers/changelog/sso-enforcement-now-includes-organization-owners/
 scope: Contentful organization membership, SAML and organization audit delivery.
 caveats:
 - Organization role and space permissions have distinct scopes. Audit coverage depends on entitlement and documented event
@@ -175,3 +195,12 @@ guide_gaps:
   into content delivery reads. https://www.contentful.com/developers/docs/concepts/near-real-time-audit-logs/
 - Missing numbered coverage for SCIM deprovisioning and reconciliation of organization users managed outside the identity-provider
   assignment. https://www.contentful.com/help/admin/access-tools/scim-faq/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-contentful-com-37e3ff
+  - vc-contentful-com-85965e
+  - vc-contentful-com-e91287
+  - vc-contentful-com-c52460

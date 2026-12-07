@@ -1,5 +1,10 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developer-concur-com-b05d95:
+    title: Getting Started (Authentication API)
+    date: Undated, read Dec 2026
+    by: SAP Concur
+    url: https://developer.concur.com/api-reference/authentication/getting-started.html
 scope: SAP Concur sign-in, Expense administration, expense workflow evidence and application grants.
 caveats:
 - Professional workflow and Standard delegate or receipt evidence are explicitly scoped. Confirm region, product and tenant
@@ -522,3 +527,13 @@ controls:
 guide_gaps:
 - Expense documentation distinguishes report-level and item-level exception severity from random audit selection. No dedicated
   control reconciles random audit selection rates with reviewer capacity. https://help.sap.com/docs/concur-expense/concur-expense-professional-edition-administration-guides/exceptions-3c338ff09fb64cdaa671801f72ad8255
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: unchecked
+  sources:
+  - vc-developer-concur-com-b05d95
+  reason: SAP Concur's admin documentation and release notes are on help.sap.com, which refused automated fetching (robots
+    disallowed) for every page tried, so controls 1.1-4.2 could not be compared with current docs or post-baseline release
+    notes. Only the developer.concur.com authentication page was readable; its token lifetimes and grant types match control
+    5.1.

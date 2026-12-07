@@ -150,6 +150,65 @@ class ModelValidation(unittest.TestCase):
         threat["marker"] = next(e for e in self.model["edges"] if e not in threat["path"])
         self.rejects("is not a part or drawn flow on the attack path")
 
+    def checked(self, result="none"):
+        """A vendor check that read every source, with no change notes, so one property can be broken at a time."""
+        for control in self.model["controls"].values():
+            control.pop("changed_since_guide", None)
+        self.model["vendor_check"] = {"checked_on": "2026-12-07", "baseline": "2026-08-03", "result": result,
+                                      "sources": list(self.model["sources"])}
+        return self.model["vendor_check"]
+
+    def note(self, sources):
+        control = next(iter(self.model["controls"].values()))
+        control["changed_since_guide"] = [{"note": "The vendor moved this setting.", "date": "Nov 2026", "sources": sources}]
+        return control
+
+    def test_vendor_check_passes(self):
+        self.checked()
+        validate(self.model, self.guide)
+        self.checked("changes")
+        self.note([next(iter(self.model["sources"]))])
+        validate(self.model, self.guide)
+
+    def test_vendor_check_required(self):
+        del self.model["vendor_check"]
+        self.rejects("vendor_check")
+
+    def test_vendor_check_dates(self):
+        self.checked()["baseline"] = "2027-01-01"
+        self.rejects("baseline first")
+
+    def test_unchecked_needs_reason(self):
+        self.checked("unchecked")
+        self.rejects("give a reason exactly when the result is unchecked")
+
+    def test_none_needs_pages_read(self):
+        check = self.checked()
+        self.model["sources"] = {}
+        for threat in self.model["threats"].values():
+            threat["incidents"] = []
+        for control in self.model["controls"].values():
+            control["public_use"] = []
+        check["sources"] = []
+        self.rejects("list the official vendor pages that were read")
+
+    def test_change_note_needs_known_source(self):
+        self.checked("changes")
+        self.note(["no-such-source"])
+        self.rejects("sources must be distinct keys")
+
+    def test_change_note_needs_a_source(self):
+        self.checked("changes")
+        self.note([])
+        self.rejects("needs text, a date with a year and an official source")
+
+    def test_result_matches_change_notes(self):
+        self.checked("changes")
+        self.rejects("result is changes exactly when")
+        self.checked("none")
+        self.note([next(iter(self.model["sources"]))])
+        self.rejects("result is changes exactly when")
+
 
 class DiagramLayoutValidation(unittest.TestCase):
     """The optional drawing fields that let a model reproduce the reviewed diagram layout."""

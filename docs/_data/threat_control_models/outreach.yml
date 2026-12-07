@@ -1,5 +1,10 @@
 ai_components: true
-sources: {}
+sources:
+  vc-support-outreach-io-17af55:
+    title: Disabling GenAI features
+    date: Aug 2026
+    by: Outreach
+    url: https://support.outreach.io/support/solutions/articles/159000431978-disabling-genai-features
 scope: Outreach organization, SAML sign-in, SCIM workforce provisioning, governance profiles, installed apps, AI settings
   and communications-retention configuration.
 caveats:
@@ -320,6 +325,13 @@ controls:
       unknown: One app inventory does not establish downstream retention or possession of old grants.
       status: gap
   '3.2':
+    changed_since_guide:
+    - note: Outreach's GenAI article, updated in August 2026, now places the org-level feature controls under Administration >
+        Agents & AI > Features, not Administration > Organization > Org info > GenAI as in step 1. It also describes an AI features
+        access control that turns off all AI features at once. The listed features are unchanged.
+      date: Aug 2026
+      sources:
+      - vc-support-outreach-io-17af55
     at: [boundary-3]
     coverage:
       t3: limits
@@ -360,3 +372,9 @@ controls:
       status: gap
 guide_gaps:
 - Guest access has its own expiration and revocation lifecycle, outside the numbered workforce provisioning controls. https://support.outreach.io/support/solutions/articles/159000425349-configuring-guest-access-in-outreach
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-support-outreach-io-17af55

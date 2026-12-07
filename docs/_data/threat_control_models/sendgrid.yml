@@ -1,5 +1,30 @@
 ai_components: false
 sources:
+  vc-twilio-com-d9bf24:
+    title: Two-factor authentication
+    date: Jul 2026
+    by: Twilio SendGrid
+    url: https://www.twilio.com/docs/sendgrid/ui/account-and-settings/two-factor-authentication
+  vc-twilio-com-91cd1d:
+    title: One Twilio Login for Existing SendGrid Customers
+    date: Jul 2024
+    by: Twilio
+    url: https://www.twilio.com/en-us/blog/insights/sendgrid-twilio-single-login
+  vc-twilio-com-417e68:
+    title: SendGrid Single Sign-On
+    date: Undated, read Dec 2026
+    by: Twilio SendGrid
+    url: https://www.twilio.com/docs/sendgrid/ui/account-and-settings/sso
+  vc-support-sendgrid-com-f14fb0:
+    title: Proactive Steps for Customers Experiencing Account Takeover on SendGrid Accounts
+    date: Undated, read Dec 2026
+    by: Twilio SendGrid
+    url: https://support.sendgrid.com/hc/en-us/articles/37988342265243-Proactive-Steps-for-Customers-Experiencing-Account-Takeover-on-SendGrid-Accounts
+  vc-twilio-com-a9ceda:
+    title: Twilio Product Changelog and Announcements (SendGrid filter did not apply; first page only)
+    date: Undated, read Dec 2026
+    by: Twilio SendGrid
+    url: https://www.twilio.com/en-us/changelog?product=sendgrid-email-api%2Ctwilio-sendgrid-platform
   krebs-sendgrid-2020:
     title: Sendgrid Under Siege from Hacked Accounts
     date: Aug 2020
@@ -197,6 +222,14 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Predates the baseline, but the guide still gives only Settings > Two-Factor Authentication. SendGrid's 2FA docs now
+        say that path applies only to users not yet on Twilio Unified Login; Unified Login users manage 2FA in the Twilio Console.
+        Unified Login began rolling out to existing SendGrid users in Jul 2024.
+      date: Jul 2026
+      sources:
+      - vc-twilio-com-d9bf24
+      - vc-twilio-com-91cd1d
     at: [boundary-1]
     coverage:
       t1: limits
@@ -503,3 +536,13 @@ controls:
 guide_gaps:
 - SendGrid documents Enforced TLS separately from sender authentication. No dedicated outbound TLS enforcement control appears
   here. https://www.twilio.com/docs/sendgrid/for-developers/sending-email/enforced-tls
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-twilio-com-d9bf24
+  - vc-twilio-com-417e68
+  - vc-support-sendgrid-com-f14fb0
+  - vc-twilio-com-91cd1d
+  - vc-twilio-com-a9ceda

@@ -1,5 +1,10 @@
 ai_components: true
 sources:
+  vc-help-openai-com-3f5977:
+    title: ChatGPT Enterprise and Edu release notes
+    date: Undated, read Dec 2026
+    by: OpenAI
+    url: https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes
   checkpoint-codex-cli:
     title: 'CVE-2025-61260 — OpenAI Codex CLI: Command Injection via Project-Local Configuration'
     date: Dec 2025
@@ -645,3 +650,13 @@ controls:
 guide_gaps:
 - Codex documents configuration server bundle identities and client authentication. Separate ownership of server certificate
   renewal and incident recovery needs review beyond inspecting an effective bundle. https://learn.chatgpt.com/docs/enterprise/configuration-server
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-23'
+  result: unchecked
+  sources:
+  - vc-help-openai-com-3f5977
+  reason: The guide's sources all live on learn.chatgpt.com, which could not be opened for this check, and the Codex changelog
+    on developers.openai.com redirects there. The Codex changelog article on help.openai.com could not be read, and the Codex
+    GitHub releases carry no notes. Only the Enterprise release notes were read; they show nothing security-relevant for Work
+    or Codex after Nov 23.

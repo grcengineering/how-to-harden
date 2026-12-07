@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-docs-devin-ai-32ea3f:
+    title: Devin release notes 2026 (November 12, 2026)
+    date: Nov 2026
+    by: Cognition
+    url: https://docs.devin.ai/release-notes/2026
+  vc-docs-devin-ai-bfebce:
+    title: DeepWiki MCP
+    date: Undated, read Dec 2026
+    by: Cognition (Devin)
+    url: https://docs.devin.ai/work-with-devin/deepwiki-mcp
   devin-500:
     title: I Spent $500 To Test Devin AI For Prompt Injection So That You Don't Have To
     date: Aug 2025
@@ -334,6 +344,13 @@ controls:
       unknown: Directory setup alone does not exclude JIT re-enrollment.
       status: gap
   '1.3':
+    changed_since_guide:
+    - note: A new Access and Sharing feature set (Nov 20, 2026, off by default, enabled by Cognition on request) adds user groups
+        and makes service users use only the repos and resources explicitly given to them. Where enabled, review group grants
+        as part of role minimization.
+      date: Nov 2026
+      sources:
+      - vc-docs-devin-ai-32ea3f
     at: [boundary-1]
     coverage:
       t1: limits
@@ -397,6 +414,12 @@ controls:
       status: pack
       technique: monitor-devin-2-1-networks
   '2.2':
+    changed_since_guide:
+    - note: Since November 11, 2026, session security profiles can require Devin to ask before loading external content, and allowed
+        domains in profiles became searchable on Nov 18. This is a new profile option worth including in the mandatory profile.
+      date: Nov 2026
+      sources:
+      - vc-docs-devin-ai-32ea3f
     at: [boundary-2]
     coverage:
       t2: limits
@@ -459,6 +482,12 @@ controls:
       status: pack
       technique: monitor-devin-2-4-routes
   '2.5':
+    changed_since_guide:
+    - note: On November 30, 2026, Devin changed Local Hands so the Smart and Bypass approval modes refuse when an outsider can
+        reach a holding Bot. This narrows the bypass risk the guide describes, but only for Bot-held sessions.
+      date: Nov 2026
+      sources:
+      - vc-docs-devin-ai-32ea3f
     at: [boundary-2]
     coverage:
       t2: limits
@@ -500,6 +529,13 @@ controls:
       status: pack
       technique: monitor-devin-2-6-models
   '3.1':
+    changed_since_guide:
+    - note: 'Devin added per-tool MCP permissions in November 2026: each MCP tool can be set to Allow, Needs approval or Block.
+        The guide restricts MCP servers only at the profile level; per-tool Block or Needs approval is now a finer built-in option
+        for risky tools.'
+      date: Nov 2026
+      sources:
+      - vc-docs-devin-ai-32ea3f
     at: [boundary-3]
     coverage:
       t3: limits
@@ -607,6 +643,13 @@ controls:
       status: pack
       technique: monitor-devin-3-5-holders
   '3.6':
+    changed_since_guide:
+    - note: 'Plugin governance gained new options: admins can disable plugins per scope (Nov 20), mark marketplace plugins as
+        Offered instead of Required (Nov 23), and choose which organizations receive each enterprise plugin (Dec 4). The guide''s
+        required/optional/forbidden model does not cover these.'
+      date: Dec 2026
+      sources:
+      - vc-docs-devin-ai-32ea3f
     at: [boundary-3]
     coverage:
       t3: limits
@@ -629,6 +672,13 @@ controls:
       status: pack
       technique: monitor-devin-3-6-plugins
   '3.7':
+    changed_since_guide:
+    - note: Devin Review now has a separate setting, Automatically fix Devin Review findings (Nov 12), and the Autoapprover has
+        a per-rule Shadow mode that comments without approving (Dec 2). Shadow mode is a safer way to pilot Autoapprover than
+        leaving it off; the auto-fix setting needs its own review.
+      date: Dec 2026
+      sources:
+      - vc-docs-devin-ai-32ea3f
     at: [boundary-3]
     coverage:
       t3: limits
@@ -649,6 +699,12 @@ controls:
       unknown: A review summary is insufficient evidence of the actual merge gate.
       status: gap
   '3.8':
+    changed_since_guide:
+    - note: 'The v3 session create API accepts memory_enabled: false (Nov 6, 2026), so memory can be turned off for individual
+        API-started sessions, such as automation runs that handle sensitive data.'
+      date: Nov 2026
+      sources:
+      - vc-docs-devin-ai-32ea3f
     at: [boundary-4]
     coverage:
       t4: limits
@@ -799,3 +855,10 @@ controls:
 guide_gaps:
 - Organization Apps have a default sharing audience as well as per-app access. Review existing app audiences independently
   of the guide's native deployment decision. https://docs.devin.ai/product-guides/deployment-capabilities
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-docs-devin-ai-32ea3f
+  - vc-docs-devin-ai-bfebce

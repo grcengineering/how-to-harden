@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-developer-hashicorp-com-3a0c8b:
+    title: Important changes - Vault
+    date: Nov 2026
+    by: HashiCorp
+    url: https://developer.hashicorp.com/vault/docs/updates/important-changes
+  vc-developer-hashicorp-com-571987:
+    title: HCP changelog (HCP Vault 2.2.2 rollout, 2026-12-02)
+    date: Undated, read Dec 2026
+    by: HashiCorp Vault
+    url: https://developer.hashicorp.com/hcp/docs/changelog
   hcsec-2025-22:
     title: HCSEC-2025-22 - Multiple Vulnerabilities Impacting HashiCorp Vault and Vault Enterprise
     date: Aug 2025
@@ -343,6 +353,13 @@ controls:
       status: pack
       technique: monitor-hashicorp-vault-1-1-auth-mounts
   '1.2':
+    changed_since_guide:
+    - note: From Vault 2.1.2, resource names in authorization paths are lowercased (policies, templated paths, AppRole, userpass,
+        GitHub and cert roles). Mixed-case ACL allow rules and Sentinel EGP selectors stop matching, so review both allow and
+        deny rules for case before upgrading.
+      date: Nov 2026
+      sources:
+      - vc-developer-hashicorp-com-3a0c8b
     at: [boundary-1]
     coverage:
       t1: limits
@@ -408,6 +425,13 @@ controls:
         version threshold is insufficient.
       status: gap
   '1.5':
+    changed_since_guide:
+    - note: From Vault 2.2.0, tuning an auth method needs sudo on sys/mounts/auth/<path>/tune; sudo on sys/auth/<path>/tune no
+        longer covers it, and the CLI and Terraform provider use the new path. Step 3's vault auth tune lockout commands fail
+        unless the operator policy grants it.
+      date: Nov 2026
+      sources:
+      - vc-developer-hashicorp-com-3a0c8b
     at: [boundary-1]
     coverage:
       t1: limits
@@ -641,6 +665,13 @@ controls:
       status: pack
       technique: monitor-hashicorp-vault-5-2-jwt-audiences
   '6.1':
+    changed_since_guide:
+    - note: From Vault 2.2.0, the AWS KMS seal no longer reads the default AWS shared credentials file. Without shared_creds_filename
+        or AWS environment variables, Vault can hang or fail to unseal outside EC2; explicit WIF credentials also now take precedence
+        over environment variables.
+      date: Nov 2026
+      sources:
+      - vc-developer-hashicorp-com-3a0c8b
     at: [boundary-6]
     coverage:
       t6: limits
@@ -712,6 +743,13 @@ controls:
       status: pack
       technique: monitor-hashicorp-vault-6-3-recovery-exceptions
   '7.1':
+    changed_since_guide:
+    - note: From Vault 2.0.2, official images run as non-root without the IPC_LOCK capability. HashiCorp now says to disable or
+        encrypt swap and set disable_mlock = true on such hosts, so the guide's IPC_LOCK/mlock steps describe the older image
+        behavior.
+      date: Nov 2026
+      sources:
+      - vc-developer-hashicorp-com-3a0c8b
     at: [boundary-7]
     coverage:
       t7: limits
@@ -757,3 +795,10 @@ controls:
       status: gap
 guide_gaps:
 - Seal migration has distinct recovery dependencies and deserves separate change-control review. https://developer.hashicorp.com/vault/docs/concepts/seal
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-03'
+  result: changes
+  sources:
+  - vc-developer-hashicorp-com-3a0c8b
+  - vc-developer-hashicorp-com-571987

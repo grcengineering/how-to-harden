@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-crowdin-com-e7547e:
+    title: Crowdin Enterprise Security settings
+    date: Undated, read Dec 2026
+    by: Crowdin
+    url: https://support.crowdin.com/enterprise/security/
+  vc-crowdin-com-880f9f:
+    title: 'What''s new at Crowdin: November 2026'
+    date: Undated, read Dec 2026
+    by: Crowdin
+    url: https://crowdin.com/blog/whats-new-at-crowdin-november-2026
 scope: Crowdin Enterprise organization admission, personal token issuance and enrollment for one organization member.
 caveats:
 - Security settings apply to one Enterprise organization. A sampled member and a policy for newly issued tokens provide different
@@ -171,3 +181,10 @@ controls:
       technique: monitor-crowdin-enterprise-3-1-twofactor
 guide_gaps:
 - Idle session timeout is a separate documented organization setting without a numbered control. https://support.crowdin.com/enterprise/security/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-crowdin-com-e7547e
+  - vc-crowdin-com-880f9f

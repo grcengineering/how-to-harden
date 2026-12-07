@@ -1,5 +1,20 @@
 ai_components: true
 sources:
+  vc-docs-lovable-dev-b1dbe8:
+    title: Privacy & security settings
+    date: Undated, read Dec 2026
+    by: Lovable
+    url: https://docs.lovable.dev/features/privacy-and-security-settings
+  vc-docs-lovable-dev-5fd163:
+    title: 'Lovable changelog: Require approval or block publishing with workspace policies'
+    date: Oct 2026
+    by: Lovable
+    url: https://docs.lovable.dev/changelog
+  vc-docs-lovable-dev-3ba319:
+    title: Workspace admin settings
+    date: Undated, read Dec 2026
+    by: Lovable
+    url: https://docs.lovable.dev/features/workspace-admin-settings
   palmer-cve-2025-48757:
     title: Statement on CVE-2025-48757
     date: May 2025
@@ -319,6 +334,12 @@ controls:
       status: pack
       technique: monitor-lovable-1-1-verified-domains
   '1.2':
+    changed_since_guide:
+    - note: Since Oct 20, 2026 Enterprise companies can group workspaces into an organization where SSO is set up once for all
+        of them and SCIM adds and removes members, while each workspace keeps its own members, groups and billing.
+      date: Oct 2026
+      sources:
+      - vc-docs-lovable-dev-5fd163
     at: [boundary-1]
     coverage:
       t1: limits
@@ -367,6 +388,12 @@ controls:
       status: pack
       technique: monitor-lovable-1-3-default-scim-role
   '1.4':
+    changed_since_guide:
+    - note: The settings docs now describe Require two-factor authentication as a choice of scope (no one, external collaborators
+        only, or everyone) rather than a single on switch; pick everyone to match this control. The page shows no date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-lovable-dev-b1dbe8
     at: [boundary-1]
     coverage:
       t1: limits
@@ -458,6 +485,15 @@ controls:
       status: pack
       technique: monitor-lovable-2-3-default-project-visibility
   '2.4':
+    changed_since_guide:
+    - note: Since Oct 16, 2026 Enterprise workspaces control publishing through workspace publishing policies that block or require
+        admin/owner approval (public apps, external collaborators, apps using connectors, unresolved personal-data findings).
+        The docs map Who can publish externally to the Restrict publishing externally policy. Free and Pro can now publish invite-only
+        (Oct 8).
+      date: Oct 2026
+      sources:
+      - vc-docs-lovable-dev-5fd163
+      - vc-docs-lovable-dev-b1dbe8
     at: [boundary-2]
     coverage:
       t2: limits
@@ -519,6 +555,14 @@ controls:
       unknown: A disabled connector setting cannot establish revocation of prior provider credentials.
       status: gap
   '3.2':
+    changed_since_guide:
+    - note: Business and Enterprise admins can now turn on enterprise-managed authentication in Identity settings so members reach
+        the Lovable MCP server from Claude with their company SSO identity. The settings docs also now give the Third-party MCP
+        clients default as enabled, varying by Enterprise setup.
+      date: Oct 2026
+      sources:
+      - vc-docs-lovable-dev-5fd163
+      - vc-docs-lovable-dev-b1dbe8
     at: [boundary-3]
     coverage:
       t3: limits
@@ -723,6 +767,13 @@ controls:
       status: pack
       technique: monitor-lovable-5-3-block-critical
   '5.4':
+    changed_since_guide:
+    - note: Since Oct 9, 2026 Enterprise admins can set a workspace publishing domain under Workspace settings, Workspace domains,
+        so every project publishes on the company domain at its next publish instead of lovable.app; the old lovable.app address
+        keeps working.
+      date: Oct 2026
+      sources:
+      - vc-docs-lovable-dev-5fd163
     at: [boundary-4]
     coverage:
       t4: limits
@@ -789,6 +840,13 @@ controls:
       status: pack
       technique: monitor-lovable-6-2-preview-link-creation
   '6.3':
+    changed_since_guide:
+    - note: The settings docs now say Extended-retention models will be enabled by default from December 17, 2026 unless the workspace
+        requires zero data retention. Enterprise admins who rely on the off default must explicitly keep it disabled. The page
+        shows no date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-lovable-dev-b1dbe8
     at: [boundary-5]
     coverage:
       t5: limits
@@ -809,6 +867,13 @@ controls:
       unknown: No single workspace setting establishes end-to-end provider retention or telemetry deletion.
       status: gap
   '7.1':
+    changed_since_guide:
+    - note: Enterprise admins can now schedule audit-log exports hourly or every three hours to S3, Google Cloud Storage, Azure
+        Blob Storage, Splunk or Azure Log Analytics (Workspace settings, Security, Data exports), so retention beyond 13 weeks
+        no longer depends on manual JSONL downloads.
+      date: Oct 2026
+      sources:
+      - vc-docs-lovable-dev-5fd163
     at: [boundary-6]
     coverage:
       t6: detects
@@ -857,3 +922,11 @@ controls:
 guide_gaps:
 - Enterprise workspace 2FA policy now distinguishes everyone, external collaborators and active SSO sessions. The account-focused
   guide control does not fully cover these policy exemptions. https://docs.lovable.dev/features/privacy-and-security-settings
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-09-25'
+  result: changes
+  sources:
+  - vc-docs-lovable-dev-5fd163
+  - vc-docs-lovable-dev-b1dbe8
+  - vc-docs-lovable-dev-3ba319
