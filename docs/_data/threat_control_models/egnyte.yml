@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-helpdesk-egnyte-com-af3322:
+    title: Share Settings - Egnyte Helpdesk
+    date: Undated, read Dec 2026
+    by: Egnyte
+    url: https://helpdesk.egnyte.com/hc/en-us/articles/360024616292-Share-Settings
+  vc-helpdesk-egnyte-com-20e37d:
+    title: Single Sign-On (SSO) Configuration - Egnyte Helpdesk
+    date: Undated, read Dec 2026
+    by: Egnyte
+    url: https://helpdesk.egnyte.com/hc/en-us/articles/201638954-Single-Sign-On-SSO-Configuration
+  vc-helpdesk-egnyte-com-6b2aa5:
+    title: Updates - Egnyte Helpdesk
+    date: Undated, read Dec 2026
+    by: Egnyte
+    url: https://helpdesk.egnyte.com/hc/en-us/sections/360004607211-Updates
+  vc-helpdesk-egnyte-com-8b5339:
+    title: Web UI - Redesigned Links Dashboard, Update Multiple Metadata Attributes, and Bulk Extraction (Oct 2026, before baseline)
+    date: Undated, read Dec 2026
+    by: Egnyte
+    url: https://helpdesk.egnyte.com/hc/en-us/articles/49784294675597-Web-UI-Redesigned-Links-Dashboard-Update-Multiple-Metadata-Attributes-and-Bulk-Extraction
 scope: Egnyte domain identities, folder sharing restrictions and Audit Reporting v2 polling.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -216,3 +236,12 @@ controls:
       technique: monitor-egnyte-2-1-audit-cursor-continuity
 guide_gaps:
 - Web session inactivity timeout has no dedicated numbered control. https://helpdesk.egnyte.com/hc/en-us/articles/201637264-How-Do-I-Change-My-Session-Timeout-Duration
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-helpdesk-egnyte-com-af3322
+  - vc-helpdesk-egnyte-com-20e37d
+  - vc-helpdesk-egnyte-com-6b2aa5
+  - vc-helpdesk-egnyte-com-8b5339

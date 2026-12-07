@@ -1,5 +1,20 @@
 ai_components: true
-sources: {}
+sources:
+  vc-poke-com-ea4e19:
+    title: MCP Servers - Poke docs
+    date: Undated, read Dec 2026
+    by: Poke (Cognition)
+    url: https://poke.com/docs/mcp-servers
+  vc-poke-com-520ae4:
+    title: Release Notes - Poke docs
+    date: Undated, read Dec 2026
+    by: Poke (Cognition)
+    url: https://poke.com/docs/release-notes
+  vc-poke-com-738dd4:
+    title: Poke API - Poke docs
+    date: Undated, read Dec 2026
+    by: Poke (Cognition)
+    url: https://poke.com/docs/api
 scope: Poke account linking, recipes, API messaging and custom MCP integrations.
 caveats:
 - Provider-side grants, Poke account identity and individual recipe versions each have a separate authorization boundary.
@@ -257,6 +272,13 @@ controls:
       status: pack
       technique: monitor-poke-2-2-shares-credentials
   '3.1':
+    changed_since_guide:
+    - note: 'The custom MCP server docs now describe OAuth as well as an API key: servers with Dynamic Client Registration connect
+        automatically, and others take a client ID and secret through the CLI tunnel command or a Kitchen template. The guide
+        covers only the API key path, so OAuth client secrets also need scoping and revocation. The docs are undated.'
+      date: Undated, read Dec 2026
+      sources:
+      - vc-poke-com-ea4e19
     at: [boundary-3]
     coverage:
       t3: limits
@@ -301,3 +323,11 @@ controls:
 guide_gaps:
 - The integration management workflow offers tool refresh when a server changes. Separate periodic reconciliation of the resulting
   tool inventory is absent as a numbered control. https://poke.com/docs/mcp-servers
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-poke-com-520ae4
+  - vc-poke-com-738dd4
+  - vc-poke-com-ea4e19

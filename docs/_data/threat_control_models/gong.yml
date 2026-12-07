@@ -1,5 +1,10 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-gong-io-0a97f0:
+    title: Release notes - Gong Help Center (October 2026)
+    date: Oct 2026
+    by: Gong
+    url: https://help.gong.io/docs/release-notes
 scope: Gong company authentication, workspace permissions, integrations, conversation privacy and audit evidence.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -338,6 +343,13 @@ controls:
       status: pack
       technique: monitor-gong-1-5-provisioning-source
   '2.1':
+    changed_since_guide:
+    - note: In October 2026 Gong added a Connect via MCP permission that controls who can connect external AI tools to Gong; it
+        is enabled by default for existing permission profiles. Profile reviews should now switch it off where external AI access
+        is not approved.
+      date: Oct 2026
+      sources:
+      - vc-help-gong-io-0a97f0
     at: [boundary-2]
     coverage:
       t2: limits
@@ -360,6 +372,13 @@ controls:
       status: pack
       technique: monitor-gong-2-1-workspace-profile
   '2.2':
+    changed_since_guide:
+    - note: 'Gong added account-based permission controls in October 2026: profiles can limit which accounts and contacts a member
+        sees and restrict call and email access to those accounts. Existing profiles were set to All accounts with the call and
+        email restrictions off, so they must be configured to take effect.'
+      date: Oct 2026
+      sources:
+      - vc-help-gong-io-0a97f0
     at: [boundary-2]
     coverage:
       t2: limits
@@ -425,6 +444,12 @@ controls:
       status: pack
       technique: monitor-gong-3-1-library-retention
   '3.2':
+    changed_since_guide:
+    - note: Gong's release notes list a planned October 2026 change under which OAuth integrations require trusted IP addresses
+        to be set up. Integration reviews should confirm each OAuth integration has its trusted IPs configured.
+      date: Oct 2026
+      sources:
+      - vc-help-gong-io-0a97f0
     at: [boundary-4]
     coverage:
       t4: limits
@@ -447,6 +472,12 @@ controls:
       status: pack
       technique: monitor-gong-3-2-mcp-connection
   '3.3':
+    changed_since_guide:
+    - note: Since September 2026, admins can rotate the client secret of manually registered OAuth integrations, with a 0 to 168
+        hour grace period in which old and new secrets both work. Secret rotation is now a built-in step for OAuth credentials.
+      date: Sep 2026
+      sources:
+      - vc-help-gong-io-0a97f0
     at: [boundary-4]
     coverage:
       t4: limits
@@ -470,6 +501,12 @@ controls:
       status: pack
       technique: monitor-gong-3-3-key-networks
   '3.4':
+    changed_since_guide:
+    - note: In November 2026 Gong made Gong skills on LinkedIn available to everyone by default; companies can remove it on the
+        Data protection & privacy page. This is a new default-on item to review under this control.
+      date: Nov 2026
+      sources:
+      - vc-help-gong-io-0a97f0
     at: [boundary-3]
     coverage:
       t3: limits
@@ -519,3 +556,9 @@ controls:
 guide_gaps:
 - The API key editor supports trusted source addresses and optional expiration independently. Section 3.3 covers credential
   inventory and custody but lacks a numbered requirement for restricting key networks and expiry. https://help.gong.io/docs/receive-access-to-the-api
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-help-gong-io-0a97f0

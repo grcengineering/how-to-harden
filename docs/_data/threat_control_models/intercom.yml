@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-intercom-com-3c6c1f:
+    title: Update your identity provider with Intercom's new SAML certificate by Dec 2026
+    date: Undated, read Dec 2026
+    by: Intercom
+    url: https://www.intercom.com/help/en/articles/13436367-update-your-identity-provider-with-intercom-s-new-saml-certificate-by-dec-2026
+  vc-intercom-com-8d5ce1:
+    title: Security & Privacy collection (Intercom Help)
+    date: Undated, read Dec 2026
+    by: Intercom
+    url: https://www.intercom.com/help/en/collections/384-security-privacy
 scope: Teammate identity, inbox and export permissions, workspace security review and the separate REST API boundary.
 caveats:
 - Activity observations use the documented v2.5 event representation. Bind the workspace, regional API origin and event ID
@@ -158,6 +168,14 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Intercom's certificate article, updated in the week before this check, now says the 12 December 2026 rotation only
+        affects identity providers that use Encrypt assertions with an Intercom encryption certificate, and does not affect SCIM.
+        The banner is under Settings > Workspace > Security > Authentication methods. The deadline itself is unchanged. The page
+        gives no exact date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-intercom-com-3c6c1f
     at: [boundary-1]
     coverage:
       t1: limits
@@ -435,3 +453,10 @@ controls:
 guide_gaps:
 - SCIM removal deletes membership in one workspace and may reassign conversations. The guide has no separate control for reviewing
   the destination of reassigned items.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-intercom-com-3c6c1f
+  - vc-intercom-com-8d5ce1

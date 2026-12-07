@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-coralogix-com-2b8e4d:
+    title: IP & endpoint access
+    date: Nov 2026
+    by: Coralogix
+    url: https://coralogix.com/docs/user-guides/account-management/user-management/login-access-policy/ip-and-endpoint-access/
+  vc-coralogix-com-7278fc:
+    title: Login access policy
+    date: Undated, read Dec 2026
+    by: Coralogix
+    url: https://coralogix.com/docs/user-guides/account-management/user-management/login-access-policy/
+  vc-coralogix-com-5812ca:
+    title: Login policy
+    date: Undated, read Dec 2026
+    by: Coralogix
+    url: https://coralogix.com/docs/user-guides/account-management/user-management/login-access-policy/login-policy/
+  vc-coralogix-com-c48b33:
+    title: API keys
+    date: Undated, read Dec 2026
+    by: Coralogix
+    url: https://coralogix.com/docs/user-guides/account-management/api-keys/api-keys/
+  vc-coralogix-com-a3d6ab:
+    title: Release notes
+    date: Undated, read Dec 2026
+    by: Coralogix
+    url: https://coralogix.com/docs/user-guides/release-notes/
 scope: Team login perimeter, identity policy and management-key access.
 caveats:
 - Team web login, management API and ingestion use different policy surfaces.
@@ -101,6 +126,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Coralogix's IP access docs, updated 30 Nov 2026, now describe a preview VPC endpoint (AWS PrivateLink) allowlist for
+        management API team keys, personal keys and OAuth2 clients; when it is on, the tab is named IP & endpoint access. Endpoint
+        entries do not cover web app logins or send-data keys, and IPv6 is not supported.
+      date: Nov 2026
+      sources:
+      - vc-coralogix-com-2b8e4d
     at: [boundary-1]
     coverage:
       t1: limits
@@ -168,3 +200,13 @@ controls:
       status: gap
 guide_gaps:
 - Review preview PrivateLink endpoint rules per credential class separately from the published egress control. https://coralogix.com/docs/user-guides/account-management/user-management/login-access-policy/ip-and-endpoint-access/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-coralogix-com-7278fc
+  - vc-coralogix-com-2b8e4d
+  - vc-coralogix-com-5812ca
+  - vc-coralogix-com-c48b33
+  - vc-coralogix-com-a3d6ab

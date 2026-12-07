@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-developer-atlassian-com-e92c7b:
+    title: Jira Cloud Platform changelog (newest entry 2 Dec 2026)
+    date: Undated, read Dec 2026
+    by: Atlassian (Jira Cloud)
+    url: https://developer.atlassian.com/cloud/jira/platform/changelog/
+  vc-support-atlassian-com-8cf4c7:
+    title: Manage guest access in Jira
+    date: Undated, read Dec 2026
+    by: Atlassian (Jira Cloud)
+    url: https://support.atlassian.com/jira-cloud-administration/docs/manage-guest-access-in-jira/
   securityweek-jira-2019:
     title: JIRA Misconfiguration Leaks Data of Fortune 500 Companies
     date: Aug 2019
@@ -292,3 +302,10 @@ guide_gaps:
   https://support.atlassian.com/cloud-automation/docs/what-is-the-automation-audit-log/
 - Missing numbered coverage for retention and export of Jira site administration audit records. The automation audit log and
   organization-level log have different scopes. https://support.atlassian.com/jira-cloud-administration/docs/audit-activities-in-jira-applications
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-09-25'
+  result: none
+  sources:
+  - vc-developer-atlassian-com-e92c7b
+  - vc-support-atlassian-com-8cf4c7

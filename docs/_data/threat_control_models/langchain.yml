@@ -1,5 +1,20 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-langchain-com-58aabe:
+    title: LangSmith Cloud changelog (October 12-19, 2026)
+    date: Oct 2026
+    by: LangChain
+    url: https://docs.langchain.com/langsmith/changelog
+  vc-github-com-7292f7:
+    title: 'LangGraph: Unencoded identifiers in LangGraph SDK v3 streaming can redirect authenticated GET requests'
+    date: Oct 2026
+    by: LangChain (langchain-ai/langgraph advisory)
+    url: https://github.com/advisories/GHSA-3fx2-cqw9-xr3c
+  vc-github-com-7009de:
+    title: 'docs(langsmith): weekly changelog for October 26-November 2, 2026 (PR #7297)'
+    date: Undated, read Dec 2026
+    by: LangChain (LangSmith / LangGraph)
+    url: https://github.com/langchain-ai/docs/pull/7297
 scope: LangSmith organization and workspace administration, self-hosted deployment, and the application's own LangChain and
   LangGraph runtime.
 caveats:
@@ -311,6 +326,13 @@ controls:
       unknown: Metadata for a different regional deployment cannot demonstrate SSO enforcement.
       status: gap
   '1.2':
+    changed_since_guide:
+    - note: 'LangSmith added tracing-only API keys in the week of 12-19 Oct 2026: keys scoped to one or more workspaces that can
+        only write runs and create projects, managed from the Tracing tab or the tracing-keys API. For apps that only send traces,
+        this is a narrower option than the workspace-scoped service keys this control recommends.'
+      date: Oct 2026
+      sources:
+      - vc-docs-langchain-com-58aabe
     at: [boundary-1]
     coverage:
       t1: limits
@@ -333,6 +355,14 @@ controls:
       status: pack
       technique: monitor-langchain-1-2-key-scope-workspace-grants
   '1.3':
+    changed_since_guide:
+    - note: In Oct 2026 LangSmith split the broad organization manage permission into separate permissions (members, access control,
+        authentication, security policies, billing, retention, data planes), added organization teams whose membership can sync
+        from SCIM groups or SSO group claims, and added ABAC policy history with CSV export. The guide's role model predates these
+        options.
+      date: Oct 2026
+      sources:
+      - vc-docs-langchain-com-58aabe
     at: [boundary-1]
     coverage:
       t1: limits
@@ -500,6 +530,13 @@ controls:
       unknown: A schema declaration alone cannot establish enforcement on every consumer.
       status: gap
   '3.6':
+    changed_since_guide:
+    - note: A new LangGraph advisory (CVE-2026-118667, moderate, published 7 Oct 2026) affects langgraph 1.2.3 to before 1.2.14
+        and langgraph-sdk 0.4.0 to before 0.4.6. The guide's upgrade floor (langgraph 1.0.10, langgraph-sdk 0.4.4) no longer clears
+        every advisory; it is now langgraph 1.2.14 and langgraph-sdk 0.4.6.
+      date: Oct 2026
+      sources:
+      - vc-github-com-7292f7
     at: [boundary-4]
     coverage:
       t4: limits
@@ -786,3 +823,11 @@ controls:
 guide_gaps:
 - LangSmith separately documents tracing keys restricted to trace submission for selected workspaces. No numbered control
   specifically addresses this narrower credential class. https://docs.langchain.com/langsmith/create-account-api-key
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-10-02'
+  result: changes
+  sources:
+  - vc-docs-langchain-com-58aabe
+  - vc-github-com-7009de
+  - vc-github-com-7292f7

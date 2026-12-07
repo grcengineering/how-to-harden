@@ -1,5 +1,10 @@
 ai_components: true
-sources: {}
+sources:
+  vc-support-microsoft-com-cd0f55:
+    title: Smart App Control Frequently Asked Questions
+    date: Nov 2026
+    by: Microsoft
+    url: https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions
 scope: Windows 11 device policy, firmware and runtime reports, identity protection, storage, privacy and network controls.
   Device build, edition, hardware eligibility and authority are part of the evidence case.
 caveats:
@@ -393,6 +398,13 @@ controls:
       status: pack
       technique: monitor-windows-11-2-2-memory-integrity-running
   '2.3':
+    changed_since_guide:
+    - note: Microsoft's Smart App Control FAQ now says recent Windows updates let Smart App Control be turned on, or back on,
+        without a clean install. A reset or reinstall is still needed only when optional diagnostic data is off. Steps in 2.3
+        that say it can only be enabled by a clean install or reset are now out of date.
+      date: Nov 2026
+      sources:
+      - vc-support-microsoft-com-cd0f55
     at: [boundary-2]
     coverage:
       t2: limits
@@ -703,3 +715,9 @@ controls:
 guide_gaps:
 - Microsoft documents testing and validating baseline changes before broad deployment. The guide has no independent numbered
   control for expiring baseline exceptions when a new release is adopted. https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/windows-security-configuration-framework/windows-security-baselines
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-15'
+  result: changes
+  sources:
+  - vc-support-microsoft-com-cd0f55

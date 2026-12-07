@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-mypurecloud-com-187879:
+    title: 'Hardening the Genesys Cloud Environment: Customer Guide (PDF, Feb 2026)'
+    date: Undated, read Dec 2026
+    by: Genesys Cloud CX
+    url: https://help.mypurecloud.com/wp-content/uploads/2026/02/Hardening-the-Genesys-Cloud-Environment-Customer-Guide.pdf
+  vc-help-genesys-cloud-bda120:
+    title: Genesys Cloud release notes archive, November 2026
+    date: Undated, read Dec 2026
+    by: Genesys Cloud CX
+    url: https://help.genesys.cloud/release-notes/genesys-cloud/archive/2026/11/
+  vc-help-mypurecloud-com-9b9b7a:
+    title: 'Genesys Cloud release notes: Identity & Access Management tag'
+    date: Undated, read Dec 2026
+    by: Genesys Cloud CX
+    url: https://help.mypurecloud.com/releasenote_tag/identity-access-management
 scope: Genesys Cloud organization sign-in, role/division grants, workload authorization and administrative review.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -242,3 +257,11 @@ controls:
 guide_gaps:
 - Genesys also recommends reviewing authorized organization pairings. User division grants do not account for cross-organization
   trust. https://help.mypurecloud.com/wp-content/uploads/2026/02/Hardening-the-Genesys-Cloud-Environment-Customer-Guide.pdf
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-mypurecloud-com-187879
+  - vc-help-genesys-cloud-bda120
+  - vc-help-mypurecloud-com-9b9b7a

@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-learn-microsoft-com-a5b5b7:
+    title: Manage data policies
+    date: Apr 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/power-platform/admin/prevent-data-loss?tabs=new
+  vc-learn-microsoft-com-58e625:
+    title: Restrict cross-tenant inbound and outbound access (tenant isolation)
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/power-platform/admin/cross-tenant-restrictions
+  vc-learn-microsoft-com-45a32b:
+    title: Power Platform governance and administration 2026 release wave 1 plan
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/power-platform/release-plan/2026wave1/power-platform-governance-administration/
 scope: Power Platform tenant and environment administration for canvas apps, flows, connector policies and supported Entra-authenticated
   connections.
 caveats:
@@ -128,6 +143,12 @@ controls:
       status: pack
       technique: monitor-microsoft-power-platform-1-1-environment-type
   '1.2':
+    changed_since_guide:
+    - note: Microsoft's current data policy docs place data policies in the new admin center under Security > Settings > Data
+        and privacy > Data policy, not Policies > Data policies as step 2 says.
+      date: Apr 2026
+      sources:
+      - vc-learn-microsoft-com-a5b5b7
     at: [boundary-1]
     coverage:
       t1: limits
@@ -178,3 +199,11 @@ controls:
 guide_gaps:
 - Managed Environments add sharing limits with separate licensing requirements. A production environment classification or
   connector data policy does not establish an app's sharing limit. https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-learn-microsoft-com-a5b5b7
+  - vc-learn-microsoft-com-58e625
+  - vc-learn-microsoft-com-45a32b

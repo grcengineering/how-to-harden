@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-notion-com-2c6a83:
+    title: 'Notion 3.8: Context for your agents (Notion releases)'
+    date: Oct 2026
+    by: Notion
+    url: https://www.notion.com/releases
+  vc-notion-com-302333:
+    title: An admin's guide to setting up Notion Notetaker
+    date: Undated, read Dec 2026
+    by: Notion
+    url: https://www.notion.com/help/guides/an-admins-guide-to-setting-up-notion-notetaker
   willison-notion-agents:
     title: 'The Hidden Risk in Notion 3.0 AI Agents: Web Search Tool Abuse for Data Exfiltration'
     date: Sep 2025
@@ -372,6 +382,15 @@ controls:
       unknown: No matches or incomplete connector scope cannot establish clean content.
       status: gap
   '3.5':
+    changed_since_guide:
+    - note: AI Meeting Notes now ships as Notion Notetaker (Dec 1, 2026). Notion's undated admin guide lists Settings > Meeting
+        notes options 'Consent defaults' (which Enterprise org owners can apply to all workspaces under Security > Notion AI)
+        and 'Automatic transcript deletion' (Enterprise). Step 4's 'Enforce consent for all workspace members' label should be
+        re-checked.
+      date: Dec 2026
+      sources:
+      - vc-notion-com-2c6a83
+      - vc-notion-com-302333
     at: [app]
     coverage:
       t4: limits
@@ -390,6 +409,13 @@ controls:
       unknown: An AI setting alone cannot prove a specific retrieval or processor outcome.
       status: gap
   '3.6':
+    changed_since_guide:
+    - note: Notion 3.8 (Oct 13, 2026) lets admins allow only MCP tools verified by Notion or specific chosen tools, see who connected
+        each AI tool and when it was last used, and revoke one person's connection without affecting others. Step 1 covers only
+        an approved client list and 'Disconnect all users'.
+      date: Oct 2026
+      sources:
+      - vc-notion-com-2c6a83
     at: [app]
     coverage:
       t4: limits
@@ -475,3 +501,10 @@ guide_gaps:
   status cannot verify legal hold enforcement.
 - An integration identity check cannot enumerate all pages granted to it. No separate numbered periodic grant-expiry control
   is present.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-10-04'
+  result: changes
+  sources:
+  - vc-notion-com-2c6a83
+  - vc-notion-com-302333

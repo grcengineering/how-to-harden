@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-community-cisco-com-62899f:
+    title: Secure Access Announcements (board)
+    date: Undated, read Dec 2026
+    by: Cisco
+    url: https://community.cisco.com/t5/secure-access-announcements/tkb-p/secure-access-announcements
+  vc-community-cisco-com-450472:
+    title: Cisco Secure Access Change Log for 2026-11-20 to 2026-12-03
+    date: Undated, read Dec 2026
+    by: Cisco
+    url: https://community.cisco.com/t5/secure-access-announcements/cisco-secure-access-change-log-for-2026-11-20-to-2026-12-03/ta-p/5590018
+  vc-community-cisco-com-91ddf6:
+    title: Secure Access Software Release Notes (board)
+    date: Undated, read Dec 2026
+    by: Cisco
+    url: https://community.cisco.com/t5/secure-access-software-release-notes/tkb-p/secure-access-releasenotes
+  vc-cisco-com-c89f1c:
+    title: Cisco Secure Access Documentation Changes
+    date: Undated, read Dec 2026
+    by: Cisco
+    url: https://www.cisco.com/c/en/us/td/docs/security/secure-access/changelog/cisco-secure-access-documentation-changes.html
 scope: Cisco Secure Access Internet access, private access and administrative reporting.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -232,3 +252,12 @@ controls:
 guide_gaps:
 - Residual review gap for private-access rule precedence across client types. Cisco documents troubleshooting per matched
   rule. https://www.cisco.com/c/en/us/td/docs/security/secure-access/secure-access-help/CiscoSecureAccessHelp/private-access-rules-intro/troubleshoot_private_access_rules.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-community-cisco-com-62899f
+  - vc-community-cisco-com-450472
+  - vc-community-cisco-com-91ddf6
+  - vc-cisco-com-c89f1c

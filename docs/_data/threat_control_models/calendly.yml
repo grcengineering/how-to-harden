@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-calendly-com-ec2a49:
+    title: How to set up SAML SSO with your identity provider
+    date: Undated, read Dec 2026
+    by: Calendly
+    url: https://calendly.com/help/how-to-set-up-saml-sso-with-your-identity-provider
+  vc-calendly-com-711c66:
+    title: The activity log
+    date: Undated, read Dec 2026
+    by: Calendly
+    url: https://calendly.com/help/the-activity-log
+  vc-developer-calendly-com-8e38cb:
+    title: Calendly developer release notes
+    date: Undated, read Dec 2026
+    by: Calendly
+    url: https://developer.calendly.com/release-notes
 scope: Calendly organization sign-in, member roles and activity review.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -207,3 +222,11 @@ controls:
 guide_gaps:
 - Calendly requires SAML setup before Entra SCIM provisioning. The guide has no separately numbered review of provisioning
   continuity after an identity-provider change.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-calendly-com-ec2a49
+  - vc-calendly-com-711c66
+  - vc-developer-calendly-com-8e38cb

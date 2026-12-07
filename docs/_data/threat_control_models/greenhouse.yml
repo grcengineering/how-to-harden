@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-greenhouse-io-95dec2:
+    title: 'Release Notes: November 2026'
+    date: Nov 2026
+    by: Greenhouse
+    url: https://support.greenhouse.io/hc/en-us/articles/59061858959003-Release-Notes-November-2026
+  vc-support-greenhouse-io-30de70:
+    title: Use audit log with API
+    date: Undated, read Dec 2026
+    by: Greenhouse
+    url: https://support.greenhouse.io/hc/en-us/articles/15114161286043-Use-audit-log-with-API
 scope: Greenhouse Recruiting workforce sign-in, recruiting permissions and eligible Harvest v3 audit records.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -159,6 +169,12 @@ controls:
       status: pack
       technique: monitor-greenhouse-1-1-sso-status
   '1.2':
+    changed_since_guide:
+    - note: Site Admins can now give Job Admins a new Manage interviewer groups and training permission. Permission reviews should
+        include it. The notes are dated only by month, in an article updated Nov 30.
+      date: Nov 2026
+      sources:
+      - vc-support-greenhouse-io-95dec2
     at: [boundary-2]
     coverage:
       t2: limits
@@ -179,6 +195,13 @@ controls:
       status: pack
       technique: monitor-greenhouse-1-2-recruiting-level
   '1.3':
+    changed_since_guide:
+    - note: Audit Log API rate limits now apply to the whole organization across all API keys. A request over the limit gets a
+        429 error with Retry-After and X-RateLimit-Reset headers. Evidence sampling should honor those headers and expect other
+        integrations to share the limit. The notes are dated only by month, in an article updated Nov 30.
+      date: Nov 2026
+      sources:
+      - vc-support-greenhouse-io-95dec2
     at: [boundary-3]
     coverage:
       t3: detects
@@ -203,3 +226,10 @@ controls:
 guide_gaps:
 - The audit catalog also distinguishes MCP access and tool-call events. No dedicated numbered control reviews those event
   classes. https://docs.greenhouse.io/audit-log.html#events
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-support-greenhouse-io-95dec2
+  - vc-support-greenhouse-io-30de70

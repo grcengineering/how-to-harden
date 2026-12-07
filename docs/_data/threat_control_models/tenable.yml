@@ -1,5 +1,10 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-tenable-com-01ae64:
+    title: Tenable Vulnerability Management 2026 release notes
+    date: Dec 2026
+    by: Tenable
+    url: https://docs.tenable.com/release-notes/Content/vulnerability-management/2026.htm
 scope: Tenable Vulnerability Management administration, scanner configuration and compliance reporting.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -167,6 +172,13 @@ controls:
       status: pack
       technique: monitor-tenable-1-1-admin-roster
   '1.2':
+    changed_since_guide:
+    - note: 'Since the baseline Tenable added more custom-role privileges that 1.2''s least-privilege review should cover: Platform
+        Settings privileges for exports and read access to the users module (Sep 2026), PCI Workbench per-tab permissions (Sep
+        2026), a Use permission plus an admin AI toggle for Adversary View (Oct 2026), and Patch Management access (Dec 2026).'
+      date: Dec 2026
+      sources:
+      - vc-docs-tenable-com-01ae64
     at: [boundary-1]
     coverage:
       t1: limits
@@ -428,3 +440,9 @@ controls:
 guide_gaps:
 - Assurance gap for recovery administrator continuity during SAML changes. The guide covers recovery access, but an enabled
   SAML configuration cannot verify that this access still works. https://docs.tenable.com/vulnerability-management/Content/Settings/SAML/manage-SAML-configurations.htm
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-tenable-com-01ae64

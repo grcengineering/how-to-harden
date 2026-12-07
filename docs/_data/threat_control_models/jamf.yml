@@ -1,5 +1,10 @@
 ai_components: false
-sources: {}
+sources:
+  vc-learn-jamf-com-a80457:
+    title: Notice History by Release - Jamf Pro Release Notes 11.34.0
+    date: Undated, read Dec 2026
+    by: Jamf
+    url: https://learn.jamf.com/r/en-US/jamf-pro-release-notes-current/Notice_History_by_Release
 scope: Jamf Pro administration and macOS management profiles for enrolled, eligible devices.
 caveats:
 - Apple payload keys establish profile intent. Assignment, installation, encryption and compliance are different records.
@@ -164,6 +169,13 @@ controls:
       unknown: SSO configuration alone does not resolve local fallback or MFA.
       status: gap
   '1.2':
+    changed_since_guide:
+    - note: Jamf Pro 11.31.0 release notes announce new privileges for mass lock, wipe, unmanage and delete; they are not added
+        to existing accounts or the Administrator set, so API roles or privilege sets that run these actions need them added.
+        The notice page shows no release date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-learn-jamf-com-a80457
     at: [boundary-1]
     coverage:
       t1: limits
@@ -336,3 +348,9 @@ controls:
       technique: monitor-jamf-4-1-audit-window-count
 guide_gaps:
 - API client access-token lifetime is independently configurable; the guide has no separately numbered lifetime control. https://developer.jamf.com/jamf-pro/docs/client-credentials
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-learn-jamf-com-a80457

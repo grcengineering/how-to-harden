@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-help-salesforce-com-796e3c:
+    title: 'Salesforce Help: Agent user for Agentforce Service agents'
+    date: Undated, read Dec 2026
+    by: Salesforce
+    url: https://help.salesforce.com/s/articleView?id=ai.agent_user.htm&language=en_US&type=5
+  vc-developer-salesforce-com-c2c214:
+    title: 'Salesforce CLI Command Reference: agent test list'
+    date: Undated, read Dec 2026
+    by: Salesforce
+    url: https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_agent_test_list.html
   forcedleak:
     title: Prompt injection – and a $5 domain – trick Salesforce Agentforce into leaking sales
     date: Sep 2025
@@ -248,3 +258,10 @@ controls:
 guide_gaps:
 - Agent Script exposes enhanced event logging for debugging and monitoring. The three numbered controls omit approval and
   retention review for these conversation logs. https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-blocks.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-salesforce-com-796e3c
+  - vc-developer-salesforce-com-c2c214

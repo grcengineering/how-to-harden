@@ -1,5 +1,20 @@
 ai_components: false
 sources:
+  vc-circleci-com-b5b3f0:
+    title: SSO is now available to all paid plans & one SSO connection can be shared across multiple organizations
+    date: Nov 2026
+    by: CircleCI
+    url: https://circleci.com/changelog/sso-is-now-available-to-all-paid-plans-and-one-sso-connection-can-be-shared-across-multiple-organizations/
+  vc-circleci-com-9d73c2:
+    title: 'CircleCI Changelog: OIDC tokens: new V3 token format with config source and ref claims'
+    date: Oct 2026
+    by: CircleCI
+    url: https://circleci.com/changelog/
+  vc-circleci-com-eecd3d:
+    title: Server Release 4.10.4
+    date: Dec 2026
+    by: CircleCI
+    url: https://circleci.com/changelog/server-release-4-10-4/
   circleci-2023:
     title: CircleCI Jan 4, 2023 security incident report
     date: Jan 2023
@@ -196,6 +211,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: CircleCI says SSO is now available on all paid plans, and one SSO connection can be shared across several CircleCI
+        organizations instead of a separate IdP connection per org. The prerequisites still call SAML SSO a Scale plan feature
+        with one domain per organization, so readers on other paid plans may skip it.
+      date: Nov 2026
+      sources:
+      - vc-circleci-com-b5b3f0
     at: [boundary-1]
     coverage:
       t1: limits
@@ -312,6 +334,14 @@ controls:
       unknown: An obscured log line does not prove all outputs were protected.
       status: gap
   '2.3':
+    changed_since_guide:
+    - note: Jobs now also get a V3 OIDC token whose sub claim carries the project, user, and the checkout and config source and
+        ref, so cloud trust policies can restrict by branch or ref. The control and its pack use the original token with a wildcard
+        subject. Cloud got V3 in Oct 2026, before the baseline; Server added it in Dec.
+      date: Oct 2026
+      sources:
+      - vc-circleci-com-9d73c2
+      - vc-circleci-com-eecd3d
     at: [boundary-2]
     coverage:
       t2: limits
@@ -453,3 +483,11 @@ controls:
       technique: monitor-circleci-5-1-audit-result
 guide_gaps:
 - Distinct retention periods for artifacts, caches and workspaces lack a dedicated numbered control. https://circleci.com/docs/guides/optimize/persist-data/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-12'
+  result: changes
+  sources:
+  - vc-circleci-com-9d73c2
+  - vc-circleci-com-eecd3d
+  - vc-circleci-com-b5b3f0

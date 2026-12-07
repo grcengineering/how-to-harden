@@ -207,3 +207,12 @@ controls:
 guide_gaps:
 - SCIM changes support API-specific audit logging. The guide has no dedicated control reconciling provisioning-source changes
   to that separate API audit stream. https://help.sap.com/doc/88812c450b43467bb6a0445a1486580a/cloud/en-US/094ff0c1f32e42a1acc0c21e27483ca7.pdf
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: unchecked
+  sources: []
+  reason: 'SAP''s official sources could not be read: help.sap.com/docs pages (the guide''s own SAML and audit-log sources)
+    were refused by the site''s robots rules, and SAP Community ''by SAP'' release posts for 2611 (SAP Ariba 2611 Release
+    Highlights; What''s New in 2611, Release Navigator for Spend Management) failed with a client error. Counted as tried;
+    no cache or mirror used.'

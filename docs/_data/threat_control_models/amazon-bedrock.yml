@@ -1,5 +1,25 @@
 ai_components: true
 sources:
+  vc-docs-aws-amazon-com-9203c9:
+    title: Document history for the Amazon Bedrock User Guide
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/bedrock/latest/userguide/doc-history.html
+  vc-docs-aws-amazon-com-42b9a2:
+    title: Amazon Bedrock Guardrails account-level and organization-level enforcement
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-enforcements.html
+  vc-docs-aws-amazon-com-fe0c5e:
+    title: Monitor model invocation using CloudWatch Logs and Amazon S3
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html
+  vc-docs-aws-amazon-com-ec4fc3:
+    title: Use interface VPC endpoints (AWS PrivateLink) for Amazon Bedrock
+    date: Undated, read Dec 2026
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html
   sysdig-llmjacking:
     title: 'LLMjacking: Stolen Cloud Credentials Used in New AI Attack'
     date: May 2024
@@ -251,3 +271,12 @@ controls:
 guide_gaps:
 - Encryption of a supported custom model under an approved customer-managed KMS key is a separate lifecycle decision absent
   from the three numbered controls. https://docs.aws.amazon.com/bedrock/latest/userguide/data-encryption.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-aws-amazon-com-9203c9
+  - vc-docs-aws-amazon-com-42b9a2
+  - vc-docs-aws-amazon-com-fe0c5e
+  - vc-docs-aws-amazon-com-ec4fc3

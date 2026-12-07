@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-opencode-ai-2a8697:
+    title: OpenCode changelog
+    date: Dec 2026
+    by: OpenCode
+    url: https://opencode.ai/changelog
+  vc-opencode-ai-6691bb:
+    title: OpenCode v2.4.0 release notes
+    date: Nov 2026
+    by: OpenCode
+    url: https://opencode.ai/changelog/v2.4.0
   cve-2026-22812:
     title: 'CVE-2026-22812: OpenCode''s Unauthenticated HTTP Server Allows Arbitrary Command Execution'
     date: Jan 2026
@@ -184,6 +194,13 @@ threats:
         to run shell commands.
 controls:
   '1.1':
+    changed_since_guide:
+    - note: OpenCode has shipped v2.3.1 to v2.4.5 since the guide pinned v2.3.0 (latest v2.4.5, Dec 4 2026). Under this control
+        any newer build is unreviewed, so the pinned release and feature floor need reconciling with these versions before deployments
+        update.
+      date: Dec 2026
+      sources:
+      - vc-opencode-ai-2a8697
     at: [boundary-1]
     coverage:
       t1: limits
@@ -294,6 +311,13 @@ controls:
       status: pack
       technique: monitor-opencode-3-1-provider-rules
   '3.2':
+    changed_since_guide:
+    - note: v2.4.4 lets plugins using the session.http.request hook answer model HTTP requests directly, which enables request
+        interception, and v2.4.1 lets plugins create, list and delete automations. Plugin review under this control should account
+        for both new capabilities.
+      date: Dec 2026
+      sources:
+      - vc-opencode-ai-2a8697
     at: [boundary-2]
     coverage:
       t2: limits
@@ -319,6 +343,13 @@ controls:
       status: pack
       technique: monitor-opencode-3-2-resource-rules
   '4.1':
+    changed_since_guide:
+    - note: 'v2.4.0 added Automations: the agent can schedule prompts, scripts or shell commands by timer, cron or MCP event.
+        A shell action asks for approval once, when it is created. They are turned off with "automations": false, which suggests
+        they are on by default. The candidate''s hard denies do not mention this new execution path.'
+      date: Nov 2026
+      sources:
+      - vc-opencode-ai-6691bb
     at: [boundary-2]
     coverage:
       t2: limits
@@ -341,6 +372,13 @@ controls:
       status: pack
       technique: monitor-opencode-4-1-tool-policy
   '4.2':
+    changed_since_guide:
+    - note: v2.4.0 added a built-in Desktop browser that can import sign-ins and browsing history from Chrome, Edge, Firefox and
+        Safari, and the agent can read and drive those pages. The release notes name no setting to disable it, so it widens the
+        credential and web exposure this control aims to minimize.
+      date: Nov 2026
+      sources:
+      - vc-opencode-ai-6691bb
     at: [boundary-2]
     coverage:
       t2: limits
@@ -408,3 +446,10 @@ controls:
 guide_gaps:
 - Console workspace policy delivery is an additional dependency. The guide has no dedicated control for reconciling active
   workspace policy delivery with the managed host layer. https://opencode.ai/docs/policies/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-15'
+  result: changes
+  sources:
+  - vc-opencode-ai-2a8697
+  - vc-opencode-ai-6691bb

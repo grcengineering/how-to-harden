@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-docs-qodo-ai-f3a4c0:
+    title: Changelog - Qodo Documentation
+    date: Undated, read Dec 2026
+    by: Qodo
+    url: https://docs.qodo.ai/changelog
+  vc-docs-qodo-ai-1475fa:
+    title: Context configuration (Review standards) - Qodo Documentation
+    date: Undated, read Dec 2026
+    by: Qodo
+    url: https://docs.qodo.ai/configuration/context
   kudelski-pr-agent:
     title: 'Careful Where You Code: Multiple Vulnerabilities in AI-Powered PR-Agent'
     date: Aug 2024, updated Nov 2024
@@ -226,3 +236,10 @@ controls:
 guide_gaps:
 - Web search grounding can introduce an external context source. The Context tab documents a distinct setting without a numbered
   guide control. https://docs.qodo.ai/configuration/context
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-qodo-ai-f3a4c0
+  - vc-docs-qodo-ai-1475fa

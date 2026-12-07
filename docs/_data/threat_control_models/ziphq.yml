@@ -956,3 +956,11 @@ controls:
 guide_gaps:
 - Microsoft documents a separate email notification setting for quarantined provisioning jobs. The guide does not independently
   govern recipient ownership after administrator changes. https://learn.microsoft.com/en-us/entra/identity/saas-apps/zip-provisioning-tutorial
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-08'
+  result: unchecked
+  sources: []
+  reason: Zip's admin Help center requires a customer sign-in (the guide itself was built from an authenticated review), and
+    its developer docs at developers.ziphq.com refused automated fetching (robots disallowed). No other official Zip release
+    notes were reachable, so no comparison was possible.

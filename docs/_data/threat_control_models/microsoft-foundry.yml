@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-learn-microsoft-com-77c177:
+    title: Disable local authentication in Foundry Tools
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth
+  vc-learn-microsoft-com-7a5a92:
+    title: Configure managed virtual network for Microsoft Foundry
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/foundry/how-to/managed-virtual-network
   ms-storm2139:
     title: Disrupting a global cybercrime network abusing generative AI
     date: Feb 2025
@@ -198,3 +208,10 @@ controls:
 guide_gaps:
 - Customer-managed encryption keys apply to eligible Foundry data. The numbered controls omit key lifecycle and access to
   the backing key store. https://learn.microsoft.com/en-us/azure/foundry/concepts/customer-managed-keys
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-learn-microsoft-com-77c177
+  - vc-learn-microsoft-com-7a5a92

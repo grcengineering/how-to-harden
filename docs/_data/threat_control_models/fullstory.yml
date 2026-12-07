@@ -1,5 +1,10 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-fullstory-com-55fff3:
+    title: 'Fullstory Release Notes: SCIM provisioning for Microsoft Entra ID'
+    date: Oct 2026
+    by: Fullstory
+    url: https://help.fullstory.com/hc/en-us/articles/4410282600343-Fullstory-Release-Notes
 scope: Fullstory account authentication, teammate provisioning, capture privacy and separate plan retention windows.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -183,6 +188,12 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Since October 2026 Umbrella Managers can configure SSO once and assign it to chosen sub-accounts instead of setting
+        it up in each sub-account. The guide describes per-account SSO setup only.
+      date: Oct 2026
+      sources:
+      - vc-help-fullstory-com-55fff3
     at: [boundary-1]
     coverage:
       t1: limits
@@ -303,6 +314,13 @@ controls:
       status: pack
       technique: monitor-fullstory-2-3-saml-role-rule
   '2.4':
+    changed_since_guide:
+    - note: Since October 2026 Fullstory's SCIM provisioning also works with Microsoft Entra ID, not only Okta, provisioning and
+        deprovisioning users and syncing roles and groups. The guide's advice to verify support for any non-Okta IdP is now out
+        of date for Entra ID.
+      date: Oct 2026
+      sources:
+      - vc-help-fullstory-com-55fff3
     at: [boundary-2]
     coverage:
       t2: limits
@@ -349,6 +367,13 @@ controls:
       status: pack
       technique: monitor-fullstory-3-1-element-rule
   '3.2':
+    changed_since_guide:
+    - note: Since December 2026 teammates can save a session so its replay stays available after the plan's retention period ends
+        (Tools > Saved Sessions). The guide says replays outside the window are purged and unrecoverable; saved sessions are an
+        exception to review and to cover in erasure handling.
+      date: Dec 2026
+      sources:
+      - vc-help-fullstory-com-55fff3
     at: [boundary-4]
     coverage:
       t4: limits
@@ -372,3 +397,9 @@ controls:
       technique: monitor-fullstory-3-2-plan-retention
 guide_gaps:
 - Guest session-sharing links have no dedicated numbered lifecycle control. https://help.fullstory.com/hc/en-us/articles/360020624294-Sharing-Sessions-with-Guests
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-help-fullstory-com-55fff3

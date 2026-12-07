@@ -1,5 +1,20 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-assembled-com-44fbfc:
+    title: Assembled API documentation (Changelog)
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://docs.assembled.com/
+  vc-support-assembled-com-ad72ff:
+    title: SAML single sign-on
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/14654026012173-SAML-single-sign-on
+  vc-support-assembled-com-c146d9:
+    title: November 13, 2026 security incident
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/50413354064909-November-13-2026-security-incident
 scope: Assembled company-wide administration. Support manages mandatory SSO, WorkOS supports directory sync, and external
   client access through the Assembled MCP server is separate from AI-agent MCP connectors.
 caveats:
@@ -287,3 +302,11 @@ controls:
 guide_gaps:
 - IdP-initiated application-dashboard launch is a separate support-enabled option. The guide covers mandatory SSO without
   a dedicated decision on allowing this additional launch path. https://support.assembled.com/hc/en-us/articles/14654026012173-SAML-single-sign-on
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-16'
+  result: none
+  sources:
+  - vc-docs-assembled-com-44fbfc
+  - vc-support-assembled-com-ad72ff
+  - vc-support-assembled-com-c146d9

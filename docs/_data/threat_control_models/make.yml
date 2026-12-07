@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-make-com-de4aa9:
+    title: Single sign-on (SSO)
+    date: Undated, read Dec 2026
+    by: Make
+    url: https://help.make.com/single-sign-on
+  vc-help-make-com-900f82:
+    title: Scenario sharing
+    date: Undated, read Dec 2026
+    by: Make
+    url: https://help.make.com/scenario-sharing
+  vc-help-make-com-2d5201:
+    title: Scenario settings
+    date: Undated, read Dec 2026
+    by: Make
+    url: https://help.make.com/scenario-settings
+  vc-help-make-com-76f9fc:
+    title: Audit logs
+    date: Undated, read Dec 2026
+    by: Make
+    url: https://help.make.com/audit-logs
 scope: Make Enterprise organization sign-in and audit evidence with sharing and history settings scoped to individual scenarios.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -194,3 +214,12 @@ controls:
 guide_gaps:
 - The sharing documentation explains that re-enabling a public page restores the previous link. No numbered control separately
   governs review before republication. https://help.make.com/scenario-sharing
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-make-com-de4aa9
+  - vc-help-make-com-900f82
+  - vc-help-make-com-2d5201
+  - vc-help-make-com-76f9fc

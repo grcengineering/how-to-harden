@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-5-basecamp-help-com-f11e09:
+    title: Owner and Admin Actions - Basecamp 5 Help (last updated Oct 19, 2026)
+    date: Undated, read Dec 2026
+    by: Basecamp (37signals)
+    url: https://5.basecamp-help.com/article/1136-owner-and-admin-actions
+  vc-5-basecamp-help-com-015db9:
+    title: Managing people - Basecamp 5 Help (last updated Jun 11, 2026)
+    date: Undated, read Dec 2026
+    by: Basecamp (37signals)
+    url: https://5.basecamp-help.com/article/1185-managing-people
+  vc-5-basecamp-help-com-e10373:
+    title: Admin Pro Pack features - Basecamp 5 Help (last updated Oct 20, 2026)
+    date: Undated, read Dec 2026
+    by: Basecamp (37signals)
+    url: https://5.basecamp-help.com/article/1140-admin-pro-pack
 scope: Basecamp 5 account members, named outside collaborators and account-level public links.
 caveats:
 - The account owner's 2FA requirement excludes clients. Members who have not enrolled are prompted at next login.
@@ -180,3 +195,11 @@ controls:
 guide_gaps:
 - Client authentication assurance needs separate evidence because the account 2FA requirement excludes clients. No dedicated
   client authentication control is published here.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-5-basecamp-help-com-f11e09
+  - vc-5-basecamp-help-com-015db9
+  - vc-5-basecamp-help-com-e10373

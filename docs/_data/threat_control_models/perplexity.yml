@@ -1,5 +1,30 @@
 ai_components: true
-sources: {}
+sources:
+  vc-perplexity-ai-164e95:
+    title: Enterprise roles and permissions - Perplexity Help Center
+    date: Undated, read Dec 2026
+    by: Perplexity Enterprise
+    url: https://www.perplexity.ai/help-center/en/articles/11187754-enterprise-roles-and-permissions
+  vc-perplexity-ai-02ae8c:
+    title: Role-based access control for connectors - Perplexity Help Center
+    date: Undated, read Dec 2026
+    by: Perplexity Enterprise
+    url: https://www.perplexity.ai/help-center/en/articles/2026100201-role-based-access-control-for-connectors
+  vc-perplexity-ai-ea27a0:
+    title: Data Retention for Enterprise - Perplexity Help Center
+    date: Undated, read Dec 2026
+    by: Perplexity Enterprise
+    url: https://www.perplexity.ai/help-center/en/articles/11652701-data-retention-for-enterprise
+  vc-docs-perplexity-ai-ef0988:
+    title: Audit API - Perplexity docs
+    date: Undated, read Dec 2026
+    by: Perplexity Enterprise
+    url: https://docs.perplexity.ai/docs/admin/audit-api
+  vc-docs-perplexity-ai-af376a:
+    title: Changelog - Perplexity docs
+    date: Undated, read Dec 2026
+    by: Perplexity Enterprise
+    url: https://docs.perplexity.ai/docs/resources/changelog
 scope: Perplexity Enterprise organization roles, connector defaults, session retention and administrative audit evidence.
 caveats:
 - A connector may also require provider consent and tool-level grants. Audit collection entitlement and retention entitlement
@@ -207,3 +232,13 @@ controls:
       technique: monitor-perplexity-3-2-audit-window-count
 guide_gaps:
 - Organization-wide public sharing remains a separate control without a numbered requirement here. https://www.perplexity.ai/help-center/en/articles/11187754-enterprise-roles-and-permissions
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-perplexity-ai-164e95
+  - vc-perplexity-ai-02ae8c
+  - vc-perplexity-ai-ea27a0
+  - vc-docs-perplexity-ai-ef0988
+  - vc-docs-perplexity-ai-af376a

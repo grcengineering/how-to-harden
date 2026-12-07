@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-aha-io-a03f43:
+    title: Configure SSO with SAML 2.0 (Aha! Roadmaps support)
+    date: Undated, read Dec 2026
+    by: Aha!
+    url: https://support.aha.io/aha-roadmaps/account/account-single-sign-on/configure-sso-saml-2-point-0~7444657704368362659
+  vc-support-aha-io-f14673:
+    title: Account settings (Aha! Roadmaps support)
+    date: Undated, read Dec 2026
+    by: Aha!
+    url: https://support.aha.io/aha-roadmaps/support-articles/settings/account-settings~7444670273994478592
 scope: Account sign-in, developer governance and account user reconciliation in Aha! Roadmaps.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -186,3 +196,10 @@ controls:
 guide_gaps:
 - Existing keys and app authorizations survive a restriction on new actions. The guide has no separately numbered periodic
   recertification control for those standing grants.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-aha-io-a03f43
+  - vc-support-aha-io-f14673

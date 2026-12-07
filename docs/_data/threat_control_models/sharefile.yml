@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-sharefile-com-3028fd:
+    title: What's new in ShareFile documentation
+    date: Undated, read Dec 2026
+    by: ShareFile (Progress)
+    url: https://docs.sharefile.com/en-us/sharefile/whats-new
+  vc-docs-sharefile-com-52a5b7:
+    title: Multi-factor authentication
+    date: Undated, read Dec 2026
+    by: ShareFile (Progress)
+    url: https://docs.sharefile.com/en-us/sharefile/account_settings/security/multi_factor_authentication
+  vc-docs-sharefile-com-dc04cb:
+    title: Share settings
+    date: Undated, read Dec 2026
+    by: ShareFile (Progress)
+    url: https://docs.sharefile.com/en-us/sharefile/account_settings/file_settings/share_setting
+  vc-docs-sharefile-com-87be3e:
+    title: Security Center
+    date: Undated, read Dec 2026
+    by: ShareFile (Progress)
+    url: https://docs.sharefile.com/en-us/sharefile/account_settings/security/security-center
 scope: ShareFile hosted account MFA, employee permissions, link configuration and licensed Security Center scenarios.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -239,3 +259,12 @@ controls:
       technique: monitor-sharefile-2-2-remediation-scenario
 guide_gaps:
 - Folder retention and inherited default retention policies have no numbered control in this guide. https://docs.sharefile.com/en-us/sharefile/learn-more/file-retention-policy
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-sharefile-com-3028fd
+  - vc-docs-sharefile-com-52a5b7
+  - vc-docs-sharefile-com-dc04cb
+  - vc-docs-sharefile-com-87be3e

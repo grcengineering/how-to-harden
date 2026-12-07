@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-learn-microsoft-com-dc3943:
+    title: Overview of Azure Policy
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/governance/policy/overview
+  vc-learn-microsoft-com-ebc138:
+    title: Azure Monitor activity log
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/activity-log
   ms-storm0501:
     title: Storm-0501's evolving techniques lead to cloud-based ransomware
     date: Aug 2025
@@ -185,3 +195,10 @@ controls:
 guide_gaps:
 - Separate guide gap for resource data-plane diagnostic logs. Subscription Activity Log retention and export do not establish
   collection of resource logs. https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/activity-log
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-learn-microsoft-com-dc3943
+  - vc-learn-microsoft-com-ebc138

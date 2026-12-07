@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-dev-armis-com-b76531:
+    title: Armis API FAQ
+    date: Undated, read Dec 2026
+    by: Armis
+    url: https://dev.armis.com/docs/faq
+  vc-dev-armis-com-fe32f9:
+    title: Armis API v3 Authentication
+    date: Undated, read Dec 2026
+    by: Armis
+    url: https://dev.armis.com/docs/authentication
 scope: Armis Centrix API identity, integration inventory and policy-management scopes.
 caveats:
 - Collector health and policy visibility are separate signals. An action listed on a policy does not establish that it was
@@ -190,3 +200,10 @@ controls:
 guide_gaps:
 - Integration collector or broker assignment is a separate boundary. No numbered control specifically governs changes to that
   assignment. https://dev.armis.com/docs/integration-management
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-dev-armis-com-b76531
+  - vc-dev-armis-com-fe32f9

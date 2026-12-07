@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-couchbase-com-d072f9:
+    title: Couchbase Capella Release Notes
+    date: Undated, read Dec 2026
+    by: Couchbase
+    url: https://docs.couchbase.com/cloud/release-notes/release-notes.html
+  vc-docs-couchbase-com-9e6b3e:
+    title: Capella Operational Management API Change Log
+    date: Undated, read Dec 2026
+    by: Couchbase
+    url: https://docs.couchbase.com/cloud/management-api-guide/management-api-log.html
+  vc-production-docs-couchbase-com-0ed39b:
+    title: Configure Allowed IP Addresses
+    date: Undated, read Dec 2026
+    by: Couchbase
+    url: https://production.docs.couchbase.com/cloud/clusters/allow-ip-address.html
+  vc-docs-couchbase-com-d76bd5:
+    title: Capella UI authentication (SSO)
+    date: Undated, read Dec 2026
+    by: Couchbase
+    url: https://docs.couchbase.com/cloud/organizations/ui-auth/capella-ui-auth.html
+  vc-docs-couchbase-com-8bc77f:
+    title: Audit management
+    date: Undated, read Dec 2026
+    by: Couchbase
+    url: https://docs.couchbase.com/cloud/security/audit-management.html
 scope: Capella Operational cluster public access, Capella UI federation and Enterprise Service Plan cluster audit settings.
 caveats:
 - UI federation requires a paid Support Plan. Database credentials have a separate authentication boundary. Cluster auditing
@@ -172,3 +197,13 @@ controls:
 guide_gaps:
 - The cluster audit switch does not establish downstream retention. The guide has no separate numbered retention verification
   control.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-couchbase-com-d072f9
+  - vc-docs-couchbase-com-9e6b3e
+  - vc-production-docs-couchbase-com-0ed39b
+  - vc-docs-couchbase-com-d76bd5
+  - vc-docs-couchbase-com-8bc77f

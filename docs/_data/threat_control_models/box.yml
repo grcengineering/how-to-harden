@@ -1,5 +1,20 @@
 ai_components: false
 sources:
+  vc-support-box-com-8e2d3c:
+    title: Box is enhancing Device Trust with more granular controls
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://support.box.com/hc/en-us/articles/37500113236371-Box-is-enhancing-Device-Trust-with-more-granular-controls
+  vc-support-box-com-73bc6e:
+    title: New Security Event Reporting for Device Trust Policies
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://support.box.com/hc/en-us/articles/41913161194643-New-Security-Event-Reporting-for-Device-Trust-Policies
+  vc-support-box-com-eac1ec:
+    title: Box is adding additional granularity to session inactivity policies
+    date: Undated, read Dec 2026
+    by: Box
+    url: https://support.box.com/hc/en-us/articles/31359922641939-Box-is-adding-additional-granularity-to-session-inactivity-policies
   box-links-2019:
     title: 'High-jacking the Box: Enterprise storage tool''s customers leave secrets on web like sitting ducks – including
       Box itself'
@@ -206,6 +221,13 @@ controls:
       status: pack
       technique: monitor-box-1-2-managed-role
   '1.3':
+    changed_since_guide:
+    - note: An undated Box announcement marked Launched says admins can now turn Device Trust checks on separately for web apps
+        and for third-party apps, and pick which third-party apps are checked. The guide treats Device Trust as one policy across
+        clients, so admins should confirm both toggles are on.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-support-box-com-8e2d3c
     at: [boundary-1]
     coverage:
       t1: limits
@@ -336,3 +358,11 @@ controls:
 guide_gaps:
 - The enterprise configuration exposes separate group-specific web timeouts. The guide has no separate numbered control for
   reviewing those exemptions.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-support-box-com-8e2d3c
+  - vc-support-box-com-73bc6e
+  - vc-support-box-com-eac1ec

@@ -1,5 +1,10 @@
 ai_components: false
 sources:
+  vc-developers-cloudflare-com-68456f:
+    title: Automatically retrieve SAML IdP signing certificates (Cloudflare One changelog)
+    date: Nov 2026
+    by: Cloudflare
+    url: https://developers.cloudflare.com/cloudflare-one/changelog/
   cloudflare-fido2:
     title: The mechanics of a sophisticated phishing scam and how we stopped it
     date: Aug 2022
@@ -282,6 +287,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Since 18 Nov 2026, Access can fetch SAML IdP signing certificates automatically from the IdP's metadata URL and caches
+        them. Cloudflare notes that removing a compromised certificate from the metadata does not immediately revoke the cached
+        copy or existing sessions, so the IdP setup and test steps should cover this.
+      date: Nov 2026
+      sources:
+      - vc-developers-cloudflare-com-68456f
     at: [access]
     coverage:
       t2: limits
@@ -300,6 +312,12 @@ controls:
       unknown: A configured provider at account level alone does not prove application selection.
       status: gap
   '1.2':
+    changed_since_guide:
+    - note: Since 6 Nov 2026, Access offers passkeys as a sign-in method; admins choose which applications accept them and can
+        remove registered passkeys. This is a native phishing-resistant option the MFA steps do not yet mention.
+      date: Nov 2026
+      sources:
+      - vc-developers-cloudflare-com-68456f
     at: [access]
     coverage:
       t2: limits
@@ -479,6 +497,13 @@ controls:
       unknown: Certificate issuance alone cannot establish target acceptance or removal of old keys.
       status: gap
   '2.5':
+    changed_since_guide:
+    - note: Cloudflare added new predefined risk behaviors in Nov 2026, fast flux detection (6 Nov) and Periodic Beaconing Traffic
+        (16 Nov, off by default, Info level), both Enterprise only, plus a risk-event timeline view (17 Nov). Step 1's behavior
+        list should be reviewed against them.
+      date: Nov 2026
+      sources:
+      - vc-developers-cloudflare-com-68456f
     at: [access]
     coverage:
       t2: limits
@@ -614,6 +639,13 @@ controls:
       unknown: A dashboard default does not prove the profile applied to a specific client.
       status: gap
   '4.2':
+    changed_since_guide:
+    - note: The Cloudflare One Client GA release 2026.9.3927.0 (30 Nov 2026) adds Windows uninstall protection, which blocks uninstalling
+        the client or stopping its service, even by local admins, without an admin code. The lock steps cover only the client
+        switch and override codes.
+      date: Nov 2026
+      sources:
+      - vc-developers-cloudflare-com-68456f
     at: [device]
     coverage:
       t4: limits
@@ -651,6 +683,13 @@ controls:
       unknown: DNS resolution alone does not establish the packet route.
       status: gap
   '5.1':
+    changed_since_guide:
+    - note: Since 3 Dec 2026, the dashboard can disconnect all replicas of a Cloudflare Tunnel or a single replica, and rotating
+        the tunnel token can also disconnect existing replicas. This gives a direct containment step for Step 3's rotate-if-compromised
+        guidance.
+      date: Dec 2026
+      sources:
+      - vc-developers-cloudflare-com-68456f
     at: [tunnel]
     coverage:
       t6: limits
@@ -732,3 +771,9 @@ controls:
 guide_gaps:
 - The member 2FA setting does not establish which authentication method a member uses. Gateway decisions cover traffic actually
   routed to Cloudflare.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-09-25'
+  result: changes
+  sources:
+  - vc-developers-cloudflare-com-68456f

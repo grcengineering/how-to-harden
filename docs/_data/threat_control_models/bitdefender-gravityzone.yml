@@ -190,3 +190,12 @@ controls:
 guide_gaps:
 - Service-key expiry is an additional review dimension of the dedicated key; the guide has no separately numbered expiry control.
   https://www.bitdefender.com/business/support/en/77211-1658556-service-api-keys.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: unchecked
+  sources: []
+  reason: Bitdefender's support site (bitdefender.com/business/support) returned only the site navigation to the fetch tool,
+    not article bodies, for the GravityZone Control Center release notes, the Service API keys article and the Cloud 2FA enforcement
+    FAQ (repeated tries, including offsets and the alternate support mirror). Direct download was refused by the network proxy.
+    No official content could be compared with the guide.

@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-zoho-com-88eb86:
+    title: Share settings (WorkDrive Admin Console)
+    date: Undated, read Dec 2026
+    by: Zoho
+    url: https://help.zoho.com/portal/en/kb/workdrive/admin-console/settings/articles/share
+  vc-help-zoho-com-5aab77:
+    title: Activity report (WorkDrive Admin Console)
+    date: Undated, read Dec 2026
+    by: Zoho
+    url: https://help.zoho.com/portal/en/kb/workdrive/admin-console/activity-report/articles/activity-report
 scope: WorkDrive team sharing, membership and delegated administration, and Business-plan team activity reports.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -220,3 +230,10 @@ controls:
 guide_gaps:
 - Team data-retention policy governs recovery and permanent deletion separately from team activity reporting. No numbered
   control covers it. https://help.zoho.com/portal/en/kb/workdrive/admin-console/settings/articles/data-retention-policy
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-zoho-com-88eb86
+  - vc-help-zoho-com-5aab77

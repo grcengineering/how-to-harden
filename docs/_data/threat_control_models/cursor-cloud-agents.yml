@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-cursor-com-be75c4:
+    title: 'Cursor Changelog: Multiplayer Agents Everywhere you Work'
+    date: Dec 2026
+    by: Cursor
+    url: https://cursor.com/changelog/multiplayer-slack
+  vc-docs-grok-com-f758be:
+    title: Secrets & network | SpaceXSI Docs
+    date: Nov 2026
+    by: SpaceXSI (Grok Build, formerly Cursor)
+    url: https://docs.grok.com/build/agents-window/cloud-agent/security-network
   nvidia-agentic-tools:
     title: 'From Assistant to Adversary: Exploiting Agentic AI Developer Tools'
     date: Oct 2025
@@ -237,6 +247,13 @@ controls:
       unknown: A pool registration does not prove workload isolation or offline inference.
       status: gap
   '2.1':
+    changed_since_guide:
+    - note: Cursor's 7 Dec 2026 multiplayer agents release says agents started from shared surfaces no longer load personal secrets,
+        personal files or personal skills; Cursor tells teams to move those workflows to team-level or environment-level configuration.
+        Secret scoping reviews under this control should account for that.
+      date: Dec 2026
+      sources:
+      - vc-cursor-com-be75c4
     at: [boundary-1]
     coverage:
       t1: limits
@@ -258,6 +275,14 @@ controls:
       unknown: A name or inventory count cannot establish absence from a snapshot.
       status: gap
   '2.2':
+    changed_since_guide:
+    - note: Cursor's changelog now says Cursor is now Grok Build, and the guide's cursor.com/docs Cloud Agent links redirect to
+        docs.grok.com (SpaceXSI Docs, updated 27 Nov 2026). Network settings now sit on the Cloud Agents dashboard at grok.com/dashboard/cloud-agents.
+        The egress modes, environment overrides and the Lock Network Access Policy setting are as before.
+      date: Nov 2026
+      sources:
+      - vc-docs-grok-com-f758be
+      - vc-cursor-com-be75c4
     at: [boundary-1]
     coverage:
       t1: limits
@@ -301,6 +326,13 @@ controls:
       status: pack
       technique: monitor-cursor-cloud-agents-3-1-audience-alias
   '4.1':
+    changed_since_guide:
+    - note: Since 7 Dec 2026, agents started from shared surfaces run under a team-owned service account instead of the creator.
+        Teammates in the same team with their own repository access can view and steer them, and shared follow-ups are switched
+        on by a new Team Followups setting in Cloud Agents settings. Owner and sharing reviews should include this setting.
+      date: Dec 2026
+      sources:
+      - vc-cursor-com-be75c4
     at: [boundary-2]
     coverage:
       t2: limits
@@ -450,3 +482,10 @@ controls:
 guide_gaps:
 - The team setting for machines used by multiplayer projects can change whether personal machine state is shared. Review this
   separately from automation creator ownership. https://cursor.com/docs/cloud-agent/settings
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-16'
+  result: changes
+  sources:
+  - vc-cursor-com-be75c4
+  - vc-docs-grok-com-f758be

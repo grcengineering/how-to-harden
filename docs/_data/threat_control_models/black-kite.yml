@@ -185,3 +185,12 @@ controls:
 guide_gaps:
 - Bridge also documents reminder automation. Reminder recipients and stopping conditions have no separately numbered control;
   a machine-readable configuration was not verified. https://blackkite.com/blog/introducing-black-kite-bridge-to-reduce-supply-chain-risk
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: unchecked
+  sources: []
+  reason: Black Kite publishes no public admin documentation, release notes or changelog for tenant roles, integrations or
+    Bridge settings; its help content is behind the customer sign-in. A search of blackkite.com found only press releases
+    and marketing blog posts, which are not admin docs and say nothing dated after the baseline about these settings. The
+    guide itself cites a 2021 PDF and blog posts for the same reason.

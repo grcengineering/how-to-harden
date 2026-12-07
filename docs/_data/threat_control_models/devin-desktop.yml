@@ -1,5 +1,20 @@
 ai_components: true
 sources:
+  vc-docs-devin-ai-88f695:
+    title: Devin Desktop changelog
+    date: Undated, read Dec 2026
+    by: Cognition (Devin Desktop)
+    url: https://docs.devin.ai/desktop/changelog
+  vc-docs-devin-ai-32ea3f:
+    title: Devin release notes 2026 (entries through Dec 4, 2026)
+    date: Undated, read Dec 2026
+    by: Cognition (Devin Desktop)
+    url: https://docs.devin.ai/release-notes/2026
+  vc-docs-devin-ai-958421:
+    title: Devin Desktop enterprise policies
+    date: Undated, read Dec 2026
+    by: Cognition (Devin Desktop)
+    url: https://docs.devin.ai/desktop/enterprise-policies
   windsurf-exfil:
     title: 'Hijacking Windsurf: How Prompt Injection Leaks Developer Secrets'
     date: Aug 2025
@@ -496,3 +511,11 @@ controls:
 guide_gaps:
 - Enterprise Browser tab site restrictions cover the Browser and Preview tabs independently of Cascade workspace scope. No
   numbered guide control establishes the allowed sites. https://docs.devin.ai/desktop/controls
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-12'
+  result: none
+  sources:
+  - vc-docs-devin-ai-88f695
+  - vc-docs-devin-ai-32ea3f
+  - vc-docs-devin-ai-958421

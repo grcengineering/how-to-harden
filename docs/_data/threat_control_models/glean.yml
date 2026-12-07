@@ -1,5 +1,30 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-glean-com-e923b6:
+    title: December 1, 2026 release notes
+    date: Undated, read Dec 2026
+    by: Glean
+    url: https://docs.glean.com/release-notes/releases/2026-12-01-december-release
+  vc-docs-glean-com-5e564e:
+    title: Product and feature retirements
+    date: Undated, read Dec 2026
+    by: Glean
+    url: https://docs.glean.com/release-notes/sunset
+  vc-docs-glean-com-48a2c2:
+    title: Configure SSO
+    date: Undated, read Dec 2026
+    by: Glean
+    url: https://docs.glean.com/get-started/setup/configure-sso
+  vc-docs-glean-com-765e26:
+    title: Admin roles
+    date: Undated, read Dec 2026
+    by: Glean
+    url: https://docs.glean.com/administration/identity/roles/admin-roles
+  vc-docs-glean-com-2ca66b:
+    title: Admin audit logs
+    date: Undated, read Dec 2026
+    by: Glean
+    url: https://docs.glean.com/administration/management/audit-logs/admin-audit-logs
 scope: A provisioned Glean workspace, its configured identity provider, assigned administrators, custom datasource and administrative
   audit log.
 caveats:
@@ -245,3 +270,13 @@ controls:
 guide_gaps:
 - Temporary support access and its expiry need separate approval and review. The published admin-role control does not cover
   this vendor support path. https://docs.glean.com/administration/identity/support-access
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-glean-com-e923b6
+  - vc-docs-glean-com-5e564e
+  - vc-docs-glean-com-48a2c2
+  - vc-docs-glean-com-765e26
+  - vc-docs-glean-com-2ca66b

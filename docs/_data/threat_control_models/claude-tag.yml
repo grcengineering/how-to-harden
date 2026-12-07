@@ -2,6 +2,36 @@
 # Framework ids are checked against the catalogs in docs/_data/threat_control_taxonomy.yml.
 ai_components: true
 sources:
+  vc-claude-com-32e5d4:
+    title: Data lifecycle and deletion
+    date: Undated, read Dec 2026
+    by: Anthropic
+    url: https://claude.com/docs/claude-tag/concepts/data-lifecycle
+  vc-claude-com-736cc4:
+    title: Use Claude Tag at a healthcare organization (fetch tool returned a stored copy dated 2026-10-11)
+    date: Undated, read Dec 2026
+    by: Anthropic (Claude Tag)
+    url: https://claude.com/docs/claude-tag/admins/healthcare
+  vc-claude-com-9352e1:
+    title: Work with Claude Tag (overview; fetch tool returned a stored copy dated 2026-10-29)
+    date: Undated, read Dec 2026
+    by: Anthropic (Claude Tag)
+    url: https://claude.com/docs/claude-tag/overview
+  vc-claude-com-ba5a91:
+    title: Claude documentation index (llms.txt)
+    date: Undated, read Dec 2026
+    by: Anthropic (Claude Tag)
+    url: https://claude.com/docs/llms.txt
+  vc-platform-claude-com-db8bf5:
+    title: Claude Platform release notes
+    date: Undated, read Dec 2026
+    by: Anthropic (Claude Tag)
+    url: https://platform.claude.com/docs/en/release-notes/overview
+  vc-claude-com-c9f9f4:
+    title: Claude changelog (redirect target of support.claude.com release notes)
+    date: Undated, read Dec 2026
+    by: Anthropic (Claude Tag)
+    url: https://claude.com/changelog
   slackai:
     title: Data exfiltration from Slack AI via indirect prompt injection
     date: Aug 2024
@@ -1122,6 +1152,19 @@ controls:
       unknown: No complete fixture-verified signal covers both repository and scheduled work.
       status: gap
   '5.1':
+    changed_since_guide:
+    - note: Anthropic's docs now describe a Retention policy row under Organization settings > Claude Tag (Enterprise plan; some
+        orgs lack the row) that auto-deletes Slack sessions and transcripts inactive 30 to 36,500 days. It does not delete memory,
+        artifacts or routines. The guide's 'no automatic retention cutoff' line is out of date. Docs undated.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-claude-com-32e5d4
+    - note: The docs now say Enterprise orgs with the Compliance API can list Claude Tag sessions, read transcripts, and delete
+        one session by ID through a beta endpoint (key needs the delete:compliance_user_data scope). Memory and artifacts stay.
+        Another org retention period covering cloud sessions can also delete Tag sessions. Docs undated.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-claude-com-32e5d4
     at: [memory, admin]
     coverage:
       t11: limits
@@ -1130,9 +1173,6 @@ controls:
       t11: An approved retention period, or the new beta policy, bounds how far back a later compromise can read.
       t6: Regulated material kept out of Tag channels can't surface elsewhere.
     basis: Retention and deletion boundaries limit how long previously shared content remains available.
-    changed_since_guide: 'Anthropic''s docs now list a beta Retention policy under Organization settings, Claude Tag, for
-      some organizations: 30 days or more, deleting inactive sessions. Without it, transcripts and memory are still kept until
-      deleted. There is still no Tag BAA, and Tag isn''t available with zero data retention or customer-managed keys.'
     d3fend: []
     d3fend_note: None mapped. We found no D3FEND technique for data retention or deletion.
     public_use: []
@@ -1359,3 +1399,14 @@ guide_gaps:
 - No guideline blocks indirect prompt injection (T1), exfiltration through allowed egress (T2), cross-channel memory disclosure
   (T6), persistent instructions (T8), repository injection (T9), retained transcripts (T11) or unattributed autonomous work
   (T12) outright. They are only limited or detected.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-11'
+  result: changes
+  sources:
+  - vc-claude-com-32e5d4
+  - vc-claude-com-736cc4
+  - vc-claude-com-9352e1
+  - vc-claude-com-ba5a91
+  - vc-platform-claude-com-db8bf5
+  - vc-claude-com-c9f9f4

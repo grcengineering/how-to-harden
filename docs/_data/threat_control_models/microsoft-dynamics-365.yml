@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-learn-microsoft-com-19ab4e:
+    title: Manage Dataverse auditing
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/power-platform/admin/manage-dataverse-auditing
+  vc-learn-microsoft-com-6c15e7:
+    title: Manage application users in the Power Platform admin center
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users
 scope: Dynamics 365 applications backed by Dataverse in one tenant and environment.
 caveats:
 - Environment admission, direct role assignments, team-derived privileges and downstream application access require separate
@@ -215,3 +225,10 @@ controls:
 guide_gaps:
 - Column security profiles separately govern access to eligible secured columns. The numbered role and audit controls omit
   their access grants. https://learn.microsoft.com/en-us/power-platform/admin/enable-disable-security-field
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-learn-microsoft-com-19ab4e
+  - vc-learn-microsoft-com-6c15e7

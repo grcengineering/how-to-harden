@@ -1,5 +1,15 @@
 ai_components: true
-sources: {}
+sources:
+  vc-support-monday-com-7086f9:
+    title: How to set a session duration on your account
+    date: Undated, read Dec 2026
+    by: monday.com
+    url: https://support.monday.com/hc/en-us/articles/4410500266514-How-to-set-a-session-duration-on-your-account
+  vc-support-monday-com-f4fa8f:
+    title: Two-Factor Authentication
+    date: Undated, read Dec 2026
+    by: monday.com
+    url: https://support.monday.com/hc/en-us/articles/360000787745-Two-Factor-Authentication
 scope: monday.com account identity, board audiences, Enterprise administration and integration governance. Guardian capabilities
   require their specific entitlement.
 caveats:
@@ -555,3 +565,10 @@ controls:
 guide_gaps:
 - Account kind does not enumerate custom-role permissions. A separate periodic review of custom permission definitions is
   absent from the numbered guide.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-support-monday-com-7086f9
+  - vc-support-monday-com-f4fa8f

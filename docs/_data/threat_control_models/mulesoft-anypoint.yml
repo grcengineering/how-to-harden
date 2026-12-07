@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-mulesoft-com-3823ef:
+    title: Anypoint Access Management Release Notes
+    date: Undated, read Dec 2026
+    by: MuleSoft (Salesforce)
+    url: https://docs.mulesoft.com/release-notes/access-management/access-management-release-notes
+  vc-docs-mulesoft-com-b98a91:
+    title: Audit Logging (Access Management)
+    date: Undated, read Dec 2026
+    by: MuleSoft (Salesforce)
+    url: https://docs.mulesoft.com/access-management/audit-logging
+  vc-docs-mulesoft-com-d324b9:
+    title: Creating Connected Apps
+    date: Undated, read Dec 2026
+    by: MuleSoft (Salesforce)
+    url: https://docs.mulesoft.com/access-management/creating-connected-apps-dev
 scope: Anypoint Platform identity federation, connected application authorization and Access Management audit evidence.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -174,3 +189,11 @@ controls:
 guide_gaps:
 - Anypoint also supports redirect URI configuration for connected applications that use user authorization. No separate numbered
   control reviews redirect URI changes. https://docs.mulesoft.com/access-management/creating-connected-apps-dev
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-mulesoft-com-3823ef
+  - vc-docs-mulesoft-com-b98a91
+  - vc-docs-mulesoft-com-d324b9

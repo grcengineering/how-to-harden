@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-netskope-com-c8e996:
+    title: Golden Release Updates Between 138.0.0 and 141.0.0
+    date: Undated, read Dec 2026
+    by: Netskope
+    url: https://docs.netskope.com/en/golden-release-updates-between-138-0-0-and-141-0-0
+  vc-community-netskope-com-4d1a13:
+    title: Product Release Notes (Netskope Cloud 140.0.0, Aug 3, 2026)
+    date: Aug 2026
+    by: Netskope
+    url: https://community.netskope.com/product-updates
+  vc-docs-netskope-com-0c9bd8:
+    title: Netskope Release Notes Version 143.0.0
+    date: Undated, read Dec 2026
+    by: Netskope
+    url: https://docs.netskope.com/en/netskope-release-notes-version-143-0-0
+  vc-docs-netskope-com-f5fb85:
+    title: Netskope Release Notes Version 142.1.0
+    date: Undated, read Dec 2026
+    by: Netskope
+    url: https://docs.netskope.com/en/netskope-release-notes-version-142-1-0
 scope: Netskope tenant administration, inline and API data protection, Client steering and Private Access.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -437,6 +457,14 @@ controls:
       unknown: No eligible denominator or reporting window precludes an installation verdict.
       status: gap
   '5.3':
+    changed_since_guide:
+    - note: 'Netskope added an ''Auto Re-Enable Duration'' for ''Allow disabling of all Client services together'' (beta in 139.0.0,
+        GA in 140.0.0, Aug 2026): disabled Client services switch back on after a set timer. Where disabling cannot simply be
+        unchecked as Step 2 says, this timer limits how long an endpoint runs uninspected. The guide does not mention it.'
+      date: Aug 2026
+      sources:
+      - vc-docs-netskope-com-c8e996
+      - vc-community-netskope-com-4d1a13
     at: [boundary-3]
     coverage:
       t3: limits
@@ -547,3 +575,12 @@ controls:
 guide_gaps:
 - The steering guide documents a distinct global option for logging bypassed traffic. No separate numbered control governs
   this logging choice. https://docs.netskope.com/en/steering-configuration
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-community-netskope-com-4d1a13
+  - vc-docs-netskope-com-c8e996
+  - vc-docs-netskope-com-0c9bd8
+  - vc-docs-netskope-com-f5fb85

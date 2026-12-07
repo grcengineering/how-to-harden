@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-convo-com-7fa622:
+    title: Convo two-factor authentication
+    date: Undated, read Dec 2026
+    by: Convo
+    url: https://www.convo.com/2fa/
+  vc-convo-com-6ada02:
+    title: Convo FAQs
+    date: Undated, read Dec 2026
+    by: Convo
+    url: https://www.convo.com/faqs/
 scope: Convo network registration and network-level authentication. The native controls and federated sign-in have separate
   decision points.
 caveats:
@@ -146,3 +156,10 @@ controls:
 guide_gaps:
 - The vendor documents account recovery using backup codes. Custody of recovery material has no separate numbered guide control.
   https://www.convo.com/2fa/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-convo-com-7fa622
+  - vc-convo-com-6ada02

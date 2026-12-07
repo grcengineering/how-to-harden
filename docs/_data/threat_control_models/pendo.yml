@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-pendo-io-1df52a:
+    title: Data collection and security for Agent Analytics
+    date: Dec 2026
+    by: Pendo
+    url: https://support.pendo.io/hc/en-us/articles/41103184012315-Data-collection-and-security-for-Agent-Analytics
+  vc-support-pendo-io-c5aefe:
+    title: 'Pendo Help Center: Roles and permissions (last updated Nov 23, 2026)'
+    date: Undated, read Dec 2026
+    by: Pendo
+    url: https://support.pendo.io/hc/en-us/articles/360058639932-Roles-and-permissions
 scope: Pendo organization authentication, subscription and app roles, integration keys, replay and Agent Analytics.
 caveats:
 - Subscription rights, app roles and independent permissions combine. Current replay documentation permits changing the starting
@@ -434,6 +444,19 @@ controls:
       status: pack
       technique: monitor-pendo-3-4-signed-metadata
   '3.5':
+    changed_since_guide:
+    - note: 'Pendo''s Agent Analytics article, updated Dec 2026, adds collection controls: a Collect message content toggle that
+        stops storing prompt and response text, a Never store my raw conversation data option, Anonymize Visitor IDs, and 14 per-agent
+        redaction categories using an ML model at ingestion on Web SDK 2.330.0+. Steps 2 and 4 cover none of these.'
+      date: Dec 2026
+      sources:
+      - vc-support-pendo-io-1df52a
+    - note: The updated article says the Exclude list only leaves those visitors' prompts out of prompt counts and the monthly
+        prompt limit. Only Do Not Process stops Agent Analytics data being generated, so step 3 should rely on Do Not Process
+        rather than the exclusion list.
+      date: Dec 2026
+      sources:
+      - vc-support-pendo-io-1df52a
     at: [boundary-4]
     coverage:
       t4: limits
@@ -457,3 +480,10 @@ controls:
       technique: monitor-pendo-3-5-agent-viewer-grants
 guide_gaps:
 - Subscription data retention beyond replay has no dedicated numbered control. https://support.pendo.io/hc/en-us/articles/360051268732-Subscription-data-retention
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-support-pendo-io-c5aefe
+  - vc-support-pendo-io-1df52a

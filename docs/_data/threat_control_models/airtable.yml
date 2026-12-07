@@ -1,5 +1,20 @@
 ai_components: true
-sources: {}
+sources:
+  vc-support-airtable-com-302da9:
+    title: Using Omni AI in Airtable
+    date: Nov 2026
+    by: Airtable
+    url: https://support.airtable.com/docs/using-omni-ai-in-airtable
+  vc-support-airtable-com-ecb53f:
+    title: Settings - Airtable enterprise admin panel
+    date: Undated, read Dec 2026
+    by: Airtable
+    url: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
+  vc-support-airtable-com-654d80:
+    title: Accessing enterprise audit logs in Airtable
+    date: Undated, read Dec 2026
+    by: Airtable
+    url: https://support.airtable.com/docs/accessing-enterprise-audit-logs-in-airtable
 scope: Business and Enterprise Scale identity, base collaboration and enterprise administration. IP restrictions require vendor
   enablement; enterprise audit access and retention features are edition dependent.
 caveats:
@@ -412,6 +427,25 @@ controls:
       status: pack
       technique: monitor-airtable-3-3-interface-grant
   '3.4':
+    changed_since_guide:
+    - note: Airtable says Omni's enhanced capabilities depend on which model developers the admin allows, and run on OpenAI as
+        of 25 Nov 2026; HIPAA-configured accounts stay on the earlier capabilities. Removing a developer in Step 2 can therefore
+        change which Omni features users get, so record that trade-off in the decision.
+      date: Nov 2026
+      sources:
+      - vc-support-airtable-com-302da9
+    - note: The admin panel's AI settings now include Canvas, in open beta, which needs Airtable AI and either Anthropic or Bedrock
+        allowed. This guideline does not list it, so the AI settings review should add an explicit Canvas decision. The docs page
+        shows no absolute date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-support-airtable-com-ecb53f
+    - note: Airtable's Omni docs now say that turning off Enable Internet access in the admin panel also stops Omni from generating
+        code, including automation script steps and custom interface elements. Step 4 should warn that the internet-access decision
+        also removes these features. The page shows no absolute date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-support-airtable-com-302da9
     at: [api]
     coverage:
       t4: limits
@@ -547,3 +581,11 @@ guide_gaps:
 - Sensitivity labels do not establish interface audience. Edition availability needs confirmation where vendor pages disagree.
 - The guide lacks a separate control for ongoing ownership review of non-human agent users returned by the Enterprise Users
   API.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-support-airtable-com-ecb53f
+  - vc-support-airtable-com-302da9
+  - vc-support-airtable-com-654d80

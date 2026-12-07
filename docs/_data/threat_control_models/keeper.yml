@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-keeper-io-0e116d:
+    title: Admin Console 17.11.4
+    date: Nov 2026
+    by: Keeper Security
+    url: https://docs.keeper.io/release-notes/enterprise/admin-console/admin-console-17.11.4
+  vc-docs-keeper-io-544bcd:
+    title: Keeper Release Notes
+    date: Undated, read Dec 2026
+    by: Keeper Security
+    url: https://docs.keeper.io/release-notes
+  vc-docs-keeper-io-117d81:
+    title: Admin Console 17.10.4
+    date: Undated, read Dec 2026
+    by: Keeper Security
+    url: https://docs.keeper.io/release-notes/enterprise/admin-console/admin-console-17.10.4
+  vc-docs-keeper-io-025403:
+    title: Admin Console 17.11.0
+    date: Undated, read Dec 2026
+    by: Keeper Security
+    url: https://docs.keeper.io/release-notes/enterprise/admin-console/admin-console-17.11.0
+  vc-docs-keeper-io-af8784:
+    title: Admin Console 17.11.5
+    date: Undated, read Dec 2026
+    by: Keeper Security
+    url: https://docs.keeper.io/release-notes/enterprise/admin-console/admin-console-17.11.5
 scope: Keeper Enterprise vault administration. Roles and nodes, SSO Connect, client policies and licensed reporting.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -441,6 +466,12 @@ controls:
         this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '3.4':
+    changed_since_guide:
+    - note: Admin Console 17.11.4 (Nov 2026) added a disable setting to the Clipboard Expiration enforcement policy. Step 3 still
+        holds, but reviewers should confirm each role has a short expiry set rather than the new disable option.
+      date: Nov 2026
+      sources:
+      - vc-docs-keeper-io-0e116d
     at: [boundary-2]
     coverage:
       t2: limits
@@ -567,3 +598,13 @@ controls:
       status: gap
 guide_gaps:
 - Role policies also restrict available record types. Record-type governance has no separate numbered guide control. https://docs.keeper.io/enterprise-guide/roles/enforcement-policies
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-keeper-io-544bcd
+  - vc-docs-keeper-io-117d81
+  - vc-docs-keeper-io-025403
+  - vc-docs-keeper-io-0e116d
+  - vc-docs-keeper-io-af8784

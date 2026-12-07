@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-files-com-c3d632:
+    title: Share Link Security - Files.com Docs
+    date: Undated, read Dec 2026
+    by: Files.com
+    url: https://www.files.com/docs/send-and-receive/share-links/share-link-security
+  vc-files-com-a6aed4:
+    title: Managing 2FA Requirements - Files.com Docs
+    date: Undated, read Dec 2026
+    by: Files.com
+    url: https://www.files.com/docs/security/authentication-and-credentials/two-factor-authentication/managing-2fa-requirements
 scope: Files.com site, managed users, transfer identities and recipient restrictions for Share Links.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -218,3 +228,10 @@ controls:
       technique: monitor-files-com-2-1-recipient-enforcement
 guide_gaps:
 - Site-wide IP restrictions provide a network boundary with no dedicated numbered control. https://www.files.com/docs/settings-and-usage/security/ip-whitelisting
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-files-com-c3d632
+  - vc-files-com-a6aed4

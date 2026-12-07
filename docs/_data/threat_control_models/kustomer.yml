@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-kustomer-com-7cdd8d:
+    title: November 2026 release notes (Kustomer Help Center)
+    date: Undated, read Dec 2026
+    by: Kustomer
+    url: https://help.kustomer.com/en_us/november-2026-release-notes-By7vyXThMl
+  vc-help-kustomer-com-696968:
+    title: Configure SAML SSO in Kustomer (updated Nov 20, 2026)
+    date: Undated, read Dec 2026
+    by: Kustomer
+    url: https://help.kustomer.com/en_us/configure-saml-sso-in-kustomer-Sky_XRTRzg
+  vc-help-kustomer-com-2fbe4e:
+    title: Manage Kustomer Access settings
+    date: Undated, read Dec 2026
+    by: Kustomer
+    url: https://help.kustomer.com/en_us/manage-kustomer-access-Sk9na9x_
+  vc-developer-kustomer-com-7467cd:
+    title: API keys and roles (Kustomer Developers)
+    date: Undated, read Dec 2026
+    by: Kustomer
+    url: https://developer.kustomer.com/docs/get-started/api-keys-and-roles
 scope: Kustomer team authentication, machine-user privileges, support access and audit metadata.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -243,3 +263,12 @@ controls:
 guide_gaps:
 - Kustomer documents separate session lifetime settings. The numbered authentication control does not establish reauthentication
   intervals. https://help.kustomer.com/kustomer-session-lifetime-settings-rkFtmcwd
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-kustomer-com-7cdd8d
+  - vc-help-kustomer-com-696968
+  - vc-help-kustomer-com-2fbe4e
+  - vc-developer-kustomer-com-7467cd

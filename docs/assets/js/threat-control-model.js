@@ -89,7 +89,7 @@
     return {
       s, heading, title, lvl: levelOf(heading), at: c.at || [], basis: c.basis || '', monitoring: c.monitoring || {},
       d3fend: (c.d3fend || []).map(d => typeof d === 'string' ? {id: d} : d), d3Note: c.d3fend_note || '',
-      used: c.public_use || [], changed: c.changed_since_guide || '',
+      used: c.public_use || [], changed: c.changed_since_guide || [],
       cov: Object.entries(c.coverage || {}).map(([t, v]) => ({t, v, h: notes[t] || ''})).filter(x => TH(x.t)),
     };
   });
@@ -748,16 +748,23 @@
     row.innerHTML = `${level}<a class="tm-control-link" href="${esc(modelHash(c.s))}" aria-haspopup="dialog">${ICON_DIAG}View in Threat &amp; Control Model</a>${dots(o)}`;
     c.heading.after(row);
     // A vendor change the guide predates shows under the guideline's Description, as in the design.
-    if (c.changed) {
+    if (c.changed.length) {
       let desc = null;
       for (let el = row.nextElementSibling; el && !/^H[1-3]$/.test(el.tagName); el = el.nextElementSibling) {
         if (el.tagName === 'H4' && /^Description$/i.test(el.textContent.trim())) { desc = el; continue; }
         if (desc && el.tagName === 'P') { desc = el; break; }
       }
-      const note = document.createElement('p');
-      note.className = 'tm-chg';
-      note.innerHTML = `<strong>Changed since this guide was written:</strong> ${esc(c.changed)}`;
-      (desc || row).after(note);
+      // Each note names the vendor's own page it rests on, so a reader can check it.
+      let after = desc || row;
+      for (const x of c.changed) {
+        const note = document.createElement('p');
+        note.className = 'tm-chg';
+        const cites = x.sources.map(k => SOURCES[k]).filter(Boolean)
+          .map(src => `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.title)}</a>`).join(', ');
+        note.innerHTML = `<strong>Changed since this guide was written:</strong> ${esc(x.note)} <span class="tm-chg-src">${esc(x.date)}${cites ? ` · ${cites}` : ''}</span>`;
+        after.after(note);
+        after = note;
+      }
     }
     row.querySelector('a').addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

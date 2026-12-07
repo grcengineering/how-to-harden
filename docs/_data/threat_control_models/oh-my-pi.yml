@@ -1,5 +1,15 @@
 ai_components: true
-sources: {}
+sources:
+  vc-github-com-3808f6:
+    title: can1357/oh-my-pi Releases (stored copy from Oct 2026)
+    date: Undated, read Dec 2026
+    by: OhMyPi (can1357/oh-my-pi)
+    url: https://github.com/can1357/oh-my-pi/releases
+  vc-github-com-96bc3d:
+    title: docs/approval-mode.md on main (stored copy from Sep 2026)
+    date: Undated, read Dec 2026
+    by: OhMyPi (can1357/oh-my-pi)
+    url: https://github.com/can1357/oh-my-pi/blob/main/docs/approval-mode
 scope: OhMyPi's omp coding agent and the published 18.20.2 configuration contract. The project is distinct from Earendil Pi.
   Host deployment, project discovery and in-memory decisions have different evidence.
 caveats:
@@ -393,3 +403,14 @@ controls:
 guide_gaps:
 - A profile-level enabledServers entry can enable a same-named MCP definition that was disabled at its source. The precedence
   of enabledServers and disabledServers needs explicit review beyond checking project discovery. https://github.com/can1357/oh-my-pi/blob/v18.20.2/docs/mcp-config.md
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-15'
+  result: unchecked
+  sources:
+  - vc-github-com-3808f6
+  - vc-github-com-96bc3d
+  reason: Could not see the vendor's releases after the v18.20.2 pin. The fetch tool only returned stored copies of the GitHub
+    releases page (newest v18.5.0, Oct 2026) and of the main-branch docs (Sep 2026), both older than the baseline; the tags
+    page is blocked by robots.txt and GitHub API access to this repo is not enabled in this session. The approval-mode doc
+    that was readable still matches the guide (yolo is the schema default).

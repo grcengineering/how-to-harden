@@ -1,5 +1,20 @@
 ai_components: false
 sources:
+  vc-learning-postman-com-a0bb82:
+    title: Manage API keys
+    date: Undated, read Dec 2026
+    by: Postman
+    url: https://learning.postman.com/docs/administration/managing-your-team/managing-api-keys
+  vc-learning-postman-com-c63d2d:
+    title: Manage service account identities for automation and integrations
+    date: Undated, read Dec 2026
+    by: Postman
+    url: https://learning.postman.com/docs/administration/service-accounts
+  vc-postman-com-0c870e:
+    title: Postman app release notes (page returned no entries to the fetcher)
+    date: Undated, read Dec 2026
+    by: Postman
+    url: https://www.postman.com/release-notes/postman-app/
   cloudsek-postman:
     title: 'Postman Data Leaks: The Hidden Risks Lurking in Your Workspaces'
     date: Dec 2024
@@ -354,6 +369,13 @@ controls:
       status: pack
       technique: monitor-postman-2-4-public-workspaces
   '3.1':
+    changed_since_guide:
+    - note: Postman's API key docs now say the Set expiry for API keys policy (30, 60 or 180 days, Never, or user-set) applies
+        to existing and future keys, and shortening it makes longer-lived keys expire early. The guide says it only affects keys
+        created afterward, so enabling it can break existing automation at once. The page is undated.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-learning-postman-com-a0bb82
     at: [boundary-3]
     coverage:
       t3: limits
@@ -379,6 +401,13 @@ controls:
       status: pack
       technique: monitor-postman-3-1-api-key-expiry-policy
   '3.2':
+    changed_since_guide:
+    - note: 'Postman Enterprise docs now describe service accounts: admin-managed non-human identities whose API keys are swapped
+        for short-lived access tokens, with expiry after 30, 60 or 180 days of inactivity (default 60) and audit-logged key events.
+        This gives automation keys that are not tied to a departing employee. The page is undated.'
+      date: Undated, read Dec 2026
+      sources:
+      - vc-learning-postman-com-c63d2d
     at: [boundary-3]
     coverage:
       t3: limits
@@ -539,3 +568,11 @@ guide_gaps:
   keys, including immediate expiry when shortening the period. https://learning.postman.com/docs/administration/managing-your-team/managing-api-keys/
 - Missing dedicated coverage for verifying organization domain ownership and the resulting identity-management scope. This
   is separate from the guide’s unconfirmed request egress policy. https://learning.postman.com/docs/administration/domain-verification-and-capture/add-and-verify-a-domain
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-postman-com-0c870e
+  - vc-learning-postman-com-a0bb82
+  - vc-learning-postman-com-c63d2d

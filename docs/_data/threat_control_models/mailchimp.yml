@@ -1,5 +1,20 @@
 ai_components: false
 sources:
+  vc-mailchimp-com-8e7426:
+    title: About API keys
+    date: Jun 2026
+    by: Mailchimp
+    url: https://mailchimp.com/help/about-api-keys/
+  vc-mailchimp-com-7e2542:
+    title: Set up a two-factor authentication app at login
+    date: Undated, read Dec 2026
+    by: Mailchimp
+    url: https://mailchimp.com/help/set-up-a-two-factor-authentication-app-at-login/
+  vc-mailchimp-com-db0c99:
+    title: Set account security options
+    date: Undated, read Dec 2026
+    by: Mailchimp
+    url: https://mailchimp.com/help/set-account-security-options/
   mailchimp-jan-2023:
     title: Information About a Recent Mailchimp Security Incident
     date: Jan 2023
@@ -250,6 +265,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: The current help article says that once two-factor authentication is set up it cannot be removed or disabled, only
+        reconfigured, and that settings now sit on the Account security page. The guide does not cover this. The page shows no
+        date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-mailchimp-com-7e2542
     at: [boundary-1]
     coverage:
       t1: limits
@@ -314,6 +336,13 @@ controls:
       status: pack
       technique: monitor-mailchimp-1-3-verification-channel
   '2.1':
+    changed_since_guide:
+    - note: Mailchimp's API key article says Marketing API keys generated on or after June 22, 2026 expire one year after creation
+        (older keys are unaffected) and recommends rotating at least yearly. The guide does not mention this expiry, so integrations
+        need a planned annual key replacement. This predates the baseline but is missing from the guide.
+      date: Jun 2026
+      sources:
+      - vc-mailchimp-com-8e7426
     at: [boundary-2]
     coverage:
       t2: limits
@@ -335,6 +364,13 @@ controls:
       status: pack
       technique: monitor-mailchimp-2-1-key-creator-level
   '2.2':
+    changed_since_guide:
+    - note: The account security help article says to disable a connected app from the API keys page (profile icon, Profile, Extras,
+        API keys); it does not describe the Account, Settings, Connected apps pane that step 1 of this control points to. The
+        page shows no date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-mailchimp-com-db0c99
     at: [boundary-2]
     coverage:
       t2: limits
@@ -429,3 +465,11 @@ controls:
       technique: monitor-mailchimp-4-1-security-notifications
 guide_gaps:
 - No dedicated numbered control covers the ownership-transfer prerequisite for removing a former account owner. https://mailchimp.com/help/manage-user-levels-in-your-account/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-mailchimp-com-7e2542
+  - vc-mailchimp-com-db0c99
+  - vc-mailchimp-com-8e7426

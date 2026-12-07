@@ -1,5 +1,45 @@
 ai_components: false
 sources:
+  vc-twilio-com-b4c1bf:
+    title: Webhook Configuration API is now Generally Available
+    date: Oct 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog/webhook-configuration-api-is-now-generally-available
+  vc-twilio-com-a944cc:
+    title: Twilio Changelog
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog
+  vc-twilio-com-c0e421:
+    title: Twilio Changelog (page 3)
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog?page=3
+  vc-twilio-com-68b580:
+    title: Twilio Changelog (page 4)
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog?page=4
+  vc-twilio-com-ca1d8c:
+    title: Twilio Changelog (page 5)
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog?page=5
+  vc-twilio-com-e89b3a:
+    title: Twilio Changelog (page 6)
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog?page=6
+  vc-twilio-com-b02ca4:
+    title: Twilio Changelog (page 7)
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog?page=7
+  vc-twilio-com-384def:
+    title: Twilio Changelog (page 8)
+    date: Undated, read Dec 2026
+    by: Twilio
+    url: https://www.twilio.com/en-us/changelog?page=8
   twilio-2022:
     title: 'Incident Report: Employee and Customer Account Compromise'
     date: Aug to Oct 2022
@@ -329,6 +369,13 @@ controls:
       unknown: An inventory without grant detail does not establish least privilege.
       status: gap
   '3.2':
+    changed_since_guide:
+    - note: Twilio's Webhook Configuration API went GA in October 2026 (public beta from September). It lets you set per-URL authentication
+        for outbound webhooks, including OAuth 2.0 client-credentials Bearer tokens and Shared Key signatures, plus timeouts and
+        retries. Control 3.2 relies only on X-Twilio-Signature validation and does not cover this option.
+      date: Oct 2026
+      sources:
+      - vc-twilio-com-b4c1bf
     at: [boundary-2]
     coverage:
       t2: limits
@@ -477,3 +524,16 @@ controls:
 guide_gaps:
 - Usage Triggers support threshold notifications beyond Voice geographic restrictions. No numbered control covers their lifecycle.
   https://www.twilio.com/docs/usage/api/usage-trigger
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-twilio-com-a944cc
+  - vc-twilio-com-c0e421
+  - vc-twilio-com-68b580
+  - vc-twilio-com-ca1d8c
+  - vc-twilio-com-e89b3a
+  - vc-twilio-com-b02ca4
+  - vc-twilio-com-384def
+  - vc-twilio-com-b4c1bf

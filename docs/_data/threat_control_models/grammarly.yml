@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-grammarly-com-bc0d21:
+    title: Manage application controls
+    date: Undated, read Dec 2026
+    by: Grammarly (Superhuman)
+    url: https://support.grammarly.com/hc/en-us/articles/27454187430029-Manage-application-controls
+  vc-support-grammarly-com-3977a2:
+    title: Configure Managed Mode
+    date: Undated, read Dec 2026
+    by: Grammarly (Superhuman)
+    url: https://support.grammarly.com/hc/en-us/articles/8341171286541-Configure-Managed-Mode
 scope: Grammarly Enterprise SAML and SCIM, desktop application controls and the macOS desktop Managed Mode preference.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -173,3 +183,10 @@ controls:
 guide_gaps:
 - Managed Mode Analytics separately reports devices connecting during the last seven days and active accounts. Fleet coverage
   reconciliation has no numbered control. https://support.grammarly.com/hc/en-us/articles/8341171286541-Configure-Managed-Mode
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-grammarly-com-bc0d21
+  - vc-support-grammarly-com-3977a2

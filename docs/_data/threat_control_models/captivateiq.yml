@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-captivateiq-com-23378f:
+    title: Software for payee lifecycle management (CaptivateIQ blog)
+    date: Undated, read Dec 2026
+    by: CaptivateIQ
+    url: https://www.captivateiq.com/blog/software-for-payee-lifecycle-management
+  vc-captivateiq-com-d146a5:
+    title: 'What''s New at CIQ: July 2026'
+    date: Undated, read Dec 2026
+    by: CaptivateIQ
+    url: https://www.captivateiq.com/blog/whats-new-at-ciq-july-2026
 scope: CaptivateIQ Incentives payee provisioning and payout release review.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -166,3 +176,10 @@ controls:
 guide_gaps:
 - Published lifecycle control does not separately govern automated compensation plan assignment rules. The cited release describes
   a by-request beta; verify entitlement. https://www.captivateiq.com/blog/whats-new-at-ciq-december-2025
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-captivateiq-com-23378f
+  - vc-captivateiq-com-d146a5

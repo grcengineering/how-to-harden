@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-docs-pagerduty-com-407e76:
+    title: PagerDuty Advance
+    date: Undated, read Dec 2026
+    by: PagerDuty
+    url: https://docs.pagerduty.com/ai-automation/advance
+  vc-docs-pagerduty-com-a0eec6:
+    title: 'PagerDuty docs: Session timeouts'
+    date: Undated, read Dec 2026
+    by: PagerDuty
+    url: https://docs.pagerduty.com/account-admin/manage-users/session-timeouts
   pagerduty-2015:
     title: Important Security Announcement From PagerDuty
     date: Jul 2015
@@ -412,6 +422,14 @@ controls:
       status: pack
       technique: monitor-pagerduty-4-1-audit-window-count
   '4.2':
+    changed_since_guide:
+    - note: Current Advance docs (undated) give the path as Configuration > AI > AI Settings on PD Reliability Platform accounts,
+        with per-agent toggles and a Disable AI features menu item. Only Account Owners and Global Admins change settings. All
+        teams are on by default, and a setting gives new teams AI access by default. GitHub and Amazon Q sources are no longer
+        listed.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-pagerduty-com-407e76
     at: [boundary-4]
     coverage:
       t4: limits
@@ -437,3 +455,10 @@ controls:
       technique: monitor-pagerduty-4-2-chat-ai-enabled
 guide_gaps:
 - Per-integration proactive AI message controls warrant independent review within AI governance. https://support.pagerduty.com/main/docs/pagerduty-advance
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-pagerduty-com-a0eec6
+  - vc-docs-pagerduty-com-407e76

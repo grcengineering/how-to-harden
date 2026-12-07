@@ -473,3 +473,11 @@ controls:
       technique: monitor-zscaler-6-1-audit-window-count
 guide_gaps:
 - Separate guide gap for periodic administrator-rank review where roles can manage other administrators. https://help.zscaler.com/zia/about-admin-rank
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2025-02-05'
+  result: unchecked
+  sources: []
+  reason: help.zscaler.com renders its content only with JavaScript, so the fetch returned just a JavaScript-disabled notice
+    and no documentation text; the guide's own changelog notes the trust.zscaler.com advisories page is also JavaScript-rendered.
+    No readable official Zscaler release notes or admin docs were reachable, so no comparison was possible.

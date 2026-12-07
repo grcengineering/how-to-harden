@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-oracle-com-03ccbf:
+    title: 'Oracle Cloud Applications Readiness: News'
+    date: Undated, read Dec 2026
+    by: Oracle Fusion Cloud ERP
+    url: https://docs.oracle.com/en/cloud/saas/readiness/news.html
+  vc-docs-oracle-com-984411:
+    title: 'Oracle Financials 26D: Overview of General Ledger Security'
+    date: Undated, read Dec 2026
+    by: Oracle Fusion Cloud ERP
+    url: https://docs.oracle.com/en/cloud/saas/financials/26d/facsf/overview-of-general-ledger-security.html
 scope: Fusion Financials job roles, data assignments, application audit policies and Payments instrument protection.
 caveats:
 - ERP roles, ledger or business-unit data access, and Payments storage settings describe separate controls. No financial transaction
@@ -241,3 +251,10 @@ controls:
 guide_gaps:
 - Missing dedicated coverage for the Payments subkey rotation policy. A bank-account encryption setting does not establish
   rotation. https://docs.oracle.com/en/cloud/saas/applications-common/26b/faser/options-for-system-security.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-oracle-com-03ccbf
+  - vc-docs-oracle-com-984411

@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-grafana-com-7c90da:
+    title: What's next from Grafana Labs
+    date: Undated, read Dec 2026
+    by: Grafana Labs
+    url: https://grafana.com/whats-next/
+  vc-grafana-com-2e7a2f:
+    title: New global user-role assignments will be rejected in Grafana Cloud
+    date: Undated, read Dec 2026
+    by: Grafana Labs
+    url: https://grafana.com/whats-next/2026-11-20-new-global-user-role-assignments/
+  vc-grafana-com-3fcf23:
+    title: Grafana Cloud MFA
+    date: Undated, read Dec 2026
+    by: Grafana Labs
+    url: https://grafana.com/docs/grafana-cloud/platform/security-and-account-management/security-and-access/authentication-and-permissions/mfa/
+  vc-grafana-com-dbe9fc:
+    title: Create access policies
+    date: Undated, read Dec 2026
+    by: Grafana Labs
+    url: https://grafana.com/docs/grafana-cloud/platform/security-and-account-management/security-and-access/authentication-and-permissions/access-policies/create-access-policies/
+  vc-grafana-com-0b1016:
+    title: Service accounts
+    date: Undated, read Dec 2026
+    by: Grafana Labs
+    url: https://grafana.com/docs/grafana/latest/administration/service-accounts/
 scope: Grafana Cloud portal authentication, Cloud Access Policies and service accounts in a particular stack.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -205,3 +230,13 @@ controls:
 guide_gaps:
 - The published controls stop at identity and authority. Telemetry retention and data-source-level exposure need separate
   assessment.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-grafana-com-7c90da
+  - vc-grafana-com-2e7a2f
+  - vc-grafana-com-3fcf23
+  - vc-grafana-com-dbe9fc
+  - vc-grafana-com-0b1016

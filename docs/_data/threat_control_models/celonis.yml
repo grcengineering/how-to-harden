@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developer-celonis-com-dfb8be:
+    title: Audit Log API overview
+    date: Undated, read Dec 2026
+    by: Celonis
+    url: https://developer.celonis.com/celonis-apis/audit-log-api/overview
+  vc-developer-celonis-com-6e75fc:
+    title: Configuring SCIM API
+    date: Undated, read Dec 2026
+    by: Celonis
+    url: https://developer.celonis.com/celonis-apis/scim-api/configuring-scim-api
+  vc-developer-celonis-com-b9bcf3:
+    title: Audit Log API v2 OpenAPI reference
+    date: Undated, read Dec 2026
+    by: Celonis
+    url: https://developer.celonis.com/celonis-apis/audit-log-api/openapi/openapi-external-v2/audit-log-api
+  vc-developer-celonis-com-7a61b3:
+    title: Celonis developer changelog
+    date: Undated, read Dec 2026
+    by: Celonis
+    url: https://developer.celonis.com/changelog
+  vc-docs-celonis-com-b11dd7:
+    title: Upcoming changes
+    date: Undated, read Dec 2026
+    by: Celonis
+    url: https://docs.celonis.com/en/upcoming-changes.html
 scope: Celonis Platform cloud team, SCIM identity provisioning, application OAuth grants and Platform Usage Audit Log API
   v2. Team/realm, OAuth scopes and application permissions must be bound to the same review.
 caveats:
@@ -150,6 +175,13 @@ controls:
       status: pack
       technique: monitor-celonis-2-1-client-scopes-audit-use-api
   '2.2':
+    changed_since_guide:
+    - note: Celonis's Audit Log API overview, which the page says was updated about a week before this check (no exact date),
+        now tells callers to send an OAuth token with scope audit.log. Controls 2.1 and 2.2 name audit.log:read, so confirm the
+        exact scope string before creating the read-only audit client.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-developer-celonis-com-dfb8be
     at: [boundary-2]
     coverage:
       t2: detects
@@ -174,3 +206,13 @@ controls:
 guide_gaps:
 - Team Login History is a separate Platform Usage API with its own scope and permission. The numbered audit-event control
   does not cover monitoring that sign-in history. https://developer.celonis.com/celonis-apis/platform-usage-apis
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-developer-celonis-com-6e75fc
+  - vc-developer-celonis-com-dfb8be
+  - vc-developer-celonis-com-b9bcf3
+  - vc-developer-celonis-com-7a61b3
+  - vc-docs-celonis-com-b11dd7

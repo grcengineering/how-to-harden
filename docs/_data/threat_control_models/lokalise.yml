@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-lokalise-com-fd61a9:
+    title: SAML-based single sign-on (SSO)
+    date: Undated, read Dec 2026
+    by: Lokalise
+    url: https://docs.lokalise.com/en/articles/3339495-saml-based-single-sign-on-sso
+  vc-docs-lokalise-com-f60637:
+    title: Contributors (Lokalise docs, Sep 26, 2026)
+    date: Undated, read Dec 2026
+    by: Lokalise
+    url: https://docs.lokalise.com/en/articles/1400623-contributors
+  vc-docs-lokalise-com-a91a67:
+    title: Team settings (Lokalise docs)
+    date: Undated, read Dec 2026
+    by: Lokalise
+    url: https://docs.lokalise.com/en/articles/5249821-team-settings
+  vc-lokalise-com-4bf384:
+    title: What's new in December? Permission management reinvented (Lokalise blog, Dec 2024)
+    date: Undated, read Dec 2026
+    by: Lokalise
+    url: https://lokalise.com/blog/whats-new-in-december-permissions/
 scope: Lokalise team SAML, project contributor permissions and a selected team user.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -63,6 +83,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Lokalise's SSO article, marked as updated in the week before this check, now puts the setting at Team settings > Advanced
+        security > SSO & Provisioning and says SCIM user provisioning is in beta for selected Enterprise customers, working alongside
+        SSO and JIT. Step 1 names only Advanced security and the guide does not mention SCIM. The page gives no exact date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-lokalise-com-fd61a9
     at: [boundary-1]
     coverage:
       t1: limits
@@ -133,3 +160,12 @@ controls:
 guide_gaps:
 - Lokalise documents optional SCIM lifecycle management separately from SSO. No numbered control covers that provisioning
   lifecycle. https://docs.lokalise.com/en/articles/3339495-saml-based-single-sign-on-sso
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-docs-lokalise-com-fd61a9
+  - vc-docs-lokalise-com-f60637
+  - vc-docs-lokalise-com-a91a67
+  - vc-lokalise-com-4bf384

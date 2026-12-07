@@ -1,5 +1,25 @@
 ai_components: false
 sources:
+  vc-docs-hackerone-com-bb72da:
+    title: December 2026 Changelog - HackerOne Platform Documentation
+    date: Undated, read Dec 2026
+    by: HackerOne
+    url: https://docs.hackerone.com/en/articles/18777795-december-2026-changelog
+  vc-docs-hackerone-com-7382cd:
+    title: November 2026 Changelog - HackerOne Platform Documentation
+    date: Undated, read Dec 2026
+    by: HackerOne
+    url: https://docs.hackerone.com/en/articles/18245628-november-2026-changelog
+  vc-docs-hackerone-com-1be8cb:
+    title: Single Sign-On (SSO) via SAML - HackerOne Platform Documentation
+    date: Undated, read Dec 2026
+    by: HackerOne
+    url: https://docs.hackerone.com/en/articles/8487039-single-sign-on-sso-via-saml
+  vc-docs-hackerone-com-b8d888:
+    title: HackerOne docs index (llms.txt)
+    date: Undated, read Dec 2026
+    by: HackerOne
+    url: https://docs.hackerone.com/llms.txt
   techtarget-h1-insider:
     title: HackerOne incident raises concerns for insider threats
     date: Jul 2022
@@ -205,3 +225,12 @@ controls:
 guide_gaps:
 - Provider migration can trigger notifications and password-reset instructions for existing users. The guide covers certificate
   rollover but does not cover review of this fallback during a provider change. https://docs.hackerone.com/en/articles/8487039-single-sign-on-sso-via-saml
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-hackerone-com-bb72da
+  - vc-docs-hackerone-com-7382cd
+  - vc-docs-hackerone-com-1be8cb
+  - vc-docs-hackerone-com-b8d888

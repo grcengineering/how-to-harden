@@ -1,5 +1,20 @@
 ai_components: false
 sources:
+  vc-confluence-atlassian-com-3022bf:
+    title: Atlassian Cloud changes blog (index; newest entry Sep 21 to Sep 28, 2026)
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://confluence.atlassian.com/cloud/blog
+  vc-atlassian-com-fbe8fe:
+    title: Announcing Connect end of support - timeline and next steps
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://www.atlassian.com/blog/development/announcing-connect-end-of-support-timeline-and-next-steps
+  vc-support-atlassian-com-c4bf99:
+    title: Manage API tokens for your Atlassian account
+    date: Undated, read Dec 2026
+    by: Atlassian
+    url: https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/
   atlassian-cve-2023-22515:
     title: CVE-2023-22515 - Broken Access Control Vulnerability in Confluence Data Center and Server
     date: Oct 2023
@@ -524,3 +539,11 @@ guide_gaps:
   app location. https://support.atlassian.com/security-and-access-policies/docs/understand-data-residency/
 - Missing separate coverage for external user verification frequency and session expiration, which are governed outside managed-account
   authentication policies. https://support.atlassian.com/security-and-access-policies/docs/update-verification-frequency/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-10-02'
+  result: none
+  sources:
+  - vc-confluence-atlassian-com-3022bf
+  - vc-atlassian-com-fbe8fe
+  - vc-support-atlassian-com-c4bf99

@@ -1,5 +1,20 @@
 ai_components: true
-sources: {}
+sources:
+  vc-developer-hashicorp-com-587351:
+    title: 'HCP Terraform changelog (2026-10-01: SCIM provisioning and audit enhancements)'
+    date: Oct 2026
+    by: HashiCorp
+    url: https://developer.hashicorp.com/terraform/cloud-docs/changelog
+  vc-developer-hashicorp-com-f3a557:
+    title: Audit trails API
+    date: Undated, read Dec 2026
+    by: HashiCorp (HCP Terraform)
+    url: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/audit-trails
+  vc-developer-hashicorp-com-54f829:
+    title: Single sign-on
+    date: Undated, read Dec 2026
+    by: HashiCorp (HCP Terraform)
+    url: https://developer.hashicorp.com/terraform/cloud-docs/users-teams-organizations/single-sign-on
 scope: HCP Terraform organization and workspace settings, external provider trust and separately deployed Terraform MCP server.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -242,6 +257,12 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: HCP Terraform now offers SCIM provisioning under the organization's security settings for IdP-driven user lifecycle
+        management. 1.1's rationale cites SCIM deprovisioning but its steps configure only SSO, so add enabling SCIM.
+      date: Oct 2026
+      sources:
+      - vc-developer-hashicorp-com-587351
     at: [boundary-1]
     coverage:
       t1: limits
@@ -309,6 +330,13 @@ controls:
       status: pack
       technique: monitor-terraform-cloud-2-1-workspace-execution
   '2.2':
+    changed_since_guide:
+    - note: Terraform policy and HashiCorp's prewritten policy sets (PCI DSS, NIST, ISO 27001, CIS and others, usable with Terraform
+        policy or Sentinel) became generally available on 27 Oct 2026, and policy sets can now be scoped to workspaces by tags
+        (Sep 2026). 2.2 covers only hand-written Sentinel policies.
+      date: Oct 2026
+      sources:
+      - vc-developer-hashicorp-com-587351
     at: [boundary-2]
     coverage:
       t2: limits
@@ -427,6 +455,13 @@ controls:
       unknown: Missing Vault-side binding or downstream policy prevents a complete review.
       status: gap
   '4.3':
+    changed_since_guide:
+    - note: On 6 Nov 2026 HashiCorp launched a remote Terraform MCP server in beta, letting AI clients reach HCP Terraform and
+        the registries without running their own terraform-mcp-server. 4.3's inventory, patching and isolation steps assume self-run
+        instances; a hosted option needs its own access and token review.
+      date: Nov 2026
+      sources:
+      - vc-developer-hashicorp-com-587351
     at: [boundary-4]
     coverage:
       t4: limits
@@ -452,6 +487,13 @@ controls:
       status: pack
       technique: monitor-terraform-cloud-4-3-mcp-release
   '5.1':
+    changed_since_guide:
+    - note: 'Audit trail events now carry more context: team, membership, variable-set deletion and access changes (Sep 2026),
+        plus token type, expiry and owner on token create/delete and changed attributes on SAML configuration updates (Oct 2026).
+        Detections built on the older event shapes may need updating.'
+      date: Oct 2026
+      sources:
+      - vc-developer-hashicorp-com-587351
     at: [boundary-5]
     coverage:
       t5: detects
@@ -498,3 +540,11 @@ controls:
       technique: monitor-terraform-cloud-5-2-audit-token-expiry
 guide_gaps:
 - Workspace health assessments add drift and continuous validation coverage beyond run-time policy enforcement. https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-developer-hashicorp-com-587351
+  - vc-developer-hashicorp-com-f3a557
+  - vc-developer-hashicorp-com-54f829

@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-developer-atlassian-com-5adceb:
+    title: Changelog - Bitbucket Cloud (15 Sep 2026)
+    date: Sep 2026
+    by: Atlassian
+    url: https://developer.atlassian.com/cloud/bitbucket/changelog/
+  vc-support-atlassian-com-e55cee:
+    title: Require signed commits
+    date: Undated, read Dec 2026
+    by: Atlassian (Bitbucket Cloud)
+    url: https://support.atlassian.com/bitbucket-cloud/docs/require-signed-commits/
   mandiant-bitbucket-2024:
     title: 'Holes in Your Bitbucket: Why Your CI/CD Pipeline Is Leaking Secrets'
     date: May 2024
@@ -269,6 +279,13 @@ controls:
       status: pack
       technique: monitor-bitbucket-2-3-fork-policy
   '3.1':
+    changed_since_guide:
+    - note: Since September 15, 2026, branch restrictions can grant Write Access and Merge Access to repository, project and workspace
+        access tokens, Forge apps and Rovo Dev, at repository and project level. Step 3's 'only allow specific users/groups to
+        push' should now also review these non-human principals.
+      date: Sep 2026
+      sources:
+      - vc-developer-atlassian-com-5adceb
     at: [boundary-2]
     coverage:
       t2: limits
@@ -355,6 +372,13 @@ controls:
       status: pack
       technique: monitor-bitbucket-4-1-secured-variable
   '4.2':
+    changed_since_guide:
+    - note: On October 26, 2026, Atlassian added a Forge bitbucket:deploymentCheck module for building custom deployment checks
+        in Bitbucket Cloud. This is a new built-in way to gate production deployments beyond the branch, manual-trigger and deployer
+        restrictions the guide lists.
+      date: Oct 2026
+      sources:
+      - vc-developer-atlassian-com-5adceb
     at: [boundary-3]
     coverage:
       t3: limits
@@ -432,3 +456,10 @@ controls:
       status: gap
 guide_gaps:
 - Separate reconciliation of pre-existing forks after a repository changes its forking policy lacks a dedicated control. https://support.atlassian.com/bitbucket-cloud/docs/set-repository-privacy-and-forking-options/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-developer-atlassian-com-5adceb
+  - vc-support-atlassian-com-e55cee

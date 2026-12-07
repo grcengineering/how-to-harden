@@ -1,5 +1,10 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-stripe-com-2941e8:
+    title: Activity logs
+    date: Nov 2026
+    by: Stripe
+    url: https://docs.stripe.com/activity-logs
 scope: Stripe Dashboard team access, account-scoped credentials, webhook subscriptions and security history.
 caveats:
 - Check account versus organization and sandbox versus live-mode provenance using sanitized captures only. The security history
@@ -390,6 +395,13 @@ controls:
       status: pack
       technique: monitor-stripe-3-4-access-policy-attachment
   '4.1':
+    changed_since_guide:
+    - note: 'The preview Activity Logs API now covers far more than key, invitation and role events: SSO and SCIM changes, two-step
+        mandate and per-user 2FA, passkey and password events, user access (from Oct 2026), plus payout destinations, app installs,
+        Connect, data exports and event destinations (from 23 Nov 2026). Logs are kept 6 months.'
+      date: Nov 2026
+      sources:
+      - vc-docs-stripe-com-2941e8
     at: [boundary-4]
     coverage:
       t4: detects
@@ -415,3 +427,9 @@ controls:
 guide_gaps:
 - Two-party approvals can cover sensitive Dashboard actions. The guide has no dedicated numbered control reconciling those
   approval rules. https://docs.stripe.com/account/approvals
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-09-24'
+  result: changes
+  sources:
+  - vc-docs-stripe-com-2941e8

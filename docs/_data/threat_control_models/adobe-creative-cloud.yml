@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-helpx-adobe-com-05c12c:
+    title: Asset settings (Adobe Admin Console)
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/enterprise/using/asset-settings.html
+  vc-developer-adobe-com-a04213:
+    title: Creative Cloud Content Logs setup (Adobe I/O Events)
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/events/docs/guides/using/contentlogs/contentlogs-setup
 scope: Organization-owned Creative Cloud assets, managed desktop packages and Content Log registrations.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -217,3 +227,10 @@ controls:
 guide_gaps:
 - Missing separate coverage for the access request policy. Sharing restrictions do not decide whether a recipient can request
   access. https://helpx.adobe.com/enterprise/using/asset-settings.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-helpx-adobe-com-05c12c
+  - vc-developer-adobe-com-a04213

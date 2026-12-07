@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-jfrog-com-4671da:
+    title: Deprecations in Process
+    date: Undated, read Dec 2026
+    by: JFrog
+    url: https://docs.jfrog.com/releases/docs/deprecations-in-process
+  vc-docs-jfrog-com-b5410f:
+    title: 'JFrog docs: Access Tokens'
+    date: Undated, read Dec 2026
+    by: JFrog
+    url: https://docs.jfrog.com/administration/docs/access-tokens
+  vc-docs-jfrog-com-35283c:
+    title: JFrog Security Advisories
+    date: Undated, read Dec 2026
+    by: JFrog
+    url: https://docs.jfrog.com/releases/docs/jfrog-security-advisories
 scope: JFrog Platform identity and Access, Artifactory repositories, Release Bundles v2 and Xray policy review.
 caveats:
 - Resolution behavior varies by package type. Release Bundle v2 signatures, Xray actions and security-audit records each cover
@@ -204,6 +219,13 @@ controls:
       unknown: SAML configuration alone does not establish MFA or non-interactive token controls.
       status: gap
   '1.2':
+    changed_since_guide:
+    - note: 'JFrog''s undated deprecations page now says the Artifactory security REST APIs for access tokens, permissions, users
+        and groups will be removed from SaaS on 30 January 2027 (self-managed: disabled in the January release, removed in April),
+        replaced by the Access REST API. Any permission automation still on the old endpoints must migrate.'
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-jfrog-com-4671da
     at: [boundary-1]
     coverage:
       t1: limits
@@ -423,3 +445,11 @@ controls:
       status: gap
 guide_gaps:
 - Trash-can retention for deleted artifacts lacks a dedicated recovery control. https://docs.jfrog.com/installation/docs/general-settings
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-jfrog-com-b5410f
+  - vc-docs-jfrog-com-4671da
+  - vc-docs-jfrog-com-35283c

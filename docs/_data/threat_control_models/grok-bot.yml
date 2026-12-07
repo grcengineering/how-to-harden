@@ -1,5 +1,25 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-grok-com-56d1f5:
+    title: Grok Bot for teams and enterprises
+    date: Dec 2026
+    by: SpaceXAI
+    url: https://docs.grok.com/grok-bot/teams-and-enterprises
+  vc-grok-com-7133ac:
+    title: Grok Bot changelog, 1.2.0
+    date: Nov 2026
+    by: SpaceXAI
+    url: https://grok.com/product/bot/changelog
+  vc-docs-grok-com-117d95:
+    title: Grok Bot security
+    date: Nov 2026
+    by: SpaceXAI
+    url: https://docs.grok.com/grok-bot/security
+  vc-x-ai-98c126:
+    title: Grok Bot changelog (x.ai/changelog/bot, cached copy ending Sep 29, 2026)
+    date: Undated, read Dec 2026
+    by: Grok Bot (SpaceXAI)
+    url: https://x.ai/changelog/bot
 scope: Grok Bot personal, Business-seat, Teams and Enterprise surfaces. Team capability, group override, organization computer
   lifecycle and upstream provider grants have separate administrators.
 caveats:
@@ -392,6 +412,13 @@ controls:
       status: pack
       technique: monitor-grok-bot-1-3-seat-holders
   '2.1':
+    changed_since_guide:
+    - note: Release 1.2.3 says the team MCP allowlist now also governs the built-in GitHub connector (off unless a rule allows
+        it), plugins managed by the identity provider, and personal MCP servers saved in the app (100-server limit). Release 1.3.0
+        adds an option to limit members to connecting accounts on the organization's own domains.
+      date: Nov 2026
+      sources:
+      - vc-grok-com-7133ac
     at: [boundary-2]
     coverage:
       t2: limits
@@ -499,6 +526,14 @@ controls:
       unknown: A complete vault authority view across these planes was unverified.
       status: gap
   '3.1':
+    changed_since_guide:
+    - note: Network Access now has a fourth mode, Allow All Sites Except These, plus a team Blocked Sites list (hostnames, subdomains
+        included, max 50 across team and groups, best-effort, not a security boundary). The docs now place the Grok Bot admin
+        page at grok.com/dashboard/grok-bot rather than the cursor.com dashboard path in step 1.
+      date: Nov 2026
+      sources:
+      - vc-docs-grok-com-56d1f5
+      - vc-grok-com-7133ac
     at: [boundary-3]
     coverage:
       t3: limits
@@ -608,6 +643,13 @@ controls:
       status: pack
       technique: monitor-grok-bot-3-5-allow-sudo
   '4.1':
+    changed_since_guide:
+    - note: Release 1.3.0 says that when the Auto-review Allow list is full, saving another rule silently replaces the least-used
+        one, so a reviewed allow-rule set can change. Release 1.2.3 lets each connector tool be set to Always allow, Auto-review,
+        Needs approval or Blocked on connector pages.
+      date: Nov 2026
+      sources:
+      - vc-grok-com-7133ac
     at: [boundary-4]
     coverage:
       t4: limits
@@ -738,6 +780,13 @@ controls:
       status: pack
       technique: monitor-grok-bot-5-2-shared-managers
   '5.3':
+    changed_since_guide:
+    - note: Release 1.4.0 lets routines start on incoming events from Slack, GitHub, Microsoft Teams, Linear, Sentry, PagerDuty,
+        Gmail and others, and lets an allowed routine complete purchases within a set limit. These are new unattended trigger
+        and action types to inventory beyond Slack, schedule and webhook triggers.
+      date: Nov 2026
+      sources:
+      - vc-grok-com-7133ac
     at: [boundary-5]
     coverage:
       t5: limits
@@ -847,6 +896,13 @@ controls:
       status: pack
       technique: monitor-grok-bot-6-2-audit-window-count
   '7.1':
+    changed_since_guide:
+    - note: Release 1.3.0 says a departing member's scheduled meetings are cancelled and their personal routines pause; release
+        1.4.0 lets managers get, pause or delete a member's personal routine from chat. These are new native offboarding actions
+        for routines.
+      date: Nov 2026
+      sources:
+      - vc-grok-com-7133ac
     at: [boundary-7]
     coverage:
       t7: limits
@@ -892,6 +948,14 @@ controls:
       unknown: Documentation cannot prove the runbook was exercised or every credential was retired.
       status: gap
   '7.3':
+    changed_since_guide:
+    - note: The teams and security docs no longer mention Terminate Inactive Computers. Enterprise admins now use Data Retention
+        > Retention Period for Computers (30 to 365 days, off by default), which deletes a member's computer and files once none
+        of their Bots has been messaged for that period. The 30-day toggle in this control is no longer documented.
+      date: Dec 2026
+      sources:
+      - vc-docs-grok-com-56d1f5
+      - vc-docs-grok-com-117d95
     at: [boundary-7]
     coverage:
       t7: limits
@@ -939,3 +1003,12 @@ controls:
 guide_gaps:
 - Enterprise now documents separate retention periods for Bots and messages. Neither is a numbered control, and the guide’s
   fixed computer timeout and absence-of-retention language require review. https://docs.x.ai/grok-bot/teams-and-enterprises
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-12'
+  result: changes
+  sources:
+  - vc-grok-com-7133ac
+  - vc-x-ai-98c126
+  - vc-docs-grok-com-56d1f5
+  - vc-docs-grok-com-117d95

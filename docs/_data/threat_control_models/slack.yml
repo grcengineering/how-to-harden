@@ -1,5 +1,25 @@
 ai_components: true
 sources:
+  vc-slack-com-812546:
+    title: Slack updates and changes
+    date: Nov 2026
+    by: Slack
+    url: https://slack.com/intl/en-gb/help/articles/115004846068-Slack-updates-and-changes
+  vc-docs-slack-dev-bac750:
+    title: App update notifications for Slack Marketplace apps
+    date: Dec 2026
+    by: Slack
+    url: https://docs.slack.dev/changelog/2026/12/01/app-update-notifications/
+  vc-docs-slack-dev-96f623:
+    title: Slack developer changelog
+    date: Undated, read Dec 2026
+    by: Slack
+    url: https://docs.slack.dev/changelog/
+  vc-slack-com-c53a61:
+    title: Manage app approval for your workspace
+    date: Undated, read Dec 2026
+    by: Slack
+    url: https://slack.com/help/articles/222386767-Manage-app-approval-for-your-workspace
   vice-ea-2021:
     title: How Hackers Used Slack to Break into EA Games
     date: Jun 2021
@@ -262,6 +282,13 @@ controls:
       status: pack
       technique: monitor-slack-1-3-member-admin
   '1.4':
+    changed_since_guide:
+    - note: Slack's change log for November 2026 says owners and admins can now enforce device-bound sessions, which signs out
+        members whose Chrome or Edge sessions are not tied to a device. 1.4 does not mention this new session-theft defence; the
+        month is given but not the day, so it may predate the baseline slightly.
+      date: Nov 2026
+      sources:
+      - vc-slack-com-812546
     at: [boundary-1]
     coverage:
       t1: limits
@@ -320,6 +347,14 @@ controls:
       unknown: Evidence is insufficient when an application token IP restriction is a different policy.
       status: gap
   '3.1':
+    changed_since_guide:
+    - note: With app approval on, an owner, admin or app manager who installs an app now also pre-approves it, so members can
+        use it without a request. Marketplace developers can also push an app request for added permissions to every workspace
+        that approved the app, which then needs approval and a reinstall. Review installs and scope-update requests accordingly.
+      date: Nov 2026
+      sources:
+      - vc-slack-com-812546
+      - vc-docs-slack-dev-bac750
     at: [boundary-3]
     coverage:
       t3: limits
@@ -520,3 +555,12 @@ controls:
 guide_gaps:
 - The third-party MCP allowlist and per-app tool grants are separate from whether an app is installed. The guide has no separate
   control for reconciling stale server approvals after uninstallation.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-14'
+  result: changes
+  sources:
+  - vc-docs-slack-dev-96f623
+  - vc-docs-slack-dev-bac750
+  - vc-slack-com-812546
+  - vc-slack-com-c53a61

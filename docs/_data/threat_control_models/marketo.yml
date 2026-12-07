@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-experienceleague-adobe-com-9df822:
+    title: 'Release Notes: November 2026'
+    date: Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/marketo/using/release-notes/current
+  vc-experienceleague-adobe-com-71debf:
+    title: Audit Trail overview
+    date: Undated, read Dec 2026
+    by: Adobe Marketo Engage
+    url: https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/administration/audit-trail/audit-trail-overview
+  vc-developer-adobe-com-8128eb:
+    title: Marketo APIs (Adobe Developer)
+    date: Undated, read Dec 2026
+    by: Adobe Marketo Engage
+    url: https://developer.adobe.com/marketo-apis/
 scope: Adobe Marketo Engage subscription, identity administration, workspaces, integration configuration, email-domain settings
   and administrative audit metadata.
 caveats:
@@ -364,6 +379,13 @@ controls:
       unknown: Audit Trail alone cannot establish API usage totals or activity outside retention.
       status: gap
   '4.2':
+    changed_since_guide:
+    - note: 'The November 2026 release adds an instant alert: enabling or disabling native CRM sync now notifies users subscribed
+        to the CRM notification channel. Subscribing the integration owners gives this control a built-in signal for unexpected
+        sync changes.'
+      date: Nov 2026
+      sources:
+      - vc-experienceleague-adobe-com-9df822
     at: [boundary-4]
     coverage:
       t4: detects
@@ -390,3 +412,11 @@ controls:
 guide_gaps:
 - Login IP restrictions have no dedicated numbered control. The applicable administrator and available policy depend on identity
   migration. https://experienceleague.adobe.com/en/docs/marketo/using/product-docs/administration/settings/restrict-marketo-logins-based-on-ip
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-experienceleague-adobe-com-9df822
+  - vc-experienceleague-adobe-com-71debf
+  - vc-developer-adobe-com-8128eb

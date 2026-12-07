@@ -1,5 +1,20 @@
 ai_components: true
-sources: {}
+sources:
+  vc-smartsheet-com-8360db:
+    title: 'Release News: Require CAPTCHA on all forms'
+    date: Nov 2026
+    by: Smartsheet
+    url: https://www.smartsheet.com/content-center/product-news/release-notes/all
+  vc-help-smartsheet-com-4551f9:
+    title: 'Admin Center: Forms security settings'
+    date: Undated, read Dec 2026
+    by: Smartsheet
+    url: https://help.smartsheet.com/articles/2483290-apply-security-settings-forms
+  vc-smartsheet-com-affc79:
+    title: Stronger login security for every Smartsheet user
+    date: Undated, read Dec 2026
+    by: Smartsheet
+    url: https://www.smartsheet.com/content-center/product-insights/product-updates/stronger-login-security-every-smartsheet-user
 scope: Smartsheet plan membership, external collaboration and sheet-level publication. Distinguish plan security settings,
   item activity history and the separately entitled Event Reporting API.
 caveats:
@@ -278,6 +293,14 @@ controls:
       status: pack
       technique: monitor-smartsheet-2-1-sheet-publication
   '2.2':
+    changed_since_guide:
+    - note: System Admins can now require reCAPTCHA on all forms in the plan from Admin Center > Settings > Security Controls.
+        Enforcement locks the form builder's CAPTCHA toggle and overrides existing forms. 2.2's statement that CAPTCHA controls
+        are undocumented is now out of date.
+      date: Nov 2026
+      sources:
+      - vc-smartsheet-com-8360db
+      - vc-help-smartsheet-com-4551f9
     at: [share]
     coverage:
       t3: limits
@@ -413,3 +436,11 @@ controls:
 guide_gaps:
 - Event Reporting and individual sheet activity logs have different scope and entitlements. The guide has no separately numbered
   collector-health control.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-smartsheet-com-8360db
+  - vc-help-smartsheet-com-4551f9
+  - vc-smartsheet-com-affc79

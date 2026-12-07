@@ -1,5 +1,25 @@
 ai_components: false
 sources:
+  vc-developer-okta-com-c328be:
+    title: Okta Identity Engine API release notes 2026
+    date: Oct 2026
+    by: Okta
+    url: https://developer.okta.com/docs/release-notes/2026-okta-identity-engine/
+  vc-help-okta-com-76250a:
+    title: Okta Identity Engine Production release notes (2026.47.1)
+    date: Dec 2026
+    by: Okta
+    url: https://help.okta.com/oie/en-us/content/topics/releasenotes/production.htm
+  vc-help-okta-com-85ae72:
+    title: Okta Identity Engine release notes (2026)
+    date: Undated, read Dec 2026
+    by: Okta
+    url: https://help.okta.com/oie/en-us/content/topics/releasenotes/archive/oie-relnotes-2026.htm
+  vc-help-okta-com-62c881:
+    title: Attack protection
+    date: Undated, read Dec 2026
+    by: Okta
+    url: https://help.okta.com/oie/en-us/content/topics/itp/attack-protection-policy.htm
   okta-2023-support:
     title: 'Unauthorized access to Okta''s support case management system: root cause and remediation'
     date: Nov 2023
@@ -245,6 +265,13 @@ threats:
         the one it watched.
 controls:
   '1.1':
+    changed_since_guide:
+    - note: 'Okta made ''Prompt users to enroll a passkey'' GA in Production in 2026.41.0 (Oct 2026): a non-blocking enrollment
+        nudge with configurable frequency and skip limits. Passkey support in user identification policies went GA in 2026.46.0
+        (Nov), for per-app control of the passkey sign-in button. Both help the rollout the guide leaves to user enrollment time.'
+      date: Oct 2026
+      sources:
+      - vc-developer-okta-com-c328be
     at: [boundary-1]
     coverage:
       t1: limits
@@ -672,6 +699,14 @@ controls:
         this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '3.5':
+    changed_since_guide:
+    - note: SPIFFE JWT-SVID client authentication for AI agents went GA in 2026.47.1 (Dec 2026), so agents can use short-lived
+        workload identities instead of stored keys or secrets (Step 3). In 2026.48.0 Okta moved AI agent lifecycle System Log
+        events to new event types, so queries and hooks watching agent changes must be updated.
+      date: Dec 2026
+      sources:
+      - vc-help-okta-com-76250a
+      - vc-developer-okta-com-c328be
     at: [boundary-3]
     coverage:
       t3: limits
@@ -997,3 +1032,12 @@ controls:
 guide_gaps:
 - Okta documents backup sign-in notification and suspicious-activity investigation workflows. A separate numbered control
   for tracking disposition of user-reported suspicious activity is absent. https://help.okta.com/oie/en-us/content/topics/security/suspicious-activity-reporting.htm
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-09-24'
+  result: changes
+  sources:
+  - vc-help-okta-com-76250a
+  - vc-developer-okta-com-c328be
+  - vc-help-okta-com-85ae72
+  - vc-help-okta-com-62c881

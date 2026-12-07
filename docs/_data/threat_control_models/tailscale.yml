@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-tailscale-com-c5a12d:
+    title: Tailscale security bulletins (TS-2026-018, TS-2026-019)
+    date: Dec 2026
+    by: Tailscale
+    url: https://tailscale.com/security-bulletins
+  vc-tailscale-com-ba0636:
+    title: Tailscale changelog (Kubernetes Operator v1.104.7 and v1.106.3)
+    date: Dec 2026
+    by: Tailscale
+    url: https://tailscale.com/changelog
   tailscale-bulletins:
     title: Security Bulletins
     date: Dec 2023 to Jun 2025
@@ -478,6 +488,14 @@ controls:
       status: pack
       technique: monitor-tailscale-3-2-reusable
   '3.3':
+    changed_since_guide:
+    - note: 'Two bulletins after the baseline affect the Kubernetes operator''s API server proxy that 3.3 reviews: TS-2026-018
+        (12 Nov 2026, X-Forwarded-For fallback let subnet-routed hosts impersonate tailnet nodes, fixed in 1.104.7) and TS-2026-019
+        (2 Dec 2026, forged source address on kube-apiserver ProxyGroups, 1.96.0-1.106.2, fixed in 1.106.3).'
+      date: Dec 2026
+      sources:
+      - vc-tailscale-com-c5a12d
+      - vc-tailscale-com-ba0636
     at: [boundary-2]
     coverage:
       t2: limits
@@ -687,3 +705,10 @@ controls:
 guide_gaps:
 - Tailscale documents distinct log-stream destinations and format options. No numbered control separately addresses destination
   credential rotation and ownership. https://tailscale.com/docs/features/logging/log-streaming
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-tailscale-com-ba0636
+  - vc-tailscale-com-c5a12d

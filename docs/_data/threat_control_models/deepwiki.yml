@@ -1,5 +1,15 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-devin-ai-bfebce:
+    title: DeepWiki MCP
+    date: Undated, read Dec 2026
+    by: Cognition
+    url: https://docs.devin.ai/work-with-devin/deepwiki-mcp
+  vc-docs-devin-ai-32ea3f:
+    title: Devin release notes 2026 (November 20, 2026)
+    date: Nov 2026
+    by: Cognition
+    url: https://docs.devin.ai/release-notes/2026
 scope: Public DeepWiki research, private Devin organization repository access, indexing, the public MCP connector and repository-owned
   wiki steering.
 caveats:
@@ -169,6 +179,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: On November 20, 2026, Devin added an Access and Sharing feature set (off by default, enabled by Cognition on request)
+        under which DeepWiki and Ask answer only from the repos the user can access. Where enabled, this narrows what private
+        DeepWiki answers can expose inside the organization.
+      date: Nov 2026
+      sources:
+      - vc-docs-devin-ai-32ea3f
     at: [boundary-1]
     coverage:
       t1: limits
@@ -215,6 +232,13 @@ controls:
       status: pack
       technique: monitor-deepwiki-1-2-branch-aliases
   '2.1':
+    changed_since_guide:
+    - note: The DeepWiki MCP docs now name the third public tool ask_wiki_question; it was previously ask_question, and the old
+        name is still accepted but no longer listed. Step 4's expected tool inventory should list ask_wiki_question. The page
+        shows no date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-devin-ai-bfebce
     at: [boundary-2]
     coverage:
       t2: limits
@@ -289,3 +313,10 @@ controls:
 guide_gaps:
 - Devin documents integration access to SCM organizations and repository groups. Reviewing changes to inherited SCM group
   grants is a separate administrative task without a numbered DeepWiki control. https://docs.devin.ai/enterprise/integrations/git-integrations
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-docs-devin-ai-bfebce
+  - vc-docs-devin-ai-32ea3f

@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-customer-io-04908b:
+    title: Login with SSO (Customer.io Docs)
+    date: Undated, read Dec 2026
+    by: Customer.io
+    url: https://docs.customer.io/accounts/settings/login-with-sso/
+  vc-docs-customer-io-6b6aab:
+    title: Managing API credentials (Customer.io Docs)
+    date: Undated, read Dec 2026
+    by: Customer.io
+    url: https://docs.customer.io/accounts/settings/managing-credentials/
+  vc-docs-customer-io-541339:
+    title: Audit logs (Customer.io Docs)
+    date: Undated, read Dec 2026
+    by: Customer.io
+    url: https://docs.customer.io/accounts/audit-logs/
 scope: Customer.io account sign-in, workspace App API network policy and audit-key scope.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -173,3 +188,11 @@ controls:
       technique: monitor-customer-io-1-3-audit-key-scope
 guide_gaps:
 - The guide does not separately address rotation and revocation of keys assigned to an integration source. https://docs.customer.io/accounts/settings/managing-credentials/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-customer-io-04908b
+  - vc-docs-customer-io-6b6aab
+  - vc-docs-customer-io-541339

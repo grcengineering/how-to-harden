@@ -1,5 +1,10 @@
 ai_components: true
 sources:
+  vc-help-openai-com-3f5977:
+    title: 'ChatGPT Enterprise and Edu release notes: SSO exemptions for external workspace members'
+    date: Nov 2026
+    by: OpenAI
+    url: https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes
   chatgpt-discoverable:
     title: OpenAI removes ChatGPT self-doxing option
     date: Aug 2025
@@ -314,6 +319,18 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Workspace owners can now set SSO exemptions for external members (members whose email domain the workspace has not
+        verified). Existing external members of SSO-required workspaces were given an exemption automatically, so Required SSO
+        no longer binds them until an owner switches them to follow the workspace policy. The guide does not cover this.
+      date: Nov 2026
+      sources:
+      - vc-help-openai-com-3f5977
+    - note: Global admins can now set how often members must sign in again to ChatGPT, the API Platform, Ads and Admin Console,
+        for members on verified domains. The SSO control sets the sign-in policy but has no step for this re-authentication interval.
+      date: Dec 2026
+      sources:
+      - vc-help-openai-com-3f5977
     at: [boundary-1]
     coverage:
       t1: limits
@@ -1051,3 +1068,9 @@ controls:
 guide_gaps:
 - External-member exceptions to required SSO require a separate expiry and owner review. A product enforcement switch does
   not inventory these exceptions. https://help.openai.com/en/articles/9534785-single-sign-on-sso-setup-for-openai-products
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-help-openai-com-3f5977

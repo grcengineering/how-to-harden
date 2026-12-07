@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-mimecastsupport-zendesk-com-f332bd:
+    title: Mimecast Administration Console - Menu Update - Oct 2025
+    date: Oct 2025
+    by: Mimecast
+    url: https://mimecastsupport.zendesk.com/hc/en-us/articles/45467036112403-Mimecast-Administration-Console-Menu-Update-Oct-2025
+  vc-developer-services-mimecast-com-da21dd:
+    title: 'Mimecast developer What''s New (page body not readable: script-rendered)'
+    date: Undated, read Dec 2026
+    by: Mimecast
+    url: https://developer.services.mimecast.com/whats-new
   techtarget-mimecast-cert:
     title: Mimecast certificate compromised by SolarWinds hackers
     date: Jan 2021
@@ -261,6 +271,13 @@ controls:
       unknown: An assigned TLS definition without a matching transaction leaves negotiation unknown.
       status: gap
   '2.1':
+    changed_since_guide:
+    - note: Mimecast made the new Administration Console menu the default for all Cloud Gateway admins on Nov 10, 2025 and removed
+        the option to revert to the legacy menu. The legacy Administration > Gateway > Policies > Definitions paths used here
+        and in 1.2, 1.3, 2.2, 2.3 and 3.1-3.3 no longer exist as written.
+      date: Nov 2025
+      sources:
+      - vc-mimecastsupport-zendesk-com-f332bd
     at: [boundary-2]
     coverage:
       t2: limits
@@ -528,3 +545,10 @@ controls:
       status: gap
 guide_gaps:
 - Continuity event activation and termination are documented separately and have no numbered control here. https://mimecastsupport.zendesk.com/hc/en-us/articles/34000495517203-Continuity-Continuity-Events
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-mimecastsupport-zendesk-com-f332bd
+  - vc-developer-services-mimecast-com-da21dd

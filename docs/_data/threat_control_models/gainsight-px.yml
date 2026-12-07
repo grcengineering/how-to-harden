@@ -1,5 +1,16 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-gainsight-com-72207b:
+    title: PX Release Notes index (stored copy listed nothing after January 2026; the 2026 release-notes page itself failed
+      to load)
+    date: Undated, read Dec 2026
+    by: Gainsight PX
+    url: https://support.gainsight.com/PX/Release_Notes
+  vc-support-gainsight-com-ebcb68:
+    title: Configure SAML Authentication (PX)
+    date: Undated, read Dec 2026
+    by: Gainsight PX
+    url: https://support.gainsight.com/PX/Administration/Security/Configure_SAML_Authentication
 scope: Gainsight PX subscription administrators, production release rights, browser SDK tracking filters and tracked-user
   preferences.
 caveats:
@@ -237,3 +248,10 @@ controls:
       technique: monitor-gainsight-px-2-2-tracking-preferences
 guide_gaps:
 - No standalone control addresses named query-parameter filtering independently of whole-route exclusions. https://support.gainsight.com/PX/API_for_Developers/01About/Security_Tracking_Filters
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-gainsight-com-72207b
+  - vc-support-gainsight-com-ebcb68

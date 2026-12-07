@@ -1,5 +1,21 @@
 ai_components: false
-sources: {}
+sources:
+  vc-workspaceupdates-googleblog-com-2800ee:
+    title: 'Simplifying agent access while keeping organizations in control: MCP servers, CLI, standardized usage tiers, and
+      admin policies'
+    date: Nov 2026
+    by: Google
+    url: https://workspaceupdates.googleblog.com/2026/11/mcp-servers-cli-standardized-usage-tiers-now-available.html
+  vc-workspaceupdates-googleblog-com-afa0ed:
+    title: 'Google Workspace Updates: November 2026 archive (first ~100k characters)'
+    date: Undated, read Dec 2026
+    by: Google (Gmail)
+    url: https://workspaceupdates.googleblog.com/2026/11/
+  vc-workspaceupdates-googleblog-com-a87306:
+    title: 'Google Workspace Updates: October 2026 archive (first ~100k characters)'
+    date: Undated, read Dec 2026
+    by: Google (Gmail)
+    url: https://workspaceupdates.googleblog.com/2026/10/
 scope: Google Workspace Gmail sender domains, organizational-unit safety rules, mail access and oversight.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -465,6 +481,13 @@ controls:
       unknown: A rule inventory cannot show matching behavior or precedence.
       status: gap
   '4.1':
+    changed_since_guide:
+    - note: 'Google made Workspace MCP servers (Gmail included) and the Workspace CLI generally available, with agent controls
+        under Security > API Controls: access for external AI tools, MCP servers and the CLI, human-in-the-loop rules for sensitive
+        actions, and agent audit logs. From Feb 1, 2027, AI agents must use MCP servers or the CLI instead of direct REST calls.'
+      date: Nov 2026
+      sources:
+      - vc-workspaceupdates-googleblog-com-2800ee
     at: [boundary-3]
     coverage:
       t3: limits
@@ -577,3 +600,11 @@ controls:
       technique: monitor-gmail-5-2-smime-encryption
 guide_gaps:
 - MTA-STS policy publication and TLS reporting have no dedicated numbered control here. https://knowledge.workspace.google.com/admin/gmail/advanced/check-your-mta-sts-configuration
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-03'
+  result: changes
+  sources:
+  - vc-workspaceupdates-googleblog-com-afa0ed
+  - vc-workspaceupdates-googleblog-com-a87306
+  - vc-workspaceupdates-googleblog-com-2800ee

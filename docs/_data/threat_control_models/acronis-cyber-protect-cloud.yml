@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-dl-acronis-com-b602c2:
+    title: Release Notes for Acronis Cyber Protect Cloud 26.11
+    date: Undated, read Dec 2026
+    by: Acronis
+    url: https://dl.acronis.com/u/baas/rn/26.11/en-US/AcronisCyberProtectCloud_relnotes.htm
+  vc-acronis-com-568ed7:
+    title: Custom roles (Management Portal partner guide)
+    date: Undated, read Dec 2026
+    by: Acronis
+    url: https://www.acronis.com/en/support/documentation/AcronisCyberCloud/user-roles-custom.html
+  vc-acronis-com-2d43a0:
+    title: Security settings (Cyber Console guide)
+    date: Undated, read Dec 2026
+    by: Acronis
+    url: https://www.acronis.com/en/support/documentation/CyberConsoleGuide/se-security-settings.html
 scope: Partner Management Portal, customer tenancy, delegated administrators and API clients.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -194,3 +209,11 @@ controls:
       technique: monitor-acronis-cyber-protect-cloud-2-2-audit-window-count
 guide_gaps:
 - Partner support access is a separate security setting without a numbered control in this guide. https://www.acronis.com/en/support/documentation/CyberConsoleGuide/se-security-settings.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-dl-acronis-com-b602c2
+  - vc-acronis-com-568ed7
+  - vc-acronis-com-2d43a0

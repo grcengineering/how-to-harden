@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developer-hashicorp-com-571987:
+    title: HCP changelog
+    date: Undated, read Dec 2026
+    by: HashiCorp (HCP)
+    url: https://developer.hashicorp.com/hcp/docs/changelog
+  vc-developer-hashicorp-com-a2ad24:
+    title: Single sign-on (SSO) overview - HCP docs
+    date: Undated, read Dec 2026
+    by: HashiCorp (HCP)
+    url: https://developer.hashicorp.com/hcp/docs/hcp/iam/sso
 scope: HCP platform organization, project IAM and platform audit streaming.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -211,3 +221,10 @@ controls:
       status: gap
 guide_gaps:
 - Review platform service-principal credential rotation and ownership as a separate lifecycle. https://developer.hashicorp.com/hcp/docs/hcp/iam/service-principal
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-developer-hashicorp-com-571987
+  - vc-developer-hashicorp-com-a2ad24

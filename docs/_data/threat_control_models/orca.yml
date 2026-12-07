@@ -1,5 +1,10 @@
 ai_components: false
-sources: {}
+sources:
+  vc-github-com-c87ee3:
+    title: orcasecurity/terraform-provider-orcasecurity releases (GitHub)
+    date: Undated, read Dec 2026
+    by: Orca Security
+    url: https://github.com/orcasecurity/terraform-provider-orcasecurity/releases
 scope: Orca platform access, cloud account onboarding, trust ranges and API authorization.
 caveats:
 - Customer sign-in policy is distinct from Orca workforce controls and from findings about MFA in a customer cloud. Provider
@@ -270,3 +275,13 @@ controls:
       status: gap
 guide_gaps:
 - Guide gap for checking the external source and currency of dynamic trusted ranges, independently of the enabled flag. https://raw.githubusercontent.com/orcasecurity/terraform-provider-orcasecurity/master/docs/resources/dynamic_trusted_ip_range.md
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: unchecked
+  sources:
+  - vc-github-com-c87ee3
+  reason: Orca's admin documentation and release notes (docs.orcasecurity.io) redirect to a region-selection gate and are
+    not publicly readable. The only reachable official source was the Terraform provider's GitHub releases (v0.0.58 to v0.0.61,
+    Sep 2026), which showed no change to the resources the guide uses (trusted IP range, RBAC, access, automation_v2). Console
+    settings for SSO, MFA, RBAC and API tokens could not be compared.

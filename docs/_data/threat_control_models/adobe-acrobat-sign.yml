@@ -1,5 +1,10 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developer-adobe-com-5b8b9d:
+    title: Latest API Release Notes (Acrobat Sign)
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://developer.adobe.com/acrobat-sign/docs/overview/releasenotes/acrobatsignreleasenotes
 scope: Commercial Acrobat Sign account and group policy, recipient verification and agreement evidence.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -266,3 +271,13 @@ controls:
 guide_gaps:
 - Account Settings Activity Audit covers configuration history separately from individual agreement audit reports. The guide
   has no separately numbered review of that history.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: unchecked
+  sources:
+  - vc-developer-adobe-com-5b8b9d
+  reason: The Acrobat Sign web release notes, release schedule and settings pages on helpx.adobe.com returned only site navigation
+    to the fetcher, so the admin-side changes this guide depends on (signer identification, content protection, user authority)
+    could not be read. Only the API release notes were readable; they showed nothing after the baseline that touches a control.
+    The Content Protection page's metadata shows it was last modified on 4 Nov 2026, before the baseline.

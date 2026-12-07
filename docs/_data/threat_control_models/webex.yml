@@ -1,5 +1,10 @@
 ai_components: false
 sources:
+  vc-help-webex-com-719725:
+    title: 'What''s new in Control Hub (December 2026: Restrict user provisioning to the Entra ID Wizard App)'
+    date: Dec 2026
+    by: Cisco Webex
+    url: https://help.webex.com/en-us/article/u9dlxd/What's-new-in-Control-Hub
   cisco-webex-2024:
     title: Cisco Webex Meetings Meeting Information and Metadata Issue June 2024
     date: Jun 2024
@@ -355,6 +360,13 @@ controls:
       status: pack
       technique: monitor-webex-1-2-native-mfa
   '1.3':
+    changed_since_guide:
+    - note: In December 2026 Control Hub added an option to make the Entra ID Wizard App the only provisioning source, which blocks
+        manual and CSV user additions. Users outside the sync scope become Pending and lose Webex access, so Cisco advises a dry
+        run first. Control 1.3 does not mention this lock-down option.
+      date: Dec 2026
+      sources:
+      - vc-help-webex-com-719725
     at: [boundary-1]
     coverage:
       t1: limits
@@ -529,6 +541,13 @@ controls:
       status: pack
       technique: monitor-webex-2-7-join-before-host
   '3.1':
+    changed_since_guide:
+    - note: 'Since November 2026 Control Hub custom roles can include Security & Privacy permissions: viewing and exporting admin
+        audit logs, viewing sign-in activity, and managing SSO identity providers and their routing rules. These tasks no longer
+        need a full administrator, which narrows the admin grants 3.1 reviews.'
+      date: Nov 2026
+      sources:
+      - vc-help-webex-com-719725
     at: [boundary-1]
     coverage:
       t1: limits
@@ -696,3 +715,9 @@ controls:
 guide_gaps:
 - The Pro Pack documentation describes revoking mobile access and wiping cached Webex App content after device loss. The published
   controls do not cover independent review of that revocation outcome. https://help.webex.com/en-us/article/np3c1rm
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-help-webex-com-719725

@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-learn-microsoft-com-c92a3b:
+    title: Manage public web access for Microsoft Copilot and Copilot Chat
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/copilot/plan/manage-public-web-access
+  vc-learn-microsoft-com-9e81d1:
+    title: Copilot settings in the Microsoft 365 admin center
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/copilot/implement/configure-copilot-admin-center
   register-copilot-dlp:
     title: Copilot spills the beans, summarizing emails it's not supposed to read
     date: Feb 2026
@@ -274,3 +284,10 @@ controls:
 guide_gaps:
 - Purview documents additional pay-as-you-go logging requirements for some AI event types. A CopilotInteraction count cannot
   establish that these records are licensed or retained. https://learn.microsoft.com/en-us/purview/audit-copilot
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-learn-microsoft-com-c92a3b
+  - vc-learn-microsoft-com-9e81d1

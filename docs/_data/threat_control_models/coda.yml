@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-superhuman-com-1eca4c:
+    title: Control sharing of docs and Packs
+    date: Undated, read Dec 2026
+    by: Coda (Superhuman Docs)
+    url: https://help.superhuman.com/hc/en-us/articles/46210170717965-Control-sharing-of-docs-and-Packs
+  vc-help-superhuman-com-2445d8:
+    title: 'Overview: Enterprise security features'
+    date: Undated, read Dec 2026
+    by: Coda (Superhuman Docs)
+    url: https://help.superhuman.com/hc/en-us/articles/46210191729933-Overview-Enterprise-security-features
+  vc-help-coda-io-44571e:
+    title: Intro to the Admin API
+    date: Undated, read Dec 2026
+    by: Coda (Superhuman Docs)
+    url: https://help.coda.io/hc/en-us/articles/39555856878477-Intro-to-the-Admin-API
+  vc-blog-superhuman-com-50e542:
+    title: Superhuman Launches Superhuman Docs
+    date: Undated, read Dec 2026
+    by: Coda (Superhuman Docs)
+    url: https://blog.superhuman.com/superhuman-launches-superhuman-docs/
+  vc-connect-superhuman-com-a646c6:
+    title: 'Superhuman community: latest topics (Changelog: December 2026)'
+    date: Undated, read Dec 2026
+    by: Coda (Superhuman Docs)
+    url: https://connect.superhuman.com/latest
 scope: Enterprise organization authentication, content sharing and workspace inventory.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -214,3 +239,13 @@ controls:
       technique: monitor-coda-3-1-workspace-inventory
 guide_gaps:
 - No numbered control addresses ownership transfer for documents held by deactivated members. https://help.coda.io/hc/en-us/articles/39629608416013-Set-up-SSO-for-your-org
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-superhuman-com-1eca4c
+  - vc-help-superhuman-com-2445d8
+  - vc-help-coda-io-44571e
+  - vc-blog-superhuman-com-50e542
+  - vc-connect-superhuman-com-a646c6

@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-learn-microsoft-com-0eafb1:
+    title: Preset security policies in EOP and Microsoft Defender for Office 365
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/defender-office-365/preset-security-policies
+  vc-learn-microsoft-com-58fa15:
+    title: Quarantine policies
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/defender-office-365/quarantine-policies
 scope: Microsoft 365 cloud mailboxes and licensed Defender for Office 365 recipients across Exchange Online Protection and
   Defender policy rules.
 caveats:
@@ -182,3 +192,10 @@ controls:
 guide_gaps:
 - Zero-hour auto purge can act on messages after delivery in supported cloud mailboxes. Its post-delivery scope needs separate
   review from preset policy and quarantine access. https://learn.microsoft.com/en-us/defender-office-365/zero-hour-auto-purge
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-learn-microsoft-com-0eafb1
+  - vc-learn-microsoft-com-58fa15

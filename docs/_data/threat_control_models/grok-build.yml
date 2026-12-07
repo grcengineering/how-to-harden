@@ -1,5 +1,25 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-grok-com-06ae19:
+    title: Hooks - Grok Build docs (Last updated November 23, 2026)
+    date: Nov 2026
+    by: SpaceXAI (xAI)
+    url: https://docs.grok.com/build/features/hooks
+  vc-x-ai-10d721:
+    title: Grok Build changelog, v1.0.92
+    date: Nov 2026
+    by: SpaceXAI (xAI)
+    url: https://x.ai/build/changelog
+  vc-x-ai-881a2e:
+    title: Grok Build changelog (x.ai/changelog/build, cached copy ending v1.0.46)
+    date: Undated, read Dec 2026
+    by: Grok Build (SpaceXAI)
+    url: https://x.ai/changelog/build
+  vc-docs-grok-com-65f5d8:
+    title: Sandbox - Grok Build docs
+    date: Undated, read Dec 2026
+    by: Grok Build (SpaceXAI)
+    url: https://docs.grok.com/build/features/sandbox
 scope: Grok Build’s native Terminal UI on a managed host and the separate hosted Build mode on grok.com/mobile. Origin, Agents
   Window and Cloud Agents have their own product boundaries.
 caveats:
@@ -255,6 +275,19 @@ controls:
       status: pack
       technique: monitor-grok-build-3-1-effective-servers
   '3.2':
+    changed_since_guide:
+    - note: 'The hooks docs now document a "failClosed": true option for PreToolUse and UserPromptSubmit hooks: a timeout, crash
+        or unreadable output then denies the action. The guide''s hook limit says these failures always fail open; that is now
+        only the default, and failClosed is a built-in way to make a blocking hook fail closed.'
+      date: Nov 2026
+      sources:
+      - vc-docs-grok-com-06ae19
+    - note: Release v1.0.92 (Nov 19, 2026) says grok inspect now shows the hooks a headless run would actually load, with a note
+        on those still needing folder trust. That gives a native read of the headless user-hook set the guide asks reviewers to
+        check in CI.
+      date: Nov 2026
+      sources:
+      - vc-x-ai-10d721
     at: [boundary-2]
     coverage:
       t2: limits
@@ -363,3 +396,12 @@ controls:
       technique: monitor-grok-build-6-1-hosted-improve-model
 guide_gaps:
 - Cloud send moves work across the local execution boundary and has no dedicated published control in this guide. https://docs.grok.com/build/features/cloud-send
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-x-ai-10d721
+  - vc-x-ai-881a2e
+  - vc-docs-grok-com-65f5d8
+  - vc-docs-grok-com-06ae19

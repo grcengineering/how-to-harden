@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developer-clari-com-eb7f2d:
+    title: Clari API Reference 5.0.0
+    date: Undated, read Dec 2026
+    by: Clari
+    url: https://developer.clari.com/documentation/external_spec
+  vc-salesloft-com-71afda:
+    title: Security & Compliance | Salesloft (clari.com/security now redirects here)
+    date: Undated, read Dec 2026
+    by: Clari
+    url: https://www.salesloft.com/security-compliance
 scope: Clari Revenue Platform organization, Forecast role hierarchy, delegated API access and audit events.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -310,3 +320,10 @@ controls:
       technique: monitor-clari-3-1-audit-actor-class
 guide_gaps:
 - Review of organization API consumption against the documented administrative limits has no dedicated numbered control. https://developer.clari.com/documentation/external_spec
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-developer-clari-com-eb7f2d
+  - vc-salesloft-com-71afda
