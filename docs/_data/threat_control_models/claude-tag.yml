@@ -1,294 +1,663 @@
-scope: Slack audiences, the Claude Tag runtime and the systems reached with delegated access.
+# Claude Tag Threat & Control Model. Diagram layout, flows, attack paths and
+# coverage follow the reviewed design; monitoring, D3FEND and basis are per control.
+scope: 'Claude Tag in your Slack workspace: who can invoke it, the Anthropic-hosted sandbox each thread runs in, the credentials
+  and egress its proxy allows, and the systems those reach.'
 caveats:
-  - Only the listed ATLAS IDs have reviewed semantic mappings. Other candidate mappings remain unconfirmed.
-  - Proposed section 6 is beyond the current Claude Tag guide. Only published controls in sections 1–5 appear in coverage.
-zones: [Workspace, Slack, Claude Tag, Connected systems]
+- Only the listed ATLAS IDs have reviewed semantic mappings. Other candidate mappings remain unconfirmed.
+- Proposed section 6 is beyond the current Claude Tag guide. Only published controls in sections 1–5 appear in coverage.
+zones: [Outside your org, Your Slack workspace, Anthropic-hosted Claude Tag, Your systems, Security operations]
+zone_styles:
+  Outside your org: external
+  Your Slack workspace: tenant
+  Anthropic-hosted Claude Tag: vendor
+  Your systems: boundary
+  Security operations: operations
+layout:
+  columns: [[36, 164], [262, 156], [480, 170], [712, 160], [928, 128]]
+  rows: [64, 152, 240, 328, 416, 504]
+  node_height: 50
+  size: [1080, 620]
 nodes:
-  actor: {label: Threat actor, kind: actor, zone: Workspace}
-  member: {label: Workspace member, kind: identity, zone: Workspace}
-  input: {label: External content, kind: entry, zone: Workspace}
-  supplier: {label: Plugin supplier, kind: identity, zone: Workspace}
-  channel: {label: Channel context, kind: entry, zone: Slack}
-  shared: {label: Shared audience, kind: boundary, zone: Slack}
-  app: {label: Slack app, kind: service, zone: Slack}
-  runtime: {label: Session runtime, kind: service, zone: Claude Tag}
-  proxy: {label: Agent proxy, kind: boundary, zone: Claude Tag}
-  memory: {label: Retained context, kind: asset, zone: Claude Tag}
-  routines: {label: Skills and routines, kind: service, zone: Claude Tag}
-  remote: {label: External host, kind: boundary, zone: Connected systems}
-  tools: {label: Service accounts, kind: identity, zone: Connected systems}
-  personal: {label: Personal connectors, kind: asset, zone: Connected systems}
-  repo: {label: Repository, kind: asset, zone: Connected systems}
-  cloud: {label: Cloud identity, kind: identity, zone: Connected systems}
-  audit: {label: Audit and billing, kind: service, zone: Connected systems}
+  attacker:
+    label: Attacker
+    sub: Writes text Claude reads
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 0
+  poison:
+    label: Poisoned content
+    sub: Web, tickets, docs, bots
+    kind: entry
+    zone: Outside your org
+    col: 0
+    row: 1
+  guests:
+    label: Guests, partners
+    sub: Other companies' users
+    kind: actor
+    zone: Outside your org
+    col: 0
+    row: 3
+  server:
+    label: Attacker's server
+    sub: Egress hosts, MCP servers
+    kind: service
+    zone: Outside your org
+    col: 0
+    row: 5
+  members:
+    label: Members
+    sub: Anyone in the workspace
+    kind: actor
+    zone: Your Slack workspace
+    col: 1
+    row: 0
+  channels:
+    label: Channels, threads
+    sub: '@mentions, bot posts'
+    kind: entry
+    zone: Your Slack workspace
+    col: 1
+    row: 1
+  app:
+    label: Claude Slack app
+    sub: Reads, posts, joins
+    kind: service
+    zone: Your Slack workspace
+    col: 1
+    row: 2
+  shared:
+    label: Shared channels
+    sub: Slack Connect, guests
+    kind: entry
+    zone: Your Slack workspace
+    col: 1
+    row: 3
+  routines:
+    label: Routines and skills
+    sub: Plugins, schedules
+    kind: service
+    zone: Anthropic-hosted Claude Tag
+    col: 2
+    row: 0
+  memory:
+    label: Memory, transcripts
+    sub: Workspace notes, history
+    kind: asset
+    zone: Anthropic-hosted Claude Tag
+    col: 2
+    row: 1
+  sandbox:
+    label: Session sandbox
+    sub: One per thread, no secrets
+    kind: service
+    zone: Anthropic-hosted Claude Tag
+    col: 2
+    row: 2
+  proxy:
+    label: Agent Proxy
+    sub: Injects creds, filters egress
+    kind: service
+    zone: Anthropic-hosted Claude Tag
+    col: 2
+    row: 3
+  ghproxy:
+    label: GitHub proxy
+    sub: Repos granted per channel
+    kind: service
+    zone: Anthropic-hosted Claude Tag
+    col: 2
+    row: 4
+  admin:
+    label: Claude Tag admin
+    sub: Access, bundles, spend
+    kind: service
+    zone: Anthropic-hosted Claude Tag
+    col: 2
+    row: 5
+  personal:
+    label: Personal connectors
+    sub: A member's own accounts
+    kind: service
+    zone: Your systems
+    col: 3
+    row: 1
+  tools:
+    label: Connected tools
+    sub: Shared service accounts
+    kind: asset
+    zone: Your systems
+    col: 3
+    row: 3
+  repos:
+    label: GitHub repos
+    sub: Code, Actions, secrets
+    kind: asset
+    zone: Your systems
+    col: 3
+    row: 4
+  cloud:
+    label: Cloud accounts
+    sub: Federated, short-lived
+    kind: asset
+    zone: Your systems
+    col: 3
+    row: 5
+  logs:
+    label: Audit logs
+    sub: Tag and upstream
+    kind: service
+    zone: Security operations
+    col: 4
+    row: 2
+  siem:
+    label: SIEM and alerts
+    sub: Your SOC
+    kind: service
+    zone: Security operations
+    col: 4
+    row: 3
 edges:
-  authors: [actor, input]
-  participates: [actor, member]
-  supplies: [actor, supplier]
-  dependency: [supplier, routines]
-  context: [input, channel]
-  membership: [member, channel]
-  invocation: [channel, app]
-  session: [app, runtime]
-  response: [app, shared]
-  outbound: [runtime, proxy]
-  egress: [proxy, remote]
-  grants: [proxy, tools]
-  retrieval: [runtime, personal]
-  retention: [runtime, memory]
-  persistence: [runtime, routines]
-  repository: [runtime, repo]
-  federation: [proxy, cloud]
-  accounting: [runtime, audit]
+  att-poison:
+    from: attacker
+    to: poison
+    label: plants text
+  att-server:
+    from: attacker
+    to: server
+    label: runs or hijacks
+    points: [[36, 89], [27, 89], [27, 529], [36, 529]]
+    label_at: [34, 445, start]
+  mem-ch:
+    from: members
+    to: channels
+    label: '@mention'
+  poison-ch:
+    from: poison
+    to: channels
+    label: posts
+  guests-shared:
+    from: guests
+    to: shared
+    label: posts
+  ch-app:
+    from: channels
+    to: app
+    label: events
+  shared-app:
+    from: shared
+    to: app
+    label: events
+  app-sb:
+    from: app
+    to: sandbox
+    label: session
+  sb-memory:
+    from: sandbox
+    to: memory
+    label: reads, saves
+  rt-sb:
+    from: routines
+    to: sandbox
+    label: starts runs
+    points: [[650, 82], [681, 82], [681, 252], [650, 252]]
+    label_at: [687, 136, start]
+  sb-personal:
+    from: sandbox
+    to: personal
+    label: a member's login
+    label_at: [721, 258, middle]
+  sb-logs:
+    from: sandbox
+    to: logs
+    label: activity events
+    points: [[650, 280], [928, 280]]
+    label_at: [800, 297, middle]
+  logs-siem:
+    from: logs
+    to: siem
+    label: exports
+  sb-proxy:
+    from: sandbox
+    to: proxy
+    label: API calls
+  proxy-tools:
+    from: proxy
+    to: tools
+    label: injects
+  proxy-server:
+    from: proxy
+    to: server
+    label: egress, uncredentialed
+    points: [[505, 378], [505, 397], [118, 397], [118, 504]]
+    label_at: [300, 391, middle]
+  proxy-cloud:
+    from: proxy
+    to: cloud
+    label: identity token
+    points: [[650, 366], [681, 366], [681, 529], [712, 529]]
+    label_at: [687, 489, start]
+  sb-gh:
+    from: sandbox
+    to: ghproxy
+    label: git
+    points: [[480, 280], [449, 280], [449, 441], [480, 441]]
+    label_at: [443, 330, end]
+  gh-repos:
+    from: ghproxy
+    to: repos
+    label: clones, PRs
+  admin-gh:
+    from: admin
+    to: ghproxy
+    label: grants
+  att-members:
+    from: attacker
+    to: members
+    label: uses a member account
+    drawn: false
+  att-guests:
+    from: attacker
+    to: guests
+    label: joins as a guest
+    drawn: false
+  mem-rt:
+    from: memory
+    to: routines
+    label: saved into
+    drawn: false
+  server-proxy:
+    from: server
+    to: proxy
+    label: tool results
+    drawn: false
+  proxy-sb:
+    from: proxy
+    to: sandbox
+    label: responses
+    drawn: false
+  sb-rt:
+    from: sandbox
+    to: routines
+    label: loads
+    drawn: false
+  mem-admin:
+    from: members
+    to: admin
+    label: admins configure
+    drawn: false
 threats:
   t1:
     title: Indirect prompt injection
     impact: Untrusted channel context can influence work performed with the session's authority.
-    target: runtime
-    path: [authors, context, invocation, session]
-    mappings: ["AML.T0051.001"]
+    description: Instructions hidden in a web page, ticket, doc, repo file or bot post are read as context, and Claude acts
+      on them with the channel's credentials. Claude reads bot and app posts as context, replies to a bot post that includes
+      @Claude unless Respond automatically is off, and can reply unprompted when it judges a message warrants it.
+    target: sandbox
+    marker: channels
+    path: [att-poison, poison-ch, ch-app, app-sb]
+    mappings: [AML.T0051.001]
   t2:
-    title: Disclosure through allowed egress
+    title: Exfiltration through allowed egress
     impact: An overly broad outbound policy can expose session data to an unintended destination.
-    target: remote
-    path: [authors, context, invocation, session, outbound, egress]
-    mappings: []
+    description: An injected instruction sends data to any host an allowed-domains entry or a * network rule admits, with
+      no credential needed, or hides it in a link Claude posts. Web search runs server-side and isn't governed by egress rules
+      at all.
+    target: server
+    marker: proxy
+    path: [att-poison, poison-ch, ch-app, app-sb, sb-proxy, proxy-server]
+    mappings: [T1213]
   t3:
-    title: Excessive service-account access
+    title: Over-broad service-account grants
     impact: Shared credentials can give a channel more access than its members need.
+    description: Everyone in a channel shares its service accounts, and the first credential added for a service applies across
+      all of Slack. Workspace-wide bundles and inherited scopes hand far more authority to whoever, or whatever, drives Claude.
     target: tools
-    path: [participates, membership, invocation, session, outbound, grants]
-    mappings: []
+    marker: tools
+    path: [att-poison, poison-ch, ch-app, app-sb, sb-proxy, proxy-tools]
+    mappings: [T1078.004, T1213]
   t4:
     title: Unauthorized invocation
     impact: Workspace membership alone may grant access to a privileged session.
-    target: runtime
-    path: [participates, membership, invocation, session]
-    mappings: ["T1078"]
+    description: By default anyone in the workspace can invoke Claude, with or without a seat, and Claude acts with the channel's
+      service identity rather than the asker's own access. A parent toggle is not a kill switch for every channel.
+    target: sandbox
+    marker: members
+    path: [att-members, mem-ch, ch-app, app-sb]
+    mappings: [T1078]
   t5:
-    title: Disclosure to external audiences
+    title: Disclosure to guests and Slack Connect
     impact: A response in a shared channel can reach people outside the approved audience.
-    target: shared
-    path: [participates, membership, invocation, response]
+    description: Guests and other companies' users in shared channels read what Claude posts. In Slack Connect, directly attached
+      bundles still apply and serve the external participants too.
+    target: tools
+    marker: shared
+    path: [att-guests, guests-shared, shared-app, app-sb, sb-proxy, proxy-tools]
     mappings: []
   t6:
     title: Cross-channel disclosure
     impact: Context shared across channels may cross their audience boundaries.
+    description: Keyword search reaches public channels Claude hasn't joined, and workspace notes saved from any public channel
+      are read in every channel, private ones included.
     target: memory
-    path: [participates, membership, invocation, session, retention]
+    marker: memory
+    path: [att-members, mem-ch, ch-app, app-sb, sb-memory]
     mappings: []
   t7:
-    title: Personal-connector disclosure
+    title: Personal-connector results leak
     impact: Connector results can have a narrower authorized audience than the channel.
+    description: A member's own connector returns what that member can see, and Claude posts it to a channel whose other readers
+      may not be allowed to see it. The sensitive-content screen is advisory, not recipient authorization.
     target: personal
-    path: [participates, membership, invocation, session, retrieval]
-    mappings: ["T1213"]
+    marker: personal
+    path: [att-members, mem-ch, ch-app, app-sb, sb-personal]
+    mappings: [T1213]
   t8:
-    title: Persistent untrusted instructions
+    title: Persistent injection in memory and routines
     impact: Changes to reusable instructions can affect later sessions.
+    description: A planted instruction saved to memory, a skill, a plugin or a setup script runs again in later sessions.
+      Any channel member can create a routine, and routines keep running after their creator leaves.
     target: routines
-    path: [authors, context, invocation, session, persistence]
+    marker: routines
+    path: [att-poison, poison-ch, ch-app, app-sb, sb-memory, mem-rt]
     mappings: []
   t9:
-    title: Repository and CI exposure
+    title: Repository and CI abuse
     impact: Excessive repository permissions can affect source code and automation.
-    target: repo
-    path: [authors, context, invocation, session, repository]
-    mappings: ["T1213"]
+    description: Through the GitHub App, Claude can re-run, cancel and dispatch workflows, delete runs and logs, enable or
+      disable workflows and propose workflow changes. Public repos can be cloned whatever the channel's grants.
+    target: repos
+    marker: repos
+    path: [att-poison, poison-ch, ch-app, app-sb, sb-gh, gh-repos]
+    mappings: [T1213, AML.T0051.001]
   t10:
-    title: Excessive federated authority
+    title: Federated credential escalation
     impact: Broad trust in a session identity can extend access to cloud resources.
+    description: The token issuer and some audiences are shared across customers, so a trust policy that checks only the signature
+      admits another tenant's agent. A 10-minute identity token can still mint a 1-hour AWS session or further credentials.
     target: cloud
-    path: [participates, membership, invocation, session, outbound, federation]
-    mappings: []
+    marker: cloud
+    path: [att-poison, poison-ch, ch-app, app-sb, sb-proxy, proxy-cloud]
+    mappings: [T1078.004, T1550.001]
   t11:
     title: Unbounded retention
     impact: Stored conversations can remain available beyond the approved retention period.
+    description: Transcripts and memory are kept until someone deletes them, and deleting the Slack message doesn't delete
+      Claude's copy. A later breach, a departed member's access or a legal hold reaches everything ever discussed.
     target: memory
-    path: [participates, membership, invocation, session, retention]
+    marker: memory
+    path: [att-members, mem-ch, ch-app, app-sb, sb-memory]
     mappings: []
   t12:
-    title: Undetected activity and excess spend
+    title: Undetected abuse and runaway spend
     impact: Autonomous work can continue without timely visibility into usage or cost.
-    target: audit
-    path: [participates, membership, invocation, session, accounting]
-    mappings: []
+    description: Network events are best-effort and omit git and MCP traffic, so a quiet log proves nothing. Invoiced Enterprise
+      usage has no upper bound until a spend limit is set.
+    target: logs
+    marker: logs
+    path: [att-poison, poison-ch, ch-app, app-sb, sb-logs]
+    mappings: [T1078.004]
   t13:
-    title: Untrusted plugin or skill
+    title: Poisoned plugin, skill or MCP server
     impact: A compromised dependency can affect sessions that load it.
+    description: A plugin, skill or MCP server your organization attaches is malicious, or is taken over later. Its skills
+      load into every session where it applies, and its MCP server's tool results come back as context Claude may act on.
+      On Team, a member's plugin publishes to the whole organization without review by default.
     target: routines
-    path: [supplies, dependency]
-    mappings: ["AML.T0010.005", "T1195"]
+    marker: server
+    path: [att-server, server-proxy, proxy-sb, sb-rt]
+    mappings: [AML.T0010.005, T1195, AML.T0051.001]
 controls:
   '1.1':
-    at: ["app", "tools"]
-    coverage: {"t3": "detects", "t4": "detects"}
-    basis: "Comparing inherited and explicit grants can reveal excess access before enabling tools."
+    at: [admin]
+    coverage:
+      t3: detects
+      t5: detects
+    coverage_notes:
+      t3: Shows which channels and bundles carry broad grants before anything sensitive is connected.
+      t5: Lists the shared and guest channels that already hold grants.
+    basis: Comparing inherited and explicit grants can reveal excess access before enabling tools.
     d3fend: []
     monitoring:
-      source: "https://claude.com/docs/claude-tag/admins/attach-to-scope"
-      configuration: "Compare workspace and channel grants with upstream permissions and approved owners."
-      functional: "Independent service-account audit events can identify the scope actually used."
-      trigger: "On grant or ownership changes and before rollout."
-      failure: "An unapproved grant or unmanaged owner is present."
-      unknown: "No complete machine-readable inventory of effective upstream rights was verified."
-      status: "gap"
+      source: https://claude.com/docs/claude-tag/admins/attach-to-scope
+      configuration: Compare workspace and channel grants with upstream permissions and approved owners.
+      functional: Independent service-account audit events can identify the scope actually used.
+      trigger: On grant or ownership changes and before rollout.
+      failure: An unapproved grant or unmanaged owner is present.
+      unknown: No complete machine-readable inventory of effective upstream rights was verified.
+      status: gap
   '1.2':
-    at: ["app"]
-    coverage: {"t4": "blocks", "t1": "limits", "t12": "limits"}
-    basis: "A disabled channel limits invocation there. Other channels and running work need separate containment."
-    d3fend: ["D3-APA"]
+    at: [admin, app]
+    coverage:
+      t4: blocks
+      t1: limits
+      t5: limits
+      t12: limits
+    coverage_notes:
+      t4: Only your organization, or roles you pick on Enterprise, can invoke Claude, and only in channels you allow.
+      t1: Fewer enabled channels means fewer places poisoned content reaches Claude.
+      t5: Shared channels you disable explicitly can't call Claude at all.
+      t12: A stop control you've tested ends abuse in progress.
+    basis: A disabled channel limits invocation there. Other channels and running work need separate containment.
+    d3fend: [D3-APA, D3-UAP]
     monitoring:
-      source: "https://platform.claude.com/docs/en/manage-claude/claude-tag-api"
-      configuration: "Read the intended stopped channel with include_inherited=true; compare its ID and resolved enabled value."
-      functional: "An independent invocation decision is needed to establish runtime containment."
-      trigger: "After each stop or inheritance change, then daily while containment is required."
-      failure: "The nominated stopped channel resolves to enabled."
-      unknown: "Wrong channel, unresolved inheritance or missing boolean leaves the decision unknown."
-      status: "pack"
-      technique: "monitor-claude-tag-1-2-channel-stop"
+      source: https://platform.claude.com/docs/en/manage-claude/claude-tag-api
+      configuration: Read the intended stopped channel with include_inherited=true; compare its ID and resolved enabled value.
+      functional: An independent invocation decision is needed to establish runtime containment.
+      trigger: After each stop or inheritance change, then daily while containment is required.
+      failure: The nominated stopped channel resolves to enabled.
+      unknown: Wrong channel, unresolved inheritance or missing boolean leaves the decision unknown.
+      status: pack
+      technique: monitor-claude-tag-1-2-channel-stop
   '1.3':
-    at: ["app", "tools"]
-    coverage: {"t3": "detects"}
-    basis: "Explicit target reconciliation detects attachments outside approved scope."
+    at: [admin]
+    coverage:
+      t3: detects
+    coverage_notes:
+      t3: Catches workspace-wide bundle targets that a channel-by-channel review misses.
+    basis: Explicit target reconciliation detects attachments outside approved scope.
     d3fend: []
     monitoring:
-      source: "https://platform.claude.com/docs/en/manage-claude/claude-tag-api"
-      configuration: "Compare the complete paged bundle target list with the approved attachment register."
-      functional: "Service-account decisions are required to establish effective upstream access."
-      trigger: "On bundle change and weekly."
-      failure: "An explicit attachment lacks an approved target."
-      unknown: "Opaque bundle contents and inherited rights are outside this comparison."
-      status: "gap"
+      source: https://platform.claude.com/docs/en/manage-claude/claude-tag-api
+      configuration: Compare the complete paged bundle target list with the approved attachment register.
+      functional: Service-account decisions are required to establish effective upstream access.
+      trigger: On bundle change and weekly.
+      failure: An explicit attachment lacks an approved target.
+      unknown: Opaque bundle contents and inherited rights are outside this comparison.
+      status: gap
   '2.1':
-    at: ["tools"]
-    coverage: {"t3": "limits", "t1": "limits"}
-    basis: "Limiting service-account grants bounds the authority available to channel work."
-    d3fend: ["D3-UAP"]
+    at: [admin, tools]
+    coverage:
+      t3: blocks
+      t1: limits
+      t4: limits
+      t5: limits
+    coverage_notes:
+      t3: Credentials start at one channel or an unassigned bundle, never as an org-wide default.
+      t1: An injected instruction can only use that channel's narrow, ideally read-only, account.
+      t4: Whoever invokes Claude gets only that channel's grants.
+      t5: Shared channels get no credential unless one is attached for them.
+    basis: Limiting service-account grants bounds the authority available to channel work.
+    d3fend: [D3-UAP]
     monitoring:
-      source: "https://claude.com/docs/claude-tag/admins/add-connections"
-      configuration: "Review credential ownership, upstream role and approved scope for each service."
-      functional: "Correlate existing upstream access decisions with the intended scope."
-      trigger: "At credential creation, rotation and role change."
-      failure: "Granted permissions exceed the approved service role."
-      unknown: "Upstream grants unavailable or attachment provenance incomplete."
-      status: "gap"
+      source: https://claude.com/docs/claude-tag/admins/add-connections
+      configuration: Review credential ownership, upstream role and approved scope for each service.
+      functional: Correlate existing upstream access decisions with the intended scope.
+      trigger: At credential creation, rotation and role change.
+      failure: Granted permissions exceed the approved service role.
+      unknown: Upstream grants unavailable or attachment provenance incomplete.
+      status: gap
   '2.2':
-    at: ["proxy"]
-    coverage: {"t2": "limits", "t3": "limits"}
-    basis: "Outbound restrictions limit reachable destinations; credential matching separately limits where a secret is attached."
-    d3fend: ["D3-OTF"]
+    at: [proxy]
+    coverage:
+      t2: limits
+      t13: limits
+      t1: limits
+      t3: limits
+      t10: limits
+    coverage_notes:
+      t2: Only listed hosts get out, and no * entry. Web search and posted links still sit outside these rules.
+      t13: A poisoned MCP server receives only the calls made to its own pinned host.
+      t1: Injected calls can't reach hosts, paths or methods you didn't allow.
+      t3: Path and method limits cap which operations a broad credential can perform.
+      t10: Token exchange only reaches the cloud endpoints you listed.
+    basis: Outbound restrictions limit reachable destinations; credential matching separately limits where a secret is attached.
+    d3fend: [D3-OTF]
     monitoring:
-      source: "https://claude.com/docs/claude-tag/concepts/security-and-data"
-      configuration: "Review allowed domains, credential bound hosts and runtime network rules."
-      functional: "Compare independent proxy and destination decisions for the same approved observation period."
-      trigger: "After network-rule or bundle changes."
-      failure: "An unapproved destination or credential binding is allowed."
-      unknown: "No fixture-verified cross-layer decision feed; missing traffic leaves functional coverage unknown."
-      status: "gap"
+      source: https://claude.com/docs/claude-tag/concepts/security-and-data
+      configuration: Review allowed domains, credential bound hosts and runtime network rules.
+      functional: Compare independent proxy and destination decisions for the same approved observation period.
+      trigger: After network-rule or bundle changes.
+      failure: An unapproved destination or credential binding is allowed.
+      unknown: No fixture-verified cross-layer decision feed; missing traffic leaves functional coverage unknown.
+      status: gap
   '2.3':
-    at: ["cloud"]
-    coverage: {"t10": "limits"}
-    basis: "Binding trust to the intended subject limits acceptance of unrelated identities."
-    d3fend: ["D3-APA"]
+    at: [admin, cloud]
+    coverage:
+      t10: blocks
+      t3: limits
+    coverage_notes:
+      t10: The trust policy names your organization's exact agent subject, so another tenant's valid token fails.
+      t3: No stored long-lived key is left to steal or over-share.
+    basis: Binding trust to the intended subject limits acceptance of unrelated identities.
+    d3fend: [D3-APA]
     monitoring:
-      source: "https://claude.com/docs/claude-tag/admins/federated-access/token-reference"
-      configuration: "Review issuer, audience and subject conditions in the downstream trust policy."
-      functional: "Review previously recorded token-exchange decisions for accepted subjects."
-      trigger: "On identity-provider or trust-policy changes."
-      failure: "An unapproved subject matches the trust condition."
-      unknown: "The token schema alone cannot prove the cloud trust policy."
-      status: "gap"
+      source: https://claude.com/docs/claude-tag/admins/federated-access/token-reference
+      configuration: Review issuer, audience and subject conditions in the downstream trust policy.
+      functional: Review previously recorded token-exchange decisions for accepted subjects.
+      trigger: On identity-provider or trust-policy changes.
+      failure: An unapproved subject matches the trust condition.
+      unknown: The token schema alone cannot prove the cloud trust policy.
+      status: gap
   '2.4':
-    at: ["cloud"]
-    coverage: {"t10": "limits"}
-    basis: "The receiving cloud role limits onward access even when the initial token is short-lived."
-    d3fend: ["D3-UAP"]
+    at: [cloud]
+    coverage:
+      t10: limits
+    coverage_notes:
+      t10: Least-privilege roles that can't mint credentials keep a 1-hour session from growing.
+    basis: The receiving cloud role limits onward access even when the initial token is short-lived.
+    d3fend: [D3-UAP]
     monitoring:
-      source: "https://claude.com/docs/claude-tag/admins/federated-access/token-reference"
-      configuration: "Inspect the role permissions, session lifetime and credential-creation grants downstream."
-      functional: "Review cloud issuance and role-assumption events for additional authority."
-      trigger: "On role or trust changes and weekly."
-      failure: "A role can create an unapproved credential or exceed its approved duration."
-      unknown: "Issuer metadata does not establish downstream session lifetime or permissions."
-      status: "gap"
+      source: https://claude.com/docs/claude-tag/admins/federated-access/token-reference
+      configuration: Inspect the role permissions, session lifetime and credential-creation grants downstream.
+      functional: Review cloud issuance and role-assumption events for additional authority.
+      trigger: On role or trust changes and weekly.
+      failure: A role can create an unapproved credential or exceed its approved duration.
+      unknown: Issuer metadata does not establish downstream session lifetime or permissions.
+      status: gap
   '3.1':
-    at: ["shared"]
-    coverage: {"t5": "limits"}
-    basis: "Restricting externally shared channels reduces the audience for sensitive responses."
-    d3fend: ["D3-APA"]
+    at: [admin, app]
+    coverage:
+      t5: blocks
+    coverage_notes:
+      t5: Shared and guest channels stay restricted until their grants are approved for outsiders.
+    basis: Restricting externally shared channels reduces the audience for sensitive responses.
+    d3fend: [D3-APA, D3-UAP]
     monitoring:
-      source: "https://claude.com/docs/claude-tag/admins/restrict-access"
-      configuration: "Compare guest and shared-channel policy with the approved audience register."
-      functional: "Review recorded responses and membership for the period concerned."
-      trigger: "When a guest joins or a channel becomes shared."
-      failure: "A channel with external readers retains unapproved access."
-      unknown: "The external audience or its inherited grants cannot be reconciled."
-      status: "gap"
+      source: https://claude.com/docs/claude-tag/admins/restrict-access
+      configuration: Compare guest and shared-channel policy with the approved audience register.
+      functional: Review recorded responses and membership for the period concerned.
+      trigger: When a guest joins or a channel becomes shared.
+      failure: A channel with external readers retains unapproved access.
+      unknown: The external audience or its inherited grants cannot be reconciled.
+      status: gap
   '3.2':
-    at: ["channel", "personal"]
-    coverage: {"t6": "limits", "t7": "limits"}
-    basis: "Restricting personal connectors narrows the information a shared response can disclose."
-    d3fend: ["D3-APA"]
+    at: [admin, personal]
+    coverage:
+      t7: blocks
+      t6: limits
+    coverage_notes:
+      t7: Allow with review holds each result for the member before it posts. Mandatory review needs Enterprise.
+      t6: Search stops at channels Claude has joined. Workspace notes still cross channels.
+    basis: Restricting personal connectors narrows the information a shared response can disclose.
+    d3fend: [D3-APA]
     monitoring:
-      source: "https://claude.com/docs/claude-tag/concepts/personal-connectors"
-      configuration: "Review permitted personal connections and the search boundaries of the selected channel."
-      functional: "Review existing response audiences against the connector's original audience."
-      trigger: "After connector approval or channel membership changes."
-      failure: "A personal connector is available to an unapproved audience."
-      unknown: "Source-system authorization and actual recipients have no verified combined export."
-      status: "gap"
+      source: https://claude.com/docs/claude-tag/concepts/personal-connectors
+      configuration: Review permitted personal connections and the search boundaries of the selected channel.
+      functional: Review existing response audiences against the connector's original audience.
+      trigger: After connector approval or channel membership changes.
+      failure: A personal connector is available to an unapproved audience.
+      unknown: Source-system authorization and actual recipients have no verified combined export.
+      status: gap
   '4.1':
-    at: ["runtime", "repo"]
-    coverage: {"t9": "limits"}
-    basis: "Limiting repository grants bounds repository and CI access from the runtime."
-    d3fend: ["D3-APA"]
+    at: [ghproxy, sandbox]
+    coverage:
+      t9: limits
+      t2: limits
+    coverage_notes:
+      t9: Only repos granted to the channel, with two required reviews and stale approvals dismissed.
+      t2: A self-hosted runner can sit behind your own egress controls.
+    basis: Limiting repository grants bounds repository and CI access from the runtime.
+    d3fend: [D3-APA]
     monitoring:
-      source: "https://claude.com/docs/claude-tag/admins/configure-github"
-      configuration: "Compare selected runtime and repository grants with approved repositories and roles."
-      functional: "Review independent repository access and workflow activity."
-      trigger: "Upon installation or changes to repository grants."
-      failure: "A runtime can reach a repository beyond its approved scope."
-      unknown: "Actual repository decisions cannot be inferred from a channel grant alone."
-      status: "gap"
+      source: https://claude.com/docs/claude-tag/admins/configure-github
+      configuration: Compare selected runtime and repository grants with approved repositories and roles.
+      functional: Review independent repository access and workflow activity.
+      trigger: Upon installation or changes to repository grants.
+      failure: A runtime can reach a repository beyond its approved scope.
+      unknown: Actual repository decisions cannot be inferred from a channel grant alone.
+      status: gap
   '4.2':
-    at: ["routines"]
-    coverage: {"t8": "limits", "t13": "limits"}
-    basis: "Restricting changes to reusable instructions limits persistence through skills and routines."
-    d3fend: ["D3-APA"]
+    at: [routines, memory]
+    coverage:
+      t8: limits
+      t9: limits
+      t13: limits
+      t1: detects
+    coverage_notes:
+      t8: Few writers for skills and setup scripts, and standing routines reviewed on a schedule.
+      t9: The skills repo gets the same branch protection as code.
+      t13: Reviewed skills and paused unapproved routines keep a poisoned skill from running unnoticed.
+      t1: Reviewing memory and routines surfaces planted instructions.
+    basis: Restricting changes to reusable instructions limits persistence through skills and routines.
+    d3fend: [D3-APA]
     monitoring:
-      source: "https://claude.com/docs/claude-tag/admins/skills-repo"
-      configuration: "Review write and review permissions on the skills repository and ownership of routines."
-      functional: "Reconcile recorded runs with approved instruction revisions."
-      trigger: "On skill revision or routine owner change."
-      failure: "A reusable instruction or recurring job has an unapproved author."
-      unknown: "No complete fixture-verified signal covers both repository and scheduled work."
-      status: "gap"
+      source: https://claude.com/docs/claude-tag/admins/skills-repo
+      configuration: Review write and review permissions on the skills repository and ownership of routines.
+      functional: Reconcile recorded runs with approved instruction revisions.
+      trigger: On skill revision or routine owner change.
+      failure: A reusable instruction or recurring job has an unapproved author.
+      unknown: No complete fixture-verified signal covers both repository and scheduled work.
+      status: gap
   '5.1':
-    at: ["memory"]
-    coverage: {"t11": "limits"}
-    basis: "Retention and deletion boundaries limit how long previously shared content remains available."
+    at: [memory, admin]
+    coverage:
+      t11: limits
+      t6: limits
+    coverage_notes:
+      t11: An approved retention period, or the new beta policy, bounds how far back a later compromise can read.
+      t6: Regulated material kept out of Tag channels can't surface elsewhere.
+    basis: Retention and deletion boundaries limit how long previously shared content remains available.
     d3fend: []
     monitoring:
-      source: "https://claude.com/docs/claude-tag/concepts/data-lifecycle"
-      configuration: "Review retention decisions for memory and transcripts against the approved lifecycle."
-      functional: "Review deletion evidence for the relevant storage surface."
-      trigger: "At retention changes and scheduled deletion reviews."
-      failure: "A retained class exceeds its approved lifetime."
-      unknown: "A deletion in Slack alone supplies no evidence about a separate store."
-      status: "gap"
+      source: https://claude.com/docs/claude-tag/concepts/data-lifecycle
+      configuration: Review retention decisions for memory and transcripts against the approved lifecycle.
+      functional: Review deletion evidence for the relevant storage surface.
+      trigger: At retention changes and scheduled deletion reviews.
+      failure: A retained class exceeds its approved lifetime.
+      unknown: A deletion in Slack alone supplies no evidence about a separate store.
+      status: gap
   '5.2':
-    at: ["audit"]
-    coverage: {"t12": "detects", "t9": "detects"}
-    basis: "Independent activity records can reveal unexpected repository or service activity; a budget limits financial exposure."
+    at: [logs, admin]
+    coverage:
+      t12: detects
+      t3: detects
+      t1: detects
+    coverage_notes:
+      t12: Upstream service logs fill the git and MCP gap, and a spend limit caps runaway cost.
+      t3: Each service account's own logs show what Claude did with it.
+      t1: Transcripts show which content drove an action.
+    basis: Independent activity records can reveal unexpected repository or service activity; a budget limits financial exposure.
     d3fend: []
     monitoring:
-      source: "https://claude.com/docs/claude-tag/admins/audit"
-      configuration: "Review enabled upstream trails and the approved spend cap."
-      functional: "Correlate upstream service-account activity with Tag activity and billing observations."
-      trigger: "Daily and upon a logging or billing-policy change."
-      failure: "Required audit evidence is overdue or the approved cap is missing."
-      unknown: "Tag activity alone does not establish upstream delivery or a working budget alert."
-      status: "gap"
+      source: https://claude.com/docs/claude-tag/admins/audit
+      configuration: Review enabled upstream trails and the approved spend cap.
+      functional: Correlate upstream service-account activity with Tag activity and billing observations.
+      trigger: Daily and upon a logging or billing-policy change.
+      failure: Required audit evidence is overdue or the approved cap is missing.
+      unknown: Tag activity alone does not establish upstream delivery or a working budget alert.
+      status: gap
 guide_gaps:
-  - "Proposed section 6 covers additional plugin and connector governance outside the published guide. Its proposals have no control number or coverage credit here."
+- Proposed section 6 covers additional plugin and connector governance outside the published guide. Its proposals have no
+  control number or coverage credit here.

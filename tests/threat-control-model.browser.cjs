@@ -58,8 +58,11 @@ async function checkGuide(page, slug) {
   await page.goto(url + '?view=full');
   assert.equal(await isOpen(), false);
   assert.equal(await page.locator('.guide-doc-links #tm-open').count(), 1);
-  const headings = await page.locator('.tm-control-link').evaluateAll(links =>
-    links.map(link => [link.previousElementSibling.textContent.trim(), link.previousElementSibling.id]));
+  const phone = page.viewportSize().width <= 860;
+  const tablet = page.viewportSize().width >= 600 && phone;
+  // Each guideline gets one row under its heading: profile level, model link and coverage dots.
+  const headings = await page.locator('.tm-ctrl-row .tm-control-link').evaluateAll(links =>
+    links.map(link => { const h = link.closest('.tm-ctrl-row').previousElementSibling; return [h.textContent.trim(), h.id]; }));
   assert.deepEqual(headings.map(([text]) => text), names);
   await page.locator('#tm-open').click();
   assert.equal(new URL(page.url()).hash, '#threat-control-model');
@@ -70,43 +73,50 @@ async function checkGuide(page, slug) {
   assert.ok(await dialog.evaluate(d => d.contains(document.activeElement)), 'backward focus containment');
   await page.keyboard.press('Tab');
   assert.ok(await focused('#tm-close'), 'forward focus wrap');
-  await page.locator('#tm-zoom').click();
-  assert.equal(await page.locator('#tm-zoom').getAttribute('aria-pressed'), 'true');
+  await page.locator('#tm-zm-in').click();
   await geometry(page);
-  await page.locator('#tm-zoom').click();
+  await page.locator('#tm-zm-fit').click();
 
   await page.getByRole('button', {name: 'Next threat', exact: true}).click();
   assert.equal(await page.locator('#tm-threat').inputValue(), 't1');
+  // As in the design, the steppers stop at the first and last item instead of wrapping.
   await page.getByRole('button', {name: 'Previous threat', exact: true}).click();
+  assert.equal(await page.locator('#tm-threat').inputValue(), 't1');
   const threatIDs = await page.locator('#tm-threat option').evaluateAll(xs => xs.map(x => x.value).filter(Boolean));
-  assert.equal(await page.locator('#tm-threat').inputValue(), threatIDs.at(-1));
   for (const id of threatIDs) {
     await page.locator('#tm-threat').selectOption(id);
-    const mapped = await dialog.evaluate((d, id) => JSON.parse(d.dataset.model).threats[id].path.length, id);
-    assert.equal(await page.locator('#tm-graph .tm-overlay path').count(), mapped);
+    // One attack path line per hop between the nodes on the threat's path.
+    const hops = await dialog.evaluate((d, id) => JSON.parse(d.dataset.model).threats[id].path.length - 1, id);
+    assert.equal(await page.locator('#tm-ap-layer .tm-ap-line').count(), hops, id);
   }
+  await page.getByRole('button', {name: 'Next threat', exact: true}).click();
+  assert.equal(await page.locator('#tm-threat').inputValue(), threatIDs.at(-1));
+  await page.locator('#tm-all').click();
   await page.getByRole('button', {name: 'Next control', exact: true}).click();
   assert.equal(await page.locator('#tm-control').inputValue(), '1.1');
   await page.getByRole('button', {name: 'Previous control', exact: true}).click();
-  assert.equal(await page.locator('#tm-control').inputValue(), names.at(-1).split(' ')[0]);
+  assert.equal(await page.locator('#tm-control').inputValue(), '1.1');
   await page.locator('#tm-control').selectOption(section);
   assert.equal(new URL(page.url()).hash, '#' + slug + '/tm-' + fragmentID);
   await page.reload();
   assert.ok(await isOpen());
   assert.equal(await page.locator('#tm-control').inputValue(), section);
-  await page.getByRole('tab', {name: 'Diagram'}).focus();
-  await page.keyboard.press('ArrowRight');
-  assert.ok(await page.locator('#tm-Matrix').isVisible());
+  await page.locator('#tm-tab-m').click();
+  assert.ok(await page.locator('#tm-view-m').isVisible());
+  assert.equal(await page.locator('#tm-tab-m').getAttribute('aria-selected'), 'true');
   await geometry(page);
-  await page.locator('#tm-Matrix [data-choose="t1"]').click();
+  await page.locator('#tm-mx thead [data-choose="t1"]').click();
   assert.equal(await page.locator('#tm-threat').inputValue(), 't1');
-  await page.locator(`#tm-Matrix [data-choose="${section}"]`).click();
+  // A guideline row in the matrix returns to the diagram with that guideline selected.
+  await page.locator(`#tm-mx tbody [data-choose="${section}"]`).click();
   assert.equal(await page.locator('#tm-control').inputValue(), section);
-  await page.locator('#tm-tab-Matrix').focus();
-  await page.keyboard.press('End');
-  assert.ok(await page.locator('#tm-Details').isVisible());
+  assert.ok(await page.locator('#tm-view-d').isVisible());
+  // The design shows the details panel beside the diagram, and as its own tab only on phones.
+  assert.equal(await page.locator('#tm-tab-p').isVisible(), phone && !tablet);
+  if (phone && !tablet) await page.locator('#tm-tab-p').click();
+  assert.ok(await page.locator('#tm-panel').isVisible());
   await geometry(page);
-  await page.locator('#tm-Details [data-choose]').first().click();
+  await page.locator('#tm-panel [data-choose]').first().click();
   assert.ok(await page.locator('#tm-threat').inputValue());
   await page.goBack();
   assert.equal(await page.locator('#tm-control').inputValue(), section);
@@ -137,7 +147,7 @@ async function checkGuide(page, slug) {
   await page.goto(url + '?view=cheat' + modelURL);
   for (const step of ['open', 'reload']) {
     if (step === 'reload') await page.reload();
-    assert.equal(await page.locator('#tm-tab-Details').getAttribute('aria-selected'), 'true');
+    if (phone && !tablet) assert.equal(await page.locator('#tm-tab-p').getAttribute('aria-selected'), 'true');
     assert.ok(await page.getByText('Functional evidence', {exact: true}).isVisible());
     await geometry(page);
   }
@@ -150,11 +160,11 @@ async function checkGuide(page, slug) {
   await geometry(page);
   await backlink.click();
   assert.equal(new URL(page.url()).hash, modelURL);
-  assert.ok(await page.locator('#tm-Details').isVisible());
+  assert.ok(await page.locator('#tm-panel').isVisible());
   await page.goBack();
   assert.equal(await isOpen(), false);
   await page.goForward();
-  assert.ok(await page.locator('#tm-Details').isVisible());
+  assert.ok(await page.locator('#tm-panel').isVisible());
   await page.keyboard.press('Escape');
   assert.equal(new URL(page.url()).hash, '#' + packID);
   assert.ok(await pack.evaluate(el => el.contains(document.activeElement)));
