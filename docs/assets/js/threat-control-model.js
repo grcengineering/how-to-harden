@@ -100,17 +100,82 @@
     return out;
   };
 
+  /* ---------- node text ---------- */
+  // Names and kinds wrap onto as many lines as they need, and boxes grow to hold
+  // them. Text is never squeezed to fit. Measured with the diagram's own font.
+  const T_TOP = 21, T_LINE = 16, T_TO_SUB = 16, S_LINE = 13.5, S_BOTTOM = 13, PAD_R = 10, MIN_H = 50;
+  const measurer = document.createElement('canvas').getContext('2d');
+  const uiFont = () => getComputedStyle(dialog).getPropertyValue('--tm-font-ui').trim() || 'sans-serif';
+  const indent = n => n.kind === 'actor' ? 18 : 12;
+  // If the browser draws the SVG text wider than the canvas measures it, the
+  // ratio found in fitCheck() scales every measurement from then on.
+  const SCALE = {t: 1, s: 1};
+  const FONT = {t: fam => `600 13px ${fam}`, s: fam => `400 10.5px ${fam}`};
+  const width = (str, k) => { measurer.font = FONT[k](uiFont()); return measurer.measureText(str).width * SCALE[k]; };
+  function wrap(text, k, max) {
+    const fits = str => width(str, k) <= max;
+    const lines = [];
+    let line = '';
+    for (const word of String(text || '').split(/\s+/).filter(Boolean)) {
+      const next = line ? line + ' ' + word : word;
+      if (fits(next)) { line = next; continue; }
+      if (line) lines.push(line);
+      line = word;
+      // A single word wider than the box breaks where it stops fitting.
+      while (!fits(line) && line.length > 1) {
+        let k = line.length - 1;
+        while (k > 1 && !fits(line.slice(0, k) + '-')) k--;
+        lines.push(line.slice(0, k) + '-');
+        line = line.slice(k);
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  const textOf = (n, w) => {
+    const max = w - indent(n) - PAD_R;
+    return {t: wrap(n.label, 't', max), s: wrap(n.sub, 's', max)};
+  };
+  const needH = L => T_TOP + Math.max(0, L.t.length - 1) * T_LINE + (L.s.length ? T_TO_SUB + (L.s.length - 1) * S_LINE : 0) + S_BOTTOM;
+  const longestWord = (n, k) => Math.max(0, ...String(n || '').split(/\s+/).map(w => width(w, k)));
+
   /* ---------- layout ---------- */
-  let COL, ROW, NH, VB;
+  let COL, ROW, RH, VB, TEXT, ZRECTS, ROUTES, AP, MARKS;
+  let mapY = y => y;
   const ZONES = raw.zones || [];
-  if (raw.layout) {
-    const L = raw.layout;
+  const rowH = r => RH[r] ?? MIN_H;
+  // Hand-drawn coordinates follow their rows when a row grows to hold its names.
+  const MP = pts => pts && pts.map(([x, y]) => [x, mapY(y)]);
+  const ML = lab => lab && [lab[0], mapY(lab[1]), ...lab.slice(2)];
+  function layoutAll() {
+    if (raw.layout) handLayout(); else autoLayout();
+    ZRECTS = zoneRects();
+    dialog.style.setProperty('--tm-aspect', String(VB[1] / VB[0]));
+    routeAll();
+  }
+  // A hand layout keeps its positions. A row whose names need more room than the
+  // drawn node height grows, and everything below it moves down by the same amount.
+  function handLayout() {
+    const L = raw.layout, nh = L.node_height || MIN_H, rows0 = L.rows.slice();
     COL = L.columns.map(([x, w]) => ({x, w}));
-    ROW = L.rows.slice();
-    NH = L.node_height || 50;
+    TEXT = new Map(NODES.map(n => [n.id, textOf(n, COL[n.col].w)]));
+    const ex = rows0.map((_, r) => Math.max(0, Math.ceil(Math.max(0, ...NODES.filter(n => n.row === r).map(n => needH(TEXT.get(n.id)))) - nh)));
+    const order = rows0.map((_, r) => r).sort((a, b) => rows0[a] - rows0[b]);
+    mapY = y => {
+      let shift = 0;
+      for (const r of order) {
+        const top = rows0[r], bottom = top + nh;
+        if (y >= bottom) { shift += ex[r]; continue; }
+        if (y > top) return y + shift + (y - top) * ex[r] / nh;
+        break;
+      }
+      return y + shift;
+    };
+    ROW = rows0.map(mapY);
+    RH = rows0.map((_, r) => nh + ex[r]);
     const right = Math.max(...COL.map(c => c.x + c.w));
-    VB = L.size || [right + 24, Math.max(...ROW) + NH + 66];
-  } else autoLayout();
+    VB = L.size ? [L.size[0], mapY(L.size[1])] : [right + 24, Math.max(...ROW.map((y, r) => y + RH[r])) + 66];
+  }
 
   // Grid placement for models without a hand layout: one or more columns per
   // zone, six rows at most, each node nearest the mean row of its placed neighbours.
@@ -118,11 +183,17 @@
     // Gaps between columns are wide enough for the longest flow label, which sits
     // in a gap whenever a flow crosses or runs down it.
     const LABW = Math.max(0, ...FLOWS.map(f => LW(f.label)));
-    const W = 160, GAP_IN = Math.max(52, LABW + 24), GAP_OUT = Math.max(64, LABW + 24), STEP = 88, Y0 = 64;
-    NH = 50;
+    const GAP_IN = Math.max(52, LABW + 24), GAP_OUT = Math.max(64, LABW + 24), ROW_GAP = 38, Y0 = 64;
+    let W = 160;
+    const tooNarrow = w => NODES.some(n => {
+      const max = w - indent(n) - PAD_R;
+      return longestWord(n.label, 't') > max || longestWord(n.sub, 's') > max || textOf(n, w).t.length > 4;
+    });
+    while (W < 240 && tooNarrow(W)) W += 20;
     const byZone = ZONES.map(z => NODES.filter(n => n.zone === z));
     const ROWS = Math.max(1, Math.min(6, Math.max(...byZone.map(z => z.length))));
-    COL = []; ROW = Array.from({length: ROWS}, (_, i) => Y0 + i * STEP);
+    COL = [];
+    NODES.forEach(n => { n.col = undefined; n.row = undefined; });
     const neighbours = id => EDGES.flatMap(e => e.from === id ? [e.to] : e.to === id ? [e.from] : []);
     let x = 36;
     byZone.forEach((nodes, zi) => {
@@ -150,16 +221,20 @@
         n.col = first + best[0]; n.row = best[1];
       });
     });
-    VB = [x - GAP_OUT + 36, ROW[ROW.length - 1] + NH + 66];
+    TEXT = new Map(NODES.map(n => [n.id, textOf(n, W)]));
+    RH = Array.from({length: ROWS}, (_, r) => Math.max(MIN_H, ...NODES.filter(n => n.row === r).map(n => Math.ceil(needH(TEXT.get(n.id))))));
+    ROW = [];
+    RH.forEach((h, r) => ROW.push(r ? ROW[r - 1] + RH[r - 1] + ROW_GAP : Y0));
+    VB = [x - GAP_OUT + 36, ROW[ROWS - 1] + RH[ROWS - 1] + 66];
   }
 
   const ZSTYLE = raw.zone_styles || {};
   const MID = ['tm-z-enc', 'tm-z-ven', 'tm-z-ops'];
-  const ZRECTS = ZONES.map((z, i) => {
+  const zoneRects = () => ZONES.map((z, i) => {
     const cls = ZONE_CLASS[ZSTYLE[z]] || (i === 0 ? 'tm-z-int' : i === ZONES.length - 1 ? 'tm-z-org' : MID[(i - 1) % MID.length]);
     // A hand layout may place a zone itself, for zones nested inside another or shorter than the diagram.
     const fixed = raw.layout && raw.layout.zones && raw.layout.zones[z];
-    if (fixed) { const [x, y, w, h, lx, ly] = fixed; return {id: 'z' + i, label: z, cls, x, y, w, h, lx: lx ?? x + 12, ly: ly ?? y + 20}; }
+    if (fixed) { const [x, y0, w, h0, lx, ly] = fixed, y = mapY(y0); return {id: 'z' + i, label: z, cls, x, y, w, h: mapY(y0 + h0) - y, lx: lx ?? x + 12, ly: ly === undefined ? y + 20 : mapY(ly)}; }
     const cols = [...new Set(NODES.filter(n => n.zone === z).map(n => n.col))].map(c => COL[c]).filter(Boolean);
     if (!cols.length) return null;
     const lo = Math.min(...cols.map(c => c.x)), hi = Math.max(...cols.map(c => c.x + c.w));
@@ -167,10 +242,8 @@
     const x = lo - pad;
     return {id: 'z' + i, label: z, cls, x, y: 20, w: hi - lo + 2 * pad, h: VB[1] - 40, lx: x + (pad >= 16 ? 12 : 10), ly: 40};
   }).filter(Boolean);
-  dialog.style.setProperty('--tm-aspect', String(VB[1] / VB[0]));
-
   /* ---------- routing ---------- */
-  const box = id => { const n = NODE(id), c = COL[n.col]; return {x: c.x, y: ROW[n.row], w: c.w, h: NH}; };
+  const box = id => { const n = NODE(id), c = COL[n.col]; return {x: c.x, y: ROW[n.row], w: c.w, h: rowH(n.row)}; };
   const COLLIDE = (p, q, skip) => {
     const lx = Math.min(p[0], q[0]), hx = Math.max(p[0], q[0]), ly = Math.min(p[1], q[1]), hy = Math.max(p[1], q[1]);
     return NODES.some(n => {
@@ -197,7 +270,7 @@
     }
     const nr = ROW[A.row + (dn ? 1 : -1)];
     if (A.row !== B.row && nr !== undefined) {
-      const gy = dn ? (a.y + a.h + nr) / 2 : (nr + NH + a.y) / 2;
+      const gy = dn ? (a.y + a.h + nr) / 2 : (nr + rowH(A.row - 1) + a.y) / 2;
       c.push([[acx, dn ? a.y + a.h : a.y], [acx, gy], [bcx, gy], [bcx, dn ? b.y : b.y + b.h]]);
     }
     if (A.col === B.col) {
@@ -208,7 +281,7 @@
     if (A.row === B.row) {
       const D = ROW[A.row + 1], U = ROW[A.row - 1];
       if (D !== undefined) { const gy = (a.y + a.h + D) / 2; c.push([[acx, a.y + a.h], [acx, gy], [bcx, gy], [bcx, b.y + b.h]]); }
-      if (U !== undefined) { const gy = (U + NH + a.y) / 2; c.push([[acx, a.y], [acx, gy], [bcx, gy], [bcx, b.y]]); }
+      if (U !== undefined) { const gy = (U + rowH(A.row - 1) + a.y) / 2; c.push([[acx, a.y], [acx, gy], [bcx, gy], [bcx, b.y]]); }
     }
     return c.find(pts => clear(pts, [aId, bId])) || gutterRoute(aId, bId);
   }
@@ -222,7 +295,7 @@
       return right ? (n ? (c.x + c.w + n.x) / 2 : c.x + c.w + 12) : (n ? (n.x + n.w + c.x) / 2 : c.x - 12);
     };
     const gx1 = gapOf(A.col, rt), gx2 = gapOf(B.col, !rt || B.col === A.col ? rt : false);
-    const gy = ROW[B.row] - (B.row > 0 ? (ROW[B.row] - ROW[B.row - 1] - NH) / 2 : 12);
+    const gy = ROW[B.row] - (B.row > 0 ? (ROW[B.row] - ROW[B.row - 1] - rowH(B.row - 1)) / 2 : 12);
     const into = gx2 > b.x ? b.x + b.w : b.x;
     return [[rt ? a.x + a.w : a.x, acy], [gx1, acy], [gx1, gy], [gx2, gy], [gx2, bcy], [into, bcy]];
   }
@@ -236,69 +309,72 @@
     return p[1] === q[1] ? [(p[0] + q[0]) / 2, p[1] - 7, 'middle'] : [p[0] + 6, (p[1] + q[1]) / 2 + 4, 'start'];
   }
   function route(f) {
-    if (f.pts) return {pts: f.pts, lab: f.lab || autoLab(f.pts)};
+    if (f.pts) { const pts = MP(f.pts); return {pts, lab: ML(f.lab) || autoLab(pts)}; }
     const A = NODE(f.from), B = NODE(f.to), a = box(f.from), b = box(f.to);
     if (A.row === B.row) {
       const y = a.y + a.h / 2, rt = b.x > a.x, pts = [[rt ? a.x + a.w : a.x, y], [rt ? b.x : b.x + b.w, y]];
-      if (clear(pts, [f.from, f.to])) return {pts, lab: f.lab || [(pts[0][0] + pts[1][0]) / 2, y - 7, 'middle']};
+      if (clear(pts, [f.from, f.to])) return {pts, lab: ML(f.lab) || [(pts[0][0] + pts[1][0]) / 2, y - 7, 'middle']};
     }
     const pts = hop(f.from, f.to);
-    return {pts, lab: f.lab || autoLab(pts)};
+    return {pts, lab: ML(f.lab) || autoLab(pts)};
   }
-  const ROUTES = new Map(FLOWS.map(f => [f.id, route(f)]));
-  // Threat markers: on a node's top-right corner, or on the middle of a flow's first segment.
-  const MARKS = new Map();
-  {
-    const slots = {};
-    THREATS.forEach(t => {
-      let x, y;
-      if (!NODE(t.marker) && ROUTES.has(t.marker)) {
-        const p = ROUTES.get(t.marker).pts; x = (p[0][0] + p[1][0]) / 2; y = (p[0][1] + p[1][1]) / 2;
-      } else {
-        const node = NODE(t.marker) ? t.marker : t.target, b = box(node);
-        const slot = slots[node] = (slots[node] ?? -1) + 1;
-        const perRow = Math.max(1, Math.floor((b.w - 16) / 26));
-        x = b.x + b.w - 8 - (slot % perRow) * 26; y = b.y + Math.floor(slot / perRow) * b.h;
-      }
-      MARKS.set(t.id, [x, y]);
-    });
-  }
-  // In a drawn-to-grid diagram, each flow label takes the first spot along its own
-  // line that clears every box, marker and label already placed. Hand layouts keep theirs.
-  if (!raw.layout) {
-    const taken = [
-      ...NODES.map(n => { const b = box(n.id); return [b.x - 3, b.y - 3, b.x + b.w + 3, b.y + b.h + 3]; }),
-      ...[...MARKS.values()].map(([x, y]) => [x - 13, y - 13, x + 13, y + 13]),
-    ];
-    const free = r => r[0] >= 4 && r[2] <= VB[0] - 4 && r[1] >= 4 && r[3] <= VB[1] - 4 &&
-      !taken.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
-    FLOWS.forEach(f => {
-      const r = ROUTES.get(f.id), w = LW(f.label) - 6, segs = [];
-      for (let i = 1; i < r.pts.length; i++) segs.push([r.pts[i - 1], r.pts[i]]);
-      segs.sort((u, v) => (Math.abs(v[1][0] - v[0][0]) + Math.abs(v[1][1] - v[0][1])) - (Math.abs(u[1][0] - u[0][0]) + Math.abs(u[1][1] - u[0][1])));
-      for (const [p, q] of segs) {
-        for (const k of [0.5, 0.35, 0.65, 0.2, 0.8]) {
-          const x = p[0] + (q[0] - p[0]) * k, y = p[1] + (q[1] - p[1]) * k;
-          // Above a level line, or centred on an upright one, where its halo hides the line.
-          const spots = p[1] === q[1] ? [[x, y - 7], [x, y + 13]] : [[x, y + 4]];
-          for (const [lx, ly] of spots) {
-            const box2 = [lx - w / 2 - 2, ly - 11, lx + w / 2 + 2, ly + 3];
-            if (free(box2)) { r.lab = [lx, ly, 'middle']; taken.push(box2); return; }
+  function routeAll() {
+    ROUTES = new Map(FLOWS.map(f => [f.id, route(f)]));
+    // Threat markers: on a node's top-right corner, or on the middle of a flow's first segment.
+    MARKS = new Map();
+    {
+      const slots = {};
+      THREATS.forEach(t => {
+        let x, y;
+        if (!NODE(t.marker) && ROUTES.has(t.marker)) {
+          const p = ROUTES.get(t.marker).pts; x = (p[0][0] + p[1][0]) / 2; y = (p[0][1] + p[1][1]) / 2;
+        } else {
+          const node = NODE(t.marker) ? t.marker : t.target, b = box(node);
+          const slot = slots[node] = (slots[node] ?? -1) + 1;
+          const perRow = Math.max(1, Math.floor((b.w - 16) / 26));
+          x = b.x + b.w - 8 - (slot % perRow) * 26; y = b.y + Math.floor(slot / perRow) * b.h;
+        }
+        MARKS.set(t.id, [x, y]);
+      });
+    }
+    // In a drawn-to-grid diagram, each flow label takes the first spot along its own
+    // line that clears every box, marker and label already placed. Hand layouts keep theirs.
+    if (!raw.layout) {
+      const taken = [
+        ...NODES.map(n => { const b = box(n.id); return [b.x - 3, b.y - 3, b.x + b.w + 3, b.y + b.h + 3]; }),
+        ...[...MARKS.values()].map(([x, y]) => [x - 13, y - 13, x + 13, y + 13]),
+      ];
+      const free = r => r[0] >= 4 && r[2] <= VB[0] - 4 && r[1] >= 4 && r[3] <= VB[1] - 4 &&
+        !taken.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+      FLOWS.forEach(f => {
+        const r = ROUTES.get(f.id), w = LW(f.label) - 6, segs = [];
+        for (let i = 1; i < r.pts.length; i++) segs.push([r.pts[i - 1], r.pts[i]]);
+        segs.sort((u, v) => (Math.abs(v[1][0] - v[0][0]) + Math.abs(v[1][1] - v[0][1])) - (Math.abs(u[1][0] - u[0][0]) + Math.abs(u[1][1] - u[0][1])));
+        for (const [p, q] of segs) {
+          for (const k of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+            const x = p[0] + (q[0] - p[0]) * k, y = p[1] + (q[1] - p[1]) * k;
+            // Above a level line, or centred on an upright one, where its halo hides the line.
+            const spots = p[1] === q[1] ? [[x, y - 7], [x, y + 13]] : [[x, y + 4]];
+            for (const [lx, ly] of spots) {
+              const box2 = [lx - w / 2 - 2, ly - 11, lx + w / 2 + 2, ly + 3];
+              if (free(box2)) { r.lab = [lx, ly, 'middle']; taken.push(box2); return; }
+            }
           }
         }
-      }
+      });
+    }
+    AP = {};
+    THREATS.forEach(t => {
+      AP[t.id] = t.hops.map(e => {
+        if (e.pts) return MP(e.pts);
+        if (e.drawn) return ROUTES.get(e.id).pts;
+        const back = EDGES.find(x => x.pts && x.from === e.to && x.to === e.from);
+        if (back) return MP(back.pts).reverse();
+        return hop(e.from, e.to);
+      });
     });
   }
-  const AP = {};
-  THREATS.forEach(t => {
-    AP[t.id] = t.hops.map(e => {
-      if (e.pts) return e.pts;
-      if (e.drawn) return ROUTES.get(e.id).pts;
-      const back = EDGES.find(x => x.pts && x.from === e.to && x.to === e.from);
-      if (back) return back.pts.slice().reverse();
-      return hop(e.from, e.to);
-    });
-  });
+  layoutAll();
   const linking = (a, b) => FLOWS.filter(f => (f.from === a && f.to === b) || (f.from === b && f.to === a)).map(f => f.id);
   const pl = pts => pts.map(q => q.join(',')).join(' ');
   const apSvg = tid => {
@@ -324,8 +400,10 @@
       s += `<g class="tm-el tm-flow" data-id="${esc(f.id)}"><polyline class="tm-f-line" points="${pl(r.pts)}" marker-end="url(#tm-ah)"/><text class="tm-f-lbl" x="${r.lab[0]}" y="${r.lab[1]}" text-anchor="${r.lab[2]}">${esc(f.label)}</text></g>`;
     });
     NODES.forEach(n => {
-      const b = box(n.id), rx = n.kind === 'actor' ? 25 : 7, tx = b.x + (rx > 10 ? 18 : 12);
-      s += `<g class="tm-el tm-n ${nodeClass(n)}" data-id="${esc(n.id)}"><rect class="tm-n-box" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${rx}"/><text class="tm-n-t" x="${tx}" y="${b.y + 21}">${esc(n.label)}</text><text class="tm-n-s" x="${tx}" y="${b.y + 37}">${esc(n.sub)}</text><g class="tm-enf" transform="translate(${b.x + 2},${b.y + 2})"><circle r="9.5"/>${SHIELD}</g></g>`;
+      const b = box(n.id), rx = n.kind === 'actor' ? 25 : 7, tx = b.x + indent(n), L = TEXT.get(n.id);
+      const ty = b.y + Math.max(0, (b.h - needH(L)) / 2) + T_TOP, sy = ty + (L.t.length - 1) * T_LINE + T_TO_SUB;
+      const lines = (arr, y0, step) => arr.map((l, i) => `<tspan x="${tx}" y="${y0 + i * step}">${esc(l)}</tspan>`).join(' ');
+      s += `<g class="tm-el tm-n ${nodeClass(n)}" data-id="${esc(n.id)}"><rect class="tm-n-box" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${rx}"/><text class="tm-n-t" x="${tx}" y="${ty}">${lines(L.t, ty, T_LINE)}</text><text class="tm-n-s" x="${tx}" y="${sy}">${lines(L.s, sy, S_LINE)}</text><g class="tm-enf" transform="translate(${b.x + 2},${b.y + 2})"><circle r="9.5"/>${SHIELD}</g></g>`;
     });
     s += '<g id="tm-ap-layer" aria-hidden="true"></g>';
     THREATS.forEach(t => {
@@ -334,17 +412,41 @@
     });
     svg.innerHTML = s;
   }
-  // Long names shrink to their box rather than spilling over its edge.
-  function fitLabels() {
-    for (const t of svg.querySelectorAll('.tm-n-t, .tm-n-s')) {
-      const g = t.closest('.tm-n'), b = box(g.dataset.id), max = b.w - (Number(t.getAttribute('x')) - b.x) - 10;
-      t.removeAttribute('textLength'); t.removeAttribute('lengthAdjust');
-      let len = 0;
-      try { len = t.getComputedTextLength(); } catch { len = 0; }
-      if (len > max) { t.setAttribute('textLength', String(max)); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+  // The first layout may be measured with a fallback font. Once the diagram's
+  // font has loaded, lay out again if any name now wraps differently.
+  const signature = () => [...TEXT.values()].map(L => L.t.join('|') + '/' + L.s.join('|')).join('\n');
+  function relayoutIfFontChanged() {
+    const before = signature();
+    layoutAll();
+    if (signature() !== before) {
+      buildSvg();
+      if (dialog.open) paint();
     }
+    if (dialog.open) requestAnimationFrame(fitCheck);
+  }
+  // Check the drawn text against the measurements. Where the browser draws a
+  // line wider than measured, scale the measurements up and lay out again.
+  function fitCheck() {
+    let changed = false;
+    for (const k of ['t', 's']) {
+      let ratio = 1;
+      svg.querySelectorAll(`.tm-n-${k} tspan`).forEach(ts => {
+        const drawn = ts.getComputedTextLength(), measured = width(ts.textContent, k) / SCALE[k];
+        if (drawn > 0 && measured > 0) ratio = Math.max(ratio, drawn / measured);
+      });
+      if (ratio > SCALE[k] + 0.002) { SCALE[k] = Math.min(ratio, 2); changed = true; }
+    }
+    if (!changed) return;
+    layoutAll();
+    buildSvg();
+    paint();
   }
   buildSvg();
+  if (document.fonts) {
+    const fam = uiFont();
+    Promise.all([document.fonts.load(FONT.t(fam)), document.fonts.load(FONT.s(fam))])
+      .then(relayoutIfFontChanged, () => {});
+  }
 
   /* ---------- state + rendering ---------- */
   let selection = '';
@@ -616,7 +718,7 @@
       syncLegend();
       setTab('d');
       zi = 0; applyZoom();
-      fitLabels();
+      relayoutIfFontChanged();
       $('#tm-close').focus({preventScroll: true});
     }
     paint();
