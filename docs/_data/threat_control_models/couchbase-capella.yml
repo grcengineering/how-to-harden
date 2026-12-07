@@ -1,78 +1,111 @@
-scope: "Capella Operational cluster public access, Capella UI federation and Enterprise Service Plan cluster audit settings."
+scope: Capella Operational cluster public access, Capella UI federation and Enterprise Service Plan cluster audit settings.
 caveats:
-  - "UI federation requires a paid Support Plan. Database credentials have a separate authentication boundary. Cluster auditing requires the Enterprise Service Plan."
-  - "For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable."
-zones: ["Caller","Capella boundaries","Protected resources"]
+- UI federation requires a paid Support Plan. Database credentials have a separate authentication boundary. Cluster auditing
+  requires the Enterprise Service Plan.
+- For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome
+  supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable.
+zones: [Caller, Capella boundaries, Protected resources]
 nodes:
-  actor: {label: "Outside approval", kind: actor, zone: "Caller"}
-  network: {label: "Public IP boundary", kind: boundary, zone: "Capella boundaries"}
-  realm: {label: "UI identity realm", kind: identity, zone: "Capella boundaries"}
-  cluster: {label: "Operational cluster", kind: asset, zone: "Protected resources"}
-  console: {label: "Organization console", kind: asset, zone: "Protected resources"}
+  actor:
+    label: Outside approval
+    kind: actor
+    zone: Caller
+  network:
+    label: Public IP boundary
+    kind: boundary
+    zone: Capella boundaries
+  realm:
+    label: UI identity realm
+    kind: identity
+    zone: Capella boundaries
+  cluster:
+    label: Operational cluster
+    kind: asset
+    zone: Protected resources
+  console:
+    label: Organization console
+    kind: asset
+    zone: Protected resources
 edges:
-  actor-network: ["actor","network"]
-  network-cluster: ["network","cluster"]
-  actor-realm: ["actor","realm"]
-  realm-console: ["realm","console"]
+  actor-network: [actor, network]
+  network-cluster: [network, cluster]
+  actor-realm: [actor, realm]
+  realm-console: [realm, console]
 threats:
   t1:
-    title: "Unexpected public cluster reachability"
-    impact: "An overly broad active entry exposes the public cluster endpoint beyond approved client egress."
-    target: "cluster"
-    path: ["actor-network","network-cluster"]
-    mappings: []
+    title: Unexpected public cluster reachability
+    impact: An overly broad active entry exposes the public cluster endpoint beyond approved client egress.
+    target: cluster
+    path: [actor-network, network-cluster]
+    attack: []
+    atlas: []
   t2:
-    title: "Unmanaged console access"
-    impact: "An unintended realm or team mapping can grant a workforce identity access to the Capella console."
-    target: "console"
-    path: ["actor-realm","realm-console"]
-    mappings: ["T1078.004"]
+    title: Unmanaged console access
+    impact: An unintended realm or team mapping can grant a workforce identity access to the Capella console.
+    target: console
+    path: [actor-realm, realm-console]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t3:
-    title: "Unobserved database activity"
-    impact: "Cluster activity can escape later review when auditing is disabled or a relevant filterable event is omitted."
-    target: "cluster"
-    path: ["actor-network","network-cluster"]
-    mappings: []
+    title: Unobserved database activity
+    impact: Cluster activity can escape later review when auditing is disabled or a relevant filterable event is omitted.
+    target: cluster
+    path: [actor-network, network-cluster]
+    attack: []
+    atlas: []
 controls:
   '1.1':
     at: [network]
-    coverage: {t1: limits}
-    basis: "Active cluster allowlist entries restrict which public source addresses may reach the endpoint."
-    d3fend: ["D3-ITF"]
+    coverage:
+      t1: limits
+    basis: Active cluster allowlist entries restrict which public source addresses may reach the endpoint.
+    d3fend:
+    - id: D3-ITF
     monitoring:
       source: https://docs.couchbase.com/cloud/clusters/allow-ip-address.html
-      configuration: "The Capella administrator checks active CIDRs, expiry, owner and expected egress for one organization, project and cluster."
-      functional: "Correlate a prior client connection outcome with its actual translated egress and the entry effective at that time."
-      trigger: "On client egress migration or allowlist expiry."
-      failure: "A current entry permits an unapproved range on the public endpoint."
-      unknown: "Pending entries, private links and unknown NAT addresses prevent inference about this public path."
+      configuration: The Capella administrator checks active CIDRs, expiry, owner and expected egress for one organization,
+        project and cluster.
+      functional: Correlate a prior client connection outcome with its actual translated egress and the entry effective at
+        that time.
+      trigger: On client egress migration or allowlist expiry.
+      failure: A current entry permits an unapproved range on the public endpoint.
+      unknown: Pending entries, private links and unknown NAT addresses prevent inference about this public path.
       status: gap
   '1.2':
     at: [realm]
-    coverage: {t2: limits}
-    basis: "The federation realm and team mappings govern console sign-in and the roles assigned to IdP groups."
-    d3fend: ["D3-APA"]
+    coverage:
+      t2: limits
+    basis: The federation realm and team mappings govern console sign-in and the roles assigned to IdP groups.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://docs.couchbase.com/cloud/organizations/ui-auth/capella-ui-auth.html
-      configuration: "The Capella administrator reviews the IdP realm, group claims and Capella team-to-role mapping with the organization owner."
-      functional: "Match a prior federated console session and its effective role to the intended team."
-      trigger: "After IdP, realm or team changes."
-      failure: "An in-scope identity reaches the console with an unapproved role or route."
-      unknown: "An IdP assertion alone cannot establish Capella team mapping or database access."
+      configuration: The Capella administrator reviews the IdP realm, group claims and Capella team-to-role mapping with the
+        organization owner.
+      functional: Match a prior federated console session and its effective role to the intended team.
+      trigger: After IdP, realm or team changes.
+      failure: An in-scope identity reaches the console with an unapproved role or route.
+      unknown: An IdP assertion alone cannot establish Capella team mapping or database access.
       status: gap
   '1.3':
     at: [cluster]
-    coverage: {t3: detects}
-    basis: "Cluster auditing records non-filterable events when enabled. Filterable categories and user exemptions need separate review."
+    coverage:
+      t3: detects
+    basis: Cluster auditing records non-filterable events when enabled. Filterable categories and user exemptions need separate
+      review.
     d3fend: []
     monitoring:
       source: https://docs.couchbase.com/cloud/security/audit-management.html
-      configuration: "The Capella administrator records the auditEnabled flag for one cluster, then separately reviews enabled event IDs and exempt users with the data owner."
-      functional: "Match one known in-scope database event with the time and class in an existing audit export."
-      trigger: "After audit configuration changes and at each export review."
-      failure: "Auditing is disabled on the approved Enterprise cluster, or a required event class is excluded."
-      unknown: "A missing or stale flag is inconclusive. A true flag alone cannot show event delivery or filter coverage."
+      configuration: The Capella administrator records the auditEnabled flag for one cluster, then separately reviews enabled
+        event IDs and exempt users with the data owner.
+      functional: Match one known in-scope database event with the time and class in an existing audit export.
+      trigger: After audit configuration changes and at each export review.
+      failure: Auditing is disabled on the approved Enterprise cluster, or a required event class is excluded.
+      unknown: A missing or stale flag is inconclusive. A true flag alone cannot show event delivery or filter coverage.
       status: pack
       technique: monitor-couchbase-capella-1-3-audit-enabled
 guide_gaps:
-  - "The cluster audit switch does not establish downstream retention. The guide has no separate numbered retention verification control."
+- The cluster audit switch does not establish downstream retention. The guide has no separate numbered retention verification
+  control.

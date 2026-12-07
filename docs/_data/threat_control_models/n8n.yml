@@ -1,15 +1,12 @@
-scope: n8n instance authentication and project ownership, credential and node configuration, self-hosted network and
-  execution retention, and instance review.
+scope: n8n instance authentication and project ownership, credential and node configuration, self-hosted network and execution
+  retention, and instance review.
 caveats:
-- Instance configuration, workflow overrides, external secret stores and upstream access grants have separate owners.
-  Hosted services do not expose all self-hosted environment controls.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Instance configuration, workflow overrides, external secret stores and upstream access grants have separate owners. Hosted
+  services do not expose all self-hosted environment controls.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Workflow author or instance operator
@@ -52,77 +49,53 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: Access exceeds project authorization
     impact: An unintended identity can manage workflows outside its approved projects.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A workflow reaches services outside its approved boundary
     impact: Overbroad credentials, nodes or network access can expose protected resources.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Sensitive records persist or relevant changes escape review
     impact: Execution payload retention and missing audit evidence can impair confidentiality and accountability.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Instance enforcement applies to local sign-in. Federated authentication and project ownership require separate
       controls.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/manage-security-policies
-      configuration: From the effective Require two-factor authentication setting of one instance for password-based
-        users, retain only require_2fa. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the effective Require two-factor authentication setting of one instance for password-based users,
+        retain only require_2fa. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual enrollment, IdP sign-in assurance and project membership independently.
       trigger: Review monthly and after user, IdP or project changes.
       failure: The complete observation differs from the approved require_2fa for this subject.
@@ -131,104 +104,95 @@ controls:
       status: pack
       technique: monitor-n8n-1-1-require-2fa
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Project-scoped vaults limit which projects' credentials may reference them.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.n8n.io/administer/manage-credentials/use-external-secret-stores.md
-      configuration: From the documented scope of one external vault on an instance supporting project vaults, without
-        secret names or values, retain only vault_scope. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the documented scope of one external vault on an instance supporting project vaults, without secret
+        names or values, retain only vault_scope. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare effective provider grants and workflow credential sharing separately.
       trigger: Review before deployment and after node, vault or egress changes.
       failure: The complete observation differs from the approved vault_scope for this subject.
-      unknown: A vault's configured scope cannot establish the authority of the upstream principal. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A vault's configured scope cannot establish the authority of the upstream principal. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-n8n-2-1-vault-scope
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: This setting controls which node types the instance loads.
     d3fend: []
     monitoring:
       source: https://docs.n8n.io/deploy/host-n8n/configure-n8n/basic-configuration/use-environment-variables/nodes.md
-      configuration: From the complete resolved NODES_EXCLUDE list on one self-hosted worker class, with node types
-        mapped to stable aliases, retain only excluded_nodes. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the complete resolved NODES_EXCLUDE list on one self-hosted worker class, with node types mapped
+        to stable aliases, retain only excluded_nodes. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review worker consistency, permitted community packages and task-runner isolation separately.
       trigger: Review before deployment and after node, vault or egress changes.
       failure: The complete observation differs from the approved excluded_nodes for this subject.
-      unknown: Omitted defaults, divergent workers or an unresolved configuration source preclude an instance-wide
-        conclusion. An incomplete or stale capture is UNKNOWN.
+      unknown: Omitted defaults, divergent workers or an unresolved configuration source preclude an instance-wide conclusion.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-n8n-2-2-excluded-nodes
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: n8n supports application-level checks on outbound requests with separately configurable exceptions.
     d3fend: []
     monitoring:
       source: https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/enable-ssrf-protection.md
-      configuration: From the resolved N8N_SSRF_PROTECTION_ENABLED flag for one self-hosted deployment, retain only
-        ssrf_protection_enabled. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the resolved N8N_SSRF_PROTECTION_ENABLED flag for one self-hosted deployment, retain only ssrf_protection_enabled.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review allowed destinations, network decisions and webhook authentication independently.
       trigger: Review before deployment and after node, vault or egress changes.
       failure: The complete observation differs from the approved ssrf_protection_enabled for this subject.
-      unknown: A positive boolean alone cannot establish allowed ranges or inbound authentication. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A positive boolean alone cannot establish allowed ranges or inbound authentication. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-n8n-3-1-ssrf-protection-enabled
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: These settings influence persisted execution history.
     d3fend: []
     monitoring:
       source: https://docs.n8n.io/deploy/host-n8n/configure-n8n/basic-configuration/use-environment-variables/executions.md
-      configuration: From the effective save-on-success, save-on-error and pruning settings for the selected self-hosted
-        deployment, retain only save_on_success, save_on_error, prune_enabled. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the effective save-on-success, save-on-error and pruning settings for the selected self-hosted deployment,
+        retain only save_on_success, save_on_error, prune_enabled. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Review per-workflow overrides and actual deletion against the independently approved retention period.
       trigger: Review weekly and after workflow or retention changes.
-      failure: The complete observation differs from the approved save_on_success, save_on_error, prune_enabled for
-        this subject.
-      unknown: Unresolved configuration precedence or a different storage backend leaves effective retention unknown.
-        An incomplete or stale capture is UNKNOWN.
+      failure: The complete observation differs from the approved save_on_success, save_on_error, prune_enabled for this subject.
+      unknown: Unresolved configuration precedence or a different storage backend leaves effective retention unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-n8n-3-2-save-on-success-save-on-error-prune-enabled
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: The native security audit reports identified risks within its documented categories.
     d3fend: []
     monitoring:
       source: https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/run-security-audits.md
-      configuration: The owner reviews the operator's most recent instance audit findings, deployed version inventory
-        and applicable external audit delivery record, with no payloads against the signed-off case scope.
+      configuration: The owner reviews the operator's most recent instance audit findings, deployed version inventory and
+        applicable external audit delivery record, with no payloads against the signed-off case scope.
       functional: Reconcile remediation and event delivery to known changes and vendor security releases.
       trigger: Review weekly and after workflow or retention changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the operator's most recent
-        instance audit findings, deployed version inventory and applicable external audit delivery record, with no
-        payloads.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the operator's most recent instance
+        audit findings, deployed version inventory and applicable external audit delivery record, with no payloads.
       unknown: A past audit or an empty category cannot establish continuous observation of every workflow.
       status: gap
 guide_gaps:
-- Recent n8n releases support environment-managed instance security policy. No standalone guide control reconciles
-  ownership conflicts between environment and UI. https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/manage-security-policies
+- Recent n8n releases support environment-managed instance security policy. No standalone guide control reconciles ownership
+  conflicts between environment and UI. https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/manage-security-policies

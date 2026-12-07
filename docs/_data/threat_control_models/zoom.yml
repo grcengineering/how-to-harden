@@ -1,12 +1,9 @@
 scope: Account identity, client versions, meetings, Zoom Phone, Marketplace, cloud recordings, Team Chat and administrative
   reports.
 caveats:
-- Evidence is product- and entitlement-specific. Dashboard counts, a scheduled meeting, an account flag and an effective
-  host decision answer different questions.
-zones:
-- Caller
-- Control boundary
-- Product
+- Evidence is product- and entitlement-specific. Dashboard counts, a scheduled meeting, an account flag and an effective host
+  decision answer different questions.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Outside approved scope
@@ -53,92 +50,67 @@ nodes:
     kind: asset
     zone: Product
 edges:
-  cross-1:
-  - actor
-  - boundary-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - boundary-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - boundary-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - boundary-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - boundary-5
-  reach-5:
-  - boundary-5
-  - asset-5
+  cross-1: [actor, boundary-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, boundary-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, boundary-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, boundary-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, boundary-5]
+  reach-5: [boundary-5, asset-5]
 threats:
   t1:
     title: A member or client remains outside policy
     impact: An ungoverned account or client can retain workspace access.
     target: asset-1
-    path:
-    - cross-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Meeting or voice communications exceed the approved boundary
     impact: An unapproved participant, endpoint capability or unprotected voicemail can expose a conversation.
     target: asset-2
-    path:
-    - cross-2
-    - reach-2
-    mappings: []
+    path: [cross-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A delegated integration remains overprivileged
     impact: An unapproved app grant can continue to expose account data.
     target: asset-3
-    path:
-    - cross-3
-    - reach-3
-    mappings:
-    - T1550.001
+    path: [cross-3, reach-3]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
   t4:
     title: Retained content reaches an unintended audience
     impact: Recordings or external chat messages can remain accessible beyond the intended conversation.
     target: asset-4
-    path:
-    - cross-4
-    - reach-4
-    mappings: []
+    path: [cross-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: A policy change lacks a usable record
     impact: An incomplete operation report limits investigation of account changes.
     target: asset-5
-    path:
-    - cross-5
-    - reach-5
-    mappings: []
+    path: [cross-5, reach-5]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Federated authentication can require a factor at the IdP.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://developers.zoom.us/docs/api/users/
-      configuration: The responsible administrator reviews the selected user’s associated login types and the IdP factor
-        policy.
+      configuration: The responsible administrator reviews the selected user’s associated login types and the IdP factor policy.
       functional: Reconcile a previous Zoom sign-in with its IdP factor decision.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the captured user has a different set of login types than approved.
@@ -147,13 +119,12 @@ controls:
       status: pack
       technique: monitor-zoom-1-1-linked-signin-types
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Account user roles limit who can manage users and settings.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developers.zoom.us/docs/api/users/
       configuration: The responsible administrator reviews the member’s account ID, role ID and lifecycle assignment.
@@ -164,31 +135,28 @@ controls:
       status: pack
       technique: monitor-zoom-1-2-member-role
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Minimum client enforcement limits access from older client builds.
     d3fend: []
     monitoring:
       source: https://developers.zoom.us/docs/api/accounts/
-      configuration: The responsible administrator reviews the minimum version by platform under System Updates; sample
-        a Dashboard version with a positive observed count.
+      configuration: The responsible administrator reviews the minimum version by platform under System Updates; sample a
+        Dashboard version with a positive observed count.
       functional: Reconcile a prior forced update or sign-out with the client build and its applicable requirement.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when a sampled build reported in use is absent from the independently approved build inventory.
-      unknown: Evidence is insufficient when dashboard counts alone cannot establish the configured floor or admission
-        decision.
+      unknown: Evidence is insufficient when dashboard counts alone cannot establish the configured floor or admission decision.
       status: pack
       technique: monitor-zoom-1-3-observed-client-build
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A waiting room adds a host-controlled admission boundary.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.zoom.us/docs/api/meetings/
       configuration: The responsible administrator reviews the waiting-room flag for the named meeting and separate passcode
@@ -196,13 +164,12 @@ controls:
       functional: Reconcile a previous admission decision with the intended participant scope.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the sampled waiting-room setting differs or the required passcode policy is disabled.
-      unknown: Evidence is insufficient when a waiting-room flag cannot establish passcode protection, bypass rules or
-        actual host admissions.
+      unknown: Evidence is insufficient when a waiting-room flag cannot establish passcode protection, bypass rules or actual
+        host admissions.
       status: pack
       technique: monitor-zoom-2-1-meeting-waiting-room
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Meeting encryption selection limits who can decrypt covered communications.
@@ -213,21 +180,19 @@ controls:
       functional: Reconcile a prior meeting’s recorded encryption indicator with its approved sensitivity class.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the sampled meeting uses a different encryption mode than approved.
-      unknown: Evidence is insufficient when a scheduled meeting setting cannot attest negotiated protection for every
-        participant.
+      unknown: Evidence is insufficient when a scheduled meeting setting cannot attest negotiated protection for every participant.
       status: pack
       technique: monitor-zoom-2-2-meeting-encryption
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Advanced voicemail encryption protects eligible Zoom Phone voicemail.
     d3fend: []
     monitoring:
       source: https://developers.zoom.us/docs/api/phone/
-      configuration: The responsible administrator reviews the advanced_encryption flag and Power Pack entitlement for
-        the affected phone user.
+      configuration: The responsible administrator reviews the advanced_encryption flag and Power Pack entitlement for the
+        affected phone user.
       functional: Reconcile prior voicemail handling with the applicable policy, client version and entitlement.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the encryption switch differs or an intended recipient lacks its required entitlement.
@@ -235,54 +200,49 @@ controls:
       status: pack
       technique: monitor-zoom-2-3-voicemail-encryption
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Disabling and locking remote control reduces exposure to participant endpoint control.
     d3fend: []
     monitoring:
       source: https://developers.zoom.us/docs/api/accounts/
-      configuration: The responsible administrator reviews time-aligned account settings and lock_settings captures for
-        in_meeting.remote_control.
+      configuration: The responsible administrator reviews time-aligned account settings and lock_settings captures for in_meeting.remote_control.
       functional: Reconcile a historical meeting configuration for a covered host with the effective account lock.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the captured setting is on or the sampled lock permits override.
-      unknown: Evidence is insufficient when remote_support is distinct from remote_control; the setting alone cannot
-        prove its lock.
+      unknown: Evidence is insufficient when remote_support is distinct from remote_control; the setting alone cannot prove
+        its lock.
       status: pack
       technique: monitor-zoom-2-4-remote-control-disabled
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Marketplace preapproval limits member installation of apps.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.zoom.us/docs/api/marketplace/
-      configuration: 'The Marketplace admin reviews preapproval rules and the named app’s request history. Retain only
-        the request user ID, request time and status. Vendor configuration reference: https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0062300'
+      configuration: 'The Marketplace admin reviews preapproval rules and the named app’s request history. Retain only the
+        request user ID, request time and status. Vendor configuration reference: https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0062300'
       functional: Match one prior app request to its independent approval record, then reconcile installations separately.
       trigger: After a related policy or assignment change and monthly.
       failure: The sampled request status differs from its independent decision.
-      unknown: A request listing is filtered by status. An omitted request cannot establish rejection or whether another
-        installation received prior approval.
+      unknown: A request listing is filtered by status. An omitted request cannot establish rejection or whether another installation
+        received prior approval.
       status: pack
       technique: monitor-zoom-3-1-app-request-status
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Grant review and deauthorization constrain delegated application access.
     d3fend: []
     monitoring:
       source: https://developers.zoom.us/docs/api/marketplace/
-      configuration: 'The app owner compares the named Marketplace app’s declared permission names with the approved
-        application design; review installed grants and token retirement separately. Vendor configuration reference:
-        https://developers.zoom.us/docs/integrations/oauth/'
+      configuration: 'The app owner compares the named Marketplace app’s declared permission names with the approved application
+        design; review installed grants and token retirement separately. Vendor configuration reference: https://developers.zoom.us/docs/integrations/oauth/'
       functional: Reconcile a past revocation with the application’s deauthorization record and the account owner’s grant
         inventory.
       trigger: After a related policy or assignment change and monthly.
@@ -291,25 +251,22 @@ controls:
       status: pack
       technique: monitor-zoom-3-2-app-permission-names
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Customer-managed keys can control access to covered Zoom content at rest.
     d3fend: []
     monitoring:
       source: https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0065902
-      configuration: The responsible administrator reviews CMK enrollment, supported content classes and approved AWS
-        KMS key lifecycle.
+      configuration: The responsible administrator reviews CMK enrollment, supported content classes and approved AWS KMS
+        key lifecycle.
       functional: Reconcile a prior key-use or rotation record with the covered Zoom workload.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the key or protected content scope differs from approval.
-      unknown: Evidence is insufficient when key existence alone does not establish Zoom enrollment or coverage for a
-        recording.
+      unknown: Evidence is insufficient when key existence alone does not establish Zoom enrollment or coverage for a recording.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Recording authentication limits access to cloud recording viewers.
@@ -321,22 +278,20 @@ controls:
       functional: Reconcile a prior recording view with the viewer authorization in force.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the account authentication setting differs from approval.
-      unknown: Evidence is insufficient when a general setting cannot establish the audience for a specific existing
-        recording.
+      unknown: Evidence is insufficient when a general setting cannot establish the audience for a specific existing recording.
       status: pack
       technique: monitor-zoom-4-2-recording-authentication
   '4.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: External collaboration rules constrain which organizations can join Team Chat.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.zoom.us/docs/api/chat/
-      configuration: The responsible administrator reviews the named partner’s custom settings and approval requirement
-        for joining its channels.
+      configuration: The responsible administrator reviews the named partner’s custom settings and approval requirement for
+        joining its channels.
       functional: Reconcile a historical external join with the correct partner approval.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the sampled custom join-approval flag differs.
@@ -344,8 +299,7 @@ controls:
       status: pack
       technique: monitor-zoom-4-3-external-join-approval
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: Operation logs support review of administrative actions.
@@ -356,10 +310,10 @@ controls:
       functional: Reconcile a known administrative change with the operation category at its recorded time.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the unique sampled record reports a different category.
-      unknown: Evidence is insufficient when multiple operations at the same timestamp or missing report entitlement
-        make attribution uncertain.
+      unknown: Evidence is insufficient when multiple operations at the same timestamp or missing report entitlement make
+        attribution uncertain.
       status: pack
       technique: monitor-zoom-5-1-operation-category
 guide_gaps:
-- Zoom Phone documents licensing and client prerequisites for advanced voicemail encryption. The guide has no separate
-  numbered review for users that do not inherit this protection.
+- Zoom Phone documents licensing and client prerequisites for advanced voicemail encryption. The guide has no separate numbered
+  review for users that do not inherit this protection.

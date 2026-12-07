@@ -1,11 +1,8 @@
 scope: BambooHR sign-in, access levels, integrations, employee-field disclosure, reports and access reviews.
 caveats:
-- Access-level exports and webhook reads are scoped to the account and caller. Use pseudonyms and field names only. A
-  receiver-side signature decision requires separate evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Access-level exports and webhook reads are scoped to the account and caller. Use pseudonyms and field names only. A receiver-side
+  signature decision requires separate evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity or integration outside its approved HR scope
@@ -60,89 +57,57 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: A user retains unintended HR access
     impact: A sign-in exception or excess access level widens access to employee records.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: An integration receives more than its approved scope
     impact: Overbroad grants or webhook destinations expose changes in employee data.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: HR information reaches an unintended reader
     impact: Excess field access or a shared report exposes restricted information.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: A change in HR authority goes unnoticed
     impact: An unreviewed assignment can persist after duties change.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Federated sign-in and local two-step login cover different authentication routes.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://help.bamboohr.com/s/article/1328496
       configuration: Identity owner records SSO assignment, IdP factors and whether BambooHR email/password remains available.
@@ -152,17 +117,16 @@ controls:
       unknown: The vendor distinguishes the two routes. A tenant-wide effective factor export was not verified.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Assigned access levels determine which HR permissions a person receives.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://www.bamboohr.com/product-updates/access-level-permissions-and-history-updates
-      configuration: HR administrator compares the complete assigned-level set for one pseudonymized account from the
-        Assignments export with an independent approval.
+      configuration: HR administrator compares the complete assigned-level set for one pseudonymized account from the Assignments
+        export with an independent approval.
       functional: Review the Permissions export and an authorized effective-access case for the same account.
       trigger: At role changes and monthly.
       failure: The assigned levels differ or the resulting rights exceed the approved duties.
@@ -170,16 +134,15 @@ controls:
       status: pack
       technique: monitor-bamboohr-1-2-assigned-levels
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: OAuth permits a tenant integration to request a defined grant.
     d3fend: []
     monitoring:
       source: https://documentation.bamboohr.com/docs/getting-started.md
-      configuration: Integration owner records the issued scope field from a successful authorization for one app and
-        company. Remove all token values.
+      configuration: Integration owner records the issued scope field from a successful authorization for one app and company.
+        Remove all token values.
       functional: Compare the actual user permissions and past resource use with that grant.
       trigger: On grants, app upgrades and monthly.
       failure: The issued scope set differs or retained use exceeds the permitted purpose.
@@ -187,8 +150,7 @@ controls:
       status: pack
       technique: monitor-bamboohr-2-1-issued-scopes
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Reviewing each app grant limits third-party access to approved HR functions.
@@ -204,8 +166,7 @@ controls:
       status: pack
       technique: monitor-bamboohr-2-2-partner-offline-access
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: An authenticated receiver can reject unauthenticated webhook deliveries before processing.
@@ -214,24 +175,23 @@ controls:
       source: https://documentation.bamboohr.com/docs/webhooks.md
       configuration: Receiver owner records the expected signing implementation, destination and rotation procedure without
         retaining a private key or message.
-      functional: Reconcile a previous receiver decision with a delivery reference and processing disposition, without
-        event content.
+      functional: Reconcile a previous receiver decision with a delivery reference and processing disposition, without event
+        content.
       trigger: After receiver changes and weekly.
       failure: A delivery recorded as unauthenticated was accepted for processing.
-      unknown: A webhook setting or HTTPS URL cannot demonstrate signature verification. A standardized receiver verdict
-        was not confirmed.
+      unknown: A webhook setting or HTTPS URL cannot demonstrate signature verification. A standardized receiver verdict was
+        not confirmed.
       status: gap
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The creator’s access level bounds what a permissioned webhook can monitor.
     d3fend: []
     monitoring:
       source: https://documentation.bamboohr.com/docs/permissioned-webhooks
-      configuration: Integration owner binds the authenticated owner and hook ID to its approved monitored-field set
-        in a scoped read.
+      configuration: Integration owner binds the authenticated owner and hook ID to its approved monitored-field set in a
+        scoped read.
       functional: Review owner lifecycle, current access level and the field names actually delivered from a prior event.
       trigger: On owner departure, permission edits and weekly.
       failure: Monitored fields differ or a delivered field falls outside the approval.
@@ -239,54 +199,49 @@ controls:
       status: pack
       technique: monitor-bamboohr-2-4-webhook-fields
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Caller permissions limit the fields returned for an employee request.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://documentation.bamboohr.com/reference/get-employee
-      configuration: Data steward approves a fixed requested-field set, caller, subject class and permitted response
-        names. Discard all values before review.
-      functional: Compare the returned field-name set of an existing complete successful response with the independently
-        authorized set.
+      configuration: Data steward approves a fixed requested-field set, caller, subject class and permitted response names.
+        Discard all values before review.
+      functional: Compare the returned field-name set of an existing complete successful response with the independently authorized
+        set.
       trigger: When permissions or request fields change and monthly.
       failure: A projected field set differs from the approved observation.
       unknown: An omitted field is ambiguous without the original request, caller scope and record context.
       status: pack
       technique: monitor-bamboohr-3-1-visible-fields
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Report sharing depends on the recipient’s underlying field access.
     d3fend: []
     monitoring:
       source: https://www.bamboohr.com/product-updates/know-what-fields-are-required-when-sharing-a-report
-      configuration: Report owner records the recipient audience, included fields and permission changes made to enable
-        sharing.
-      functional: Reconcile a previous share with the recipient's actual access and authorization for each sensitive
-        field.
+      configuration: Report owner records the recipient audience, included fields and permission changes made to enable sharing.
+      functional: Reconcile a previous share with the recipient's actual access and authorization for each sensitive field.
       trigger: On sharing or level changes and quarterly.
       failure: A recipient can view a field outside the approved audience.
       unknown: No complete typed recipient-and-effective-field report was confirmed for this review.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Access Level History can expose privilege changes for investigation.
     d3fend: []
     monitoring:
       source: https://www.bamboohr.com/product-updates/access-level-permissions-and-history-updates
-      configuration: Security owner records review scope, access-level history coverage and the login evidence available
-        in this edition.
-      functional: Match a known administrative assignment with the timeline entry and reviewer disposition. Review login
-        history separately.
+      configuration: Security owner records review scope, access-level history coverage and the login evidence available in
+        this edition.
+      functional: Match a known administrative assignment with the timeline entry and reviewer disposition. Review login history
+        separately.
       trigger: Weekly and after administrative changes.
       failure: A known assignment remains unexplained or an overdue review lacks a disposition.
       unknown: Access-level history does not establish complete login or sensitive-record access coverage.

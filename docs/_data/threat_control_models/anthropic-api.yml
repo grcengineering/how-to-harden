@@ -1,14 +1,11 @@
 scope: Claude Console API workspaces, workload federation and Managed Agents, with separate AWS administration.
 caveats:
-- Organization keys, workspace keys and AWS IAM principals have different authority. Enterprise chat settings cannot
-  establish API retention.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Organization keys, workspace keys and AWS IAM principals have different authority. Enterprise chat settings cannot establish
+  API retention.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Workload outside its approved assignment
@@ -75,112 +72,72 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
 threats:
   t1:
     title: A standing grant outlives its owner
     impact: An integration retains authority beyond the approved duty.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Access crosses environments
     impact: A nonproduction principal gains production authority.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Processing falls outside the approved data boundary
     impact: Storage, inference or retention differs from the data owner's approval.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Delegation widens access
     impact: An environment reaches services outside the agent's intended authority.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: Use exceeds allocation
     impact: Incomplete accounting or limits can conceal spend beyond budget.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Key metadata distinguishes principal and scope.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://platform.claude.com/docs/en/api/http/beta/organization/api_keys/list
-      configuration: From a complete, authorized record of Admin API Console key scope type, retain only type. Resolve
-        identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Admin API Console key scope type, retain only type. Resolve identifiers
+        to stable case-local aliases before projection. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile the principal's effective workspace access.
       trigger: Weekly and on key or issuer changes.
       failure: The observed type differs from the separate approval for this Console key scope type record.
@@ -188,76 +145,70 @@ controls:
       status: pack
       technique: monitor-anthropic-api-1-1-key-scope
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: An active key can have an explicit expiry or none.
     d3fend: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/api-keys#key-expiration
-      configuration: From a complete, authorized record of Admin API expiry presence on one active key, retain only
-        has_expiration. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Admin API expiry presence on one active key, retain only has_expiration.
+        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare the actual expiry date with the owner's deadline and the predecessor's retirement record.
       trigger: Weekly and on key or issuer changes.
-      failure: The observed has_expiration differs from the separate approval for this expiry presence on one active
-        key record.
-      unknown: Missing expires_at is unknown; a finite lifetime alone does not establish timely rotation. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed has_expiration differs from the separate approval for this expiry presence on one active key record.
+      unknown: Missing expires_at is unknown; a finite lifetime alone does not establish timely rotation. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-anthropic-api-1-2-key-expiry
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Federation rules bind trusted issuers to workload identities.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/workload-identity-federation
-      configuration: From a complete, authorized record of Console federation rule issuer and service account aliases,
-        retain only issuer_alias, principal_alias. Resolve identifiers to stable case-local aliases before projection.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From a complete, authorized record of Console federation rule issuer and service account aliases, retain
+        only issuer_alias, principal_alias. Resolve identifiers to stable case-local aliases before projection. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a retained issuer decision and its subject conditions and granted lifetime.
       trigger: Weekly and on key or issuer changes.
-      failure: The observed issuer_alias, principal_alias differs from the separate approval for this Console federation
-        rule issuer and service account aliases record.
-      unknown: Fallback credentials and unreviewed claim predicates remain outside the binding check. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed issuer_alias, principal_alias differs from the separate approval for this Console federation rule
+        issuer and service account aliases record.
+      unknown: Fallback credentials and unreviewed claim predicates remain outside the binding check. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-anthropic-api-1-3-issuer-binding
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Workspaces partition API resources and direct membership.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/workspaces
-      configuration: From a complete, authorized record of Admin API complete list of nonarchived organization workspace
-        aliases, retain only workspaces. Resolve identifiers to stable case-local aliases before projection. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Admin API complete list of nonarchived organization workspace aliases,
+        retain only workspaces. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile each environment and owner with the independently approved production register.
       trigger: Monthly and on workspace or IAM changes.
-      failure: The observed workspaces differs from the separate approval for this of nonarchived organization workspace
-        aliases record.
-      unknown: A missing final page or unresolved default workspace leaves segmentation unknown. An incomplete or
-        stale capture is UNKNOWN.
+      failure: The observed workspaces differs from the separate approval for this of nonarchived organization workspace aliases
+        record.
+      unknown: A missing final page or unresolved default workspace leaves segmentation unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-anthropic-api-2-1-active-workspaces
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Workspace roles are separate from organization-level access.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/workspaces
       configuration: From a complete, authorized record of Admin API named workspace member role, retain only role_alias.
@@ -270,8 +221,7 @@ controls:
       status: pack
       technique: monitor-anthropic-api-2-2-member-role
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Claude Platform on AWS has a separate regional organization and IAM authority.
@@ -286,28 +236,26 @@ controls:
       unknown: A direct Claude Console record does not establish effective AWS permissions.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Permitted inference geographies and workspace storage geography are distinct.
     d3fend: []
     monitoring:
       source: https://platform.claude.com/docs/en/api/http/organization/workspaces
-      configuration: From one authorized read of the named workspace, retain only the allowed_inference_geos decision.
-        Project a sorted explicit list as us, global or global+us. Preserve the literal unrestricted value separately.
-        An empty list or unknown value is indeterminate. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one authorized read of the named workspace, retain only the allowed_inference_geos decision. Project
+        a sorted explicit list as us, global or global+us. Preserve the literal unrestricted value separately. An empty list
+        or unknown value is indeterminate. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review actual processing regions for eligible workloads and assess storage separately.
       trigger: On model, feature or key changes and monthly.
       failure: Fail when the projected geographic permission differs from the independent workspace baseline.
-      unknown: An unsupported model or missing geography list leaves processing unresolved. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: An unsupported model or missing geography list leaves processing unresolved. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-anthropic-api-3-1-inference-regions
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Retention eligibility varies by feature and commercial arrangement.
@@ -322,48 +270,44 @@ controls:
       unknown: An organization ZDR flag cannot establish deletion in every feature.
       status: gap
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Eligible API workspaces can bind a customer-managed key.
     d3fend: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/cmek
-      configuration: From a complete, authorized record of Console workspace customer-managed key binding, retain
-        only policy_alias. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Console workspace customer-managed key binding, retain only policy_alias.
+        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review provider key availability and the covered data classes separately.
       trigger: On model, feature or key changes and monthly.
-      failure: The observed policy_alias differs from the separate approval for this Console workspace customer-managed
-        key binding record.
-      unknown: An organization-level flag cannot establish this workspace binding. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed policy_alias differs from the separate approval for this Console workspace customer-managed key
+        binding record.
+      unknown: An organization-level flag cannot establish this workspace binding. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-anthropic-api-3-3-key-binding
   '3.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Managed Agents networking distinguishes package-manager access from other egress.
     d3fend: []
     monitoring:
       source: https://platform.claude.com/docs/en/managed-agents/environments
-      configuration: From a complete, authorized record of Managed Agents environment allow_package_managers setting,
-        retain only allow_package_managers. Resolve identifiers to stable case-local aliases before projection. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Managed Agents environment allow_package_managers setting, retain
+        only allow_package_managers. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing egress decisions and the agent's distinct tool approvals.
       trigger: Weekly and on environment revision.
       failure: The observed allow_package_managers differs from the separate approval for this Managed Agents environment
         allow_package_managers setting record.
-      unknown: Self-hosted environments and omitted policies do not establish managed networking behavior. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Self-hosted environments and omitted policies do not establish managed networking behavior. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-anthropic-api-3-4-package-network
   '4.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: Analytics cost buckets depend on attribution filters, time boundary and monetary units.
@@ -378,23 +322,21 @@ controls:
       unknown: Partial pages, an open bucket or uncertain currency units prevent a valid comparison.
       status: gap
   '4.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Workspace rate limits can differ by model group and limiter.
     d3fend: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/rate-limits-api
-      configuration: From a complete, authorized record of Admin API workspace request-rate limit for one model group,
-        retain only requests_per_minute. Resolve identifiers to stable case-local aliases before projection. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Admin API workspace request-rate limit for one model group, retain
+        only requests_per_minute. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Check retained limit decisions and monthly spend caps separately.
       trigger: Daily after metering settles and on limit changes.
-      failure: The observed requests_per_minute differs from the separate approval for this workspace request-rate
-        limit for one model group record.
-      unknown: Token limits and other groups cannot stand in for requests per minute. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed requests_per_minute differs from the separate approval for this workspace request-rate limit for
+        one model group record.
+      unknown: Token limits and other groups cannot stand in for requests per minute. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-anthropic-api-4-2-request-limiter
 guide_gaps:

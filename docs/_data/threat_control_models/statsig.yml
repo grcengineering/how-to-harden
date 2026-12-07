@@ -1,15 +1,12 @@
-scope: Statsig organization identity, project configuration and change review, client capture, external integrations
-  and data lifecycle.
+scope: Statsig organization identity, project configuration and change review, client capture, external integrations and data
+  lifecycle.
 caveats:
-- Strict SSO leaves an Owner recovery exception. Warehouse Native, hosted data, MCP and client SDK state have distinct
-  evidence owners. No replay, key values, audiences or end-user identifiers are required.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Strict SSO leaves an Owner recovery exception. Warehouse Native, hosted data, MCP and client SDK state have distinct evidence
+  owners. No replay, key values, audiences or end-user identifiers are required.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Project member, workload or SDK outside approved scope
@@ -88,228 +85,173 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  cross-6: [actor, entry-6]
+  reach-6: [boundary-6, asset-6]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
+  apply-6: [entry-6, boundary-6]
 threats:
   t1:
     title: An unintended member retains project access
     impact: A former or unapproved principal can administer configuration.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A workload receives excess capability
     impact: An SDK or assistant gains authority beyond its approved use.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An unreviewed change reaches an environment
     impact: A feature behaves outside its approved release decision.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Client collection exceeds approval
     impact: Personal attributes or session detail reach unauthorized destinations.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: An integration exposes a broader audience
     impact: Telemetry or operational metadata reaches unintended recipients.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
   t6:
     title: A record of change or removal is incomplete
     impact: The reviewer cannot substantiate the outcome.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    path: [cross-6, apply-6, reach-6]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Enterprise OIDC connects the organization. Strict SSO is project-specific and excludes the Owner.
     d3fend: []
     monitoring:
       source: https://docs.statsig.com/access-management/sso/overview
-      configuration: Record the project Strict SSO setting and review the documented Owner recovery path with the
-        identity owner. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: Record the project Strict SSO setting and review the documented Owner recovery path with the identity
+        owner. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Reconcile a retained non-Owner login and an independent review of Owner recovery.
       trigger: Weekly and after SSO or Owner changes.
       failure: Strict SSO differs from approval or an unapproved route was used.
-      unknown: The project flag cannot prove IdP MFA or recovery credential custody. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: The project flag cannot prove IdP MFA or recovery credential custody. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-statsig-1-1-strict-sso
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Project visibility limits joining. Closing a project does not revoke its existing assignments.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.statsig.com/api-reference/settings/get-project-settings
-      configuration: A permitted Console reader records data.visibility from the selected project settings and reviews
-        existing roles separately. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
+      configuration: A permitted Console reader records data.visibility from the selected project settings and reviews existing
+        roles separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Reconcile membership and per-type permissions with the approved effective project population.
       trigger: On project creation and role or visibility changes.
       failure: Visibility differs or an unapproved member retains access.
-      unknown: The visibility enum leaves existing members, shared key authority and custom permissions unresolved.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: The visibility enum leaves existing members, shared key authority and custom permissions unresolved. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-statsig-1-2-project-visibility
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SCIM aliases map a directory group onto a specific project and role.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.statsig.com/access-management/scim/concepts
-      configuration: The identity owner reconciles the selected group alias, target role and project, followed by
-        the actual membership after a removal.
+      configuration: The identity owner reconciles the selected group alias, target role and project, followed by the actual
+        membership after a removal.
       functional: Match a previous deprovisioning decision to project seat removal and outstanding personal credentials.
       trigger: On group renames, role changes and each leaver event.
       failure: An alias resolves to an unintended grant or the leaver retains membership.
-      unknown: A group name alone cannot establish membership or personal-key retirement. The complete cross-system
-        reconciliation remains manual.
+      unknown: A group name alone cannot establish membership or personal-key retirement. The complete cross-system reconciliation
+        remains manual.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Key type, environments and scopes bound different classes of Statsig credentials.
     d3fend: []
     monitoring:
       source: https://docs.statsig.com/api-reference/keys/list-keys
-      configuration: A project key custodian selects a known key row and strips key values before review. Compare
-        type, complete scopes and environment labels. Review Target App associations separately. The case owner binds
-        the selected row to its approved key alias outside the capture. The three compared fields are metadata only.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: A project key custodian selects a known key row and strips key values before review. Compare type, complete
+        scopes and environment labels. Review Target App associations separately. The case owner binds the selected row to
+        its approved key alias outside the capture. The three compared fields are metadata only. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile a prior use and its target resources with the approved workload boundary.
       trigger: At key creation, rotation or workload transfer and weekly.
       failure: The key class, environment or scope list differs from approval or its actual audience is broader.
-      unknown: Missing environment data, unknown scope syntax and ambiguous Target App dependencies require review.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Missing environment data, unknown scope syntax and ambiguous Target App dependencies require review. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-statsig-2-1-key-boundaries
   '2.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
-    basis: Browser logging and storage options limit different portions of SDK behavior. Disabled logging can still
-      buffer events.
+    basis: Browser logging and storage options limit different portions of SDK behavior. Disabled logging can still buffer
+      events.
     d3fend: []
     monitoring:
       source: https://docs.statsig.com/client/javascript-sdk
-      configuration: The application owner reviews explicit disableStorage and loggingEnabled values for the approved
-        pre-consent web build. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
-      functional: Review the deployed consent boundary, buffered-event handling and placement of private attributes
-        using existing design evidence.
+      configuration: The application owner reviews explicit disableStorage and loggingEnabled values for the approved pre-consent
+        web build. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review the deployed consent boundary, buffered-event handling and placement of private attributes using
+        existing design evidence.
       trigger: At every web SDK or consent release.
       failure: Either setting differs or existing release evidence shows private fields also present in logged fields.
-      unknown: Options do not establish consent, absence of evaluation traffic, or erasure of pre-existing local state.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Options do not establish consent, absence of evaluation traffic, or erasure of pre-existing local state. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-statsig-2-2-web-sdk-options
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A project can require reviews while allowing specified roles to self-approve or bypass them.
     d3fend: []
     monitoring:
       source: https://docs.statsig.com/guides/setting-up-reviews
-      configuration: The project admin records the project-wide review requirement and checks designated reviewers
-        and environment-specific bypasses separately. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: The project admin records the project-wide review requirement and checks designated reviewers and environment-specific
+        bypasses separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Match a past published change to a distinct authorized approver and the actual publication record.
       trigger: On review, environment or reviewer changes.
       failure: The setting differs or an independently reviewed change was published without its required approval.
@@ -317,19 +259,16 @@ controls:
       status: pack
       technique: monitor-statsig-3-1-review-requirement
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The webhook master switch, creation validation and edit validation are independently configured.
     d3fend: []
     monitoring:
       source: https://docs.statsig.com/guides/pre-commit-webhooks
-      configuration: The project owner reviews all three switches for an entitled project and verifies receiver identity
-        separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Reconcile a retained creation and edit verdict with the committed resource and independent receiver
-        record.
+      configuration: The project owner reviews all three switches for an entitled project and verifies receiver identity separately.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile a retained creation and edit verdict with the committed resource and independent receiver record.
       trigger: After endpoint, workflow gate or authentication changes.
       failure: A switch differs from approval or a published change lacks its expected authenticated verdict.
       unknown: A matching workflow does not authenticate callbacks or prove coverage of every resource type. An incomplete
@@ -337,17 +276,15 @@ controls:
       status: pack
       technique: monitor-statsig-3-2-webhook-workflows
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: Entity history shows changes to that entity. References and independent writers can change its effective
-      behavior.
+    basis: Entity history shows changes to that entity. References and independent writers can change its effective behavior.
     d3fend: []
     monitoring:
       source: https://docs.statsig.com/guides/config-history
-      configuration: A release reviewer reconstructs the gate and segment dependencies, writer ownership and versions
-        for one published change.
+      configuration: A release reviewer reconstructs the gate and segment dependencies, writer ownership and versions for
+        one published change.
       functional: Reconcile the effective dependency versions and publication evidence with the approved release.
       trigger: At each dependency, IaC writer or rollback change.
       failure: An unapproved writer or dependency changed effective behavior.
@@ -355,37 +292,34 @@ controls:
         review.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Replay baseline masking and selector overrides govern different parts of recorded pages.
     d3fend: []
     monitoring:
       source: https://docs.statsig.com/session-replay/privacy
-      configuration: The project admin compares the selected replay baseline with approval and reviews targeting gates,
-        sampling and selectors separately. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
+      configuration: The project admin compares the selected replay baseline with approval and reviews targeting gates, sampling
+        and selectors separately. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review the matching client release and a retained privacy assessment without opening a replay.
       trigger: At SDK releases or replay and web analytics changes.
       failure: The baseline differs or an exception permits a prohibited surface.
-      unknown: Baseline masking leaves selectors, targeting and autocapture unresolved. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Baseline masking leaves selectors, targeting and autocapture unresolved. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-statsig-4-1-replay-baseline
   '4.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Enterprise managed authentication bounds project MCP access through a configured maximum and client and
-      IdP scopes.
+    basis: Enterprise managed authentication bounds project MCP access through a configured maximum and client and IdP scopes.
     d3fend: []
     monitoring:
       source: https://docs.statsig.com/integrations/mcp/tool-reference
-      configuration: The project owner records the Statsig maximum for the selected enterprise-managed connection
-        and reviews client and IdP caps separately. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: The project owner records the Statsig maximum for the selected enterprise-managed connection and reviews
+        client and IdP caps separately. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
       functional: Reconcile existing discovery metadata with the approved individual and effective scope.
       trigger: At personal or enterprise MCP authorization changes.
       failure: The project maximum differs or a connection reports unapproved write authority.
@@ -394,8 +328,7 @@ controls:
       status: pack
       technique: monitor-statsig-4-2-mcp-maximum
   '4.3':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Warehouse Native reads and staging writes cross the warehouse boundary. Notification and repository integrations
@@ -408,48 +341,45 @@ controls:
       functional: Match an existing integration receipt or warehouse audit decision to the approved audience and dataset.
       trigger: After connection, repository, service role or channel changes.
       failure: A service reads outside its scope, writes outside staging, or sends information to an unapproved audience.
-      unknown: A single project setting cannot establish independent warehouse and integration permissions. Manual
-        evidence from each owner.
+      unknown: A single project setting cannot establish independent warehouse and integration permissions. Manual evidence
+        from each owner.
       status: gap
   '5.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: detects
     basis: Project audit logs show entity changes with filters across the project.
     d3fend: []
     monitoring:
       source: https://docs.statsig.com/api-reference/audit-logs/list-audit-logs
-      configuration: The project audit reader selects a uniquely identified known change in the complete filtered
-        results. Keep actionType, the event date and time normalized to UTC, and case aliases. Omit change bodies,
-        names and actor details. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: The project audit reader selects a uniquely identified known change in the complete filtered results.
+        Keep actionType, the event date and time normalized to UTC, and case aliases. Omit change bodies, names and actor
+        details. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Confirm the archive receipt for that same change and inspect referenced dependencies.
       trigger: Daily and after evidence destination changes.
-      failure: A returned action differs from the independently approved change, or a complete source window lacks
-        its known event.
-      unknown: Unknown action classes, missing pages, ambiguous time zones and multiple candidate events are unresolved.
-        One matched action does not attest receiver delivery or dependent entities. An incomplete or stale capture
-        is UNKNOWN.
+      failure: A returned action differs from the independently approved change, or a complete source window lacks its known
+        event.
+      unknown: Unknown action classes, missing pages, ambiguous time zones and multiple candidate events are unresolved. One
+        matched action does not attest receiver delivery or dependent entities. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-statsig-5-1-audit-action
   '5.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: detects
     basis: The existing deletion request status distinguishes completed, pending and invalid requests.
     d3fend: []
     monitoring:
       source: https://docs.statsig.com/compliance/user_data_deletion_requests
-      configuration: For an existing Enterprise request whose authorized completion deadline has passed, the lifecycle
-        owner compares the retained vendor status with the expected terminal outcome. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: For an existing Enterprise request whose authorized completion deadline has passed, the lifecycle owner
+        compares the retained vendor status with the expected terminal outcome. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile a completed vendor case with separate warehouse, browser and downstream retention evidence.
       trigger: At the approved completion deadline and following a status update.
       failure: A valid overdue request remains pending; a completed source request still needs downstream reconciliation.
-      unknown: Invalid request IDs, lack of deadline provenance or incomplete source status are unknown. External
-        copies remain unverified. An incomplete or stale capture is UNKNOWN.
+      unknown: Invalid request IDs, lack of deadline provenance or incomplete source status are unknown. External copies remain
+        unverified. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-statsig-5-2-deletion-outcome
 guide_gaps:

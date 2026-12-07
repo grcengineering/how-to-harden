@@ -1,7 +1,7 @@
 /* Threat & Control Model: the modal, the guide-header button and the row under
    each modeled guideline. Values follow the reviewed design. Tokens carry a
    --tm- prefix so nothing here changes the rest of the page. */
-.tm-modal, .tm-ctrl-row, .tm-open-btn {
+.tm-modal, .tm-ctrl-row, .tm-open-btn, .tm-chg {
   --tm-eng: #1B95C1; --tm-eng-600: #157AA1; --tm-eng-link: #157AA1;
   --tm-surface-card: #FFFFFF; --tm-surface-sunken: #F6F8FA; --tm-surface-raised: #FFFFFF; --tm-surface-inset: #EEF1F4;
   --tm-text-strong: #161D24; --tm-text-body: #394550; --tm-text-muted: #4F5D6A; --tm-text-faint: #94A2AF; --tm-text-link: #157AA1;
@@ -22,7 +22,7 @@
   --tm-font-mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --tm-ease: cubic-bezier(.2,.8,.2,1);
 }
-[data-theme="dark"] .tm-modal, [data-theme="dark"] .tm-ctrl-row, [data-theme="dark"] .tm-open-btn {
+[data-theme="dark"] .tm-modal, [data-theme="dark"] .tm-ctrl-row, [data-theme="dark"] .tm-open-btn, [data-theme="dark"] .tm-chg {
   --tm-eng: #2FA6CF; --tm-eng-link: #63BEDC;
   --tm-surface-card: #111722; --tm-surface-sunken: #0C111B; --tm-surface-raised: #161E2B; --tm-surface-inset: #1A2330;
   --tm-text-strong: #F1F5F9; --tm-text-body: #C4CDD8; --tm-text-muted: #8B97A4; --tm-text-faint: #5E6B78; --tm-text-link: #63BEDC;
@@ -171,6 +171,23 @@ a.tm-fw-id:hover { border-color: var(--tm-border-strong); }
 .tm-panel p.tm-fw-na { font-size: .75rem; color: var(--tm-text-muted); margin: 8px 0 0; line-height: 1.45; }
 .tm-fw-p dt { font-family: var(--tm-font-ui); font-size: .75rem; font-weight: 600; color: var(--tm-text-muted); line-height: 1.45; }
 .tm-fw-p dd { margin: 0 0 8px; font-size: .8125rem; color: var(--tm-text-body); line-height: 1.45; }
+/* Framework rows, incidents and public use, as in the design */
+.tm-fw-tag { min-width: 28px; justify-content: center; color: var(--tm-text-strong); }
+.tm-modal a.tm-fw-tag { color: var(--tm-text-strong); }
+.tm-fw-fit { display: block; font-style: normal; font-size: .75rem; color: var(--tm-text-muted); margin-top: 3px; }
+.tm-fw-c { flex: none; align-self: center; font-family: var(--tm-font-mono); font-size: .625rem; font-weight: 600; line-height: 1.6; padding: 1px 7px; border-radius: 999px; background: var(--tm-risk-bg); color: var(--tm-risk-fg); }
+.tm-panel p.tm-fw-note { font-size: .75rem; color: var(--tm-text-muted); margin: 8px 0 0; line-height: 1.45; }
+.tm-fw-note .tm-fw-c { display: inline-block; margin-right: 2px; }
+.tm-ev-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tm-ev-l li { background: var(--tm-surface-sunken); border: 1px solid var(--tm-border-subtle); border-radius: 8px; padding: 9px 11px; display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.tm-ev-l a { font-size: .8125rem; font-weight: 600; color: var(--tm-text-link); text-decoration: none; }
+.tm-ev-l a:hover { text-decoration: underline; }
+.tm-ev-l b { font-size: .875rem; color: var(--tm-text-strong); }
+.tm-ev-l small { font-family: var(--tm-font-ui); font-size: .75rem; color: var(--tm-text-muted); }
+.tm-ev-l span { font-size: .8125rem; color: var(--tm-text-body); line-height: 1.45; margin: 2px 0; }
+.tm-panel p.tm-ev-none { margin-top: 0; }
+.guide-body p.tm-chg { font-family: var(--tm-font-ui); font-size: .875rem; color: var(--tm-text-body); background: var(--tm-surface-inset); border-left: 3px solid var(--tm-limit-solid); border-radius: 6px; padding: 8px 12px; }
+.guide-body p.tm-chg strong { color: var(--tm-text-strong); }
 .tm-mon-state { display: inline-block; font-family: var(--tm-font-ui); font-size: .75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
 .tm-mon-pack { color: var(--tm-pass-fg); background: var(--tm-pass-bg); } .tm-mon-gap { color: var(--tm-risk-fg); background: var(--tm-risk-bg); }
 .tm-p-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }

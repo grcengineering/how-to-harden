@@ -1,15 +1,12 @@
-scope: Intune tenant administration, Entra identity governance and Conditional Access, managed browser policy, and
-  Azure Monitor or Sentinel where separately configured.
+scope: Intune tenant administration, Entra identity governance and Conditional Access, managed browser policy, and Azure Monitor
+  or Sentinel where separately configured.
 caveats:
-- Intune licensing, Entra licensing, supported approval workloads, token protection resources and device eligibility
-  are distinct. A policy record cannot establish device compliance or a completed administrative outcome.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Intune licensing, Entra licensing, supported approval workloads, token protection resources and device eligibility are distinct.
+  A policy record cannot establish device compliance or a completed administrative outcome.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Administrative principal outside the approved authority
@@ -52,124 +49,96 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: An identity gains excessive administrative reach
     impact: Intune resources outside its intended boundary may be managed.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A consequential change lacks independent authorization
     impact: Devices outside an approved change could be affected.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Session or change anomalies remain unreviewed
     impact: Investigators can lack a complete administrative trail.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Intune assignments combine permissions, admin members and scope groups.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/assign-role
-      configuration: Compare the assigned role and complete scope group aliases for one role assignment. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Compare the assigned role and complete scope group aliases for one role assignment. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review overlapping assignments and separately held Entra administrator roles.
       trigger: After assignments and monthly.
       failure: The role or scope differs from the independently approved delegation.
-      unknown: Missing assignments or unreviewed Entra roles prevent an effective privilege conclusion. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Missing assignments or unreviewed Entra roles prevent an effective privilege conclusion. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-intune-1-1-role-assignment
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Scope tags constrain visibility for eligible resource types.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/scope-tags
-      configuration: Compare the tag aliases for one eligible resource to its approved administrative boundary. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Compare the tag aliases for one eligible resource to its approved administrative boundary. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review admin assignments, default tags and unsupported resource types separately.
       trigger: After tag or admin changes and monthly.
       failure: Complete resource tags differ from approved scope.
-      unknown: Tag matches do not establish isolation for unsupported resources or tenant-wide administrators. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Tag matches do not establish isolation for unsupported resources or tenant-wide administrators. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-intune-1-2-resource-scope-tags
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Entra authentication strengths can require phishing-resistant methods for targeted administrators.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths
-      configuration: Review the applicable Conditional Access policy state, strength and principal/resource exclusions.
-        https://learn.microsoft.com/en-us/graph/api/resources/conditionalaccesspolicy Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile aggregate applicable administrator sign-ins with the required strength; policy state alone
-        cannot establish use.
+      configuration: Review the applicable Conditional Access policy state, strength and principal/resource exclusions. https://learn.microsoft.com/en-us/graph/api/resources/conditionalaccesspolicy
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile aggregate applicable administrator sign-ins with the required strength; policy state alone cannot
+        establish use.
       trigger: On changes to strength, target resources or admin membership and monthly.
       failure: The policy state differs from its approved enforcing state or an unapproved exclusion applies.
-      unknown: Missing targeting, exceptions or evaluation details leave sign-in enforcement unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Missing targeting, exceptions or evaluation details leave sign-in enforcement unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-intune-2-1-ca-policy-state
   '3.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: PIM for Groups can govern eligible membership in groups assigned Intune authority.
@@ -183,8 +152,7 @@ controls:
       unknown: Group eligibility alone cannot establish coverage of direct Intune or Entra assignments.
       status: gap
   '3.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Requiring a compliant device is a Conditional Access grant control.
@@ -192,15 +160,14 @@ controls:
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance
       configuration: Review the approved admin device population, policy assignment and exclusion inventory.
-      functional: Require a separately attested privileged workstation cohort; compliance alone cannot identify a
-        dedicated workstation.
+      functional: Require a separately attested privileged workstation cohort; compliance alone cannot identify a dedicated
+        workstation.
       trigger: After workstation or access policy changes and monthly.
       failure: An authorized administrative route omits the approved device condition.
       unknown: Device compliance alone does not establish workstation isolation or high-impact action coverage.
       status: gap
   '3.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Edge policies can be deployed via Intune to governed browsers. https://learn.microsoft.com/en-us/deployedge/configure-edge-with-intune
@@ -208,49 +175,47 @@ controls:
     monitoring:
       source: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/extensionsettings
       configuration: Review the wildcard installation_mode from the selected Edge ExtensionSettings policy. The evaluator
-        handles the approved allowed or blocked modes; retain no extension IDs, host lists or browser data. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review explicit extension exceptions, policy precedence and eligible browser receipt independently;
-        the wildcard cannot establish these.
+        handles the approved allowed or blocked modes; retain no extension IDs, host lists or browser data. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review explicit extension exceptions, policy precedence and eligible browser receipt independently; the
+        wildcard cannot establish these.
       trigger: On extension or profile changes and monthly.
       failure: The extension policy or assignment includes an unapproved exception.
-      unknown: Other browsers, unmanaged profiles and unreported clients remain unassessed. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Other browsers, unmanaged profiles and unreported clients remain unassessed. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-microsoft-intune-3-3-extension-default
   '4.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Intune multi-admin approval covers specified policy resource types.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/multi-admin-approval-graph-api
-      configuration: Compare the selected protected workload categories with the approved change boundary. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Compare the selected protected workload categories with the approved change boundary. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review independent aggregate approval and rejection records for eligible requests.
       trigger: After access-policy changes and weekly.
       failure: A required supported resource category is missing from the complete policy set.
-      unknown: Unsupported workload or unknown approval disposition prevents an outcome claim. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Unsupported workload or unknown approval disposition prevents an outcome claim. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-microsoft-intune-4-1-protected-workloads
   '4.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: An access policy may exclude up to 50 enterprise applications from approval for app-authenticated calls
-      to that policy's protected resource.
+    basis: An access policy may exclude up to 50 enterprise applications from approval for app-authenticated calls to that
+      policy's protected resource.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/multi-admin-approval
-      configuration: Review all excluded application aliases for one access policy against its approved exception
-        register; retain no tenant or application identifiers. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
-      functional: Separately reconcile service principal permissions, expiry of exceptions and audit of exclusion
-        changes. Delegated calls remain subject to approval.
+      configuration: Review all excluded application aliases for one access policy against its approved exception register;
+        retain no tenant or application identifiers. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Separately reconcile service principal permissions, expiry of exceptions and audit of exclusion changes.
+        Delegated calls remain subject to approval.
       trigger: On any exemption change and weekly.
       failure: The complete application set differs from the approved exception set.
       unknown: Unknown policy scope, unsupported application count, or incomplete exclusion inventory prevents assurance.
@@ -258,43 +223,40 @@ controls:
       status: pack
       technique: monitor-microsoft-intune-4-2-approval-exclusions
   '5.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Wipe is a separately authorized Intune remote action and platform semantics vary.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/intune/device-management/actions/wipe
-      configuration: Review whether the selected custom role grants the Wipe remote task, and its scope. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Review whether the selected custom role grants the Wipe remote task, and its scope. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile all independently granted roles and eligible device classes. No wipe is performed.
       trigger: After privileged role changes and monthly.
       failure: The selected role grants wipe outside its approved duty.
-      unknown: Other assignments or unknown target platform prevent effective-authority assurance. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Other assignments or unknown target platform prevent effective-authority assurance. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-intune-5-1-wipe-role-permission
   '5.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
-    basis: Scheduled Sentinel analytics rules can detect action volume in ingested records; a preventive Intune wipe
-      quota is unverified.
+    basis: Scheduled Sentinel analytics rules can detect action volume in ingested records; a preventive Intune wipe quota
+      is unverified.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/azure/sentinel/scheduled-rules-overview
       configuration: Review the approved rule's source, operation selection, time window and threshold.
-      functional: Compare previously retained aggregate inputs and rule evaluations; recording a rule cannot prove
-        response or prevention.
+      functional: Compare previously retained aggregate inputs and rule evaluations; recording a rule cannot prove response
+        or prevention.
       trigger: After query changes and daily.
       failure: A complete qualifying interval is missing its expected alert.
       unknown: Unknown ingestion, missing rule history or absence of a documented preventive limiter remains a gap.
       status: gap
   '6.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Entra token protection binds supported sign-in sessions within its documented client and resource scope.
@@ -308,8 +270,7 @@ controls:
       unknown: Unsupported resources and unobserved sign-ins remain outside the claim.
       status: gap
   '6.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Microsoft's token-theft investigation guidance supports a scoped evidence review.
@@ -323,27 +284,24 @@ controls:
       unknown: Missing custody or unverified case scope leaves investigative readiness unknown.
       status: gap
   '7.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Intune audit events record administrative changes. Diagnostic forwarding is configured separately. https://learn.microsoft.com/en-us/intune/governance/integrate-azure-monitor
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/graph/api/intune-auditing-auditevent-list
-      configuration: Review the selected tenant event class and an independently expected nonzero administrative count.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Review the selected tenant event class and an independently expected nonzero administrative count. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the local count for a complete time window. Destination receipt requires separate evidence.
       trigger: Daily and after audit-routing changes.
       failure: Complete audit count differs from the independent change register.
-      unknown: Incomplete paging, retention or mismatched event classes make the comparison unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Incomplete paging, retention or mismatched event classes make the comparison unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-intune-7-1-audit-window-count
   '7.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Sentinel scheduled rules correlate ingested events under configured timing and logic.
@@ -351,12 +309,11 @@ controls:
     monitoring:
       source: https://learn.microsoft.com/en-us/azure/sentinel/scheduled-rules-overview
       configuration: Review audit-source prerequisites, scheduled rule enablement and covered administrative changes.
-      functional: Use independent aggregate ingestion and prior evaluation evidence, without event bodies or device
-        operations.
+      functional: Use independent aggregate ingestion and prior evaluation evidence, without event bodies or device operations.
       trigger: Daily and after detection changes.
       failure: A complete interval meeting approved criteria lacks its expected review.
       unknown: No evidence of ingestion or qualifying intervals leaves detection coverage unknown.
       status: gap
 guide_gaps:
-- Azure Monitor diagnostic destinations require their own retention and access review, which has no separate numbered
-  Intune destination-governance control. https://learn.microsoft.com/en-us/intune/governance/integrate-azure-monitor
+- Azure Monitor diagnostic destinations require their own retention and access review, which has no separate numbered Intune
+  destination-governance control. https://learn.microsoft.com/en-us/intune/governance/integrate-azure-monitor

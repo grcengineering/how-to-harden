@@ -9,7 +9,20 @@
   const dialog = document.getElementById('tm-dialog');
   if (!dialog || typeof dialog.showModal !== 'function') return;
   const raw = JSON.parse(dialog.dataset.model);
-  const taxonomy = JSON.parse(dialog.dataset.taxonomy || '{}');
+  const taxData = JSON.parse(dialog.dataset.taxonomy || '{}');
+  const taxonomy = taxData.techniques || {};
+  const CAMPAIGN = raw.campaign && taxData.campaign ? {...taxData.campaign, id: raw.campaign.id, note: raw.campaign.note} : null;
+  const SOURCES = raw.sources || {};
+  const ver = (key, fallback) => ((taxData.versions || {})[key] || fallback).replace(/^Enterprise\s+/, '');
+  // Framework labels as the design shows them: "MITRE ATT&CK v20.1", "MITRE ATLAS 2026.11", "MITRE D3FEND 1.6.0".
+  const FWV = {
+    attack: ver('attack', 'ATT&CK').replace(/^ATT&CK\s+(\d)/, 'ATT&CK v$1'), atlas: ver('atlas', 'ATLAS'),
+    d3fend: ver('d3fend', 'D3FEND'), phantomb: 'PHANTOM-B 1.0',
+  };
+  const STRIDE_P = {Spoofing: 'Authentication', Tampering: 'Integrity', Repudiation: 'Non-repudiation', 'Information disclosure': 'Confidentiality', 'Denial of service': 'Availability', 'Elevation of privilege': 'Authorization'};
+  const PB = {P: 'Prompt injection', H: 'Hallucination', A: 'Anthropomorphization', N: 'Non-explainable answers', T: 'Training issues and poisoning', O: 'Over-reliance on a model', M: 'Missing security engineering', B: 'Biases'};
+  const PB_URL = 'https://shostack.org/files/papers/PHANTOM-B_Whitepaper_Shostack.pdf';
+  const NO_AI = 'Not applicable. Nothing in this model is an AI or LLM component, and both frameworks only cover those parts.';
   const slug = dialog.dataset.guide;
   const vendor = dialog.dataset.name || '';
   const openButton = document.getElementById('tm-open');
@@ -19,7 +32,6 @@
   const VLABEL = {blocks: 'Blocks', limits: 'Limits', detects: 'Detects'};
   const KIND_LABEL = {actor: 'Actor', identity: 'Identity', entry: 'Entry point', boundary: 'Boundary', service: 'Service', asset: 'Data asset'};
   const ZONE_CLASS = {external: 'tm-z-int', tenant: 'tm-z-org', vendor: 'tm-z-ven', boundary: 'tm-z-enc', operations: 'tm-z-ops'};
-  const CATALOG = {attack: 'MITRE ATT&CK', atlas: 'MITRE ATLAS', d3fend: 'MITRE D3FEND'};
   const ICON_DIAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="7" height="6" rx="1.5"/><rect x="15" y="3" width="7" height="6" rx="1.5"/><rect x="8.5" y="15" width="7" height="6" rx="1.5"/><path d="M5.5 9v3h13V9M12 12v3"/></svg>';
   const XL = '<svg class="tm-xl" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
   const SHIELD = '<path d="M0 -6 -5 -4.2v3.6C-5 2.6-2.8 4.9 0 5.8 2.8 4.9 5 2.6 5-.6v-3.6Z"/>';
@@ -44,7 +56,8 @@
     return {
       id, n: m ? 'T' + m[1] : id.toUpperCase(), title: t.title, desc: t.description || t.impact || '',
       target: t.target, hops, path: hops.length ? [hops[0].from, ...hops.map(e => e.to)] : [],
-      marker: t.marker || t.target, mappings: t.mappings || [],
+      marker: t.marker || t.target, stride: t.stride || [], attack: t.attack || [], atlas: t.atlas || [],
+      pb: t.phantom_b || [], pasta: t.pasta || null, incidents: t.incidents || [], aiNote: t.ai_note || '',
     };
   });
   const TH = id => THREATS.find(t => t.id === id);
@@ -72,7 +85,9 @@
     const title = heading ? heading.textContent.trim().replace(/^\S+\s+/, '').replace(/\s*[#¶]\s*$/, '') : 'Guideline ' + s;
     const notes = c.coverage_notes || {};
     return {
-      s, heading, title, lvl: levelOf(heading), at: c.at || [], basis: c.basis || '', d3fend: c.d3fend || [], monitoring: c.monitoring || {},
+      s, heading, title, lvl: levelOf(heading), at: c.at || [], basis: c.basis || '', monitoring: c.monitoring || {},
+      d3fend: (c.d3fend || []).map(d => typeof d === 'string' ? {id: d} : d), d3Note: c.d3fend_note || '',
+      used: c.public_use || [], changed: c.changed_since_guide || '',
       cov: Object.entries(c.coverage || {}).map(([t, v]) => ({t, v, h: notes[t] || ''})).filter(x => TH(x.t)),
     };
   });
@@ -335,27 +350,41 @@
   const covItem = (tid, label, title, v, h, choose, small = false) =>
     `<li><button type="button" class="tm-cov-item tm-v-${v}" data-choose="${esc(choose)}"><span class="tm-tid${small ? ' tm-tid-c' : ''}">${esc(label)}</span><b>${esc(title)}</b>${h ? `<small>${esc(h)}</small>` : ''}</button></li>`;
   const tech = id => taxonomy[id] || {};
+  const ext = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${text}${XL}</a>`;
+  const fwRow = (id, name, meta, url, extra = '') =>
+    `<li class="tm-fw-row">${url ? `<a class="tm-fw-id" href="${esc(url)}" target="_blank" rel="noopener">${esc(id)}${XL}</a>` : `<span class="tm-fw-id">${esc(id)}</span>`}<span class="tm-fw-n">${esc(name)}<small>${meta}</small></span>${extra}</li>`;
   function fwThreat(t) {
     let h = '<div class="tm-fw"><p class="tm-p-h">Classification</p>';
-    ['attack', 'atlas'].forEach(cat => {
-      const ids = t.mappings.filter(id => (tech(id).catalog || (id.startsWith('AML.') ? 'atlas' : 'attack')) === cat);
-      if (!ids.length) return;
-      h += `<section class="tm-fw-s"><h4>${CATALOG[cat]}</h4><ul class="tm-fw-l">${ids.map(id => {
-        const x = tech(id);
-        const idHtml = x.url ? `<a class="tm-fw-id" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(id)}${XL}</a>` : `<span class="tm-fw-id">${esc(id)}</span>`;
-        return `<li class="tm-fw-row">${idHtml}<span class="tm-fw-n">${esc(x.name || id)}${x.status && x.status !== 'active' ? `<small>${esc(x.status)}</small>` : ''}</span></li>`;
-      }).join('')}</ul></section>`;
-    });
-    if (!t.mappings.length) h += '<p class="tm-fw-na">No ATT&amp;CK or ATLAS technique is mapped to this threat yet. Unreviewed candidates are left out rather than guessed.</p>';
+    if (t.stride.length) h += `<section class="tm-fw-s"><h4>STRIDE</h4><ul class="tm-fw-l">${t.stride.map(s => `<li class="tm-fw-row"><span class="tm-fw-id tm-fw-tag">${esc(s[0])}</span><span class="tm-fw-n">${esc(s)}<small>Violates ${esc((STRIDE_P[s] || '').toLowerCase())}</small></span></li>`).join('')}</ul></section>`;
+    const C = CAMPAIGN, camp = C && t.attack.some(a => a.campaign);
+    if (t.attack.length) h += `<section class="tm-fw-s"><h4>MITRE ${esc(FWV.attack)}</h4><ul class="tm-fw-l">${t.attack.map(a => fwRow(a.id, tech(a.id).name || a.id, esc(a.tactic), tech(a.id).url,
+      a.campaign && C ? `<span class="tm-fw-c" title="Used in campaign ${esc(C.id)}">${esc(C.id)}</span>` : '')).join('')}</ul>${camp ? `<p class="tm-fw-note"><span class="tm-fw-c">${esc(C.id)}</span> marks techniques ATT&amp;CK records for ${ext(C.url, esc(`${C.id}, ${C.name}`))} (${esc(C.note)}).</p>` : ''}</section>`;
+    if (t.atlas.length) {
+      h += `<section class="tm-fw-s"><h4>MITRE ${esc(FWV.atlas)}</h4><ul class="tm-fw-l">${t.atlas.map(a => fwRow(a.id, tech(a.id).name || a.id, esc(a.tactic), tech(a.id).url)).join('')}</ul></section>`;
+      h += `<section class="tm-fw-s"><h4>${FWV.phantomb}</h4><ul class="tm-fw-l">${t.pb.map(b => `<li class="tm-fw-row"><a class="tm-fw-id tm-fw-tag" href="${PB_URL}" target="_blank" rel="noopener" title="${esc(PB[b.letter])}">${esc(b.letter)}${XL}</a><span class="tm-fw-n">${esc(PB[b.letter] || b.letter)}<small>${esc(b.why)}</small></span></li>`).join('')}</ul></section>`;
+    } else h += `<section class="tm-fw-s"><h4>MITRE ${esc(FWV.atlas)} and ${FWV.phantomb}</h4><p class="tm-fw-na">${esc(raw.ai_components && t.aiNote ? t.aiNote : NO_AI)}</p></section>`;
+    const P = t.pasta;
+    if (P) h += `<section class="tm-fw-s"><h4>PASTA, stages 4 to 7</h4><dl class="tm-fw-p"><dt>4 Threat analysis</dt><dd>${esc(P.threat_analysis)}</dd><dt>5 Weakness</dt><dd>${esc(P.weakness)}</dd><dt>6 Attack path</dt><dd>${esc(P.attack_path)}</dd><dt>7 Impact</dt><dd>${esc(P.impact)}</dd></dl></section>`;
     return h + '</div>';
   }
+  function incList(t) {
+    const xs = t.incidents.filter(x => SOURCES[x.source]);
+    if (!xs.length) return '<p class="tm-p-h">Real-world incidents</p><p class="tm-fw-na tm-ev-none">No public incident is linked to this threat yet.</p>';
+    return `<p class="tm-p-h">Real-world incidents</p><ul class="tm-ev-l">${xs.map(x => { const s = SOURCES[x.source];
+      return `<li>${ext(s.url, esc(s.title))}<small>${esc(s.date)} · ${esc(s.by)}</small><span>${esc(x.summary)}</span></li>`; }).join('')}</ul>`;
+  }
+  function exList(c) {
+    const xs = c.used.filter(x => SOURCES[x.source]);
+    if (!xs.length) return '<p class="tm-p-h">Publicly reported use</p><p class="tm-fw-na tm-ev-none">No company has published its use of this guideline that we could find yet.</p>';
+    return `<p class="tm-p-h">Publicly reported use</p><ul class="tm-ev-l">${xs.map(x => { const s = SOURCES[x.source];
+      return `<li><b>${esc(x.company)}</b><small>${esc(s.date)}</small><span>${esc(x.summary)}</span>${ext(s.url, esc(s.title))}</li>`; }).join('')}</ul>`;
+  }
   function fwControl(c) {
-    let h = '<div class="tm-fw"><p class="tm-p-h">MITRE D3FEND countermeasures</p>';
-    if (!c.d3fend.length) return h + '<p class="tm-fw-na">None mapped. No D3FEND technique was confirmed as a fit for this guideline.</p></div>';
-    return h + `<section class="tm-fw-s"><ul class="tm-fw-l">${c.d3fend.map(id => {
-      const x = tech(id);
-      const idHtml = x.url ? `<a class="tm-fw-id" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(id)}${XL}</a>` : `<span class="tm-fw-id">${esc(id)}</span>`;
-      return `<li class="tm-fw-row">${idHtml}<span class="tm-fw-n">${esc(x.name || id)}<small>Countermeasure</small></span></li>`;
+    let h = `<div class="tm-fw"><p class="tm-p-h">MITRE ${esc(FWV.d3fend)} countermeasures</p>`;
+    if (!c.d3fend.length) return h + `<p class="tm-fw-na">${esc(c.d3Note || 'None mapped.')}</p></div>`;
+    return h + `<section class="tm-fw-s"><ul class="tm-fw-l">${c.d3fend.map(d => {
+      const x = tech(d.id);
+      return fwRow(d.id, x.name || d.id, esc((x.tactics || []).join(', ')) + (d.fit ? '' : ' · direct fit'), x.url).replace('</small></span>', `</small>${d.fit ? `<em class="tm-fw-fit">${esc(d.fit)}</em>` : ''}</span>`);
     }).join('')}</ul></section></div>`;
   }
   function monitoringHtml(c) {
@@ -385,13 +414,13 @@
         if (xs.length) h += `<p class="tm-p-h">${VLABEL[v]}</p><ul class="tm-cov-list">${xs.map(x => { const t = TH(x.t); return covItem(t.id, t.n, t.title, v, x.h, t.id); }).join('')}</ul>`;
       });
       if (c.basis) h += `<p class="tm-p-h">Why</p><p>${esc(c.basis)}</p>`;
-      h += fwControl(c) + monitoringHtml(c);
+      h += exList(c) + fwControl(c) + monitoringHtml(c);
       const missed = THREATS.length - new Set(c.cov.map(x => x.t)).size;
       h += `<p class="tm-p-h">Not touched by this guideline</p><p class="tm-muted">${missed} of ${THREATS.length} threats, dimmed in the diagram. Select a marker to see what covers it.</p>`;
       if (c.heading) h += `<div class="tm-p-actions"><button type="button" class="tm-p-btn tm-primary" data-guide-control="${esc(c.s)}">Read guideline ${esc(c.s)}</button></div>`;
     } else if (mode === 'threat') {
       const t = TH(selection), cv = coverageOf(t.id), i = THREATS.indexOf(t);
-      h = `<div class="tm-sub"><span class="tm-tid tm-tid-s">${esc(t.n)}</span><span>Threat ${i + 1} of ${THREATS.length}</span></div><h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p>
+      h = `<div class="tm-sub"><span class="tm-tid tm-tid-s">${esc(t.n)}</span><span>${t.stride.length ? `STRIDE: ${esc(t.stride.join(', '))}` : `Threat ${i + 1} of ${THREATS.length}`}</span></div><h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p>
       <p class="tm-p-h">Attack path</p><ol class="tm-ap-txt">${t.path.map(id => `<li><span>${esc(NODE(id)?.label || id)}</span></li>`).join('')}</ol>`;
       if (!cv.blocks.length) {
         const parts = [cv.limits.length ? 'limited' : '', cv.detects.length ? 'detected' : ''].filter(Boolean);
@@ -400,7 +429,7 @@
       VERBS.forEach(v => {
         if (cv[v].length) h += `<p class="tm-p-h">${VLABEL[v]} it</p><ul class="tm-cov-list">${cv[v].map(({c, h: why}) => covItem(c.s, c.s, c.title, v, why, c.s, true)).join('')}</ul>`;
       });
-      h += fwThreat(t);
+      h += fwThreat(t) + incList(t);
       h += '<div class="tm-p-actions"><button type="button" class="tm-p-btn" data-choose="">Back to whole model</button></div>';
     } else {
       h = `<h3>Whole model</h3>${raw.scope ? `<p class="tm-only-sm tm-muted">${esc(raw.scope)}</p>` : ''}<p>${THREATS.length} threats across ${NODES.length} parts of ${esc(vendor)}, covered by ${CONTROLS.length} guidelines. Select a threat to see its attack path and what covers it, or use Choose a control and Choose a threat.</p><ul class="tm-cov-list">` +
@@ -569,6 +598,18 @@
     }
     row.innerHTML = `${level}<a class="tm-control-link" href="${esc(modelHash(c.s))}" aria-haspopup="dialog">${ICON_DIAG}View in Threat &amp; Control Model</a>${dots(o)}`;
     c.heading.after(row);
+    // A vendor change the guide predates shows under the guideline's Description, as in the design.
+    if (c.changed) {
+      let desc = null;
+      for (let el = row.nextElementSibling; el && !/^H[1-3]$/.test(el.tagName); el = el.nextElementSibling) {
+        if (el.tagName === 'H4' && /^Description$/i.test(el.textContent.trim())) { desc = el; continue; }
+        if (desc && el.tagName === 'P') { desc = el; break; }
+      }
+      const note = document.createElement('p');
+      note.className = 'tm-chg';
+      note.innerHTML = `<strong>Changed since this guide was written:</strong> ${esc(c.changed)}`;
+      (desc || row).after(note);
+    }
     row.querySelector('a').addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();

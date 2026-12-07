@@ -1,14 +1,11 @@
 scope: Keeper Enterprise vault administration. Roles and nodes, SSO Connect, client policies and licensed reporting.
 caveats:
-- Role settings may combine across roles. SSO, master password, passkey and recovery-phrase routes have different
-  prerequisites. Compare configuration without touching vault records, credentials or key material.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Role settings may combine across roles. SSO, master password, passkey and recovery-phrase routes have different prerequisites.
+  Compare configuration without touching vault records, credentials or key material.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity outside the approved vault administration boundary
@@ -63,88 +60,55 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: An account acquires or loses inappropriate administrative reach
     impact: An unreviewed admin grant or unavailable recovery administrator can affect the enterprise.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A client retains a capability outside its approved role
     impact: Vault access, sharing or local retention can exceed the intended policy.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An identity reaches an unintended node
     impact: Enrollment and account activation may extend beyond the intended population.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: A vault security issue remains unreviewed
     impact: A report or alert may exclude the intended population or never reach its owner.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Keeper recommends an administrator outside the SSO path to retain administrative access during federation
-      outages.
+    basis: Keeper recommends an administrator outside the SSO path to retain administrative access during federation outages.
     d3fend: []
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/recommended-security-settings
@@ -153,31 +117,28 @@ controls:
       trigger: Review weekly and after a change affecting “Protect Keeper Administrator Accounts (Ensure an Administrator
         Exists Outside of SSO)”.
       failure: The designated emergency administrator is dependent on the same SSO route it must recover.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Role enforcement can restrict connections by address range.
     d3fend: []
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/roles/enforcement-policies
-      configuration: Compare approved network aliases to the complete IP allow list for the designated admin role.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Compare approved network aliases to the complete IP allow list for the designated admin role. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Verify applicable roles, actual egress classification and a prior administrative sign-in.
       trigger: Review weekly and after a change affecting “Configure IP Address Allowlisting for Admins”.
       failure: FAIL when the scoped observation differs from the independent baseline for networks.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-keeper-1-2-networks
   '1.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Administrative events and alerts support owner review when the necessary reporting capability is licensed.
@@ -188,67 +149,63 @@ controls:
       functional: Reconcile an existing eligible admin event with the notification received by the intended owner.
       trigger: Review weekly and after a change affecting “Enable Administrative Event Alerts”.
       failure: A required administrative event has no alert route to its accountable recipient.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Role-based master password complexity applies to users of that sign-in method.
     d3fend: []
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/roles/enforcement-policies
-      configuration: Record the configured minimum password length for the selected role. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record the configured minimum password length for the selected role. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective role enforcement and password-source eligibility separately.
       trigger: Review weekly and after a change affecting “Configure Master Password Requirements”.
       failure: FAIL when the scoped observation differs from the independent baseline for minimum length.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-keeper-2-1-minimum-length
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Role 2FA requirements constrain supported vault sign-in methods.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/roles/enforcement-policies
-      configuration: Record whether two-factor authentication is required for the role. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record whether two-factor authentication is required for the role. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review enrollment, session persistence and the actual sign-in outcome for an applicable client.
       trigger: Review weekly and after a change affecting “Enforce Two-Factor Authentication”.
       failure: FAIL when the scoped observation differs from the independent baseline for two factor required.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-keeper-2-2-two-factor-required
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Sharing and export are separate role enforcement categories.
     d3fend: []
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/roles/enforcement-policies
-      configuration: Record whether export is restricted for the designated role. Compare the minimized capture with
-        a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record whether export is restricted for the designated role. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective sharing rights, existing shares and client enforcement separately.
       trigger: Review weekly and after a change affecting “Configure Sharing and Export Restrictions”.
       failure: FAIL when the scoped observation differs from the independent baseline for export restricted.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-keeper-2-3-export-restricted
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Enterprise protection also depends on managed-browser extension and password-manager policy.
@@ -257,52 +214,49 @@ controls:
       source: https://docs.keeper.io/enterprise-guide/recommended-security-settings
       configuration: Review the enterprise browser policy assignments independently of Keeper role settings.
       functional: Check effective managed client policy and extension inventory without reading saved credentials.
-      trigger: Review weekly and after a change affecting “Restrict Browser Extensions and Disable Built-In Browser
-        Password Managers”.
+      trigger: Review weekly and after a change affecting “Restrict Browser Extensions and Disable Built-In Browser Password
+        Managers”.
       failure: A managed browser allows an extension or native password store prohibited by its approved profile.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Transfer Account enforcement and an eligible transfer role are prerequisites for controlled transfer.
     d3fend: []
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/roles/enforcement-policies
-      configuration: Record whether the transfer enforcement is enabled for the source role. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review acceptance, eligible destination and prior authorized offboarding disposition without opening
-        vault data.
+      configuration: Record whether the transfer enforcement is enabled for the source role. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review acceptance, eligible destination and prior authorized offboarding disposition without opening vault
+        data.
       trigger: Review weekly and after a change affecting “Enable Account Transfer for Departed Employees”.
       failure: FAIL when the scoped observation differs from the independent baseline for transfer enabled.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-keeper-2-5-transfer-enabled
   '2.6':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Platform restrictions govern the clients accessible to members of a role.
     d3fend: []
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/roles/enforcement-policies
-      configuration: Complete aliases of restricted client platforms on one role. Compare the minimized capture with
-        a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Complete aliases of restricted client platforms on one role. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile effective role membership and recorded access from covered clients.
       trigger: Review weekly and after a change affecting “Restrict Client Platforms”.
       failure: FAIL when the scoped observation differs from the independent baseline for restricted platforms.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-keeper-2-6-restricted-platforms
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Biometric unlock options vary across platforms and role policies.
@@ -310,108 +264,97 @@ controls:
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/roles/enforcement-policies
       configuration: Review platform-specific biometric permission and applicable client support.
-      functional: Verify an independent device-policy attestation. Local biometric enrollment and actual unlock remain
-        outside the policy capture.
+      functional: Verify an independent device-policy attestation. Local biometric enrollment and actual unlock remain outside
+        the policy capture.
       trigger: Review weekly and after a change affecting “Configure Biometric Authentication”.
       failure: A supported client permits biometric unlock outside its approved platform policy.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Recovery-phrase policy affects a distinct vault recovery route, including in SSO deployments.
     d3fend: []
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/recommended-security-settings
-      configuration: Record whether account recovery is permitted by the scoped role. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review historical enrollment and alternate recovery routes independently; never capture recovery
-        phrases.
+      configuration: Record whether account recovery is permitted by the scoped role. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review historical enrollment and alternate recovery routes independently; never capture recovery phrases.
       trigger: Review weekly and after a change affecting “Configure Account Recovery”.
       failure: FAIL when the scoped observation differs from the independent baseline for recovery allowed.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-keeper-3-2-recovery-allowed
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Keeper documents a device-bound vault-login passkey on supported clients. This route replaces traditional
-      primary login for that device.
+    basis: Keeper documents a device-bound vault-login passkey on supported clients. This route replaces traditional primary
+      login for that device.
     d3fend: []
     monitoring:
       source: https://www.keepersecurity.com/blog/2026/06/04/whats-new-with-keeper-june-2026/
-      configuration: Review vault-login passkey enrollment and the supported device and client scope without credential
-        identifiers.
-      functional: Confirm a previous vault authentication used the approved method. A stored website passkey provides
-        no evidence.
+      configuration: Review vault-login passkey enrollment and the supported device and client scope without credential identifiers.
+      functional: Confirm a previous vault authentication used the approved method. A stored website passkey provides no evidence.
       trigger: Review weekly and after a change affecting “Enable Biometric Login With a Passkey”.
       failure: An enabled vault-login route violates the organization's approved device binding or enrollment requirement.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '3.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Offline access, logout and clipboard clearing are separate role or client settings.
     d3fend: []
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/roles/enforcement-policies
-      configuration: Record whether offline access is permitted for the specified role and client context. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile the effective logout interval, clipboard behavior and existing managed-client evidence
-        separately.
+      configuration: Record whether offline access is permitted for the specified role and client context. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile the effective logout interval, clipboard behavior and existing managed-client evidence separately.
       trigger: Review weekly and after a change affecting “Harden Session, Offline, and Clipboard Behavior”.
       failure: FAIL when the scoped observation differs from the independent baseline for offline allowed.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-keeper-3-4-offline-allowed
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: SSO Connect Cloud federates users in the relevant SSO node.
     d3fend: []
     monitoring:
       source: https://docs.keeper.io/sso-connect-cloud
-      configuration: Review the node, IdP configuration, supported authentication route and approved administrative
-        exceptions.
+      configuration: Review the node, IdP configuration, supported authentication route and approved administrative exceptions.
       functional: Reconcile a scoped prior vault sign-in with the expected federated identity and node.
       trigger: Review weekly and after a change affecting “Configure SAML SSO”.
       failure: The SSO node trusts an unapproved provider or admits an unassigned population.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: JIT can create an account on SSO login when the node and IdP allow it.
     d3fend: []
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/user-and-team-provisioning/single-sign-on-saml-2.0-authentication
-      configuration: Record whether JIT provisioning is enabled for one SSO node. Compare the minimized capture with
-        a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record whether JIT provisioning is enabled for one SSO node. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile an earlier account creation with approved IdP assignment and the correct enterprise node.
       trigger: Review weekly and after a change affecting “Configure Just-in-Time Provisioning”.
       failure: FAIL when the scoped observation differs from the independent baseline for jit enabled.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-keeper-4-2-jit-enabled
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Keeper reporting commands expose audit events for authorized scopes and entitlements.
@@ -422,12 +365,11 @@ controls:
       functional: Compare an independently known event with retained evidence at the destination.
       trigger: Review weekly and after a change affecting “Configure Audit Logging”.
       failure: A known event class is missing from a complete retained audit interval.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: The Admin Console displays an aggregate Security Audit score.
@@ -435,16 +377,14 @@ controls:
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/getting-started-with-keeper-admin-console
       configuration: Review the score timestamp and eligible user population for the reporting node.
-      functional: Reconcile changes against independent remediation evidence. An aggregate can hide missing or stale
-        users.
+      functional: Reconcile changes against independent remediation evidence. An aggregate can hide missing or stale users.
       trigger: Review weekly and after a change affecting “Monitor Security Audit”.
       failure: A dated score review omitted a covered node without an approved exception.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '5.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: BreachWatch produces a separate exposure signal for eligible monitored records.
@@ -452,13 +392,12 @@ controls:
     monitoring:
       source: https://docs.keeper.io/enterprise-guide/breachwatch
       configuration: Review entitlement, enrollment and reporting scope without record names, passwords or sites.
-      functional: Reconcile existing aggregate remediation status with a dated review; an empty result cannot establish
-        absence of exposure.
+      functional: Reconcile existing aggregate remediation status with a dated review; an empty result cannot establish absence
+        of exposure.
       trigger: Review weekly and after a change affecting “BreachWatch Integration”.
       failure: A confirmed exposure in the monitored population remains unresolved past its review deadline.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
 guide_gaps:
-- Role policies also restrict available record types. Record-type governance has no separate numbered guide control.
-  https://docs.keeper.io/enterprise-guide/roles/enforcement-policies
+- Role policies also restrict available record types. Record-type governance has no separate numbered guide control. https://docs.keeper.io/enterprise-guide/roles/enforcement-policies

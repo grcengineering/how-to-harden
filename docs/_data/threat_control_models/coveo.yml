@@ -1,15 +1,12 @@
 scope: Coveo search organization, its built-in Administrators group, indexed source permission mode and one administrative
   API key.
 caveats:
-- Membership and privilege evidence is scoped to one Coveo organization. Source ACL extraction depends on the connector.
-  Key settings do not authenticate the physical caller.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Membership and privilege evidence is scoped to one Coveo organization. Source ACL extraction depends on the connector. Key
+  settings do not authenticate the physical caller.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Member, search principal or integration outside its authorized scope
@@ -40,108 +37,87 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: Administrative access exceeds the approved boundary
     impact: Membership and integration key authority can independently authorize organization operations.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A result is visible beyond the intended audience
     impact: Connector security mode determines how source item permissions are represented.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The built-in group's direct members receive its administrative authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.coveo.com/en/1980/manage-an-organization/manage-groups
-      configuration: From the complete direct membership of the built-in Administrators group as case-local aliases,
-        retain only members. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete direct membership of the built-in Administrators group as case-local aliases, retain
+        only members. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review other groups, SSO assignments and inherited or indirect privileges against the owner roster.
       trigger: Weekly and after role or key changes.
       failure: The complete observation differs from the approved members for this subject.
-      unknown: Cross-organization names, truncated membership or unresolved group identity is unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Cross-organization names, truncated membership or unresolved group identity is unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-coveo-1-1-members
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Item security and a single configured audience represent different access boundaries.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.coveo.com/en/1779/index-content/content-security
-      configuration: From the named source's content security choice normalized to source-permissions, specific-audience
-        or everyone, retain only permission_mode. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Review connector ACL support, identity expansion and a historical scoped entitlement decision after
-        indexing.
+      configuration: From the named source's content security choice normalized to source-permissions, specific-audience or
+        everyone, retain only permission_mode. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review connector ACL support, identity expansion and a historical scoped entitlement decision after indexing.
       trigger: After each permission-mode or connector change and weekly.
       failure: The complete observation differs from the approved permission_mode for this subject.
-      unknown: The mode does not prove that permissions were extracted or refreshed for every item. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: The mode does not prove that permissions were extracted or refreshed for every item. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-coveo-2-1-permission-mode
   '3.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Privileges and permitted origins constrain distinct aspects of key use.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.coveo.com/en/1718/manage-an-organization/manage-api-keys
-      configuration: From the named API key's complete allowed IP ranges and service-domain-access-level privilege
-        tuples, using aliases for entire ranges and tuples, retain only allowed_networks, privileges. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the named API key's complete allowed IP ranges and service-domain-access-level privilege tuples,
+        using aliases for entire ranges and tuples, retain only allowed_networks, privileges. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Separately reconcile key expiry, authorized callers, key management rights and prior activity.
       trigger: Weekly and after role or key changes.
       failure: The complete observation differs from the approved allowed_networks, privileges for this subject.
-      unknown: A privilege catalog without assignments or undocumented proxy egress cannot establish the key's effective
-        scope. Exclude key material. An incomplete or stale capture is UNKNOWN.
+      unknown: A privilege catalog without assignments or undocumented proxy egress cannot establish the key's effective scope.
+        Exclude key material. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-coveo-3-1-allowed-networks-privileges
 guide_gaps:
-- SAML provider configuration and its certificate lifecycle are independent of the published group membership review.
-  https://docs.coveo.com/en/1979/
+- SAML provider configuration and its certificate lifecycle are independent of the published group membership review. https://docs.coveo.com/en/1979/

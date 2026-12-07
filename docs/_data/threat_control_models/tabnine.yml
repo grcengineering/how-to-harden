@@ -1,15 +1,12 @@
-scope: Tabnine organization and team administration. Default-team self-registration is scoped to private installations;
-  discovery and audit endpoints require a supported deployment and read scope.
+scope: Tabnine organization and team administration. Default-team self-registration is scoped to private installations; discovery
+  and audit endpoints require a supported deployment and read scope.
 caveats:
-- Agent MCP settings, organization admission, team repository connections and the audit API cover different boundaries.
-  No repository content or user activity is collected by these packs.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Agent MCP settings, organization admission, team repository connections and the audit API cover different boundaries. No
+  repository content or user activity is collected by these packs.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Unapproved member, connector or repository
@@ -40,80 +37,62 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: Access reaches source outside its approved team
     impact: A broader connection or team assignment can expose information from a repository.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1213
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
   t2:
     title: An unintended server becomes available to an agent
     impact: A broadly admitted integration can expose capabilities beyond the approved task.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Disabling self-registration requires an assignment before a new user can join the default team.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.tabnine.com/main/administering-tabnine/managing-your-team/settings/general-settings
       configuration: From the private installation’s explicit default-team self-registration toggle, retain only self_registration.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile active default-team membership, IdP grants and outstanding invitations.
       trigger: Review upon identity, indexing or audit changes and weekly.
       failure: The complete observation differs from the approved self_registration for this subject.
-      unknown: Other editions and pre-existing members remain outside this observation. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Other editions and pre-existing members remain outside this observation. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-tabnine-1-1-self-registration
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Restrictive mode limits the eligible MCP server set.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.tabnine.com/main/administering-tabnine/managing-your-team/settings/mcp-governance.md
-      configuration: From the organization MCP Governance mode normalized from the four documented choices, retain
-        only mcp_mode. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review remote wildcard matching and exact local command/argument definitions for the intended client
-        independently.
+      configuration: From the organization MCP Governance mode normalized from the four documented choices, retain only mcp_mode.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review remote wildcard matching and exact local command/argument definitions for the intended client independently.
       trigger: Review when MCP catalogs or agent deployment versions change and monthly.
       failure: The complete observation differs from the approved mcp_mode for this subject.
       unknown: Allow-list mode cannot establish the list itself is constrained or enforced on every client. An incomplete
@@ -121,44 +100,42 @@ controls:
       status: pack
       technique: monitor-tabnine-2-1-mcp-mode
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A scoped inventory detects connections outside the approved team baseline.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.tabnine.com/main/administering-tabnine/managing-your-team/tabnine-apis#team-repositories
-      configuration: From the complete team-repositories result from an authorized Admin with Team repositories Read,
-        mapping repository connection identities to case aliases without URLs or credential details, retain only repository_connections.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete team-repositories result from an authorized Admin with Team repositories Read, mapping
+        repository connection identities to case aliases without URLs or credential details, retain only repository_connections.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual indexing, credentials and permitted retrieval for an approved user separately.
       trigger: Review upon identity, indexing or audit changes and weekly.
       failure: The complete observation differs from the approved repository_connections for this subject.
-      unknown: Missing pagination or inability to bind the result to one team is unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Missing pagination or inability to bind the result to one team is unknown. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-tabnine-2-2-repository-connections
   '3.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
     basis: Reconciliation with independently known changes helps detect missing audit evidence.
     d3fend: []
     monitoring:
       source: https://docs.tabnine.com/main/administering-tabnine/managing-your-team/tabnine-apis#audit-logs
-      configuration: From the complete organization audit result from an authorized Audit logs Read source filtered
-        to an approved identity, team or authentication event class in a closed interval, retain only count. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete organization audit result from an authorized Audit logs Read source filtered to an
+        approved identity, team or authentication event class in a closed interval, retain only count. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Verify retained event metadata reached the protected sink and appropriate staff reviewed it.
       trigger: Review upon identity, indexing or audit changes and weekly.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Use only supported organization audit data. Unknown if the window or event class cannot be established.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Use only supported organization audit data. Unknown if the window or event class cannot be established. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-tabnine-3-1-audit-window-count
 guide_gaps:

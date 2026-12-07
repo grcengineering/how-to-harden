@@ -1,16 +1,13 @@
-scope: Grok Bot personal, Business-seat, Teams and Enterprise surfaces. Team capability, group override, organization
-  computer lifecycle and upstream provider grants have separate administrators.
+scope: Grok Bot personal, Business-seat, Teams and Enterprise surfaces. Team capability, group override, organization computer
+  lifecycle and upstream provider grants have separate administrators.
 caveats:
-- Cursor-hosted Bot administration applies only to documented Grok Bot settings. Neither a Business seat nor a Cursor
-  editor or Cloud Agents policy establishes Bot team enforcement. Never retain conversations, recorded actions, vault
-  entries, scripts or shared credentials.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Cursor-hosted Bot administration applies only to documented Grok Bot settings. Neither a Business seat nor a Cursor editor
+  or Cloud Agents policy establishes Bot team enforcement. Never retain conversations, recorded actions, vault entries, scripts
+  or shared credentials.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity or Bot outside the approved cohort
@@ -101,228 +98,164 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  cross-7:
-  - actor
-  - entry-7
-  reach-7:
-  - boundary-7
-  - asset-7
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
-  apply-7:
-  - entry-7
-  - boundary-7
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  cross-6: [actor, entry-6]
+  reach-6: [boundary-6, asset-6]
+  cross-7: [actor, entry-7]
+  reach-7: [boundary-7, asset-7]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
+  apply-6: [entry-6, boundary-6]
+  apply-7: [entry-7, boundary-7]
 threats:
   t1:
     title: Unintended users acquire Bot authority
     impact: A valid cloud account can operate a Bot beyond the approved cohort.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A Bot acts through an unapproved capability
     impact: A tool or connected identity may reach resources outside the approved work.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Hosted work reaches an unintended destination or privilege
     impact: Different execution surfaces can retain network access or host privileges absent from the baseline.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: An instruction steers an action outside its approved purpose
     impact: Indirect instructions in retrieved material can influence a Bot with existing tool authority.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings:
-    - AML.T0051.001
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
   t5:
     title: Bot results reach an unintended audience
     impact: A shared identity or standing trigger can expose results beyond the intended participants.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
   t6:
     title: Control or action history is unavailable
     impact: A missing event stream can obscure changes or actions in the covered workspace.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    path: [cross-6, apply-6, reach-6]
+    attack: []
+    atlas: []
   t7:
     title: Retired work keeps usable state or authority
     impact: A computer, shared Bot or external identity can survive one cleanup operation.
     target: asset-7
-    path:
-    - cross-7
-    - apply-7
-    - reach-7
-    mappings: []
+    path: [cross-7, apply-7, reach-7]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Group assignment limits who can run a team-governed Bot.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
-      configuration: From the Enterprise team’s complete Grok Bot access mode and approved group IDs projected to
-        aliases, retain only access_mode, group_grants. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the Enterprise team’s complete Grok Bot access mode and approved group IDs projected to aliases,
+        retain only access_mode, group_grants. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual membership and resulting entitlement after provisioning.
       trigger: Review after member, group, seat or identity policy changes and weekly.
       failure: The complete observation differs from the approved access_mode, group_grants for this subject.
-      unknown: Self-serve Teams and Business seats have a different entitlement path. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Self-serve Teams and Business seats have a different entitlement path. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-1-1-access-mode-group-grants
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A narrow exception bounds who may use the less restrictive browser policy.
     d3fend: []
     monitoring:
       source: https://docs.x.ai/grok-bot/identity-and-access
-      configuration: The owner reviews the Bot browser’s specific IdP app, cohort and applicable sign-in exception
-        recorded by the identity administrator against the signed-off case scope.
+      configuration: The owner reviews the Bot browser’s specific IdP app, cohort and applicable sign-in exception recorded
+        by the identity administrator against the signed-off case scope.
       functional: Review existing sign-in decisions including higher-priority policies and report-only status.
       trigger: Review after member, group, seat or identity policy changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the Bot browser’s specific
-        IdP app, cohort and applicable sign-in exception recorded by the identity administrator.
-      unknown: The provider and policy order determine applicability. No universal exception or identity field was
-        verified.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the Bot browser’s specific IdP app,
+        cohort and applicable sign-in exception recorded by the identity administrator.
+      unknown: The provider and policy order determine applicability. No universal exception or identity field was verified.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Seat review accounts for Bot access outside the Cursor team route.
     d3fend: []
     monitoring:
       source: https://docs.x.ai/grok/management
-      configuration: From the complete assigned Grok Business license roster for this team, retain only seat_holders.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete assigned Grok Business license roster for this team, retain only seat_holders. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile outstanding invitations, subsequent acceptances and independent team access.
       trigger: Review after member, group, seat or identity policy changes and weekly.
       failure: The complete observation differs from the approved seat_holders for this subject.
-      unknown: A single license roster cannot establish the member’s other routes. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A single license roster cannot establish the member’s other routes. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-1-3-seat-holders
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A narrow connector catalog limits inherited integration choices.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.x.ai/grok-bot/teams-and-enterprises
-      configuration: From the complete approved team Bot connector inventory for the relevant marketplace, retain
-        only team_connectors. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete approved team Bot connector inventory for the relevant marketplace, retain only team_connectors.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective group settings, upstream credentials and the Enterprise MCP allowlist separately.
       trigger: Review each integration, project or capability change and weekly.
       failure: The complete observation differs from the approved team_connectors for this subject.
-      unknown: An incomplete marketplace view or missing inherited entries leaves capability unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An incomplete marketplace view or missing inherited entries leaves capability unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-2-1-team-connectors
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Limiting app access narrows available Google data.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://knowledge.workspace.google.com/admin/apps/control-which-third-party-and-internal-apps-access-google-workspace-data
-      configuration: From Google Workspace’s effective app access setting for the reviewed Grok OAuth client in one
-        organizational unit, retain only oauth_policy. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From Google Workspace’s effective app access setting for the reviewed Grok OAuth client in one organizational
+        unit, retain only oauth_policy. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the specific scopes, actual user consent and OU inheritance.
       trigger: Review each integration, project or capability change and weekly.
       failure: The complete observation differs from the approved oauth_policy for this subject.
@@ -331,48 +264,43 @@ controls:
       status: pack
       technique: monitor-grok-bot-2-2-oauth-policy
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Disabling delegated agents limits a Bot’s ability to start separate workloads.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
-      configuration: From the team Grok Bot capabilities response field cloudAgents, retain only cloud_agents. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the team Grok Bot capabilities response field cloudAgents, retain only cloud_agents. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review group exceptions and retained delegation events separately.
       trigger: Review each integration, project or capability change and weekly.
       failure: The complete observation differs from the approved cloud_agents for this subject.
-      unknown: The team baseline cannot show every member’s effective settings. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: The team baseline cannot show every member’s effective settings. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-2-3-cloud-agents
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A Never ceiling limits local execution for covered members.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
-      configuration: From the explicit localExecution ceiling for Grok Bot in the team capabilities record, retain
-        only local_execution. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the explicit localExecution ceiling for Grok Bot in the team capabilities record, retain only local_execution.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the effective group ceiling and retained origin of authorized work.
       trigger: Review each integration, project or capability change and weekly.
       failure: The complete observation differs from the approved local_execution for this subject.
-      unknown: A null or inherited value is unknown for this explicit-ceiling check. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A null or inherited value is unknown for this explicit-ceiling check. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-2-4-local-execution
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Separate Bot conversations need not imply separate account credentials.
@@ -383,85 +311,78 @@ controls:
         without any credential or item values against the signed-off case scope.
       functional: Reconcile access to shared Secrets and upstream provider identities in the approved case.
       trigger: Review each integration, project or capability change and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner’s inventory of Bot
-        accounts, shared principals and vault access boundaries without any credential or item values.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner’s inventory of Bot accounts,
+        shared principals and vault access boundaries without any credential or item values.
       unknown: A complete vault authority view across these planes was unverified.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Restricting egress mode and locking the team policy narrows destination choices.
     d3fend:
-    - D3-OTF
+    - id: D3-OTF
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#replace-grok-bot-network-policy
-      configuration: From the effective team network policy record’s egressMode and group lock, retain only egress_mode,
-        locked. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the effective team network policy record’s egressMode and group lock, retain only egress_mode, locked.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual allowed destinations and existing egress decisions for the intended computer.
       trigger: Review at network, group or computer policy change and weekly.
       failure: The complete observation differs from the approved egress_mode, locked for this subject.
-      unknown: Mode and lock alone cannot establish whether a destination list is safe. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Mode and lock alone cannot establish whether a destination list is safe. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-grok-bot-3-1-egress-mode-locked
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Disabling local egress narrows access to private routes through a member’s computer.
     d3fend:
-    - D3-OTF
+    - id: D3-OTF
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
-      configuration: From the team capabilities record’s explicit legacy localEgressAllowed boolean for the team’s
-        local egress default, retain only local_egress_allowed. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the team capabilities record’s explicit legacy localEgressAllowed boolean for the team’s local egress
+        default, retain only local_egress_allowed. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review each group override and retained routing decisions independently.
       trigger: Review at network, group or computer policy change and weekly.
       failure: The complete observation differs from the approved local_egress_allowed for this subject.
-      unknown: False represents always_off. True cannot distinguish always_on from member_decides. Group exceptions
-        need separate review. An incomplete or stale capture is UNKNOWN.
+      unknown: False represents always_off. True cannot distinguish always_on from member_decides. Group exceptions need separate
+        review. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-3-2-local-egress-allowed
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Inventory reconciliation detects unapproved additions to fleet setup.
     d3fend: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
-      configuration: From the complete team setup-manifest inventory projected to manifest aliases without script
-        contents, retain only setup_manifests. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the complete team setup-manifest inventory projected to manifest aliases without script contents,
+        retain only setup_manifests. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual revision approvals, privileged script ownership and separate secret custody.
       trigger: Review at network, group or computer policy change and weekly.
       failure: The complete observation differs from the approved setup_manifests for this subject.
-      unknown: Alias matches cannot establish script integrity or absence of embedded secrets. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Alias matches cannot establish script integrity or absence of embedded secrets. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-3-3-setup-manifests
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Extending network restrictions limits backend app traffic beyond the hosted computer.
     d3fend:
-    - D3-OTF
+    - id: D3-OTF
     monitoring:
       source: https://docs.x.ai/grok-bot/teams-and-enterprises
-      configuration: From the Enterprise network control selection for backend MCP apps in the Bot team settings,
-        retain only backend_mcp_network_controls. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the Enterprise network control selection for backend MCP apps in the Bot team settings, retain only
+        backend_mcp_network_controls. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review retained backend route decisions separately from computer egress.
       trigger: Review at network, group or computer policy change and weekly.
       failure: The complete observation differs from the approved backend_mcp_network_controls for this subject.
@@ -469,47 +390,42 @@ controls:
       status: pack
       technique: monitor-grok-bot-3-4-backend-mcp-network-controls
   '3.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Removing routine elevated access constrains system-wide changes.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.x.ai/grok-bot/teams-and-enterprises
-      configuration: From the Enterprise Allow sudo on Bot computers setting for the assigned cohort, retain only
-        allow_sudo. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Enterprise Allow sudo on Bot computers setting for the assigned cohort, retain only allow_sudo.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Confirm effective computer policy after deployment and review existing privileged state.
       trigger: Review at network, group or computer policy change and weekly.
       failure: The complete observation differs from the approved allow_sudo for this subject.
-      unknown: An unenrolled computer or unresolved group exception is unknown. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: An unenrolled computer or unresolved group exception is unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-3-5-allow-sudo
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Enforcement limits unilateral changes to review mode.
     d3fend: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
-      configuration: From the team’s explicit auto-review enforced field in the Grok Bot auto-review record, retain
-        only enforced. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the team’s explicit auto-review enforced field in the Grok Bot auto-review record, retain only enforced.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review group overrides, Ask first rules and retained decision evidence for the relevant action class.
       trigger: Review each instruction, hook or group exception change and weekly.
       failure: The complete observation differs from the approved enforced for this subject.
-      unknown: A team setting cannot establish the quality of an individual review. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A team setting cannot establish the quality of an individual review. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-4-1-enforced
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Checking enabled rules reveals a missing approved instruction.
@@ -517,8 +433,8 @@ controls:
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
       configuration: From the complete set of enabled Grok Bot team rule IDs with no rule text, retain only enabled_rule_ids.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the actual approved rule revision and how it applied to an existing decision independently.
       trigger: Review each instruction, hook or group exception change and weekly.
       failure: The complete observation differs from the approved enabled_rule_ids for this subject.
@@ -526,35 +442,33 @@ controls:
       status: pack
       technique: monitor-grok-bot-4-2-enabled-rule-ids
   '4.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Reconciliation can identify missing records for changes to group overrides.
     d3fend: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#get-audit-logs
-      configuration: From a closed complete audit export for approved group-settings change events in this team, retain
-        only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a closed complete audit export for approved group-settings change events in this team, retain only
+        count. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare current group tabs with authorized exceptions including members assigned to several groups.
       trigger: Review each instruction, hook or group exception change and weekly.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: A quiet interval or team policy alone cannot certify the absence of widening overrides. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A quiet interval or team policy alone cannot certify the absence of widening overrides. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-4-3-audit-window-count
   '4.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: A pre-inference decision can bound whether a covered model request proceeds.
     d3fend: []
     monitoring:
       source: https://docs.x.ai/grok-bot/inference-hooks
-      configuration: The owner reviews the eligible Enterprise inference hook’s registration, receiver authorization
-        and verified decision records without prompt data against the signed-off case scope.
+      configuration: The owner reviews the eligible Enterprise inference hook’s registration, receiver authorization and verified
+        decision records without prompt data against the signed-off case scope.
       functional: Review prior receiver signature-verification decisions and documented failure handling separately.
       trigger: Review each instruction, hook or group exception change and weekly.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the eligible Enterprise inference
@@ -562,214 +476,198 @@ controls:
       unknown: No prompt frames are acceptable here. This hook cannot establish tool-action enforcement.
       status: gap
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Team-only sharing narrows access to templates.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
-      configuration: From the explicit Grok Bot team capability templateSharing, retain only template_sharing. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the explicit Grok Bot team capability templateSharing, retain only template_sharing. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review effective template audience separately from Pages and shared Bot membership.
       trigger: Review each sharing, trigger or audience change and monthly.
       failure: The complete observation differs from the approved template_sharing for this subject.
-      unknown: A null or inherited setting lacks an explicit baseline comparison. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: A null or inherited setting lacks an explicit baseline comparison. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-5-1-template-sharing
   '5.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Managing who may administer the Bot narrows shared authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.x.ai/grok-bot/shared-bots
       configuration: From the complete Manager roster for one shared Bot, projected to case aliases, retain only shared_managers.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review collaborators, requester access and linked Slack app grants separately.
       trigger: Review each sharing, trigger or audience change and monthly.
       failure: The complete observation differs from the approved shared_managers for this subject.
-      unknown: Manager membership cannot establish what a shared credential may do. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Manager membership cannot establish what a shared credential may do. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-5-2-shared-managers
   '5.3':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Reviewing standing triggers limits unattended action outside the use case.
     d3fend: []
     monitoring:
       source: https://docs.x.ai/grok-bot/skills-routines-and-automations
-      configuration: The owner reviews the approved routine registry for one Bot including owner, trigger class, enabled
-        state and intended destination against the signed-off case scope.
+      configuration: The owner reviews the approved routine registry for one Bot including owner, trigger class, enabled state
+        and intended destination against the signed-off case scope.
       functional: Compare retained invocation metadata and upstream trigger ownership with approved routines.
       trigger: Review each sharing, trigger or audience change and monthly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved routine registry
-        for one Bot including owner, trigger class, enabled state and intended destination.
-      unknown: An enabled switch cannot establish who may trigger a webhook or which identity performs the resulting
-        action.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved routine registry for
+        one Bot including owner, trigger class, enabled state and intended destination.
+      unknown: An enabled switch cannot establish who may trigger a webhook or which identity performs the resulting action.
       status: gap
   '5.4':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Public requests and private delivery contexts require independent review.
     d3fend: []
     monitoring:
       source: https://docs.x.ai/grok-bot/tag-on-x
-      configuration: The owner reviews the owner’s inventory of enabled X entry points and approved result destinations
-        for the personal main Bot against the signed-off case scope.
+      configuration: The owner reviews the owner’s inventory of enabled X entry points and approved result destinations for
+        the personal main Bot against the signed-off case scope.
       functional: Review existing delivery audience decisions without message bodies or result links.
       trigger: Review each sharing, trigger or audience change and monthly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner’s inventory of enabled
-        X entry points and approved result destinations for the personal main Bot.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner’s inventory of enabled X
+        entry points and approved result destinations for the personal main Bot.
       unknown: No single public-source capture establishes the complete X-to-result audience.
       status: gap
   '5.5':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: A tighter setting limits new shares.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.x.ai/grok-bot/teams-and-enterprises
-      configuration: From the team’s Page sharing audience setting normalized from the documented menu choices, retain
-        only page_sharing. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the team’s Page sharing audience setting normalized from the documented menu choices, retain only
+        page_sharing. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing Page shares and revoked audiences separately.
       trigger: Review each sharing, trigger or audience change and monthly.
       failure: The complete observation differs from the approved page_sharing for this subject.
-      unknown: Existing shares can survive a tighter policy. Template settings are outside scope. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Existing shares can survive a tighter policy. Template settings are outside scope. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-5-5-page-sharing
   '6.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: detects
     basis: Recording is a prerequisite for inspecting action history.
     d3fend: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
-      configuration: From the Enterprise Bot capabilities field actionRecording, retain only action_recording. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Enterprise Bot capabilities field actionRecording, retain only action_recording. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile approved action categories at the OTel destination without exporting payloads here.
       trigger: Reconcile daily and following collector or retention changes.
       failure: The complete observation differs from the approved action_recording for this subject.
-      unknown: Enablement cannot prove delivery or coverage. A collector record is independently required. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Enablement cannot prove delivery or coverage. A collector record is independently required. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-6-1-action-recording
   '6.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: detects
     basis: Comparing known changes with the received window helps detect missing control-plane records.
     d3fend: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#get-audit-logs
-      configuration: From a complete team audit export for one approved Bot control-plane event type and closed window,
-        retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete team audit export for one approved Bot control-plane event type and closed window, retain
+        only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the destination alert decision and scheduling latency separately.
       trigger: Reconcile daily and following collector or retention changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Action Recording is separate. An application name alone is insufficient to identify the event class.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Action Recording is separate. An application name alone is insufficient to identify the event class. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-6-2-audit-window-count
   '7.1':
-    at:
-    - boundary-7
+    at: [boundary-7]
     coverage:
       t7: limits
     basis: Removing the identified computer data reduces residual hosted state during offboarding.
     d3fend: []
     monitoring:
       source: https://cursor.com/docs/account/organizations/organization-admin-api#grok-bot-computers
-      configuration: From the completed organization computer-data operation’s per-member items.state for exactly
-        the authorized member and delete_vm_and_data operation, retain only member_state. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From the completed organization computer-data operation’s per-member items.state for exactly the authorized
+        member and delete_vm_and_data operation, retain only member_state. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Reconcile membership removal for every linked team and separate IdP and upstream session revocation.
       trigger: Review departures immediately and computer lifecycle policy weekly.
       failure: The complete observation differs from the approved member_state for this subject.
-      unknown: Running or queued items, aggregates without per-member results, and a different operation kind are
-        unknown. A final skipped or failed item contradicts expected completion. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: Running or queued items, aggregates without per-member results, and a different operation kind are unknown.
+        A final skipped or failed item contradicts expected completion. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-7-1-member-state
   '7.2':
-    at:
-    - boundary-7
+    at: [boundary-7]
     coverage:
       t7: limits
     basis: Known standing Bot triggers and delegated principals support accountable containment.
     d3fend: []
     monitoring:
       source: https://docs.x.ai/grok-bot/skills-routines-and-automations
-      configuration: The owner reviews the containment case’s reviewed routine inventory, responsible owner and upstream
-        revocation checklist against the signed-off case scope.
+      configuration: The owner reviews the containment case’s reviewed routine inventory, responsible owner and upstream revocation
+        checklist against the signed-off case scope.
       functional: Review previously authorized closure evidence across routines, computers and external apps.
       trigger: Review departures immediately and computer lifecycle policy weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the containment case’s reviewed
-        routine inventory, responsible owner and upstream revocation checklist.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the containment case’s reviewed routine
+        inventory, responsible owner and upstream revocation checklist.
       unknown: Documentation cannot prove the runbook was exercised or every credential was retired.
       status: gap
   '7.3':
-    at:
-    - boundary-7
+    at: [boundary-7]
     coverage:
       t7: limits
     basis: A bounded inactivity period limits residual hosted computer state.
     d3fend: []
     monitoring:
       source: https://docs.x.ai/grok-bot/computers
-      configuration: From the enabled Enterprise Retention Period for Computers, normalized to its configured number
-        of days, retain only computer_retention_days. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the enabled Enterprise Retention Period for Computers, normalized to its configured number of days,
+        retain only computer_retention_days. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review an independently due computer’s recorded deletion and any later reprovisioning.
       trigger: Review departures immediately and computer lifecycle policy weekly.
       failure: The complete observation differs from the approved computer_retention_days for this subject.
-      unknown: Current documentation supports 30–365 days. The shortest applicable Enterprise team period wins, and
-        deletion occurs when the computer is asleep. A fixed guide example, an off switch or Bot-message retention
-        cannot attest to this policy. An incomplete or stale capture is UNKNOWN.
+      unknown: Current documentation supports 30–365 days. The shortest applicable Enterprise team period wins, and deletion
+        occurs when the computer is asleep. A fixed guide example, an off switch or Bot-message retention cannot attest to
+        this policy. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-bot-7-3-computer-retention-days
   '7.4':
-    at:
-    - boundary-7
+    at: [boundary-7]
     coverage:
       t7: limits
     basis: Separate lifecycle treatment limits residual authority after replacement.
     d3fend: []
     monitoring:
       source: https://docs.x.ai/grok-bot/computer-and-apps
-      configuration: The owner reviews the computer owner’s inventory of retired Bot, hosted computer, persistent
-        files and external app relationships against the signed-off case scope.
+      configuration: The owner reviews the computer owner’s inventory of retired Bot, hosted computer, persistent files and
+        external app relationships against the signed-off case scope.
       functional: Reconcile existing computer maintenance, Bot replacement and independent credential revocation records.
       trigger: Review departures immediately and computer lifecycle policy weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the computer owner’s inventory
-        of retired Bot, hosted computer, persistent files and external app relationships.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the computer owner’s inventory of
+        retired Bot, hosted computer, persistent files and external app relationships.
       unknown: A fresh Bot is insufficient evidence of a clean computer or revoked credentials.
       status: gap
 guide_gaps:
-- Enterprise now documents separate retention periods for Bots and messages. Neither is a numbered control, and the
-  guide’s fixed computer timeout and absence-of-retention language require review. https://docs.x.ai/grok-bot/teams-and-enterprises
+- Enterprise now documents separate retention periods for Bots and messages. Neither is a numbered control, and the guide’s
+  fixed computer timeout and absence-of-retention language require review. https://docs.x.ai/grok-bot/teams-and-enterprises

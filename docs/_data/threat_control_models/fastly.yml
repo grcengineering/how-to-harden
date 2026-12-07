@@ -1,93 +1,133 @@
-scope: "Fastly organization sign-in, customer-account member permissions and account-level automation tokens."
+scope: Fastly organization sign-in, customer-account member permissions and account-level automation tokens.
 caveats:
-  - "Organization enforcement and customer-account force_2fa are separate settings. Organization Admins retain a native recovery sign-in route. An unlinked WAF console is outside scope."
-  - "For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable."
-zones: ["People and workloads","Fastly access","Delivery"]
+- Organization enforcement and customer-account force_2fa are separate settings. Organization Admins retain a native recovery
+  sign-in route. An unlinked WAF console is outside scope.
+- For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome
+  supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable.
+zones: [People and workloads, Fastly access, Delivery]
 nodes:
-  actor: {label: "Outside approval", kind: actor, zone: "People and workloads"}
-  login: {label: "Organization login", kind: entry, zone: "Fastly access"}
-  roles: {label: "Customer roles", kind: identity, zone: "Fastly access"}
-  token: {label: "Automation token", kind: identity, zone: "Fastly access"}
-  service: {label: "Service configuration", kind: asset, zone: "Delivery"}
+  actor:
+    label: Outside approval
+    kind: actor
+    zone: People and workloads
+  login:
+    label: Organization login
+    kind: entry
+    zone: Fastly access
+  roles:
+    label: Customer roles
+    kind: identity
+    zone: Fastly access
+  token:
+    label: Automation token
+    kind: identity
+    zone: Fastly access
+  service:
+    label: Service configuration
+    kind: asset
+    zone: Delivery
 edges:
-  actor-login: ["actor","login"]
-  login-roles: ["login","roles"]
-  roles-service: ["roles","service"]
-  actor-roles: ["actor","roles"]
-  actor-token: ["actor","token"]
-  token-service: ["token","service"]
+  actor-login: [actor, login]
+  login-roles: [login, roles]
+  roles-service: [roles, service]
+  actor-roles: [actor, roles]
+  actor-token: [actor, token]
+  token-service: [token, service]
 threats:
   t1:
-    title: "Unprotected administrative session"
-    impact: "A password-only administrative session can reach customer-account resources assigned to that user."
-    target: "service"
-    path: ["actor-login","login-roles","roles-service"]
-    mappings: ["T1078.004"]
+    title: Unprotected administrative session
+    impact: A password-only administrative session can reach customer-account resources assigned to that user.
+    target: service
+    path: [actor-login, login-roles, roles-service]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
-    title: "Excess member authority"
-    impact: "A current member can administer services outside the approved role or service assignment."
-    target: "service"
-    path: ["actor-roles","roles-service"]
-    mappings: ["T1078.004"]
+    title: Excess member authority
+    impact: A current member can administer services outside the approved role or service assignment.
+    target: service
+    path: [actor-roles, roles-service]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t3:
-    title: "Excess automation authority"
-    impact: "An account automation token can affect a wider set of services than its workload requires."
-    target: "service"
-    path: ["actor-token","token-service"]
-    mappings: ["T1550.001"]
+    title: Excess automation authority
+    impact: An account automation token can affect a wider set of services than its workload requires.
+    target: service
+    path: [actor-token, token-service]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
-    basis: "Requiring two factors limits password-only native sign-in. A customer-account flag establishes only that account's setting."
-    d3fend: ["D3-MFA"]
+    coverage:
+      t1: limits
+    basis: Requiring two factors limits password-only native sign-in. A customer-account flag establishes only that account's
+      setting.
+    d3fend:
+    - id: D3-MFA
     monitoring:
       source: https://www.fastly.com/documentation/reference/api/account/customer/
-      configuration: "The Fastly administrator records organization enforcement and independently compares the identified customer's force_2fa flag with its required baseline."
-      functional: "Reconcile a prior native member sign-in with its second-factor outcome. Review IdP sign-ins separately."
-      trigger: "After enforcement or account linkage changes."
-      failure: "The reviewed customer account requires native 2FA but its force_2fa flag is false."
-      unknown: "Missing customer ID or flag, SSO-only evidence or uncertain account linkage leaves the affected conclusion unknown."
+      configuration: The Fastly administrator records organization enforcement and independently compares the identified customer's
+        force_2fa flag with its required baseline.
+      functional: Reconcile a prior native member sign-in with its second-factor outcome. Review IdP sign-ins separately.
+      trigger: After enforcement or account linkage changes.
+      failure: The reviewed customer account requires native 2FA but its force_2fa flag is false.
+      unknown: Missing customer ID or flag, SSO-only evidence or uncertain account linkage leaves the affected conclusion
+        unknown.
       status: pack
       technique: monitor-fastly-1-1-customer-2fa
   '1.2':
     at: [roles]
-    coverage: {t2: limits}
-    basis: "Narrow account roles and service assignments limit which delivery settings a member may change."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t2: limits
+    basis: Narrow account roles and service assignments limit which delivery settings a member may change.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://www.fastly.com/documentation/guides/organizations-and-accounts/account-members-and-permissions/configuring-user-roles-and-access-for-existing-users/
-      configuration: "The Fastly administrator compares organization membership, customer roles and service grants with the owner's roster."
-      functional: "Review a dated authorized service action against the effective account and service grant."
-      trigger: "After role changes or service ownership transfer."
-      failure: "A member has a role or service assignment broader than approved."
-      unknown: "A roster from one customer account cannot establish organization-wide access."
+      configuration: The Fastly administrator compares organization membership, customer roles and service grants with the
+        owner's roster.
+      functional: Review a dated authorized service action against the effective account and service grant.
+      trigger: After role changes or service ownership transfer.
+      failure: A member has a role or service assignment broader than approved.
+      unknown: A roster from one customer account cannot establish organization-wide access.
       status: gap
   '1.3':
     at: [token]
-    coverage: {t3: limits}
-    basis: "Token scopes, service access and expiration constrain what an account automation credential can do."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    basis: Token scopes, service access and expiration constrain what an account automation credential can do.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://www.fastly.com/documentation/guides/organizations-and-accounts/account-members-and-permissions/managing-account-level-api-tokens/
-      configuration: "The Fastly administrator records the token's scope, service restrictions, expiry and owner without token values."
-      functional: "Match an existing workload run to its intended service and the active credential's review record."
-      trigger: "At rotation, expiry or workload retirement."
-      failure: "An active automation token permits unapproved services, scope or lifetime."
-      unknown: "A successful run with an unidentified token cannot demonstrate retirement of an older one."
+      configuration: The Fastly administrator records the token's scope, service restrictions, expiry and owner without token
+        values.
+      functional: Match an existing workload run to its intended service and the active credential's review record.
+      trigger: At rotation, expiry or workload retirement.
+      failure: An active automation token permits unapproved services, scope or lifetime.
+      unknown: A successful run with an unidentified token cannot demonstrate retirement of an older one.
       status: gap
   '1.4':
     at: [login]
-    coverage: {t1: limits}
-    basis: "Requiring SAML after a successful rollout subjects covered members to the organization's IdP policy."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    basis: Requiring SAML after a successful rollout subjects covered members to the organization's IdP policy.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://www.fastly.com/documentation/guides/organizations-and-accounts/organization-settings/setting-up-single-sign-on-for-organizations/
-      configuration: "The Fastly administrator records organization SSO mode, covered users and the separately protected Organization Admin exceptions."
-      functional: "Match a prior member SAML session with the IdP result and existing recovery-route evidence."
-      trigger: "On federation changes and before changing optional SSO to required."
-      failure: "A covered member retains an unapproved native route under the required policy."
-      unknown: "Optional SSO or a successful exempt admin login cannot demonstrate member enforcement."
+      configuration: The Fastly administrator records organization SSO mode, covered users and the separately protected Organization
+        Admin exceptions.
+      functional: Match a prior member SAML session with the IdP result and existing recovery-route evidence.
+      trigger: On federation changes and before changing optional SSO to required.
+      failure: A covered member retains an unapproved native route under the required policy.
+      unknown: Optional SSO or a successful exempt admin login cannot demonstrate member enforcement.
       status: gap
 guide_gaps:
-  - "The guide does not cover an independently managed WAF console. Its roles and recovery paths require a separate inventory."
+- The guide does not cover an independently managed WAF console. Its roles and recovery paths require a separate inventory.

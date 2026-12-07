@@ -1,14 +1,11 @@
 scope: Twilio organization and account IAM, API integrations, stored media, Voice geography, Monitor and Bulk Export.
 caveats:
-- Organization roles, account roles and subaccounts are distinct. Edition-dependent features need entitlement evidence.
-  Export job state does not identify downstream retention or successful ingestion.
+- Organization roles, account roles and subaccounts are distinct. Edition-dependent features need entitlement evidence. Export
+  job state does not identify downstream retention or successful ingestion.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity or application beyond approved communications scope
@@ -63,84 +60,52 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: A principal retains access beyond its role
     impact: Account governance and privileged settings can change outside approval.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: An integration exceeds its authorized capabilities
     impact: Unapproved operations or access to stored objects become possible.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Voice permission includes unapproved destinations
     impact: An application can create cost exposure outside its assigned geography.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Expected records disappear before review
     impact: Responders lack sufficient history for an investigation.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Organization SSO links verified domain identities to an identity provider.
@@ -154,14 +119,13 @@ controls:
       unknown: Domain verification alone does not prove enforcement or session policy.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Twilio documents mandatory two-factor authentication for its account login. The decision for a federated login
       depends on its identity-provider policy.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://help.twilio.com/articles/223136307-Enabling-two-factor-authentication-on-your-Twilio-project
       configuration: Account owner checks the required factor policy and exceptions separately from IdP-managed identities.
@@ -171,13 +135,12 @@ controls:
       unknown: An enrollment flag alone cannot establish challenge or inherited policy.
       status: gap
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Twilio roles distinguish duties and administrative scope.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://www.twilio.com/docs/iam/access-control/types-of-roles
       configuration: Account owner compares effective assignments and resource scope to approved user duties.
@@ -187,16 +150,15 @@ controls:
       unknown: Role name alone may omit permissions inherited through other assignments.
       status: gap
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A subaccount has its own lifecycle status under a parent owner.
     d3fend: []
     monitoring:
       source: https://www.twilio.com/docs/iam/api/subaccounts
-      configuration: 'Account owner binds the observed child to its parent, authorized workload and approved lifecycle
-        state. Offline input: Subaccount resource / selected child under approved owner.'
+      configuration: 'Account owner binds the observed child to its parent, authorized workload and approved lifecycle state.
+        Offline input: Subaccount resource / selected child under approved owner.'
       functional: Reconcile a prior suspension case with the later child status and workload inventory.
       trigger: Weekly and after federation, factor, account or role changes.
       failure: A child approved for suspension is still active.
@@ -205,13 +167,12 @@ controls:
       status: pack
       technique: monitor-twilio-2-2-subaccount-status
   '2.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Owner and administrative roles should have distinct, limited assignments.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://www.twilio.com/docs/iam/access-control/types-of-roles
       configuration: Account owner reconciles privileged holders, delegated responsibilities and recovery coverage.
@@ -221,13 +182,12 @@ controls:
       unknown: A current count cannot identify historical access or validate limiting controls.
       status: gap
   '2.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: An organization governs users and accounts above the individual account boundary.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://www.twilio.com/docs/iam/organizations
       configuration: Organization owner reviews organization roles, managed users and included accounts.
@@ -237,8 +197,7 @@ controls:
       unknown: Account-level role inventories omit organization-wide authority.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: API key type and permissions govern the operations an integration can perform.
@@ -252,24 +211,22 @@ controls:
       unknown: An inventory without grant detail does not establish least privilege.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Twilio documents signature verification at the receiving application.
     d3fend: []
     monitoring:
       source: https://www.twilio.com/docs/usage/security
-      configuration: Application owner reviews validation at each deployed receiver and its canonical request context
-        without callback data.
+      configuration: Application owner reviews validation at each deployed receiver and its canonical request context without
+        callback data.
       functional: Review an existing redacted receiver decision classified as valid or rejected.
       trigger: Weekly and after app, key, signature or media-policy changes.
       failure: A protected receiver accepts an event without its required validation.
       unknown: Provider webhook configuration cannot attest receiver implementation.
       status: gap
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Public Key Client Validation adds signed-request verification where supported.
@@ -284,8 +241,7 @@ controls:
       unknown: A registered key alone does not establish that every covered request was validated.
       status: gap
   '3.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: OAuth Apps separate delegated grants from shared account credentials.
@@ -299,8 +255,7 @@ controls:
       unknown: App registration alone omits authorization and effective use.
       status: gap
   '3.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Twilio documents account-level HTTP authentication for Programmable Messaging media. Programmable Voice recordings
@@ -308,8 +263,8 @@ controls:
     d3fend: []
     monitoring:
       source: https://help.twilio.com/articles/223183748-Prevent-Unauthorized-Access-to-Your-Media-with-HTTP-Basic-Auth
-      configuration: 'Account owner reviews the documented media authentication setting for the applicable product and
-        account. Offline input: Programmable Messaging settings / stored media HTTP authentication (custodian transcription).'
+      configuration: 'Account owner reviews the documented media authentication setting for the applicable product and account.
+        Offline input: Programmable Messaging settings / stored media HTTP authentication (custodian transcription).'
       functional: Review prior authorization outcome metadata for the relevant media class without retrieving any object.
       trigger: Weekly and after app, key, signature or media-policy changes.
       failure: The covered media setting is off despite the access requirement.
@@ -318,42 +273,39 @@ controls:
       status: pack
       technique: monitor-twilio-3-5-media-authentication
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Country permissions distinguish low-risk, high-risk special and high-risk toll-fraud ranges.
     d3fend: []
     monitoring:
       source: https://www.twilio.com/docs/voice/api/dialingpermissions-country-resource
-      configuration: 'Voice owner reviews the explicit account and selected country flags plus any inherited defaults.
-        Offline input: Country resource / high-risk toll-fraud number permission.'
+      configuration: 'Voice owner reviews the explicit account and selected country flags plus any inherited defaults. Offline
+        input: Country resource / high-risk toll-fraud number permission.'
       functional: Review a prior aggregate dialing-permission decision for the same destination class.
       trigger: Weekly and after geographic permission changes.
       failure: A disallowed high-risk toll-fraud range is enabled.
-      unknown: The selected country flag cannot establish all countries, range classes or actual calls. The reviewer
-        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: The selected country flag cannot establish all countries, range classes or actual calls. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-twilio-4-1-country-tollfraud-permission
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Advanced Audit Insights retention depends on the subscribed Twilio edition.
     d3fend: []
     monitoring:
       source: https://www.twilio.com/docs/usage/monitor-events
-      configuration: Audit owner verifies the subscribed edition and eligible Monitor events. Twilio documents 30 days
-        of history for the free version and 13 months for Administration, Security or Enterprise editions.
+      configuration: Audit owner verifies the subscribed edition and eligible Monitor events. Twilio documents 30 days of
+        history for the free version and 13 months for Administration, Security or Enterprise editions.
       functional: Reconcile an older known administrative event with the required retention window using metadata only.
       trigger: Daily and after edition, export or receiver changes.
       failure: A known in-scope event is unavailable before the approved retention horizon.
       unknown: A recent Monitor event alone cannot prove extended retention or complete indexing.
       status: gap
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Bulk Export Job status distinguishes completed, failed and empty results.
@@ -361,18 +313,17 @@ controls:
     monitoring:
       source: https://www.twilio.com/docs/usage/bulkexport/job
       configuration: 'Export owner binds a known job to an authorized account, resource type, closed interval and expected
-        presence of records. Offline input: Bulk Export Job / selected completed-window job with expected records. The
-        owner projects the status group covering the approved single closed UTC day from the job details, and verifies
-        that this day appears exactly once. A mixed or incomplete group is insufficient.'
-      functional: Compare terminal job result with a separate downstream receipt manifest, retaining neither records
-        nor download links.
+        presence of records. Offline input: Bulk Export Job / selected completed-window job with expected records. The owner
+        projects the status group covering the approved single closed UTC day from the job details, and verifies that this
+        day appears exactly once. A mixed or incomplete group is insufficient.'
+      functional: Compare terminal job result with a separate downstream receipt manifest, retaining neither records nor download
+        links.
       trigger: Daily and after edition, export or receiver changes.
       failure: A job expected to produce records failed or no downstream receipt arrived by deadline.
-      unknown: Pending status, an unconfirmed interval or no evidence of expected records leaves the outcome unresolved.
-        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
-        window.
+      unknown: Pending status, an unconfirmed interval or no evidence of expected records leaves the outcome unresolved. The
+        reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-twilio-5-2-export-job-status
 guide_gaps:
-- Usage Triggers support threshold notifications beyond Voice geographic restrictions. No numbered control covers their
-  lifecycle. https://www.twilio.com/docs/usage/api/usage-trigger
+- Usage Triggers support threshold notifications beyond Voice geographic restrictions. No numbered control covers their lifecycle.
+  https://www.twilio.com/docs/usage/api/usage-trigger

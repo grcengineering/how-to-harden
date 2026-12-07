@@ -1,20 +1,56 @@
 scope: User sign-in, connected apps, integration access and the CRM records inside a Salesforce org.
 caveats:
-  - Coverage depends on the permissions, integration policies and monitoring configured in the org.
+- Coverage depends on the permissions, integration policies and monitoring configured in the org.
 zones: [External actors, Access boundary, Salesforce org, Data and monitoring]
 nodes:
-  actor: {label: Threat actor, kind: actor, zone: External actors}
-  user: {label: User or admin, kind: identity, zone: External actors}
-  vendor: {label: Integration vendor, kind: service, zone: External actors}
-  login: {label: UI login, kind: entry, zone: Access boundary}
-  consent: {label: OAuth consent, kind: entry, zone: Access boundary}
-  token: {label: Integration token, kind: identity, zone: Access boundary}
-  profiles: {label: Users and profiles, kind: identity, zone: Salesforce org}
-  apps: {label: Connected apps, kind: boundary, zone: Salesforce org}
-  api: {label: CRM API, kind: entry, zone: Salesforce org}
-  records: {label: CRM records, kind: asset, zone: Data and monitoring}
-  storage: {label: Stored fields, kind: asset, zone: Data and monitoring}
-  events: {label: Event monitoring, kind: service, zone: Data and monitoring}
+  actor:
+    label: Threat actor
+    kind: actor
+    zone: External actors
+  user:
+    label: User or admin
+    kind: identity
+    zone: External actors
+  vendor:
+    label: Integration vendor
+    kind: service
+    zone: External actors
+  login:
+    label: UI login
+    kind: entry
+    zone: Access boundary
+  consent:
+    label: OAuth consent
+    kind: entry
+    zone: Access boundary
+  token:
+    label: Integration token
+    kind: identity
+    zone: Access boundary
+  profiles:
+    label: Users and profiles
+    kind: identity
+    zone: Salesforce org
+  apps:
+    label: Connected apps
+    kind: boundary
+    zone: Salesforce org
+  api:
+    label: CRM API
+    kind: entry
+    zone: Salesforce org
+  records:
+    label: CRM records
+    kind: asset
+    zone: Data and monitoring
+  storage:
+    label: Stored fields
+    kind: asset
+    zone: Data and monitoring
+  events:
+    label: Event monitoring
+    kind: service
+    zone: Data and monitoring
 edges:
   identity: [actor, user]
   integration: [actor, vendor]
@@ -35,173 +71,220 @@ threats:
     impact: Compromised sign-in factors can expose a user session.
     target: login
     path: [identity, sign-in]
-    mappings: ["T1078.004"]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Privileged account takeover
     impact: Loss of an administrative identity can expose org-wide permissions and data.
     target: profiles
     path: [identity, sign-in, session]
-    mappings: ["T1078.004"]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t3:
     title: Off-hours credential abuse
     impact: Accounts with unrestricted login hours remain available outside expected working periods.
     target: profiles
     path: [identity, sign-in, session]
-    mappings: ["T1078.004"]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t4:
     title: Rogue app authorization
     impact: App consent can delegate a user's access to an unapproved client.
     target: apps
     path: [identity, authorization, approval]
-    mappings: []
+    attack: []
+    atlas: []
   t5:
     title: Stolen integration token
     impact: A compromised vendor credential may expose records available to the integration.
     target: records
     path: [integration, credential, delegated, access]
-    mappings: ["T1550.001"]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
   t6:
     title: Long-lived token persistence
     impact: Standing integration credentials extend the duration of unauthorized access.
     target: api
     path: [integration, credential, delegated]
-    mappings: ["T1550.001"]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
   t7:
     title: Excessive OAuth scope
     impact: Excess permissions expand the set of records accessible to a connected app.
     target: records
     path: [identity, authorization, approval, client, access]
-    mappings: []
+    attack: []
+    atlas: []
   t8:
     title: Bulk data disclosure
     impact: A client with broad access can expose a large volume of CRM data.
     target: records
     path: [integration, credential, delegated, access]
-    mappings: ["T1213"]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
   t9:
     title: Data-at-rest exposure
     impact: Sensitive fields held in raw storage may be readable outside the application boundary.
     target: storage
     path: [storage-exposure]
-    mappings: []
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at: ["login"]
-    coverage: {"t1": "limits", "t2": "limits"}
-    basis: "An additional independent factor limits account takeover from a password alone."
-    d3fend: ["D3-MFA"]
+    at: [login]
+    coverage:
+      t1: limits
+      t2: limits
+    basis: An additional independent factor limits account takeover from a password alone.
+    d3fend:
+    - id: D3-MFA
     monitoring:
-      source: "https://trailhead.salesforce.com/content/learn/modules/identity_login/identity_login_2fa"
-      configuration: "Review MFA requirements and permitted factors for each in-scope identity group."
-      functional: "Review identity-provider challenge and sign-in results for the scoped users."
-      trigger: "After authentication-policy changes and monthly."
-      failure: "An in-scope group can sign in with only a password."
-      unknown: "Enrollment alone cannot establish challenge enforcement or factor strength."
-      status: "gap"
+      source: https://trailhead.salesforce.com/content/learn/modules/identity_login/identity_login_2fa
+      configuration: Review MFA requirements and permitted factors for each in-scope identity group.
+      functional: Review identity-provider challenge and sign-in results for the scoped users.
+      trigger: After authentication-policy changes and monthly.
+      failure: An in-scope group can sign in with only a password.
+      unknown: Enrollment alone cannot establish challenge enforcement or factor strength.
+      status: gap
   '2.1':
-    at: ["profiles", "apps"]
-    coverage: {"t5": "limits", "t6": "limits"}
-    basis: "Enforced app and profile restrictions limit use of integration credentials from unapproved networks."
-    d3fend: ["D3-ITF"]
+    at: [profiles, apps]
+    coverage:
+      t5: limits
+      t6: limits
+    basis: Enforced app and profile restrictions limit use of integration credentials from unapproved networks.
+    d3fend:
+    - id: D3-ITF
     monitoring:
-      source: "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html"
-      configuration: "Review app IP relaxation and integration profile login ranges against approved origins."
-      functional: "Review existing integration sign-in decisions with the matching origin policy."
-      trigger: "When vendor egress or application policies change."
-      failure: "An app bypasses required restrictions or a profile admits an unapproved range."
-      unknown: "App policy without its effective profile ranges is incomplete."
-      status: "gap"
+      source: https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html
+      configuration: Review app IP relaxation and integration profile login ranges against approved origins.
+      functional: Review existing integration sign-in decisions with the matching origin policy.
+      trigger: When vendor egress or application policies change.
+      failure: An app bypasses required restrictions or a profile admits an unapproved range.
+      unknown: App policy without its effective profile ranges is incomplete.
+      status: gap
   '2.2':
-    at: ["profiles"]
-    coverage: {"t3": "blocks", "t1": "limits"}
-    basis: "A scoped profile login schedule blocks new sign-ins outside permitted hours."
-    d3fend: ["D3-APA"]
+    at: [profiles]
+    coverage:
+      t3: blocks
+      t1: limits
+    basis: A scoped profile login schedule blocks new sign-ins outside permitted hours.
+    d3fend:
+    - id: D3-APA
     monitoring:
-      source: "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-profile.html"
-      configuration: "Compare profile login hours and organizational time zone with approved schedules."
-      functional: "Review existing off-hours authentication decisions."
-      trigger: "On profile reassignment or schedule change."
-      failure: "An assigned profile permits a disallowed time window."
-      unknown: "A profile export alone does not establish which users inherit the schedule."
-      status: "gap"
+      source: https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-profile.html
+      configuration: Compare profile login hours and organizational time zone with approved schedules.
+      functional: Review existing off-hours authentication decisions.
+      trigger: On profile reassignment or schedule change.
+      failure: An assigned profile permits a disallowed time window.
+      unknown: A profile export alone does not establish which users inherit the schedule.
+      status: gap
   '3.1':
-    at: ["apps"]
-    coverage: {"t7": "limits", "t5": "limits", "t8": "limits"}
-    basis: "Narrow scopes limit the data and duration available to an integration credential."
-    d3fend: ["D3-APA"]
+    at: [apps]
+    coverage:
+      t7: limits
+      t5: limits
+      t8: limits
+    basis: Narrow scopes limit the data and duration available to an integration credential.
+    d3fend:
+    - id: D3-APA
     monitoring:
-      source: "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html"
-      configuration: "Compare configured OAuth scopes and refresh access with the approved business need."
-      functional: "Review existing app usage under the intended integration identity."
-      trigger: "On app authorization, scope change or quarterly review."
-      failure: "An app holds an unapproved scope or offline grant."
-      unknown: "Configured scopes alone cannot establish underlying user permissions."
-      status: "gap"
+      source: https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html
+      configuration: Compare configured OAuth scopes and refresh access with the approved business need.
+      functional: Review existing app usage under the intended integration identity.
+      trigger: On app authorization, scope change or quarterly review.
+      failure: An app holds an unapproved scope or offline grant.
+      unknown: Configured scopes alone cannot establish underlying user permissions.
+      status: gap
   '3.2':
-    at: ["apps"]
-    coverage: {"t6": "limits", "t5": "limits"}
-    basis: "Session and refresh policies limit the useful lifetime of delegated access."
-    d3fend: ["D3-APA"]
+    at: [apps]
+    coverage:
+      t6: limits
+      t5: limits
+    basis: Session and refresh policies limit the useful lifetime of delegated access.
+    d3fend:
+    - id: D3-APA
     monitoring:
-      source: "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html"
-      configuration: "Review IP relaxation, refresh-token policy and session lifetime on each client."
-      functional: "Review previously recorded expiry and refresh decisions."
-      trigger: "On connected-app policy changes."
-      failure: "A client exceeds its approved token lifetime or bypasses an IP boundary."
-      unknown: "A refresh policy alone does not establish immediate invalidation of an existing session."
-      status: "gap"
+      source: https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html
+      configuration: Review IP relaxation, refresh-token policy and session lifetime on each client.
+      functional: Review previously recorded expiry and refresh decisions.
+      trigger: On connected-app policy changes.
+      failure: A client exceeds its approved token lifetime or bypasses an IP boundary.
+      unknown: A refresh policy alone does not establish immediate invalidation of an existing session.
+      status: gap
   '3.3':
-    at: ["apps", "api"]
-    coverage: {"t4": "blocks"}
-    basis: "The org allowlist can block use of an unauthorized client for covered identities."
-    d3fend: ["D3-APA"]
+    at: [apps, api]
+    coverage:
+      t4: blocks
+    basis: The org allowlist can block use of an unauthorized client for covered identities.
+    d3fend:
+    - id: D3-APA
     monitoring:
-      source: "https://help.salesforce.com/s/articleView?id=security_api_access_control_all_users.htm&language=en_US&type=0"
-      configuration: "Review approved API clients and identities exempt from the restriction."
-      functional: "Review existing API client authorization decisions."
-      trigger: "On app installation or exception grant."
-      failure: "An unapproved client or unapproved exception can use the API."
-      unknown: "Missing org-level enablement or exception inventory leaves coverage unresolved."
-      status: "gap"
+      source: https://help.salesforce.com/s/articleView?id=security_api_access_control_all_users.htm&language=en_US&type=0
+      configuration: Review approved API clients and identities exempt from the restriction.
+      functional: Review existing API client authorization decisions.
+      trigger: On app installation or exception grant.
+      failure: An unapproved client or unapproved exception can use the API.
+      unknown: Missing org-level enablement or exception inventory leaves coverage unresolved.
+      status: gap
   '3.4':
-    at: ["profiles", "apps", "events"]
-    coverage: {"t4": "limits", "t8": "detects"}
-    basis: "Admin preauthorization limits consent; independent export alerts can detect unusual access."
-    d3fend: ["D3-UAP"]
+    at: [profiles, apps, events]
+    coverage:
+      t4: limits
+      t8: detects
+    basis: Admin preauthorization limits consent; independent export alerts can detect unusual access.
+    d3fend:
+    - id: D3-UAP
     monitoring:
-      source: "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html"
-      configuration: "Review permitted users, assigned permissions and export alert routing."
-      functional: "Review historical authorization and export alert delivery records."
-      trigger: "On client approval and after an unexpected grant."
-      failure: "A covered user may self-authorize an unapproved client or an expected alert is missing."
-      unknown: "A client configuration cannot establish that the monitoring pipeline delivered an alert."
-      status: "gap"
+      source: https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html
+      configuration: Review permitted users, assigned permissions and export alert routing.
+      functional: Review historical authorization and export alert delivery records.
+      trigger: On client approval and after an unexpected grant.
+      failure: A covered user may self-authorize an unapproved client or an expected alert is missing.
+      unknown: A client configuration cannot establish that the monitoring pipeline delivered an alert.
+      status: gap
   '4.1':
-    at: ["storage"]
-    coverage: {"t9": "limits"}
-    basis: "Field encryption limits raw storage exposure for supported fields."
+    at: [storage]
+    coverage:
+      t9: limits
+    basis: Field encryption limits raw storage exposure for supported fields.
     d3fend: []
     monitoring:
-      source: "https://trailhead.salesforce.com/content/learn/modules/spe_admins/spe_admins_get_started"
-      configuration: "Reconcile encrypted-field selection and encryption status with classified fields."
-      functional: "Review completed encryption status for pre-existing values separately."
-      trigger: "On new sensitive fields or encryption-policy changes."
-      failure: "An approved sensitive field remains outside the selected encryption scope."
-      unknown: "A selected policy alone does not prove historical values were encrypted."
-      status: "gap"
+      source: https://trailhead.salesforce.com/content/learn/modules/spe_admins/spe_admins_get_started
+      configuration: Reconcile encrypted-field selection and encryption status with classified fields.
+      functional: Review completed encryption status for pre-existing values separately.
+      trigger: On new sensitive fields or encryption-policy changes.
+      failure: An approved sensitive field remains outside the selected encryption scope.
+      unknown: A selected policy alone does not prove historical values were encrypted.
+      status: gap
   '5.1':
-    at: ["events"]
-    coverage: {"t5": "detects", "t8": "detects"}
-    basis: "API event files supply evidence of activity for anomaly detection; file presence alone cannot prove an alert."
+    at: [events]
+    coverage:
+      t5: detects
+      t8: detects
+    basis: API event files supply evidence of activity for anomaly detection; file presence alone cannot prove an alert.
     d3fend: []
     monitoring:
-      source: "https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-eventlogfile.html"
-      configuration: "Review Event Monitoring entitlement, selected events and the downstream detection rule."
-      functional: "Check for a daily API EventLogFile in a complete, attributed query for a closed, known-active UTC day."
-      trigger: "Daily after the approved file-delivery allowance."
-      failure: "No matching daily API file in a complete capture when licensed activity was expected."
-      unknown: "Unknown org, query coverage, entitlement, API event expectation, retention or delivery window leaves the result unknown."
-      status: "pack"
-      technique: "monitor-salesforce-5-1-api-file"
+      source: https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-eventlogfile.html
+      configuration: Review Event Monitoring entitlement, selected events and the downstream detection rule.
+      functional: Check for a daily API EventLogFile in a complete, attributed query for a closed, known-active UTC day.
+      trigger: Daily after the approved file-delivery allowance.
+      failure: No matching daily API file in a complete capture when licensed activity was expected.
+      unknown: Unknown org, query coverage, entitlement, API event expectation, retention or delivery window leaves the result
+        unknown.
+      status: pack
+      technique: monitor-salesforce-5-1-api-file
 guide_gaps:
-  - "The guide covers app policy and event monitoring. Response ownership and revocation after a confirmed integration compromise lack a dedicated leveled control."
+- The guide covers app policy and event monitoring. Response ownership and revocation after a confirmed integration compromise
+  lack a dedicated leveled control.

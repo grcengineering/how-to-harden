@@ -1,15 +1,12 @@
-scope: Address Verification Cloud 6.x and its Data Quality Center (DQC). Regional processing and transaction reporting
-  are separate surfaces.
+scope: Address Verification Cloud 6.x and its Data Quality Center (DQC). Regional processing and transaction reporting are
+  separate surfaces.
 caveats:
-- The documented EU report describes a single DQC account. Report pool names do not specify the processing location
-  of any job. No address fields, account identifiers or balances are collected.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- The documented EU report describes a single DQC account. Report pool names do not specify the processing location of any
+  job. No address fields, account identifiers or balances are collected.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Connector owner or DQC service identity
@@ -40,73 +37,54 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: Unclear credential ownership extends service access
     impact: A service identity may retain authorization beyond the intended integration.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: Processing uses a different location or pool than the owner approved
-    impact: A mismatched integration can expose processing to an unintended jurisdiction or consume an unintended
-      allocation.
+    impact: A mismatched integration can expose processing to an unintended jurisdiction or consume an unintended allocation.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Address processing authenticates using DQC account credentials.
     d3fend: []
     monitoring:
       source: https://docs.informatica.com/data-as-a-service/address-verification-%28cloud%29/6-8-0/developer-guide/part-1--cloud-operations/informatica-address-verification/informatica-address-verification-transactions.html
-      configuration: The owner reviews the service owner's independent custody records for the Passport administrator
-        and DQC account, omitting identifiers and secret references against the signed-off case scope.
+      configuration: The owner reviews the service owner's independent custody records for the Passport administrator and
+        DQC account, omitting identifiers and secret references against the signed-off case scope.
       functional: Check approved ownership and evidence of credential retirement separately from portal administration.
       trigger: Review quarterly and after a connector owner or credential change.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the service owner's independent
-        custody records for the Passport administrator and DQC account, omitting identifiers and secret references.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the service owner's independent custody
+        records for the Passport administrator and DQC account, omitting identifiers and secret references.
       unknown: A successful transaction cannot establish custody or rotation of either credential.
       status: gap
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Connector destination and requested pool are separate choices from purchase entitlements.
     d3fend: []
     monitoring:
       source: https://docs.informatica.com/content/dam/source/GUID-E/GUID-E5B8922B-C1A0-400D-9126-8758BDAEA0BC/3/en/IAV_620_DeveloperGuide_en.pdf
-      configuration: The owner reviews the reviewed connector's effective HTTPS destination and selected transaction
-        pool for its documented release against the signed-off case scope.
+      configuration: The owner reviews the reviewed connector's effective HTTPS destination and selected transaction pool
+        for its documented release against the signed-off case scope.
       functional: The service owner reviews existing processing provenance without addresses or job bodies.
       trigger: Review monthly and after a connector deployment or pool renewal.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the reviewed connector's effective
@@ -114,25 +92,22 @@ controls:
       unknown: A reporting endpoint, transaction inventory or billing region does not establish processing residency.
       status: gap
   '1.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
     basis: The documented report groups rows by TransactionType and PoolType.
     d3fend: []
     monitoring:
       source: https://docs.informatica.com/content/dam/source/GUID-E/GUID-E5B8922B-C1A0-400D-9126-8758BDAEA0BC/3/en/IAV_620_DeveloperGuide_en.pdf
-      configuration: From the distinct TEST and PRODUCTION PoolType presence for one transaction type in a successful
-        EU transaction-details response, retain only test_pool, production_pool. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the distinct TEST and PRODUCTION PoolType presence for one transaction type in a successful EU transaction-details
+        response, retain only test_pool, production_pool. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare existing usage reconciliation with separately authorized job allocations.
       trigger: Review monthly and after a connector deployment or pool renewal.
       failure: The complete observation differs from the approved test_pool, production_pool for this subject.
-      unknown: Unrecognized pool types, failed status or an incomplete array are unknown. This checks presence only.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Unrecognized pool types, failed status or an incomplete array are unknown. This checks presence only. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-informatica-address-verification-1-3-test-pool-production-pool
 guide_gaps:
-- The reporting example includes pool validity dates. Expiry of purchased transactions has no separate numbered control.
-  https://docs.informatica.com/content/dam/source/GUID-E/GUID-E5B8922B-C1A0-400D-9126-8758BDAEA0BC/3/en/IAV_620_DeveloperGuide_en.pdf
+- The reporting example includes pool validity dates. Expiry of purchased transactions has no separate numbered control. https://docs.informatica.com/content/dam/source/GUID-E/GUID-E5B8922B-C1A0-400D-9126-8758BDAEA0BC/3/en/IAV_620_DeveloperGuide_en.pdf

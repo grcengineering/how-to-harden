@@ -1,14 +1,11 @@
 scope: Grammarly Enterprise SAML and SCIM, desktop application controls and the macOS desktop Managed Mode preference.
 caveats:
-- A membership reconciliation report, an application block rule and a managed preference describe different boundaries.
-  None establishes the handling of actual writing content.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A membership reconciliation report, an application block rule and a managed preference describe different boundaries. None
+  establishes the handling of actual writing content.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Member or desktop client outside the authorized deployment
@@ -39,58 +36,41 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: An unreconciled member retains subscription access
     impact: JIT sign-in alone cannot reconcile existing membership with assignments in the identity provider.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Desktop assistance or personal-account use extends beyond policy
     impact: A rule for the wrong OS or an unmanaged installation may apply different account and application restrictions.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
     basis: The report identifies members who have not been reconciled with the identity provider.
     d3fend: []
     monitoring:
       source: https://support.grammarly.com/hc/en-us/articles/4403054674829-Configure-SCIM-provisioning
-      configuration: From the complete unreconciled-member inventory from the Provisioning report for one Enterprise
-        subscription using SAML and SCIM, retain only unreconciled_users. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the complete unreconciled-member inventory from the Provisioning report for one Enterprise subscription
+        using SAML and SCIM, retain only unreconciled_users. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Check lifecycle outcomes for specific approved assignments against existing membership and IdP records.
       trigger: Review on provisioning or employment changes and weekly.
       failure: The complete observation differs from the approved unreconciled_users for this subject.
@@ -99,29 +79,27 @@ controls:
       status: pack
       technique: monitor-grammarly-1-1-unreconciled-users
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A matching OS-specific filename restricts Grammarly in that application for the assigned audience.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://support.grammarly.com/hc/en-us/articles/27454187430029-Manage-application-controls
-      configuration: From the complete organization-wide blocklist of application filenames for the selected desktop
-        OS, mapped to distinct case aliases, retain only blocked_applications. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the complete organization-wide blocklist of application filenames for the selected desktop OS, mapped
+        to distinct case aliases, retain only blocked_applications. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Review group-specific rules and existing effective client settings independently.
       trigger: Review after an application, OS, deployment or group change and monthly.
       failure: The complete observation differs from the approved blocked_applications for this subject.
-      unknown: One OS rule cannot establish protection for the other OS, a browser domain or a different filename.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: One OS rule cannot establish protection for the other OS, a browser domain or a different filename. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grammarly-2-1-blocked-applications
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A correctly shaped preference is a prerequisite for the client to resolve its organization settings.
@@ -130,15 +108,15 @@ controls:
       source: https://support.grammarly.com/hc/en-us/articles/8341171286541-Configure-Managed-Mode
       configuration: From a custodian's value-free classification of GrammarlyEnrollmentToken in the com.grammarly.ProjectLlama
         preference for the selected macOS deployment, retain only token_shape. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review an existing device enrollment outcome and organizational account restriction separately.
       trigger: Review after an application, OS, deployment or group change and monthly.
       failure: The complete observation differs from the approved token_shape for this subject.
-      unknown: No token is accepted by this evaluator. A valid-looking string cannot confirm tenant ownership, MDM
-        delivery or successful enrollment. An incomplete or stale capture is UNKNOWN.
+      unknown: No token is accepted by this evaluator. A valid-looking string cannot confirm tenant ownership, MDM delivery
+        or successful enrollment. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grammarly-2-2-token-shape
 guide_gaps:
-- Managed Mode Analytics separately reports devices connecting during the last seven days and active accounts. Fleet
-  coverage reconciliation has no numbered control. https://support.grammarly.com/hc/en-us/articles/8341171286541-Configure-Managed-Mode
+- Managed Mode Analytics separately reports devices connecting during the last seven days and active accounts. Fleet coverage
+  reconciliation has no numbered control. https://support.grammarly.com/hc/en-us/articles/8341171286541-Configure-Managed-Mode

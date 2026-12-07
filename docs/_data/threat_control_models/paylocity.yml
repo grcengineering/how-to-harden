@@ -2,10 +2,7 @@ scope: Paylocity HR & Payroll company access, manager permissions, reporting and
 caveats:
 - The public FAQ confirms SAML and default Company Administrator MFA. Additional MFA options vary. Company-set administrators
   and custom profiles may have wider scope than the selected company.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity outside approved company or payroll duties
@@ -60,84 +57,52 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: A session remains usable outside the approved policy
     impact: An identity may retain access beyond its authorized authentication context.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A person or client receives excessive authority
     impact: Unapproved role or integration authority reaches payroll administration.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A manager or report reveals excess information
     impact: A report can expose another population or restricted fields.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Material changes escape oversight
     impact: An unexplained change or lingering account undermines payroll oversight.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SAML federation can place company sign-ins under a central identity policy.
@@ -151,13 +116,12 @@ controls:
       unknown: SSO availability cannot establish enforcement or native exception scope.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Company Administrator MFA strengthens authentication for privileged accounts.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://trust.paylocity.com/faq
       configuration: Identity owner verifies actual Company Administrator assignments and factors separately from workforce
@@ -168,8 +132,7 @@ controls:
       unknown: Default Company Administrator MFA does not establish tenant-wide enforcement or the factor used in a session.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: An enforced session lifetime would shorten access after a shared workstation is left unattended.
@@ -181,21 +144,19 @@ controls:
       functional: Review a previously documented idle-session termination against the applicable window.
       trigger: On session-policy changes and quarterly.
       failure: A verified covered session continued past the approved window.
-      unknown: The public FAQ does not verify an HR & Payroll timeout field or customer-adjustable duration. Finance
-        session behavior cannot substantiate this control.
+      unknown: The public FAQ does not verify an HR & Payroll timeout field or customer-adjustable duration. Finance session
+        behavior cannot substantiate this control.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Standard and custom roles determine available company functions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://trust.paylocity.com/faq
-      configuration: Company Administrator records one person's role assignment, included profiles and independent job
-        approval.
+      configuration: Company Administrator records one person's role assignment, included profiles and independent job approval.
       functional: Review permissions combined across profiles and an ordinary transaction within the assigned company.
       trigger: On transfer or profile changes and monthly.
       failure: The named role differs or effective access exceeds the person's duties.
@@ -203,13 +164,12 @@ controls:
       status: pack
       technique: monitor-paylocity-2-1-company-role
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Restricting the Company Administrator role limits who can create users and manage roles.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://trust.paylocity.com/faq
       configuration: Security reviewer reconciles the approved privileged roster with role administration for every relevant
@@ -220,13 +180,12 @@ controls:
       unknown: No complete public privileged-roster export and cross-company visibility contract was confirmed.
       status: gap
   '2.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Supervisor and custom role profiles can limit manager access to intended responsibilities.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://trust.paylocity.com/faq
       configuration: HR owner records the manager's assigned profile, approved reporting population and temporary delegations.
@@ -236,17 +195,15 @@ controls:
       unknown: A Supervisor role label cannot establish reporting relationships, exceptions or all effective rights.
       status: gap
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Short-lived bearer grants reduce exposure from an individual grant while client secrets remain separately
-      governed.
+    basis: Short-lived bearer grants reduce exposure from an individual grant while client secrets remain separately governed.
     d3fend: []
     monitoring:
       source: https://developer.paylocity.com/integrations/reference/authentication
-      configuration: Integration owner captures only expires_in from a prior successful client-credentials response,
-        bound to the approved client and company. Retain no bearer or secret.
+      configuration: Integration owner captures only expires_in from a prior successful client-credentials response, bound
+        to the approved client and company. Retain no bearer or secret.
       functional: Review a prior renewal or retirement and the effective privileges of the app independently.
       trigger: On issuance-policy or credential changes and weekly.
       failure: The reported lifetime differs from its approved value or a retired client continues operating.
@@ -254,24 +211,22 @@ controls:
       status: pack
       technique: monitor-paylocity-2-4-grant-lifetime
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Customized role privileges can narrow access to sensitive payroll fields.
     d3fend: []
     monitoring:
       source: https://trust.paylocity.com/faq
-      configuration: Payroll data owner records the approved role profile, employee group and field permissions without
-        field values.
+      configuration: Payroll data owner records the approved role profile, employee group and field permissions without field
+        values.
       functional: Compare a prior authorized access decision with the intended field and population boundary.
       trigger: On profile edits and quarterly.
       failure: A covered role viewed a field outside its approved scope.
       unknown: The public role model does not verify the guide's particular field masking or all tenant overrides.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Report access and admin-only field restrictions can limit what a manager sees.
@@ -285,8 +240,7 @@ controls:
       unknown: Public documentation supports scoped reporting but does not establish a complete effective-recipient export.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: A review of attributable payroll changes can identify unexpected operations where audit evidence exists.
@@ -298,12 +252,11 @@ controls:
       functional: Match a known payroll change to a historical audit entry and reviewer disposition.
       trigger: Weekly and after privileged changes.
       failure: A known covered change is absent after confirmed latency or was never reviewed.
-      unknown: Public administrator reporting help does not establish a complete security-event feed, event schema or
-        retention period.
+      unknown: Public administrator reporting help does not establish a complete security-event feed, event schema or retention
+        period.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Privilege and change reviews can reveal separation-of-duties exceptions in payroll.
@@ -311,12 +264,11 @@ controls:
     monitoring:
       source: https://trust.paylocity.com/faq
       configuration: Compliance owner records approved reviewers, covered companies, review period and departure inventory.
-      functional: Reconcile one closed departure and one completed payroll change with independent removal and approval
-        evidence.
+      functional: Reconcile one closed departure and one completed payroll change with independent removal and approval evidence.
       trigger: At departures, payroll close and quarterly.
       failure: An approved review shows lingering access or a change lacks required independent approval.
       unknown: Vendor audit attestations cannot prove the customer's workflow, review completion or compliance.
       status: gap
 guide_gaps:
-- The Webhooks API documents subscription event types, delivery destinations and status. No published numbered control
-  covers review of these subscriptions. https://developer.paylocity.com/integrations/reference/webhook-subscriptions
+- The Webhooks API documents subscription event types, delivery destinations and status. No published numbered control covers
+  review of these subscriptions. https://developer.paylocity.com/integrations/reference/webhook-subscriptions

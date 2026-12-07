@@ -1,14 +1,11 @@
 scope: HubSpot account security, user permissions, installed applications, API limits, privacy settings and audit history.
 caveats:
-- Subscription, SSO exclusions, seats and app type determine applicable controls. User permissions, private-app scopes
-  and OAuth consents describe different authorities.
+- Subscription, SSO exclusions, seats and app type determine applicable controls. User permissions, private-app scopes and
+  OAuth consents describe different authorities.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal outside approved HubSpot duties
@@ -63,89 +60,57 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: A user retains access outside assigned duties
     impact: An unintended user or former employee retains account access.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A connected app operates beyond its approved scope
     impact: A workload can reach unapproved operations or exhaust its allowance.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Handling or export privileges depart from policy
     impact: An export or processing decision can proceed without required oversight.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: An account security change escapes review
     impact: Important activity or a privileged identity may go unnoticed.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Requiring SSO routes covered workforce sign-ins to the configured identity provider.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://knowledge.hubspot.com/account-security/set-up-single-sign-on-sso
       configuration: Identity owner reviews required SSO, exceptions and the applicable IdP MFA policy.
@@ -155,49 +120,46 @@ controls:
       unknown: SSO configuration alone cannot establish factor use or the treatment of exempt users.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Permission sets group permissions for reuse across account users.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developers.hubspot.com/docs/api-reference/legacy/account/settings/user-provisioning/guide
-      configuration: Account admin reviews the selected user's assigned permission sets and effective privileges against
-        approved duties.
+      configuration: Account admin reviews the selected user's assigned permission sets and effective privileges against approved
+        duties.
       functional: Compare a past administrative action with the grants applicable at that time.
       trigger: After login, membership or role changes and monthly.
       failure: An effective permission exceeded approved duties.
       unknown: An assignment name cannot establish individual overrides or super-admin privileges.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The account can restrict allowed login methods and exempt selected users.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://knowledge.hubspot.com/account-security/restrict-which-login-methods-users-can-use-to-access-your-account
-      configuration: 'Identity owner reviews the Allowed login methods toggle, selected methods and exemptions. Offline
-        input: Account Security / Login / restriction toggle.'
+      configuration: 'Identity owner reviews the Allowed login methods toggle, selected methods and exemptions. Offline input:
+        Account Security / Login / restriction toggle.'
       functional: Reconcile a previously observed login method with effective policy after its enforcement date.
       trigger: After login, membership or role changes and monthly.
       failure: The restriction is disabled or a nonexempt sign-in used a disallowed method.
-      unknown: The toggle alone neither enumerates methods nor identifies exemptions. The reviewer needs a complete,
-        successful capture with matching case and scope inside the approved freshness window.
+      unknown: The toggle alone neither enumerates methods nor identifies exemptions. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-hubspot-1-3-login-method-restriction
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SCIM can provision and deactivate HubSpot users from the connected IdP.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://knowledge.hubspot.com/user-management/provision-hubspot-users-with-scim-through-okta
       configuration: Identity owner reviews the account binding, assigned workforce group and provisioning status.
@@ -207,13 +169,12 @@ controls:
       unknown: A healthy connector alone gives no per-user result.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: HubSpot supports app access requests and administrator approval with applicable account permissions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://knowledge.hubspot.com/integrations/manage-access-to-apps
       configuration: App governance owner reviews approved apps, authorized installers and unresolved requests.
@@ -223,8 +184,7 @@ controls:
       unknown: App inventory alone omits approval history.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The Connected Apps inventory identifies installations for access review.
@@ -239,8 +199,7 @@ controls:
       unknown: A connection entry alone cannot establish downstream copies or use.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: HubSpot documents the legacy private-app token information response and its scope list.
@@ -248,8 +207,7 @@ controls:
     monitoring:
       source: https://developers.hubspot.com/docs/apps/legacy-apps/private-apps/overview
       configuration: 'Integration owner reviews only scopes from an existing response bound to the correct hub and private
-        app. Exclude the token and its creator''s identity. Offline input: Legacy private app token information / scopes
-        projection.'
+        app. Exclude the token and its creator''s identity. Offline input: Legacy private app token information / scopes projection.'
       functional: Compare a previous operation or rotation receipt with that app's approved grant and retirement record.
       trigger: After app approval, rotation or limit changes and weekly.
       failure: The scoped grant differs from approval or a retired app remains authorized.
@@ -258,34 +216,32 @@ controls:
       status: pack
       technique: monitor-hubspot-3-1-private-app-scopes
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Applicable responses document the maximum request count and its rolling interval in milliseconds.
     d3fend: []
     monitoring:
       source: https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines
-      configuration: 'Integration owner compares the Max and Interval headers for a specified app, endpoint class and
-        account tier. Use decimal counts only. Offline input: API response headers / selected rolling window.'
+      configuration: 'Integration owner compares the Max and Interval headers for a specified app, endpoint class and account
+        tier. Use decimal counts only. Offline input: API response headers / selected rolling window.'
       functional: Compare previous rate-limit responses and recovery timing with the integration's handling records.
       trigger: After app approval, rotation or limit changes and weekly.
       failure: The observed limit differs from the reviewed capacity assumption or repeated throttling went unhandled.
-      unknown: Some endpoints omit these headers. One window does not establish daily headroom. The reviewer needs a
-        complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: Some endpoints omit these headers. One window does not establish daily headroom. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-hubspot-3-2-window-maximum
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Account privacy settings enable privacy features with separate settings for individual surfaces.
     d3fend: []
     monitoring:
       source: https://knowledge.hubspot.com/privacy-and-consent/how-do-i-turn-on-gdpr-functionality-in-my-hubspot-account
-      configuration: 'Privacy owner reviews the account privacy toggle and the independently approved feature settings.
-        Offline input: Account Privacy and Consent / enabled state.'
+      configuration: 'Privacy owner reviews the account privacy toggle and the independently approved feature settings. Offline
+        input: Account Privacy and Consent / enabled state.'
       functional: Review a retained privacy-control decision and its applicable account policy using metadata only.
       trigger: After privacy or export-role changes and monthly.
       failure: The account toggle contradicts approval or an eligible workflow omitted its required decision.
@@ -294,19 +250,17 @@ controls:
       status: pack
       technique: monitor-hubspot-4-1-privacy-setting
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Separate permissions govern exporting, approving exports and exporting without approval.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide
       configuration: 'Data owner reviews Export without approval on the selected permission assignment and checks overlapping
         grants. Offline input: User permissions / selected effective permission assignment.'
-      functional: Match a prior export approval decision to a distinct authorized reviewer without reviewing exported
-        content.
+      functional: Match a prior export approval decision to a distinct authorized reviewer without reviewing exported content.
       trigger: After privacy or export-role changes and monthly.
       failure: An unapproved role can bypass approval or the recorded export lacked required authorization.
       unknown: One role setting cannot rule out other grants or administrators. The reviewer needs a complete, successful
@@ -314,8 +268,7 @@ controls:
       status: pack
       technique: monitor-hubspot-4-2-export-bypass
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: HubSpot exposes account activity history with coverage that varies by plan and event category.
@@ -329,21 +282,19 @@ controls:
       unknown: Absence from an unsupported category or expired window is inconclusive.
       status: gap
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Security Health surfaces account posture items for recurring review.
     d3fend: []
     monitoring:
       source: https://knowledge.hubspot.com/account-security/manage-your-account-security-using-hubspost-security-health
-      configuration: Security owner reviews the current findings for dormant users, critical grants and super admins
-        against approved exceptions.
+      configuration: Security owner reviews the current findings for dormant users, critical grants and super admins against
+        approved exceptions.
       functional: Match a previous finding with the resulting account change and later review.
       trigger: Weekly and after security incidents.
       failure: An unapproved critical grant remains open beyond its review deadline.
       unknown: A healthy summary does not prove all user or integration actions were authorized.
       status: gap
 guide_gaps:
-- HubSpot documents restricting logins to trusted IP addresses. That network restriction has no numbered control here.
-  https://knowledge.hubspot.com/account-security/limit-logins-to-trusted-ip-addresses
+- HubSpot documents restricting logins to trusted IP addresses. That network restriction has no numbered control here. https://knowledge.hubspot.com/account-security/limit-logins-to-trusted-ip-addresses

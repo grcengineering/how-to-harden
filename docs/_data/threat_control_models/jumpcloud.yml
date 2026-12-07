@@ -1,14 +1,11 @@
 scope: JumpCloud organization and delegated administration, user and device authentication, directory services and Directory
   Insights.
 caveats:
-- Resource-specific MFA, Google sign-in, MSP access and LDAP each need separate evidence. A single Directory Insights
-  event proves only its captured disposition.
-- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of
-  the path require separate review.
-zones:
-- Caller
-- Control boundary
-- Product
+- Resource-specific MFA, Google sign-in, MSP access and LDAP each need separate evidence. A single Directory Insights event
+  proves only its captured disposition.
+- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of the
+  path require separate review.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity or device outside the approved directory scope
@@ -63,90 +60,59 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: Administrative authority crosses a role or organization boundary
     impact: Directory identities or device policy may change outside approved duties.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A sign-in receives access outside the intended device or factor requirement
     impact: A protected resource may accept an unapproved session.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    path: [cross-2, apply-2, reach-2]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t3:
     title: Resource configuration differs from the approved policy
     impact: An endpoint or network service may permit unintended access.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Directory changes escape review
     impact: An investigation can lack the relevant activity record.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Admin Portal reports whether an administrator is required to use MFA. Google sign-in relies on Google's MFA.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://www.jumpcloud.com/support/enable-mfa-for-the-admin-portal
       configuration: Directory owner compares one admin's MFA requirement with approval and records the sign-in provider.
@@ -157,13 +123,12 @@ controls:
       status: pack
       technique: monitor-jumpcloud-1-1-admin-mfa-requirement
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Built-in administrator roles assign distinct management and billing capabilities.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://www.jumpcloud.com/support/admin-portal-roles
       configuration: Organization owner compares one selected administrator's role with approved duties.
@@ -174,29 +139,27 @@ controls:
       status: pack
       technique: monitor-jumpcloud-1-2-administrator-role
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Admin API keys inherit administrator context and older keys can lack expiration.
     d3fend: []
     monitoring:
       source: https://jumpcloud.com/support/jumpcloud-apis
-      configuration: Integration owner reviews issuer, expiration status, rotation reference and account role without
-        retaining key material.
+      configuration: Integration owner reviews issuer, expiration status, rotation reference and account role without retaining
+        key material.
       functional: Reconcile a prior key rotation with subsequent authorized use and retirement metadata.
       trigger: At rotation or owner change and monthly.
       failure: An unapproved issuer or overdue key remains active.
       unknown: Missing issuance or consumer attribution precludes a rotation conclusion.
       status: gap
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: MSP delegation brings customer organization scope into the access decision.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://jumpcloud.com/support/faq-jumpcloud-for-msps
       configuration: MSP owner reconciles delegated organizations and administrator assignments with customer approvals.
@@ -206,13 +169,12 @@ controls:
       unknown: A roster from one customer does not cover the provider's portfolio.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Organization enrollment settings govern available primary and backup factors.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://www.jumpcloud.com/support/multi-factor-authentication-mfa-enrollment-settings-for-organizations
       configuration: Identity owner reviews enrollment policy, resource-specific MFA settings and exceptions.
@@ -222,13 +184,12 @@ controls:
       unknown: Enrollment readiness cannot establish per-resource enforcement.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: System TOTP enforcement depends on supported device configuration and account binding.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://jumpcloud.com/support/enable-totp-mfa-for-devices
       configuration: Device owner reviews TOTP requirement on selected device and bound user population.
@@ -238,8 +199,7 @@ controls:
       unknown: Portal MFA and unsupported device login paths are outside this observation.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Conditional access decisions depend on the assigned resources, conditions and priority.
@@ -253,8 +213,7 @@ controls:
       unknown: One policy snapshot cannot resolve competing assignments or historical device state.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Device Trust certificates supply a device signal for User Portal and supported SSO policy.
@@ -268,8 +227,7 @@ controls:
       unknown: Certificate issuance alone cannot establish posture, possession or active trust.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Device policy status and the device Result Log distinguish assignment from attempted application.
@@ -283,34 +241,29 @@ controls:
       unknown: An assigned policy or stale result cannot establish current device state.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: RADIUS MFA behavior depends on the network client and supported authentication method; LDAP is a separate
-      boundary.
+    basis: RADIUS MFA behavior depends on the network client and supported authentication method; LDAP is a separate boundary.
     d3fend: []
     monitoring:
       source: https://jumpcloud.com/support/authenticate-to-radius-with-mfa
-      configuration: 'Network owner reviews RADIUS client, group and MFA requirements and separately reconciles LDAP
-        bindings and TLS configuration. LDAP transport reference: https://www.jumpcloud.com/support/use-cloud-ldap'
-      functional: Review a previously retained RADIUS decision and separate LDAP transport evidence for their approved
-        clients.
+      configuration: 'Network owner reviews RADIUS client, group and MFA requirements and separately reconciles LDAP bindings
+        and TLS configuration. LDAP transport reference: https://www.jumpcloud.com/support/use-cloud-ldap'
+      functional: Review a previously retained RADIUS decision and separate LDAP transport evidence for their approved clients.
       trigger: After network service changes and monthly.
       failure: A covered RADIUS client lacked MFA or a confirmed LDAP binding violated policy.
       unknown: RADIUS outcomes cannot attest to LDAP transport or clients without MFA support.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Directory Insights allows event selection by service and time, including event type and success.
     d3fend: []
     monitoring:
       source: https://docs.jumpcloud.com/api/insights/directory/1.0/index.html
-      configuration: SOC owner records selected organization, service, requested interval, response completeness and
-        destination.
+      configuration: SOC owner records selected organization, service, requested interval, response completeness and destination.
       functional: Compare a previously identified event's success flag and source timestamp with its independently retained
         record.
       trigger: After query changes and daily.

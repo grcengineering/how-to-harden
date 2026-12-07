@@ -2,10 +2,7 @@ scope: Gusto company administration, app integrations, payroll permissions, tax 
 caveats:
 - Confirm the company and plan. Custom admin availability varies. App Integrations credentials and Embedded Payroll capabilities
   have different purposes. No payroll amounts or documents enter these checks.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Person or app outside the approved payroll audience
@@ -60,89 +57,57 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: An unintended admin reaches payroll
     impact: Excess authority or an unverified sign-in can expose payroll administration.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A partner operates outside its approved integration boundary
     impact: An excessive grant or an untrusted delivery can change which payroll information a partner processes.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Restricted payroll information reaches an unintended recipient
     impact: Excess payroll or document rights expose confidential employment records.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: An unexpected payroll change is missed
     impact: Unreconciled changes may persist until a payment or later review.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Two-step verification protects password sign-in and initial passkey setup.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://support.gusto.com/article/106622317100000/set-up-manage-and-troubleshoot-2-step-verification
       configuration: Identity owner records the permitted sign-in routes, enrolled methods and recovery governance without
@@ -153,34 +118,31 @@ controls:
       unknown: No company-wide machine-readable proof of factor enforcement across every route was confirmed.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Company admin roles determine who can change payroll and administer other accounts.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://support.gusto.com/article/114138050100000/manage-roles-and-permissions-in-gusto-for-primary-admins
       configuration: Primary admin records the role for one designated administrator and its approved company and plan.
-      functional: Review the role's actual permission list and one completed privileged operation against the person's
-        duties.
+      functional: Review the role's actual permission list and one completed privileged operation against the person's duties.
       trigger: At role changes and monthly.
       failure: The assigned role differs or a reviewed action exceeds the approved duty.
       unknown: A role label cannot establish custom capabilities, partner grants or separation of duties.
       status: pack
       technique: monitor-gusto-1-2-admin-role
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Approved OAuth scopes restrict a partner application's accessible functions.
     d3fend: []
     monitoring:
       source: https://docs.gusto.com/app-integrations/reference/get-v1-token-info
-      configuration: 'Partner owner compares the scope names returned by token info for one approved grant, company and
-        app. Discard token values. Vendor configuration reference: https://docs.gusto.com/app-integrations/docs/scopes'
+      configuration: 'Partner owner compares the scope names returned by token info for one approved grant, company and app.
+        Discard token values. Vendor configuration reference: https://docs.gusto.com/app-integrations/docs/scopes'
       functional: Review an independently retained operation for the app against the authorized scope and company.
       trigger: On consent, partner changes and monthly.
       failure: The granted set differs from approval or prior access exceeds company authorization.
@@ -188,8 +150,7 @@ controls:
       status: pack
       technique: monitor-gusto-2-1-partner-scopes
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Recording the selected version and its retirement schedule prevents unnoticed loss of an integration's supported
@@ -206,8 +167,7 @@ controls:
       status: pack
       technique: monitor-gusto-2-2-api-version
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Strict access binds each grant to a single company.
@@ -223,8 +183,7 @@ controls:
       status: pack
       technique: monitor-gusto-2-3-strict-company
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Receiver verification and duplicate handling protect processing of repeated notifications.
@@ -233,25 +192,23 @@ controls:
       source: https://docs.gusto.com/app-integrations/docs/webhooks
       configuration: Receiver owner records subscription identity, verification configuration and the application's replay-handling
         policy without retaining signatures or payloads.
-      functional: Reconcile a previously redelivered event with a valid verification decision and a single processing
-        outcome.
+      functional: Reconcile a previously redelivered event with a valid verification decision and a single processing outcome.
       trigger: On consumer changes and after delivery incidents.
       failure: An invalid delivery was accepted or one logical event caused multiple business actions.
-      unknown: Subscription verification alone does not prove per-delivery authenticity or idempotency. Receiver-side
-        evidence is unavailable here.
+      unknown: Subscription verification alone does not prove per-delivery authenticity or idempotency. Receiver-side evidence
+        is unavailable here.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Limiting payroll permissions and requiring applicable approvals constrain payroll changes.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://support.gusto.com/article/114138050100000/manage-roles-and-permissions-in-gusto-for-primary-admins
-      configuration: Payroll owner records the selected custom role's Run payroll permission, applicable population and
-        approval workflow.
+      configuration: Payroll owner records the selected custom role's Run payroll permission, applicable population and approval
+        workflow.
       functional: Review a previously completed payroll change and its independent approver without retaining pay details.
       trigger: Each privilege change and payroll cycle.
       failure: Run payroll authority differs or a payment lacks a required approval.
@@ -259,17 +216,15 @@ controls:
       status: pack
       technique: monitor-gusto-3-1-payroll-permission
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Document access within an admin role determines which workforce records may be viewed or edited.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://support.gusto.com/article/114138050100000/manage-roles-and-permissions-in-gusto-for-primary-admins
-      configuration: Primary admin compares one custom role's Documents permission with its permitted population and
-        purpose.
+      configuration: Primary admin compares one custom role's Documents permission with its permitted population and purpose.
       functional: Review a retained access decision for a tax document using only a case reference and disposition.
       trigger: After population or role changes and before tax season.
       failure: The reviewed permission differs or document access reached an unintended audience.
@@ -277,8 +232,7 @@ controls:
       status: pack
       technique: monitor-gusto-3-2-document-permission
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Payroll history makes certain recorded payroll changes available for review.
@@ -286,12 +240,12 @@ controls:
     monitoring:
       source: https://support.gusto.com/article/102787011100000/view-employee-or-contractor-pay-history-for-admins
       configuration: Payroll reviewer records company, covered run and expected history scope and review owner.
-      functional: Match an ordinary payroll change to its history entry, approved action and review disposition without
-        retaining employee values.
+      functional: Match an ordinary payroll change to its history entry, approved action and review disposition without retaining
+        employee values.
       trigger: Each payroll close and after unexpected changes.
       failure: A confirmed covered change remains unexplained or lacks a due review.
       unknown: Payroll history does not establish a complete authentication, bank-access or export audit stream.
       status: gap
 guide_gaps:
-- Gusto distinguishes the company Signatory from administrative roles. No dedicated numbered control reviews signatory
-  succession. https://support.gusto.com/article/114138050100000/manage-roles-and-permissions-in-gusto-for-primary-admins
+- Gusto distinguishes the company Signatory from administrative roles. No dedicated numbered control reviews signatory succession.
+  https://support.gusto.com/article/114138050100000/manage-roles-and-permissions-in-gusto-for-primary-admins

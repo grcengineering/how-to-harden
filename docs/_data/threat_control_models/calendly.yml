@@ -1,11 +1,8 @@
 scope: Calendly organization sign-in, member roles and activity review.
 caveats:
-- SSO depends on plan or add-on eligibility. Review the organization owner’s recovery route separately. One membership
-  or audit entry has organization-local scope.
-zones:
-- Caller
-- Control boundary
-- Product
+- SSO depends on plan or add-on eligibility. Review the organization owner’s recovery route separately. One membership or
+  audit entry has organization-local scope.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Unapproved workspace participant
@@ -48,89 +45,64 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: A local sign-in survives rollout
     impact: A member outside the intended SAML policy can retain access to organization scheduling data.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Unapproved administrative membership
     impact: An elevated membership can expose organization settings to someone without delegated authority.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A membership change escapes review
     impact: An unavailable activity record can delay investigation of a newly added member.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Enforcing SAML moves eligible members from an optional pilot to the organization’s IdP.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://calendly.com/help/how-to-set-up-saml-sso-with-your-identity-provider
-      configuration: The owner records the organization enforcement setting, assigned member population and approved
-        owner fallback.
+      configuration: The owner records the organization enforcement setting, assigned member population and approved owner
+        fallback.
       functional: Correlate an existing non-owner sign-in with its IdP assertion and the time enforcement took effect.
       trigger: At pilot exit, domain changes and quarterly.
       failure: An in-scope non-owner retains an unapproved local sign-in route.
-      unknown: A successful pilot login cannot establish enforcement. The reviewed admin instructions do not identify
-        a typed readback of the enforcement switch.
+      unknown: A successful pilot login cannot establish enforcement. The reviewed admin instructions do not identify a typed
+        readback of the enforcement switch.
       status: gap
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Comparing the membership role with its approval detects excess owner or administrator authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developer.calendly.com/api-docs/calendly-api/organizations/list-organization-memberships
       configuration: The administrator retains the membership URI, organization and role from a scoped organizations:read
@@ -143,16 +115,15 @@ controls:
       status: pack
       technique: monitor-calendly-1-2-member-role
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: A scoped audit event can establish whether an expected membership change was recorded.
     d3fend: []
     monitoring:
       source: https://developer.calendly.com/api-docs/calendly-api/activity-log/list-activity-log-entries
-      configuration: The audit owner checks Enterprise activity log entitlement, activity_log:read and the organization
-        assigned to the collector.
+      configuration: The audit owner checks Enterprise activity log entitlement, activity_log:read and the organization assigned
+        to the collector.
       functional: Compare a known event URI and action with a prior organization change using its occurrence time. Exclude
         actor contact details and scheduling content.
       trigger: On membership incidents and weekly at collection review.
@@ -161,4 +132,5 @@ controls:
       status: pack
       technique: monitor-calendly-2-1-activity-action
 guide_gaps:
-- Calendly requires SAML setup before Entra SCIM provisioning. The guide has no separately numbered review of provisioning continuity after an identity-provider change.
+- Calendly requires SAML setup before Entra SCIM provisioning. The guide has no separately numbered review of provisioning
+  continuity after an identity-provider change.

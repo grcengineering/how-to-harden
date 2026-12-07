@@ -1,14 +1,10 @@
 scope: YouTrack Cloud Hub authentication policies and account-level offboarding.
 caveats:
-- Group 2FA applies to Hub accounts. External providers, service credentials and existing sessions require separate
-  review.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Group 2FA applies to Hub accounts. External providers, service credentials and existing sessions require separate review.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: User or service identity
@@ -39,105 +35,87 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: A login route falls outside approved authentication policy
     impact: An unintended population or unused provider retains access.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A departed user retains an active account
     impact: Offboarding leaves project resources within reach of a former user.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    path: [cross-2, apply-2, reach-2]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The group setting prompts members who have not enabled 2FA at the next login.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://www.jetbrains.com/help/youtrack/cloud/require-two-factor-authentication.html
-      configuration: From the Hub group's require-two-factor setting from its Cloud administration page, retain only
-        require_2fa. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Hub group's require-two-factor setting from its Cloud administration page, retain only require_2fa.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review current group membership, enrollment and the applicable login route.
       trigger: Review monthly and after changes to groups or authentication modules.
       failure: The complete observation differs from the approved require_2fa for this subject.
-      unknown: The policy does not demonstrate 2FA for users authenticating outside Hub. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: The policy does not demonstrate 2FA for users authenticating outside Hub. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-youtrack-cloud-1-1-require-2fa
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Disabling an unused module removes that configured sign-in route.
     d3fend: []
     monitoring:
       source: https://www.jetbrains.com/help/youtrack/cloud/managing-auth-modules.html
-      configuration: From the enabled state of one identified authentication module, retain only module_enabled. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the enabled state of one identified authentication module, retain only module_enabled. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Check remaining provider routes and service accounts that previously relied on the module.
       trigger: Review monthly and after changes to groups or authentication modules.
       failure: The complete observation differs from the approved module_enabled for this subject.
-      unknown: One disabled module does not enumerate other working login paths. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: One disabled module does not enumerate other working login paths. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-youtrack-cloud-2-1-module-enabled
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The returned flag describes the selected YouTrack account.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://www.jetbrains.com/help/youtrack/devportal/operations-api-users.html
-      configuration: From one successful user read with the requested id matched before projecting its boolean banned
-        field, retain only banned. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one successful user read with the requested id matched before projecting its boolean banned field,
+        retain only banned. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile session retirement and independent IdP or partner access separately.
       trigger: Review on departure and weekly until access closure.
       failure: The complete observation differs from the approved banned for this subject.
-      unknown: Missing read permission, a different user or an omitted field is unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Missing read permission, a different user or an omitted field is unknown. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-youtrack-cloud-2-2-banned
 guide_gaps:
-- JetBrains permits users to belong to multiple groups. Reviewing the full membership of a 2FA-required group after
-  group changes has no separate numbered control. https://www.jetbrains.com/help/youtrack/cloud/require-two-factor-authentication.html
+- JetBrains permits users to belong to multiple groups. Reviewing the full membership of a 2FA-required group after group
+  changes has no separate numbered control. https://www.jetbrains.com/help/youtrack/cloud/require-two-factor-authentication.html

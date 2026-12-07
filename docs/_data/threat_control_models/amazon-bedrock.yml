@@ -1,15 +1,12 @@
-scope: Amazon Bedrock account-level guardrail enforcement, interface VPC endpoints and invocation logging in one AWS
-  account and Region.
+scope: Amazon Bedrock account-level guardrail enforcement, interface VPC endpoints and invocation logging in one AWS account
+  and Region.
 caveats:
-- Bind the account, Region and intended model or Runtime endpoint independently. Organization-level enforcement and
-  other endpoint service planes can differ.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Bind the account, Region and intended model or Runtime endpoint independently. Organization-level enforcement and other
+  endpoint service planes can differ.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Inference workload or observer outside the approved scope
@@ -52,101 +49,73 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: An invocation misses the reviewed guardrail
     impact: A configured version and its evaluation scope determine which content is eligible for the account guardrail.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: A workload uses an unintended network route
     impact: The DNS decision and reachable endpoint determine the actual route.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Invocation material enters a destination beyond its approved scope
     impact: Modality controls and destination permissions govern different parts of collection.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A stable published version and content scope bound the configured guardrail.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-enforcements.html
-      configuration: From the regional account enforcement record with guardrail alias, numeric version and resolved
-        system and message evaluation modes, retain only guardrail_alias, version, system, messages. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile model inclusion and exclusion, inherited policies, supported operations and an independently
-        recorded prior decision.
+      configuration: From the regional account enforcement record with guardrail alias, numeric version and resolved system
+        and message evaluation modes, retain only guardrail_alias, version, system, messages. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Reconcile model inclusion and exclusion, inherited policies, supported operations and an independently recorded
+        prior decision.
       trigger: Weekly and on a guardrail version, application or regional rollout.
-      failure: The complete observation differs from the approved guardrail_alias, version, system, messages for this
-        subject.
-      unknown: A DRAFT version, unlinked version number or organization-only configuration leaves this observation
-        unknown. An incomplete or stale capture is UNKNOWN.
+      failure: The complete observation differs from the approved guardrail_alias, version, system, messages for this subject.
+      unknown: A DRAFT version, unlinked version number or organization-only configuration leaves this observation unknown.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-amazon-bedrock-1-1-guardrail-alias-version-system-messages
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: An available endpoint with private DNS can serve workloads resolving the standard Runtime name inside the
-      VPC.
+    basis: An available endpoint with private DNS can serve workloads resolving the standard Runtime name inside the VPC.
     d3fend: []
     monitoring:
       source: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_VpcEndpoint.html
-      configuration: From the identified regional bedrock-runtime interface endpoint's private DNS flag and whether
-        its lifecycle state is available, retain only private_dns, available. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
-      functional: Verify actual DNS resolution and traffic disposition from independent historical records, including
-        the workload subnet and security groups.
+      configuration: From the identified regional bedrock-runtime interface endpoint's private DNS flag and whether its lifecycle
+        state is available, retain only private_dns, available. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Verify actual DNS resolution and traffic disposition from independent historical records, including the
+        workload subnet and security groups.
       trigger: On endpoint or DNS changes and weekly.
       failure: The complete observation differs from the approved private_dns, available for this subject.
       unknown: A control-plane endpoint, another VPC, a public workload or a different Region cannot supply this evidence.
@@ -154,8 +123,7 @@ controls:
       status: pack
       technique: monitor-amazon-bedrock-2-1-private-dns-available
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Explicit modality selection limits the kinds of inputs and outputs eligible for collection.
@@ -164,17 +132,17 @@ controls:
       source: https://docs.aws.amazon.com/bedrock/latest/APIReference/API_LoggingConfig.html
       configuration: From the selected Region's LoggingConfig textDataDeliveryEnabled, imageDataDeliveryEnabled, embeddingDataDeliveryEnabled,
         videoDataDeliveryEnabled and audioDataDeliveryEnabled flags, retain only text_delivery, image_delivery, embedding_delivery,
-        video_delivery, audio_delivery. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile configured sinks, encryption, retention and access with independent delivery metadata.
-        No payload is needed.
+        video_delivery, audio_delivery. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile configured sinks, encryption, retention and access with independent delivery metadata. No payload
+        is needed.
       trigger: On logging and destination changes and weekly.
-      failure: The complete observation differs from the approved text_delivery, image_delivery, embedding_delivery,
-        video_delivery, audio_delivery for this subject.
+      failure: The complete observation differs from the approved text_delivery, image_delivery, embedding_delivery, video_delivery,
+        audio_delivery for this subject.
       unknown: An absent logging configuration or an omitted flag is outside this explicit-field comparison. An incomplete
         or stale capture is UNKNOWN.
       status: pack
       technique: monitor-amazon-bedrock-3-1-text-delivery-image-delivery-embedding-delivery-video-delivery-audio-delivery
 guide_gaps:
-- Encryption of a supported custom model under an approved customer-managed KMS key is a separate lifecycle decision
-  absent from the three numbered controls. https://docs.aws.amazon.com/bedrock/latest/userguide/data-encryption.html
+- Encryption of a supported custom model under an approved customer-managed KMS key is a separate lifecycle decision absent
+  from the three numbered controls. https://docs.aws.amazon.com/bedrock/latest/userguide/data-encryption.html

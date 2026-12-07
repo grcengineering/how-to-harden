@@ -1,15 +1,12 @@
 scope: Fusion HCM workforce access, integration authorization, retention and audit evidence. Only administrative metadata
   is in scope.
 caveats:
-- Corporate IdP MFA, Oracle-delivered storage encryption and customer-administered application security operate at
-  separate boundaries. No personal data or extract output is evidence for these checks.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Corporate IdP MFA, Oracle-delivered storage encryption and customer-administered application security operate at separate
+  boundaries. No personal data or extract output is evidence for these checks.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity or integration outside approved workforce-data scope
@@ -64,189 +61,147 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: Excess workforce access
     impact: A valid account can reach administrative functions or a wider person population than authorized.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Excess integration authority
     impact: A client or loader role may be authorized for operations outside its intended workload.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Information remains exposed or retained
     impact: Sensitive records can remain outside intended storage protection or disposal scope.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Incomplete integration or change visibility
     impact: A supported change or integration run can be omitted from the review population.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Oracle MFA enforcement for eligible upgraded environments excludes SSO users. Federated sign-ins depend
-      on the corporate identity provider.
+    basis: Oracle MFA enforcement for eligible upgraded environments excludes SSO users. Federated sign-ins depend on the
+      corporate identity provider.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://docs.oracle.com/en-us/iaas/Content/fusion-applications/mfa-enforcement.htm
-      configuration: Identify the actual login path, applicable sign-on policy and factor requirement at the responsible
-        IdP. No common per-IdP evidence schema was verified.
-      functional: Reconcile an existing scoped sign-in with the required factor and policy decision, including approved
-        exceptions.
+      configuration: Identify the actual login path, applicable sign-on policy and factor requirement at the responsible IdP.
+        No common per-IdP evidence schema was verified.
+      functional: Reconcile an existing scoped sign-in with the required factor and policy decision, including approved exceptions.
       trigger: Monthly and after federation, release or sign-on rule changes.
       failure: A known in-scope sign-in lacks the second factor required by the approved policy.
       unknown: Unknown policy precedence or missing IdP decision leaves assurance unknown.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: HCM data roles link a job role to security profiles. An assignment can convey broader functional access
-      than the person’s job requires.
+    basis: HCM data roles link a job role to security profiles. An assignment can convey broader functional access than the
+      person’s job requires.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/human-resources/faqbs/best-practices-for-data-roles-and-security-profiles.html
-      configuration: Capture the HCM data-role aliases assigned to a single approved application identity. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile a retained access review with effective job duties, inherited roles and the applicable
-        population.
+      configuration: Capture the HCM data-role aliases assigned to a single approved application identity. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile a retained access review with effective job duties, inherited roles and the applicable population.
       trigger: Weekly and after role provisioning.
       failure: The complete assigned data-role set differs from approval.
-      unknown: Unresolved inheritance or role provisioning in progress leaves actual privileges unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unresolved inheritance or role provisioning in progress leaves actual privileges unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-oracle-hcm-1-2-assigned-data-roles
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Person security profiles can restrict access by responsibility. View All People broadens the person population.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/human-resources/faqbs/best-practices-for-data-roles-and-security-profiles.html
-      configuration: Record the person security profile bound to one HCM data role. Record only the profile alias.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Check an existing access certification for the effective person population and overlapping roles
-        without collecting worker identities.
+      configuration: Record the person security profile bound to one HCM data role. Record only the profile alias. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Check an existing access certification for the effective person population and overlapping roles without
+        collecting worker identities.
       trigger: Monthly and after responsibility or profile changes.
       failure: The selected person security profile differs from the role approval.
-      unknown: Unresolved criteria, changes to responsibility or additional roles leave effective visibility unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Unresolved criteria, changes to responsibility or additional roles leave effective visibility unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-oracle-hcm-1-3-person-security-profile
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: The correct OAuth resource scope depends on the target Fusion or Spectra resource. Application roles still
-      govern authorization.
+    basis: The correct OAuth resource scope depends on the target Fusion or Spectra resource. Application roles still govern
+      authorization.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/human-resources/farws/configure_oauth.html
-      configuration: Capture assigned resource scope aliases from the authorized confidential client for one intended
-        HCM API family. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Reconcile existing service authorization evidence with the client's identity, grant type and HCM
-        application roles.
+      configuration: Capture assigned resource scope aliases from the authorized confidential client for one intended HCM
+        API family. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile existing service authorization evidence with the client's identity, grant type and HCM application
+        roles.
       trigger: Monthly and when client grants or target service change.
       failure: The complete authorized scope set differs from the client approval.
-      unknown: An unknown API family or unavailable application-level authorization leaves effective access unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An unknown API family or unavailable application-level authorization leaves effective access unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-oracle-hcm-2-1-client-resource-scopes
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: HDL can restrict loadable business objects by role and separately protect security-related objects. HSDL
-      is distinct.
+    basis: HDL can restrict loadable business objects by role and separately protect security-related objects. HSDL is distinct.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/tutorial-hdl-configure-access/
-      configuration: Review the two HDL security parameters for the target environment. Retain their Yes or No values
-        as booleans. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review existing role-to-object assignments and an authorization record for an existing HDL job.
-        Prior imports require separate assessment.
+      configuration: Review the two HDL security parameters for the target environment. Retain their Yes or No values as booleans.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing role-to-object assignments and an authorization record for an existing HDL job. Prior imports
+        require separate assessment.
       trigger: Weekly and after loader role or parameter changes.
       failure: Either parameter differs from approval or an existing authorized scope review shows excess object access.
-      unknown: Unknown role privileges, pre-existing imports or spreadsheet-loader scope leave coverage unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Unknown role privileges, pre-existing imports or spreadsheet-loader scope leave coverage unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-oracle-hcm-2-2-loader-access-options
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: On supported Redwood pages, access to national identifiers depends on View or Manage Person National Identifier.
@@ -254,20 +209,19 @@ controls:
     d3fend: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/readiness/hcm/25a/hure-25a/25A-hr-wn-f35916.htm
-      configuration: For one job role, project the presence of the documented View and Manage national identifier
-        aggregate privileges from a complete role hierarchy. Retain no field values. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Use release-scoped independent service assurance for storage and transport and existing masked-display
-        review evidence for the applicable page.
+      configuration: For one job role, project the presence of the documented View and Manage national identifier aggregate
+        privileges from a complete role hierarchy. Retain no field values. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Use release-scoped independent service assurance for storage and transport and existing masked-display review
+        evidence for the applicable page.
       trigger: Quarterly and after release, hosting or sensitive privilege changes.
       failure: Either aggregate privilege differs from the role approval. Assess storage and transport independently.
-      unknown: A masked screen cannot establish TDE, TLS protocol or export protection. No tenant-wide safe observation
-        was verified. An incomplete or stale capture is UNKNOWN.
+      unknown: A masked screen cannot establish TDE, TLS protocol or export protection. No tenant-wide safe observation was
+        verified. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-oracle-hcm-3-1-redwood-identifier-privileges
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Remove Person Information uses a selected policy and population for eligible terminated or cancelled relationships.
@@ -275,12 +229,12 @@ controls:
     d3fend: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/human-resources/fahdl/removing-person-information-explained.html
-      configuration: Review the approved template and eligible scope after holds are cleared. From an existing completed
-        process retain its mode, status and documented submission time with a known offset. The case binds the same
-        process and intended population by alias. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
-      functional: Compare the process summary with the independent submission period and deadline. Obtain separate
-        completion and exception reconciliation for all eligible objects.
+      configuration: Review the approved template and eligible scope after holds are cleared. From an existing completed process
+        retain its mode, status and documented submission time with a known offset. The case binds the same process and intended
+        population by alias. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Compare the process summary with the independent submission period and deadline. Obtain separate completion
+        and exception reconciliation for all eligible objects.
       trigger: At each approved disposal interval and after template or hold changes.
       failure: The matched process ran in Report mode, returned Error or was submitted after the approved deadline.
       unknown: Missing or nonterminal process, ambiguous scope, unknown holds or unsupported mode leave disposal unknown.
@@ -288,50 +242,48 @@ controls:
       status: pack
       technique: monitor-oracle-hcm-3-2-removal-process-result
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Oracle requires application auditing and selected business objects and attributes. Coverage varies by product.
     d3fend: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/applications-common/26d/facia/set-up-auditing-for-oracle-fusion-applications.html
-      configuration: Record whether application auditing is enabled and the selected attribute aliases of one supported
-        HCM object. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Record whether application auditing is enabled and the selected attribute aliases of one supported HCM
+        object. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Reconcile an existing change in the same object and product with the retained audit event and recipient
         evidence.
       trigger: Weekly and after audit policy changes.
       failure: Application auditing or selected attributes differ from the approved policy.
-      unknown: A missing object, unsupported read event or unverified retention leaves actual audit coverage unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A missing object, unsupported read event or unverified retention leaves actual audit coverage unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-oracle-hcm-4-1-hcm-audit-selection
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
-    basis: An HCM Extracts run has instance-specific results. Those results are one source for operational review;
-      they do not enumerate REST, SOAP and HDL activity.
+    basis: An HCM Extracts run has instance-specific results. Those results are one source for operational review; they do
+      not enumerate REST, SOAP and HDL activity.
     d3fend: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/human-resources/faqah/how-do-i-run-extracts-to-view-results.html
-      configuration: Review the selected HCM Extracts definition, instance list, interval and approved schedule. Retain
-        only a deduplicated count of existing runs in that interval. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Compare a positive count of independently scheduled runs with all observed matching extract instances
-        in the same closed interval. Reconcile each identity and alert separately.
+      configuration: Review the selected HCM Extracts definition, instance list, interval and approved schedule. Retain only
+        a deduplicated count of existing runs in that interval. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Compare a positive count of independently scheduled runs with all observed matching extract instances in
+        the same closed interval. Reconcile each identity and alert separately.
       trigger: Daily and when integrations or schedules change.
       failure: The closed-window count of matching extract runs differs from the independent positive schedule count.
-      unknown: An incomplete instance list, changed schedule or unavailable historical context leaves the count unknown.
-        The result gives no cross-interface anomaly or data-volume assurance. An incomplete or stale capture is UNKNOWN.
+      unknown: An incomplete instance list, changed schedule or unavailable historical context leaves the count unknown. The
+        result gives no cross-interface anomaly or data-volume assurance. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-oracle-hcm-4-2-audit-window-count
 guide_gaps:
-- Missing distinct coverage for HCM Spreadsheet Data Loader security. HDL role-based object controls do not carry
-  over to spreadsheet loads. https://docs.oracle.com/en/cloud/saas/tutorial-hdl-configure-access/
-- Source limit for 3.1. Oracle documents separate privileges for revealing national identifiers on Redwood pages.
-  Masking does not establish data-at-rest encryption. https://docs.oracle.com/en/cloud/saas/readiness/hcm/25a/hure-25a/25A-hr-wn-f35916.htm
-- Storage assurance for 3.1. Oracle documents TDE separately. Role metadata cannot establish tenant encryption or
-  transport outcomes. https://docs.oracle.com/en/cloud/saas/human-resources/ochus/securing-hcm.pdf
+- Missing distinct coverage for HCM Spreadsheet Data Loader security. HDL role-based object controls do not carry over to
+  spreadsheet loads. https://docs.oracle.com/en/cloud/saas/tutorial-hdl-configure-access/
+- Source limit for 3.1. Oracle documents separate privileges for revealing national identifiers on Redwood pages. Masking
+  does not establish data-at-rest encryption. https://docs.oracle.com/en/cloud/saas/readiness/hcm/25a/hure-25a/25A-hr-wn-f35916.htm
+- Storage assurance for 3.1. Oracle documents TDE separately. Role metadata cannot establish tenant encryption or transport
+  outcomes. https://docs.oracle.com/en/cloud/saas/human-resources/ochus/securing-hcm.pdf

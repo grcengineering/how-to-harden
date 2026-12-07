@@ -1,14 +1,10 @@
 scope: Domo instance roles, transformed DataSet row policies, OAuth clients and Activity Log.
 caveats:
-- Input PDP does not automatically become output PDP. The viewer role and any All Rows membership require separate
-  review.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Input PDP does not automatically become output PDP. The viewer role and any All Rows membership require separate review.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Member or workload outside its approved scope
@@ -63,94 +59,62 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: An elevated role persists
     impact: Unapproved instance settings can be changed.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A transformed DataSet loses row restrictions
     impact: An audience sees a broader result.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A client retains excess authority
     impact: Data or administration extends beyond the workload.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: A review misses a privileged change
     impact: Later reconciliation lacks the expected event.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: System Admin and custom roles grant different administrative capabilities.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://domo-support.domo.com/minasan/s/article/360043438933?language=en_US
-      configuration: An instance administrator reviews the system role of a selected principal and separately enumerates
-        custom role grants. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: An instance administrator reviews the system role of a selected principal and separately enumerates custom
+        role grants. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Reconcile a past administrative decision with the effective grants at that time.
       trigger: Weekly and after role or grant changes.
       failure: An unapproved Admin assignment or custom grant remains.
@@ -158,57 +122,53 @@ controls:
       status: pack
       technique: monitor-domo-1-1-system-admin-assignment
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A DataFlow output requires its own PDP policies.
     d3fend: []
     monitoring:
       source: https://domo-support.domo.com/minasan/s/article/360055259234?language=en_US
-      configuration: The DataSet owner inspects output-level PDP, All Rows membership and assigned filters for each
-        intended audience.
-      functional: Match a retained permission review for the output audience to approved policy predicates without
-        retaining rows.
+      configuration: The DataSet owner inspects output-level PDP, All Rows membership and assigned filters for each intended
+        audience.
+      functional: Match a retained permission review for the output audience to approved policy predicates without retaining
+        rows.
       trigger: After every output replacement or PDP edit.
       failure: A covered output lacks the required PDP policy or an unapproved principal has All Rows.
-      unknown: A policy name, input policy or successful transform leaves output predicates and audience unverified.
-        No verified policy-equivalence evaluator.
+      unknown: A policy name, input policy or successful transform leaves output predicates and audience unverified. No verified
+        policy-equivalence evaluator.
       status: gap
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Client scopes bound the API capabilities available to its integration.
     d3fend: []
     monitoring:
       source: https://domo-support.domo.com/minasan/s/article/000005240?language=en_US
-      configuration: 'A custodian with Manage All Access Tokens and API Clients selects one active client and confirms
-        its owner. Compare the full scope set in Admin > Authentication > API Clients using the documented lowercase
-        scope identifiers. Omit partial IDs and secrets. Scope reference: https://developer.beta.domo.com/explorer
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.'
+      configuration: 'A custodian with Manage All Access Tokens and API Clients selects one active client and confirms its
+        owner. Compare the full scope set in Admin > Authentication > API Clients using the documented lowercase scope identifiers.
+        Omit partial IDs and secrets. Scope reference: https://developer.beta.domo.com/explorer Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.'
       functional: Reconcile historical client use with the documented workload and retirement record.
       trigger: At creation, ownership changes and monthly.
       failure: A surviving client has excess scope or an unapproved owner.
       unknown: The own-client view is insufficient for an instance inventory. Unknown scope labels and ambiguous owner-to-client
-        bindings require manual review. A matching scope set does not prove eventual retirement. An incomplete or
-        stale capture is UNKNOWN.
+        bindings require manual review. A matching scope set does not prove eventual retirement. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-domo-1-3-client-scopes
   '1.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Viewing the activity log requires Admin or the View Activity Logs grant.
     d3fend: []
     monitoring:
       source: https://domo-support.domo.com/minasan/s/article/360042934574?language=en_US
-      configuration: The governance owner checks the View Activity Logs grant on the selected custom role and retains
-        the selected export interval. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
+      configuration: The governance owner checks the View Activity Logs grant on the selected custom role and retains the
+        selected export interval. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Match a known audit event with the independent receiver and recorded review.
       trigger: After custom-role changes and daily export review.
       failure: The grant differs from approval or a known event is missing from a complete receiver window.

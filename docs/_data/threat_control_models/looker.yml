@@ -1,11 +1,8 @@
 scope: Interactive and API access, content delivery and database connections on a Looker instance.
 caveats:
-- Confirm Looker edition and authentication architecture. Settings and System Activity visibility depend on deployment
-  and requester permissions. Projected settings objects must come from the unique approved instance and operation.
-zones:
-- Caller
-- Control boundary
-- Product
+- Confirm Looker edition and authentication architecture. Settings and System Activity visibility depend on deployment and
+  requester permissions. Projected settings objects must come from the unique approved instance and operation.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal outside approved analytics scope
@@ -60,89 +57,57 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: An identity receives unintended authority
     impact: A principal with excessive login or API privileges can query restricted models.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A result reaches an unintended audience
     impact: A broad folder grant, public Look or delivery setting can expose reports beyond their approved audience.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A query crosses the approved warehouse boundary
     impact: A weak connection or an excessive query can expose data or consume unapproved resources.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: An access event escapes review
     impact: Missing query history can prevent attribution of a content access.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SAML enablement makes federated sign-in available.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Auth/saml_config
       configuration: The identity owner records the instance’s SAML configuration and alternate login exceptions.
@@ -153,17 +118,16 @@ controls:
       status: pack
       technique: monitor-looker-1-1-saml-state
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A Looker role associates a permission set with a model set.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Role/role
-      configuration: The role owner compares the named role’s permission-set binding with delegated duties and reviews
-        its model set separately.
+      configuration: The role owner compares the named role’s permission-set binding with delegated duties and reviews its
+        model set separately.
       functional: Review an existing query under the member’s effective grants.
       trigger: At role changes and monthly.
       failure: The role references a different permission set.
@@ -171,17 +135,15 @@ controls:
       status: pack
       technique: monitor-looker-1-2-role-permission-set
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Automatic MFA enrollment can limit exposure of native login.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Config/get_setting
-      configuration: The identity owner records the automated MFA setting for the approved instance and covered login
-        classes.
+      configuration: The identity owner records the automated MFA setting for the approved instance and covered login classes.
       functional: Review a retained native login for the factor outcome and separate federated users.
       trigger: After upgrades and quarterly.
       failure: Automatic MFA enablement differs from the approved native policy.
@@ -189,17 +151,16 @@ controls:
       status: pack
       technique: monitor-looker-1-3-native-mfa
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Disabling an obsolete API credential limits its continued use.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/User/user_credentials_api3
-      configuration: The integration owner compares the identified credential’s disabled flag with the service-account
-        register. Omit client IDs and secrets.
+      configuration: The integration owner compares the identified credential’s disabled flag with the service-account register.
+        Omit client IDs and secrets.
       functional: Reconcile prior API activity with integration purpose and retirement time.
       trigger: At owner departure, retirement and monthly.
       failure: The credential remains enabled contrary to its retirement decision.
@@ -207,13 +168,12 @@ controls:
       status: pack
       technique: monitor-looker-1-4-credential-disabled
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Content metadata grants determine which users or groups may manage a folder.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Content/all_content_metadata_accesses
       configuration: The folder owner binds the identified grant and folder metadata ID to the approved permission.
@@ -224,16 +184,15 @@ controls:
       status: pack
       technique: monitor-looker-2-1-folder-grant
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The embedding switch controls whether the instance exposes embedded content.
     d3fend: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Config/get_setting
-      configuration: The embed owner compares instance embed enablement with the approved deployment and reviews allowed
-        domains separately.
+      configuration: The embed owner compares instance embed enablement with the approved deployment and reviews allowed domains
+        separately.
       functional: Review an existing signed embed session for audience, permissions and origin.
       trigger: At embed rollout or domain changes.
       failure: Embedding is enabled contrary to the deployment approval.
@@ -241,17 +200,16 @@ controls:
       status: pack
       technique: monitor-looker-2-2-embed-enabled
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A public Look can expose results outside the authenticated audience.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Look/look
-      configuration: The content owner compares the selected Look’s public flag with publication approval. Exclude its
-        URL and slug.
+      configuration: The content owner compares the selected Look’s public flag with publication approval. Exclude its URL
+        and slug.
       functional: Review existing publication history and access records for the Look.
       trigger: On publication or content-owner changes and weekly.
       failure: The public flag conflicts with its approval.
@@ -259,16 +217,14 @@ controls:
       status: pack
       technique: monitor-looker-2-3-public-look
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The scheduled-content email domain list can restrict recipients.
     d3fend: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Config/get_setting
-      configuration: The delivery owner reconciles the instance email-domain allowlist with independently authorized
-        domains.
+      configuration: The delivery owner reconciles the instance email-domain allowlist with independently authorized domains.
       functional: Review a prior delivery disposition against its actual recipient domain.
       trigger: At recipient policy changes and monthly.
       failure: The observed nonempty domain set differs from the approved set.
@@ -276,8 +232,7 @@ controls:
       status: pack
       technique: monitor-looker-2-4-delivery-domains
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Certificate verification helps authenticate the warehouse endpoint.
@@ -292,8 +247,7 @@ controls:
       status: pack
       technique: monitor-looker-3-1-connection-tls
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A row limit bounds results for an individual query.
@@ -309,8 +263,7 @@ controls:
       status: pack
       technique: monitor-looker-3-2-query-limit
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: System Activity history can expose queries that require investigation.

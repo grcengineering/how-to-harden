@@ -1,10 +1,7 @@
 scope: Controlled domains, workspace expense approvals and Integration Server policy access.
 caveats:
 - Separate domain and workspace scopes. Integration credentials identify the caller independently of domain administration.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal outside approved expense scope
@@ -47,113 +44,85 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: A domain member uses an unintended sign-in route
     impact: Access may continue outside corporate sign-in policy.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A submitter can approve their own report
     impact: Independent review of an expense may be lost.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An integration can reach a workspace beyond its approved duties
     impact: Expense data may be exposed to a broader integration role.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Required for login applies SAML to accounts matching a verified domain.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://help.expensify.com/articles/new-expensify/domains/Set-Up-SAML-SSO
-      configuration: Domain Admin compares Required for login on the verified domain with approval and separately checks
-        SAML enablement.
-      functional: Reconcile a historical matching-domain login with its IdP decision and review nonmatching addresses
-        separately.
+      configuration: Domain Admin compares Required for login on the verified domain with approval and separately checks SAML
+        enablement.
+      functional: Reconcile a historical matching-domain login with its IdP decision and review nonmatching addresses separately.
       trigger: After domain or IdP changes and monthly.
       failure: The requirement differs from approval or a matching user used an unapproved local route.
       unknown: A setting cannot prove MFA, domain ownership history or coverage of other domains.
       status: pack
       technique: monitor-expensify-1-1-required-saml
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Prevent self-approvals separates the submitter from the approver on the applicable workspace.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://help.expensify.com/articles/new-expensify/workspaces/Workspace-Workflows
-      configuration: Workspace owner records the Advanced workflow switch and reviews over-limit, automatic approval
-        and payment branches separately.
-      functional: Use pseudonymous distinct-actor evidence from a previously closed report to verify its actual approval
-        path.
+      configuration: Workspace owner records the Advanced workflow switch and reviews over-limit, automatic approval and payment
+        branches separately.
+      functional: Use pseudonymous distinct-actor evidence from a previously closed report to verify its actual approval path.
       trigger: After workflow changes and at each close.
       failure: The switch differs from approval or one actor submitted and approved a covered report.
       unknown: The switch alone supplies no evidence about auto-approved paths or subsequent payment.
       status: pack
       technique: monitor-expensify-1-2-self-approval-setting
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The policy list associates accessible workspaces with the calling identity's role.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://integrations.expensify.com/Integration-Server/doc/index.html
-      configuration: Integration owner reconciles the returned role for one independently approved workspace and caller
-        with its minimum required access.
+      configuration: Integration owner reconciles the returned role for one independently approved workspace and caller with
+        its minimum required access.
       functional: Review a past export's workspace and authorization metadata without retaining report contents.
       trigger: On credential ownership changes and monthly.
       failure: The selected policy role differs from approval or an export included an unauthorized workspace.

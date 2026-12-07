@@ -1,11 +1,8 @@
 scope: Stripe Dashboard team access, account-scoped credentials, webhook subscriptions and security history.
 caveats:
-- Check account versus organization and sandbox versus live-mode provenance using sanitized captures only. The security
-  history UI and Activity Logs API have different coverage.
-zones:
-- Caller
-- Control boundary
-- Product
+- Check account versus organization and sandbox versus live-mode provenance using sanitized captures only. The security history
+  UI and Activity Logs API have different coverage.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal outside approved Stripe duties
@@ -60,90 +57,59 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: A disallowed sign-in or stale membership survives
     impact: Account functions remain accessible outside the workforce policy.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Excess administrative authority survives a role change
     impact: One member can access more financial administration than intended.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An integration has excess access or processes an unintended event
     impact: Financial metadata can cross the approved application boundary.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - T1550.001
+    path: [cross-3, apply-3, reach-3]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
   t4:
     title: An unexpected account change goes unnoticed
     impact: The account owner may miss an unauthorized change.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Required SSO removes password login for covered team members.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.stripe.com/get-started/account/sso/other
       configuration: Identity owner compares the SSO login mode for the selected account with approval and checks role-assignment
@@ -155,17 +121,16 @@ controls:
       status: pack
       technique: monitor-stripe-1-1-sso-login-mode
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The team setting can require two-step authentication for everyone on the team.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://support.stripe.com/questions/two-step-authentication-requirement
-      configuration: Security owner compares the team-wide requirement with policy and records any applicable federated
-        sign-in conditions.
+      configuration: Security owner compares the team-wide requirement with policy and records any applicable federated sign-in
+        conditions.
       functional: Review a historical challenge or IdP factor decision for the applicable account route.
       trigger: On recovery or enrollment-policy changes and monthly.
       failure: The requirement differs or a covered session lacks its required factor.
@@ -173,8 +138,7 @@ controls:
       status: pack
       technique: monitor-stripe-1-2-team-factor-requirement
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Stripe exposes web sessions to the user for review and sign-out.
@@ -189,51 +153,48 @@ controls:
       unknown: One user cannot attest every team member's sessions; no account-wide timeout evidence was verified.
       status: gap
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SCIM synchronizes membership; roles depend on SAML, Dashboard or synced-group configuration.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.stripe.com/get-started/account/sso/scim
-      configuration: Identity owner reconciles a selected synced group's complete membership aliases and the account's
-        configured role assignment method.
-      functional: Match an existing removal to subsequent absence of the user's account access, considering other groups
-        and accounts.
+      configuration: Identity owner reconciles a selected synced group's complete membership aliases and the account's configured
+        role assignment method.
+      functional: Match an existing removal to subsequent absence of the user's account access, considering other groups and
+        accounts.
       trigger: After group mapping changes and weekly.
       failure: Synced membership differs or a departed user retains unauthorized access.
       unknown: SCIM synchronization alone does not verify inherited role or deprovisioning latency.
       status: pack
       technique: monitor-stripe-1-4-synced-group-members
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Team roles grant distinct account capabilities and can be combined.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.stripe.com/get-started/account/teams/roles
-      configuration: IAM administrator reconciles the complete directly assigned role set of one account member with
-        approved duties.
-      functional: Review effective membership including organization and synced groups, then compare a known historical
-        action with that scope.
+      configuration: IAM administrator reconciles the complete directly assigned role set of one account member with approved
+        duties.
+      functional: Review effective membership including organization and synced groups, then compare a known historical action
+        with that scope.
       trigger: On job changes and quarterly.
       failure: The captured role set differs or effective privileges exceed approval.
       unknown: Direct roles alone omit inherited and other-account grants.
       status: pack
       technique: monitor-stripe-2-1-direct-team-roles
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Elevated team roles permit administration of sensitive account resources.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.stripe.com/get-started/account/teams/roles
       configuration: Account owner verifies whether a selected member holds Super Administrator and separately reconciles
@@ -245,16 +206,15 @@ controls:
       status: pack
       technique: monitor-stripe-2-2-super-admin-assignment
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Restricted keys support integration-specific permissions. Secret keys have unrestricted API permissions.
     d3fend: []
     monitoring:
       source: https://docs.stripe.com/keys
-      configuration: Application owner compares the selected integration key class in Dashboard inventory to approval.
-        Retain no prefix or value.
+      configuration: Application owner compares the selected integration key class in Dashboard inventory to approval. Retain
+        no prefix or value.
       functional: Review retained request metadata and lifecycle records for the same service and mode.
       trigger: On integration onboarding or key rotation and monthly.
       failure: The key class differs or retired access remains in use.
@@ -262,16 +222,15 @@ controls:
       status: pack
       technique: monitor-stripe-3-1-integration-key-class
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Selecting webhook event types limits which notifications can be sent to the destination.
     d3fend: []
     monitoring:
       source: https://docs.stripe.com/api/webhook_endpoints/object
-      configuration: Integration owner compares enabled_events on a selected enabled endpoint in its intended mode with
-        the approved event set.
+      configuration: Integration owner compares enabled_events on a selected enabled endpoint in its intended mode with the
+        approved event set.
       functional: Review a prior receiver-side signature and replay decision before processing and an independent secret-rotation
         record.
       trigger: On endpoint or receiver changes and weekly.
@@ -280,17 +239,16 @@ controls:
       status: pack
       technique: monitor-stripe-3-2-subscribed-events
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A restricted key can carry per-resource permissions for its service.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.stripe.com/keys/restricted-api-keys
-      configuration: App owner compares the selected resource permission on one restricted key with the service approval
-        and inspects remaining resources separately.
+      configuration: App owner compares the selected resource permission on one restricted key with the service approval and
+        inspects remaining resources separately.
       functional: Compare historical request metadata with permitted operations for that service and account.
       trigger: At permission edits and monthly.
       failure: The selected resource permission differs or a disallowed operation succeeded.
@@ -298,13 +256,12 @@ controls:
       status: pack
       technique: monitor-stripe-3-3-restricted-resource-permission
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Access policies limit where API keys may be used.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.stripe.com/keys
       configuration: API owner checks the named policy attached to one live-mode key and separately reconciles its allowed
@@ -316,18 +273,17 @@ controls:
       status: pack
       technique: monitor-stripe-3-4-access-policy-attachment
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Tracked activity types can identify security changes for review.
     d3fend: []
     monitoring:
       source: https://docs.stripe.com/activity-logs
-      configuration: Audit owner records account context, covered action types and reviewer access to security history
-        or the available Activity Logs API.
-      functional: Compare a known historical key creation to the selected activity type and review disposition without
-        storing key details.
+      configuration: Audit owner records account context, covered action types and reviewer access to security history or
+        the available Activity Logs API.
+      functional: Compare a known historical key creation to the selected activity type and review disposition without storing
+        key details.
       trigger: Daily and after privileged changes.
       failure: The selected action contradicts the change record or a confirmed covered change is missing from a complete
         window.
@@ -335,5 +291,5 @@ controls:
       status: pack
       technique: monitor-stripe-4-1-key-change-event
 guide_gaps:
-- Two-party approvals can cover sensitive Dashboard actions. The guide has no dedicated numbered control reconciling
-  those approval rules. https://docs.stripe.com/account/approvals
+- Two-party approvals can cover sensitive Dashboard actions. The guide has no dedicated numbered control reconciling those
+  approval rules. https://docs.stripe.com/account/approvals

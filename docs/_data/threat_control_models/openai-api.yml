@@ -1,14 +1,11 @@
 scope: OpenAI API Platform organization and projects, hosted agent sessions and application-owned webhook processing.
 caveats:
-- API organization roles, project controls and application behavior need separate evidence. ChatGPT workspace roles,
-  managed Work settings and cloud-provider controls do not establish API policy.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- API organization roles, project controls and application behavior need separate evidence. ChatGPT workspace roles, managed
+  Work settings and cloud-provider controls do not establish API policy.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Organization identity or workload outside its assigned project
@@ -87,206 +84,153 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  cross-6: [actor, entry-6]
+  reach-6: [boundary-6, asset-6]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
+  apply-6: [entry-6, boundary-6]
 threats:
   t1:
     title: Workload exceeds project assignment
     impact: A broadly scoped principal retains access beyond the intended environment.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A project accepts an unapproved request class
     impact: An override or incomplete model policy admits traffic outside the project baseline.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Application state persists outside its approved lifecycle
     impact: Stored sessions and other objects can outlive a request retention setting.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Delegation exceeds the authorized tool boundary
     impact: A session can reach tools or external resources outside its approved scope.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings:
-    - AML.T0010.005
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
   t5:
     title: An authorized event is missed or counted twice
     impact: Unverified delivery or incomplete export can invalidate change evidence.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
   t6:
     title: Workload exceeds its approved allocation or capability
     impact: Project-specific entitlements or a soft budget can permit unintended use.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    path: [cross-6, apply-6, reach-6]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Organization, project and group grants can combine.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developers.openai.com/api/docs/guides/rbac
-      configuration: From a complete, authorized record of OpenAI API project direct member role for one principal,
-        retain only role_alias. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review organization and group assignments and allow for propagation before evaluating the effective
-        role.
+      configuration: From a complete, authorized record of OpenAI API project direct member role for one principal, retain
+        only role_alias. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review organization and group assignments and allow for propagation before evaluating the effective role.
       trigger: Weekly and on role, federation or project changes.
-      failure: The observed role_alias differs from the separate approval for this OpenAI API project direct member
-        role for one principal record.
+      failure: The observed role_alias differs from the separate approval for this OpenAI API project direct member role for
+        one principal record.
       unknown: A direct project role cannot rule out broader inherited access. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-openai-api-1-1-project-role
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Federated workload access depends on a configured trust relationship and mapped principal.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.openai.com/api/docs/guides/workload-identity-federation
-      configuration: From a complete, authorized record of API Platform workload federation provider and audience
-        aliases, retain only issuer_alias, audience_alias. Resolve identifiers to stable case-local aliases before
-        projection. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From a complete, authorized record of API Platform workload federation provider and audience aliases,
+        retain only issuer_alias, audience_alias. Resolve identifiers to stable case-local aliases before projection. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile prior identity decisions, key lifetime settings and issuer subject constraints separately.
       trigger: Weekly and on role, federation or project changes.
-      failure: The observed issuer_alias, audience_alias differs from the separate approval for this API Platform
-        workload federation provider and audience aliases record.
-      unknown: A trust binding cannot establish the absence of overlapping static keys. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed issuer_alias, audience_alias differs from the separate approval for this API Platform workload
+        federation provider and audience aliases record.
+      unknown: A trust binding cannot establish the absence of overlapping static keys. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-openai-api-1-2-workload-trust
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Organization ingress policy can coexist with project overrides.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://developers.openai.com/api/docs/guides/ip-allowlist
-      configuration: From a complete, authorized record of API Platform named project's active IP allowlist assignment
-        aliases, retain only lists. Resolve identifiers to stable case-local aliases before projection. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of API Platform named project's active IP allowlist assignment aliases,
+        retain only lists. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective precedence and prior access decisions from the covered network path.
       trigger: On access, tool or model policy changes and weekly.
-      failure: The observed lists differs from the separate approval for this API Platform named project's active
-        IP allowlist assignment aliases record.
-      unknown: An organizational network list alone does not prove project enforcement. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed lists differs from the separate approval for this API Platform named project's active IP allowlist
+        assignment aliases record.
+      unknown: An organizational network list alone does not prove project enforcement. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-openai-api-2-1-project-networks
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Project model permissions can operate as an allowlist or denylist; hosted tools have separate controls.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.openai.com/api/docs/guides/terraform/project-controls
       configuration: From a complete, authorized record of API Platform project model permissions mode and model aliases,
-        retain only mode, models. Resolve identifiers to stable case-local aliases before projection. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only mode, models. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare the organization's tool policy and the project's effective hosted-tool permissions separately.
       trigger: On access, tool or model policy changes and weekly.
       failure: The observed mode, models differs from the separate approval for this API Platform project model permissions
         mode and model aliases record.
-      unknown: Omitted models, obsolete state or an unreconciled organization override leaves actual access unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Omitted models, obsolete state or an unreconciled organization override leaves actual access unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-openai-api-2-2-model-permission
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Retention eligibility and processing region depend on the project, endpoint and chosen feature.
@@ -301,8 +245,7 @@ controls:
       unknown: A project-level setting cannot establish ZDR or residency for an excluded feature.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Managed agent sessions have a separately administered lifecycle.
@@ -310,136 +253,127 @@ controls:
     monitoring:
       source: https://developers.openai.com/api/docs/guides/agents-api/sessions/manage
       configuration: Retired session case and independently recorded copies or attached objects
-      functional: Review the existing deletion disposition and separately reconcile affiliated files, containers and
-        application stores.
+      functional: Review the existing deletion disposition and separately reconcile affiliated files, containers and application
+        stores.
       trigger: On endpoint or region changes and monthly.
       failure: 'Fail when the owner confirms that the following evidence contradicts the independently approved requirement:
         Retired session case and independently recorded copies or attached objects.'
       unknown: An inaccessible or missing session cannot establish deletion of all copies.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Hosted sessions may use automatic review for supported requests. Execution environment networking is separate.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.openai.com/api/docs/guides/agents-api/sessions/approvals
       configuration: From a complete, authorized record of API hosted agent session review mode for a confirmed supported
-        session, retain only mode. Resolve identifiers to stable case-local aliases before projection. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        session, retain only mode. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review independent action disposition and the effective environment's actual egress scope.
       trigger: On session policy, tool or vault revisions and weekly.
-      failure: The observed mode differs from the separate approval for this API hosted agent session review mode
-        for a confirmed supported session record.
-      unknown: Review mode cannot establish that every tool or action required human approval. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The observed mode differs from the separate approval for this API hosted agent session review mode for a confirmed
+        supported session record.
+      unknown: Review mode cannot establish that every tool or action required human approval. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-openai-api-4-1-session-review
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: MCP tool selection and vault credential bindings constrain different parts of delegation.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.openai.com/api/docs/guides/agents-api/tools/mcp
-      configuration: From a complete, authorized record of API agent named MCP server allowed tool aliases, retain
-        only tools. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of API agent named MCP server allowed tool aliases, retain only tools.
+        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review destination authorization, vault ownership and downstream access separately.
       trigger: On session policy, tool or vault revisions and weekly.
-      failure: The observed tools differs from the separate approval for this API agent named MCP server allowed tool
-        aliases record.
-      unknown: A permitted tool name cannot establish what the remote identity may access. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The observed tools differs from the separate approval for this API agent named MCP server allowed tool aliases
+        record.
+      unknown: A permitted tool name cannot establish what the remote identity may access. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-openai-api-4-2-mcp-tools
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
-    basis: Project webhook event subscriptions select delivery classes. Verification and durable deduplication occur
-      at the receiver.
+    basis: Project webhook event subscriptions select delivery classes. Verification and durable deduplication occur at the
+      receiver.
     d3fend: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/webhooks
-      configuration: From a complete, authorized record of API project webhook subscribed event types, retain only
-        event_types. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of API project webhook subscribed event types, retain only event_types.
+        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review prior receiver signature dispositions and duplicate handling using nonsecret metadata.
       trigger: Daily after delivery settles and on endpoint changes.
-      failure: The observed event_types differs from the separate approval for this API project webhook subscribed
-        event types record.
+      failure: The observed event_types differs from the separate approval for this API project webhook subscribed event types
+        record.
       unknown: An endpoint subscription cannot prove a valid signature, receipt or exactly-once processing. An incomplete
         or stale capture is UNKNOWN.
       status: pack
       technique: monitor-openai-api-5-1-webhook-events
   '5.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: Organization audit records describe supported event types across a bounded interval.
     d3fend: []
     monitoring:
       source: https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/audit_logs/methods/list
-      configuration: From a complete, authorized record of Admin API complete list of covered organization audit events
-        for one project and closed window, retain only count. Resolve identifiers to stable case-local aliases before
-        projection. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Compare the expected change register, settled export count, destination receipts and separate policy
-        readback.
+      configuration: From a complete, authorized record of Admin API complete list of covered organization audit events for
+        one project and closed window, retain only count. Resolve identifiers to stable case-local aliases before projection.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare the expected change register, settled export count, destination receipts and separate policy readback.
       trigger: Daily after delivery settles and on endpoint changes.
-      failure: The observed count differs from the separate approval for this of covered organization audit events
-        for one project and closed window record.
-      unknown: An unconfirmed family or incomplete pagination leaves the window unresolved. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The observed count differs from the separate approval for this of covered organization audit events for one
+        project and closed window record.
+      unknown: An unconfirmed family or incomplete pagination leaves the window unresolved. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-openai-api-5-2-audit-window-count
   '5.3':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: A spend threshold and enforcement of a hard limit are different decisions.
     d3fend: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/spend-limits
-      configuration: From a complete, authorized record of OpenAI API named project Enforce a hard limit setting,
-        retain only enforced. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of OpenAI API named project Enforce a hard limit setting, retain only
+        enforced. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual monthly budget, rate limits and expected notification dispositions separately.
       trigger: On entitlement or limit changes and weekly.
-      failure: The observed enforced differs from the separate approval for this OpenAI API named project Enforce
-        a hard limit setting record.
+      failure: The observed enforced differs from the separate approval for this OpenAI API named project Enforce a hard limit
+        setting record.
       unknown: A threshold or alert alone cannot establish that traffic stops. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-openai-api-5-3-hard-limit
   '5.4':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
-    basis: Restricted model access involves organization and project eligibility plus request-specific access-program
-      handling.
+    basis: Restricted model access involves organization and project eligibility plus request-specific access-program handling.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.openai.com/api/docs/guides/daybreak
       configuration: Project approval for the reviewed access program and model
-      functional: Review an existing authorized administrative decision against its entitlement, model and project
-        without executing requests.
+      functional: Review an existing authorized administrative decision against its entitlement, model and project without
+        executing requests.
       trigger: On entitlement or limit changes and weekly.
       failure: 'Fail when the owner confirms that the following evidence contradicts the independently approved requirement:
         Project approval for the reviewed access program and model.'
       unknown: Entitlement alone cannot prove use or a runtime decision; no service activity is in scope.
       status: gap
 guide_gaps:
-- Private Link and mutual TLS are separate ingress capabilities with their own enrollment and coverage. A project
-  IP allowlist cannot establish either. https://developers.openai.com/api/docs/guides/private-link
+- Private Link and mutual TLS are separate ingress capabilities with their own enrollment and coverage. A project IP allowlist
+  cannot establish either. https://developers.openai.com/api/docs/guides/private-link

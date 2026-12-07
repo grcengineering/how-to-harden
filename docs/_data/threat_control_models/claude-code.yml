@@ -1,15 +1,12 @@
-scope: Claude Code on managed endpoints, self-hosted runners and CI. Desktop Cowork, hosted routing and provider IAM
-  are separately administered.
+scope: Claude Code on managed endpoints, self-hosted runners and CI. Desktop Cowork, hosted routing and provider IAM are separately
+  administered.
 caveats:
 - A settings file is evidence of intended configuration. Effective client policy depends on delivery precedence, version,
   platform and runtime.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Developer session or runner outside its approved context
@@ -76,167 +73,125 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
 threats:
   t1:
     title: A session inherits unintended authority
     impact: An unintended account, provider or policy source governs a developer session.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Unapproved tooling gains access
     impact: A tool outside the reviewed inventory can receive session privileges.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - AML.T0010.005
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
   t3:
     title: A workload crosses its assigned boundary
     impact: Host mounts, provider roles or mismatched runner identity can exceed the intended workspace.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Untrusted context influences an approved task
     impact: Repository content can influence a privileged action beyond the reviewer's intent.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings:
-    - AML.T0051.001
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
   t5:
     title: An active session escapes review
     impact: Partial metrics or an incomplete suspension can leave a governed workload unaccounted for.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Managed settings have distinct delivery mechanisms and precedence.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://code.claude.com/docs/en/managed-settings
-      configuration: From a complete, authorized record of Claude Code effective managed settings source on one enrolled
-        client, retain only source_alias. Resolve identifiers to stable case-local aliases before projection. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Claude Code effective managed settings source on one enrolled client,
+        retain only source_alias. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare the effective revision with its approved delivery record after restart.
       trigger: Weekly and after enrollment, policy or provider changes.
-      failure: The observed source_alias differs from the separate approval for this Claude Code effective managed
-        settings source on one enrolled client record.
-      unknown: A base file alone does not establish merged drop-ins or higher priority policy. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The observed source_alias differs from the separate approval for this Claude Code effective managed settings
+        source on one enrolled client record.
+      unknown: A base file alone does not establish merged drop-ins or higher priority policy. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-claude-code-1-1-managed-source
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Managed permission rules can limit which other permission rules apply.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://code.claude.com/docs/en/settings-reference
-      configuration: From a complete, authorized record of Claude Code managed allowManagedPermissionRulesOnly, retain
-        only enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Claude Code managed allowManagedPermissionRulesOnly, retain only
+        enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the effective deny rules and a retained decision for the governed tool.
       trigger: Weekly and after enrollment, policy or provider changes.
       failure: The observed enabled differs from the separate approval for this Claude Code managed allowManagedPermissionRulesOnly
         record.
-      unknown: One flag does not establish coverage of every permission mode or tool. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: One flag does not establish coverage of every permission mode or tool. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-claude-code-1-2-permission-source
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Remote Control permits a separate remote interface to a local executor.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://code.claude.com/docs/en/remote-control
-      configuration: From a complete, authorized record of Organization Remote Control entitlement for Claude Code,
-        retain only enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Organization Remote Control entitlement for Claude Code, retain
+        only enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review enrolling identity, trusted-device requirements and retained remote session decisions.
       trigger: Weekly and after enrollment, policy or provider changes.
-      failure: The observed enabled differs from the separate approval for this Organization Remote Control entitlement
-        for Claude Code record.
+      failure: The observed enabled differs from the separate approval for this Organization Remote Control entitlement for
+        Claude Code record.
       unknown: Web sessions and routines require separate gates; active sessions need separate disposition. An incomplete
         or stale capture is UNKNOWN.
       status: pack
       technique: monitor-claude-code-1-3-remote-control
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Bedrock authentication and inference routing use AWS-specific configuration.
@@ -244,79 +199,73 @@ controls:
     monitoring:
       source: https://code.claude.com/docs/en/amazon-bedrock
       configuration: Managed Claude Code provider selection and approved AWS account/region routing
-      functional: Reconcile existing provider request metadata against agency authorization and current deployment
-        documentation.
+      functional: Reconcile existing provider request metadata against agency authorization and current deployment documentation.
       trigger: Weekly and after enrollment, policy or provider changes.
       failure: 'Fail when the owner confirms that the following evidence contradicts the independently approved requirement:
         Managed Claude Code provider selection and approved AWS account/region routing.'
       unknown: A client setting or historical federal guide cannot establish an authorized jurisdiction.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Enterprise-managed MCP configuration can constrain which MCP servers are available.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://code.claude.com/docs/en/managed-mcp
-      configuration: From a complete, authorized record of Claude Code effective managed MCP server alias inventory,
-        retain only servers. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Claude Code effective managed MCP server alias inventory, retain
+        only servers. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual server identities, transport and effective per-tool permissions separately.
       trigger: On tool installation, revision or marketplace change and weekly.
-      failure: The observed servers differs from the separate approval for this Claude Code effective managed MCP
-        server alias inventory record.
-      unknown: A candidate file or server label alone cannot confirm runtime admission. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed servers differs from the separate approval for this Claude Code effective managed MCP server alias
+        inventory record.
+      unknown: A candidate file or server label alone cannot confirm runtime admission. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-claude-code-2-1-managed-servers
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Managed-only hooks constrain the source of hook definitions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://code.claude.com/docs/en/settings-reference#allowmanagedhooksonly
-      configuration: From a complete, authorized record of Claude Code allowManagedHooksOnly managed setting, retain
-        only enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Claude Code allowManagedHooksOnly managed setting, retain only
+        enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective hook inventory and separately approved plugin publishers.
       trigger: On tool installation, revision or marketplace change and weekly.
-      failure: The observed enabled differs from the separate approval for this Claude Code allowManagedHooksOnly
-        managed setting record.
-      unknown: An allowed managed hook can still run privileged code. Plugin admission uses additional controls. An
-        incomplete or stale capture is UNKNOWN.
+      failure: The observed enabled differs from the separate approval for this Claude Code allowManagedHooksOnly managed
+        setting record.
+      unknown: An allowed managed hook can still run privileged code. Plugin admission uses additional controls. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-claude-code-2-2-hook-source
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Bash sandbox activation and the allowance for unsandboxed commands are separate decisions.
     d3fend: []
     monitoring:
       source: https://code.claude.com/docs/en/sandboxing
-      configuration: From a complete, authorized record of Claude Code Bash sandbox enabled and allowUnsandboxedCommands
-        settings, retain only enabled, allow_unsandboxed. Resolve identifiers to stable case-local aliases before
-        projection. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From a complete, authorized record of Claude Code Bash sandbox enabled and allowUnsandboxedCommands settings,
+        retain only enabled, allow_unsandboxed. Resolve identifiers to stable case-local aliases before projection. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile active OS sandbox status, dependencies and observed decision scope.
       trigger: On runner image, identity or repository changes and weekly.
-      failure: The observed enabled, allow_unsandboxed differs from the separate approval for this Claude Code Bash
-        sandbox enabled and allowUnsandboxedCommands settings record.
-      unknown: A setting cannot establish kernel isolation or protect tools outside the Bash sandbox. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed enabled, allow_unsandboxed differs from the separate approval for this Claude Code Bash sandbox
+        enabled and allowUnsandboxedCommands settings record.
+      unknown: A setting cannot establish kernel isolation or protect tools outside the Bash sandbox. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-claude-code-3-1-bash-sandbox
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The reference development container has a separate filesystem and trust boundary.
@@ -331,8 +280,7 @@ controls:
       unknown: A sample image or external sandbox brand supplies no evidence of deployed isolation.
       status: gap
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Self-hosted environment configuration governs repository and checkout handling.
@@ -340,41 +288,36 @@ controls:
     monitoring:
       source: https://code.claude.com/docs/en/self-hosted-environments-configuration
       configuration: From a complete, authorized record of Approved repository bindings on a self-hosted runner environment,
-        retain only repositories. Resolve identifiers to stable case-local aliases before projection. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only repositories. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review completed job workspace teardown and retained process isolation evidence.
       trigger: On runner image, identity or repository changes and weekly.
-      failure: The observed repositories differs from the separate approval for this Approved repository bindings
-        on a self-hosted runner environment record.
+      failure: The observed repositories differs from the separate approval for this Approved repository bindings on a self-hosted
+        runner environment record.
       unknown: A repository grant does not establish cleanup on a reused host. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-claude-code-3-3-runner-repositories
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Session identity claims distinguish actor and environment in runner credential decisions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://code.claude.com/docs/en/self-hosted-environments-identity
-      configuration: From a complete, authorized record of Runner broker policy issuer and audience aliases for a
-        single environment, retain only issuer_alias, audience_alias. Resolve identifiers to stable case-local aliases
-        before projection. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Review retained broker decisions for subject, actor, signature and expiry without recording any
-        token.
+      configuration: From a complete, authorized record of Runner broker policy issuer and audience aliases for a single environment,
+        retain only issuer_alias, audience_alias. Resolve identifiers to stable case-local aliases before projection. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review retained broker decisions for subject, actor, signature and expiry without recording any token.
       trigger: On runner image, identity or repository changes and weekly.
-      failure: The observed issuer_alias, audience_alias differs from the separate approval for this Runner broker
-        policy issuer and audience aliases for a single environment record.
-      unknown: Unverified claims or an email alone do not establish session identity. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed issuer_alias, audience_alias differs from the separate approval for this Runner broker policy
+        issuer and audience aliases for a single environment record.
+      unknown: Unverified claims or an email alone do not establish session identity. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-claude-code-3-4-broker-trust
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: The trust boundary includes repository instructions as well as external content.
@@ -389,30 +332,27 @@ controls:
       unknown: A keyword scan cannot establish the absence of indirect instructions.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Claude Code GitHub Actions uses the repository workflow's identity and permissions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://code.claude.com/docs/en/github-actions
-      configuration: From a complete, authorized record of GitHub workflow job permission aliases for the governed
-        Claude Code job, retain only permissions. Resolve identifiers to stable case-local aliases before projection.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From a complete, authorized record of GitHub workflow job permission aliases for the governed Claude
+        Code job, retain only permissions. Resolve identifiers to stable case-local aliases before projection. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review environment protection, event trust and effective token grants for an existing run.
       trigger: On repository policy or workflow changes and weekly.
-      failure: The observed permissions differs from the separate approval for this GitHub workflow job permission
-        aliases for the governed Claude Code job record.
-      unknown: Inherited job defaults or missing environment approvals leave effective scope unknown. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed permissions differs from the separate approval for this GitHub workflow job permission aliases
+        for the governed Claude Code job record.
+      unknown: Inherited job defaults or missing environment approvals leave effective scope unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-claude-code-4-2-ci-permissions
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: Claude Code usage reporting aggregates development activity within the reported organization.
@@ -420,38 +360,34 @@ controls:
     monitoring:
       source: https://platform.claude.com/docs/en/api/admin/claude_code/get_usage_report
       configuration: Complete settled Claude Code analytics period and actor category
-      functional: Compare the period with independently known activity by product; retain no identifiable developer
-        metrics.
+      functional: Compare the period with independently known activity by product; retain no identifiable developer metrics.
       trigger: Daily after reporting and after incident or client changes.
       failure: 'Fail when the owner confirms that the following evidence contradicts the independently approved requirement:
         Complete settled Claude Code analytics period and actor category.'
       unknown: Usage counts cannot establish security decisions or identify unreported clients.
       status: gap
   '5.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Desktop and Cowork settings are distinct from Claude Code client policy.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://support.claude.com/en/articles/13455879-use-claude-cowork-on-team-and-enterprise-plans
-      configuration: From a complete, authorized record of Cowork organization enablement decision for the governed
-        Enterprise or Team scope, retain only enabled. Resolve identifiers to stable case-local aliases before projection.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From a complete, authorized record of Cowork organization enablement decision for the governed Enterprise
+        or Team scope, retain only enabled. Resolve identifiers to stable case-local aliases before projection. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review Desktop device configuration and actual local or hosted executor separately.
       trigger: Weekly and after enrollment, policy or provider changes.
-      failure: The observed enabled differs from the separate approval for this Cowork organization enablement decision
-        for the governed Enterprise or Team scope record.
-      unknown: A matching Code client configuration cannot prove a Cowork capability is unavailable. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed enabled differs from the separate approval for this Cowork organization enablement decision for
+        the governed Enterprise or Team scope record.
+      unknown: A matching Code client configuration cannot prove a Cowork capability is unavailable. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-claude-code-5-2-cowork-capability
   '5.3':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: Incident response spans local session artifacts, connected services and externally managed credentials.
@@ -466,5 +402,5 @@ controls:
       unknown: Local session removal cannot establish server-side revocation, evidence retention or task termination.
       status: gap
 guide_gaps:
-- Claude Code feedback bundles have provider-dependent handling. Separate approval for retaining and sharing diagnostic
-  archives is outside the numbered incident-response procedure. https://code.claude.com/docs/en/data-usage
+- Claude Code feedback bundles have provider-dependent handling. Separate approval for retaining and sharing diagnostic archives
+  is outside the numbered incident-response procedure. https://code.claude.com/docs/en/data-usage

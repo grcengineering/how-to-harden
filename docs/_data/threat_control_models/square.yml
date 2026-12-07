@@ -1,11 +1,8 @@
 scope: Square business, verified-domain login, team permissions, locations, device pairing and application grants.
 caveats:
-- The current Enterprise SSO source specifies OIDC. Do not infer SAML or that every merchant qualifies. All observations
-  refer to an approved merchant and incident-free historical data.
-zones:
-- Caller
-- Control boundary
-- Product
+- The current Enterprise SSO source specifies OIDC. Do not infer SAML or that every merchant qualifies. All observations refer
+  to an approved merchant and incident-free historical data.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal or application outside approved merchant duties
@@ -60,93 +57,62 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: An unintended account gains a merchant session
     impact: Business access may escape the intended authentication policy.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Staff retain permissions outside assigned duties
     impact: A staff member can reach functions or locations beyond approval.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A device remains associated with the wrong location
     impact: A merchant endpoint can retain unintended operational access.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: An integration accepts access or events outside its mandate
     impact: Data or downstream work can be attributed to the wrong authority.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings:
-    - T1550.001
+    path: [cross-4, apply-4, reach-4]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Enterprise OIDC enablement applies to verified-domain users of the selected business.
     d3fend: []
     monitoring:
       source: https://squareup.com/help/us/en/article/8673-set-up-enterprise-sso-with-oidc
-      configuration: Identity owner compares the business-specific SSO enablement with approval; selecting a business
-        for an IdP is only a prerequisite.
+      configuration: Identity owner compares the business-specific SSO enablement with approval; selecting a business for
+        an IdP is only a prerequisite.
       functional: Correlate an existing verified-domain sign-in for that business with an IdP decision.
       trigger: On domain or identity-provider changes and monthly.
       failure: The business switch differs or a covered sign-in used an unintended route.
@@ -154,36 +120,33 @@ controls:
       status: pack
       technique: monitor-square-1-1-business-sso
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Team two-step verification requires enrollment for affected team members at sign-in.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://squareup.com/help/us/en/article/5593-2-step-verification
-      configuration: Account owner compares the business team verification requirement with approval, separately from
-        personal account enrollment.
-      functional: Review an existing covered login and its authentication method without retaining a phone number or
-        code.
+      configuration: Account owner compares the business team verification requirement with approval, separately from personal
+        account enrollment.
+      functional: Review an existing covered login and its authentication method without retaining a phone number or code.
       trigger: On enrollment-policy changes and monthly.
       failure: The team requirement differs or a covered login bypassed required verification.
       unknown: The switch alone says nothing about recovery, unused accounts or the actual method.
       status: pack
       technique: monitor-square-1-2-team-two-step
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A custom permission set defines which business functions a staff member can use.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://squareup.com/help/us/en/article/5822-employee-permissions
-      configuration: Team administrator compares the Shared points of sale access point on a custom permission set with
-        approved job duties and reviews its other capabilities separately.
+      configuration: Team administrator compares the Shared points of sale access point on a custom permission set with approved
+        job duties and reviews its other capabilities separately.
       functional: Compare a retained effective permission review with the worker's assigned set and business scope.
       trigger: After role edits or job changes and quarterly.
       failure: An assigned set grants an unapproved capability.
@@ -191,17 +154,16 @@ controls:
       status: pack
       technique: monitor-square-2-1-shared-pos-access
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: EXPLICIT_LOCATIONS limits a team member to the listed locations; all-current-and-future has different semantics.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developer.squareup.com/reference/square/enums/TeamMemberAssignedLocationsAssignmentType
-      configuration: Staff owner compares the complete location aliases on a selected EXPLICIT_LOCATIONS assignment with
-        the authorized roster.
+      configuration: Staff owner compares the complete location aliases on a selected EXPLICIT_LOCATIONS assignment with the
+        authorized roster.
       functional: Reconcile a historical operation with the location effective at the time.
       trigger: After reassignment and monthly.
       failure: The explicit roster differs or a confirmed operation occurred outside its approved location.
@@ -209,17 +171,15 @@ controls:
       status: pack
       technique: monitor-square-2-2-assigned-locations
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Full access grants the highest business permissions and differs from account ownership.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://squareup.com/help/us/en/article/5822-employee-permissions
-      configuration: Account owner checks Full access on the selected permission set against an approved administrative
-        exception.
+      configuration: Account owner checks Full access on the selected permission set against an approved administrative exception.
       functional: Reconcile all holders and recent changes against the privileged roster and account-owner approval.
       trigger: After elevation or departure and monthly.
       failure: Full access differs from approval or an unapproved member holds the set.
@@ -227,16 +187,15 @@ controls:
       status: pack
       technique: monitor-square-2-3-full-access
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Device codes associate devices with the intended Square location.
     d3fend: []
     monitoring:
       source: https://squareup.com/help/us/en/article/8339-set-up-device-codes
-      configuration: Device owner compares the selected registered device's assigned location alias to the inventory;
-        omit the device code.
+      configuration: Device owner compares the selected registered device's assigned location alias to the inventory; omit
+        the device code.
       functional: Reconcile a historical device status and location with an existing inventory record and physical custody
         review.
       trigger: On replacement or location changes and weekly.
@@ -245,13 +204,12 @@ controls:
       status: pack
       technique: monitor-square-3-1-device-location
   '3.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: The token-status response describes the scopes and merchant and client for a specific OAuth grant.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developer.squareup.com/reference/square/o-auth-api/retrieve-token-status
       configuration: App owner records only merchant and client aliases and the complete scope list from a retained successful
@@ -263,16 +221,15 @@ controls:
       status: pack
       technique: monitor-square-3-2-oauth-scopes
   '3.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: The receiver must validate the signature for the notification URL and original bytes before processing.
     d3fend: []
     monitoring:
       source: https://developer.squareup.com/docs/webhooks/step3validate
-      configuration: Receiver owner inspects deployment evidence binding notification URL and verification behavior,
-        withholding all signatures, keys and event bodies.
+      configuration: Receiver owner inspects deployment evidence binding notification URL and verification behavior, withholding
+        all signatures, keys and event bodies.
       functional: Review an existing receiver disposition showing validation occurred before downstream processing.
       trigger: On receiver releases, subscription changes and weekly.
       failure: A retained processing record shows a notification was accepted without successful verification.
@@ -280,5 +237,5 @@ controls:
         verdict was verified.
       status: gap
 guide_gaps:
-- Authority to contact Square Support as an authorized representative has a separate lifecycle from Full access. There
-  is no dedicated control for reconciling support representation. https://squareup.com/help/us/en/article/6316-add-an-administrator-or-authorized-representative
+- Authority to contact Square Support as an authorized representative has a separate lifecycle from Full access. There is
+  no dedicated control for reconciling support representation. https://squareup.com/help/us/en/article/6316-add-an-administrator-or-authorized-representative

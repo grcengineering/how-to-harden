@@ -1,15 +1,12 @@
 scope: Assembled company-wide administration. Support manages mandatory SSO, WorkOS supports directory sync, and external
   client access through the Assembled MCP server is separate from AI-agent MCP connectors.
 caveats:
-- An Assembled role name, a working directory sync or a green integration status each answers a different question.
-  Workforce report restrictions do not bound the Assembled MCP server's company-wide data view.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- An Assembled role name, a working directory sync or a green integration status each answers a different question. Workforce
+  report restrictions do not bound the Assembled MCP server's company-wide data view.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Former workforce user or unapproved integration
@@ -40,188 +37,161 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: A workforce account remains usable outside its approved role
     impact: A valid cloud account can retain access or privileged permissions after a role change or departure.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A connection retains excessive company or destination access
-    impact: An authorized connector or external assistant can retain a broader data or action scope than its owner
-      approved.
+    impact: An authorized connector or external assistant can retain a broader data or action scope than its owner approved.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Support-enforced SSO centralizes new authentication for the covered population.
     d3fend: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/14654026012173-SAML-single-sign-on
-      configuration: The owner reviews the company-specific support confirmation of the mandatory SSO cutover alongside
-        IdP assignment and recovery records against the signed-off case scope.
-      functional: Review retained sign-in decisions for assigned and excluded people, including alternate methods
-        and existing sessions.
+      configuration: The owner reviews the company-specific support confirmation of the mandatory SSO cutover alongside IdP
+        assignment and recovery records against the signed-off case scope.
+      functional: Review retained sign-in decisions for assigned and excluded people, including alternate methods and existing
+        sessions.
       trigger: Review on hiring, departure or federation changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the company-specific support
-        confirmation of the mandatory SSO cutover alongside IdP assignment and recovery records.
-      unknown: An IdP configuration or successful SAML login proves connectivity. Neither establishes that support
-        disabled the other sign-in methods.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the company-specific support confirmation
+        of the mandatory SSO cutover alongside IdP assignment and recovery records.
+      unknown: An IdP configuration or successful SAML login proves connectivity. Neither establishes that support disabled
+        the other sign-in methods.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Reconciling membership can identify a grant outside approved duties.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/4414692774285-Roles-and-permissions
-      configuration: From the complete People management roster assigned the specific privileged role, with people
-        mapped to case aliases, retain only privileged_members. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Inspect the role's saved permissions and independently review sensitive administrative activity.
-        Custom roles require Pro or Enterprise.
+      configuration: From the complete People management roster assigned the specific privileged role, with people mapped
+        to case aliases, retain only privileged_members. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Inspect the role's saved permissions and independently review sensitive administrative activity. Custom
+        roles require Pro or Enterprise.
       trigger: Review on hiring, departure or federation changes and weekly.
       failure: The complete observation differs from the approved privileged_members for this subject.
-      unknown: A role name or a count without comparable identities cannot establish who holds the grant. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A role name or a count without comparable identities cannot establish who holds the grant. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-assembled-1-2-privileged-members
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A failed or unfinished sync can delay application of the intended lifecycle changes.
     d3fend: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/45775797385613-SCIM-provisioning
-      configuration: From the Directory sync panel's status and the last completion time derived from its displayed
-        age at capture for the intended WorkOS-backed directory, retain only sync_state. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From the Directory sync panel's status and the last completion time derived from its displayed age at
+        capture for the intended WorkOS-backed directory, retain only sync_state. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Reconcile a departed person's inactive state and prior sign-in decisions with the IdP record.
       trigger: Review on hiring, departure or federation changes and weekly.
       failure: The complete observation differs from the approved sync_state for this subject.
-      unknown: If the displayed age cannot place completion inside the approved freshness window, report UNKNOWN.
-        The status and People API deleted flag cannot prove individual deactivation. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: If the displayed age cannot place completion inside the approved freshness window, report UNKNOWN. The status
+        and People API deleted flag cannot prove individual deactivation. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-assembled-1-3-sync-state
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A key inventory comparison can identify unapproved integration credentials.
     d3fend: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/47949671516813-Custom-integrations
-      configuration: From the full Configure Assembled API key list, with each purpose-specific key entry aliased
-        without its value, retain only key_inventory. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the full Configure Assembled API key list, with each purpose-specific key entry aliased without
+        its value, retain only key_inventory. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review owners, custody and who can administer Assembled API keys through role permissions.
       trigger: Review on each key, connector or MCP permission change and weekly.
       failure: The complete observation differs from the approved key_inventory for this subject.
-      unknown: Ambiguous key names or an incomplete list are unknown. Presence cannot establish least privilege or
-        actual use. An incomplete or stale capture is UNKNOWN.
+      unknown: Ambiguous key names or an incomplete list are unknown. Presence cannot establish least privilege or actual
+        use. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-assembled-3-1-key-inventory
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Unexpected integrations expand the external data paths requiring review.
     d3fend: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/4414692932109-Third-party-integrations
-      configuration: From the company's complete connected third-party integration cards, aliased per connection,
-        retain only connected_integrations. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the company's complete connected third-party integration cards, aliased per connection, retain only
+        connected_integrations. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Check destination grants and independently verify the end of access when a connection is disabled.
       trigger: Review on each key, connector or MCP permission change and weekly.
       failure: The complete observation differs from the approved connected_integrations for this subject.
-      unknown: The connected list excludes AI tools and says nothing about residual external grants or previously
-        copied data. An incomplete or stale capture is UNKNOWN.
+      unknown: The connected list excludes AI tools and says nothing about residual external grants or previously copied data.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-assembled-3-2-connected-integrations
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Constraining the role restricts which external clients can receive company-wide workforce data or make
-      supported changes.
+    basis: Constraining the role restricts which external clients can receive company-wide workforce data or make supported
+      changes.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/45407559982221-Assembled-MCP-server
-      configuration: From the reviewed role's Assembled MCP permission normalized to no access, company-wide read
-        or company-wide read/write, retain only mcp_access. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the reviewed role's Assembled MCP permission normalized to no access, company-wide read or company-wide
+        read/write, retain only mcp_access. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Check assigned people, client authorization and retained access decisions separately.
       trigger: Review on each key, connector or MCP permission change and weekly.
       failure: The complete observation differs from the approved mcp_access for this subject.
-      unknown: An AI agent connector or WFM site restriction is outside this server's permission surface. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An AI agent connector or WFM site restriction is outside this server's permission surface. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-assembled-3-3-mcp-access
   '5.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
     basis: A row in error signals failed synchronization that merits owner review.
     d3fend: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/4414692932109-Third-party-integrations
-      configuration: From one identified data sync row on its connected integration card, normalized from green or
-        red, retain only sync_status. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one identified data sync row on its connected integration card, normalized from green or red, retain
+        only sync_status. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare destination evidence and approved activity for the same connection and period.
       trigger: Review on each key, connector or MCP permission change and weekly.
       failure: The complete observation differs from the approved sync_status for this subject.
-      unknown: Green indicates connectivity only. Missing rows, an unfinished backfill or an unidentified sync are
-        unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: Green indicates connectivity only. Missing rows, an unfinished backfill or an unidentified sync are unknown.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-assembled-5-1-sync-status
 guide_gaps:
-- IdP-initiated application-dashboard launch is a separate support-enabled option. The guide covers mandatory SSO
-  without a dedicated decision on allowing this additional launch path. https://support.assembled.com/hc/en-us/articles/14654026012173-SAML-single-sign-on
+- IdP-initiated application-dashboard launch is a separate support-enabled option. The guide covers mandatory SSO without
+  a dedicated decision on allowing this additional launch path. https://support.assembled.com/hc/en-us/articles/14654026012173-SAML-single-sign-on

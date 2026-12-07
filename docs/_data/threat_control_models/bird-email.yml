@@ -1,14 +1,10 @@
 scope: Bird workspace workload keys and email sending-domain authorization.
 caveats:
-- Bird domain ownership and sending capability are separate. Tracking capability and delivery outcomes need independent
-  evidence.
+- Bird domain ownership and sending capability are separate. Tracking capability and delivery outcomes need independent evidence.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Workload outside approved sending scope
@@ -39,66 +35,48 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: A workload retains excessive access
     impact: An integration can operate beyond its assignment.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: An unapproved sending domain remains available
     impact: Sender identity assurance no longer matches the authorized workspace.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A workspace key separates workload privileges and origin policy from human access.
     d3fend: []
     monitoring:
       source: https://bird.com/docs/guides/authentication
-      configuration: 'Workload owner checks the key policy, region, allowed origins and workspace assignment without
-        retaining key material. Offline input: Bird API Keys listing / complete scope-level pairs of one workspace key.'
+      configuration: 'Workload owner checks the key policy, region, allowed origins and workspace assignment without retaining
+        key material. Offline input: Bird API Keys listing / complete scope-level pairs of one workspace key.'
       functional: Reconcile an existing access decision with approved workload and network scope.
       trigger: Weekly and after key, workspace or egress changes.
       failure: A key carries an unapproved privilege or origin exception.
       unknown: The key scope listing omits effective origin enforcement and human access. Missing scope levels, incomplete
-        lists or unknown workspace are UNKNOWN. The reviewer needs a complete, successful capture with matching case
-        and scope inside the approved freshness window.
+        lists or unknown workspace are UNKNOWN. The reviewer needs a complete, successful capture with matching case and scope
+        inside the approved freshness window.
       status: pack
       technique: monitor-bird-email-1-1-workload-scopes
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Bird distinguishes DKIM-backed ownership from permission to send.
@@ -117,5 +95,5 @@ controls:
       status: pack
       technique: monitor-bird-email-2-1-sending-capability
 guide_gaps:
-- Bird documents signing of webhook notifications. Verification of notification provenance has no dedicated published
-  control. https://bird.com/docs/guides/webhooks
+- Bird documents signing of webhook notifications. Verification of notification provenance has no dedicated published control.
+  https://bird.com/docs/guides/webhooks

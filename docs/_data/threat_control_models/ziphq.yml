@@ -1,17 +1,14 @@
-scope: Zip buyer SSO, procurement administration, approvals, supplier identities and AI governance. Microsoft Entra
-  evidence covers the assigned Zip enterprise application only.
+scope: Zip buyer SSO, procurement administration, approvals, supplier identities and AI governance. Microsoft Entra evidence
+  covers the assigned Zip enterprise application only.
 caveats:
-- The buyer workspace, Vendor App, identity provider, sandbox and external destinations have separate administrators.
-  Current public Entra documentation was available. Most Zip Help Center and developer article bodies required access
-  or returned an empty reader. Zip-native guidance below follows the checkout's November 8 first-party source review
-  and needs current authorized confirmation.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- The buyer workspace, Vendor App, identity provider, sandbox and external destinations have separate administrators. Current
+  public Entra documentation was available. Most Zip Help Center and developer article bodies required access or returned
+  an empty reader. Zip-native guidance below follows the checkout's November 8 first-party source review and needs current
+  authorized confirmation.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Workforce user, supplier or delegated application
@@ -90,121 +87,74 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  cross-6: [actor, entry-6]
+  reach-6: [boundary-6, asset-6]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
+  apply-6: [entry-6, boundary-6]
 threats:
   t1:
     title: A buyer account exceeds its approved access
     impact: An identity can retain administrative access after its authorization changes.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Procurement data or approvals cross an unauthorized boundary
     impact: Delegated authority or a destination exposes more than its approved scope.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    path: [cross-2, apply-2, reach-2]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
   t3:
     title: Supplier information reaches an unintended audience
     impact: A supplier user can join or share beyond its approved organization.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: A privileged change escapes reconciliation
     impact: Unobserved provisioning failures or missing native audit pages undermine review.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: A consequential decision lacks the approved independent review
     impact: Approval, payment or document authority can accumulate beyond organizational policy.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
   t6:
     title: An agent operates outside the approved audience or action scope
     impact: Tools or generated communications may expose information or affect a consequential decision.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    path: [cross-6, apply-6, reach-6]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Microsoft documents configuring the Zip SAML enterprise application.
@@ -212,8 +162,8 @@ controls:
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/zip-tutorial
       configuration: From the selected Zip enterprise application's preferred sign-on mode in an approved Entra service-principal
-        readback, retain only login_mode. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        readback, retain only login_mode. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile Zip-side binding, enforcement exceptions and an existing IdP decision separately.
       trigger: Review monthly and after assignments, IdP, recovery or environment changes.
       failure: The complete observation differs from the approved login_mode for this subject.
@@ -221,50 +171,44 @@ controls:
       status: pack
       technique: monitor-ziphq-1-1-login-mode
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Entra can restrict access through this route to assigned users and groups.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/application-properties
-      configuration: From the Zip enterprise application's assignment-required property for its expected Entra service
-        principal, retain only assignment_required. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the Zip enterprise application's assignment-required property for its expected Entra service principal,
+        retain only assignment_required. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual assignments, group expansion and native grants separately.
       trigger: Review monthly and after assignments, IdP, recovery or environment changes.
       failure: The complete observation differs from the approved assignment_required for this subject.
-      unknown: This does not cover Zip native access, API credentials or sessions. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: This does not cover Zip native access, API credentials or sessions. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-ziphq-1-2-assignment-required
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Authentication strengths can require phishing-resistant MFA for applicable workforce sign-ins.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-mfa-strength
-      configuration: From the approved authentication-strength identifier in one enabled Conditional Access policy
-        targeting the Zip application, retain only strength_alias. Replace identities and resource identifiers with
-        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: From the approved authentication-strength identifier in one enabled Conditional Access policy targeting
+        the Zip application, retain only strength_alias. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review exclusions and recorded sign-in evaluation for the covered identity population.
       trigger: Review monthly and after assignments, IdP, recovery or environment changes.
       failure: The complete observation differs from the approved strength_alias for this subject.
-      unknown: A report-only policy or unresolved target and conditions leave assurance unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A report-only policy or unresolved target and conditions leave assurance unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-ziphq-1-3-strength-alias
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Assigned-user provisioning limits the population submitted to the synchronization job.
@@ -272,139 +216,131 @@ controls:
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/zip-provisioning-tutorial
       configuration: From the Entra provisioning scope on the selected Zip provisioning application, retain only provisioning_scope.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual creation and deactivation outcomes at Zip with approved assignments.
       trigger: Review monthly and after assignments, IdP, recovery or environment changes.
       failure: The complete observation differs from the approved provisioning_scope for this subject.
-      unknown: A configured scope does not attest job completion or native session revocation. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A configured scope does not attest job completion or native session revocation. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-ziphq-1-4-provisioning-scope
   '1.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The prior source review distinguishes account flags from enforcement across login routes.
     d3fend: []
     monitoring:
       source: https://developers.ziphq.com/zipapidocs/reference/searchusers
-      configuration: The owner reviews the native user's active and SSO-enforcement flags from a currently authorized
-        schema and independently approved exception inventory against the signed-off case scope.
+      configuration: The owner reviews the native user's active and SSO-enforcement flags from a currently authorized schema
+        and independently approved exception inventory against the signed-off case scope.
       functional: Compare effective authentication route, IdP assignment and exception expiry separately.
       trigger: Review monthly and after assignments, IdP, recovery or environment changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the native user's active and
-        SSO-enforcement flags from a currently authorized schema and independently approved exception inventory.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the native user's active and SSO-enforcement
+        flags from a currently authorized schema and independently approved exception inventory.
       unknown: The public reader did not expose the current native response contract.
       status: gap
   '1.6':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The prior review distinguished native groups from hierarchical approval roles.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17459160359195-Permission-Groups
-      configuration: The owner reviews the user's complete additive permission-group membership and approved access
-        matrix against the signed-off case scope.
+      configuration: The owner reviews the user's complete additive permission-group membership and approved access matrix
+        against the signed-off case scope.
       functional: Reconcile the effective union of permissions and stale memberships independently.
       trigger: Review monthly and after assignments, IdP, recovery or environment changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the user's complete additive
-        permission-group membership and approved access matrix.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the user's complete additive permission-group
+        membership and approved access matrix.
       unknown: One group or an inaccessible current definition cannot establish effective access.
       status: gap
   '1.7':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The guide describes distinct session bounds.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/25604138623899-Security-Page
-      configuration: The owner reviews the buyer environment's absolute lifetime and idle session settings separately
-        from IdP policy against the signed-off case scope.
+      configuration: The owner reviews the buyer environment's absolute lifetime and idle session settings separately from
+        IdP policy against the signed-off case scope.
       functional: Review existing session-ending evidence and approved exceptions.
       trigger: Review monthly and after assignments, IdP, recovery or environment changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the buyer environment's absolute
-        lifetime and idle session settings separately from IdP policy.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the buyer environment's absolute lifetime
+        and idle session settings separately from IdP policy.
       unknown: Native setting availability and effective session retirement require authorized evidence.
       status: gap
   '1.8':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The guide distinguishes interactive network policy from key-specific restrictions.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/46225974720795-IP-Allowlists
-      configuration: The owner reviews the buyer browser allowlist and each separately authorized API key's network
-        restrictions without addresses or keys against the signed-off case scope.
+      configuration: The owner reviews the buyer browser allowlist and each separately authorized API key's network restrictions
+        without addresses or keys against the signed-off case scope.
       functional: Reconcile actual egress, supported request surfaces and existing access decisions.
       trigger: Review monthly and after assignments, IdP, recovery or environment changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the buyer browser allowlist
-        and each separately authorized API key's network restrictions without addresses or keys.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the buyer browser allowlist and each
+        separately authorized API key's network restrictions without addresses or keys.
       unknown: A browser policy cannot establish key restrictions or their enforcement.
       status: gap
   '1.9':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The guide describes a separate decision for standing support access.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/25604138623899-Security-Page
-      configuration: The owner reviews the organization's current support-administrator access setting and approved
-        support windows against the signed-off case scope.
+      configuration: The owner reviews the organization's current support-administrator access setting and approved support
+        windows against the signed-off case scope.
       functional: Review historical support access and evidence of closure against approved windows.
       trigger: Review monthly and after assignments, IdP, recovery or environment changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the organization's current
-        support-administrator access setting and approved support windows.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the organization's current support-administrator
+        access setting and approved support windows.
       unknown: An approved support request cannot establish removal of standing access.
       status: gap
   '1.10':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Environment copies can introduce separate authority and data boundaries.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/27197993336859-Setting-Up-an-Environment
-      configuration: The owner reviews the sandbox owner's identity, copied configuration and connection inventory
-        with production access explicitly identified against the signed-off case scope.
+      configuration: The owner reviews the sandbox owner's identity, copied configuration and connection inventory with production
+        access explicitly identified against the signed-off case scope.
       functional: Reconcile current sandbox grants and independently administered downstream connections.
       trigger: Review monthly and after assignments, IdP, recovery or environment changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the sandbox owner's identity,
-        copied configuration and connection inventory with production access explicitly identified.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the sandbox owner's identity, copied
+        configuration and connection inventory with production access explicitly identified.
       unknown: Production evidence does not establish sandbox isolation.
       status: gap
   '1.11':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Native recovery is separate from federated authentication.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/42249526512923-Signing-In-to-Zip
-      configuration: The owner reviews the approved native-account exceptions, enrolled factor categories and authorized
-        recovery decisions against the signed-off case scope.
+      configuration: The owner reviews the approved native-account exceptions, enrolled factor categories and authorized recovery
+        decisions against the signed-off case scope.
       functional: Review existing independent verification and recovery-event disposition without personal details.
       trigger: Review monthly and after assignments, IdP, recovery or environment changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved native-account
-        exceptions, enrolled factor categories and authorized recovery decisions.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved native-account exceptions,
+        enrolled factor categories and authorized recovery decisions.
       unknown: Factor enrollment alone does not establish verification of a recovery request.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The guide distinguishes notification destination selection from the channel's actual membership.
@@ -415,81 +351,76 @@ controls:
         overrides against the signed-off case scope.
       functional: Reconcile effective recipient membership and workflow overrides separately.
       trigger: Review monthly and after API, export or delegated-access changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved Slack notification
-        audience and selected fields including workflow-specific overrides.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved Slack notification audience
+        and selected fields including workflow-specific overrides.
       unknown: A configured private-channel label cannot establish who received a notification.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The guide distinguishes restricted integration keys from standard keys.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/20210802709275-API-Page
-      configuration: The owner reviews the restricted key's scope, owner, expiry and network policy metadata without
-        key values against the signed-off case scope.
+      configuration: The owner reviews the restricted key's scope, owner, expiry and network policy metadata without key values
+        against the signed-off case scope.
       functional: Review actual least privilege and revocation across the integration inventory.
       trigger: Review monthly and after API, export or delegated-access changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the restricted key's scope,
-        owner, expiry and network policy metadata without key values.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the restricted key's scope, owner,
+        expiry and network policy metadata without key values.
       unknown: Current native key-policy documentation was unavailable publicly.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A subscription selects events and their destination.
     d3fend: []
     monitoring:
       source: https://developers.ziphq.com/zipapidocs/docs/webhooks
-      configuration: The owner reviews the approved webhook destination aliases and subscribed event categories for
-        each reviewed integration against the signed-off case scope.
+      configuration: The owner reviews the approved webhook destination aliases and subscribed event categories for each reviewed
+        integration against the signed-off case scope.
       functional: Reconcile destination ownership, receiver authentication and delivery records separately.
       trigger: Review monthly and after API, export or delegated-access changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved webhook destination
-        aliases and subscribed event categories for each reviewed integration.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved webhook destination aliases
+        and subscribed event categories for each reviewed integration.
       unknown: Conflicting documented event lists and missing current contract evidence require owner review.
       status: gap
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The prior review distinguishes upcoming, active and expired delegations.
     d3fend: []
     monitoring:
       source: https://developers.ziphq.com/zipapidocs/docs/ooo-delegation-api-developer-guide
-      configuration: The owner reviews one approval delegation's principal, delegate, scope and effective dates reduced
-        to case metadata against the signed-off case scope.
+      configuration: The owner reviews one approval delegation's principal, delegate, scope and effective dates reduced to
+        case metadata against the signed-off case scope.
       functional: Reconcile delegation validity at the time of an actual decision with separate approval.
       trigger: Review monthly and after API, export or delegated-access changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in one approval delegation's
-        principal, delegate, scope and effective dates reduced to case metadata.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in one approval delegation's principal,
+        delegate, scope and effective dates reduced to case metadata.
       unknown: A filtered list cannot establish complete historical or future delegation coverage.
       status: gap
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The guide limits each queue review to explicitly identified queues.
     d3fend: []
     monitoring:
       source: https://developers.ziphq.com/zipapidocs/reference/getqueuebyid
-      configuration: The owner reviews the selected queue's approval visibility setting and the authorization of its
-        members against the signed-off case scope.
+      configuration: The owner reviews the selected queue's approval visibility setting and the authorization of its members
+        against the signed-off case scope.
       functional: Review expected and effective approval visibility separately without approval contents.
       trigger: Review monthly and after API, export or delegated-access changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the selected queue's approval
-        visibility setting and the authorization of its members.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the selected queue's approval visibility
+        setting and the authorization of its members.
       unknown: A null setting or unknown queue inventory cannot support a global claim.
       status: gap
   '2.6':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Scheduled export and warehouse sharing require separate access decisions.
@@ -500,21 +431,20 @@ controls:
         without report contents against the signed-off case scope.
       functional: Review existing delivery and storage access independently.
       trigger: Review monthly and after API, export or delegated-access changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved report export
-        schedules, destination owners and access classifications without report contents.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved report export schedules,
+        destination owners and access classifications without report contents.
       unknown: A saved report does not establish its active destinations or SFTP restrictions.
       status: gap
   '2.7':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The guide describes an enterprise onboarding dependency.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/53342372030491-Enterprise-Key-Management-Onboarding
-      configuration: The owner reviews the organization's EKM enrollment and customer key access metadata without
-        key material against the signed-off case scope.
+      configuration: The owner reviews the organization's EKM enrollment and customer key access metadata without key material
+        against the signed-off case scope.
       functional: Reconcile key use, rotation and supported data coverage with the key custodian.
       trigger: Review monthly and after API, export or delegated-access changes.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the organization's EKM enrollment
@@ -522,17 +452,16 @@ controls:
       unknown: Enrollment alone cannot establish functioning encryption or full product coverage.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Supplier accounts and buyer SSO have distinct identity boundaries.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17459154258715-Signing-In-to-the-Zip-Vendor-App
-      configuration: The owner reviews the supplier owner's named-account roster and applicable authenticator enrollment
-        status against the signed-off case scope.
+      configuration: The owner reviews the supplier owner's named-account roster and applicable authenticator enrollment status
+        against the signed-off case scope.
       functional: Review approved supplier sign-ins and departures independently.
       trigger: Review quarterly and on supplier onboarding, membership or sharing changes.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the supplier owner's named-account
@@ -540,8 +469,7 @@ controls:
       unknown: Buyer-side MFA cannot establish supplier enrollment or enforcement.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The prior review distinguishes domain eligibility from organization membership approval.
@@ -552,50 +480,47 @@ controls:
         case scope.
       functional: Review existing join decisions and authorized supplier ownership independently.
       trigger: Review quarterly and on supplier onboarding, membership or sharing changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the supplier organization's
-        approved domain joining settings.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the supplier organization's approved
+        domain joining settings.
       unknown: A matched domain alone cannot establish member authorization.
       status: gap
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The guide identifies a separate supplier-controlled disclosure decision.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/22448769849883-How-Do-I-Share-a-Vendor-Profile
-      configuration: The owner reviews the supplier owner's approved profile-sharing options and recipient scope against
-        the signed-off case scope.
+      configuration: The owner reviews the supplier owner's approved profile-sharing options and recipient scope against the
+        signed-off case scope.
       functional: Review actual recipient grants and any individually shared resources separately.
       trigger: Review quarterly and on supplier onboarding, membership or sharing changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the supplier owner's approved
-        profile-sharing options and recipient scope.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the supplier owner's approved profile-sharing
+        options and recipient scope.
       unknown: A buyer workspace policy does not attest supplier sharing.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Microsoft documents job status, errors and quarantine for the Zip provisioning integration.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/zip-provisioning-tutorial
-      configuration: From the quarantine notification email enablement recorded for this Zip Entra provisioning job,
-        without recipient addresses, retain only quarantine_notification_enabled. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From the quarantine notification email enablement recorded for this Zip Entra provisioning job, without
+        recipient addresses, retain only quarantine_notification_enabled. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Reconcile approved lifecycle changes against account state and notification receipt independently.
       trigger: Review weekly and following lifecycle or event-collection changes.
       failure: The complete observation differs from the approved quarantine_notification_enabled for this subject.
-      unknown: The setting does not prove notification delivery or successful provisioning of an individual account.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: The setting does not prove notification delivery or successful provisioning of an individual account. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-ziphq-4-1-quarantine-notification-enabled
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: The prior review notes that the total may be only a lower bound.
@@ -606,21 +531,20 @@ controls:
         using current documentation against the signed-off case scope.
       functional: Compare independently expected changes and preserved receiver-side evidence separately.
       trigger: Review weekly and following lifecycle or event-collection changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in a complete approved audit
-        window with source, class and cursor completion established using current documentation.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in a complete approved audit window with
+        source, class and cursor completion established using current documentation.
       unknown: A capped total, unresolved actor class or inaccessible current cursor contract is unknown.
       status: gap
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: The guide distinguishes sequential independent decisions from notification-only actions.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17459136581019-Approval-Groups
-      configuration: The owner reviews the published workflow's required approval groups, ordering and authorized
-        exceptions against the signed-off case scope.
+      configuration: The owner reviews the published workflow's required approval groups, ordering and authorized exceptions
+        against the signed-off case scope.
       functional: Review an existing redacted decision trail for segregation and bypass exceptions.
       trigger: Review at workflow publication and after payment or sharing policy changes.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the published workflow's required
@@ -628,76 +552,71 @@ controls:
       unknown: A draft workflow cannot establish the effective production sequence.
       status: gap
   '5.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: The guide describes an independent review boundary for payment-method changes.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17459152993179-Payment-Method-Settings-Page
-      configuration: The owner reviews the payment-method change approval design, scope and approved reviewer separation
-        without financial details against the signed-off case scope.
+      configuration: The owner reviews the payment-method change approval design, scope and approved reviewer separation without
+        financial details against the signed-off case scope.
       functional: Inspect a prior decision's authorization metadata separately from the configured workflow.
       trigger: Review at workflow publication and after payment or sharing policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the payment-method change
-        approval design, scope and approved reviewer separation without financial details.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the payment-method change approval
+        design, scope and approved reviewer separation without financial details.
       unknown: A configured route cannot establish actual independent verification.
       status: gap
   '5.3':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: The guide distinguishes warnings from gates and separates bill coding from payment release.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17442001430171-Setting-Up-a-Payments-Workflow
-      configuration: The owner reviews the bill and payout role matrix, blocking conditions and exception workflow
-        without transaction records against the signed-off case scope.
+      configuration: The owner reviews the bill and payout role matrix, blocking conditions and exception workflow without
+        transaction records against the signed-off case scope.
       functional: Reconcile assigned roles and recorded independent decisions separately.
       trigger: Review at workflow publication and after payment or sharing policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the bill and payout role matrix,
-        blocking conditions and exception workflow without transaction records.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the bill and payout role matrix, blocking
+        conditions and exception workflow without transaction records.
       unknown: A single warning or approval setting cannot establish segregation across all routes.
       status: gap
   '5.4':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Zip request access and external editing permissions have distinct scopes.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/47943247989403-Contract-Orchestration-How-to-Email-Vendors-from-Zip
-      configuration: The owner reviews the contract-sharing audience, allowed actions and independently administered
-        external document grants against the signed-off case scope.
+      configuration: The owner reviews the contract-sharing audience, allowed actions and independently administered external
+        document grants against the signed-off case scope.
       functional: Review authorized recipients and effective access on both systems without document contents.
       trigger: Review at workflow publication and after payment or sharing policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the contract-sharing audience,
-        allowed actions and independently administered external document grants.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the contract-sharing audience, allowed
+        actions and independently administered external document grants.
       unknown: A Zip role cannot establish effective Google Docs or exported-copy permissions.
       status: gap
   '5.5':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Draft and published workflow decisions and vendor portal rights are distinct.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17459136745243-Workflow-Settings
-      configuration: The owner reviews the effective published workflow version, editing permissions and supplier
-        portal invitation boundary against the signed-off case scope.
+      configuration: The owner reviews the effective published workflow version, editing permissions and supplier portal invitation
+        boundary against the signed-off case scope.
       functional: Review recorded publication approval and separately reconciled external recipients.
       trigger: Review at workflow publication and after payment or sharing policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the effective published workflow
-        version, editing permissions and supplier portal invitation boundary.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the effective published workflow version,
+        editing permissions and supplier portal invitation boundary.
       unknown: A draft graph cannot prove the effective review chain.
       status: gap
   '6.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: The guide distinguishes administrative permissions, workflow assignment and agent access.
@@ -708,61 +627,58 @@ controls:
         against the signed-off case scope.
       functional: Review effective downstream identity, connectors and transcript access independently.
       trigger: Review before agent publication and following tool, context or recipient changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the agent's approved builder,
-        operator and user populations plus assigned activities.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the agent's approved builder, operator
+        and user populations plus assigned activities.
       unknown: One organization's permissions list cannot attest an individual agent's reach.
       status: gap
   '6.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: The guide distinguishes human approval of consequential actions from general agent availability.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/56539139834139-Superagent-Configuration-Guide
-      configuration: The owner reviews the specific agent action's approval policy and downstream tool restriction
-        against the signed-off case scope.
+      configuration: The owner reviews the specific agent action's approval policy and downstream tool restriction against
+        the signed-off case scope.
       functional: Review independent approval evidence for an existing action without its payload.
       trigger: Review before agent publication and following tool, context or recipient changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the specific agent action's
-        approval policy and downstream tool restriction.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the specific agent action's approval
+        policy and downstream tool restriction.
       unknown: An enabled agent cannot establish effective action-by-action approval.
       status: gap
   '6.3':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Draft context, published context and external processor preferences are separate boundaries.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/43700687283099-Context-Library
-      configuration: The owner reviews the approved published context metadata, editing permissions and organization
-        AI data-use decision against the signed-off case scope.
+      configuration: The owner reviews the approved published context metadata, editing permissions and organization AI data-use
+        decision against the signed-off case scope.
       functional: Review actual enabled integrations and permissible data processing against approved terms.
       trigger: Review before agent publication and following tool, context or recipient changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved published context
-        metadata, editing permissions and organization AI data-use decision.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved published context metadata,
+        editing permissions and organization AI data-use decision.
       unknown: A preference alone cannot attest retention or all external data use.
       status: gap
   '6.4':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: The guide treats Inbox AI recipient selection as a disclosure permission.
     d3fend: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/53717456493467-Inbox-AI-Agent
-      configuration: The owner reviews the approved organizational inbox recipient list and the independently reviewed
-        membership of each destination against the signed-off case scope.
+      configuration: The owner reviews the approved organizational inbox recipient list and the independently reviewed membership
+        of each destination against the signed-off case scope.
       functional: Reconcile actual authorized recipients with mail-system membership without reading any mail.
       trigger: Review before agent publication and following tool, context or recipient changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved organizational
-        inbox recipient list and the independently reviewed membership of each destination.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved organizational inbox
+        recipient list and the independently reviewed membership of each destination.
       unknown: A forwarding address cannot establish all individuals who can read its messages.
       status: gap
 guide_gaps:
-- Microsoft documents a separate email notification setting for quarantined provisioning jobs. The guide does not
-  independently govern recipient ownership after administrator changes. https://learn.microsoft.com/en-us/entra/identity/saas-apps/zip-provisioning-tutorial
+- Microsoft documents a separate email notification setting for quarantined provisioning jobs. The guide does not independently
+  govern recipient ownership after administrator changes. https://learn.microsoft.com/en-us/entra/identity/saas-apps/zip-provisioning-tutorial

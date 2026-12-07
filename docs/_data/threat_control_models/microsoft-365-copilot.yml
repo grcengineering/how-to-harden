@@ -1,15 +1,12 @@
-scope: Microsoft 365 Copilot and Copilot Chat in a managed work tenant, with Cloud Policy, the Copilot admin center
-  and Purview administered separately.
+scope: Microsoft 365 Copilot and Copilot Chat in a managed work tenant, with Cloud Policy, the Copilot admin center and Purview
+  administered separately.
 caveats:
 - Web grounding differs by experience, policy assignment and cloud. Advanced upload governance applies to member-uploaded
   packages with actions or MCP. Purview locations, labeling and audit entitlements require their own evidence.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Copilot user or package author outside the approved audience
@@ -52,144 +49,113 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: An interaction uses an unapproved information source
     impact: Web search policies and content-specific DLP rules determine which processing routes are eligible.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: An unapproved author introduces an agent capability
     impact: Uploading a package and making it available to users are separate grants.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - AML.T0010.005
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
   t3:
     title: A governed interaction is missing from review
     impact: Record coverage depends on workload, event type, identity and time window.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The policy distinguishes Work mode from Web mode and Copilot Chat.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/copilot/plan/manage-public-web-access
-      configuration: From the assigned Cloud Policy web search selection normalized to disabled-both, enabled-both
-        or disabled-work-only, retain only web_policy. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the assigned Cloud Policy web search selection normalized to disabled-both, enabled-both or disabled-work-only,
+        retain only web_policy. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a prior web-grounding indicator for the approved persona without collecting search text.
       trigger: On policy, workload or sensitivity-label changes and weekly.
       failure: The complete observation differs from the approved web_policy for this subject.
-      unknown: An unset policy, an unknown experience or a user toggle alone is outside this explicit-mode comparison.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An unset policy, an unknown experience or a user toggle alone is outside this explicit-mode comparison. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-copilot-1-1-web-policy
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The setting controls who may upload advanced agent and plugin packages.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-365/copilot/configure-copilot-advanced-package-uploads
-      configuration: From the AI administrator's Advanced package uploads selection, retain only upload_mode. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the AI administrator's Advanced package uploads selection, retain only upload_mode. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review the selected group membership, an earlier upload decision and deployment permissions separately.
       trigger: On publisher or agent-access changes and weekly.
       failure: The complete observation differs from the approved upload_mode for this subject.
-      unknown: Basic packages and Microsoft or third-party built agents are outside the mode comparison. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Basic packages and Microsoft or third-party built agents are outside the mode comparison. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-copilot-1-2-upload-mode
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The label condition can restrict processing of covered labeled content.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/purview/dlp-microsoft365-copilot-location-learn-about
-      configuration: From the sensitivity-label condition of one Copilot-location DLP rule, retain only labels. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review historical matched-label rule and processing dispositions separately from sensitive prompt
-        text rules.
+      configuration: From the sensitivity-label condition of one Copilot-location DLP rule, retain only labels. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Review historical matched-label rule and processing dispositions separately from sensitive prompt text rules.
       trigger: On policy, workload or sensitivity-label changes and weekly.
       failure: The complete observation differs from the approved labels for this subject.
-      unknown: Direct uploads and unsupported clients or file types cannot inherit an outcome from the labeled source
-        workload. An incomplete or stale capture is UNKNOWN.
+      unknown: Direct uploads and unsupported clients or file types cannot inherit an outcome from the labeled source workload.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-copilot-2-1-labels
   '2.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: The audit schema identifies Copilot interactions for comparison with known activity.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/office/office-365-management-api/copilot-schema
-      configuration: From the complete deduplicated CopilotInteraction audit count for an approved principal, workload
-        and closed UTC window, retain only count. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Verify downstream receipt for the authorized activity without retaining prompt, response or item
-        references.
+      configuration: From the complete deduplicated CopilotInteraction audit count for an approved principal, workload and
+        closed UTC window, retain only count. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Verify downstream receipt for the authorized activity without retaining prompt, response or item references.
       trigger: Daily after audit ingestion and on entitlement changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: A sampled or truncated search, unsettled ingestion or missing independent activity register is unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A sampled or truncated search, unsettled ingestion or missing independent activity register is unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-copilot-2-2-audit-window-count
 guide_gaps:
-- Purview documents additional pay-as-you-go logging requirements for some AI event types. A CopilotInteraction count
-  cannot establish that these records are licensed or retained. https://learn.microsoft.com/en-us/purview/audit-copilot
+- Purview documents additional pay-as-you-go logging requirements for some AI event types. A CopilotInteraction count cannot
+  establish that these records are licensed or retained. https://learn.microsoft.com/en-us/purview/audit-copilot

@@ -1,14 +1,11 @@
 scope: Jenkins controller, installed security plugins, job definitions, agents and retained administrative evidence.
 caveats:
-- Version and installed plugins determine which configuration applies. Realm and Pipeline projections must identify the
-  correct implementation. No scripts, jobs, plugin installations or administrative requests are executed.
+- Version and installed plugins determine which configuration applies. Realm and Pipeline projections must identify the correct
+  implementation. No scripts, jobs, plugin installations or administrative requests are executed.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal or workload outside the approved Jenkins boundary
@@ -63,202 +60,157 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: A principal receives unintended controller or item permissions
     impact: Jobs, credentials or controller settings could change outside approved duties.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: A job crosses its approved execution boundary
     impact: A workload may reach infrastructure reserved for another trust level.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A request or pipeline exceeds its approved capabilities
     impact: Jenkins may authorize unintended changes or supply credentials to an untrusted job.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: An administrative change or affected component goes unreviewed
     impact: The controller may retain an untracked change or affected component.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: The security realm authenticates identities while the authorization strategy separately determines anonymous
-      access.
+    basis: The security realm authenticates identities while the authorization strategy separately determines anonymous access.
     d3fend: []
     monitoring:
       source: https://www.jenkins.io/doc/book/security/access-control/
-      configuration: Controller identity owner reviews selected security realm, authorization strategy and grants to
-        anonymous users.
+      configuration: Controller identity owner reviews selected security realm, authorization strategy and grants to anonymous
+        users.
       functional: Match a previous access decision to the authenticated principal and effective permission.
       trigger: After realm or authorization changes and monthly.
       failure: An anonymous or unapproved principal obtained protected access.
       unknown: A configured realm cannot establish effective authorization.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The LDAP plugin maps identities and groups from the configured directory. SAML requires its own provider evidence.
     d3fend: []
     monitoring:
       source: https://plugins.jenkins.io/ldap
-      configuration: Controller identity owner reviews realm type, directory or IdP trust and group mapping for this
-        controller.
+      configuration: Controller identity owner reviews realm type, directory or IdP trust and group mapping for this controller.
       functional: Reconcile a prior federated login and role assignment with upstream identity records.
       trigger: After realm or authorization changes and monthly.
       failure: An unintended identity or group obtained access.
       unknown: LDAP configuration does not establish the SAML provider's settings.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Jenkins' own user database exposes a specific self-registration setting.
     d3fend: []
     monitoring:
       source: https://javadoc.jenkins.io/hudson/security/HudsonPrivateSecurityRealm.html
-      configuration: 'Controller identity owner reviews allowsSignup in the local realm and the deployed controller''s
-        independent session timeout configuration. Offline input: Local Jenkins user database realm / configuration binding.'
+      configuration: 'Controller identity owner reviews allowsSignup in the local realm and the deployed controller''s independent
+        session timeout configuration. Offline input: Local Jenkins user database realm / configuration binding.'
       functional: Review prior account creation and expired-session dispositions against the approved lifecycle.
       trigger: After realm or authorization changes and monthly.
       failure: Self-registration differs or a confirmed session outlasted its approved bound.
-      unknown: An external realm or missing session history prevents a conclusion about both properties. The reviewer
-        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: An external realm or missing session history prevents a conclusion about both properties. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-jenkins-1-3-local-signup
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Matrix-based authorization assigns individual permissions to named principals.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://plugins.jenkins.io/Matrix-Auth
-      configuration: Controller identity owner reviews effective global matrix including anonymous and authenticated
-        groups.
+      configuration: Controller identity owner reviews effective global matrix including anonymous and authenticated groups.
       functional: Compare a previous privileged action with the approved permission matrix.
       trigger: After realm or authorization changes and monthly.
       failure: A broad group holds an unapproved administrative permission.
       unknown: A sparse matrix without group resolution cannot establish effective rights.
       status: gap
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Project-based matrices add item-level grants and inheritance to global authorization.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://plugins.jenkins.io/Matrix-Auth
-      configuration: Controller identity owner reviews folder and job matrices, inheritance modes and identities allowed
-        to reconfigure jobs.
+      configuration: Controller identity owner reviews folder and job matrices, inheritance modes and identities allowed to
+        reconfigure jobs.
       functional: Trace an earlier item operation to its effective global or inherited grant.
       trigger: After realm or authorization changes and monthly.
       failure: A user received an unauthorized item permission through inheritance.
       unknown: A single item export omits ancestor and global grants.
       status: gap
   '2.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The Role Strategy plugin separates global, item and agent roles.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://plugins.jenkins.io/role-strategy/
-      configuration: Controller identity owner reviews role assignments and item/agent match patterns for the deployed
-        plugin.
+      configuration: Controller identity owner reviews role assignments and item/agent match patterns for the deployed plugin.
       functional: Match an existing item or agent operation with the approved role and resolved scope.
       trigger: After realm or authorization changes and monthly.
       failure: A role pattern or assignment grants authority outside the approved scope.
       unknown: A role definition without actual assignments cannot establish access.
       status: gap
   '2.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Script Console access represents controller administrative authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://www.jenkins.io/doc/book/managing/script-console/
-      configuration: Controller identity owner reviews effective Overall/Administer grants and upstream groups with that
-        permission.
+      configuration: Controller identity owner reviews effective Overall/Administer grants and upstream groups with that permission.
       functional: Review an existing administrative access event against an independent approval.
       trigger: After realm or authorization changes and monthly.
       failure: An unapproved principal held console-capable authority.
       unknown: A missing console event cannot prove nobody had the permission.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Agent-to-controller restrictions limit operations requested by agents and depend on approved exceptions.
@@ -272,8 +224,7 @@ controls:
       unknown: A current default cannot attest to historical exceptions or obsolete controllers.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The built-in node's executor count controls ordinary job scheduling on the controller.
@@ -285,29 +236,26 @@ controls:
       functional: Compare earlier build allocation records with the approved controller isolation boundary.
       trigger: After node, transport or pod changes and weekly.
       failure: The count differs or a workload was scheduled on the controller contrary to policy.
-      unknown: A zero value does not establish the safety of plugins or privileged controller operations. The reviewer
-        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: A zero value does not establish the safety of plugins or privileged controller operations. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-jenkins-3-2-controller-executors
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The Kubernetes plugin can create a pod per agent and dispose of it after the build.
     d3fend: []
     monitoring:
       source: https://plugins.jenkins.io/kubernetes
-      configuration: Agent platform owner reviews pod template, retention mode, workspace volumes and agent identity
-        scope.
+      configuration: Agent platform owner reviews pod template, retention mode, workspace volumes and agent identity scope.
       functional: Reconcile a completed agent allocation with pod and workspace retirement metadata.
       trigger: After node, transport or pod changes and weekly.
       failure: An agent or workspace persisted beyond its authorized lifecycle.
       unknown: An ephemeral pod does not establish external volume disposal.
       status: gap
   '3.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Inbound agent protocol and listener configuration govern the controller transport surface.
@@ -321,24 +269,21 @@ controls:
       unknown: An open listener inventory cannot establish encryption or endpoint identity.
       status: gap
   '3.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Inbound agents may use WebSocket without a dedicated inbound TCP listener.
     d3fend: []
     monitoring:
       source: https://www.jenkins.io/doc/book/security/services/
-      configuration: Agent platform owner reviews WebSocket agent configuration, HTTPS termination and any remaining
-        TCP listener.
+      configuration: Agent platform owner reviews WebSocket agent configuration, HTTPS termination and any remaining TCP listener.
       functional: Reconcile a prior agent connection with its expected transport and gateway.
       trigger: After node, transport or pod changes and weekly.
       failure: An unnecessary inbound listener or unintended route remains available.
       unknown: WebSocket configuration alone does not prove TLS at each hop.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The crumb issuer checks protected requests; API-token authentication has distinct CSRF behavior.
@@ -352,43 +297,40 @@ controls:
       unknown: An API-token request cannot validate interactive crumb enforcement.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Jenkins credentials are selected within a store and scope for use by eligible jobs.
     d3fend: []
     monitoring:
       source: https://www.jenkins.io/doc/book/security/credentials/
-      configuration: Pipeline maintainer reviews credential identifiers, store or folder scope and principals able to
-        configure consuming jobs, omitting values.
+      configuration: Pipeline maintainer reviews credential identifiers, store or folder scope and principals able to configure
+        consuming jobs, omitting values.
       functional: Trace a past credential use to its approved job and SCM trust boundary.
       trigger: After job or approval changes and weekly.
       failure: A credential was available to an unauthorized job or editor.
       unknown: Concealed display values do not establish effective isolation.
       status: gap
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The Pipeline Groovy definition carries a sandbox setting distinct from administrator-approved signatures.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://javadoc.jenkins.io/plugin/workflow-cps/org/jenkinsci/plugins/workflow/cps/CpsFlowDefinition.html
-      configuration: 'Pipeline maintainer reviews sandbox on the selected inline CpsFlowDefinition and the instance-wide
-        approval inventory. Offline input: Pipeline Groovy / selected CpsFlowDefinition configuration.'
+      configuration: 'Pipeline maintainer reviews sandbox on the selected inline CpsFlowDefinition and the instance-wide approval
+        inventory. Offline input: Pipeline Groovy / selected CpsFlowDefinition configuration.'
       functional: Review an existing script approval or sandbox decision against the job and approved capability.
       trigger: After job or approval changes and weekly.
       failure: The sandbox setting differs or an unauthorized signature was approved.
-      unknown: A sandbox flag alone omits approved methods, trusted libraries and SCM-defined jobs. The reviewer needs
-        a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: A sandbox flag alone omits approved methods, trusted libraries and SCM-defined jobs. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-jenkins-4-3-inline-sandbox
   '4.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Multibranch source trust controls which revision can supply a Jenkinsfile.
@@ -403,8 +345,7 @@ controls:
       unknown: A Jenkinsfile snapshot cannot establish branch-source plugin behavior.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: The Audit Trail plugin selects events through patterns and writes to configured destinations.
@@ -418,16 +359,15 @@ controls:
       unknown: Controller diagnostic logs alone cannot establish administrative audit coverage.
       status: gap
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Jenkins advisories identify affected core and plugin releases separately.
     d3fend: []
     monitoring:
       source: https://www.jenkins.io/security/advisory/
-      configuration: Operations owner reviews installed core and plugin versions against applicable security advisories
-        and fixes.
+      configuration: Operations owner reviews installed core and plugin versions against applicable security advisories and
+        fixes.
       functional: Reconcile a prior patch record with a subsequent installed-version inventory.
       trigger: At advisory publication, logging changes and weekly.
       failure: A confirmed affected component remained in service after its remediation deadline.

@@ -1,14 +1,11 @@
 scope: Orca platform access, cloud account onboarding, trust ranges and API authorization.
 caveats:
-- Customer sign-in policy is distinct from Orca workforce controls and from findings about MFA in a customer cloud.
-  Provider schema describes configuration only.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Customer sign-in policy is distinct from Orca workforce controls and from findings about MFA in a customer cloud. Provider
+  schema describes configuration only.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity or integration outside approved cloud scope
@@ -39,58 +36,41 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: Excessive visibility or administration
     impact: An overprivileged identity can reach organization administration or findings for other cloud accounts.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Excessive integration access
     impact: An integration can retain access outside its approved account or lifecycle.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: The guide calls for federated Orca administration. Public platform overview is insufficient to establish
-      SAML enforcement for every entry point.
+    basis: The guide calls for federated Orca administration. Public platform overview is insufficient to establish SAML enforcement
+      for every entry point.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://orca.security/wp-content/uploads/2021/11/Orca-Security-Platform-Overview-Solution-Brief.pdf#page=7
-      configuration: Request the deployment's SSO configuration, approved issuer and direct recovery exceptions from
-        its administrator.
+      configuration: Request the deployment's SSO configuration, approved issuer and direct recovery exceptions from its administrator.
       functional: Review existing sign-in routing metadata for the approved Orca application and recovery identities.
       trigger: After IdP or recovery changes and quarterly.
       failure: A documented entry point uses an issuer or direct identity outside approval.
@@ -98,95 +78,86 @@ controls:
         field.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The guide requires MFA. Vendor workforce trust material does not establish customer-console MFA settings.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://trustcenter.orca.security/
       configuration: Request customer IdP policy binding and any independently documented native-login exceptions.
       functional: Review existing factor outcomes for the Orca application and separately account for direct identities.
       trigger: After policy exceptions or changes and monthly.
       failure: An in-scope recorded sign-in bypasses the approved factor requirement.
-      unknown: No public customer-native enrollment or enforcement evidence was established. An AWS MFA finding cannot
-        answer this question.
+      unknown: No public customer-native enrollment or enforcement evidence was established. An AWS MFA finding cannot answer
+        this question.
       status: gap
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The Orca custom role resource declares permission groups.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://raw.githubusercontent.com/orcasecurity/terraform-provider-orcasecurity/master/docs/resources/custom_role.md
-      configuration: Compare complete permission_groups aliases for the selected custom role with its approved role
-        definition. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Compare complete permission_groups aliases for the selected custom role with its approved role definition.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Check a recorded role assignment and effective access for its user and account separately.
       trigger: Weekly and after role definition changes.
       failure: The observed permission groups or assigned privileges differ from approval.
-      unknown: Role definition alone cannot establish user membership or effective cloud account access. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Role definition alone cannot establish user membership or effective cloud account access. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-orca-2-1-role-permissions
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Group access distinguishes all cloud accounts from explicitly scoped accounts.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://raw.githubusercontent.com/orcasecurity/terraform-provider-orcasecurity/master/docs/resources/group_access.md
-      configuration: Compare all_cloud_accounts and retain a separate review of the actual scoped account list. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Compare all_cloud_accounts and retain a separate review of the actual scoped account list. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review group membership and effective visibility of the selected cloud account using existing authorization
         evidence.
       trigger: After group changes or account onboarding and weekly.
       failure: The all-accounts selection or the independently reviewed scoped list is broader than approval.
-      unknown: A false all-accounts flag does not establish the correctness of the list or resolve other group grants.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A false all-accounts flag does not establish the correctness of the list or resolve other group grants. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-orca-2-2-all-cloud-accounts
   '2.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Group grants contribute to administrative access. A single group view cannot enumerate every elevated identity.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://raw.githubusercontent.com/orcasecurity/terraform-provider-orcasecurity/master/docs/resources/group_access.md
-      configuration: Obtain an independently reviewed roster of direct and group-derived privileged identities and
-        their owners.
+      configuration: Obtain an independently reviewed roster of direct and group-derived privileged identities and their owners.
       functional: Reconcile existing administrative actions to that roster and its emergency approvals.
       trigger: On administrator changes and monthly.
       failure: A privileged identity or action lacks approval.
       unknown: Partial group exports cannot establish the complete administrator population.
       status: gap
   '2.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: The provider exposes enabled state for a dynamic trusted IP range. A configured feed and a console admission
-      policy are distinct.
+    basis: The provider exposes enabled state for a dynamic trusted IP range. A configured feed and a console admission policy
+      are distinct.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://raw.githubusercontent.com/orcasecurity/terraform-provider-orcasecurity/master/docs/resources/dynamic_trusted_ip_range.md
-      configuration: Compare the dynamic range's enabled state, and review the network source owner without retaining
-        addresses. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Request existing console decision evidence and completed access-review records for this network
-        policy.
+      configuration: Compare the dynamic range's enabled state, and review the network source owner without retaining addresses.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Request existing console decision evidence and completed access-review records for this network policy.
       trigger: After feed or network policy edits and weekly.
       failure: The selected range has the wrong enabled state or a reviewed source decision contradicts approval.
       unknown: Feed state alone cannot establish effective console restriction, range contents or access review completion.
@@ -194,40 +165,35 @@ controls:
       status: pack
       technique: monitor-orca-2-4-trusted-range-state
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Orca SideScanning depends on cloud-specific onboarding permissions and access to workload context.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://orca.security/wp-content/uploads/2024/11/Orca-SideScanning-Technical-Brief-Digital.pdf#page=9
       configuration: Review the selected account's connector IAM grants against the approved cloud onboarding design.
-      functional: Reconcile existing connector health and expected account inventory with the last successful coverage
-        summary.
+      functional: Reconcile existing connector health and expected account inventory with the last successful coverage summary.
       trigger: At onboarding, after cloud permission changes and weekly.
-      failure: Actual scope exceeds the onboarding grant or an expected account is missing from complete coverage
-        evidence.
+      failure: Actual scope exceeds the onboarding grant or an expected account is missing from complete coverage evidence.
       unknown: A technical architecture brief cannot establish deployed permissions or current workload coverage.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Orca's provider documents token-based access. Token presence says nothing about effective privileges.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://raw.githubusercontent.com/orcasecurity/terraform-provider-orcasecurity/master/docs/index.md
       configuration: Review authorization owner, purpose, scope evidence and revocation record without token material.
       functional: Review previously recorded API activity attributable to the approved integration and scope.
       trigger: After ownership changes and monthly.
       failure: An integration has unapproved authority or remains active after revocation.
-      unknown: Provider authentication documentation does not establish a complete token inventory, expiry or per-token
-        audit trail.
+      unknown: Provider authentication documentation does not establish a complete token inventory, expiry or per-token audit
+        trail.
       status: gap
 guide_gaps:
-- Guide gap for checking the external source and currency of dynamic trusted ranges, independently of the enabled
-  flag. https://raw.githubusercontent.com/orcasecurity/terraform-provider-orcasecurity/master/docs/resources/dynamic_trusted_ip_range.md
+- Guide gap for checking the external source and currency of dynamic trusted ranges, independently of the enabled flag. https://raw.githubusercontent.com/orcasecurity/terraform-provider-orcasecurity/master/docs/resources/dynamic_trusted_ip_range.md

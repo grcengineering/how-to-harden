@@ -1,14 +1,11 @@
 scope: Wiz cloud connectors, platform identities, custom integrations and audit exports.
 caveats:
-- Public product evidence describes available features. Connector permissions, integration credentials and Wiz user
-  roles have different lifecycles.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Public product evidence describes available features. Connector permissions, integration credentials and Wiz user roles
+  have different lifecycles.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal outside its approved Wiz project or integration
@@ -51,166 +48,130 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: Excessive access to project findings
     impact: An overprivileged identity can view or administer findings beyond its approved project.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Integration authority outlives its assignment
     impact: A stale connector or service account can retain unintended access.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Unaccounted sharing of findings
     impact: A workflow can send sensitive finding metadata beyond approved recipients without a reconciled record.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Wiz documents SAML SSO and protections for local users. The organization's IdP supplies federated factor
-      policy.
+    basis: Wiz documents SAML SSO and protections for local users. The organization's IdP supplies federated factor policy.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://www.wiz.io/blog/how-wiz-meets-cisa-secure-by-design-objectives
-      configuration: Review SAML issuer, covered accounts, local recovery users and the IdP application's required
-        factor policy.
+      configuration: Review SAML issuer, covered accounts, local recovery users and the IdP application's required factor
+        policy.
       functional: Review existing Wiz sign-in and IdP assurance evidence for the same authorized login case.
       trigger: After IdP or recovery changes and monthly.
       failure: A covered identity or recorded session falls outside the approved authentication requirements.
-      unknown: Public capability statements do not establish tenant-wide enforcement or a universal SAML enforcement
-        field.
+      unknown: Public capability statements do not establish tenant-wide enforcement or a universal SAML enforcement field.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: The guide limits access by role and project. Deployment-specific entitlements determine which findings
-      are visible.
+    basis: The guide limits access by role and project. Deployment-specific entitlements determine which findings are visible.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://www.wiz.io/academy/cloud-security/how-to-evaluate-wiz-faq
       configuration: Review the identity's role definition, project boundaries and additional group-derived grants.
-      functional: Review existing effective authorization evidence for a selected project and finding class, excluding
-        finding contents.
+      functional: Review existing effective authorization evidence for a selected project and finding class, excluding finding
+        contents.
       trigger: Weekly and after group or project changes.
       failure: A grant or recorded decision crosses the approved project scope.
       unknown: Incomplete group inheritance or undocumented role behavior prevents a project-wide conclusion.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Wiz describes cloud-native permissions for connected components. Review rights on the actual cloud side.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://www.wiz.io/blog/how-wiz-meets-cisa-secure-by-design-objectives
-      configuration: Compare the complete approved grant aliases for one connector and cloud account against the cloud
-        administrator's retained configuration. Record conditions separately. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Compare the complete approved grant aliases for one connector and cloud account against the cloud administrator's
+        retained configuration. Record conditions separately. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile connector health and existing coverage metadata against the independent account inventory.
       trigger: After connector or IAM edits and weekly.
-      failure: Observed connector grants differ from approval or a required account is absent from the complete coverage
-        record.
+      failure: Observed connector grants differ from approval or a required account is absent from the complete coverage record.
       unknown: Unknown cloud scope, effective grant conditions or incomplete delegated chain prevents effective privilege
         assurance. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-wiz-2-1-connector-grants
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: A custom integration's short-lived API token is distinct from the credential or delegation used for cloud
-      discovery.
+    basis: A custom integration's short-lived API token is distinct from the credential or delegation used for cloud discovery.
     d3fend: []
     monitoring:
       source: https://www.wiz.io/blog/how-wiz-meets-cisa-secure-by-design-objectives
-      configuration: Review actual connector authentication mode, its owner and any applicable credential expiry or
-        trust review deadline.
+      configuration: Review actual connector authentication mode, its owner and any applicable credential expiry or trust
+        review deadline.
       functional: Correlate an existing connector health record with a completed rotation or delegated trust review.
       trigger: After trust changes and at the approved expiry or review deadline.
       failure: A due credential remains authorized or the retained connector trust exceeds approval.
-      unknown: No common connector rotation field was established across clouds. Delegated roles may have no reusable
-        secret.
+      unknown: No common connector rotation field was established across clouds. Delegated roles may have no reusable secret.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Wiz documents scoped service accounts for custom integrations and configurable expiry.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://www.wiz.io/blog/how-wiz-meets-cisa-secure-by-design-objectives
-      configuration: Compare approved scope aliases with the current integration service account permissions. Review
-        expiry and ownership separately. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
+      configuration: Compare approved scope aliases with the current integration service account permissions. Review expiry
+        and ownership separately. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Reconcile existing activity for that integration with its authorization and lifecycle.
       trigger: After scope or ownership changes and weekly.
       failure: Observed scopes differ from the approved integration purpose or an expired assignment remains in use.
-      unknown: Permission configuration alone does not establish token custody, issuance or actual calls. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Permission configuration alone does not establish token custody, issuance or actual calls. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-wiz-3-1-integration-scopes
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
-    basis: Wiz publishes platform audit-log capability. Public evidence does not establish that every API read is
-      logged.
+    basis: Wiz publishes platform audit-log capability. Public evidence does not establish that every API read is logged.
     d3fend: []
     monitoring:
       source: https://www.wiz.io/blog/how-wiz-meets-cisa-secure-by-design-objectives
@@ -221,42 +182,38 @@ controls:
       unknown: No verified field or denominator supports a comprehensive API-use or anomaly assessment.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Wiz documents Jira issue routing for findings. Each enabled integration has its own sharing boundary.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://www.wiz.io/integrations/jira
-      configuration: Review the approved routing rule, project destination and permitted metadata for the specific
-        Jira integration.
+      configuration: Review the approved routing rule, project destination and permitted metadata for the specific Jira integration.
       functional: Reconcile an existing redacted routing record with its approved destination and receipt.
       trigger: After routing or project changes and weekly.
       failure: A reviewed issue routes outside approval or includes an unapproved metadata class.
       unknown: One Jira integration cannot establish organization-wide download restrictions or other export behavior.
       status: gap
   '5.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
-    basis: Wiz documents platform audit logs, retention and SIEM export. Destination availability requires independent
-      review.
+    basis: Wiz documents platform audit logs, retention and SIEM export. Destination availability requires independent review.
     d3fend: []
     monitoring:
       source: https://www.wiz.io/blog/how-wiz-meets-cisa-secure-by-design-objectives
-      configuration: Record authorized export scope, destination alias and the same time interval on both sides. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Compare a positive source audit count for a known class of events to the complete matching destination
-        count after ingestion delay.
+      configuration: Record authorized export scope, destination alias and the same time interval on both sides. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare a positive source audit count for a known class of events to the complete matching destination count
+        after ingestion delay.
       trigger: Daily and after SIEM export changes.
       failure: Complete source and destination counts for the same scope and interval differ.
-      unknown: Unknown delay, empty source window or incomplete filters leaves delivery unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Unknown delay, empty source window or incomplete filters leaves delivery unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-wiz-5-1-audit-window-count
 guide_gaps:
-- Guide gap for field minimization and destination-specific eligibility on individual integrations. Jira routing does
-  not define a universal tenant export policy. https://www.wiz.io/integrations/jira
+- Guide gap for field minimization and destination-specific eligibility on individual integrations. Jira routing does not
+  define a universal tenant export policy. https://www.wiz.io/integrations/jira

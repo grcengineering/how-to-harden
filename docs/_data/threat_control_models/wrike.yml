@@ -1,11 +1,8 @@
 scope: Wrike Enterprise sign-in, invitation authority and the current US API caller’s profile in one account.
 caveats:
-- Audit evidence requires an Enterprise administrator with the user activity reporting right and amReadOnlyAuditLog.
-  Keep the trusted account provenance with the minimized record.
-zones:
-- Caller
-- Control boundary
-- Product
+- Audit evidence requires an Enterprise administrator with the user activity reporting right and amReadOnlyAuditLog. Keep
+  the trusted account provenance with the minimized record.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Caller outside the approved assignment
@@ -48,90 +45,65 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: A member bypasses managed sign-in
     impact: Optional or domain-limited federation can leave an unapproved local route into an assigned workspace.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: An invitation exceeds the approved audience
     impact: A permitted inviter can extend membership or grant a license outside the intended population.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A collector uses the wrong account or excess authority
     impact: A credential associated with several profiles may collect information under an unintended identity.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Account SAML enforcement constrains login for its configured population.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.wrike.com/reference/getaudit_logempty
       configuration: 'The account owner records enforcement, covered domains and approved exceptions. Vendor configuration
         reference: https://help.wrike.com/hc/en-us/articles/209605769-SAML-SSO-Implementation-Guide'
-      functional: Correlate a known SamlSSOEnabled event with the authorized rollout and a subsequent IdP login for a
-        covered user.
+      functional: Correlate a known SamlSSOEnabled event with the authorized rollout and a subsequent IdP login for a covered
+        user.
       trigger: After a federation change and quarterly.
       failure: The sampled event contradicts the approved enablement or an in-scope member retains unapproved local login.
       unknown: The enablement event cannot establish subsequent state, domain coverage or the factor used.
       status: pack
       technique: monitor-wrike-1-1-saml-enablement
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Wrike limits invitation authority by inviter, domain and license rules.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.wrike.com/reference/getaudit_logempty
       configuration: 'Compare the configured invitation permissions and license-assignment rights with the owner’s delegation
@@ -144,19 +116,18 @@ controls:
       status: pack
       technique: monitor-wrike-1-2-invitation-change
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
-    basis: Checking the caller’s own profile can detect the wrong account or excessive privileges before its evidence
-      enters a review.
+    basis: Checking the caller’s own profile can detect the wrong account or excessive privileges before its evidence enters
+      a review.
     d3fend: []
     monitoring:
       source: https://developers.wrike.com/reference/getcontactsempty
       configuration: The integration owner identifies the authorized contact, account and intended admin, owner and external
         flags.
-      functional: Match the single me=true contact and its one selected account profile with the independent approval.
-        Review actual historic collection scope separately.
+      functional: Match the single me=true contact and its one selected account profile with the independent approval. Review
+        actual historic collection scope separately.
       trigger: After authorization changes and before each evidence review.
       failure: A privilege flag differs for the independently matched caller and account.
       unknown: A missing profile, ambiguous caller or different API region prevents comparison. Other members and effective

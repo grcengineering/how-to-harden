@@ -1,199 +1,262 @@
-scope: "Linear workspace authentication, team boundaries, integration privileges, audit history and the region selected for workspace data."
+scope: Linear workspace authentication, team boundaries, integration privileges, audit history and the region selected for
+  workspace data.
 caveats:
-  - "Team and user observations depend on the viewer’s workspace access. Audit entries require Enterprise audit access. The owner reconciles exceptions and direct project membership separately from the selected team."
-  - "The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration and independent outcome. A pack verdict covers only its named capture."
-zones: ["Caller","Workspace","Work records"]
+- Team and user observations depend on the viewer’s workspace access. Audit entries require Enterprise audit access. The owner
+  reconciles exceptions and direct project membership separately from the selected team.
+- The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration
+  and independent outcome. A pack verdict covers only its named capture.
+zones: [Caller, Workspace, Work records]
 nodes:
-  actor: {label: "Outside approval", kind: actor, zone: "Caller"}
-  login: {label: "Login policy", kind: entry, zone: "Workspace"}
-  user: {label: "Member authority", kind: identity, zone: "Workspace"}
-  team: {label: "Team membership", kind: boundary, zone: "Workspace"}
-  app: {label: "Integration identity", kind: identity, zone: "Workspace"}
-  issue: {label: "Project and issues", kind: asset, zone: "Work records"}
-  admin: {label: "Workspace settings", kind: asset, zone: "Work records"}
-  region: {label: "Storage region", kind: boundary, zone: "Workspace"}
+  actor:
+    label: Outside approval
+    kind: actor
+    zone: Caller
+  login:
+    label: Login policy
+    kind: entry
+    zone: Workspace
+  user:
+    label: Member authority
+    kind: identity
+    zone: Workspace
+  team:
+    label: Team membership
+    kind: boundary
+    zone: Workspace
+  app:
+    label: Integration identity
+    kind: identity
+    zone: Workspace
+  issue:
+    label: Project and issues
+    kind: asset
+    zone: Work records
+  admin:
+    label: Workspace settings
+    kind: asset
+    zone: Work records
+  region:
+    label: Storage region
+    kind: boundary
+    zone: Workspace
 edges:
-  actor-login: ["actor","login"]
-  login-user: ["login","user"]
-  user-issue: ["user","issue"]
-  actor-user: ["actor","user"]
-  user-team: ["user","team"]
-  team-issue: ["team","issue"]
-  user-admin: ["user","admin"]
-  actor-app: ["actor","app"]
-  app-issue: ["app","issue"]
-  actor-region: ["actor","region"]
-  region-issue: ["region","issue"]
+  actor-login: [actor, login]
+  login-user: [login, user]
+  user-issue: [user, issue]
+  actor-user: [actor, user]
+  user-team: [user, team]
+  team-issue: [team, issue]
+  user-admin: [user, admin]
+  actor-app: [actor, app]
+  app-issue: [app, issue]
+  actor-region: [actor, region]
+  region-issue: [region, issue]
 threats:
   t1:
-    title: "Unmanaged workspace session"
-    impact: "A cloud account can reach the workspace outside the approved authentication route."
+    title: Unmanaged workspace session
+    impact: A cloud account can reach the workspace outside the approved authentication route.
     target: issue
-    path: ["actor-login","login-user","user-issue"]
-    mappings: ["T1078.004"]
+    path: [actor-login, login-user, user-issue]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
-    title: "Unexpected project audience"
-    impact: "An unauthorized workspace member can gain visibility into sensitive project work through a participating team."
+    title: Unexpected project audience
+    impact: An unauthorized workspace member can gain visibility into sensitive project work through a participating team.
     target: issue
-    path: ["actor-user","user-team","team-issue"]
-    mappings: ["T1213"]
+    path: [actor-user, user-team, team-issue]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
   t3:
-    title: "Excess administrative authority"
-    impact: "A privileged workspace member can change settings beyond their assignment."
+    title: Excess administrative authority
+    impact: A privileged workspace member can change settings beyond their assignment.
     target: admin
-    path: ["actor-user","user-admin"]
-    mappings: ["T1078.004"]
+    path: [actor-user, user-admin]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t4:
-    title: "Unapproved integration access"
-    impact: "An application credential can reach workspace data beyond its approved purpose."
+    title: Unapproved integration access
+    impact: An application credential can reach workspace data beyond its approved purpose.
     target: issue
-    path: ["actor-app","app-issue"]
-    mappings: ["T1550.001"]
+    path: [actor-app, app-issue]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
   t5:
-    title: "Work data in an unapproved region"
-    impact: "An authorized writer can place project data in a workspace whose hosting region conflicts with its approved location."
+    title: Work data in an unapproved region
+    impact: An authorized writer can place project data in a workspace whose hosting region conflicts with its approved location.
     target: issue
-    path: ["actor-region","region-issue"]
-    mappings: []
+    path: [actor-region, region-issue]
+    attack: []
+    atlas: []
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
-    basis: "Enterprise SAML supplies a managed login route."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    basis: Enterprise SAML supplies a managed login route.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://raw.githubusercontent.com/linear/linear/master/packages/sdk/src/schema.graphql
-      configuration: "Compare organization.samlEnabled and the workspace ID with the required SAML baseline."
-      functional: "Match a prior member sign-in to an IdP transaction and review required login methods separately."
-      trigger: "On federation changes."
-      failure: "SAML is disabled in the identified workspace."
-      unknown: "A true enablement flag cannot prove required SSO or upstream MFA."
+      configuration: Compare organization.samlEnabled and the workspace ID with the required SAML baseline.
+      functional: Match a prior member sign-in to an IdP transaction and review required login methods separately.
+      trigger: On federation changes.
+      failure: SAML is disabled in the identified workspace.
+      unknown: A true enablement flag cannot prove required SSO or upstream MFA.
       status: pack
       technique: monitor-linear-1-1-saml-state
   '1.2':
     at: [login]
-    coverage: {t1: limits}
-    basis: "Workspace login methods constrain ordinary members' authentication choices."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    basis: Workspace login methods constrain ordinary members' authentication choices.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://raw.githubusercontent.com/linear/linear/master/packages/sdk/src/schema.graphql
-      configuration: "Compare the effective allowedAuthServices list with the independently approved restricted set."
-      functional: "Reconcile a prior member session with its login method and review owner recovery exceptions."
-      trigger: "After login or recovery-policy changes."
-      failure: "The method set admits an unapproved route or is unrestricted despite a restricted baseline."
-      unknown: "An unreadable policy or unknown exception population prevents a universal conclusion."
+      configuration: Compare the effective allowedAuthServices list with the independently approved restricted set.
+      functional: Reconcile a prior member session with its login method and review owner recovery exceptions.
+      trigger: After login or recovery-policy changes.
+      failure: The method set admits an unapproved route or is unrestricted despite a restricted baseline.
+      unknown: An unreadable policy or unknown exception population prevents a universal conclusion.
       status: pack
       technique: monitor-linear-1-2-login-methods
   '1.3':
     at: [user]
-    coverage: {t1: limits}
-    basis: "Approved domains and invitation rights govern separate routes into a workspace."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    basis: Approved domains and invitation rights govern separate routes into a workspace.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://raw.githubusercontent.com/linear/linear/master/packages/sdk/src/schema.graphql
-      configuration: "Review verified join domains manually and compare the returned invitationsRole with the approved inviter role."
-      functional: "Reconcile a previous invitation or domain join with the user's membership and applicable entry route."
-      trigger: "On domain or invitation changes."
-      failure: "Invitation authority exceeds the approved role or a join domain lacks approval."
-      unknown: "The invitation role does not enumerate allowed domains."
+      configuration: Review verified join domains manually and compare the returned invitationsRole with the approved inviter
+        role.
+      functional: Reconcile a previous invitation or domain join with the user's membership and applicable entry route.
+      trigger: On domain or invitation changes.
+      failure: Invitation authority exceeds the approved role or a join domain lacks approval.
+      unknown: The invitation role does not enumerate allowed domains.
       status: pack
       technique: monitor-linear-1-3-invitation-role
   '2.1':
     at: [team]
-    coverage: {t2: limits}
-    basis: "Team creation restrictions limit who can establish a new work boundary."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t2: limits
+    basis: Team creation restrictions limit who can establish a new work boundary.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://raw.githubusercontent.com/linear/linear/master/packages/sdk/src/schema.graphql
-      configuration: "Compare the configured teamCreationRole with the approved threshold and review team assignments separately."
-      functional: "Review a dated team creation and its membership for an authorized owner and audience."
-      trigger: "After role or team-creation policy changes."
-      failure: "The creation role differs from its approved threshold."
-      unknown: "Creation rights do not reveal the membership of existing teams."
+      configuration: Compare the configured teamCreationRole with the approved threshold and review team assignments separately.
+      functional: Review a dated team creation and its membership for an authorized owner and audience.
+      trigger: After role or team-creation policy changes.
+      failure: The creation role differs from its approved threshold.
+      unknown: Creation rights do not reveal the membership of existing teams.
       status: pack
       technique: monitor-linear-2-1-team-creation
   '2.2':
     at: [team]
-    coverage: {t2: limits}
-    basis: "Private teams restrict visibility to eligible team members, subject to project associations."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t2: limits
+    basis: Private teams restrict visibility to eligible team members, subject to project associations.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://raw.githubusercontent.com/linear/linear/master/packages/sdk/src/schema.graphql
-      configuration: "Compare the selected sensitive team's visibility with its private baseline and inspect all teams attached to the project."
-      functional: "Review an existing project access decision with the viewer's effective team memberships."
-      trigger: "On project or team assignment changes."
-      failure: "The identified sensitive team is public or restricted when private is required."
-      unknown: "A missing team or a private team alone cannot establish whole-project visibility."
+      configuration: Compare the selected sensitive team's visibility with its private baseline and inspect all teams attached
+        to the project.
+      functional: Review an existing project access decision with the viewer's effective team memberships.
+      trigger: On project or team assignment changes.
+      failure: The identified sensitive team is public or restricted when private is required.
+      unknown: A missing team or a private team alone cannot establish whole-project visibility.
       status: pack
       technique: monitor-linear-2-2-team-visibility
   '2.3':
     at: [user]
-    coverage: {t3: limits}
-    basis: "Limiting administrative membership reduces the number of people able to change shared settings."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t3: limits
+    basis: Limiting administrative membership reduces the number of people able to change shared settings.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://raw.githubusercontent.com/linear/linear/master/packages/sdk/src/schema.graphql
-      configuration: "Compare the selected user's admin flag against a non-admin assignment, then review owner and delegated authority separately."
-      functional: "Match a prior administrative change with its actor and approval."
-      trigger: "On promotion, transfer or departure."
-      failure: "The selected ordinary member carries the admin flag."
-      unknown: "A false admin flag does not rule out other delegated permissions."
+      configuration: Compare the selected user's admin flag against a non-admin assignment, then review owner and delegated
+        authority separately.
+      functional: Match a prior administrative change with its actor and approval.
+      trigger: On promotion, transfer or departure.
+      failure: The selected ordinary member carries the admin flag.
+      unknown: A false admin flag does not rule out other delegated permissions.
       status: pack
       technique: monitor-linear-2-3-user-admin
   '3.1':
     at: [app]
-    coverage: {t4: limits}
-    basis: "Integration approval and who may add an integration constrain new app access."
-    d3fend: ["D3-APA"]
+    coverage:
+      t4: limits
+    basis: Integration approval and who may add an integration constrain new app access.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://raw.githubusercontent.com/linear/linear/master/packages/sdk/src/schema.graphql
-      configuration: "Compare integrationCreationRole and current approved apps with the workspace owner's integration register."
-      functional: "Reconcile a prior approval or install with the app identity and effective grant."
-      trigger: "After integration review or install policy changes."
-      failure: "The integration creation role differs from approval or a standing grant is unapproved."
-      unknown: "Creation authority cannot establish whether existing grants were retired."
+      configuration: Compare integrationCreationRole and current approved apps with the workspace owner's integration register.
+      functional: Reconcile a prior approval or install with the app identity and effective grant.
+      trigger: After integration review or install policy changes.
+      failure: The integration creation role differs from approval or a standing grant is unapproved.
+      unknown: Creation authority cannot establish whether existing grants were retired.
       status: pack
       technique: monitor-linear-3-1-integration-role
   '3.2':
     at: [app]
-    coverage: {t4: limits}
-    basis: "Key issuance permissions limit who may create new personal API credentials."
-    d3fend: ["D3-APA"]
+    coverage:
+      t4: limits
+    basis: Key issuance permissions limit who may create new personal API credentials.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://raw.githubusercontent.com/linear/linear/master/packages/sdk/src/schema.graphql
-      configuration: "Review the API key creation role and separately inventory standing credentials without key values."
-      functional: "Reconcile a dated credential event and dependent workload with the owner's rotation decision."
-      trigger: "On key-policy changes and retirement."
-      failure: "Key creation authority or an active credential exceeds approval."
-      unknown: "A role setting does not show all previously issued keys or last use."
+      configuration: Review the API key creation role and separately inventory standing credentials without key values.
+      functional: Reconcile a dated credential event and dependent workload with the owner's rotation decision.
+      trigger: On key-policy changes and retirement.
+      failure: Key creation authority or an active credential exceeds approval.
+      unknown: A role setting does not show all previously issued keys or last use.
       status: pack
       technique: monitor-linear-3-2-key-creation
   '4.1':
     at: [admin]
-    coverage: {t3: detects}
-    basis: "Enterprise audit history can reveal administrative changes within its retention window."
+    coverage:
+      t3: detects
+    basis: Enterprise audit history can reveal administrative changes within its retention window.
     d3fend: []
     monitoring:
       source: https://raw.githubusercontent.com/linear/linear/master/packages/sdk/src/schema.graphql
-      configuration: "Identify workspace, review permissions, event type and retained interval."
-      functional: "Match one independently known audit entry ID and type in a captured workspace event to the originating change."
-      trigger: "At each audit collection or delivery review."
-      failure: "The identified event reports a different type than the independently recorded action."
-      unknown: "An absent event on one page cannot establish loss or delivery latency."
+      configuration: Identify workspace, review permissions, event type and retained interval.
+      functional: Match one independently known audit entry ID and type in a captured workspace event to the originating change.
+      trigger: At each audit collection or delivery review.
+      failure: The identified event reports a different type than the independently recorded action.
+      unknown: An absent event on one page cannot establish loss or delivery latency.
       status: pack
       technique: monitor-linear-4-1-audit-entry
   '4.2':
     at: [region]
-    coverage: {t5: limits}
-    basis: "The chosen workspace data region determines the documented location for covered data."
-    d3fend: ["D3-APA"]
+    coverage:
+      t5: limits
+    basis: The chosen workspace data region determines the documented location for covered data.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://linear.app/changelog/2024-05-23-european-union-data-hosting
-      configuration: "Record the workspace's creation region and approved residency decision with the contract owner."
-      functional: "Reconcile an independent provider confirmation or creation record with the workspace's selected region."
-      trigger: "At creation, migration review or contractual change."
-      failure: "The documented region for covered workspace data differs from approval."
-      unknown: "An endpoint hostname or user location cannot establish storage location for all subprocessors."
+      configuration: Record the workspace's creation region and approved residency decision with the contract owner.
+      functional: Reconcile an independent provider confirmation or creation record with the workspace's selected region.
+      trigger: At creation, migration review or contractual change.
+      failure: The documented region for covered workspace data differs from approval.
+      unknown: An endpoint hostname or user location cannot establish storage location for all subprocessors.
       status: gap
 guide_gaps:
-  - "Choosing a data region does not establish residency for every integration or subprocessor. The guide has no separate downstream-residency control."
+- Choosing a data region does not establish residency for every integration or subprocessor. The guide has no separate downstream-residency
+  control.

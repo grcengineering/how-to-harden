@@ -1,15 +1,12 @@
-scope: Gemini Enterprise search apps and data stores in one Google Cloud project and location, plus the Core Assistant
-  observability configuration.
+scope: Gemini Enterprise search apps and data stores in one Google Cloud project and location, plus the Core Assistant observability
+  configuration.
 caveats:
-- Resource IAM, inherited Google Cloud roles, license assignment and source-system document permissions are distinct.
-  Core Assistant observability is scoped to the app; registered agents have separate settings.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Resource IAM, inherited Google Cloud roles, license assignment and source-system document permissions are distinct. Core
+  Assistant observability is scoped to the app; registered agents have separate settings.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal or connected backend beyond the approved app scope
@@ -52,130 +49,101 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: An identity retains access to an unintended app
     impact: Inherited project permissions can broaden access beyond a direct app grant.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Information reaches a caller or backend beyond its approval
     impact: Data-store IAM, source ACLs and connector mode protect different parts of the retrieval path.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Sensitive interaction data enters telemetry
     impact: Instrumentation can be enabled without authorizing prompt and response logging.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Broad project-level grants can admit access across apps despite a restricted-user assignment.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.cloud.google.com/gemini/enterprise/docs/iam-policy-for-apps
       configuration: From admin API direct project IAM binding inventory for the broad roles/discoveryengine.agentspaceUser
-        role, reduced to unconditional member aliases, retain only direct_members. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+        role, reduced to unconditional member aliases, retain only direct_members. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review inherited and group-based effective roles, organization policy and the intended user's license.
       trigger: Weekly and on IAM, group or license changes.
       failure: The complete observation differs from the approved direct_members for this subject.
-      unknown: Conditional bindings, an ancestor policy or a visibility-limited read cannot establish this direct
-        set. An incomplete or stale capture is UNKNOWN.
+      unknown: Conditional bindings, an ancestor policy or a visibility-limited read cannot establish this direct set. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-gemini-enterprise-1-1-direct-members
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Direct app grants select which licensed restricted users can access that app.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.cloud.google.com/gemini/enterprise/docs/iam-policy-for-apps-and-data-stores
-      configuration: From admin API direct IAM binding inventory for roles/discoveryengine.agentspaceUser on the named
-        app engine, reduced to unconditional member aliases, retain only direct_members. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From admin API direct IAM binding inventory for roles/discoveryengine.agentspaceUser on the named app
+        engine, reduced to unconditional member aliases, retain only direct_members. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review actual effective admission, group expansion and inherited broad roles.
       trigger: Weekly and on IAM, group or license changes.
       failure: The complete observation differs from the approved direct_members for this subject.
-      unknown: A project or data-store policy cannot substitute for the app policy. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A project or data-store policy cannot substitute for the app policy. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-gemini-enterprise-1-2-direct-members
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The data-store grant determines one layer of search eligibility.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.cloud.google.com/gemini/enterprise/docs/iam-policy-for-apps-and-data-stores
-      configuration: From admin API direct IAM binding inventory for roles/discoveryengine.agentspaceUser on the named
-        data store, reduced to unconditional member aliases, retain only direct_members. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
-      functional: Reconcile source identity and document ACL decisions for one independently authorized historical
-        retrieval.
+      configuration: From admin API direct IAM binding inventory for roles/discoveryengine.agentspaceUser on the named data
+        store, reduced to unconditional member aliases, retain only direct_members. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Reconcile source identity and document ACL decisions for one independently authorized historical retrieval.
       trigger: On connector, source identity or destination changes and weekly.
       failure: The complete observation differs from the approved direct_members for this subject.
-      unknown: The data-store policy cannot establish source ACL correctness or prove document access. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: The data-store policy cannot establish source ACL correctness or prove document access. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-google-gemini-enterprise-2-1-direct-members
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Federation sends queries to enabled backends while ingestion brings source data into an index.
@@ -183,18 +151,17 @@ controls:
     monitoring:
       source: https://docs.cloud.google.com/gemini/enterprise/docs/connectors/introduction-to-connectors-and-data-stores
       configuration: From the identified connector's configured data connection mode normalized to federation or ingestion,
-        retain only mode. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only mode. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual enabled destinations, source ACL synchronization and the approved data-flow record.
       trigger: On connector, source identity or destination changes and weekly.
       failure: The complete observation differs from the approved mode for this subject.
-      unknown: A connector lacking one of these modes, a mixed configuration or unknown destinations needs separate
-        review. An incomplete or stale capture is UNKNOWN.
+      unknown: A connector lacking one of these modes, a mixed configuration or unknown destinations needs separate review.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-gemini-enterprise-2-2-mode
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Observability and recording sensitive prompts or responses are separate choices.
@@ -202,9 +169,9 @@ controls:
     monitoring:
       source: https://docs.cloud.google.com/gemini/enterprise/docs/manage-observability-settings
       configuration: From admin API Core Assistant app-level observabilityConfig.observabilityEnabled and sensitiveLoggingEnabled
-        from the identified engine, retain only instrumentation, sensitive_logging. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+        from the identified engine, retain only instrumentation, sensitive_logging. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review a redacted historical receipt, log destination access and settings for each registered agent.
       trigger: On logging changes and weekly.
       failure: The complete observation differs from the approved instrumentation, sensitive_logging for this subject.
@@ -213,5 +180,5 @@ controls:
       status: pack
       technique: monitor-google-gemini-enterprise-3-1-instrumentation-sensitive-logging
 guide_gaps:
-- Customer-managed encryption keys must be registered and applied when creating eligible apps or connectors. Existing
-  app IAM and connector modes do not prove CMEK coverage. https://docs.cloud.google.com/gemini/enterprise/docs/cmek
+- Customer-managed encryption keys must be registered and applied when creating eligible apps or connectors. Existing app
+  IAM and connector modes do not prove CMEK coverage. https://docs.cloud.google.com/gemini/enterprise/docs/cmek

@@ -1,11 +1,8 @@
 scope: Amplitude organization access, project-level analytics data, ingestion credentials and audit history.
 caveats:
-- The effective-access API is Early Access for eligible Enterprise organizations. Confirm the organization, region and
-  licensing from the original capture. The taxonomy check applies to one event definition.
-zones:
-- Caller
-- Control boundary
-- Product
+- The effective-access API is Early Access for eligible Enterprise organizations. Confirm the organization, region and licensing
+  from the original capture. The taxonomy check applies to one event definition.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Person outside approved analytics duties
@@ -60,89 +57,57 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: An account retains an unintended sign-in route
     impact: An account outside the intended authentication policy can continue reading organization data.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A member receives excess project authority
     impact: Membership or an administrative grant exposes analytics outside the member’s duties.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Unapproved input enters a project
     impact: A misused ingestion credential or inconsistent event definition can affect data quality and privacy.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: An organization change escapes review
     impact: Incomplete activity records delay review of a sensitive change.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Requiring SAML narrows the available sign-in paths.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://amplitude.com/docs/admin/single-sign-on/sso
       configuration: The identity owner records enforcement, assigned domains and approved exceptions.
@@ -152,25 +117,22 @@ controls:
       unknown: A configured connection alone omits enforcement and recovery exceptions.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A required IdP factor can limit use of an in-scope federated account.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://amplitude.com/docs/faq/access-and-sso
       configuration: The identity owner captures the assigned MFA policy and the population using federation.
       functional: Review a prior member login for its factor and policy decision.
       trigger: After IdP changes and monthly for admins.
       failure: A covered login succeeds without its required factor.
-      unknown: The reviewed Amplitude source does not establish a tenant-wide native two-factor switch or factor-result
-        export.
+      unknown: The reviewed Amplitude source does not establish a tenant-wide native two-factor switch or factor-result export.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A bounded interactive session limits continued access after the approved sign-in period.
@@ -181,17 +143,16 @@ controls:
       functional: Review a retained expiration record for a session opened after the policy date.
       trigger: After identity changes and quarterly.
       failure: An evidenced in-scope session exceeds the approved limit.
-      unknown: A typed Amplitude console-session timeout was not confirmed. Analytics event session length measures a
-        different population.
+      unknown: A typed Amplitude console-session timeout was not confirmed. Analytics event session length measures a different
+        population.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Organization roles govern access to administrative functions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://amplitude.com/docs/admin/account-management/user-roles-permissions
       configuration: The organization owner reconciles named members and role definitions against delegated duties.
@@ -201,17 +162,16 @@ controls:
       unknown: Project-effective roles cannot establish a complete organization-role inventory.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Resolved project access includes authority inherited from groups.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://amplitude.com/docs/apis/user-management/effective-access/get-project-effective-access
-      configuration: The project owner binds project, principal type and pseudonymous principal to a reviewed effective
-        role UUID.
+      configuration: The project owner binds project, principal type and pseudonymous principal to a reviewed effective role
+        UUID.
       functional: Inspect a retained authorized project action and its assignment source.
       trigger: After role or group changes and monthly.
       failure: The resolved project role differs from the approved role.
@@ -219,13 +179,12 @@ controls:
       status: pack
       technique: monitor-amplitude-2-2-effective-project-role
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Reconciling admin promotions and removals makes excess privilege visible.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://amplitude.com/docs/admin/audit-log
       configuration: The access owner reviews the current admin list against approvals and emergency accounts.
@@ -235,25 +194,22 @@ controls:
       unknown: An audit entry alone gives neither a complete admin roster nor present authority.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Separating project ingestion identifiers and secret keys helps confine API authority.
     d3fend: []
     monitoring:
       source: https://amplitude.com/docs/admin/account-management/manage-your-api-keys-and-secret-keys
-      configuration: The integration owner records key class, project, purpose and rotation decision without retaining
-        values.
+      configuration: The integration owner records key class, project, purpose and rotation decision without retaining values.
       functional: Correlate existing project activity and retirement evidence to the owner’s key inventory.
       trigger: On rotation or integration retirement.
       failure: An obsolete secret remains authorized beyond its retirement date.
-      unknown: An ingestion API key and a secret key have different capabilities. A metadata-only per-key usage result
-        was not verified.
+      unknown: An ingestion API key and a secret key have different capabilities. A metadata-only per-key usage result was
+        not verified.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A managed event definition allows the data owner to identify unexpected taxonomy changes.
@@ -261,24 +217,21 @@ controls:
     monitoring:
       source: https://amplitude.com/docs/apis/developer/taxonomy-events/get-event-taxonomy-entry
       configuration: The steward records the approved event type, project and active state.
-      functional: Review a retained ingestion disposition for a matching event and review sensitive property handling
-        separately.
+      functional: Review a retained ingestion disposition for a matching event and review sensitive property handling separately.
       trigger: On taxonomy edits and monthly.
       failure: The recorded active flag differs from the project tracking plan.
       unknown: This single definition cannot establish masking, retention or deletion.
       status: pack
       technique: monitor-amplitude-3-2-taxonomy-event-state
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: The audit export can corroborate the type and time of a recorded organization action.
     d3fend: []
     monitoring:
       source: https://amplitude.com/docs/admin/audit-log
-      configuration: The audit owner records tenant, export interval, retention window and provenance of the minimized
-        row.
+      configuration: The audit owner records tenant, export interval, retention window and provenance of the minimized row.
       functional: Compare the known target and timestamp with the observed action from a retained export.
       trigger: Weekly and at incident review.
       failure: The event for the expected target and time records a different action.

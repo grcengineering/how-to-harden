@@ -1,15 +1,11 @@
-scope: Cisco Security Cloud Control organization with an AI Defense Runtime subscription and regional application
-  connections.
+scope: Cisco Security Cloud Control organization with an AI Defense Runtime subscription and regional application connections.
 caveats:
 - Security Cloud Control roles, Management API keys, Runtime associations and Inspection API responses belong to different
   planes.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Operator or application outside the approved runtime boundary
@@ -52,76 +48,52 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: An operator retains excess control-plane authority
     impact: User and group grants can independently authorize administration.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: An application misses the intended protection
     impact: The connection and an enabled policy association are separate prerequisites.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An expected violation misses review
     impact: Runtime events cover only eligible application traffic.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A direct role grants administrative privileges on integrated products.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developer.cisco.com/docs/security-cloud-control/
-      configuration: From the named SCC user's direct roles in the subscription-owning organization reduced to role
-        aliases, retain only direct_roles. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the named SCC user's direct roles in the subscription-owning organization reduced to role aliases,
+        retain only direct_roles. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review group-derived access, credential holders and separate management and inspection authority.
       trigger: On role and credential changes and quarterly.
       failure: The complete observation differs from the approved direct_roles for this subject.
@@ -129,8 +101,7 @@ controls:
       status: pack
       technique: monitor-cisco-ai-defense-1-1-direct-roles
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The connection binds an integration to an application and reports its state.
@@ -138,57 +109,53 @@ controls:
     monitoring:
       source: https://developer.cisco.com/docs/ai-defense-management/list-connections/
       configuration: From the connection_id-matched application_id alias and connection_status from the regional Management
-        API list, retain only application_alias, connection_state. Replace identities and resource identifiers with
-        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Reconcile workload routing and connection inventory against the independently approved application
-        list.
+        API list, retain only application_alias, connection_state. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile workload routing and connection inventory against the independently approved application list.
       trigger: On regional application or policy changes and weekly.
       failure: The complete observation differs from the approved application_alias, connection_state for this subject.
-      unknown: Use schema states only. The example spelling active, unspecified status or a missing page is unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Use schema states only. The example spelling active, unspecified status or a missing page is unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cisco-ai-defense-1-2-application-alias-connection-state
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Enabling an association attaches this policy to the connection.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developer.cisco.com/docs/ai-defense-management/api-changelog/
-      configuration: From the policy association's application alias and enabled status for the identified connection,
-        retain only application_alias, enabled. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the policy association's application alias and enabled status for the identified connection, retain
+        only application_alias, enabled. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review rule directions and actions alongside a historical Runtime disposition.
       trigger: On regional application or policy changes and weekly.
       failure: The complete observation differs from the approved application_alias, enabled for this subject.
-      unknown: Policy existence alone cannot establish association or effective enforcement. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Policy existence alone cannot establish association or effective enforcement. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-cisco-ai-defense-2-1-application-alias-enabled
   '2.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Comparing known Runtime violations to received events can expose a delivery discrepancy.
     d3fend: []
     monitoring:
       source: https://developer.cisco.com/docs/ai-defense-management/
-      configuration: From the settled deduplicated Runtime event count for an approved application and review interval,
-        retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the settled deduplicated Runtime event count for an approved application and review interval, retain
+        only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review SOC receipt and disposition without collecting interaction content.
       trigger: Daily after event ingestion and on routing changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Direct Inspection API responses do not create Runtime events. An uncorroborated quiet window is unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Direct Inspection API responses do not create Runtime events. An uncorroborated quiet window is unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cisco-ai-defense-2-2-audit-window-count
 guide_gaps:
-- The Agent Gateway's upstream MCP authentication mode and identity provider are separate from the numbered application
-  connection controls. https://developer.cisco.com/docs/ai-defense-management/api-changelog/
+- The Agent Gateway's upstream MCP authentication mode and identity provider are separate from the numbered application connection
+  controls. https://developer.cisco.com/docs/ai-defense-management/api-changelog/

@@ -2,13 +2,10 @@ scope: Microsoft 365 commercial tenant across Entra, Exchange Online, SharePoint
 caveats:
 - Conditional Access requires an eligible Entra license; PIM adds separate licensing. Workload and cloud edition determine
   which controls and events are available. Emergency accounts still require independently governed strong credentials.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal or integration beyond its authorized Microsoft 365 scope
@@ -75,153 +72,112 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
 threats:
   t1:
     title: A sign-in gains unintended administrative authority
     impact: Method strength, client conditions and standing assignments determine the effective access boundary.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A retained grant extends application access
     impact: An application grant can persist after the policy for new consent changes.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    path: [cross-2, apply-2, reach-2]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
   t3:
     title: Content reaches an unintended audience
     impact: Label policy, link permissions and search visibility affect different disclosure routes.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: A message or invitation crosses the wrong trust boundary
     impact: Mail authentication, forwarding and Teams federation have independent scopes.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: A material change goes unreviewed
     impact: Ingestion, alert matching and analyst receipt must each be evidenced.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A phishing-resistant strength restricts which method combinations satisfy the grant.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths
-      configuration: From the authentication strength assigned to the identified Conditional Access grant control,
-        retain only strength_alias. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the authentication strength assigned to the identified Conditional Access grant control, retain
+        only strength_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile an existing covered sign-in's applied policies and method class.
       trigger: Weekly and after identity policy, role or recovery changes.
       failure: The complete observation differs from the approved strength_alias for this subject.
-      unknown: An ordinary MFA grant or a policy in report-only mode cannot establish phishing resistance. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An ordinary MFA grant or a policy in report-only mode cannot establish phishing resistance. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-1-1-strength-alias
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Report-only policies record decisions without blocking sign-ins.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-block-legacy-authentication
-      configuration: From the tenant's identified legacy-client blocking policy state, retain only policy_state. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the tenant's identified legacy-client blocking policy state, retain only policy_state. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review actual blocked legacy-client decisions, exclusions, and separately scoped Exchange SMTP settings.
       trigger: Weekly and after identity policy, role or recovery changes.
       failure: The complete observation differs from the approved policy_state for this subject.
-      unknown: The enabled flag does not identify included clients, resources or users. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: The enabled flag does not identify included clients, resources or users. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-1-2-policy-state
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: An approval requirement limits activation for eligible assignments.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings
       configuration: From the selected Entra directory role's PIM activation approval requirement, retain only approval_required.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a historical activation decision, duration, approver and permanent bypass assignments.
       trigger: Weekly and after identity policy, role or recovery changes.
       failure: The complete observation differs from the approved approval_required for this subject.
@@ -229,57 +185,53 @@ controls:
       status: pack
       technique: monitor-microsoft-365-1-3-approval-required
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Separately protected recovery accounts preserve access during normal authentication failures.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access
-      configuration: The owner reviews the custodian's emergency account roster, permanent roles, authentication methods
-        and exclusion review against the signed-off case scope.
+      configuration: The owner reviews the custodian's emergency account roster, permanent roles, authentication methods and
+        exclusion review against the signed-off case scope.
       functional: Review independent custody and a dated recovery exercise or sign-in alert disposition.
       trigger: Weekly and after identity policy, role or recovery changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the custodian's emergency
-        account roster, permanent roles, authentication methods and exclusion review.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the custodian's emergency account
+        roster, permanent roles, authentication methods and exclusion review.
       unknown: A policy exclusion cannot prove recoverability or adequate credential protection.
       status: gap
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Trusting a range affects only policies that reference the location.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/graph/api/resources/ipnamedlocation?view=graph-rest-1.0
-      configuration: From the Graph ipNamedLocation isTrusted value and complete ipRanges projected to approved range
-        aliases, retain only trusted, ranges. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the Graph ipNamedLocation isTrusted value and complete ipRanges projected to approved range aliases,
+        retain only trusted, ranges. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual source IP classification and the Conditional Access decision.
       trigger: Weekly and after identity policy, role or recovery changes.
       failure: The complete observation differs from the approved trusted, ranges for this subject.
-      unknown: An IPv6 omission, country-based object or stale egress mapping is unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An IPv6 omission, country-based object or stale egress mapping is unknown. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-2-1-trusted-ranges
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Default-user consent grants determine which new application permissions members may approve.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent
-      configuration: From the default user role's assigned user-consent policies for self, retain only consent_policies.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the default user role's assigned user-consent policies for self, retain only consent_policies. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review an existing consent disposition and effective policy conditions for the app.
       trigger: Weekly and after application consent changes.
       failure: The complete observation differs from the approved consent_policies for this subject.
@@ -287,202 +239,188 @@ controls:
       status: pack
       technique: monitor-microsoft-365-3-1-consent-policies
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: An unneeded admin-consented permission can outlive its original purpose.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-application-permissions
-      configuration: From the enterprise application's complete Admin consent permission inventory for a named resource
-        and grant type, retain only permissions. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the enterprise application's complete Admin consent permission inventory for a named resource and
+        grant type, retain only permissions. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review one retirement decision against remaining user consent, app roles and downstream access.
       trigger: Weekly and after application consent changes.
       failure: The complete observation differs from the approved permissions for this subject.
-      unknown: A single application's admin consent inventory excludes other principals and user grants. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A single application's admin consent inventory excludes other principals and user grants. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-3-2-permissions
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Label conditions influence handling only where the workload supports the rule.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/purview/dlp-sensitivity-label-as-condition
-      configuration: From the sensitivity label IDs selected by one supported Purview DLP rule as aliases, retain
-        only labels. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the sensitivity label IDs selected by one supported Purview DLP rule as aliases, retain only labels.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review an existing matched rule disposition, action and exception for the intended workload.
       trigger: Weekly and when sharing or classification changes.
       failure: The complete observation differs from the approved labels for this subject.
-      unknown: A list of label definitions cannot establish publication or application to an item. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A list of label definitions cannot establish publication or application to an item. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-4-1-labels
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The organization setting caps site-level choices.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/sharepoint/turn-external-sharing-on-or-off
-      configuration: From the SharePoint organization-level external sharing selection, retain only sharing. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the SharePoint organization-level external sharing selection, retain only sharing. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review prior item access, inherited permissions, existing links and the separate OneDrive ceiling.
       trigger: Weekly and when sharing or classification changes.
       failure: The complete observation differs from the approved sharing for this subject.
-      unknown: Tenant policy alone cannot identify who can open a specific item. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: Tenant policy alone cannot identify who can open a specific item. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-4-2-sharing
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Restricting discovery limits supported organization-wide search and Copilot grounding.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/sharepoint/restricted-content-discovery
-      configuration: From the selected site's RestrictContentOrgWideSearch setting, retain only restrict_discovery.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the selected site's RestrictContentOrgWideSearch setting, retain only restrict_discovery. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review settled index behavior for an authorized prior observation alongside actual site membership.
       trigger: Weekly and when sharing or classification changes.
       failure: The complete observation differs from the approved restrict_discovery for this subject.
-      unknown: Index latency, direct access and other discovery exceptions remain separate. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Index latency, direct access and other discovery exceptions remain separate. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-4-3-restrict-discovery
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Ingestion must be enabled for supported activities to enter the unified audit log.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/purview/audit-log-enable-disable
-      configuration: From the Exchange Online administrative read of UnifiedAuditLogIngestionEnabled, retain only
-        ingestion_enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Exchange Online administrative read of UnifiedAuditLogIngestionEnabled, retain only ingestion_enabled.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile a known historical activity with an ingested record and downstream retention.
       trigger: Daily after ingestion settles and after alert-policy changes.
       failure: The complete observation differs from the approved ingestion_enabled for this subject.
-      unknown: Permission-limited queries, ingestion lag and unsupported event classes prevent an outcome judgment.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Permission-limited queries, ingestion lag and unsupported event classes prevent an outcome judgment. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-5-1-ingestion-enabled
   '5.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: An enabled policy can generate alerts for activities matching its conditions.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/defender-office-365/alert-policies-defender-portal
-      configuration: From the enabled status of one named Defender alert policy for a licensed organization, retain
-        only enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the enabled status of one named Defender alert policy for a licensed organization, retain only enabled.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the trigger conditions and independent triage of a previously expected alert.
       trigger: Daily after ingestion settles and after alert-policy changes.
       failure: The complete observation differs from the approved enabled for this subject.
-      unknown: A policy switch cannot establish alert creation, delivery or response. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A policy switch cannot establish alert creation, delivery or response. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-5-2-enabled
   '8.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
-    basis: The setting rejects qualifying anonymous accepted-domain messages that do not match a recognized inbound
-      connector.
+    basis: The setting rejects qualifying anonymous accepted-domain messages that do not match a recognized inbound connector.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-organizationconfig?view=exchange-ps
-      configuration: From the Exchange Online organization RejectDirectSend setting, retain only reject_direct_send.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Exchange Online organization RejectDirectSend setting, retain only reject_direct_send. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing transport disposition and any accepted connector exceptions.
       trigger: Weekly and on accepted domain, connector or federation changes.
       failure: The complete observation differs from the approved reject_direct_send for this subject.
-      unknown: It does not establish rejection of all inbound mail or connector-matched traffic. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: It does not establish rejection of all inbound mail or connector-matched traffic. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-8-1-reject-direct-send
   '8.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: The policy can block automatic forwarding for mailboxes to which it applies.
     d3fend:
-    - D3-OTF
+    - id: D3-OTF
     monitoring:
       source: https://learn.microsoft.com/en-us/defender-office-365/outbound-spam-policies-external-email-forwarding
       configuration: From the identified outbound spam policy's automatic external forwarding mode, retain only automatic_forwarding.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile assigned policy priority, remote-domain controls and a prior disposition.
       trigger: Weekly and on accepted domain, connector or federation changes.
       failure: The complete observation differs from the approved automatic_forwarding for this subject.
-      unknown: The default policy alone cannot establish the effective setting for an excepted mailbox. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: The default policy alone cannot establish the effective setting for an excepted mailbox. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-8-2-automatic-forwarding
   '8.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: The tag requests receiver treatment when domain alignment fails.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/defender-office-365/email-authentication-about
-      configuration: From the published DMARC policy tag for one accepted domain, retain only dmarc_policy. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the published DMARC policy tag for one accepted domain, retain only dmarc_policy. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review independent aggregate alignment evidence for SPF and DKIM across sending sources.
       trigger: Weekly and on accepted domain, connector or federation changes.
       failure: The complete observation differs from the approved dmarc_policy for this subject.
-      unknown: A DMARC tag does not prove signing, alignment, subdomain coverage or receiver behavior. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A DMARC tag does not prove signing, alignment, subdomain coverage or receiver behavior. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-8-3-dmarc-policy
   '9.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: External access controls a separate audience from guest and anonymous meeting access.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoftteams/trusted-organizations-external-meetings-chat
       configuration: From the Teams tenant setting for communicating with unmanaged Teams accounts, retain only consumer_access.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review assigned user policies, partner-domain restrictions and historical federation decisions.
       trigger: Weekly and on accepted domain, connector or federation changes.
       failure: The complete observation differs from the approved consumer_access for this subject.
-      unknown: The unmanaged account switch does not establish who can join anonymously. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: The unmanaged account switch does not establish who can join anonymously. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-microsoft-365-9-1-consumer-access
 guide_gaps:
-- SharePoint and OneDrive can expire guest access after an administrator-selected interval. Section 4.2 covers sharing
-  audiences and domains but omits the guest expiry interval and renewal review. https://learn.microsoft.com/en-us/sharepoint/turn-external-sharing-on-or-off
+- SharePoint and OneDrive can expire guest access after an administrator-selected interval. Section 4.2 covers sharing audiences
+  and domains but omits the guest expiry interval and renewal review. https://learn.microsoft.com/en-us/sharepoint/turn-external-sharing-on-or-off

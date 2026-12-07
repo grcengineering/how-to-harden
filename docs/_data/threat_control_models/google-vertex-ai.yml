@@ -1,16 +1,12 @@
-scope: Vertex AI workloads using the aiplatform.googleapis.com service in named Google Cloud projects. The current
-  documentation uses the Gemini Enterprise Agent Platform name.
+scope: Vertex AI workloads using the aiplatform.googleapis.com service in named Google Cloud projects. The current documentation
+  uses the Gemini Enterprise Agent Platform name.
 caveats:
-- Project-effective organization policy, Access Context Manager perimeter status and Cloud Audit Logs have separate
-  scopes. Model Garden action support varies by model; endpoint types and service dependencies have distinct perimeter
-  requirements.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Project-effective organization policy, Access Context Manager perimeter status and Cloud Audit Logs have separate scopes.
+  Model Garden action support varies by model; endpoint types and service dependencies have distinct perimeter requirements.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal or workload outside the approved AI project scope
@@ -53,125 +49,97 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: A model action is available outside the approved list
     impact: An organization-level candidate or dry-run policy can differ from the effective project policy.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: A request crosses an unapproved perimeter boundary
     impact: Dry-run observations, enforced restrictions and explicit ingress or egress rules have different effects.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A relevant AI activity is missing from review
     impact: Data Access logging and Admin Activity logging cover different method classes.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: An allowed model alone does not identify whether prediction, deployment or tuning is permitted.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/control-model-access
       configuration: From the effective vertexai.allowedModels policy's explicit allow-only model/action entries projected
-        to redacted model alias and action pairs, retain only model_actions. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+        to redacted model alias and action pairs, retain only model_actions. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Reconcile actual action dispositions and all applicable publisher, version or feature exceptions.
       trigger: Weekly and on model approval or inherited policy changes.
       failure: The complete observation differs from the approved model_actions for this subject.
-      unknown: Only unconditional explicit model-level allow entries for predict, deploy and tune are supported here;
-        broad, conditional or deny rules are unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: Only unconditional explicit model-level allow entries for predict, deploy and tune are supported here; broad,
+        conditional or deny rules are unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-vertex-ai-1-1-model-actions
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The enforced perimeter and restricted services govern supported operations for that project.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-service-controls
       configuration: From the enforced regular perimeter status showing whether the approved project and aiplatform.googleapis.com
-        are each included, retain only project_in_status, service_in_status. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+        are each included, retain only project_in_status, service_in_status. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Compare dry-run violations, ingress and egress rules, endpoint eligibility and historical dispositions.
       trigger: On perimeter rollout or dependency changes and weekly.
       failure: The complete observation differs from the approved project_in_status, service_in_status for this subject.
-      unknown: A dry-run specification or a perimeter bridge is outside this enforced-status comparison. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A dry-run specification or a perimeter bridge is outside this enforced-status comparison. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-vertex-ai-2-1-project-in-status-service-in-status
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Data Access records can corroborate independently expected data operations.
     d3fend: []
     monitoring:
       source: https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/audit-logging
-      configuration: From the authorized audit destination's complete deduplicated Data Access count for the identified
-        AI service, project, method class and closed window, retain only count. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
-      functional: Review effective logging configuration, exemptions and sink routing alongside the corresponding
-        known activity.
+      configuration: From the authorized audit destination's complete deduplicated Data Access count for the identified AI
+        service, project, method class and closed window, retain only count. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review effective logging configuration, exemptions and sink routing alongside the corresponding known activity.
       trigger: Daily after ingestion and whenever audit routing changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: A sample, an Admin Activity-only query, an unsupported method or a missing sink interval yields unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A sample, an Admin Activity-only query, an unsupported method or a missing sink interval yields unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-vertex-ai-3-1-audit-window-count
 guide_gaps:
-- Customer-managed encryption key coverage depends on the Agent Platform resource and feature. Model admission, service
-  perimeters and audit settings do not establish coverage or key lifecycle. https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek
+- Customer-managed encryption key coverage depends on the Agent Platform resource and feature. Model admission, service perimeters
+  and audit settings do not establish coverage or key lifecycle. https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek

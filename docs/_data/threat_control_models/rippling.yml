@@ -1,11 +1,8 @@
 scope: Rippling workforce identity, app provisioning, device management, API tokens, payroll data and activity review.
 caveats:
-- Visibility depends on SKU, token scope and owner permissions. A redacted field and an unexpanded object have different
-  meanings. Confirm the relevant tenant, app, population and observation window.
-zones:
-- Caller
-- Control boundary
-- Product
+- Visibility depends on SKU, token scope and owner permissions. A redacted field and an unexpanded object have different meanings.
+  Confirm the relevant tenant, app, population and observation window.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity or device outside its authorized work scope
@@ -60,89 +57,57 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: An identity retains excessive sign-in or role authority
     impact: An unapproved identity can reach payroll and employee information.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: An account or device drifts outside management
     impact: An orphan app account or unenrolled endpoint can retain access outside lifecycle controls.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An integration or person sees excessive payroll information
     impact: A broad grant or overly wide population permits access beyond approved duties.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Activity goes unaccounted for
     impact: An unreviewed event leaves changes in workforce access unexplained.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SSO and MFA can apply common sign-in requirements to covered apps and users.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://www.rippling.com/blog/seven-powerful-simple-steps-to-secure-your-rippling-tenant
       configuration: Identity owner records authentication rules, targeted apps, exceptions and factor requirements.
@@ -152,13 +117,12 @@ controls:
       unknown: A successful login alone does not identify the factor or prove coverage of all apps.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Permission profiles combine data categories and employee scope to bound access.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developer.rippling.com/documentation/rippling-platform/data-model/permissions
       configuration: HR security owner reconciles assigned profiles and population rules with the approved duties.
@@ -168,16 +132,15 @@ controls:
       unknown: A profile label alone cannot capture combined or dynamic permissions.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Matching an external app identity to a worker supports lifecycle review.
     d3fend: []
     monitoring:
       source: https://developer.rippling.com/documentation/rest-api/reference/schemas/appuser
-      configuration: App custodian records a point lookup for a selected app account and compares match_state with its
-        expected identity association.
+      configuration: App custodian records a point lookup for a selected app account and compares match_state with its expected
+        identity association.
       functional: Reconcile an existing downstream app-access or deactivation record with the approved worker lifecycle.
       trigger: On provisioning, departure and weekly.
       failure: Match state differs or downstream access persisted after confirmed removal.
@@ -185,8 +148,7 @@ controls:
       status: pack
       technique: monitor-rippling-2-1-app-account-match
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: MDM enrollment gives an owner a managed boundary for a device used with work applications.
@@ -201,16 +163,15 @@ controls:
       status: pack
       technique: monitor-rippling-2-2-mdm-enrollment
   '2.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Binding each token to an accountable owner supports retirement and detection of unexpected use.
     d3fend: []
     monitoring:
       source: https://developer.rippling.com/documentation/rest-api/essentials/api-tokens
-      configuration: Token owner records a reviewed token alias, owner and Last accessed from its management record.
-        Preserve only the normalized timestamp.
+      configuration: Token owner records a reviewed token alias, owner and Last accessed from its management record. Preserve
+        only the normalized timestamp.
       functional: For a retired workload compare its last observed use with the approved retirement cutoff and a separate
         revocation record.
       trigger: At owner departure, retirement and weekly.
@@ -219,17 +180,16 @@ controls:
       status: pack
       technique: monitor-rippling-2-3-last-access-before-retirement
   '2.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Token scopes constrain which API operations can be requested, subject to owner rights.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developer.rippling.com/documentation/rest-api/essentials/api-tokens
-      configuration: 'App owner compares the selected token''s complete scope set with the independently approved names.
-        Vendor configuration reference: https://developer.rippling.com/documentation/rest-api/essentials/permissions'
+      configuration: 'App owner compares the selected token''s complete scope set with the independently approved names. Vendor
+        configuration reference: https://developer.rippling.com/documentation/rest-api/essentials/permissions'
       functional: Review a retained operation and the owner's effective permission profile for its covered population.
       trigger: On scope edits or owner changes and monthly.
       failure: Granted scopes differ or actual use exceeds the approved purpose.
@@ -237,13 +197,12 @@ controls:
       status: pack
       technique: monitor-rippling-2-4-granted-scope-set
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Field entitlements can cause the API to suppress protected values and report why.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developer.rippling.com/documentation/rest-api/guides/worker-field-access
       configuration: Privacy owner records the caller, fixed request and redacted-field metadata for one known restricted
@@ -256,33 +215,29 @@ controls:
       status: pack
       technique: monitor-rippling-3-1-field-redaction
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Payroll app permissions and employee scope bound who can see or act on payroll data.
     d3fend: []
     monitoring:
       source: https://developer.rippling.com/documentation/rippling-platform/data-model/permissions
-      configuration: Payroll owner reviews the authorized administrator profiles, payroll population and independently
-        documented approval assignments.
-      functional: Match a prior payroll change with its proposer, independent reviewer and disposition using aliases
-        only.
+      configuration: Payroll owner reviews the authorized administrator profiles, payroll population and independently documented
+        approval assignments.
+      functional: Match a prior payroll change with its proposer, independent reviewer and disposition using aliases only.
       trigger: At each payroll cycle and on staff changes.
       failure: A change lacks required independent approval or an admin's effective population exceeds its remit.
       unknown: The public permissions model does not establish a portable payroll approval-result export.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: The Activity Log records occurrence time, actor class and outcome for visible events.
     d3fend: []
     monitoring:
       source: https://developer.rippling.com/documentation/rest-api/reference/get-activity-log
-      configuration: Audit owner records retained window, organization, required activity-log.read scope and reviewer
-        visibility.
+      configuration: Audit owner records retained window, organization, required activity-log.read scope and reviewer visibility.
       functional: Correlate a known login event ID, type, occurrence time and outcome with independent evidence.
       trigger: Daily within the 90-day visibility window.
       failure: The selected event outcome differs or a confirmed visible event is unaccounted for.
@@ -290,8 +245,7 @@ controls:
       status: pack
       technique: monitor-rippling-4-1-login-event-outcome
   '4.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Behavioral detection rules can require a response when a covered sign-in meets configured conditions.
@@ -306,5 +260,5 @@ controls:
         was confirmed.
       status: gap
 guide_gaps:
-- The Activity Log also distinguishes proxy/support actors. The guide has no dedicated approval or review control for
-  support-mediated access. https://developer.rippling.com/documentation/rest-api/reference/get-activity-log
+- The Activity Log also distinguishes proxy/support actors. The guide has no dedicated approval or review control for support-mediated
+  access. https://developer.rippling.com/documentation/rest-api/reference/get-activity-log

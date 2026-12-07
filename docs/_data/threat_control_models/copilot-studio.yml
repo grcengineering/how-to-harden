@@ -1,16 +1,12 @@
-scope: Copilot Studio agents published in Power Platform environments, including their channels, Dataverse records
-  and delegated tools.
+scope: Copilot Studio agents published in Power Platform environments, including their channels, Dataverse records and delegated
+  tools.
 caveats:
-- Scope each observation to an environment, published agent revision and relevant channel or component. Environment
-  groups may override local values. Confirmation, maker permissions and the target service's own authorization are
-  separate.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Scope each observation to an environment, published agent revision and relevant channel or component. Environment groups
+  may override local values. Confirmation, maker permissions and the target service's own authorization are separate.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Caller, maker or delegated tool outside its assigned environment
@@ -65,136 +61,101 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: A caller receives more authority than intended
     impact: Publication, editing rights and tool credentials determine distinct parts of the caller boundary.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A delegated action exceeds its approved scope
     impact: Connectors, parent routing and tool inventories can change independently.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - AML.T0010.005
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
   t3:
     title: An agent processes information outside the reviewed runtime
     impact: Machine access, provider selection and knowledge sources have independent scopes.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Run evidence is overexposed or unavailable
     impact: Transcript storage, detailed artifacts and audit visibility depend on separate settings.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Authentication can limit callers on supported channels.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/configuration-end-user-authentication
-      configuration: From the published agent's authentication option for the identified production channel, retain
-        only authentication. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the published agent's authentication option for the identified production channel, retain only authentication.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a prior channel-specific sign-in disposition and whether sign-in was actually required.
       trigger: On channel publication, role changes or credential changes and weekly.
       failure: The complete observation differs from the approved authentication for this subject.
-      unknown: Microsoft authentication for Teams does not establish another channel's protection. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Microsoft authentication for Teams does not establish another channel's protection. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-copilot-studio-1-1-authentication
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Collaborators can edit the agent in addition to using it.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-share-bots
       configuration: From the agent's complete direct collaborator list projected to editor aliases, retain only editors.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review inherited environment roles and the effective production release authorization.
       trigger: On channel publication, role changes or credential changes and weekly.
       failure: The complete observation differs from the approved editors for this subject.
-      unknown: A direct share inventory excludes Dataverse roles and group membership. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A direct share inventory excludes Dataverse roles and group membership. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-copilot-studio-1-2-editors
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A maker connection can extend its owner's authority to other callers.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-no-maker-authentication
-      configuration: From the two effective Control maker credential options for the environment or governing group,
-        retain only end_user_allowed, maker_allowed. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the two effective Control maker credential options for the environment or governing group, retain
+        only end_user_allowed, maker_allowed. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a historical tool authorization identifying the effective principal and operation type.
       trigger: On channel publication, role changes or credential changes and weekly.
       failure: The complete observation differs from the approved end_user_allowed, maker_allowed for this subject.
@@ -203,18 +164,17 @@ controls:
       status: pack
       technique: monitor-copilot-studio-1-3-end-user-allowed-maker-allowed
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Blocked prevents use while the two data groups constrain combinations.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention
       configuration: From the identified connector's classification in a data policy covering the production environment,
-        retain only classification. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only classification. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective policy intersections and a prior publish or runtime disposition.
       trigger: On component publication or upstream tool changes and weekly.
       failure: The complete observation differs from the approved classification for this subject.
@@ -223,49 +183,45 @@ controls:
       status: pack
       technique: monitor-copilot-studio-2-1-classification
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A fixed destination bounds one route available to the node.
     d3fend:
-    - D3-OTF
+    - id: D3-OTF
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-http-node
-      configuration: From the HTTP node's fixed configured destination projected to one reviewed endpoint alias, retain
-        only destination_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review actual redirect handling, response validation and template output disposition without response
-        bodies.
+      configuration: From the HTTP node's fixed configured destination projected to one reviewed endpoint alias, retain only
+        destination_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review actual redirect handling, response validation and template output disposition without response bodies.
       trigger: On component publication or upstream tool changes and weekly.
       failure: The complete observation differs from the approved destination_alias for this subject.
-      unknown: An expression-derived URL or unresolved redirect is outside this fixed-destination check. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An expression-derived URL or unresolved redirect is outside this fixed-destination check. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-copilot-studio-2-2-destination-alias
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: With Allow all disabled new upstream tools are initially off.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-components-to-agent
       configuration: From the published MCP component's Allow all switch and enabled tool aliases, retain only allow_all,
-        enabled_tools. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        enabled_tools. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the server version, changed tool definitions, republishing and an actual approval record.
       trigger: On component publication or upstream tool changes and weekly.
       failure: The complete observation differs from the approved allow_all, enabled_tools for this subject.
-      unknown: An unpublished edit or changed tool behavior under the same name leaves effective authority unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An unpublished edit or changed tool behavior under the same name leaves effective authority unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-copilot-studio-2-3-allow-all-enabled-tools
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The selection controls the parent's immediate response after the child finishes.
@@ -273,77 +229,71 @@ controls:
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-child-agent
       configuration: From the parent agent's After running selection for one identified child, retain only after_running.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review direct invocation permissions, child messages, input and output boundaries separately.
       trigger: On component publication or upstream tool changes and weekly.
       failure: The complete observation differs from the approved after_running for this subject.
-      unknown: Don't respond does not prevent the child or later parent steps from messaging. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Don't respond does not prevent the child or later parent steps from messaging. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-copilot-studio-2-4-after-running
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Disabling the environment feature limits computer-use availability.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/monitor-computer-use
       configuration: From the environment administrator's Computer Use feature setting, retain only computer_use_enabled.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review machine assignment, destination restrictions and effective run identity for any approved
-        exception.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review machine assignment, destination restrictions and effective run identity for any approved exception.
       trigger: On model, machine, provider or knowledge changes and weekly.
       failure: The complete observation differs from the approved computer_use_enabled for this subject.
-      unknown: Feature availability is separate from machine policy and a particular run's authority. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Feature availability is separate from machine policy and a particular run's authority. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-copilot-studio-3-1-computer-use-enabled
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Explicit invocation and confirmation constrain how a sensitive tool becomes eligible.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-tools-custom-agent
-      configuration: From the published tool's dynamic invocation and Ask the end user before running settings, retain
-        only dynamic_invocation, confirm. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the published tool's dynamic invocation and Ask the end user before running settings, retain only
+        dynamic_invocation, confirm. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a historical confirmation and downstream authorization for the same tool.
       trigger: On component publication or upstream tool changes and weekly.
       failure: The complete observation differs from the approved dynamic_invocation, confirm for this subject.
-      unknown: A configured prompt does not identify who approved a specific action. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A configured prompt does not identify who approved a specific action. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-copilot-studio-3-2-dynamic-invocation-confirm
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The tenant provider gate precedes environment and component choices.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/power-platform/admin/allow-llm-generative-responses
-      configuration: The owner reviews the tenant's approved external providers, environment allow settings and model
-        choices for each component against the signed-off case scope.
+      configuration: The owner reviews the tenant's approved external providers, environment allow settings and model choices
+        for each component against the signed-off case scope.
       functional: Reconcile a prior published revision's primary model, prompt tools and computer-use model with approved
         routing.
       trigger: On model, machine, provider or knowledge changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the tenant's approved external
-        providers, environment allow settings and model choices for each component.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the tenant's approved external providers,
+        environment allow settings and model choices for each component.
       unknown: A primary-model selector cannot establish every model used in execution.
       status: gap
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Grounding choices determine which sources can contribute to generated answers.
@@ -351,74 +301,69 @@ controls:
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio
       configuration: From the approved published knowledge source inventory for this agent, retain only knowledge_sources.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review historical source provenance, web fallback and moderation dispositions without prompts or
-        replies.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review historical source provenance, web fallback and moderation dispositions without prompts or replies.
       trigger: On model, machine, provider or knowledge changes and weekly.
       failure: The complete observation differs from the approved knowledge_sources for this subject.
-      unknown: Registered source names do not prove exclusive grounding or consistent moderation. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Registered source names do not prove exclusive grounding or consistent moderation. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-copilot-studio-3-4-knowledge-sources
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Saving and viewing conversation transcripts have separate controls.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-transcript-controls
-      configuration: From the effective environment group's Dataverse transcript saving and owner-editor visibility
-        settings, retain only save_dataverse, view_transcripts. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the effective environment group's Dataverse transcript saving and owner-editor visibility settings,
+        retain only save_dataverse, view_transcripts. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review Dataverse role permissions, expired records and retention in other stores independently.
       trigger: Daily after ingestion and on release, access or retention changes.
       failure: The complete observation differs from the approved save_dataverse, view_transcripts for this subject.
-      unknown: Propagation can take up to 24 hours and the switch does not delete existing transcripts. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Propagation can take up to 24 hours and the switch does not delete existing transcripts. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-copilot-studio-4-1-save-dataverse-view-transcripts
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Detailed computer-use logging adds flow log and artifact storage with distinct access requirements.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/monitor-computer-use
-      configuration: From the Computer Use Store logs in Dataverse setting for the approved environment, retain only
-        store_logs. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review an existing role assignment and retention disposition for artifact metadata without opening
-        screenshots or logs.
+      configuration: From the Computer Use Store logs in Dataverse setting for the approved environment, retain only store_logs.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review an existing role assignment and retention disposition for artifact metadata without opening screenshots
+        or logs.
       trigger: Daily after ingestion and on release, access or retention changes.
       failure: The complete observation differs from the approved store_logs for this subject.
-      unknown: A storage switch cannot establish who can read existing binaries or whether default logs remain. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: A storage switch cannot establish who can read existing binaries or whether default logs remain. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-copilot-studio-4-2-store-logs
   '4.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Supported audit activities can corroborate independently known interactions.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/purview/ai-copilot-studio
-      configuration: From the settled Purview agent interaction count for a named published channel and approved event
-        class, retain only count. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the settled Purview agent interaction count for a named published channel and approved event class,
+        retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare a complete interval with the release register and independent downstream receipt.
       trigger: Daily after ingestion and on release, access or retention changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Channel-specific licensing, missing deployment history or partial audit results are unresolved. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Channel-specific licensing, missing deployment history or partial audit results are unresolved. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-copilot-studio-4-3-audit-window-count
 guide_gaps:

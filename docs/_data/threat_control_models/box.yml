@@ -1,11 +1,8 @@
 scope: Managed Box identities, enterprise settings, content sharing and application access.
 caveats:
-- Enterprise configuration captures use Box API version 2025.0. Group overrides, IdP factors, app grants and existing
-  links have separate scopes.
-zones:
-- Caller
-- Control boundary
-- Product
+- Enterprise configuration captures use Box API version 2025.0. Group overrides, IdP factors, app grants and existing links
+  have separate scopes.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Outside approved scope
@@ -44,78 +41,59 @@ nodes:
     kind: asset
     zone: Product
 edges:
-  cross-1:
-  - actor
-  - boundary-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - boundary-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - boundary-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - boundary-4
-  reach-4:
-  - boundary-4
-  - asset-4
+  cross-1: [actor, boundary-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, boundary-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, boundary-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, boundary-4]
+  reach-4: [boundary-4, asset-4]
 threats:
   t1:
     title: Access outside the workforce policy
     impact: An unmanaged session can expose the files assigned to the account.
     target: asset-1
-    path:
-    - cross-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: An identity retains excessive privileges
     impact: An overprivileged person or service can administer content outside its approved duties.
     target: asset-2
-    path:
-    - cross-2
-    - reach-2
-    mappings: []
+    path: [cross-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A file reaches an unintended audience
     impact: An open link or an ungoverned classified file can expose enterprise content.
     target: asset-3
-    path:
-    - cross-3
-    - reach-3
-    mappings: []
+    path: [cross-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: An unapproved integration retains delegated access
     impact: The application can retain permissions granted to it by the enterprise or a user.
     target: asset-4
-    path:
-    - cross-4
-    - reach-4
-    mappings:
-    - T1550.001
+    path: [cross-4, reach-4]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Required enterprise SSO places managed sign-in behind the configured identity provider.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developer.box.com/reference/v2025.0/get-enterprise-configurations-id
-      configuration: The enterprise admin checks the in-use user_settings SSO requirement and testing mode; the identity
-        team reviews factor policy separately.
+      configuration: The enterprise admin checks the in-use user_settings SSO requirement and testing mode; the identity team
+        reviews factor policy separately.
       functional: Correlate an existing workforce Box sign-in with its IdP MFA decision.
       trigger: At IdP changes and monthly.
       failure: The required SSO setting differs from approval or the provider admits a user outside factor policy.
@@ -123,13 +101,12 @@ controls:
       status: pack
       technique: monitor-box-1-1-sso-required
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The managed user role bounds enterprise administrative authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developer.box.com/reference/resources/user--full
       configuration: A Box admin compares the role for one enterprise user with a separately approved assignment.
@@ -140,16 +117,15 @@ controls:
       status: pack
       technique: monitor-box-1-2-managed-role
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Device Trust evaluates device requirements for the applications selected by the administrator.
     d3fend: []
     monitoring:
       source: https://developer.box.com/reference/resources/event
-      configuration: 'The device owner records the enabled clients, requirements and exceptions in Enterprise Settings.
-        Vendor configuration reference: https://support.box.com/hc/en-us/articles/360044194993-Setting-Up-Device-Trust-Security-Requirements'
+      configuration: 'The device owner records the enabled clients, requirements and exceptions in Enterprise Settings. Vendor
+        configuration reference: https://support.box.com/hc/en-us/articles/360044194993-Setting-Up-Device-Trust-Security-Requirements'
       functional: Compare a known DEVICE_TRUST_CHECK_FAILED event from the enterprise stream and correlate the historical
         device decision with posture at the time of access.
       trigger: On posture-policy or supported-client changes.
@@ -158,8 +134,7 @@ controls:
       status: pack
       technique: monitor-box-1-3-device-trust-event
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The session duration limits how long an inactive Box web session persists.
@@ -175,17 +150,16 @@ controls:
       status: pack
       technique: monitor-box-1-4-web-session-duration
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A file's effective shared-link audience bounds access by link holders.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developer.box.com/reference/resources/file--full
-      configuration: The content owner compares one approved file's effective_access with its intended audience. Retain
-        the file ID and audience only.
+      configuration: The content owner compares one approved file's effective_access with its intended audience. Retain the
+        file ID and audience only.
       functional: Review prior file accesses against the approved collaborators and link lifetime.
       trigger: On link creation, classification changes and monthly.
       failure: The sampled link audience differs from the approved one.
@@ -193,35 +167,33 @@ controls:
       status: pack
       technique: monitor-box-2-1-file-link-audience
   '3.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Restricting integrations and reviewing approvals can limit new grants.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developer.box.com/reference/resources/event
-      configuration: 'The application owner compares authorized integrations and allowed scopes against the enterprise
-        approval register. Vendor configuration reference: https://support.box.com/hc/en-us/articles/360043691294-Restricting-Applications-from-the-Admin-Console'
-      functional: Compare an identified ENTERPRISE_APP_AUTHORIZATION_UPDATE event against the approved change. Match
-        the application’s content event to its approved business owner and purpose.
+      configuration: 'The application owner compares authorized integrations and allowed scopes against the enterprise approval
+        register. Vendor configuration reference: https://support.box.com/hc/en-us/articles/360043691294-Restricting-Applications-from-the-Admin-Console'
+      functional: Compare an identified ENTERPRISE_APP_AUTHORIZATION_UPDATE event against the approved change. Match the application’s
+        content event to its approved business owner and purpose.
       trigger: On app approval and quarterly.
       failure: An unapproved integration remains authorized or its scopes exceed approval.
       unknown: An existing OAuth grant cannot be inferred from the enterprise application restriction alone.
       status: pack
       technique: monitor-box-3-1-app-authorization-event
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Controlling the status and access of a service account bounds its continued access to enterprise content.
     d3fend: []
     monitoring:
       source: https://developer.box.com/reference/resources/user--full
-      configuration: For an independently identified app service account, compare the enterprise-scoped user status with
-        the approved lifecycle state; review folder assignments separately.
+      configuration: For an independently identified app service account, compare the enterprise-scoped user status with the
+        approved lifecycle state; review folder assignments separately.
       functional: Reconcile prior content activity with the accountable application and its approved folders.
       trigger: At app retirement or ownership changes and quarterly.
       failure: The service account status differs from its approved state.
@@ -229,8 +201,7 @@ controls:
       status: pack
       technique: monitor-box-3-2-service-account-status
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: An enterprise Shield rule defines which content activity merits investigation.
@@ -247,5 +218,5 @@ controls:
       status: pack
       technique: monitor-box-4-1-shield-rule-category
 guide_gaps:
-- The enterprise configuration exposes separate group-specific web timeouts. The guide has no separate numbered control
-  for reviewing those exemptions.
+- The enterprise configuration exposes separate group-specific web timeouts. The guide has no separate numbered control for
+  reviewing those exemptions.

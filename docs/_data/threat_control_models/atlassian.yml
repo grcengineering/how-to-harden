@@ -2,13 +2,10 @@ scope: Atlassian Cloud organization administration, connected apps, Guard polici
 caveats:
 - Organization controls depend on the subscription, managed-account status, product and policy coverage. Customer-managed
   Server and Data Center advisories have separate applicability.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity or connected app outside approved organization scope
@@ -63,115 +60,82 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: Excessive organization access
     impact: A principal retains access outside its approved role, origin or lifetime.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Integration exceeds its approved purpose
     impact: An app or outbound notification can reach a larger data scope or audience than approved.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Data handled outside approved boundaries
     impact: Content can be stored or shared outside the approved location or access policy.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Missed response obligation
     impact: An event or relevant product advisory can remain unreviewed.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Authentication policies can require SSO for covered managed accounts. The IdP governs MFA on that route.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://support.atlassian.com/security-and-access-policies/docs/authentication-policy-settings-for-your-organizations
-      configuration: Review the SSO enforcement selection for one authentication policy; retain policy membership
-        separately against the owner's approved record. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: Review the SSO enforcement selection for one authentication policy; retain policy membership separately
+        against the owner's approved record. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Reconcile an existing SSO sign-in with the IdP factor outcome and exception register.
       trigger: After policy or directory changes and monthly.
       failure: A complete scoped review shows a deviation from the approved sSO enforcement selection for one authentication
         policy.
-      unknown: Enrollment, unmanaged identities and emergency routes require separate evidence. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Enrollment, unmanaged identities and emergency routes require separate evidence. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-atlassian-1-1-policy-sso
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Organization admin authority is distinct from product access and app administration.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://support.atlassian.com/user-management/docs/what-are-the-different-types-of-admin-roles/
-      configuration: Review the organization administrator roster; review app access groups separately against the
-        owner's approved record. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: Review the organization administrator roster; review app access groups separately against the owner's
+        approved record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Review existing privileged activity and membership lifecycle against named responsibilities.
       trigger: After admin or product access changes and weekly.
       failure: A complete scoped review shows a deviation from the approved organization administrator roster.
@@ -179,93 +143,86 @@ controls:
       status: pack
       technique: monitor-atlassian-1-2-org-admins
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: An API token can have an expiry and scopes. Account-level inventory and managed-account policy are distinct.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/
-      configuration: Review the selected token expiry from the account inventory, without obtaining the token against
-        the owner's approved record.
+      configuration: Review the selected token expiry from the account inventory, without obtaining the token against the
+        owner's approved record.
       functional: Reconcile integration retirement and known usage against token ownership and expiry.
       trigger: At issuance, rotation and monthly.
-      failure: A complete scoped review shows a deviation from the approved selected token expiry from the account
-        inventory, without obtaining the token.
+      failure: A complete scoped review shows a deviation from the approved selected token expiry from the account inventory,
+        without obtaining the token.
       unknown: Missing expiry or incomplete policy coverage prevents an organization-wide verdict.
       status: gap
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Allowlisting restricts supported app access in a covered site and subscription.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://support.atlassian.com/security-and-access-policies/docs/specify-ip-addresses-for-product-access/
-      configuration: Review the complete allowlist range aliases at the selected site and covered app. Retain activation
-        evidence separately. Use the same alias for the same normalized range on both sides. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Review the complete allowlist range aliases at the selected site and covered app. Retain activation evidence
+        separately. Use the same alias for the same normalized range on both sides. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing browser and API access decisions separately for covered apps and exceptions.
       trigger: At egress changes and weekly.
-      failure: A complete scoped review shows a deviation from the approved enabled IP allowlist and approved range
-        inventory for the selected site.
-      unknown: Unknown app coverage or integration exception leaves effective restriction unknown. An incomplete or
-        stale capture is UNKNOWN.
+      failure: A complete scoped review shows a deviation from the approved enabled IP allowlist and approved range inventory
+        for the selected site.
+      unknown: Unknown app coverage or integration exception leaves effective restriction unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-atlassian-1-4-site-allowlist
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Admins handle Marketplace app requests. An approved request and an installed app are distinct records.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://support.atlassian.com/organization-administration/docs/managing-marketplace-app-and-user-requests/
-      configuration: Review the approval register, installation authority and list of installed Marketplace apps against
-        the owner's approved record.
+      configuration: Review the approval register, installation authority and list of installed Marketplace apps against the
+        owner's approved record.
       functional: Reconcile an existing installation with its approved request, exact app and permissions.
       trigger: At installation and monthly.
-      failure: A complete scoped review shows a deviation from the approved approval register, installation authority
-        and list of installed Marketplace apps.
+      failure: A complete scoped review shows a deviation from the approved approval register, installation authority and
+        list of installed Marketplace apps.
       unknown: Missing requester, grant scope or actual installation record leaves authorization unknown.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
     basis: The organization audit log exposes supported app-related administrative activity.
     d3fend: []
     monitoring:
       source: https://support.atlassian.com/organization-administration/docs/track-organization-activities-from-the-audit-log/
-      configuration: Review the entitled event classes, app activity scope and audit access against the owner's approved
-        record.
+      configuration: Review the entitled event classes, app activity scope and audit access against the owner's approved record.
       functional: Reconcile a known app change against an existing audit entry. Review any available data-access evidence
         separately.
       trigger: Daily and after permission changes.
-      failure: A complete scoped review shows a deviation from the approved entitled event classes, app activity scope
-        and audit access.
+      failure: A complete scoped review shows a deviation from the approved entitled event classes, app activity scope and
+        audit access.
       unknown: The organization audit source does not establish complete request-level telemetry for all apps.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: A configuration summary can support application-link review where available. Product and deployment type
-      matter.
+    basis: A configuration summary can support application-link review where available. Product and deployment type matter.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://support.atlassian.com/atlassian-knowledge-base/kb/how-to-generate-an-application-links-configuration-summary/
-      configuration: Review the link type, counterpart, owner and authentication configuration for the installed edition
-        against the owner's approved record.
+      configuration: Review the link type, counterpart, owner and authentication configuration for the installed edition against
+        the owner's approved record.
       functional: Reconcile existing approved link usage with the intended counterpart and acting identity.
       trigger: At trust changes and quarterly.
       failure: A complete scoped review shows a deviation from the approved link type, counterpart, owner and authentication
@@ -273,126 +230,116 @@ controls:
       unknown: A Data Center summary or missing Cloud equivalent cannot establish Cloud link authentication.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Jira webhooks send selected events to registered destinations. The model limits its claim to the Jira surface.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developer.atlassian.com/cloud/jira/platform/webhooks/
       configuration: Compare the selected registered webhook’s complete event subscription aliases against the independent
-        approval. Review destination authorization separately. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+        approval. Review destination authorization separately. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile a previously emitted event with authorized receiver metadata, omitting payloads.
       trigger: After registration edits and monthly.
-      failure: A complete scoped review shows a deviation from the approved approved event class and destination alias
-        for each reviewed webhook.
+      failure: A complete scoped review shows a deviation from the approved approved event class and destination alias for
+        each reviewed webhook.
       unknown: Dynamic registrations, receiver authentication and retry behavior need independent evidence. An incomplete
         or stale capture is UNKNOWN.
       status: pack
       technique: monitor-atlassian-3-2-webhook-events
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Third-party grants can permit ongoing access to connected apps.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://support.atlassian.com/security-and-access-policies/docs/manage-your-users-third-party-apps/
-      configuration: Review the approved OAuth app and grant inventory for the selected organization and account scope
-        against the owner's approved record.
+      configuration: Review the approved OAuth app and grant inventory for the selected organization and account scope against
+        the owner's approved record.
       functional: Review an existing revocation and subsequent grant inventory for the same app and user.
       trigger: After offboarding or consent changes and monthly.
-      failure: A complete scoped review shows a deviation from the approved approved OAuth app and grant inventory
-        for the selected organization and account scope.
+      failure: A complete scoped review shows a deviation from the approved approved OAuth app and grant inventory for the
+        selected organization and account scope.
       unknown: An installation roster cannot establish each user's delegated scopes or revocation outcome.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: Data residency can bind eligible app data to a supported location. Coverage varies by product and data
-      class.
+    basis: Data residency can bind eligible app data to a supported location. Coverage varies by product and data class.
     d3fend: []
     monitoring:
       source: https://support.atlassian.com/security-and-access-policies/docs/understand-data-residency/
-      configuration: Review the approved pinning location and move status for each supported app against the owner's
-        approved record.
-      functional: Reconcile completed migration status and the vendor’s covered data classes with the approved handling
-        register.
+      configuration: Review the approved pinning location and move status for each supported app against the owner's approved
+        record.
+      functional: Reconcile completed migration status and the vendor’s covered data classes with the approved handling register.
       trigger: At migration and quarterly.
-      failure: A complete scoped review shows a deviation from the approved approved pinning location and move status
-        for each supported app.
+      failure: A complete scoped review shows a deviation from the approved approved pinning location and move status for
+        each supported app.
       unknown: In-progress moves or out-of-scope Marketplace app data prevent a blanket location conclusion.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Classification levels describe sensitivity. Enforcement depends on separately configured rules.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://support.atlassian.com/security-and-access-policies/docs/what-is-data-classification/
-      configuration: Review the organization classification levels and approved policy associations against the owner's
-        approved record. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Review existing classification coverage and an actual applicable access decision for sampled content
-        without retaining content.
+      configuration: Review the organization classification levels and approved policy associations against the owner's approved
+        record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review existing classification coverage and an actual applicable access decision for sampled content without
+        retaining content.
       trigger: After label or policy changes and monthly.
-      failure: A complete scoped review shows a deviation from the approved organization classification levels and
-        approved policy associations.
+      failure: A complete scoped review shows a deviation from the approved organization classification levels and approved
+        policy associations.
       unknown: A label alone does not establish a handling restriction. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-atlassian-4-2-classification-levels
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Data security policies constrain covered actions for specified classifications, spaces or apps.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://support.atlassian.com/security-and-access-policies/docs/what-is-a-data-security-policy/
-      configuration: Review the policy scope and specific enabled control for the approved app and content population
-        against the owner's approved record.
+      configuration: Review the policy scope and specific enabled control for the approved app and content population against
+        the owner's approved record.
       functional: Review an existing applicable download or sharing decision against the expected policy treatment.
       trigger: After policy changes and weekly.
-      failure: A complete scoped review shows a deviation from the approved policy scope and specific enabled control
-        for the approved app and content population.
+      failure: A complete scoped review shows a deviation from the approved policy scope and specific enabled control for
+        the approved app and content population.
       unknown: Unknown content classification, app coverage or exceptions prevent effective enforcement assurance.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Atlassian documents organization audit activity with plan-dependent visibility.
     d3fend: []
     monitoring:
       source: https://support.atlassian.com/organization-administration/docs/track-organization-activities-from-the-audit-log/
-      configuration: Review the organization audit log entitlement, event filters and export destination against the
-        owner's approved record. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
-      functional: Compare known approved administrative activity with the complete retained count for that organization
-        and interval.
+      configuration: Review the organization audit log entitlement, event filters and export destination against the owner's
+        approved record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Compare known approved administrative activity with the complete retained count for that organization and
+        interval.
       trigger: Daily and after exporter changes.
-      failure: The complete, filtered destination count differs from the independent positive source count for the
-        same interval.
-      unknown: Missing event entitlement, incomplete windows or unknown retention prevents a delivery conclusion.
-        An incomplete or stale capture is UNKNOWN.
+      failure: The complete, filtered destination count differs from the independent positive source count for the same interval.
+      unknown: Missing event entitlement, incomplete windows or unknown retention prevents a delivery conclusion. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-atlassian-5-1-audit-window-count
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Guard Detect surfaces supported threat detections on eligible subscriptions.
@@ -403,30 +350,29 @@ controls:
         against the owner's approved record.
       functional: Review an existing alert disposition and routing record for a supported event class.
       trigger: After alert policy edits and weekly.
-      failure: A complete scoped review shows a deviation from the approved enabled detections, approved exemptions
-        and response ownership in the covered organization.
+      failure: A complete scoped review shows a deviation from the approved enabled detections, approved exemptions and response
+        ownership in the covered organization.
       unknown: Silence or missing entitlement cannot establish absence of anomalous activity.
       status: gap
   '6.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
-    basis: Vendor advisories specify affected products and deployments. Cloud and customer-managed applicability require
-      separate decisions.
+    basis: Vendor advisories specify affected products and deployments. Cloud and customer-managed applicability require separate
+      decisions.
     d3fend: []
     monitoring:
       source: https://www.atlassian.com/trust/security/advisories
-      configuration: Review the advisory applicability decision and product inventory, without vulnerability details
-        against the owner's approved record.
+      configuration: Review the advisory applicability decision and product inventory, without vulnerability details against
+        the owner's approved record.
       functional: Reconcile a relevant advisory to an owner and existing remediation or vendor-resolution record.
       trigger: On vendor advisory publication and monthly.
-      failure: A complete scoped review shows a deviation from the approved advisory applicability decision and product
-        inventory, without vulnerability details.
+      failure: A complete scoped review shows a deviation from the approved advisory applicability decision and product inventory,
+        without vulnerability details.
       unknown: Unknown deployment or version leaves applicability unresolved. No cloud patch setting is inferred.
       status: gap
 guide_gaps:
-- Guide scope gap for out-of-scope data in residency review. Verify Marketplace app residency independently of the
-  Atlassian app location. https://support.atlassian.com/security-and-access-policies/docs/understand-data-residency/
-- Missing separate coverage for external user verification frequency and session expiration, which are governed outside
-  managed-account authentication policies. https://support.atlassian.com/security-and-access-policies/docs/update-verification-frequency/
+- Guide scope gap for out-of-scope data in residency review. Verify Marketplace app residency independently of the Atlassian
+  app location. https://support.atlassian.com/security-and-access-policies/docs/understand-data-residency/
+- Missing separate coverage for external user verification frequency and session expiration, which are governed outside managed-account
+  authentication policies. https://support.atlassian.com/security-and-access-policies/docs/update-verification-frequency/

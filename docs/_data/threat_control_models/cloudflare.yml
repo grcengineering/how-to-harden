@@ -1,379 +1,486 @@
-scope: "Cloudflare account administration, Access, Cloudflare One Client (WARP), Gateway and Tunnel for a selected account."
+scope: Cloudflare account administration, Access, Cloudflare One Client (WARP), Gateway and Tunnel for a selected account.
 caveats:
-  - "Account-member 2FA and Access application authentication protect different populations. Device and traffic evidence depends on enrollment, route and inspection mode."
-  - "Browser Isolation, risk signals, DLP, log fields and retention depend on the account's entitlement and deployed clients. Quick Tunnels are a separate public service."
-  - "For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable."
-zones: ["People and networks","Cloudflare enforcement","Resources"]
+- Account-member 2FA and Access application authentication protect different populations. Device and traffic evidence depends
+  on enrollment, route and inspection mode.
+- Browser Isolation, risk signals, DLP, log fields and retention depend on the account's entitlement and deployed clients.
+  Quick Tunnels are a separate public service.
+- For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome
+  supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable.
+zones: [People and networks, Cloudflare enforcement, Resources]
 nodes:
-  actor: {label: "Outside approval", kind: actor, zone: "People and networks"}
-  admin: {label: "Account identity", kind: identity, zone: "Cloudflare enforcement"}
-  account: {label: "Account settings", kind: asset, zone: "Resources"}
-  access: {label: "Access policy", kind: boundary, zone: "Cloudflare enforcement"}
-  device: {label: "Enrolled client", kind: entry, zone: "Cloudflare enforcement"}
-  gateway: {label: "Gateway policy", kind: boundary, zone: "Cloudflare enforcement"}
-  tunnel: {label: "Published route", kind: service, zone: "Cloudflare enforcement"}
-  app: {label: "Protected origin", kind: asset, zone: "Resources"}
-  dest: {label: "External destination", kind: asset, zone: "Resources"}
+  actor:
+    label: Outside approval
+    kind: actor
+    zone: People and networks
+  admin:
+    label: Account identity
+    kind: identity
+    zone: Cloudflare enforcement
+  account:
+    label: Account settings
+    kind: asset
+    zone: Resources
+  access:
+    label: Access policy
+    kind: boundary
+    zone: Cloudflare enforcement
+  device:
+    label: Enrolled client
+    kind: entry
+    zone: Cloudflare enforcement
+  gateway:
+    label: Gateway policy
+    kind: boundary
+    zone: Cloudflare enforcement
+  tunnel:
+    label: Published route
+    kind: service
+    zone: Cloudflare enforcement
+  app:
+    label: Protected origin
+    kind: asset
+    zone: Resources
+  dest:
+    label: External destination
+    kind: asset
+    zone: Resources
 edges:
-  actor-admin: ["actor","admin"]
-  admin-account: ["admin","account"]
-  actor-access: ["actor","access"]
-  access-app: ["access","app"]
-  actor-device: ["actor","device"]
-  device-access: ["device","access"]
-  device-gateway: ["device","gateway"]
-  gateway-dest: ["gateway","dest"]
-  actor-tunnel: ["actor","tunnel"]
-  tunnel-access: ["tunnel","access"]
+  actor-admin: [actor, admin]
+  admin-account: [admin, account]
+  actor-access: [actor, access]
+  access-app: [access, app]
+  actor-device: [actor, device]
+  device-access: [device, access]
+  device-gateway: [device, gateway]
+  gateway-dest: [gateway, dest]
+  actor-tunnel: [actor, tunnel]
+  tunnel-access: [tunnel, access]
 threats:
   t1:
-    title: "Unapproved account administration"
-    impact: "An account identity with excessive authority can change security settings."
-    target: "account"
-    path: ["actor-admin","admin-account"]
-    mappings: ["T1078.004"]
+    title: Unapproved account administration
+    impact: An account identity with excessive authority can change security settings.
+    target: account
+    path: [actor-admin, admin-account]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
-    title: "Unapproved workforce application access"
-    impact: "A workforce identity outside the intended policy can reach a protected application."
-    target: "app"
-    path: ["actor-access","access-app"]
-    mappings: ["T1078.004"]
+    title: Unapproved workforce application access
+    impact: A workforce identity outside the intended policy can reach a protected application.
+    target: app
+    path: [actor-access, access-app]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t3:
-    title: "Access from an unmanaged device"
-    impact: "An unenrolled or noncompliant client can reach an application whose audience requires a managed endpoint."
-    target: "app"
-    path: ["actor-device","device-access","access-app"]
-    mappings: []
+    title: Access from an unmanaged device
+    impact: An unenrolled or noncompliant client can reach an application whose audience requires a managed endpoint.
+    target: app
+    path: [actor-device, device-access, access-app]
+    attack: []
+    atlas: []
   t4:
-    title: "Unfiltered outbound traffic"
-    impact: "An unmanaged route or ineffective Gateway rule can expose users to an unapproved destination."
-    target: "dest"
-    path: ["actor-device","device-gateway","gateway-dest"]
-    mappings: []
+    title: Unfiltered outbound traffic
+    impact: An unmanaged route or ineffective Gateway rule can expose users to an unapproved destination.
+    target: dest
+    path: [actor-device, device-gateway, gateway-dest]
+    attack: []
+    atlas: []
   t5:
-    title: "Disclosure in an inspected transfer"
-    impact: "Sensitive data can leave the organization when an applicable transfer escapes inspection or DLP action."
-    target: "dest"
-    path: ["actor-device","device-gateway","gateway-dest"]
-    mappings: []
+    title: Disclosure in an inspected transfer
+    impact: Sensitive data can leave the organization when an applicable transfer escapes inspection or DLP action.
+    target: dest
+    path: [actor-device, device-gateway, gateway-dest]
+    attack: []
+    atlas: []
   t6:
-    title: "Unprotected published origin"
-    impact: "A published hostname can expose an origin outside the approved Access audience."
-    target: "app"
-    path: ["actor-tunnel","tunnel-access","access-app"]
-    mappings: []
+    title: Unprotected published origin
+    impact: A published hostname can expose an origin outside the approved Access audience.
+    target: app
+    path: [actor-tunnel, tunnel-access, access-app]
+    attack: []
+    atlas: []
   t7:
-    title: "Unapproved public tunnel destination"
-    impact: "An endpoint can reach an unapproved temporary tunnel destination outside the organization's managed application inventory."
-    target: "dest"
-    path: ["actor-device","device-gateway","gateway-dest"]
-    mappings: []
+    title: Unapproved public tunnel destination
+    impact: An endpoint can reach an unapproved temporary tunnel destination outside the organization's managed application
+      inventory.
+    target: dest
+    path: [actor-device, device-gateway, gateway-dest]
+    attack: []
+    atlas: []
   t8:
-    title: "Excess API authority"
-    impact: "A broad API credential can change account resources outside the integration's remit."
-    target: "account"
-    path: ["actor-admin","admin-account"]
-    mappings: ["T1550.001"]
+    title: Excess API authority
+    impact: A broad API credential can change account resources outside the integration's remit.
+    target: account
+    path: [actor-admin, admin-account]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
 controls:
   '1.1':
     at: [access]
-    coverage: {t2: limits}
-    basis: "Binding the expected IdP to an Access application limits which identity sources can establish a session."
-    d3fend: ["D3-APA"]
+    coverage:
+      t2: limits
+    basis: Binding the expected IdP to an Access application limits which identity sources can establish a session.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/
-      configuration: "The account administrator reviews the application login methods and accepted IdP with its identity owner."
-      functional: "Match a prior Access login with the corresponding provider and identity assignment."
-      trigger: "On application or identity-provider changes."
-      failure: "An unapproved login method is accepted for the protected application."
-      unknown: "A configured provider at account level alone does not prove application selection."
+      configuration: The account administrator reviews the application login methods and accepted IdP with its identity owner.
+      functional: Match a prior Access login with the corresponding provider and identity assignment.
+      trigger: On application or identity-provider changes.
+      failure: An unapproved login method is accepted for the protected application.
+      unknown: A configured provider at account level alone does not prove application selection.
       status: gap
   '1.2':
     at: [access]
-    coverage: {t2: limits}
-    basis: "An Access policy can require MFA from the IdP or use independent MFA on the configured route."
-    d3fend: ["D3-MFA"]
+    coverage:
+      t2: limits
+    basis: An Access policy can require MFA from the IdP or use independent MFA on the configured route.
+    d3fend:
+    - id: D3-MFA
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/access-controls/policies/mfa-requirements/
-      configuration: "The account administrator records which mechanism and methods the application requires."
-      functional: "Reconcile a prior application decision with its factor evidence from the applicable provider or Access."
-      trigger: "After MFA method, provider or policy changes."
-      failure: "A covered application admits an identity without the required factor."
-      unknown: "Dashboard member 2FA or a provider login without method evidence cannot establish application MFA."
+      configuration: The account administrator records which mechanism and methods the application requires.
+      functional: Reconcile a prior application decision with its factor evidence from the applicable provider or Access.
+      trigger: After MFA method, provider or policy changes.
+      failure: A covered application admits an identity without the required factor.
+      unknown: Dashboard member 2FA or a provider login without method evidence cannot establish application MFA.
       status: gap
   '1.3':
     at: [device]
-    coverage: {t3: limits}
-    basis: "Device enrollment rules restrict who can register a client in the organization."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    basis: Device enrollment rules restrict who can register a client in the organization.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/deployment/device-enrollment/
-      configuration: "The account administrator reviews the enrollment population, identity conditions and administrative exceptions."
-      functional: "Match a dated enrollment decision to its approved identity and registered organization."
-      trigger: "After enrollment rule, client deployment or group changes."
-      failure: "A device is admitted under an unapproved enrollment identity."
-      unknown: "A client installation without registration does not prove enrollment."
+      configuration: The account administrator reviews the enrollment population, identity conditions and administrative exceptions.
+      functional: Match a dated enrollment decision to its approved identity and registered organization.
+      trigger: After enrollment rule, client deployment or group changes.
+      failure: A device is admitted under an unapproved enrollment identity.
+      unknown: A client installation without registration does not prove enrollment.
       status: gap
   '1.4':
     at: [admin]
-    coverage: {t1: limits}
-    basis: "Account roles and resource scopes bound administrative actions."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t1: limits
+    basis: Account roles and resource scopes bound administrative actions.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://developers.cloudflare.com/fundamentals/manage-members/roles/
-      configuration: "The account administrator compares member roles and scoped resources with the owner's approved assignments."
-      functional: "Match a prior account change to the acting member's role at that time."
-      trigger: "On account membership or role changes."
-      failure: "An effective role grants unapproved authority or resource scope."
-      unknown: "A role label without its scope and memberships is insufficient."
+      configuration: The account administrator compares member roles and scoped resources with the owner's approved assignments.
+      functional: Match a prior account change to the acting member's role at that time.
+      trigger: On account membership or role changes.
+      failure: An effective role grants unapproved authority or resource scope.
+      unknown: A role label without its scope and memberships is insufficient.
       status: gap
   '1.5':
     at: [admin]
-    coverage: {t8: limits}
-    basis: "Scoped tokens can limit permissions and resources compared with a user's Global API key."
-    d3fend: ["D3-APA"]
+    coverage:
+      t8: limits
+    basis: Scoped tokens can limit permissions and resources compared with a user's Global API key.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.cloudflare.com/fundamentals/api/get-started/keys/
-      configuration: "The account administrator records integration token scope, resource assignments and legacy-key dependencies without key material."
-      functional: "Correlate a known integration run with its scoped credential and application owner's migration record."
-      trigger: "On credential issuance, rotation or workload retirement."
-      failure: "A workload uses a Global API key or a token broader than its approval."
-      unknown: "New token existence cannot establish that old credentials are unused."
+      configuration: The account administrator records integration token scope, resource assignments and legacy-key dependencies
+        without key material.
+      functional: Correlate a known integration run with its scoped credential and application owner's migration record.
+      trigger: On credential issuance, rotation or workload retirement.
+      failure: A workload uses a Global API key or a token broader than its approval.
+      unknown: New token existence cannot establish that old credentials are unused.
       status: gap
   '1.6':
     at: [admin]
-    coverage: {t1: limits}
-    basis: "Account settings can require members to enable two-factor authentication."
-    d3fend: ["D3-MFA"]
+    coverage:
+      t1: limits
+    basis: Account settings can require members to enable two-factor authentication.
+    d3fend:
+    - id: D3-MFA
     monitoring:
       source: https://developers.cloudflare.com/api/resources/accounts/methods/get/
-      configuration: "The account administrator compares settings.enforce_twofactor for the selected account with a required-2FA baseline."
-      functional: "Review existing member enrollment and applicable sign-in evidence separately from the account flag."
-      trigger: "After a member enforcement or account ownership change."
-      failure: "The selected account returns an explicit false for the required setting."
-      unknown: "An omitted optional flag, wrong account or unsuccessful read is inconclusive. The flag does not identify the user's factor."
+      configuration: The account administrator compares settings.enforce_twofactor for the selected account with a required-2FA
+        baseline.
+      functional: Review existing member enrollment and applicable sign-in evidence separately from the account flag.
+      trigger: After a member enforcement or account ownership change.
+      failure: The selected account returns an explicit false for the required setting.
+      unknown: An omitted optional flag, wrong account or unsuccessful read is inconclusive. The flag does not identify the
+        user's factor.
       status: pack
       technique: monitor-cloudflare-1-6-member-2fa
   '2.1':
     at: [access]
-    coverage: {t2: limits}
-    basis: "Access rules determine which identities match the configured application action."
-    d3fend: ["D3-APA"]
+    coverage:
+      t2: limits
+    basis: Access rules determine which identities match the configured application action.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/access-controls/policies/
-      configuration: "The account administrator compares Include, Require, Exclude and applicable bypass policies against the intended audience."
-      functional: "Match an existing application decision with the policy ID and applicable identity context."
-      trigger: "On policy reordering, new routes or group changes."
-      failure: "An unapproved identity or bypass applies to the protected application."
-      unknown: "A single allow rule does not establish the net effect of the complete policy set."
+      configuration: The account administrator compares Include, Require, Exclude and applicable bypass policies against the
+        intended audience.
+      functional: Match an existing application decision with the policy ID and applicable identity context.
+      trigger: On policy reordering, new routes or group changes.
+      failure: An unapproved identity or bypass applies to the protected application.
+      unknown: A single allow rule does not establish the net effect of the complete policy set.
       status: gap
   '2.2':
     at: [access]
-    coverage: {t3: limits}
-    basis: "A required client condition narrows application access to the configured client population."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    basis: A required client condition narrows application access to the configured client population.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/access-controls/policies/common-policies/
-      configuration: "The account administrator reviews the required WARP or organization-specific client condition with the protected application's owner."
-      functional: "Correlate an existing Access decision with client registration and connection evidence for that request."
-      trigger: "On application access or client enrollment changes."
-      failure: "The policy accepts a client outside the approved managed population."
-      unknown: "Connection to WARP alone cannot identify organization ownership without registration evidence."
+      configuration: The account administrator reviews the required WARP or organization-specific client condition with the
+        protected application's owner.
+      functional: Correlate an existing Access decision with client registration and connection evidence for that request.
+      trigger: On application access or client enrollment changes.
+      failure: The policy accepts a client outside the approved managed population.
+      unknown: Connection to WARP alone cannot identify organization ownership without registration evidence.
       status: gap
   '2.3':
     at: [access]
-    coverage: {t3: limits}
-    basis: "Requiring a posture check can exclude devices whose reported state fails the selected condition."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    basis: Requiring a posture check can exclude devices whose reported state fails the selected condition.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/reusable-components/posture-checks/
-      configuration: "The account administrator records platform applicability, configured posture checks and their application-policy binding."
-      functional: "Match a prior posture result and its age to the decision for the same device and application."
-      trigger: "After posture rule, polling or platform changes."
-      failure: "A policy admits a device despite a current failing required check."
-      unknown: "Missing updates, unsupported devices or mismatched timestamps leave device state unknown."
+      configuration: The account administrator records platform applicability, configured posture checks and their application-policy
+        binding.
+      functional: Match a prior posture result and its age to the decision for the same device and application.
+      trigger: After posture rule, polling or platform changes.
+      failure: A policy admits a device despite a current failing required check.
+      unknown: Missing updates, unsupported devices or mismatched timestamps leave device state unknown.
       status: gap
   '2.4':
     at: [access]
-    coverage: {t2: limits}
-    basis: "Access for Infrastructure can authorize SSH targets and users using short-lived certificates."
-    d3fend: ["D3-APA"]
+    coverage:
+      t2: limits
+    basis: Access for Infrastructure can authorize SSH targets and users using short-lived certificates.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/use-cases/ssh/ssh-infrastructure-access/
-      configuration: "The account administrator reviews target criteria, permitted usernames and remaining direct SSH trust with the infrastructure owner."
-      functional: "Correlate an existing Access decision and corresponding target-side SSH session metadata."
-      trigger: "On target, certificate trust or legacy-key changes."
-      failure: "A retained direct sign-in route bypasses the approved target or username constraint."
-      unknown: "Certificate issuance alone cannot establish target acceptance or removal of old keys."
+      configuration: The account administrator reviews target criteria, permitted usernames and remaining direct SSH trust
+        with the infrastructure owner.
+      functional: Correlate an existing Access decision and corresponding target-side SSH session metadata.
+      trigger: On target, certificate trust or legacy-key changes.
+      failure: A retained direct sign-in route bypasses the approved target or username constraint.
+      unknown: Certificate issuance alone cannot establish target acceptance or removal of old keys.
       status: gap
   '2.5':
     at: [access]
-    coverage: {t2: limits}
-    basis: "A user-risk requirement can constrain a decision when that signal is available for the user."
-    d3fend: ["D3-APA"]
+    coverage:
+      t2: limits
+    basis: A user-risk requirement can constrain a decision when that signal is available for the user.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/team-and-resources/users/risk-score/
-      configuration: "The account administrator records the entitled risk signal, threshold and applicable Access rule."
-      functional: "Match an existing user's dated risk state with a subsequent applicable policy decision."
-      trigger: "On signal, threshold or policy changes."
-      failure: "The applicable policy admits a risk level excluded by its approved threshold."
-      unknown: "A current score cannot prove the score at the time of an older session."
+      configuration: The account administrator records the entitled risk signal, threshold and applicable Access rule.
+      functional: Match an existing user's dated risk state with a subsequent applicable policy decision.
+      trigger: On signal, threshold or policy changes.
+      failure: The applicable policy admits a risk level excluded by its approved threshold.
+      unknown: A current score cannot prove the score at the time of an older session.
       status: gap
   '3.1':
     at: [gateway]
-    coverage: {t4: limits}
-    basis: "DNS policies govern queries sent through Gateway for matching names or categories."
-    d3fend: ["D3-OTF"]
+    coverage:
+      t4: limits
+    basis: DNS policies govern queries sent through Gateway for matching names or categories.
+    d3fend:
+    - id: D3-OTF
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/traffic-controls/get-started/dns/
-      configuration: "The account administrator checks resolver coverage, rule precedence and actions for intended categories."
-      functional: "Reconcile an existing Gateway DNS decision with its queried category and effective policy."
-      trigger: "On resolver rollout or DNS category changes."
-      failure: "A query routed through Gateway matches an unapproved allow for a prohibited category."
-      unknown: "Direct-IP traffic or an alternate resolver supplies no DNS-filtering evidence."
+      configuration: The account administrator checks resolver coverage, rule precedence and actions for intended categories.
+      functional: Reconcile an existing Gateway DNS decision with its queried category and effective policy.
+      trigger: On resolver rollout or DNS category changes.
+      failure: A query routed through Gateway matches an unapproved allow for a prohibited category.
+      unknown: Direct-IP traffic or an alternate resolver supplies no DNS-filtering evidence.
       status: gap
   '3.2':
     at: [gateway]
-    coverage: {t4: limits}
-    basis: "HTTP policies can act on matching requests when proxy and applicable TLS inspection are in place."
-    d3fend: ["D3-OTF"]
+    coverage:
+      t4: limits
+    basis: HTTP policies can act on matching requests when proxy and applicable TLS inspection are in place.
+    d3fend:
+    - id: D3-OTF
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/traffic-controls/get-started/http/
-      configuration: "The account administrator records proxy coverage, inspection exceptions and the HTTP action for the selected destination class."
-      functional: "Compare a historical HTTP decision with the inspected request's policy and action, omitting URLs with personal data."
-      trigger: "On proxy, trust certificate or inspection exception changes."
-      failure: "An in-scope inspected request matches an unintended allow."
-      unknown: "An encrypted, uninspected request cannot establish content-level filtering."
+      configuration: The account administrator records proxy coverage, inspection exceptions and the HTTP action for the selected
+        destination class.
+      functional: Compare a historical HTTP decision with the inspected request's policy and action, omitting URLs with personal
+        data.
+      trigger: On proxy, trust certificate or inspection exception changes.
+      failure: An in-scope inspected request matches an unintended allow.
+      unknown: An encrypted, uninspected request cannot establish content-level filtering.
       status: gap
   '3.3':
     at: [gateway]
-    coverage: {t4: limits}
-    basis: "Network rules can restrict matching destinations, ports and protocols for traffic routed through Gateway."
-    d3fend: ["D3-OTF"]
+    coverage:
+      t4: limits
+    basis: Network rules can restrict matching destinations, ports and protocols for traffic routed through Gateway.
+    d3fend:
+    - id: D3-OTF
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/traffic-controls/network-policies/
-      configuration: "The account administrator reviews the effective network policy order, transport coverage and approved destination ranges."
-      functional: "Match an existing network-session decision with the relevant port, protocol and policy."
-      trigger: "On routing, transport or network-rule changes."
-      failure: "A prohibited destination or port is allowed for the covered session."
-      unknown: "A DNS result or HTTP log cannot establish the network-layer decision."
+      configuration: The account administrator reviews the effective network policy order, transport coverage and approved
+        destination ranges.
+      functional: Match an existing network-session decision with the relevant port, protocol and policy.
+      trigger: On routing, transport or network-rule changes.
+      failure: A prohibited destination or port is allowed for the covered session.
+      unknown: A DNS result or HTTP log cannot establish the network-layer decision.
       status: gap
   '3.4':
     at: [gateway]
-    coverage: {t4: limits}
-    basis: "Isolation can move supported browsing to a remote browser session for the selected audience."
+    coverage:
+      t4: limits
+    basis: Isolation can move supported browsing to a remote browser session for the selected audience.
     d3fend: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/remote-browser-isolation/setup/
-      configuration: "The account administrator records isolation entitlement, matching traffic policy and client coverage."
-      functional: "Review a prior isolation session outcome for a destination required to open remotely."
-      trigger: "After changes to isolation routing or supported browsers."
-      failure: "A covered destination was opened locally despite a required isolation policy."
-      unknown: "A matching category without session evidence does not show remote rendering."
+      configuration: The account administrator records isolation entitlement, matching traffic policy and client coverage.
+      functional: Review a prior isolation session outcome for a destination required to open remotely.
+      trigger: After changes to isolation routing or supported browsers.
+      failure: A covered destination was opened locally despite a required isolation policy.
+      unknown: A matching category without session evidence does not show remote rendering.
       status: gap
   '3.5':
     at: [gateway]
-    coverage: {t5: limits}
-    basis: "A DLP profile bound to an applicable HTTP policy can act on matching inspected content."
-    d3fend: ["D3-OTF"]
+    coverage:
+      t5: limits
+    basis: A DLP profile bound to an applicable HTTP policy can act on matching inspected content.
+    d3fend:
+    - id: D3-OTF
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/data-loss-prevention/
-      configuration: "The account administrator checks the required profile entries, inspection coverage, action and exemptions."
-      functional: "Review a pre-existing redacted DLP decision and its profile/action metadata without retaining matched content."
-      trigger: "After profile edits, inspection exceptions or policy changes."
-      failure: "A required DLP profile is unbound or its effective action permits a prohibited transfer."
-      unknown: "A profile definition or no recorded matches cannot establish coverage of unreadable content."
+      configuration: The account administrator checks the required profile entries, inspection coverage, action and exemptions.
+      functional: Review a pre-existing redacted DLP decision and its profile/action metadata without retaining matched content.
+      trigger: After profile edits, inspection exceptions or policy changes.
+      failure: A required DLP profile is unbound or its effective action permits a prohibited transfer.
+      unknown: A profile definition or no recorded matches cannot establish coverage of unreadable content.
       status: gap
   '4.1':
     at: [device]
-    coverage: {t4: limits}
-    basis: "Device profiles determine client mode and which traffic reaches the security service."
-    d3fend: ["D3-APA"]
+    coverage:
+      t4: limits
+    basis: Device profiles determine client mode and which traffic reaches the security service.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/configure/settings/
-      configuration: "The account administrator compares selectors, effective profile and client mode with the fleet assignment."
-      functional: "Reconcile an existing endpoint status report with a Gateway record for its expected route."
-      trigger: "After device profile, mode or assignment changes."
-      failure: "A covered endpoint receives a mode that omits its required traffic layer."
-      unknown: "A dashboard default does not prove the profile applied to a specific client."
+      configuration: The account administrator compares selectors, effective profile and client mode with the fleet assignment.
+      functional: Reconcile an existing endpoint status report with a Gateway record for its expected route.
+      trigger: After device profile, mode or assignment changes.
+      failure: A covered endpoint receives a mode that omits its required traffic layer.
+      unknown: A dashboard default does not prove the profile applied to a specific client.
       status: gap
   '4.2':
     at: [device]
-    coverage: {t4: limits}
-    basis: "Locking the client switch limits users' ability to disconnect through the supported client interface."
-    d3fend: ["D3-APA"]
+    coverage:
+      t4: limits
+    basis: Locking the client switch limits users' ability to disconnect through the supported client interface.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/configure/settings/
-      configuration: "The account administrator records the assigned lock setting and permitted temporary disconnect exceptions."
-      functional: "Review an existing client status or approved exception during the relevant enforcement window."
-      trigger: "On lock, override or fleet policy changes."
-      failure: "A user receives an unauthorized disconnect option under the applied profile."
-      unknown: "A locked switch does not establish continuous connectivity during outages."
+      configuration: The account administrator records the assigned lock setting and permitted temporary disconnect exceptions.
+      functional: Review an existing client status or approved exception during the relevant enforcement window.
+      trigger: On lock, override or fleet policy changes.
+      failure: A user receives an unauthorized disconnect option under the applied profile.
+      unknown: A locked switch does not establish continuous connectivity during outages.
       status: gap
   '4.3':
     at: [device]
-    coverage: {t4: limits}
-    basis: "Split Tunnel mode and entries decide which destination traffic is routed through the client."
-    d3fend: ["D3-APA"]
+    coverage:
+      t4: limits
+    basis: Split Tunnel mode and entries decide which destination traffic is routed through the client.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.cloudflare.com/learning-paths/replace-vpn/configure-device-agent/split-tunnel-settings/
-      configuration: "The account administrator reconciles Include or Exclude mode and effective ranges with the approved routing map."
-      functional: "Compare a prior client route observation with Gateway visibility for an in-scope destination."
-      trigger: "On subnet, domain or tunnel-mode changes."
-      failure: "A required destination falls outside the effective protected route."
-      unknown: "DNS resolution alone does not establish the packet route."
+      configuration: The account administrator reconciles Include or Exclude mode and effective ranges with the approved routing
+        map.
+      functional: Compare a prior client route observation with Gateway visibility for an in-scope destination.
+      trigger: On subnet, domain or tunnel-mode changes.
+      failure: A required destination falls outside the effective protected route.
+      unknown: DNS resolution alone does not establish the packet route.
       status: gap
   '5.1':
     at: [tunnel]
-    coverage: {t6: limits}
-    basis: "A named Tunnel permits an outbound connector to reach Cloudflare. Origin restrictions must separately close direct ingress."
-    d3fend: ["D3-ITF"]
+    coverage:
+      t6: limits
+    basis: A named Tunnel permits an outbound connector to reach Cloudflare. Origin restrictions must separately close direct
+      ingress.
+    d3fend:
+    - id: D3-ITF
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/
-      configuration: "The account administrator compares published hostnames, connector ownership and origin reachability boundaries with approved services."
-      functional: "Review prior connector status and an existing origin request via the approved ingress path."
-      trigger: "After connector rotation, origin migration or hostname changes."
-      failure: "An unintended hostname or direct public origin path remains available."
-      unknown: "A healthy connector does not prove direct origin access is closed."
+      configuration: The account administrator compares published hostnames, connector ownership and origin reachability boundaries
+        with approved services.
+      functional: Review prior connector status and an existing origin request via the approved ingress path.
+      trigger: After connector rotation, origin migration or hostname changes.
+      failure: An unintended hostname or direct public origin path remains available.
+      unknown: A healthy connector does not prove direct origin access is closed.
       status: gap
   '5.2':
     at: [access]
-    coverage: {t6: limits}
-    basis: "An Access application bound to the published hostname can restrict the audience of the tunneled service."
-    d3fend: ["D3-APA"]
+    coverage:
+      t6: limits
+    basis: An Access application bound to the published hostname can restrict the audience of the tunneled service.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/
-      configuration: "The account administrator reviews hostname and path matching, Access action and any origin-side validation requirement."
-      functional: "Match an existing Access decision with the corresponding hostname and origin request metadata."
-      trigger: "After route, wildcard or Access application changes."
-      failure: "A published route lacks its required effective identity policy."
-      unknown: "A tunnel route alone supplies no evidence of end-user authorization."
+      configuration: The account administrator reviews hostname and path matching, Access action and any origin-side validation
+        requirement.
+      functional: Match an existing Access decision with the corresponding hostname and origin request metadata.
+      trigger: After route, wildcard or Access application changes.
+      failure: A published route lacks its required effective identity policy.
+      unknown: A tunnel route alone supplies no evidence of end-user authorization.
       status: gap
   '5.3':
     at: [gateway]
-    coverage: {t7: limits}
-    basis: "A corporate egress rule can limit use of temporary trycloudflare.com destinations without classifying every tunnel as malicious."
-    d3fend: ["D3-OTF"]
+    coverage:
+      t7: limits
+    basis: A corporate egress rule can limit use of temporary trycloudflare.com destinations without classifying every tunnel
+      as malicious.
+    d3fend:
+    - id: D3-OTF
     monitoring:
       source: https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/
-      configuration: "The account administrator compares approved exceptions and Gateway destination rules with the vendor's Quick Tunnel hostname namespace."
-      functional: "Review an existing scoped DNS or HTTP decision for that namespace and its exception disposition."
-      trigger: "On exception changes or discovery of new corporate use."
-      failure: "A covered temporary tunnel destination is allowed outside an approved exception."
-      unknown: "Random hostnames alone do not establish malicious intent, and off-network clients can be outside Gateway."
+      configuration: The account administrator compares approved exceptions and Gateway destination rules with the vendor's
+        Quick Tunnel hostname namespace.
+      functional: Review an existing scoped DNS or HTTP decision for that namespace and its exception disposition.
+      trigger: On exception changes or discovery of new corporate use.
+      failure: A covered temporary tunnel destination is allowed outside an approved exception.
+      unknown: Random hostnames alone do not establish malicious intent, and off-network clients can be outside Gateway.
       status: gap
   '6.1':
     at: [gateway]
-    coverage: {t4: detects}
-    basis: "Gateway activity logs expose supported policy decisions for review and downstream reconciliation."
+    coverage:
+      t4: detects
+    basis: Gateway activity logs expose supported policy decisions for review and downstream reconciliation.
     d3fend: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/insights/logs/dashboard-logs/gateway-logs/
-      configuration: "The account administrator records enabled DNS, network and HTTP logging scope, policy filters and available retention."
-      functional: "Match a known policy decision to the corresponding activity record and downstream copy when export is required."
-      trigger: "On log filtering, retention or sink changes and at delivery review."
-      failure: "An expected supported event is absent from a complete retained interval after the delivery window."
-      unknown: "Logging only blocked events, missing retention or an unrouted client precludes conclusions about all traffic."
+      configuration: The account administrator records enabled DNS, network and HTTP logging scope, policy filters and available
+        retention.
+      functional: Match a known policy decision to the corresponding activity record and downstream copy when export is required.
+      trigger: On log filtering, retention or sink changes and at delivery review.
+      failure: An expected supported event is absent from a complete retained interval after the delivery window.
+      unknown: Logging only blocked events, missing retention or an unrouted client precludes conclusions about all traffic.
       status: gap
 guide_gaps:
-  - "The member 2FA setting does not establish which authentication method a member uses. Gateway decisions cover traffic actually routed to Cloudflare."
+- The member 2FA setting does not establish which authentication method a member uses. Gateway decisions cover traffic actually
+  routed to Cloudflare.

@@ -1,12 +1,8 @@
-scope: Freshservice agent and integration identities, service desk boundaries, asset-related tickets, changes and audit
-  evidence.
+scope: Freshservice agent and integration identities, service desk boundaries, asset-related tickets, changes and audit evidence.
 caveats:
-- Verify plan, workspace and service-desk edition. The examples use Freshservice agent records and scoped change data,
-  with reviewer-supplied duties and workspace provenance.
-zones:
-- Caller
-- Control boundary
-- Product
+- Verify plan, workspace and service-desk edition. The examples use Freshservice agent records and scoped change data, with
+  reviewer-supplied duties and workspace provenance.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Operator outside approved duties
@@ -73,107 +69,67 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
 threats:
   t1:
     title: An unintended session remains usable
     impact: A session outside the approved authentication or network policy can expose the service desk.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A delegated identity has excess permissions
     impact: An agent or integration can process records beyond its assigned duties.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A sensitive ticket is routed to an unintended group
     impact: Asset information in the ticket can reach agents beyond its authorized group.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: A change advances without the required decision
     impact: An unapproved change can affect managed services.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: A settings change escapes review
     impact: A missing or misattributed event can delay discovery of an unauthorized change.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Agent SSO and the applicable factor policy narrow access to the workspace.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://support.freshservice.com/support/solutions/articles/224085-security-settings-for-multi-portal-set-up
       configuration: The identity owner records the assigned agent login policy, IdP MFA and exceptions for each affected
@@ -185,53 +141,50 @@ controls:
         was verified here.
       status: gap
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Assigned agent roles and assignment_scope constrain which duties an agent can exercise.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://api.freshservice.com/#view_an_agent
-      configuration: The access owner compares one agent’s full role list, assignment scopes and specified groups with
-        approved duties. The documented read uses freshservice.agents.manage.
+      configuration: The access owner compares one agent’s full role list, assignment scopes and specified groups with approved
+        duties. The documented read uses freshservice.agents.manage.
       functional: Check an existing agent action against permissions attached to that role at the time.
       trigger: After role changes and monthly.
       failure: An observed role, scope or specified group differs from the approved assignment.
-      unknown: A role ID omits its permission definition. Multi-workspace access and MSP-specific membership require
-        independent evidence.
+      unknown: A role ID omits its permission definition. Multi-workspace access and MSP-specific membership require independent
+        evidence.
       status: pack
       technique: monitor-freshservice-1-2-agent-roles
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Service Desk Security controls define session, network and portal boundaries.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://support.freshservice.com/support/solutions/articles/224085-security-settings-for-multi-portal-set-up
-      configuration: The administrator records the applicable global timeout, network restriction, local password policy
-        and SSL settings across portals.
+      configuration: The administrator records the applicable global timeout, network restriction, local password policy and
+        SSL settings across portals.
       functional: Review existing timeout or network decision evidence for the specified portal and session class.
       trigger: On workspace creation and after security setting edits.
       failure: A covered portal or session is governed by a weaker setting than approved.
-      unknown: No complete typed export of the four settings was verified. A single portal screenshot cannot establish
-        account coverage.
+      unknown: No complete typed export of the four settings was verified. A single portal screenshot cannot establish account
+        coverage.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: An agent’s API access inherits its authority, making account ownership and retirement material.
     d3fend: []
     monitoring:
       source: https://api.freshservice.com/#authentication
-      configuration: The integration owner records purpose, owner, authorized operations and retirement date of each
-        key-backed integration without collecting key material.
+      configuration: The integration owner records purpose, owner, authorized operations and retirement date of each key-backed
+        integration without collecting key material.
       functional: Reconcile retained integration activity to the owning agent’s active duties and retirement decision.
       trigger: At integration changes and immediately after owner departure.
       failure: A retired owner’s integration remains in use beyond its approved end date.
@@ -239,17 +192,16 @@ controls:
         was verified.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: OAuth scopes bound the permissions requested by an installed integration.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developers.freshworks.com/docs/app-sdk/v3.0/common/advanced-interfaces/oauth/
-      configuration: The app owner records the installed authorization, grant scopes and authorized workspaces from the
-        integration review.
+      configuration: The app owner records the installed authorization, grant scopes and authorized workspaces from the integration
+        review.
       functional: Compare recorded app activity to its approved purpose and the grant effective at that time.
       trigger: On install, consent changes and quarterly.
       failure: An installed grant requests or retains a scope outside its approved purpose.
@@ -257,35 +209,33 @@ controls:
         was not verified.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Ticket group assignment helps limit access to asset-related ticket data where agent visibility is group-scoped.
     d3fend: []
     monitoring:
       source: https://api.freshservice.com/#view_a_ticket
-      configuration: The asset owner identifies an asset-related ticket and approves its handling group. Retain only
-        the ticket ID and group ID.
+      configuration: The asset owner identifies an asset-related ticket and approves its handling group. Retain only the ticket
+        ID and group ID.
       functional: Review a retained access decision for the ticket and separately review CMDB visibility for the associated
         asset class.
       trigger: After ticket routing or asset visibility changes and monthly.
       failure: The sampled ticket is assigned outside its approved group.
-      unknown: Assignment alone omits effective agent permissions and CMDB visibility. A redacted ticket read cannot
-        establish protection of the entire asset inventory.
+      unknown: Assignment alone omits effective agent permissions and CMDB visibility. A redacted ticket read cannot establish
+        protection of the entire asset inventory.
       status: pack
       technique: monitor-freshservice-3-1-ticket-group
   '3.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: An identifiable CAB approval records a decision for one change.
     d3fend: []
     monitoring:
       source: https://api.freshservice.com/#list_all_change_approvals
-      configuration: The change owner records the required workflow, approver group and precise approval ID; retain the
-        scoped change approval response.
+      configuration: The change owner records the required workflow, approver group and precise approval ID; retain the scoped
+        change approval response.
       functional: Compare the observed decision for that group and approval with the authorized change record and implementation
         time.
       trigger: At implementation and after CAB workflow edits.
@@ -294,23 +244,22 @@ controls:
       status: pack
       technique: monitor-freshservice-3-2-change-approval
   '4.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: Matching a change to a known audit row can detect conflicting or incomplete case evidence.
     d3fend: []
     monitoring:
       source: https://api.freshservice.com/#list_audit_logs
-      configuration: The audit custodian verifies the role, freshservice.audit_log.view permission, tenant, workspace
-        and retained request filters.
-      functional: Compare a recorded agent change at a known time with its action in the completed scoped query. Redact
-        names, IPs and changed values.
+      configuration: The audit custodian verifies the role, freshservice.audit_log.view permission, tenant, workspace and
+        retained request filters.
+      functional: Compare a recorded agent change at a known time with its action in the completed scoped query. Redact names,
+        IPs and changed values.
       trigger: Weekly and at incident review.
       failure: The uniquely matched event records a different action from the change register.
       unknown: Missing pages, ambiguous timestamps and missing rows cannot establish successful delivery or retention.
       status: pack
       technique: monitor-freshservice-4-1-agent-audit-action
 guide_gaps:
-- The API documents a separate bulk audit export delivered by webhook. The guide has no numbered control for protecting
-  that export destination.
+- The API documents a separate bulk audit export delivered by webhook. The guide has no numbered control for protecting that
+  export destination.

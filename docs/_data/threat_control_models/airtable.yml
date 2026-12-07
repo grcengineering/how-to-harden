@@ -1,302 +1,386 @@
-scope: "Business and Enterprise Scale identity, base collaboration and enterprise administration. IP restrictions require vendor enablement; enterprise audit access and retention features are edition dependent."
+scope: Business and Enterprise Scale identity, base collaboration and enterprise administration. IP restrictions require vendor
+  enablement; enterprise audit access and retention features are edition dependent.
 caveats:
-  - "Enterprise user captures require enterprise.user:read and the corresponding admin access. Include collaborations for grant checks. The super-admin flag requires Enterprise Hub. Audit observations require enterprise.auditLogs:read. Keep only scoped IDs and the reviewed fields."
-  - "The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration and independent outcome. A pack verdict covers only its named capture."
-zones: ["Caller","Airtable","Company data"]
+- Enterprise user captures require enterprise.user:read and the corresponding admin access. Include collaborations for grant
+  checks. The super-admin flag requires Enterprise Hub. Audit observations require enterprise.auditLogs:read. Keep only scoped
+  IDs and the reviewed fields.
+- The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration
+  and independent outcome. A pack verdict covers only its named capture.
+zones: [Caller, Airtable, Company data]
 nodes:
-  actor: {label: "Outside approval", kind: actor, zone: "Caller"}
-  login: {label: "Workforce login", kind: entry, zone: "Airtable"}
-  member: {label: "Managed identity", kind: identity, zone: "Airtable"}
-  grant: {label: "Collaboration grant", kind: boundary, zone: "Airtable"}
-  api: {label: "Integration authority", kind: identity, zone: "Airtable"}
-  share: {label: "Release boundary", kind: boundary, zone: "Airtable"}
-  base: {label: "Base records", kind: asset, zone: "Company data"}
-  admin: {label: "Enterprise settings", kind: asset, zone: "Company data"}
+  actor:
+    label: Outside approval
+    kind: actor
+    zone: Caller
+  login:
+    label: Workforce login
+    kind: entry
+    zone: Airtable
+  member:
+    label: Managed identity
+    kind: identity
+    zone: Airtable
+  grant:
+    label: Collaboration grant
+    kind: boundary
+    zone: Airtable
+  api:
+    label: Integration authority
+    kind: identity
+    zone: Airtable
+  share:
+    label: Release boundary
+    kind: boundary
+    zone: Airtable
+  base:
+    label: Base records
+    kind: asset
+    zone: Company data
+  admin:
+    label: Enterprise settings
+    kind: asset
+    zone: Company data
 edges:
-  actor-login: ["actor","login"]
-  login-member: ["login","member"]
-  member-grant: ["member","grant"]
-  grant-base: ["grant","base"]
-  actor-grant: ["actor","grant"]
-  actor-share: ["actor","share"]
-  share-base: ["share","base"]
-  actor-api: ["actor","api"]
-  api-base: ["api","base"]
-  actor-member: ["actor","member"]
-  member-admin: ["member","admin"]
+  actor-login: [actor, login]
+  login-member: [login, member]
+  member-grant: [member, grant]
+  grant-base: [grant, base]
+  actor-grant: [actor, grant]
+  actor-share: [actor, share]
+  share-base: [share, base]
+  actor-api: [actor, api]
+  api-base: [api, base]
+  actor-member: [actor, member]
+  member-admin: [member, admin]
 threats:
   t1:
-    title: "Unmanaged workforce access"
-    impact: "An unmanaged identity or session retains access to company bases."
+    title: Unmanaged workforce access
+    impact: An unmanaged identity or session retains access to company bases.
     target: base
-    path: ["actor-login","login-member","member-grant","grant-base"]
-    mappings: ["T1078.004"]
+    path: [actor-login, login-member, member-grant, grant-base]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
-    title: "Excess collaboration"
-    impact: "A member or guest can see records beyond the approved workspace or interface audience."
+    title: Excess collaboration
+    impact: A member or guest can see records beyond the approved workspace or interface audience.
     target: base
-    path: ["actor-grant","grant-base"]
-    mappings: ["T1213"]
+    path: [actor-grant, grant-base]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
   t3:
-    title: "Unapproved release"
-    impact: "Public links and export features can move base records beyond their intended audience."
+    title: Unapproved release
+    impact: Public links and export features can move base records beyond their intended audience.
     target: base
-    path: ["actor-share","share-base"]
-    mappings: []
+    path: [actor-share, share-base]
+    attack: []
+    atlas: []
   t4:
-    title: "Unapproved processing"
-    impact: "An integration or AI feature can process base data beyond its approved remit."
+    title: Unapproved processing
+    impact: An integration or AI feature can process base data beyond its approved remit.
     target: base
-    path: ["actor-api","api-base"]
-    mappings: ["T1550.001"]
+    path: [actor-api, api-base]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
   t5:
-    title: "Excess enterprise authority"
-    impact: "An administrator can change organization settings outside their delegated remit."
+    title: Excess enterprise authority
+    impact: An administrator can change organization settings outside their delegated remit.
     target: admin
-    path: ["actor-member","member-admin"]
-    mappings: ["T1078.004"]
+    path: [actor-member, member-admin]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
-    basis: "Required SSO binds a managed user's sign-in to the enterprise identity provider."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    basis: Required SSO binds a managed user's sign-in to the enterprise identity provider.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://airtable.com/developers/web/api/get-user-by-id
-      configuration: "For one approved human on a claimed domain, compare isSsoRequired with the required setting."
-      functional: "Match a dated SAML authentication for that member to the Airtable sign-in route."
-      trigger: "After provider or domain changes."
-      failure: "The selected managed member does not require SSO."
-      unknown: "SSO availability or a successful IdP transaction does not prove that every account requires SSO."
+      configuration: For one approved human on a claimed domain, compare isSsoRequired with the required setting.
+      functional: Match a dated SAML authentication for that member to the Airtable sign-in route.
+      trigger: After provider or domain changes.
+      failure: The selected managed member does not require SSO.
+      unknown: SSO availability or a successful IdP transaction does not prove that every account requires SSO.
       status: pack
       technique: monitor-airtable-1-1-user-sso
   '1.2':
     at: [login]
-    coverage: {t1: limits}
-    basis: "Native 2FA enrollment is visible per user for password-based login."
-    d3fend: ["D3-MFA"]
+    coverage:
+      t1: limits
+    basis: Native 2FA enrollment is visible per user for password-based login.
+    d3fend:
+    - id: D3-MFA
     monitoring:
       source: https://airtable.com/developers/web/api/get-user-by-id
-      configuration: "Review isTwoFactorAuthEnabled for a human approved for native password login. Independently check the targeted enforcement population."
-      functional: "Review existing second-factor evidence for that login route without factor details."
-      trigger: "On enforcement or login-route changes."
-      failure: "Native enrollment is false for a user who requires it."
-      unknown: "An SSO-only member needs separate upstream MFA evidence."
+      configuration: Review isTwoFactorAuthEnabled for a human approved for native password login. Independently check the
+        targeted enforcement population.
+      functional: Review existing second-factor evidence for that login route without factor details.
+      trigger: On enforcement or login-route changes.
+      failure: Native enrollment is false for a user who requires it.
+      unknown: An SSO-only member needs separate upstream MFA evidence.
       status: pack
       technique: monitor-airtable-1-2-native-factor
   '1.3':
     at: [member]
-    coverage: {t1: limits}
-    basis: "Provisioning synchronizes the workforce lifecycle with managed Airtable users."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t1: limits
+    basis: Provisioning synchronizes the workforce lifecycle with managed Airtable users.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://airtable.com/developers/web/api/get-user-by-id
-      configuration: "Compare the state of a selected managed leaver with an approved deactivation decision."
-      functional: "Reconcile the dated directory action and Airtable account transition within the offboarding window."
-      trigger: "After offboarding or directory mapping changes."
-      failure: "The expected deactivated user is still provisioned."
-      unknown: "User state alone cannot establish that SCIM performed the change."
+      configuration: Compare the state of a selected managed leaver with an approved deactivation decision.
+      functional: Reconcile the dated directory action and Airtable account transition within the offboarding window.
+      trigger: After offboarding or directory mapping changes.
+      failure: The expected deactivated user is still provisioned.
+      unknown: User state alone cannot establish that SCIM performed the change.
       status: pack
       technique: monitor-airtable-1-3-leaver-state
   '2.1':
     at: [login]
-    coverage: {t1: limits}
-    basis: "DNS verification and federation establish which email domains the enterprise can manage."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    basis: DNS verification and federation establish which email domains the enterprise can manage.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://support.airtable.com/docs/airtable-domain-federation-and-verification
-      configuration: "Record verified domain ownership and the federation mode for each approved domain."
-      functional: "Match an existing user on the domain with its managed-account disposition."
-      trigger: "On domain acquisition, transfer or federation change."
-      failure: "An approved workforce domain remains outside its required federation mode."
-      unknown: "DNS ownership alone does not establish account migration or sign-in enforcement."
+      configuration: Record verified domain ownership and the federation mode for each approved domain.
+      functional: Match an existing user on the domain with its managed-account disposition.
+      trigger: On domain acquisition, transfer or federation change.
+      failure: An approved workforce domain remains outside its required federation mode.
+      unknown: DNS ownership alone does not establish account migration or sign-in enforcement.
       status: gap
   '2.2':
     at: [login]
-    coverage: {t1: limits}
-    basis: "Fixed web session length bounds the time before a browser must reauthenticate."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    basis: Fixed web session length bounds the time before a browser must reauthenticate.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
-      configuration: "Review the fixed web-session duration against the organization's approved maximum."
-      functional: "Compare an existing browser session's elapsed lifetime and reauthentication event."
-      trigger: "On browser policy changes."
-      failure: "The configured duration exceeds the approved maximum."
-      unknown: "Mobile sessions or idle time alone cannot establish fixed web-session expiry."
+      configuration: Review the fixed web-session duration against the organization's approved maximum.
+      functional: Compare an existing browser session's elapsed lifetime and reauthentication event.
+      trigger: On browser policy changes.
+      failure: The configured duration exceeds the approved maximum.
+      unknown: Mobile sessions or idle time alone cannot establish fixed web-session expiry.
       status: gap
   '2.3':
     at: [login]
-    coverage: {t1: limits}
-    basis: "An enabled IP restriction can constrain access to approved egress addresses."
-    d3fend: ["D3-ITF"]
+    coverage:
+      t1: limits
+    basis: An enabled IP restriction can constrain access to approved egress addresses.
+    d3fend:
+    - id: D3-ITF
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
-      configuration: "Review vendor-enabled scope, allowed ranges and recovery exceptions."
-      functional: "Match a previous access decision to the translated egress address applicable at the time."
-      trigger: "After egress or exception changes."
-      failure: "An active range includes an unapproved network."
-      unknown: "Requested enablement or unknown proxy translation is inconclusive."
+      configuration: Review vendor-enabled scope, allowed ranges and recovery exceptions.
+      functional: Match a previous access decision to the translated egress address applicable at the time.
+      trigger: After egress or exception changes.
+      failure: An active range includes an unapproved network.
+      unknown: Requested enablement or unknown proxy translation is inconclusive.
       status: gap
   '2.4':
     at: [member]
-    coverage: {t5: limits}
-    basis: "Direct and super-admin flags reveal distinct forms of enterprise authority."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t5: limits
+    basis: Direct and super-admin flags reveal distinct forms of enterprise authority.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://airtable.com/developers/web/api/get-user-by-id
-      configuration: "For a claimed-domain managed user approved as non-admin, inspect both administrative flags."
-      functional: "Match an existing delegation change to its approval and resulting effective rights."
-      trigger: "On promotion, transfer or quarterly review."
-      failure: "Either direct or super-admin authority is present without approval."
-      unknown: "An absent optional field or another enterprise's assignment cannot support a verdict."
+      configuration: For a claimed-domain managed user approved as non-admin, inspect both administrative flags.
+      functional: Match an existing delegation change to its approval and resulting effective rights.
+      trigger: On promotion, transfer or quarterly review.
+      failure: Either direct or super-admin authority is present without approval.
+      unknown: An absent optional field or another enterprise's assignment cannot support a verdict.
       status: pack
       technique: monitor-airtable-2-4-admin-authority
   '2.5':
     at: [admin]
-    coverage: {t5: limits}
-    basis: "Enterprise key management separates customer key authority for covered data. Terms and HIPAA settings have separate applicability."
-    d3fend: ["D3-APA"]
+    coverage:
+      t5: limits
+    basis: Enterprise key management separates customer key authority for covered data. Terms and HIPAA settings have separate
+      applicability.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
-      configuration: "Review key ownership, service state, accepted terms policy and the documented regulated-data decision."
-      functional: "Correlate an existing key-management event with the enterprise and an independently reviewed compliance or terms record."
-      trigger: "After key lifecycle or regulated-scope changes."
-      failure: "An approved key or required compliance setting is missing for its covered scope."
-      unknown: "A toggle alone cannot attest legal compliance, effective key use or user acceptance."
+      configuration: Review key ownership, service state, accepted terms policy and the documented regulated-data decision.
+      functional: Correlate an existing key-management event with the enterprise and an independently reviewed compliance
+        or terms record.
+      trigger: After key lifecycle or regulated-scope changes.
+      failure: An approved key or required compliance setting is missing for its covered scope.
+      unknown: A toggle alone cannot attest legal compliance, effective key use or user acceptance.
       status: gap
   '3.1':
     at: [grant]
-    coverage: {t2: limits}
-    basis: "Invitation restrictions narrow who can add collaborators to enterprise content."
-    d3fend: ["D3-APA"]
+    coverage:
+      t2: limits
+    basis: Invitation restrictions narrow who can add collaborators to enterprise content.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
-      configuration: "Compare org-unit, domain and exception rules with approved invitation audiences."
-      functional: "Review a dated invitation and resulting membership against the allowed recipient class."
-      trigger: "After domain or collaborator-policy changes."
-      failure: "An unapproved collaborator class can receive a new invitation."
-      unknown: "An existing collaborator need not have been invited under the current rule."
+      configuration: Compare org-unit, domain and exception rules with approved invitation audiences.
+      functional: Review a dated invitation and resulting membership against the allowed recipient class.
+      trigger: After domain or collaborator-policy changes.
+      failure: An unapproved collaborator class can receive a new invitation.
+      unknown: An existing collaborator need not have been invited under the current rule.
       status: gap
   '3.2':
     at: [grant]
-    coverage: {t2: limits}
-    basis: "Workspace collaboration grants determine what the named user can manage there."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t2: limits
+    basis: Workspace collaboration grants determine what the named user can manage there.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://airtable.com/developers/web/api/get-user-by-id
-      configuration: "Review the selected user's workspace collaboration and its permission level with the workspace owner."
-      functional: "Reconcile an existing action in that workspace with the grant in force at the time."
-      trigger: "On workspace ownership or group changes."
-      failure: "The direct workspace grant exceeds the approved level."
-      unknown: "Base, interface and inherited group grants require separate review."
+      configuration: Review the selected user's workspace collaboration and its permission level with the workspace owner.
+      functional: Reconcile an existing action in that workspace with the grant in force at the time.
+      trigger: On workspace ownership or group changes.
+      failure: The direct workspace grant exceeds the approved level.
+      unknown: Base, interface and inherited group grants require separate review.
       status: pack
       technique: monitor-airtable-3-2-workspace-grant
   '3.3':
     at: [grant]
-    coverage: {t2: limits}
-    basis: "Interface audience and sensitivity labels govern different aspects of access and handling."
-    d3fend: ["D3-APA"]
+    coverage:
+      t2: limits
+    basis: Interface audience and sensitivity labels govern different aspects of access and handling.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://airtable.com/developers/web/api/get-user-by-id
-      configuration: "Compare interface collaborators and visible content with the approved audience and assigned sensitivity label."
-      functional: "Check one named managed user’s direct interface collaboration in its approved base. Confirm effective record visibility independently."
-      trigger: "On interface publication or sensitivity changes."
-      failure: "The selected direct interface grant differs from approval. Separately investigate restricted records visible to an unapproved audience."
-      unknown: "A label alone confers no access restriction. The guide records conflicting tier descriptions."
+      configuration: Compare interface collaborators and visible content with the approved audience and assigned sensitivity
+        label.
+      functional: Check one named managed user’s direct interface collaboration in its approved base. Confirm effective record
+        visibility independently.
+      trigger: On interface publication or sensitivity changes.
+      failure: The selected direct interface grant differs from approval. Separately investigate restricted records visible
+        to an unapproved audience.
+      unknown: A label alone confers no access restriction. The guide records conflicting tier descriptions.
       status: pack
       technique: monitor-airtable-3-3-interface-grant
   '3.4':
     at: [api]
-    coverage: {t4: limits}
-    basis: "Workspace AI availability and approved model developers constrain where AI can operate."
-    d3fend: ["D3-APA"]
+    coverage:
+      t4: limits
+    basis: Workspace AI availability and approved model developers constrain where AI can operate.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
-      configuration: "Record enabled workspaces, model-provider allowlist and Omni availability for the user class."
-      functional: "Review an existing authorized AI use against its workspace, provider and base access without retaining prompts."
-      trigger: "On AI provider or workspace changes."
-      failure: "An unapproved workspace or processor is enabled."
-      unknown: "A company-wide toggle cannot establish which records were used in a particular interaction."
+      configuration: Record enabled workspaces, model-provider allowlist and Omni availability for the user class.
+      functional: Review an existing authorized AI use against its workspace, provider and base access without retaining prompts.
+      trigger: On AI provider or workspace changes.
+      failure: An unapproved workspace or processor is enabled.
+      unknown: A company-wide toggle cannot establish which records were used in a particular interaction.
       status: gap
   '3.5':
     at: [share]
-    coverage: {t3: limits}
-    basis: "Export controls constrain specified CSV, printing and clipboard actions for covered users."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    basis: Export controls constrain specified CSV, printing and clipboard actions for covered users.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://support.airtable.com/docs/collaboration-export-controls-in-admin-panel
-      configuration: "Record covered collaborator classes, export actions and trusted-domain exceptions."
-      functional: "Reconcile a previous export decision with the action, user class and effective policy."
-      trigger: "After data-release or exception changes."
-      failure: "A restricted action remains available to a prohibited class."
-      unknown: "These controls do not cover every means of copying data."
+      configuration: Record covered collaborator classes, export actions and trusted-domain exceptions.
+      functional: Reconcile a previous export decision with the action, user class and effective policy.
+      trigger: After data-release or exception changes.
+      failure: A restricted action remains available to a prohibited class.
+      unknown: These controls do not cover every means of copying data.
       status: gap
   '3.6':
     at: [share]
-    coverage: {t3: limits}
-    basis: "Share-link and public-interface restrictions limit new audiences for published data."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    basis: Share-link and public-interface restrictions limit new audiences for published data.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
-      configuration: "Review link audience, public interface policy and synced-view destinations independently."
-      functional: "Match an existing share to its actual audience and expiry or withdrawal decision."
-      trigger: "On publication, scope change or release expiry."
-      failure: "A public interface or sync destination exceeds the approved release."
-      unknown: "A restrictive default cannot establish withdrawal of previously published content."
+      configuration: Review link audience, public interface policy and synced-view destinations independently.
+      functional: Match an existing share to its actual audience and expiry or withdrawal decision.
+      trigger: On publication, scope change or release expiry.
+      failure: A public interface or sync destination exceeds the approved release.
+      unknown: A restrictive default cannot establish withdrawal of previously published content.
       status: gap
   '4.1':
     at: [admin]
-    coverage: {t5: detects}
-    basis: "Enterprise audit events support reconstruction of administrative changes."
+    coverage:
+      t5: detects
+    basis: Enterprise audit events support reconstruction of administrative changes.
     d3fend: []
     monitoring:
       source: https://airtable.com/developers/web/api/audit-log-events
-      configuration: "Record report interval, enterprise scope and export limits before evaluating completeness."
-      functional: "Match a known administrative change to its timestamped event and independent review record."
-      trigger: "On collector changes and at each audit review."
-      failure: "The captured record with the independently expected event ID reports a different action."
-      unknown: "An absent or ambiguous event, partial page or expired interval cannot establish loss."
+      configuration: Record report interval, enterprise scope and export limits before evaluating completeness.
+      functional: Match a known administrative change to its timestamped event and independent review record.
+      trigger: On collector changes and at each audit review.
+      failure: The captured record with the independently expected event ID reports a different action.
+      unknown: An absent or ambiguous event, partial page or expired interval cannot establish loss.
       status: pack
       technique: monitor-airtable-4-1-audit-action
   '4.2':
     at: [api]
-    coverage: {t4: limits}
-    basis: "API and integration restrictions can narrow which callers and extensions can act on company bases."
-    d3fend: ["D3-APA"]
+    coverage:
+      t4: limits
+    basis: API and integration restrictions can narrow which callers and extensions can act on company bases.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
-      configuration: "Reconcile approved caller exceptions, extension installation and custom-code privileges with the integration register."
-      functional: "Match an existing integration operation to its approved principal and affected base."
-      trigger: "After token, developer or application changes."
-      failure: "An unapproved integration retains access to a protected base."
-      unknown: "A list of issued tokens cannot establish each token's effective resource grants."
+      configuration: Reconcile approved caller exceptions, extension installation and custom-code privileges with the integration
+        register.
+      functional: Match an existing integration operation to its approved principal and affected base.
+      trigger: After token, developer or application changes.
+      failure: An unapproved integration retains access to a protected base.
+      unknown: A list of issued tokens cannot establish each token's effective resource grants.
       status: gap
   '4.3':
     at: [login]
-    coverage: {t1: limits}
-    basis: "The upstream IdP can condition the SAML sign-in decision on its own device and risk policy."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    basis: The upstream IdP can condition the SAML sign-in decision on its own device and risk policy.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://support.airtable.com/docs/configuring-sso-in-the-admin-panel
-      configuration: "Review the policy assignment and exceptions for the Airtable enterprise application at the IdP."
-      functional: "Correlate a prior IdP conditional access result with the actual federated sign-in."
-      trigger: "After IdP risk or device-policy changes."
-      failure: "An in-scope federated sign-in bypasses its required conditional policy."
-      unknown: "The Airtable admin panel cannot prove upstream evaluation or continuous revocation."
+      configuration: Review the policy assignment and exceptions for the Airtable enterprise application at the IdP.
+      functional: Correlate a prior IdP conditional access result with the actual federated sign-in.
+      trigger: After IdP risk or device-policy changes.
+      failure: An in-scope federated sign-in bypasses its required conditional policy.
+      unknown: The Airtable admin panel cannot prove upstream evaluation or continuous revocation.
       status: gap
   '4.4':
     at: [base]
-    coverage: {t3: limits}
-    basis: "Inactivity and retention rules govern how long selected content remains available."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    basis: Inactivity and retention rules govern how long selected content remains available.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
-      configuration: "Review approved inactivity periods, trash handling and relevant hold exceptions."
-      functional: "Compare a previously eligible base or record's disposition with its applicable retention decision."
-      trigger: "On retention or hold changes and at each expiry review."
-      failure: "Eligible content remains available past the approved period without a hold."
-      unknown: "Revision history, trash recovery and active-data deletion have different clocks."
+      configuration: Review approved inactivity periods, trash handling and relevant hold exceptions.
+      functional: Compare a previously eligible base or record's disposition with its applicable retention decision.
+      trigger: On retention or hold changes and at each expiry review.
+      failure: Eligible content remains available past the approved period without a hold.
+      unknown: Revision history, trash recovery and active-data deletion have different clocks.
       status: gap
 guide_gaps:
-  - "Sensitivity labels do not establish interface audience. Edition availability needs confirmation where vendor pages disagree."
-  - "The guide lacks a separate control for ongoing ownership review of non-human agent users returned by the Enterprise Users API."
+- Sensitivity labels do not establish interface audience. Edition availability needs confirmation where vendor pages disagree.
+- The guide lacks a separate control for ongoing ownership review of non-human agent users returned by the Enterprise Users
+  API.

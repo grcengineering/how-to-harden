@@ -2,13 +2,10 @@ scope: Jamf Pro administration and macOS management profiles for enrolled, eligi
 caveats:
 - Apple payload keys establish profile intent. Assignment, installation, encryption and compliance are different records.
   No device or recovery key is inspected.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal or device outside the approved management scope
@@ -51,66 +48,42 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: An identity acquires unintended management authority
     impact: Accounts may alter fleet-wide configuration.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A baseline is defined but has gaps in delivery
     impact: Devices can remain outside the password, encryption, firewall or update baseline.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Stale inventory conceals drift
     impact: The reported baseline can overstate actual compliance.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Console SSO and local administrative access have separate review boundaries.
@@ -124,54 +97,51 @@ controls:
       unknown: SSO configuration alone does not resolve local fallback or MFA.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: API roles define the privileges available to a Jamf Pro API client.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developer.jamf.com/jamf-pro/docs/client-credentials
-      configuration: Capture the selected client's role aliases and compare the complete assigned set; exclude secrets
-        and tokens. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Capture the selected client's role aliases and compare the complete assigned set; exclude secrets and
+        tokens. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Review the independent privilege definitions, client status and authorization owner.
       trigger: At API role changes and monthly.
       failure: Assigned roles differ from approved client roles.
-      unknown: Role definitions or assignments from another client cannot establish effective rights. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Role definitions or assignments from another client cannot establish effective rights. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-jamf-1-2-api-roles
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The Apple passcode payload defines minimum length for the managed policy.
     d3fend: []
     monitoring:
       source: https://raw.githubusercontent.com/apple/device-management/release/mdm/profiles/com.apple.mobiledevice.passwordpolicy.yaml
-      configuration: Capture minLength from the eligible macOS payload in the Jamf profile. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Capture minLength from the eligible macOS payload in the Jamf profile. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Use separately retained aggregate installation and compliance counts for its assigned population.
       trigger: On profile changes and weekly.
       failure: Configured minimum differs from the approved macOS baseline.
-      unknown: Unsupported OS, missing payload or conflicting profiles leave effective policy unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unsupported OS, missing payload or conflicting profiles leave effective policy unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-jamf-2-1-passcode-length
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The macOS FileVault payload requests disk encryption on eligible devices.
     d3fend: []
     monitoring:
       source: https://raw.githubusercontent.com/apple/device-management/release/mdm/profiles/com.apple.MCX.FileVault2.yaml
-      configuration: Capture Enable from the assigned FileVault payload, omitting all key or disk information. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Capture Enable from the assigned FileVault payload, omitting all key or disk information. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Confirm separately using aggregate encryption and escrow status. Deferred activation can leave assigned
         systems unencrypted.
       trigger: On profile changes and weekly.
@@ -181,62 +151,56 @@ controls:
       status: pack
       technique: monitor-jamf-2-2-filevault-enable
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Apple's firewall payload distinguishes firewall enablement and stealth mode.
     d3fend: []
     monitoring:
       source: https://raw.githubusercontent.com/apple/device-management/release/mdm/profiles/com.apple.security.firewall.yaml
-      configuration: Retain EnableFirewall and EnableStealthMode from one scoped macOS profile. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Retain EnableFirewall and EnableStealthMode from one scoped macOS profile. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review separate aggregate installation status and conflicting assignments.
       trigger: On firewall profile changes and weekly.
       failure: Either value differs from the approved profile.
-      unknown: No current assignment or installation evidence leaves device enforcement unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: No current assignment or installation evidence leaves device enforcement unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-jamf-2-3-firewall-settings
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Managed software updates depend on the target OS, device eligibility and delivery.
     d3fend: []
     monitoring:
       source: https://learn.jamf.com/r/en-US/jamf-pro-documentation-current/Updating_macOS_Using_Managed_Software_Updates
-      configuration: Compare the target-version choice in the managed software update plan for an approved macOS cohort.
-        This evaluator covers the three latest-version choices. A specific-version plan needs its exact release reviewed
-        separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Compare the target-version choice in the managed software update plan for an approved macOS cohort. This
+        evaluator covers the three latest-version choices. A specific-version plan needs its exact release reviewed separately.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review separate aggregate update outcomes and unreported devices after the deadline.
       trigger: At each release and after its deadline.
       failure: A complete eligible cohort misses its approved deadline.
-      unknown: Pending or unavailable declarations cannot establish installed OS state. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Pending or unavailable declarations cannot establish installed OS state. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-jamf-2-4-update-target-mode
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Jamf Compliance Editor generates artifacts from a chosen benchmark and OS baseline.
     d3fend: []
     monitoring:
       source: https://github.com/Jamf-Concepts/jamf-compliance-editor
-      configuration: Bind the approved benchmark version and selected rules to the generated profile and assigned
-        group.
+      configuration: Bind the approved benchmark version and selected rules to the generated profile and assigned group.
       functional: Compare reviewed deployment counts for eligible systems; generation alone establishes no installation.
       trigger: After benchmark or OS revisions.
       failure: The generated baseline targets an unapproved benchmark or OS.
       unknown: An unknown rule selection, unsupported release or missing deployment summary prevents assurance.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Inventory and compliance reporting can surface baseline deviations within the assessed population.
@@ -250,25 +214,23 @@ controls:
       unknown: Missing inventory or unresolved membership must remain unassessed.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Jamf Pro change management records administrative changes.
     d3fend: []
     monitoring:
       source: https://learn.jamf.com/r/en-US/jamf-pro-documentation-current/Change_Management
-      configuration: Bind the scoped change-management view to a known administrative change class and time window;
-        retain only its count. Jamf Cloud displays changes in the console; the documented file and syslog export options
-        are on-premises only. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: Bind the scoped change-management view to a known administrative change class and time window; retain
+        only its count. Jamf Cloud displays changes in the console; the documented file and syslog export options are on-premises
+        only. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and
+        subject.
       functional: Compare a complete window with the independent approved change register. No device events are required.
       trigger: Daily and after a known change.
       failure: The reconciled count differs from the independently expected count.
-      unknown: Missing change classes or an incomplete retained window prevent reconciliation. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Missing change classes or an incomplete retained window prevent reconciliation. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-jamf-4-1-audit-window-count
 guide_gaps:
-- API client access-token lifetime is independently configurable; the guide has no separately numbered lifetime control.
-  https://developer.jamf.com/jamf-pro/docs/client-credentials
+- API client access-token lifetime is independently configurable; the guide has no separately numbered lifetime control. https://developer.jamf.com/jamf-pro/docs/client-credentials

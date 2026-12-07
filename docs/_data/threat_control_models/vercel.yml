@@ -1,15 +1,12 @@
-scope: Vercel team and project controls, deployed application configuration, network boundaries and administrative
-  evidence in this rollout checkout.
+scope: Vercel team and project controls, deployed application configuration, network boundaries and administrative evidence
+  in this rollout checkout.
 caveats:
-- Team, project, environment, deployment and application controls have different enforcement points. Plan and add-on
-  entitlements are evaluated for the selected project. Later signed Vercel work requires separate reconciliation.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Team, project, environment, deployment and application controls have different enforcement points. Plan and add-on entitlements
+  are evaluated for the selected project. Later signed Vercel work requires separate reconciliation.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Team member, integration or deployment visitor
@@ -88,129 +85,81 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  cross-6: [actor, entry-6]
+  reach-6: [boundary-6, asset-6]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
+  apply-6: [entry-6, boundary-6]
 threats:
   t1:
     title: An unintended identity retains project authority
     impact: A persistent account or integration retains access to project resources.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A deployment exposes an unapproved revision or artifact
     impact: Production or preview content becomes visible outside its approved release boundary.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Traffic reaches a route outside the intended policy
     impact: A mis-scoped rule leaves a protected service or costly route exposed.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Project material remains available to an unintended audience
     impact: Credentials, build artifacts or domains outlive their approved scope.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: A privileged action or finding escapes independent review
     impact: An unverified receiver or missing finding can undermine incident review.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
   t6:
     title: Runtime behavior exceeds the approved application boundary
     impact: Unreviewed inputs, access rules or package visibility expose data or artifacts.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    path: [cross-6, apply-6, reach-6]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Team enforcement differs from a user's personal login method.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/saml
-      configuration: From the reviewed team's Enterprise SAML enforcement state, retain only saml_enforced. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the reviewed team's Enterprise SAML enforcement state, retain only saml_enforced. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile sign-in decisions, eligible members and recovery exceptions separately.
       trigger: Review monthly and after membership, token or integration changes.
       failure: The complete observation differs from the approved saml_enforced for this subject.
@@ -218,35 +167,33 @@ controls:
       status: pack
       technique: monitor-vercel-1-1-saml-enforced
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Directory Sync manages team membership from a configured directory.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/directory-sync
-      configuration: The owner reviews the team's Directory Sync assignment, mapped groups and existing provisioning
-        history against the signed-off case scope.
+      configuration: The owner reviews the team's Directory Sync assignment, mapped groups and existing provisioning history
+        against the signed-off case scope.
       functional: Reconcile departures and their effective project access after synchronization.
       trigger: Review monthly and after membership, token or integration changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the team's Directory Sync
-        assignment, mapped groups and existing provisioning history.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the team's Directory Sync assignment,
+        mapped groups and existing provisioning history.
       unknown: A configured directory cannot establish timely deprovisioning.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Team and project roles confer different permissions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://vercel.com/docs/rbac/access-roles
-      configuration: From one member's current team role identified by a stable role alias, retain only team_role_alias.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one member's current team role identified by a stable role alias, retain only team_role_alias. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review access groups, project grants and custom permissions independently.
       trigger: Review monthly and after membership, token or integration changes.
       failure: The complete observation differs from the approved team_role_alias for this subject.
@@ -254,58 +201,53 @@ controls:
       status: pack
       technique: monitor-vercel-1-3-team-role-alias
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A token's selected scope bounds the account or team resources it can address.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/accounts/access-tokens
-      configuration: From one named access token's scope metadata bound to an approved holder, without its value,
-        retain only token_scope_alias. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one named access token's scope metadata bound to an approved holder, without its value, retain only
+        token_scope_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review expiry, revocation and alternatives using short-lived workload identity.
       trigger: Review monthly and after membership, token or integration changes.
       failure: The complete observation differs from the approved token_scope_alias for this subject.
-      unknown: Token metadata cannot establish every credential held by the principal. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Token metadata cannot establish every credential held by the principal. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-vercel-1-4-token-scope-alias
   '1.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Installation permissions and project selection constrain delegated access.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://vercel.com/docs/integrations/install-an-integration/manage-integrations-reference
-      configuration: From the complete selected project inventory of one installed integration with explicit project
-        selection, retain only installation_projects. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the complete selected project inventory of one installed integration with explicit project selection,
+        retain only installation_projects. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review granted scopes, Git connections and OAuth revocation independently.
       trigger: Review monthly and after membership, token or integration changes.
       failure: The complete observation differs from the approved installation_projects for this subject.
-      unknown: An installation open to all projects cannot be treated as an enumerated subset. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: An installation open to all projects cannot be treated as an enumerated subset. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-vercel-1-5-installation-projects
   '1.6':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Team enforcement applies to membership access and has separate applicability for SSO.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://vercel.com/docs/two-factor-enforcement
-      configuration: From the team's two-factor enforcement setting, retain only team_two_factor_required. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the team's two-factor enforcement setting, retain only team_two_factor_required. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review enrollment, actual sign-in route and automation identities separately.
       trigger: Review monthly and after membership, token or integration changes.
       failure: The complete observation differs from the approved team_two_factor_required for this subject.
@@ -313,27 +255,25 @@ controls:
       status: pack
       technique: monitor-vercel-1-6-team-two-factor-required
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The selected scope determines which deployment URLs the policy covers.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/deployment-protection
-      configuration: From the configured Deployment Protection scope for one project and protection method, retain
-        only protection_scope_alias. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the configured Deployment Protection scope for one project and protection method, retain only protection_scope_alias.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review bypasses, aliases and applicable deployment environments independently.
       trigger: Review on each production rollout and after protection changes.
       failure: The complete observation differs from the approved protection_scope_alias for this subject.
-      unknown: A project-level setting cannot prove effective protection on every domain. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A project-level setting cannot prove effective protection on every domain. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-vercel-2-1-protection-scope-alias
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The setting governs authorization of eligible deployments from forks.
@@ -341,145 +281,134 @@ controls:
     monitoring:
       source: https://vercel.com/docs/project-configuration/security-settings
       configuration: From one project's Git Fork Protection setting bound to its linked repository, retain only fork_protection_enabled.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review SCM branch requirements and deployment approvals separately.
       trigger: Review on each production rollout and after protection changes.
       failure: The complete observation differs from the approved fork_protection_enabled for this subject.
-      unknown: This signal does not establish signing or approval requirements in the repository. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: This signal does not establish signing or approval requirements in the repository. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-vercel-2-2-fork-protection-enabled
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Rolling releases divide production traffic across release stages.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/rolling-releases
-      configuration: From one approved rolling-release configuration with stage order and percentage encoded in each
-        alias, retain only stage_weights. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one approved rolling-release configuration with stage order and percentage encoded in each alias,
+        retain only stage_weights. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual rollout state, evaluation gates and skew protection separately.
       trigger: Review on each production rollout and after protection changes.
       failure: The complete observation differs from the approved stage_weights for this subject.
-      unknown: A configured plan cannot establish the fraction of traffic actually served. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A configured plan cannot establish the fraction of traffic actually served. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-vercel-2-3-stage-weights
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Preview-only protection leaves production-domain access outside that scope.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/deployment-protection
-      configuration: From the selected project's protection scope as it applies to the named production domain, retain
-        only protect_production_domain. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the selected project's protection scope as it applies to the named production domain, retain only
+        protect_production_domain. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective domain binding, deployment method and authorized bypass metadata separately.
       trigger: Review on each production rollout and after protection changes.
       failure: The complete observation differs from the approved protect_production_domain for this subject.
-      unknown: Protection on a generated URL is insufficient for a custom production domain. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Protection on a generated URL is insufficient for a custom production domain. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-vercel-2-4-protect-production-domain
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Protection changes who can obtain browser source maps through supported serving paths.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/deployment-protection/protected-source-maps
-      configuration: From the Protected Source Maps setting of the selected project, retain only source_maps_protected.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Protected Source Maps setting of the selected project, retain only source_maps_protected. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review the deployed revision and other storage or publication paths separately.
       trigger: Review on each production rollout and after protection changes.
       failure: The complete observation differs from the approved source_maps_protected for this subject.
-      unknown: A project flag does not enumerate every previously distributed copy. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A project flag does not enumerate every previously distributed copy. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-vercel-2-5-source-maps-protected
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A managed rule may log or enforce depending on action and overrides.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://vercel.com/docs/vercel-firewall/vercel-waf/managed-rulesets
       configuration: From one entitled project's selected managed ruleset action, retain only managed_ruleset_action_alias.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review exceptions, active configuration revision and existing decision metadata.
       trigger: Review weekly and after firewall, ingress or routing changes.
       failure: The complete observation differs from the approved managed_ruleset_action_alias for this subject.
-      unknown: An enabled ruleset alone does not establish a blocking decision. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: An enabled ruleset alone does not establish a blocking decision. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-vercel-3-1-managed-ruleset-action-alias
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Firewall rules apply to a defined request population.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://vercel.com/docs/vercel-firewall/vercel-waf/custom-rules
-      configuration: From the enabled state of one custom rule scoped to its match conditions and rate-limit policy,
-        retain only rule_enabled. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the enabled state of one custom rule scoped to its match conditions and rate-limit policy, retain
+        only rule_enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review priority, exemptions, thresholds and past decisions separately.
       trigger: Review weekly and after firewall, ingress or routing changes.
       failure: The complete observation differs from the approved rule_enabled for this subject.
-      unknown: Enabled status alone cannot prove rate enforcement for all routes. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: Enabled status alone cannot prove rate enforcement for all routes. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-vercel-3-2-rule-enabled
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Persistent actions extend a decision beyond the original matching request.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://vercel.com/docs/vercel-firewall/vercel-waf/custom-rules
       configuration: From the presence of a persistent action on one active eligible custom rule, retain only persistent_action_configured.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review action duration, matching scope and already recorded decisions.
       trigger: Review weekly and after firewall, ingress or routing changes.
       failure: The complete observation differs from the approved persistent_action_configured for this subject.
-      unknown: A declared persistent action does not establish that it was triggered. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A declared persistent action does not establish that it was triggered. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-vercel-3-3-persistent-action-configured
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The ruleset classifies supported bot traffic.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://vercel.com/docs/vercel-firewall/vercel-waf/managed-rulesets
-      configuration: From the configured action of the AI Bots managed ruleset for the selected project, retain only
-        ai_bots_action_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the configured action of the AI Bots managed ruleset for the selected project, retain only ai_bots_action_alias.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the approved licensing posture, exceptions and past decisions separately.
       trigger: Review weekly and after firewall, ingress or routing changes.
       failure: The complete observation differs from the approved ai_bots_action_alias for this subject.
@@ -487,25 +416,23 @@ controls:
       status: pack
       technique: monitor-vercel-3-4-ai-bots-action-alias
   '3.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: BotID protects selected routes and requires application integration.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/botid
-      configuration: The owner reviews the application owner's route inventory and associated client and server BotID
-        integration review against the signed-off case scope.
+      configuration: The owner reviews the application owner's route inventory and associated client and server BotID integration
+        review against the signed-off case scope.
       functional: Review existing server-side decisions for the intended route without visitor data.
       trigger: Review weekly and after firewall, ingress or routing changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the application owner's route
-        inventory and associated client and server BotID integration review.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the application owner's route inventory
+        and associated client and server BotID integration review.
       unknown: An installed dependency or client integration alone cannot establish server enforcement.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Secure Compute provides a scoped deployment network on eligible plans.
@@ -513,128 +440,119 @@ controls:
     monitoring:
       source: https://vercel.com/docs/networking/secure-compute
       configuration: From the Secure Compute network assigned to one project in the reviewed region, retain only compute_network_alias.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile runtime placement, egress restrictions and downstream access lists independently.
       trigger: Review weekly and after firewall, ingress or routing changes.
       failure: The complete observation differs from the approved compute_network_alias for this subject.
-      unknown: One network association cannot prove isolation for other regions or projects. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: One network association cannot prove isolation for other regions or projects. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-vercel-4-1-compute-network-alias
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The operator can configure challenge mode independently of platform DDoS mitigation.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/vercel-firewall/attack-mode
-      configuration: From the project's Attack Challenge Mode selection during its authorized review window, retain
-        only attack_challenge_mode. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the project's Attack Challenge Mode selection during its authorized review window, retain only attack_challenge_mode.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing mitigation decisions and expiry of temporary incident settings.
       trigger: Review weekly and after firewall, ingress or routing changes.
       failure: The complete observation differs from the approved attack_challenge_mode for this subject.
-      unknown: This switch does not attest all platform mitigation or its effectiveness. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: This switch does not attest all platform mitigation or its effectiveness. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-vercel-4-2-attack-challenge-mode
   '5.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Route-specific header configuration can define browser protections.
     d3fend: []
     monitoring:
       source: https://nextjs.org/docs/app/api-reference/config/next-config-js/headers
-      configuration: From a canonical hash of reviewed security-header declarations for the selected route and revision,
-        retain only header_policy_digest. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a canonical hash of reviewed security-header declarations for the selected route and revision, retain
+        only header_policy_digest. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review already recorded effective response headers accounting for overrides.
       trigger: Review on every framework, registry or application-policy release.
       failure: The complete observation differs from the approved header_policy_digest for this subject.
-      unknown: A configuration digest cannot establish headers served for every response. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A configuration digest cannot establish headers served for every response. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-vercel-5-1-header-policy-digest
   '6.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Vercel supports sensitive variables with distinct visibility after creation.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/environment-variables/sensitive-environment-variables
-      configuration: From the sensitivity classification of one scoped environment variable without its name or value,
-        retain only sensitive. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the sensitivity classification of one scoped environment variable without its name or value, retain
+        only sensitive. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review environment assignments, access roles and redeployment separately.
       trigger: Review monthly and after credential, retention or domain changes.
       failure: The complete observation differs from the approved sensitive for this subject.
-      unknown: A classified variable may still be exposed by application output. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: A classified variable may still be exposed by application output. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-vercel-6-1-sensitive
   '6.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Configured retention applies to selected deployments with documented exceptions.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/deployment-retention
-      configuration: From the deployment retention setting for one project and eligible deployment category, retain
-        only retention_duration_alias. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the deployment retention setting for one project and eligible deployment category, retain only retention_duration_alias.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual deletion and exempt or promoted deployments separately.
       trigger: Review monthly and after credential, retention or domain changes.
       failure: The complete observation differs from the approved retention_duration_alias for this subject.
-      unknown: A retention policy does not establish removal of every artifact. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: A retention policy does not establish removal of every artifact. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-vercel-6-2-retention-duration-alias
   '6.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: A deploy hook is a credential-bearing deployment trigger.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/deploy-hooks
-      configuration: The owner reviews the deploy-hook inventory with creator, repository branch and retirement approval
-        abstracted to local aliases against the signed-off case scope.
+      configuration: The owner reviews the deploy-hook inventory with creator, repository branch and retirement approval abstracted
+        to local aliases against the signed-off case scope.
       functional: Review replacement and retirement records without retaining URLs.
       trigger: Review monthly and after credential, retention or domain changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the deploy-hook inventory
-        with creator, repository branch and retirement approval abstracted to local aliases.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the deploy-hook inventory with creator,
+        repository branch and retirement approval abstracted to local aliases.
       unknown: The configured branch does not establish revocation of prior hooks.
       status: gap
   '6.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Next.js may inline NEXT_PUBLIC_ variables into browser bundles during the build.
     d3fend: []
     monitoring:
       source: https://nextjs.org/docs/app/guides/environment-variables
-      configuration: The owner reviews the approved classification of public build variables and the release review
-        record without names or values against the signed-off case scope.
+      configuration: The owner reviews the approved classification of public build variables and the release review record
+        without names or values against the signed-off case scope.
       functional: Review release-time classification and existing redacted bundle review independently.
       trigger: Review monthly and after credential, retention or domain changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved classification
-        of public build variables and the release review record without names or values.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved classification of public
+        build variables and the release review record without names or values.
       unknown: A naming convention or CI configuration does not establish absence of sensitive data.
       status: gap
   '7.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Domain verification and DNS ownership are distinct administrative boundaries.
@@ -645,13 +563,12 @@ controls:
         and DNS lifecycle approvals against the signed-off case scope.
       functional: Reconcile current registrar and DNS evidence against intended project associations.
       trigger: Review monthly and after credential, retention or domain changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the domain owner's reconciled
-        inventory of project assignments, proof of ownership and DNS lifecycle approvals.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the domain owner's reconciled inventory
+        of project assignments, proof of ownership and DNS lifecycle approvals.
       unknown: A Vercel project domain inventory alone cannot attest authoritative DNS.
       status: gap
   '7.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Vercel manages certificates for properly configured domains.
@@ -662,13 +579,12 @@ controls:
         without private keys against the signed-off case scope.
       functional: Review effective certificate coverage and any separately managed proxy or origin.
       trigger: Review weekly and after firewall, ingress or routing changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner's existing certificate
-        status, domain binding and approved TLS requirements without private keys.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner's existing certificate status,
+        domain binding and approved TLS requirements without private keys.
       unknown: An issued certificate alone cannot attest the full transport path.
       status: gap
   '8.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: Drain configurations select which event sources are forwarded.
@@ -676,8 +592,8 @@ controls:
     monitoring:
       source: https://vercel.com/docs/drains
       configuration: From the complete source selection for one configured project or team drain, retain only drain_sources.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile known events with receiver acknowledgments and retention.
       trigger: Review weekly and after drain, schedule or review changes.
       failure: The complete observation differs from the approved drain_sources for this subject.
@@ -685,35 +601,33 @@ controls:
       status: pack
       technique: monitor-vercel-8-1-drain-sources
   '8.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: Team audit logs cover documented administrative events.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/audit-log
-      configuration: From a complete Enterprise audit event count for one approved action class, team and closed window,
-        retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete Enterprise audit event count for one approved action class, team and closed window, retain
+        only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Correlate the window with independent change approvals and receiver continuity.
       trigger: Review weekly and after drain, schedule or review changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: An unavailable event class, incomplete pages or truncated retention yields unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: An unavailable event class, incomplete pages or truncated retention yields unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-vercel-8-2-audit-window-count
   '8.3':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Scheduling and authentication of a cron invocation are separate controls.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/cron-jobs/manage-cron-jobs
-      configuration: The owner reviews the scheduled route's authorization review and scoped record of cron-secret
-        configuration without material against the signed-off case scope.
+      configuration: The owner reviews the scheduled route's authorization review and scoped record of cron-secret configuration
+        without material against the signed-off case scope.
       functional: Review existing authorized invocation outcomes and application-side validation independently.
       trigger: Review weekly and after drain, schedule or review changes.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the scheduled route's authorization
@@ -721,25 +635,23 @@ controls:
       unknown: A schedule entry or presence of a secret cannot establish verification by the handler.
       status: gap
   '8.4':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Signature verification depends on the receiver checking the vendor-defined signing scheme.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/drains/security
-      configuration: The owner reviews the receiver owner's configured drain-signature verification policy and existing
-        verification-result metadata against the signed-off case scope.
+      configuration: The owner reviews the receiver owner's configured drain-signature verification policy and existing verification-result
+        metadata against the signed-off case scope.
       functional: Reconcile accepted events against verification outcomes and key rotation.
       trigger: Review weekly and after drain, schedule or review changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the receiver owner's configured
-        drain-signature verification policy and existing verification-result metadata.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the receiver owner's configured drain-signature
+        verification policy and existing verification-result metadata.
       unknown: A source-side destination setting cannot prove receiver verification.
       status: gap
   '8.5':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: Vercel Security Review can surface findings for eligible code changes.
@@ -750,57 +662,54 @@ controls:
         disposition records against the signed-off case scope.
       functional: Review known covered revisions and evidence of human triage.
       trigger: Review weekly and after drain, schedule or review changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the selected team's Security
-        Review enablement, repository coverage and finding-owner disposition records.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the selected team's Security Review
+        enablement, repository coverage and finding-owner disposition records.
       unknown: An enabled review alone cannot attest complete detection or disposition.
       status: gap
   '9.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Supported branches and patch levels must be assessed at review time.
     d3fend: []
     monitoring:
       source: https://nextjs.org/support-policy
-      configuration: The owner reviews the deployed Next.js version inventory and a dated comparison with the applicable
-        supported release and advisories against the signed-off case scope.
+      configuration: The owner reviews the deployed Next.js version inventory and a dated comparison with the applicable supported
+        release and advisories against the signed-off case scope.
       functional: Verify the deployed artifact and separately reviewed edge-header policy.
       trigger: Review on every framework, registry or application-policy release.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the deployed Next.js version
-        inventory and a dated comparison with the applicable supported release and advisories.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the deployed Next.js version inventory
+        and a dated comparison with the applicable supported release and advisories.
       unknown: A repository dependency declaration cannot prove the deployed patch or effective edge behavior.
       status: gap
   '10.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Remote patterns constrain external image sources through the Next.js image optimizer.
     d3fend: []
     monitoring:
       source: https://nextjs.org/docs/app/api-reference/components/image
-      configuration: From a canonical digest of the selected revision's complete images.remotePatterns definitions,
-        retain only pattern_set_digest. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a canonical digest of the selected revision's complete images.remotePatterns definitions, retain
+        only pattern_set_digest. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the deployed optimizer configuration and any independent external image paths.
       trigger: Review on every framework, registry or application-policy release.
       failure: The complete observation differs from the approved pattern_set_digest for this subject.
-      unknown: An incomplete pattern canonicalization or divergent deployment is unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An incomplete pattern canonicalization or divergent deployment is unknown. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-vercel-10-1-pattern-set-digest
   '10.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Next.js recommends checking authorization close to the data source.
     d3fend: []
     monitoring:
       source: https://nextjs.org/docs/app/guides/authentication
-      configuration: The owner reviews the application owner's authorization coverage of protected server operations
-        and data access against the signed-off case scope.
+      configuration: The owner reviews the application owner's authorization coverage of protected server operations and data
+        access against the signed-off case scope.
       functional: Review existing independent access-decision evidence for the intended operations.
       trigger: Review on every framework, registry or application-policy release.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the application owner's authorization
@@ -808,39 +717,37 @@ controls:
       unknown: An edge or middleware rule alone cannot prove server-side authorization.
       status: gap
   '10.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Reverse proxies can affect the client signals available to bot protection.
     d3fend: []
     monitoring:
       source: https://vercel.com/docs/bot-management
-      configuration: The owner reviews the approved ingress topology and project Bot Protection configuration for
-        the selected domain against the signed-off case scope.
+      configuration: The owner reviews the approved ingress topology and project Bot Protection configuration for the selected
+        domain against the signed-off case scope.
       functional: Reconcile authoritative DNS, intermediary configuration and existing classified traffic evidence.
       trigger: Review weekly and after firewall, ingress or routing changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved ingress topology
-        and project Bot Protection configuration for the selected domain.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved ingress topology and
+        project Bot Protection configuration for the selected domain.
       unknown: A project setting alone cannot identify the entire deployed ingress path.
       status: gap
   '10.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Publishing a repository changes who may obtain its images.
     d3fend: []
     monitoring:
       source: https://vercel.com/changelog/vercel-container-registry-repositories-can-now-be-made-public
-      configuration: From one Vercel Container Registry repository's visibility as recorded by its owner, retain only
-        repository_public. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one Vercel Container Registry repository's visibility as recorded by its owner, retain only repository_public.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review authorized publication, image contents governance and existing distribution records independently.
       trigger: Review monthly and after credential, retention or domain changes.
       failure: The complete observation differs from the approved repository_public for this subject.
-      unknown: Current private visibility cannot establish that earlier copies were withdrawn. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Current private visibility cannot establish that earlier copies were withdrawn. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-vercel-10-4-repository-public
 guide_gaps:

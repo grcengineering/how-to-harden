@@ -1,15 +1,12 @@
-scope: LastPass Business administrative policy and reporting. Federated users, native vault login, personal accounts
-  and shared folders have distinct boundaries.
+scope: LastPass Business administrative policy and reporting. Federated users, native vault login, personal accounts and shared
+  folders have distinct boundaries.
 caveats:
-- Public documentation establishes selected policy names and reporting behaviors. Local field names describe minimized
-  observations; they are not a LastPass API schema.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Public documentation establishes selected policy names and reporting behaviors. Local field names describe minimized observations;
+  they are not a LastPass API schema.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity outside approved vault or sharing scope
@@ -52,86 +49,60 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: An identity reaches the vault with unintended assurance
     impact: An exception or unsupported sign-in path can weaken the expected vault boundary.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A grant crosses the intended business boundary
     impact: Sharing or administrative rights can extend beyond the named population.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A security issue remains outside owner review
     impact: Eligibility or report scope can hide unresolved events.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Require use of any MFA option applies to native accounts. Federated login requires scrutiny at the upstream
-      IdP.
+    basis: Require use of any MFA option applies to native accounts. Federated login requires scrutiny at the upstream IdP.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
-      configuration: Record whether this native MFA policy is enabled for the scoped native account group. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record whether this native MFA policy is enabled for the scoped native account group. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile policy assignments, exceptions and a prior MFA decision for this sign-in route.
       trigger: Review weekly and after a change affecting “Require Multi-Factor Authentication”.
       failure: FAIL when the scoped observation differs from the independent baseline for native mfa required.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-lastpass-1-1-native-mfa-required
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Federated login delegates a supported group's authentication to its configured IdP.
@@ -142,68 +113,63 @@ controls:
       functional: Reconcile an existing sign-in with the intended provider and resulting vault session.
       trigger: Review weekly and after a change affecting “Configure SSO Integration”.
       failure: A federated group has an unapproved sign-in or fallback route.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A trusted device can change future MFA prompts. Browser logoff and device trust are separate settings.
     d3fend: []
     monitoring:
       source: https://www.lastpass.com/-/media/5ff68a21130641f8a2ed36d20516059e.pdf#page=7
-      configuration: Complete aliases of trusted devices in one approved user account. The vendor documents reviewing
-        this list; it does not establish organization-wide trust policy. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Complete aliases of trusted devices in one approved user account. The vendor documents reviewing this
+        list; it does not establish organization-wide trust policy. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Verify MFA policy, trust lifetime and challenge behavior independently for the actual sign-in route.
       trigger: Review weekly and after a change affecting “Configure Trusted Devices”.
       failure: FAIL when the scoped observation differs from the independent baseline for trusted devices.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-lastpass-1-3-trusted-devices
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The Length of master password policy can use separate values for MFA and non-MFA populations.
     d3fend: []
     monitoring:
       source: https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
-      configuration: Record the minimum length for the approved non-federated policy branch. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record the minimum length for the approved non-federated policy branch. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile alternate MFA-specific minimums and effective membership before extending the finding.
       trigger: Review weekly and after a change affecting “Enable Master Password Requirements”.
       failure: FAIL when the scoped observation differs from the independent baseline for minimum length.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-lastpass-2-1-minimum-length
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Shared-folder restrictions can allow named external domains even when enabled.
     d3fend: []
     monitoring:
       source: https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
-      configuration: Record whether Prohibit Sharing Except for Shared Folders is enabled for the scoped population.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Record whether Prohibit Sharing Except for Shared Folders is enabled for the scoped population. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing shared folders, individual shares and external domain exceptions separately.
       trigger: Review weekly and after a change affecting “Configure Sharing Restrictions”.
       failure: FAIL when the scoped observation differs from the independent baseline for shared folders only.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-lastpass-2-2-shared-folders-only
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Business and personal vaults may be linked, with different control over personal items.
@@ -214,33 +180,30 @@ controls:
       functional: Reconcile prior links and past business ownership decisions without inspecting items.
       trigger: Review weekly and after a change affecting “Restrict Personal Account Linking”.
       failure: A personal/business vault link conflicts with the approved linking policy.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Super admin master password reset is a distinct privileged capability.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
-      configuration: Compare designated reset-admin aliases to the approved population when the reset policy is enabled.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Review other admin levels and eligible enrollment separately; a listed administrator may not be
-        able to complete recovery.
+      configuration: Compare designated reset-admin aliases to the approved population when the reset policy is enabled. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review other admin levels and eligible enrollment separately; a listed administrator may not be able to
+        complete recovery.
       trigger: Review weekly and after a change affecting “Configure Admin Permission Levels”.
       failure: FAIL when the scoped observation differs from the independent baseline for reset admins.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-lastpass-2-4-reset-admins
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Security Dashboard score summarizes a measured population and depends on the configured calculation.
@@ -252,12 +215,11 @@ controls:
         from an aggregate.
       trigger: Review weekly and after a change affecting “Monitor Security Score”.
       failure: The reported population or scoring configuration differs from the agreed review baseline.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Dark web monitoring alerts eligible users to known exposures.
@@ -268,12 +230,11 @@ controls:
       functional: Reconcile an independently known notification with disposition; no alerts is insufficient evidence.
       trigger: Review weekly and after a change affecting “Enable Dark Web Monitoring”.
       failure: A known eligible exposure alert has no accountable disposition by its review deadline.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: The dashboard identifies weak or reused passwords within its measured scope.
@@ -281,16 +242,15 @@ controls:
     monitoring:
       source: https://www.lastpass.com/features/security-dashboard
       configuration: Review only aggregate issue categories and the covered population.
-      functional: Compare successive comparable reviews with independently documented remediation; no password material
-        is required.
+      functional: Compare successive comparable reviews with independently documented remediation; no password material is
+        required.
       trigger: Review weekly and after a change affecting “Audit Weak and Reused Passwords”.
       failure: An eligible unresolved reuse or weakness finding exceeds its approved remediation period.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Admin and user activity reports observe different event populations.
@@ -301,31 +261,29 @@ controls:
       functional: Match a known administrative action with its corresponding minimized report entry.
       trigger: Review weekly and after a change affecting “Configure Audit Logging”.
       failure: A known covered admin action is missing from a complete in-retention report.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Notify admins upon user lockout routes a defined class of login-related event.
     d3fend: []
     monitoring:
       source: https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
-      configuration: Record whether the lockout notification policy is enabled for the reviewed account. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile recipient ownership and an existing notification. Other suspicious login events require
-        separate evidence.
+      configuration: Record whether the lockout notification policy is enabled for the reviewed account. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile recipient ownership and an existing notification. Other suspicious login events require separate
+        evidence.
       trigger: Review weekly and after a change affecting “Configure Login Alerts”.
       failure: FAIL when the scoped observation differs from the independent baseline for lockout notification.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-lastpass-4-2-lockout-notification
   '4.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Login geography is an independent condition from an IP allow list or a user travel preference.
@@ -337,9 +295,9 @@ controls:
         feature does not establish the guide’s claimed Business vault country-policy readback.
       trigger: Review weekly and after a change affecting “Implement Geofencing”.
       failure: A confirmed applicable location-based policy allows a region outside its approved scope.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
 guide_gaps:
-- LastPass documents a separate domain restriction for business usernames. No numbered control governs which domains
-  may be used to create or update usernames. https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
+- LastPass documents a separate domain restriction for business usernames. No numbered control governs which domains may be
+  used to create or update usernames. https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide

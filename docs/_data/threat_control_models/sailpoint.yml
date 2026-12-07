@@ -1,15 +1,11 @@
-scope: SailPoint Identity Security Cloud tenant. Administrative identity, provisioning sources, API authorization
-  and audit.
+scope: SailPoint Identity Security Cloud tenant. Administrative identity, provisioning sources, API authorization and audit.
 caveats:
-- SailPoint native authentication controls and upstream IdP controls have distinct enforcement points. IdentityIQ
-  connector documentation does not establish SaaS support.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- SailPoint native authentication controls and upstream IdP controls have distinct enforcement points. IdentityIQ connector
+  documentation does not establish SaaS support.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity outside the approved governance population
@@ -52,214 +48,181 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: A session acquires unintended administrative access
     impact: Governance settings can change outside the approved identity or support window.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A lifecycle action exceeds its mandate
     impact: An account or entitlement may survive an approved removal.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An entitlement change lacks accountable review
     impact: Incomplete reporting can obscure the outcome of a governance decision.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: MFA requirements depend on tenant authentication configuration and user population.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/common/strong_auth.html
-      configuration: Review strong authentication settings for administrators and the upstream route for federated
-        users.
+      configuration: Review strong authentication settings for administrators and the upstream route for federated users.
       functional: Reconcile an existing administrative sign-in with the factor actually used.
       trigger: Review weekly and after a change affecting “Enforce MFA for Admin Access”.
       failure: The approved admin sign-in route permits a lower assurance level than required.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Documented user levels confer different tenant privileges.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/common/users/index.html
-      configuration: Record the complete redacted user-level set on an approved administrative identity. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record the complete redacted user-level set on an approved administrative identity. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual effective permissions and inherited or additional administrative grants.
       trigger: Review weekly and after a change affecting “Scope Administration With Documented User Levels”.
       failure: FAIL when the scoped observation differs from the independent baseline for user levels.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sailpoint-1-2-user-levels
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Grant Tenant Access is a separately authorized route for SailPoint support.
     d3fend: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/common/grant-tenant-access.html
-      configuration: External Tenant Access slider for this organization in Grant Tenant Access. The baseline includes
-        the approved case and review time. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
-      functional: Reconcile approved expiry, support activity and emergency access separately. A disabled slider does
-        not adjudicate past support activity.
+      configuration: External Tenant Access slider for this organization in Grant Tenant Access. The baseline includes the
+        approved case and review time. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile approved expiry, support activity and emergency access separately. A disabled slider does not
+        adjudicate past support activity.
       trigger: Review weekly and after a change affecting “Control Grant Tenant Access for SailPoint Support”.
       failure: FAIL when the scoped observation differs from the independent baseline for external tenant access.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sailpoint-1-3-external-tenant-access
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Idle session expiry and maximum session length apply to new sessions and can have different timing.
     d3fend: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/common/session_lengths.html
-      configuration: Record the configured idle expiration in whole minutes. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record the configured idle expiration in whole minutes. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a historical idle session outcome including the documented token expiry lag and browser behavior.
       trigger: Review weekly and after a change affecting “Configure Session Lengths”.
       failure: FAIL when the scoped observation differs from the independent baseline for idle minutes.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sailpoint-1-4-idle-minutes
   '1.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Network and country restrictions apply per selected identity profile and operation.
     d3fend: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/access/restrict_access.html
-      configuration: Compare the tenant Trusted Countries aliases only in Allow List mode when the selected identity
-        profile blocks untrusted geographies. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: Compare the tenant Trusted Countries aliases only in Allow List mode when the selected identity profile
+        blocks untrusted geographies. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
       functional: Check the effective identity profile and actual tenant decision separately.
       trigger: Review weekly and after a change affecting “Restrict Tenant Access by Network and Geography”.
       failure: FAIL when the scoped observation differs from the independent baseline for allowed countries.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sailpoint-1-5-allowed-countries
   '1.6':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Sign-in lockout is configured separately from password reset lockout.
     d3fend: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/setup/lockout.html
-      configuration: Record Maximum Attempts for sign-in in the tenant lockout configuration. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record Maximum Attempts for sign-in in the tenant lockout configuration. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the failure-count interval, lock duration and prior sign-in lockout outcome.
       trigger: Review weekly and after a change affecting “Configure Lockout Management”.
       failure: FAIL when the scoped observation differs from the independent baseline for maximum attempts.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sailpoint-1-6-maximum-attempts
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The SCIM 2.0 SaaS connector's authentication and entitlements are constrained by the connected system.
     d3fend: []
     monitoring:
       source: https://documentation.sailpoint.com/connectors/scim_2_0/saas/help/connecting.html
-      configuration: Review chosen authentication method, authorized source and downstream service-account privileges
-        without secrets.
+      configuration: Review chosen authentication method, authorized source and downstream service-account privileges without
+        secrets.
       functional: Compare an existing deprovisioning record with downstream account state.
       trigger: Review weekly and after a change affecting “Secure SCIM Connectors”.
       failure: The downstream connector identity has privileges outside its approved provisioning scope.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: PAT scopes and expiry constrain one programmatic grant. Changes to scopes can take time to apply.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/common/api_keys.html
-      configuration: Record complete scope aliases for an approved PAT with its value removed. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record complete scope aliases for an approved PAT with its value removed. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile expiry and current ownership independently after propagation.
       trigger: Review weekly and after a change affecting “Govern API Clients and Personal Access Tokens”.
       failure: FAIL when the scoped observation differs from the independent baseline for scopes.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sailpoint-2-2-scopes
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Provisioning can be automatic or require manual fulfillment depending on source capabilities.
@@ -267,16 +230,14 @@ controls:
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/provisioning/index.html
       configuration: Review provisioning route, approval decision and fulfillment owner for one entitlement class.
-      functional: Reconcile a previously approved removal with actual source state. An approval alone does not remove
-        access.
+      functional: Reconcile a previously approved removal with actual source state. An approval alone does not remove access.
       trigger: Review weekly and after a change affecting “Implement Provisioning Controls”.
       failure: A due deprovisioning request remains active in the downstream source.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Audit reports provide evidence within specific report and retention boundaries.
@@ -287,9 +248,9 @@ controls:
       functional: Reconcile a known governance change with the corresponding archived report interval.
       trigger: Review weekly and after a change affecting “Audit Logging and Reporting”.
       failure: A known covered event is missing from a complete report interval within retention.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
 guide_gaps:
-- The vendor documents distinct lockouts for password reset and sign-in. The guide has no separate numbered requirement
-  for the recovery-specific threshold and reset window. https://documentation.sailpoint.com/saas/help/setup/lockout.html
+- The vendor documents distinct lockouts for password reset and sign-in. The guide has no separate numbered requirement for
+  the recovery-specific threshold and reset window. https://documentation.sailpoint.com/saas/help/setup/lockout.html

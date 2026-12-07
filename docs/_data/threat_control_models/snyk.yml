@@ -1,14 +1,11 @@
 scope: Snyk group and Organization identities, integrations, Project findings and Enterprise audit.
 caveats:
-- Snyk Group, Organization and SCM-side grants are distinct. A Broker connection does not establish the effective
-  repository permission set.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Snyk Group, Organization and SCM-side grants are distinct. A Broker connection does not establish the effective repository
+  permission set.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity outside assigned Snyk Organization
@@ -51,179 +48,147 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: Excessive access to findings
     impact: A member or integration can reach project information outside its intended Organization.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Expired or unjustified suppression
     impact: A suppression can outlive its rationale and obscure a finding from routine review.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Missing Organization audit evidence
     impact: A change can be absent from the destination used for investigation.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Snyk supports enterprise SSO connections. Federated factor assurance belongs to the IdP.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.snyk.io/platform-administration/user-management/single-sign-on-sso-for-authentication-to-snyk/set-up-snyk-single-sign-on-sso
-      configuration: Review the organization SSO connection, approved login methods and IdP policy assignment against
-        the owner's approved record.
+      configuration: Review the organization SSO connection, approved login methods and IdP policy assignment against the
+        owner's approved record.
       functional: Review an existing Snyk login paired with the IdP factor result for a covered user.
       trigger: After connection changes and monthly.
-      failure: A complete scoped review shows a deviation from the approved organization SSO connection, approved
-        login methods and IdP policy assignment.
+      failure: A complete scoped review shows a deviation from the approved organization SSO connection, approved login methods
+        and IdP policy assignment.
       unknown: The connection alone cannot establish mandatory SSO, exceptions or MFA evidence.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Group and Organization roles govern different permission scopes.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.snyk.io/platform-administration/user-management/pre-defined-roles
-      configuration: Review the member role assignment aliases for the named Group or Organization against the owner's
-        approved record. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: Review the member role assignment aliases for the named Group or Organization against the owner's approved
+        record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Reconcile effective membership and a retained authorization decision with the user’s approved duties.
       trigger: After membership or role changes and weekly.
-      failure: A complete scoped review shows a deviation from the approved member role assignment aliases for the
-        named Group or Organization.
-      unknown: A selected role assignment cannot establish all group-derived access. An incomplete or stale capture
-        is UNKNOWN.
+      failure: A complete scoped review shows a deviation from the approved member role assignment aliases for the named Group
+        or Organization.
+      unknown: A selected role assignment cannot establish all group-derived access. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-snyk-1-2-member-roles
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Snyk supports distinct service account authentication types. Rotation and expiry evidence depends on credential
       type.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.snyk.io/platform-administration/service-accounts/choose-a-service-account-type-to-use-with-snyk-apis
-      configuration: Review the approved service account type, role, scope and credential lifecycle record with material
-        excluded against the owner's approved record. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: Review the approved service account type, role, scope and credential lifecycle record with material excluded
+        against the owner's approved record. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review attributable integration activity and the retirement outcome for the previous credential.
       trigger: At creation, rotation and monthly.
-      failure: A complete scoped review shows a deviation from the approved approved service account type, role, scope
-        and credential lifecycle record with material excluded.
+      failure: A complete scoped review shows a deviation from the approved approved service account type, role, scope and
+        credential lifecycle record with material excluded.
       unknown: Token presence or short-lived access tokens alone cannot establish client credential lifetime or authority.
         An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-snyk-2-1-credential-type
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Universal Broker mediates access to supported private integrations. SCM permissions remain separately assigned.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.snyk.io/platform-administration/snyk-broker/universal-broker
-      configuration: Review the approved repository grant aliases on the SCM side for the named Snyk integration against
-        the owner's approved record. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
-      functional: Compare existing import coverage with the independent approved inventory and review broker scope
-        separately.
+      configuration: Review the approved repository grant aliases on the SCM side for the named Snyk integration against the
+        owner's approved record. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Compare existing import coverage with the independent approved inventory and review broker scope separately.
       trigger: After connector or repository grant changes and weekly.
-      failure: A complete scoped review shows a deviation from the approved approved repository grant aliases on the
-        SCM side for the named Snyk integration.
-      unknown: An incomplete upstream inventory or unknown integration identity prevents a repository-scope conclusion.
-        An incomplete or stale capture is UNKNOWN.
+      failure: A complete scoped review shows a deviation from the approved approved repository grant aliases on the SCM side
+        for the named Snyk integration.
+      unknown: An incomplete upstream inventory or unknown integration identity prevents a repository-scope conclusion. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-snyk-2-2-scm-repositories
   '3.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Project visibility depends on Organization membership and role permissions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.snyk.io/platform-administration/user-management/pre-defined-roles
-      configuration: Review the Organization member aliases and applicable permission to view the selected Project
-        against the owner's approved record.
+      configuration: Review the Organization member aliases and applicable permission to view the selected Project against
+        the owner's approved record.
       functional: Review an existing effective access decision, without retaining findings or source data.
       trigger: After sharing or custom role changes and monthly.
-      failure: A complete scoped review shows a deviation from the approved organization member aliases and applicable
-        permission to view the selected Project.
+      failure: A complete scoped review shows a deviation from the approved organization member aliases and applicable permission
+        to view the selected Project.
       unknown: Org membership alone does not establish custom view permissions or access through another scope.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Snyk ignore rules can carry a reason, scope and expiration. Their applicability depends on the scanner
-      and policy source.
+    basis: Snyk ignore rules can carry a reason, scope and expiration. Their applicability depends on the scanner and policy
+      source.
     d3fend: []
     monitoring:
       source: https://docs.snyk.io/developer-tools/snyk-cli/commands/ignore
-      configuration: Capture only the expiry of the selected expiring policy ignore as a timezone-aware instant. Keep
-        issue details and reason text out of the capture. Review scope and justification separately. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile the currently applicable ignore with its ticket owner and a subsequent review or expiry
-        disposition.
+      configuration: Capture only the expiry of the selected expiring policy ignore as a timezone-aware instant. Keep issue
+        details and reason text out of the capture. Review scope and justification separately. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile the currently applicable ignore with its ticket owner and a subsequent review or expiry disposition.
       trigger: At ignore creation, expiry and weekly.
       failure: A complete scoped review shows a deviation from the approved expiry and documented reason for the selected
         applicable ignore rule.
@@ -232,24 +197,22 @@ controls:
       status: pack
       technique: monitor-snyk-3-2-ignore-expiry
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Enterprise provides scoped audit logs of supported user-initiated activity via the API.
     d3fend: []
     monitoring:
       source: https://docs.snyk.io/platform-administration/user-management/user-management-with-the-api/retrieve-audit-logs-of-user-initiated-activity-by-api-for-an-org-or-group
-      configuration: Review the Group or Organization scope, entitled event class and export window against the owner's
-        approved record. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Compare known independent administrative activity with a complete filtered destination count after
-        ingestion delay.
+      configuration: Review the Group or Organization scope, entitled event class and export window against the owner's approved
+        record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Compare known independent administrative activity with a complete filtered destination count after ingestion
+        delay.
       trigger: Daily and after export changes.
-      failure: The complete, filtered destination count differs from the independent positive source count for the
-        same interval.
-      unknown: An empty source window, unsupported activity or incomplete pages cannot establish completeness. An
-        incomplete or stale capture is UNKNOWN.
+      failure: The complete, filtered destination count differs from the independent positive source count for the same interval.
+      unknown: An empty source window, unsupported activity or incomplete pages cannot establish completeness. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-snyk-4-1-audit-window-count
 guide_gaps:

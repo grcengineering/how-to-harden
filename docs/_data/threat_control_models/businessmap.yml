@@ -1,15 +1,12 @@
 scope: Businessmap tenant SAML options, role-level API access and the tenant-specific OpenAPI description. Authentication,
   role assignment and advertised API capability require separate evidence.
 caveats:
-- A documented Users GET operation provides schema evidence for one API version. It cannot show which credentials
-  exist, authorize a read or prove that any tenant records were retrieved.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A documented Users GET operation provides schema evidence for one API version. It cannot show which credentials exist, authorize
+  a read or prove that any tenant records were retrieved.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Unapproved member or integration identity
@@ -40,105 +37,87 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: A member obtains access outside the approved sign-in or integration scope
     impact: A valid account may retain local login or broader API access than the organization intended.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: An assessment relies on another tenant's or version's capability
     impact: An apparent assessment can omit users when its contract does not apply to the intended tenant.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Removing alternate sign-in routes narrows access outside the approved IdP.
     d3fend: []
     monitoring:
       source: https://knowledgebase.businessmap.io/hc/en-us/articles/115004165745-Configuring-SAML-Single-Sign-On-in-Businessmap
-      configuration: From the saved Businessmap login mode, normalized to whether only SSO login is applied for all
-        users, retain only sso_only. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review the exact exception mode when local login is permitted, automatic user creation and effective
-        board roles.
+      configuration: From the saved Businessmap login mode, normalized to whether only SSO login is applied for all users,
+        retain only sso_only. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the exact exception mode when local login is permitted, automatic user creation and effective board
+        roles.
       trigger: Review after federation, default-role or integration assignment changes and monthly.
       failure: The complete observation differs from the approved sso_only for this subject.
-      unknown: A configured IdP or certificate cannot establish a tenant's saved fallback policy. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A configured IdP or certificate cannot establish a tenant's saved fallback policy. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-businessmap-1-1-sso-only
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Withholding API access from the default role limits exposure for ordinary members.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://knowledgebase.businessmap.io/hc/en-us/articles/4401915504402-Good-Practices-and-Recommendations-for-Your-Businessmap-Implementation
       configuration: From the API access checkbox on the tenant's actual default role, retain only default_role_api_access.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review separate API roles, their named assignees and the permissions inherited by each integration.
       trigger: Review after federation, default-role or integration assignment changes and monthly.
       failure: The complete observation differs from the approved default_role_api_access for this subject.
-      unknown: A restrictive default does not rule out other grants, existing keys or privileged administrators. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: A restrictive default does not rule out other grants, existing keys or privileged administrators. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-businessmap-2-1-default-role-api-access
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
     basis: Comparing the declared method with the assessor's expected contract detects incompatible schema changes.
     d3fend: []
     monitoring:
       source: https://knowledgebase.businessmap.io/hc/en-us/articles/360012393692-Businessmap-REST-API
-      configuration: From the tenant-specific retained OpenAPI document's paths map, projecting the candidate Users
-        paths and their HTTP method names with empty operation objects after stripping all details, retain only paths.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the tenant-specific retained OpenAPI document's paths map, projecting the candidate Users paths
+        and their HTTP method names with empty operation objects after stripping all details, retain only paths. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review the expected response schema and authorization separately before relying on any inventory.
       trigger: Review each tenant API release or assessor contract change.
       failure: The complete observation differs from the approved paths for this subject.
-      unknown: Missing or malformed paths, unknown specification lineage or another tenant's generic documentation
-        are unknown. A documented method does not prove access. An incomplete or stale capture is UNKNOWN.
+      unknown: Missing or malformed paths, unknown specification lineage or another tenant's generic documentation are unknown.
+        A documented method does not prove access. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-businessmap-2-2-paths
 guide_gaps:
-- Businessmap recommends restricting file attachments and using approved file-storage links. The guide has no numbered
-  control for attachment policy. https://knowledgebase.businessmap.io/hc/en-us/articles/4401915504402-Good-Practices-and-Recommendations-for-Your-Businessmap-Implementation
+- Businessmap recommends restricting file attachments and using approved file-storage links. The guide has no numbered control
+  for attachment policy. https://knowledgebase.businessmap.io/hc/en-us/articles/4401915504402-Good-Practices-and-Recommendations-for-Your-Businessmap-Implementation

@@ -1,15 +1,33 @@
 scope: Basecamp 5 account members, named outside collaborators and account-level public links.
 caveats:
-  - The account owner's 2FA requirement excludes clients. Members who have not enrolled are prompted at next login.
-  - The People API reflects the caller's visibility. An individual's account role does not enumerate their project or item access.
+- The account owner's 2FA requirement excludes clients. Members who have not enrolled are prompted at next login.
+- The People API reflects the caller's visibility. An individual's account role does not enumerate their project or item access.
 zones: [Audience, Access boundary, Basecamp]
 nodes:
-  actor: {label: Unapproved viewer, kind: actor, zone: Audience}
-  login: {label: Member login, kind: entry, zone: Access boundary}
-  person: {label: Account role, kind: identity, zone: Basecamp}
-  settings: {label: Account settings, kind: asset, zone: Basecamp}
-  project: {label: Project content, kind: asset, zone: Basecamp}
-  link: {label: Public item link, kind: entry, zone: Access boundary}
+  actor:
+    label: Unapproved viewer
+    kind: actor
+    zone: Audience
+  login:
+    label: Member login
+    kind: entry
+    zone: Access boundary
+  person:
+    label: Account role
+    kind: identity
+    zone: Basecamp
+  settings:
+    label: Account settings
+    kind: asset
+    zone: Basecamp
+  project:
+    label: Project content
+    kind: asset
+    zone: Basecamp
+  link:
+    label: Public item link
+    kind: entry
+    zone: Access boundary
 edges:
   signin: [actor, login]
   member: [login, person]
@@ -18,49 +36,86 @@ edges:
   audience: [actor, link]
   publish: [link, project]
 threats:
-  t1: {title: Password-only member session, impact: Loss of a member's password can expose that member's project content., target: project, path: [signin, member, view], mappings: [T1078.004]}
-  t2: {title: Unexpected outsider privileges, impact: An outside collaborator with elevated account privileges can manage settings beyond their assignment., target: settings, path: [signin, member, manage], mappings: [T1078.004]}
-  t3: {title: Public item outlives approval, impact: An active public link can disclose an item after the intended external sharing period., target: project, path: [audience, publish], mappings: []}
+  t1:
+    title: Password-only member session
+    impact: Loss of a member's password can expose that member's project content.
+    target: project
+    path: [signin, member, view]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
+  t2:
+    title: Unexpected outsider privileges
+    impact: An outside collaborator with elevated account privileges can manage settings beyond their assignment.
+    target: settings
+    path: [signin, member, manage]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
+  t3:
+    title: Public item outlives approval
+    impact: An active public link can disclose an item after the intended external sharing period.
+    target: project
+    path: [audience, publish]
+    attack: []
+    atlas: []
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
+    coverage:
+      t1: limits
     basis: Requiring a second factor limits password-only access on the next member login. Clients remain outside that requirement.
-    d3fend: [D3-MFA]
+    d3fend:
+    - id: D3-MFA
     monitoring:
       source: https://5.basecamp-help.com/article/1136-owner-and-admin-actions
-      configuration: The account owner records the account-level 2FA requirement and identifies which reviewed people are clients.
-      functional: Review a previously documented member enrollment or challenge at next sign-in. Record its date and user class without authentication material.
+      configuration: The account owner records the account-level 2FA requirement and identifies which reviewed people are
+        clients.
+      functional: Review a previously documented member enrollment or challenge at next sign-in. Record its date and user
+        class without authentication material.
       trigger: After a requirement change, recovery event or switch between client and member access.
       failure: The reviewed account requires member 2FA by policy but its owner setting is off.
       unknown: A client login or a session predating the change cannot demonstrate member enforcement.
       status: gap
   '1.2':
     at: [person]
-    coverage: {t2: detects}
-    basis: Comparing a named outsider's current admin, owner and employee flags with their approved nonprivileged assignment reveals excess account authority.
-    d3fend: [D3-UAP]
+    coverage:
+      t2: detects
+    basis: Comparing a named outsider's current admin, owner and employee flags with their approved nonprivileged assignment
+      reveals excess account authority.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://raw.githubusercontent.com/basecamp/bc-api/master/sections/people.md
-      configuration: The account owner supplies a recent minimized Get person response for one approved nonemployee human and the expected account, person and client classification.
-      functional: The project owner reconciles existing membership records and a dated project activity record for that person with the assignment.
+      configuration: The account owner supplies a recent minimized Get person response for one approved nonemployee human
+        and the expected account, person and client classification.
+      functional: The project owner reconciles existing membership records and a dated project activity record for that person
+        with the assignment.
       trigger: After an outsider is added, promoted or moved between companies and during access review.
       failure: The selected outsider has admin, owner or employee status, or their client flag differs from the approved classification.
-      unknown: A hidden, deleted or nonhuman person, incomplete response, wrong account or unavailable approval gives no assignment verdict.
+      unknown: A hidden, deleted or nonhuman person, incomplete response, wrong account or unavailable approval gives no assignment
+        verdict.
       status: pack
       technique: monitor-basecamp-1-2-outsider-role
   '2.1':
     at: [link]
-    coverage: {t3: limits}
+    coverage:
+      t3: limits
     basis: The owner can identify active public links and unpublish individual items whose release is no longer approved.
-    d3fend: [D3-APA]
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://5.basecamp-help.com/article/1136-owner-and-admin-actions
-      configuration: The account owner compares active entries under Manage public items with the approved publication register. Record item references without share URLs.
-      functional: Review existing dated evidence of the item's public availability or removal. Private project membership does not demonstrate link removal.
+      configuration: The account owner compares active entries under Manage public items with the approved publication register.
+        Record item references without share URLs.
+      functional: Review existing dated evidence of the item's public availability or removal. Private project membership
+        does not demonstrate link removal.
       trigger: At release expiry, project closure and quarterly publication review.
       failure: An active public item has no current release approval.
       unknown: A project-only review or an undated observation cannot establish the current public-item audience.
       status: gap
 guide_gaps:
-  - Client authentication assurance needs separate evidence because the account 2FA requirement excludes clients. No dedicated client authentication control is published here.
+- Client authentication assurance needs separate evidence because the account 2FA requirement excludes clients. No dedicated
+  client authentication control is published here.

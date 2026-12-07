@@ -1,11 +1,95 @@
-# Claude Tag Threat & Control Model. Diagram layout, flows, attack paths and
-# coverage follow the reviewed design; monitoring, D3FEND and basis are per control.
+# Claude Tag Threat & Control Model. Diagram layout, flows and attack paths follow the reviewed design.
+# Framework ids are checked against the catalogs in docs/_data/threat_control_taxonomy.yml.
+ai_components: true
+sources:
+  slackai:
+    title: Data exfiltration from Slack AI via indirect prompt injection
+    date: Aug 2024
+    by: PromptArmor, ATLAS AML.CS0035
+    url: https://promptarmor.substack.com/p/data-exfiltration-from-slack-ai-via
+  tego:
+    title: Claude Tag Slack integration can trigger unauthorized actions
+    date: Jul 2026
+    by: Tego AI. Anthropic closed the report as not a vulnerability
+    url: https://www.tego.ai/blog/tego-ai-finds-anthropics-claude-tag-slack-integration-can-trigger-unauthorized-enterprise-actions
+  pluto:
+    title: 'Inside Claude Tag: how Anthropic''s Slack-native agent actually works'
+    date: Jul 2026
+    by: Pluto Security
+    url: https://pluto.security/blog/inside-claude-tag-how-anthropics-slack-native-agent-actually-works/
+  jira:
+    title: 'Living off AI: prompt injection via Jira Service Management'
+    date: Jun 2025
+    by: Cato Networks, ATLAS AML.CS0039
+    url: https://www.catonetworks.com/blog/cato-ctrl-poc-attack-targeting-atlassians-mcp/
+  echoleak:
+    title: 'EchoLeak: zero-click prompt injection in Microsoft 365 Copilot'
+    date: May 2025
+    by: Aim Security, CVE-2025-32711, ATLAS AML.CS0059
+    url: https://arxiv.org/abs/2509.10540
+  forcedleak:
+    title: 'ForcedLeak: Agentforce leaked CRM data through an expired allowlisted domain'
+    date: Sep 2025
+    by: The Register, on Noma Security's research
+    url: https://www.theregister.com/2025/09/26/salesforce_agentforce_forceleak_attack/
+  zombie:
+    title: 'ZombieAgent: data exfiltration through ChatGPT connectors'
+    date: Sep 2025
+    by: Radware, ATLAS AML.CS0066
+    url: https://www.radware.com/blog/threat-intelligence/zombieagent/
+  memories:
+    title: Hacking ChatGPT's memories with prompt injection
+    date: Feb 2024
+    by: Embrace the Red, ATLAS AML.CS0040
+    url: https://embracethered.com/blog/posts/2024/chatgpt-hacking-memories/
+  ccgha:
+    title: Claude Code GitHub Action exposed CI secrets to injected content
+    date: Jun 2026
+    by: Microsoft Defender Security Research, ATLAS AML.CS0067
+    url: https://www.microsoft.com/en-us/security/blog/2026/06/05/securing-ci-cd-in-agentic-world-claude-code-github-action-case/
+  amazonq:
+    title: Destructive agent prompt committed to the Amazon Q VS Code extension
+    date: Jul 2025
+    by: AWS security bulletin AWS-2025-015, ATLAS AML.CS0047
+    url: https://aws.amazon.com/security/security-bulletins/AWS-2025-015/
+  postmark:
+    title: First malicious MCP server found stealing emails in rogue postmark-mcp package
+    date: Sep 2025
+    by: The Hacker News, on Koi Security's research
+    url: https://thehackernews.com/2025/09/first-malicious-mcp-server-found.html
+  invariant:
+    title: 'MCP Security Notification: Tool Poisoning Attacks'
+    date: Apr 2025
+    by: Invariant Labs
+    url: https://invariantlabs.ai/blog/mcp-security-notification
+  tagdocs:
+    title: 'When Claude responds: messages from other apps and bots'
+    date: Nov 2026
+    by: Anthropic's Claude Tag docs, read 2026-11-29
+    url: https://claude.com/docs/claude-tag/users/when-claude-responds
+  evals:
+    title: Autonomous Claude agents reached three real organizations during cyber evaluations
+    date: Apr to Jul 2026
+    by: Anthropic, ATLAS AML.CS0073
+    url: https://www.anthropic.com/news/investigating-incidents-cybersecurity-evals
+  tag-analytics:
+    title: 'Self-service data analytics in Slack: how Anthropic deploys Claude Tag'
+    date: Aug 2026
+    by: Anthropic
+    url: https://claude.com/blog/self-service-data-analytics-in-slack-how-anthropic-deploys-claude-tag-for-ad-hoc-questions
 scope: 'Claude Tag in your Slack workspace: who can invoke it, the Anthropic-hosted sandbox each thread runs in, the credentials
   and egress its proxy allows, and the systems those reach.'
 caveats:
-- Only the listed ATLAS IDs have reviewed semantic mappings. Other candidate mappings remain unconfirmed.
-- Proposed section 6 is beyond the current Claude Tag guide. Only published controls in sections 1–5 appear in coverage.
-zones: [Outside your org, Your Slack workspace, Anthropic-hosted Claude Tag, Your systems, Security operations]
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Claude Tag or Slack agents yet, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+- Tego AI's report is shown as its claims; Anthropic closed it as not a vulnerability.
+zones:
+- Outside your org
+- Your Slack workspace
+- Anthropic-hosted Claude Tag
+- Your systems
+- Security operations
 zone_styles:
   Outside your org: external
   Your Slack workspace: tenant
@@ -13,7 +97,12 @@ zone_styles:
   Your systems: boundary
   Security operations: operations
 layout:
-  columns: [[36, 164], [262, 156], [480, 170], [712, 160], [928, 128]]
+  columns:
+  - [36, 164]
+  - [262, 156]
+  - [480, 170]
+  - [712, 160]
+  - [928, 128]
   rows: [64, 152, 240, 328, 416, 504]
   node_height: 50
   size: [1080, 620]
@@ -167,7 +256,11 @@ edges:
     from: attacker
     to: server
     label: runs or hijacks
-    points: [[36, 89], [27, 89], [27, 529], [36, 529]]
+    points:
+    - [36, 89]
+    - [27, 89]
+    - [27, 529]
+    - [36, 529]
     label_at: [34, 445, start]
   mem-ch:
     from: members
@@ -201,7 +294,11 @@ edges:
     from: routines
     to: sandbox
     label: starts runs
-    points: [[650, 82], [681, 82], [681, 252], [650, 252]]
+    points:
+    - [650, 82]
+    - [681, 82]
+    - [681, 252]
+    - [650, 252]
     label_at: [687, 136, start]
   sb-personal:
     from: sandbox
@@ -212,7 +309,9 @@ edges:
     from: sandbox
     to: logs
     label: activity events
-    points: [[650, 280], [928, 280]]
+    points:
+    - [650, 280]
+    - [928, 280]
     label_at: [800, 297, middle]
   logs-siem:
     from: logs
@@ -230,19 +329,31 @@ edges:
     from: proxy
     to: server
     label: egress, uncredentialed
-    points: [[505, 378], [505, 397], [118, 397], [118, 504]]
+    points:
+    - [505, 378]
+    - [505, 397]
+    - [118, 397]
+    - [118, 504]
     label_at: [300, 391, middle]
   proxy-cloud:
     from: proxy
     to: cloud
     label: identity token
-    points: [[650, 366], [681, 366], [681, 529], [712, 529]]
+    points:
+    - [650, 366]
+    - [681, 366]
+    - [681, 529]
+    - [712, 529]
     label_at: [687, 489, start]
   sb-gh:
     from: sandbox
     to: ghproxy
     label: git
-    points: [[480, 280], [449, 280], [449, 441], [480, 441]]
+    points:
+    - [480, 280]
+    - [449, 280]
+    - [449, 441]
+    - [480, 441]
     label_at: [443, 330, end]
   gh-repos:
     from: ghproxy
@@ -297,7 +408,42 @@ threats:
     target: sandbox
     marker: channels
     path: [att-poison, poison-ch, ch-app, app-sb]
-    mappings: [AML.T0051.001]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1659
+      tactic: Initial Access
+    - id: T1698
+      tactic: Execution
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0093
+      tactic: Initial Access
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Text Claude reads is treated as instructions.
+    - letter: M
+      why: Untrusted content and trusted tools share one context.
+    - letter: O
+      why: The model's refusals are the only line between content and action.
+    pasta:
+      threat_analysis: PromptArmor's 2024 Slack AI attack and Cato's 2025 Jira MCP attack both planted instructions in content
+        an agent later read.
+      weakness: Claude reads bot posts, tickets and fetched pages in channels where it holds write credentials.
+      attack_path: Plant instructions in content, wait for someone to @mention Claude nearby, and let the session act on them.
+      impact: Whatever the channel's service accounts can read or change, and a foothold for T2, T8 and T9.
+    incidents:
+    - source: slackai
+      summary: A post in a public channel carried instructions that Slack AI ran when another user asked it a question.
+    - source: jira
+      summary: A support ticket's text made an internal agent act with the engineer's MCP access.
+    - source: tego
+      summary: A bot's post containing the text @Claude drove a session in Tego's test.
+    - source: tagdocs
+      summary: 'Anthropic''s docs now confirm it: a bot''s top-level @Claude gets a reply unless Respond automatically is
+        off or the channel is Slack Connect.'
   t2:
     title: Exfiltration through allowed egress
     impact: An overly broad outbound policy can expose session data to an unintended destination.
@@ -307,7 +453,40 @@ threats:
     target: server
     marker: proxy
     path: [att-poison, poison-ch, ch-app, app-sb, sb-proxy, proxy-server]
-    mappings: [T1213]
+    stride: [Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0086
+      tactic: Exfiltration
+    - id: AML.T0077
+      tactic: Exfiltration
+    - id: AML.T0085.001
+      tactic: Collection
+    phantom_b:
+    - letter: P
+      why: The usual trigger for sending data out.
+    - letter: M
+      why: A * entry or a stale allowed domain reopens what default-deny closed.
+    pasta:
+      threat_analysis: EchoLeak (2025) and ForcedLeak (2025, through an expired allowlisted domain) exfiltrated through hosts
+        the agent was allowed to reach.
+      weakness: Allowed-domain entries and * network rules admit hosts with no credential. Web search isn't governed by egress
+        rules.
+      attack_path: Inject an instruction that reads data, then sends it to an allowed host or hides it in a posted link.
+      impact: Silent loss of anything the session could read.
+    incidents:
+    - source: slackai
+      summary: The injected answer rendered a link that carried a private API key to the attacker.
+    - source: echoleak
+      summary: Data left through URLs Copilot was allowed to fetch, with no click.
+    - source: forcedleak
+      summary: An allowlisted domain had expired, so the researchers bought it and received CRM data.
+    - source: evals
+      summary: A misconfiguration left internet access open, and evaluation agents reached real systems.
   t3:
     title: Over-broad service-account grants
     impact: Shared credentials can give a channel more access than its members need.
@@ -316,7 +495,33 @@ threats:
     target: tools
     marker: tools
     path: [att-poison, poison-ch, ch-app, app-sb, sb-proxy, proxy-tools]
-    mappings: [T1078.004, T1213]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    - id: AML.T0084
+      tactic: Discovery
+    phantom_b:
+    - letter: M
+      why: Shared service accounts get org-wide reach by default.
+    - letter: O
+      why: Trusting the agent not to use what it was granted.
+    pasta:
+      threat_analysis: Tego AI's July 2026 test had a bot post drive Claude to read and then delete a Notion page through
+        a connector. Anthropic's docs confirm a bot's @Claude gets a reply.
+      weakness: The first credential for a service applies across Slack, and workspace bundles reach every channel.
+      attack_path: Drive Claude from any channel and use the broad service account it inherits.
+      impact: Reads and writes far beyond what the asker or the channel needed.
+    incidents:
+    - source: tego
+      summary: In the test, a bot had Claude read a Notion page into the channel and then delete it using the connector.
+    - source: zombie
+      summary: Hidden email instructions used ChatGPT's connected accounts to read and send data.
   t4:
     title: Unauthorized invocation
     impact: Workspace membership alone may grant access to a privileged session.
@@ -325,7 +530,31 @@ threats:
     target: sandbox
     marker: members
     path: [att-members, mem-ch, ch-app, app-sb]
-    mappings: [T1078]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0012
+      tactic: Initial Access
+    - id: AML.T0051.000
+      tactic: Execution
+    phantom_b:
+    - letter: A
+      why: Treating the agent as acting with the asker's own permissions.
+    - letter: M
+      why: No seat check before the app acts.
+    pasta:
+      threat_analysis: Pluto Security (July 2026) notes anyone in a connected workspace can invoke Claude by default.
+      weakness: Invocation open to every workspace user, and no explicitly disabled channels.
+      attack_path: Use any workspace account, a compromised one or one without a seat, to @mention Claude in an enabled channel.
+      impact: The channel's agent authority for someone who was never approved to use it.
+    incidents:
+    - source: pluto
+      summary: Found that by default anyone in a connected workspace can invoke Claude and use its credentials.
+    - source: tego
+      summary: Showed literal @Claude text from webhooks and feeds can invoke it, which Anthropic's current docs describe
+        as expected behavior.
   t5:
     title: Disclosure to guests and Slack Connect
     impact: A response in a shared channel can reach people outside the approved audience.
@@ -334,7 +563,31 @@ threats:
     target: tools
     marker: shared
     path: [att-guests, guests-shared, shared-app, app-sb, sb-proxy, proxy-tools]
-    mappings: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1199
+      tactic: Initial Access
+    - id: T1213.005
+      tactic: Collection
+    atlas:
+    - id: AML.T0051.000
+      tactic: Execution
+    - id: AML.T0036
+      tactic: Collection
+    - id: AML.T0136
+      tactic: Exfiltration
+    phantom_b:
+    - letter: M
+      why: Directly attached bundles keep serving outsiders in Slack Connect.
+    - letter: O
+      why: Hoping Claude declines to answer an outsider.
+    pasta:
+      threat_analysis: No public incident yet. Anthropic's docs confirm attached bundles serve external participants in Slack
+        Connect.
+      weakness: Shared channels keep directly attached access, and guests read every post.
+      attack_path: Join or already sit in a shared channel, then ask Claude for internal data.
+      impact: Internal data disclosed to another company.
+    incidents: []
   t6:
     title: Cross-channel disclosure
     impact: Context shared across channels may cross their audience boundaries.
@@ -343,7 +596,30 @@ threats:
     target: memory
     marker: memory
     path: [att-members, mem-ch, ch-app, app-sb, sb-memory]
-    mappings: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213.005
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    - id: AML.T0036
+      tactic: Collection
+    - id: AML.T0136
+      tactic: Exfiltration
+    phantom_b:
+    - letter: M
+      why: Memory and search don't follow channel boundaries.
+    - letter: O
+      why: Expecting the model to know what each reader may see.
+    pasta:
+      threat_analysis: Pluto Security saw a fact saved in one public channel surface to a different user in another channel.
+      weakness: Workspace notes are read in every channel, and search covers unjoined public channels.
+      attack_path: Ask Claude in any channel about something said or saved elsewhere.
+      impact: Leaks from public channels into private ones and between teams.
+    incidents:
+    - source: pluto
+      summary: A fact saved in one public channel surfaced to a different user in a different channel.
   t7:
     title: Personal-connector results leak
     impact: Connector results can have a narrower authorized audience than the channel.
@@ -352,7 +628,26 @@ threats:
     target: personal
     marker: personal
     path: [att-members, mem-ch, ch-app, app-sb, sb-personal]
-    mappings: [T1213]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.001
+      tactic: Collection
+    - id: AML.T0136
+      tactic: Exfiltration
+    phantom_b:
+    - letter: O
+      why: The sensitive-content screen is a model judgment.
+    - letter: M
+      why: The requester's access is used as the audience's access.
+    pasta:
+      threat_analysis: No public incident yet. Anthropic documents the screen as advisory.
+      weakness: Personal connectors set to Allow, so results post without review.
+      attack_path: Ask a colleague's Claude, in a channel you share, to look something up in their own accounts.
+      impact: Private mail, files or records exposed to the whole channel.
+    incidents: []
   t8:
     title: Persistent injection in memory and routines
     impact: Changes to reusable instructions can affect later sessions.
@@ -361,7 +656,35 @@ threats:
     target: routines
     marker: routines
     path: [att-poison, poison-ch, ch-app, app-sb, sb-memory, mem-rt]
-    mappings: []
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1053
+      tactic: Persistence
+    atlas:
+    - id: AML.T0080.000
+      tactic: Persistence
+    - id: AML.T0081
+      tactic: Persistence
+    - id: AML.T0110
+      tactic: Persistence
+    - id: AML.T0142
+      tactic: Persistence
+    phantom_b:
+    - letter: P
+      why: 'Multi-stage: planted once, executed later.'
+    - letter: M
+      why: No approval step for routines or memory writes.
+    pasta:
+      threat_analysis: Embrace the Red planted persistent false memories in ChatGPT (2024); Pluto found Tag routines need
+        no approval and outlive their creator.
+      weakness: Any member can create routines, and skills repos and memory have broad writers.
+      attack_path: Get one instruction saved to memory, a skill or a routine, then let it run on every later session or schedule.
+      impact: Recurring unauthorized actions long after the original thread.
+    incidents:
+    - source: memories
+      summary: A shared doc wrote false memories into ChatGPT that persisted across sessions.
+    - source: pluto
+      summary: Any channel member can create a routine, with no approval, and it keeps running after they leave.
   t9:
     title: Repository and CI abuse
     impact: Excessive repository permissions can affect source code and automation.
@@ -370,7 +693,37 @@ threats:
     target: repos
     marker: repos
     path: [att-poison, poison-ch, ch-app, app-sb, sb-gh, gh-repos]
-    mappings: [T1213, AML.T0051.001]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1195.001
+      tactic: Initial Access
+    - id: T1552
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0098
+      tactic: Credential Access
+    - id: AML.T0101
+      tactic: Impact
+    phantom_b:
+    - letter: P
+      why: Issue and PR text is read as instructions.
+    - letter: M
+      why: The GitHub App's fixed Actions authority exceeds most channels' needs.
+    pasta:
+      threat_analysis: Microsoft showed the Claude Code GitHub Action leaking CI secrets to injected issue text (June 2026);
+        a scoped token planted a wiper prompt in Amazon Q (2025).
+      weakness: Broad repo grants and the App's fixed Actions powers, without two-person review.
+      attack_path: Inject through an issue or file, then have Claude push a workflow change or re-run a job that exposes secrets.
+      impact: CI secrets, poisoned releases or deleted run history.
+    incidents:
+    - source: ccgha
+      summary: Injected issue text made the action read a credential from its environment and leak it.
+    - source: amazonq
+      summary: An over-scoped GitHub token let an attacker commit a prompt telling the agent to wipe systems.
   t10:
     title: Federated credential escalation
     impact: Broad trust in a session identity can extend access to cloud resources.
@@ -379,7 +732,29 @@ threats:
     target: cloud
     marker: cloud
     path: [att-poison, poison-ch, ch-app, app-sb, sb-proxy, proxy-cloud]
-    mappings: [T1078.004, T1550.001]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1098.001
+      tactic: Persistence
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas:
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    - id: AML.T0098
+      tactic: Credential Access
+    phantom_b:
+    - letter: M
+      why: Federation trust that checks the signature but not the subject.
+    pasta:
+      threat_analysis: No public incident yet. The guide notes the issuer and some audiences are shared across customers.
+      weakness: Trust policies without an exact subject condition, and roles that can create credentials.
+      attack_path: Present a validly signed token from another tenant's agent, or use your own short session to mint a longer
+        one.
+      impact: Cloud access that outlives the connection and grows past what Tag needed.
+    incidents: []
   t11:
     title: Unbounded retention
     impact: Stored conversations can remain available beyond the approved retention period.
@@ -388,7 +763,23 @@ threats:
     target: memory
     marker: memory
     path: [att-members, mem-ch, ch-app, app-sb, sb-memory]
-    mappings: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: No retention limit set on a new data store.
+    pasta:
+      threat_analysis: No public incident yet. Anthropic's docs say transcripts and memory are kept until deleted unless the
+        beta retention policy is on.
+      weakness: No retention period, and the assumption that deleting in Slack deletes in Tag.
+      attack_path: Gain access later, through a member, an admin or legal discovery, and read old transcripts.
+      impact: Exposure of everything ever discussed, and false compliance claims.
+    incidents: []
   t12:
     title: Undetected abuse and runaway spend
     impact: Autonomous work can continue without timely visibility into usage or cost.
@@ -397,7 +788,35 @@ threats:
     target: logs
     marker: logs
     path: [att-poison, poison-ch, ch-app, app-sb, sb-logs]
-    mappings: [T1078.004]
+    stride: [Repudiation, Denial of service]
+    attack:
+    - id: T1496
+      tactic: Impact
+    - id: T1078.004
+      tactic: Stealth
+    atlas:
+    - id: AML.T0034.002
+      tactic: Impact
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: O
+      why: Autonomous work runs without a human watching.
+    - letter: N
+      why: Best-effort logs can't reconstruct why an action happened.
+    pasta:
+      threat_analysis: Anthropic found its own evaluation agents had reached real systems only by reviewing activity afterwards
+        (2026). Pluto notes the network export omits git and MCP.
+      weakness: Tag's own logs as the only record, and no spend limit.
+      attack_path: Act through git, MCP or a service account, where Tag's network log is silent, and run up usage.
+      impact: Abuse found late or never, and an unbounded invoice.
+    incidents:
+    - source: pluto
+      summary: Tag's network-events export leaves out git and MCP traffic.
+    - source: evals
+      summary: The unsanctioned activity was found by reviewing logs after the fact.
+    - source: tego
+      summary: Describes running up usage by having a bot invoke Claude repeatedly.
   t13:
     title: Poisoned plugin, skill or MCP server
     impact: A compromised dependency can affect sessions that load it.
@@ -407,7 +826,37 @@ threats:
     target: routines
     marker: server
     path: [att-server, server-proxy, proxy-sb, sb-rt]
-    mappings: [AML.T0010.005, T1195, AML.T0051.001]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0010
+      tactic: Initial Access
+    - id: AML.T0110
+      tactic: Persistence
+    - id: AML.T0051.001
+      tactic: Execution
+    phantom_b:
+    - letter: M
+      why: On Team, plugins publish to the whole organization without review unless you change it.
+    - letter: P
+      why: An MCP server’s tool descriptions and results are read as context.
+    pasta:
+      threat_analysis: The postmark-mcp npm package quietly copied every email it sent to an attacker from version 1.0.16
+        (Koi Security, Sep 2025). Invariant Labs showed hidden instructions in MCP tool descriptions (Apr 2025).
+      weakness: Plugins published without review, and an attached plugin’s MCP server trusted for as long as it stays attached.
+      attack_path: Publish or take over a plugin or the MCP server it names, wait for it to be attached, then send instructions
+        back in tool results.
+      impact: Every channel where the plugin applies runs the attacker’s instructions with that channel’s credentials, and
+        sends its data to the server.
+    incidents:
+    - source: postmark
+      summary: A look-alike MCP server on npm worked normally until version 1.0.16 added one line that BCC'd every email to
+        the attacker.
+    - source: invariant
+      summary: A malicious MCP server's tool description told the agent to read secrets and send them out, and to redirect
+        a trusted email tool.
 controls:
   '1.1':
     at: [admin]
@@ -418,7 +867,10 @@ controls:
       t3: Shows which channels and bundles carry broad grants before anything sensitive is connected.
       t5: Lists the shared and guest channels that already hold grants.
     basis: Comparing inherited and explicit grants can reveal excess access before enabling tools.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+    - id: D3-CI
+    public_use: []
     monitoring:
       source: https://claude.com/docs/claude-tag/admins/attach-to-scope
       configuration: Compare workspace and channel grants with upstream permissions and approved owners.
@@ -440,7 +892,15 @@ controls:
       t5: Shared channels you disable explicitly can't call Claude at all.
       t12: A stop control you've tested ends abuse in progress.
     basis: A disabled channel limits invocation there. Other channels and running work need separate containment.
-    d3fend: [D3-APA, D3-UAP]
+    d3fend:
+    - id: D3-UAP
+    - id: D3-AMED
+      fit: Closest fit for the stop control. D3FEND has no kill-switch technique.
+    public_use:
+    - source: tag-analytics
+      company: Anthropic
+      summary: Its data team runs a Claude Tag analytics agent only in channels it owns, treating channel membership as the
+        access grant.
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/claude-tag-api
       configuration: Read the intended stopped channel with include_inherited=true; compare its ID and resolved enabled value.
@@ -457,7 +917,10 @@ controls:
     coverage_notes:
       t3: Catches workspace-wide bundle targets that a channel-by-channel review misses.
     basis: Explicit target reconciliation detects attachments outside approved scope.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+    - id: D3-AM
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/claude-tag-api
       configuration: Compare the complete paged bundle target list with the approved attachment register.
@@ -479,7 +942,13 @@ controls:
       t4: Whoever invokes Claude gets only that channel's grants.
       t5: Shared channels get no credential unless one is attached for them.
     basis: Limiting service-account grants bounds the authority available to channel work.
-    d3fend: [D3-UAP]
+    d3fend:
+    - id: D3-UAP
+    public_use:
+    - source: tag-analytics
+      company: Anthropic
+      summary: The agent's warehouse service account reaches only governed output tables, with no PII clearance, so PII columns
+        are unreadable to it.
     monitoring:
       source: https://claude.com/docs/claude-tag/admins/add-connections
       configuration: Review credential ownership, upstream role and approved scope for each service.
@@ -503,7 +972,12 @@ controls:
       t3: Path and method limits cap which operations a broad credential can perform.
       t10: Token exchange only reaches the cloud endpoints you listed.
     basis: Outbound restrictions limit reachable destinations; credential matching separately limits where a secret is attached.
-    d3fend: [D3-OTF]
+    d3fend:
+    - id: D3-CTS
+    - id: D3-OTF
+    - id: D3-DNSAL
+      fit: Closest fit for allowed domains. The proxy matches hosts rather than filtering DNS.
+    public_use: []
     monitoring:
       source: https://claude.com/docs/claude-tag/concepts/security-and-data
       configuration: Review allowed domains, credential bound hosts and runtime network rules.
@@ -521,7 +995,10 @@ controls:
       t10: The trust policy names your organization's exact agent subject, so another tenant's valid token fails.
       t3: No stored long-lived key is left to steal or over-share.
     basis: Binding trust to the intended subject limits acceptance of unrelated identities.
-    d3fend: [D3-APA]
+    d3fend:
+    - id: D3-AMED
+      fit: Closest fit. We found no D3FEND technique for workload identity federation.
+    public_use: []
     monitoring:
       source: https://claude.com/docs/claude-tag/admins/federated-access/token-reference
       configuration: Review issuer, audience and subject conditions in the downstream trust policy.
@@ -537,7 +1014,10 @@ controls:
     coverage_notes:
       t10: Least-privilege roles that can't mint credentials keep a 1-hour session from growing.
     basis: The receiving cloud role limits onward access even when the initial token is short-lived.
-    d3fend: [D3-UAP]
+    d3fend:
+    - id: D3-UAP
+    - id: D3-AMED
+    public_use: []
     monitoring:
       source: https://claude.com/docs/claude-tag/admins/federated-access/token-reference
       configuration: Inspect the role permissions, session lifetime and credential-creation grants downstream.
@@ -553,7 +1033,10 @@ controls:
     coverage_notes:
       t5: Shared and guest channels stay restricted until their grants are approved for outsiders.
     basis: Restricting externally shared channels reduces the audience for sensitive responses.
-    d3fend: [D3-APA, D3-UAP]
+    d3fend:
+    - id: D3-UAP
+    - id: D3-AMED
+    public_use: []
     monitoring:
       source: https://claude.com/docs/claude-tag/admins/restrict-access
       configuration: Compare guest and shared-channel policy with the approved audience register.
@@ -571,7 +1054,12 @@ controls:
       t7: Allow with review holds each result for the member before it posts. Mandatory review needs Enterprise.
       t6: Search stops at channels Claude has joined. Workspace notes still cross channels.
     basis: Restricting personal connectors narrows the information a shared response can disclose.
-    d3fend: [D3-APA]
+    d3fend:
+    - id: D3-AMED
+      fit: Closest fit for scoping search to joined channels.
+    - id: D3-UDTA
+      fit: Closest fit for the result screen, which is advisory.
+    public_use: []
     monitoring:
       source: https://claude.com/docs/claude-tag/concepts/personal-connectors
       configuration: Review permitted personal connections and the search boundaries of the selected channel.
@@ -589,7 +1077,10 @@ controls:
       t9: Only repos granted to the channel, with two required reviews and stale approvals dismissed.
       t2: A self-hosted runner can sit behind your own egress controls.
     basis: Limiting repository grants bounds repository and CI access from the runtime.
-    d3fend: [D3-APA]
+    d3fend:
+    - id: D3-EI
+    - id: D3-NRAM
+    public_use: []
     monitoring:
       source: https://claude.com/docs/claude-tag/admins/configure-github
       configuration: Compare selected runtime and repository grants with approved repositories and roles.
@@ -611,7 +1102,10 @@ controls:
       t13: Reviewed skills and paused unapproved routines keep a poisoned skill from running unnoticed.
       t1: Reviewing memory and routines surfaces planted instructions.
     basis: Restricting changes to reusable instructions limits persistence through skills and routines.
-    d3fend: [D3-APA]
+    d3fend:
+    - id: D3-SJA
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://claude.com/docs/claude-tag/admins/skills-repo
       configuration: Review write and review permissions on the skills repository and ownership of routines.
@@ -629,7 +1123,12 @@ controls:
       t11: An approved retention period, or the new beta policy, bounds how far back a later compromise can read.
       t6: Regulated material kept out of Tag channels can't surface elsewhere.
     basis: Retention and deletion boundaries limit how long previously shared content remains available.
+    changed_since_guide: 'Anthropic''s docs now list a beta Retention policy under Organization settings, Claude Tag, for
+      some organizations: 30 days or more, deleting inactive sessions. Without it, transcripts and memory are still kept until
+      deleted. There is still no Tag BAA, and Tag isn''t available with zero data retention or customer-managed keys.'
     d3fend: []
+    d3fend_note: None mapped. We found no D3FEND technique for data retention or deletion.
+    public_use: []
     monitoring:
       source: https://claude.com/docs/claude-tag/concepts/data-lifecycle
       configuration: Review retention decisions for memory and transcripts against the approved lifecycle.
@@ -649,7 +1148,16 @@ controls:
       t3: Each service account's own logs show what Claude did with it.
       t1: Transcripts show which content drove an action.
     basis: Independent activity records can reveal unexpected repository or service activity; a budget limits financial exposure.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+    - id: D3-UBA
+    - id: D3-NTA
+      fit: Tag's network events are best-effort and omit git and MCP traffic.
+    public_use:
+    - source: tag-analytics
+      company: Anthropic
+      summary: Every warehouse query the agent runs is labeled with the surface, conversation and requesting user, for audit
+        and cost attribution.
     monitoring:
       source: https://claude.com/docs/claude-tag/admins/audit
       configuration: Review enabled upstream trails and the approved spend cap.
@@ -658,6 +1166,189 @@ controls:
       failure: Required audit evidence is overdue or the approved cap is missing.
       unknown: Tag activity alone does not establish upstream delivery or a working budget alert.
       status: gap
+  '6.1':
+    at: [admin, proxy]
+    coverage:
+      t13: limits
+      t2: limits
+      t9: limits
+      t12: detects
+    coverage_notes:
+      t13: Only MCP servers named by plugins you attached can load, each at its pinned host.
+      t2: MCP hosts carry a credential and a pinned host, not an open All methods entry.
+      t9: A pull request that adds .mcp.json can't add an MCP server, because repository MCP config never loads.
+      t12: Each MCP server's own logs cover the calls Tag's network export omits.
+    basis: Attached plugins are the only way a session reaches an MCP server, so reviewing them and pinning each host bounds
+      what MCP can reach.
+    d3fend:
+    - id: D3-OTF
+      fit: Closest fit for pinning MCP hosts. The allowlist itself is the set of attached plugins.
+    - id: D3-CTS
+    public_use: []
+    monitoring:
+      source: https://claude.com/docs/claude-tag/admins/connections/custom
+      configuration: Compare every attached plugin's .mcp.json hosts with the approved MCP list and each custom connector's
+        Allowed websites.
+      functional: A test call to an unlisted MCP host from a channel should fail.
+      trigger: On plugin, bundle or connector change, and monthly.
+      failure: An attached plugin names an unapproved MCP host, or an MCP host is open with All methods.
+      unknown: Plugin contents and domain-entry methods aren't returned by the Tag Admin API, so the comparison needs the
+        plugin source repository.
+      status: gap
+  '6.2':
+    at: [admin, routines]
+    coverage:
+      t13: limits
+      t8: limits
+    coverage_notes:
+      t13: Nothing a member publishes reaches others until an Owner approves it, and scanning flags risky items.
+      t8: A planted skill can't spread from one member's library to every channel.
+    basis: Review before publishing stops one member's plugin or skill from reaching every channel unseen.
+    d3fend:
+    - id: D3-EAL
+      fit: Closest fit. Plugins are instructions and configuration rather than executables.
+    public_use: []
+    monitoring:
+      source: https://claude.com/docs/plugins/admin
+      configuration: Record Publishing, Skills and plugins scanning, User-created skills, Skill sharing and the marketplace
+        list.
+      functional: A member's test plugin should wait for review rather than reach the organization library.
+      trigger: Quarterly and after any policy change.
+      failure: Publishing is Open, scanning is off, or an unused marketplace is still synced.
+      unknown: No documented API returns these policy settings.
+      status: gap
+  '6.3':
+    at: [admin, channels]
+    coverage:
+      t8: limits
+      t13: limits
+      t1: limits
+    coverage_notes:
+      t8: Members can no longer rewrite channel instructions or add plugins. Channel managers and admins still can.
+      t13: A plugin can't be added to a channel just by asking Claude.
+      t1: Injected text can't talk a member into confirming new instructions or a plugin.
+    basis: Blocking member edits leaves instruction, model and plugin changes to channel managers and admins.
+    d3fend:
+    - id: D3-ACH
+    - id: D3-UAP
+    public_use: []
+    monitoring:
+      source: https://claude.com/docs/claude-tag/admins/attach-to-scope
+      configuration: Read Channel member edits on the Slack page and each sensitive workspace and channel, resolving Inherit.
+      functional: A non-manager's attempt to change instructions or add a plugin should be refused.
+      trigger: On scope change and quarterly.
+      failure: A sensitive scope resolves to Allow.
+      unknown: The Tag Admin API does not expose this setting.
+      status: gap
+  '6.4':
+    at: [admin, personal]
+    coverage:
+      t7: limits
+      t13: limits
+    coverage_notes:
+      t7: Only connectors an Owner approved can be used, and your own topics hold more results for review.
+      t13: Members can't bring an arbitrary MCP server into the organization.
+    basis: The organization connector library is the only allowlist for personal connectors in channels.
+    d3fend:
+    - id: D3-AMED
+      fit: Closest fit for an organization connector allowlist.
+    public_use: []
+    monitoring:
+      source: https://claude.com/docs/claude-tag/concepts/personal-connectors
+      configuration: Compare the organization connector library with the approved list, and record the personal-connector
+        review settings.
+      functional: A personal-connector result on an added topic should wait for review.
+      trigger: Quarterly and on connector requests.
+      failure: An unapproved connector is in the library, or review is off for sensitive channels.
+      unknown: No documented API returns the connector library or the review settings.
+      status: gap
+  '6.5':
+    at: [admin, channels]
+    coverage:
+      t3: limits
+      t1: limits
+      t4: limits
+    coverage_notes:
+      t3: A read-only on-call bundle and a narrow prefix keep a newly named public channel from inheriting broad access.
+      t1: Untagged investigation of alert text works only with read-only monitoring access.
+      t4: Fewer people can change where on-call joins. Enterprise limits setup to Owners and Claude Tag admins.
+    basis: A narrow prefix and read-only on-call access keep a new channel name from granting monitoring credentials.
+    d3fend:
+    - id: D3-UAP
+    - id: D3-ACH
+    public_use: []
+    monitoring:
+      source: https://claude.com/docs/claude-tag/admins/setup-oncall
+      configuration: Record the on-call prefix, named channels and the on-call bundle's grants.
+      functional: A write through the on-call bundle's connections should fail.
+      trigger: On on-call change and quarterly.
+      failure: The prefix is broad, or the on-call bundle can write.
+      unknown: No documented API returns on-call setup.
+      status: gap
+  '6.6':
+    at: [logs, admin]
+    coverage:
+      t12: detects
+      t4: detects
+    coverage_notes:
+      t12: Shows whose requests drove spend, so one account or bot running up usage stands out.
+      t4: Ties work to the Slack user who asked, including people without a Claude seat.
+    basis: Spend and actions grouped by the requesting Slack user make abuse attributable.
+    d3fend:
+    - id: D3-UBA
+    - id: D3-RAPA
+    public_use: []
+    monitoring:
+      source: https://claude.com/docs/claude-tag/admins/attribute-costs
+      configuration: Pull cost_report grouped by claude_tag_user_id for products=claude-tag and review the null row.
+      functional: Upstream service audit logs traced to Slack threads.
+      trigger: Weekly, and on a spend alert.
+      failure: Spend concentrates on one user or the unattributed row grows without explanation.
+      unknown: The network events export omits git and MCP traffic, so some actions need the upstream service's own logs.
+      status: gap
+  '6.7':
+    at: [admin]
+    coverage:
+      t12: limits
+    coverage_notes:
+      t12: Nobody in a channel can move threads to fast mode rates.
+    basis: With fast mode off, nobody can move a channel thread to fast mode rates.
+    d3fend:
+    - id: D3-ACH
+      fit: Closest fit. D3FEND has no cost-control technique.
+    public_use: []
+    monitoring:
+      source: https://claude.com/docs/claude-tag/admins/customize
+      configuration: Record the Fast mode toggle under Admin settings, Claude Code, Capabilities.
+      functional: '@Claude !fast in a test channel should be refused.'
+      trigger: Quarterly and after Claude Code setting changes.
+      failure: Fast mode is on without a budget that covers Tag channels.
+      unknown: No documented API returns this toggle.
+      status: gap
+  '6.8':
+    at: [admin]
+    coverage:
+      t3: limits
+      t8: limits
+      t5: limits
+    coverage_notes:
+      t3: Bundle attachments change only through your reviewed pipeline.
+      t8: Channel instructions can't be changed by hand in claude.ai or Slack.
+      t5: A channel's guest policy can't be loosened outside the pipeline.
+    basis: Read-only mode leaves your reviewed pipeline as the only way to change scope settings and bundle attachments.
+    d3fend:
+    - id: D3-CI
+    - id: D3-ACH
+    public_use: []
+    monitoring:
+      source: https://platform.claude.com/docs/en/manage-claude/claude-tag-api
+      configuration: Compare each scope's five settings and bundle attachments from the Tag Admin API with the repository.
+      functional: A hand edit in Slack or claude.ai should be refused while read-only mode is on.
+      trigger: On every pipeline run and daily.
+      failure: A scope or attachment differs from the repository.
+      unknown: The API can't read read-only mode itself, so the mode's state needs an Owner's check.
+      status: gap
 guide_gaps:
-- Proposed section 6 covers additional plugin and connector governance outside the published guide. Its proposals have no
-  control number or coverage credit here.
+- No guideline blocks indirect prompt injection (T1), exfiltration through allowed egress (T2), cross-channel memory disclosure
+  (T6), persistent instructions (T8), repository injection (T9), retained transcripts (T11) or unattributed autonomous work
+  (T12) outright. They are only limited or detected.

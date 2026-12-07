@@ -1,15 +1,12 @@
-scope: Kernel organization and project administration, managed authentication, browser policy and audit delivery.
-  Key policy, storage and browser sessions each have distinct effective scope.
+scope: Kernel organization and project administration, managed authentication, browser policy and audit delivery. Key policy,
+  storage and browser sessions each have distinct effective scope.
 caveats:
-- Project isolation depends on credential scope as well as resource assignment. Start-Up and Enterprise include audit
-  search and download. Continuous S3 export and negotiated retention controls have separate Enterprise prerequisites.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Project isolation depends on credential scope as well as resource assignment. Start-Up and Enterprise include audit search
+  and download. Continuous S3 export and negotiated retention controls have separate Enterprise prerequisites.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Workload identity or browser project operator
@@ -64,158 +61,121 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: Workload authority persists beyond its intended project or lifetime
     impact: A retained or overly broad key can authorize access beyond the approved workload.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1550.001
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
   t2:
     title: Reusable login state remains available outside its intended scope
     impact: A retained profile or credential can preserve access after its owner's authorization ends.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A browser runs outside approved execution or retention settings
     impact: Unreviewed policy, extensions or routing can change where sensitive session activity is exposed.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Reviewers cannot reconstruct an authorized activity interval
     impact: Missing records or excessive capture undermines investigation and privacy commitments.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Project binding sets a resource boundary and a separate policy may restrict actions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://www.kernel.sh/docs/info/api-keys
-      configuration: Compare authorized key inventory metadata with an independently approved project for the same
-        organization, case, owner and subject. Retain one case-local project alias or an empty list for a confirmed
-        organization-wide key. Omit key material.
+      configuration: Compare authorized key inventory metadata with an independently approved project for the same organization,
+        case, owner and subject. Retain one case-local project alias or an empty list for a confirmed organization-wide key.
+        Omit key material.
       functional: Review effective authorization context and existing decisions independently.
       trigger: Review monthly and after issuance, rotation or project changes.
       failure: A confirmed organization-wide key or a binding to another project fails the project-restricted baseline.
-      unknown: Unresolved scope, multiple project aliases, a missing binding, stale evidence or a baseline without
-        an approved project is UNKNOWN.
+      unknown: Unresolved scope, multiple project aliases, a missing binding, stale evidence or a baseline without an approved
+        project is UNKNOWN.
       status: pack
       technique: monitor-kernel-1-1-key-scope-project-alias
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Expiring credentials bound the lifetime of an issued key.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/info/api-keys
-      configuration: From the expiry metadata of one key, retaining only the timestamp or the local label never for
-        explicitly non-expiring keys, retain only expires_at. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the expiry metadata of one key, retaining only the timestamp or the local label never for explicitly
+        non-expiring keys, retain only expires_at. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile revocation, clock and existing post-expiry authorization records separately.
       trigger: Review monthly and after issuance, rotation or project changes.
       failure: The complete observation differs from the approved expires_at for this subject.
-      unknown: An undocumented null representation, unrecognized time zone or missing inventory field is unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An undocumented null representation, unrecognized time zone or missing inventory field is unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-kernel-1-2-expires-at
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A rotation may leave the old key valid for a bounded period.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/info/api-keys
-      configuration: The owner reviews the independent rotation record pairing prior and replacement key references
-        with the approved grace deadline, omitting all key material against the signed-off case scope.
+      configuration: The owner reviews the independent rotation record pairing prior and replacement key references with the
+        approved grace deadline, omitting all key material against the signed-off case scope.
       functional: The owner reviews existing withdrawal and workload migration evidence after the deadline.
       trigger: Review monthly and after issuance, rotation or project changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the independent rotation record
-        pairing prior and replacement key references with the approved grace deadline, omitting all key material.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the independent rotation record pairing
+        prior and replacement key references with the approved grace deadline, omitting all key material.
       unknown: A single expiry timestamp cannot establish lineage or migration.
       status: gap
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Key inventory informs retirement decisions. A never-used key requires its creation context.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/info/api-keys
-      configuration: The owner reviews the complete key inventory with creation, last-use metadata where available,
-        and independently assigned workload owners against the signed-off case scope.
+      configuration: The owner reviews the complete key inventory with creation, last-use metadata where available, and independently
+        assigned workload owners against the signed-off case scope.
       functional: Review missing owner assignments, approved inactive workloads and retirement records separately.
       trigger: Review monthly and after issuance, rotation or project changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the complete key inventory
-        with creation, last-use metadata where available, and independently assigned workload owners.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the complete key inventory with creation,
+        last-use metadata where available, and independently assigned workload owners.
       unknown: A missing last-use value alone does not prove that a credential can be retired.
       status: gap
   '1.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Interactive MCP clients can authorize using OAuth. Headless key exceptions require separate custody.
@@ -226,53 +186,47 @@ controls:
         OAuth from authorized headless key use, excluding headers against the signed-off case scope.
       functional: Review current grant ownership and evidence of retirement for replaced credentials.
       trigger: Review monthly and after issuance, rotation or project changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the managed client's approved
-        authentication configuration distinguishing interactive OAuth from authorized headless key use, excluding
-        headers.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the managed client's approved authentication
+        configuration distinguishing interactive OAuth from authorized headless key use, excluding headers.
       unknown: An MCP server URL does not identify the authentication method.
       status: gap
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Kernel assigns resources to a project and retains a Default project.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/info/projects
-      configuration: From the complete organization project list including Default with project IDs replaced by fixed
-        case aliases, retain only project_inventory. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the complete organization project list including Default with project IDs replaced by fixed case
+        aliases, retain only project_inventory. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual resource placement and credential bindings with the environment owner.
       trigger: Review monthly and after issuance, rotation or project changes.
       failure: The complete observation differs from the approved project_inventory for this subject.
-      unknown: A project list alone cannot demonstrate production/staging isolation. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A project list alone cannot demonstrate production/staging isolation. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-kernel-2-1-project-inventory
   '2.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: An explicit project limit participates in a hierarchy with organization defaults and the organization ceiling.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/info/projects
-      configuration: From one explicit maximum concurrent sessions override for the selected project, omitting usage
-        records, retain only project_limit. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one explicit maximum concurrent sessions override for the selected project, omitting usage records,
+        retain only project_limit. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: The owner reviews inherited defaults and existing capacity decisions independently.
       trigger: Review monthly and at each browser or pool configuration change.
       failure: The complete observation differs from the approved project_limit for this subject.
-      unknown: An inherited null, missing organization ceiling or ambiguous unit is outside the explicit-override
-        comparison. An incomplete or stale capture is UNKNOWN.
+      unknown: An inherited null, missing organization ceiling or ambiguous unit is outside the explicit-override comparison.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-kernel-2-2-project-limit
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: App deployments and individual invocations have distinct configuration lifetimes.
@@ -283,141 +237,130 @@ controls:
         revision, excluding values, command text and application data against the signed-off case scope.
       functional: Review provenance for the running revision and secret rotation separately.
       trigger: Review monthly and after connection, profile or deployment changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the deployment owner's review
-        of secret injection declarations and their deployment revision, excluding values, command text and application
-        data.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the deployment owner's review of secret
+        injection declarations and their deployment revision, excluding values, command text and application data.
       unknown: An environment variable name cannot show that sensitive values were absent from source or logs.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Disabling saving limits persistence from this login flow.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/auth/credentials
-      configuration: From the saved connection configuration's explicit save_credentials flag, omitting all credential
-        fields, retain only save_credentials. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the saved connection configuration's explicit save_credentials flag, omitting all credential fields,
+        retain only save_credentials. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile any pre-existing credential records and existing reauthentication authorization independently.
       trigger: Review monthly and after connection, profile or deployment changes.
       failure: The complete observation differs from the approved save_credentials for this subject.
-      unknown: A setting on one flow does not show that historical credentials have been deleted. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A setting on one flow does not show that historical credentials have been deleted. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-kernel-3-2-save-credentials
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The connected service account's vault grants constrain available items.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://www.kernel.sh/docs/integrations/1password
-      configuration: From the complete accessible vault set for the approved Managed Auth service-account integration,
-        represented by case-local aliases, retain only accessible_vaults. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the complete accessible vault set for the approved Managed Auth service-account integration, represented
+        by case-local aliases, retain only accessible_vaults. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Review item selection and service-account grants in 1Password independently.
       trigger: Review monthly and after connection, profile or deployment changes.
       failure: The complete observation differs from the approved accessible_vaults for this subject.
-      unknown: A provider name alone cannot establish accessible vaults or unique item matches. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A provider name alone cannot establish accessible vaults or unique item matches. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-kernel-3-3-accessible-vaults
   '3.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Profile save behavior determines whether session changes persist back to the profile.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/auth/profiles
-      configuration: From the explicit save_changes setting on an approved non-pooled profile binding for one browser
-        configuration, retain only save_changes. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the explicit save_changes setting on an approved non-pooled profile binding for one browser configuration,
+        retain only save_changes. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing profile access grants and retention of earlier state separately.
       trigger: Review monthly and after connection, profile or deployment changes.
       failure: The complete observation differs from the approved save_changes for this subject.
-      unknown: Pool behavior, missing binding or an unresolved default is outside this capture. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Pool behavior, missing binding or an unresolved default is outside this capture. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-kernel-3-4-save-changes
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Kernel passes Chrome policies to the browser or pool configuration.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/browsers/chrome-policies
-      configuration: From the explicit DeveloperToolsAvailability integer in the saved Chrome enterprise policy for
-        one selected browser pool, retain only devtools_availability. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the explicit DeveloperToolsAvailability integer in the saved Chrome enterprise policy for one selected
+        browser pool, retain only devtools_availability. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Check policy application on the actual image revision and idle pool replacement records separately.
       trigger: Review monthly and at each browser or pool configuration change.
       failure: The complete observation differs from the approved devtools_availability for this subject.
-      unknown: A saved policy without its revision cannot establish runtime enforcement. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A saved policy without its revision cannot establish runtime enforcement. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-kernel-4-1-devtools-availability
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The lowercase SHA-256 is over the uploaded archive bytes.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/browsers/extensions
-      configuration: From the extension metadata checksum of the exact archive version selected in the approved project,
-        retain only checksum. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the extension metadata checksum of the exact archive version selected in the approved project, retain
+        only checksum. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review attachment of that extension revision to deployed browsers separately.
       trigger: Review monthly and at each browser or pool configuration change.
       failure: The complete observation differs from the approved checksum for this subject.
-      unknown: Missing checksum, algorithm mismatch or unresolved archive version cannot attest this artifact. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Missing checksum, algorithm mismatch or unresolved archive version cannot attest this artifact. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-kernel-4-2-checksum
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A browser can select a custom proxy using its ID.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/proxies/custom
-      configuration: From the proxy_id on an approved browser binding mapped to one project-scoped proxy alias, retain
-        only proxy_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the proxy_id on an approved browser binding mapped to one project-scoped proxy alias, retain only
+        proxy_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing egress records and proxy trust configuration independently without traffic contents.
       trigger: Review monthly and at each browser or pool configuration change.
       failure: The complete observation differs from the approved proxy_alias for this subject.
-      unknown: A proxy inventory entry or health flag does not establish the browser selected it. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A proxy inventory entry or health flag does not establish the browser selected it. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-kernel-4-3-proxy-alias
   '4.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Zero data retention requires provider coordination and explicit surface scope.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/info/zero-data-retention
-      configuration: The owner reviews the provider-confirmed Enterprise retention agreement and enabled surface scope
-        for the nominated environment against the signed-off case scope.
+      configuration: The owner reviews the provider-confirmed Enterprise retention agreement and enabled surface scope for
+        the nominated environment against the signed-off case scope.
       functional: The data owner reconciles retention and access metadata independently for each agreed surface.
       trigger: Review monthly and at each browser or pool configuration change.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the provider-confirmed Enterprise
@@ -425,83 +368,76 @@ controls:
       unknown: Unavailable replay data alone cannot distinguish suppression, missing capture or absent access.
       status: gap
   '4.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Web Bot Auth identifies signed browser traffic to a participating recipient.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/browsers/bot-detection/web-bot-auth
-      configuration: The owner reviews the approved signing identity and independent relying-party trust configuration
-        with private keys and traffic excluded against the signed-off case scope.
+      configuration: The owner reviews the approved signing identity and independent relying-party trust configuration with
+        private keys and traffic excluded against the signed-off case scope.
       functional: Review existing recipient-side validation decisions separately from browser configuration.
       trigger: Review monthly and at each browser or pool configuration change.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved signing identity
-        and independent relying-party trust configuration with private keys and traffic excluded.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved signing identity and
+        independent relying-party trust configuration with private keys and traffic excluded.
       unknown: A key directory or a configured identity cannot establish that a recipient validated a signature.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Audit evidence includes authenticated API requests and supports filtered downloads for entitled plans.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/info/audit-logs
-      configuration: From the deduplicated count of approved administrative request events in a complete bounded audit
-        download from the selected organization, retain only count. Replace identities and resource identifiers with
-        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: From the deduplicated count of approved administrative request events in a complete bounded audit download
+        from the selected organization, retain only count. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the signed change ledger with disposition and actual events separately.
       trigger: Review weekly and after a logging, plan or destination change.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: A missing page, expired retention or inability to isolate the approved event class yields unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A missing page, expired retention or inability to isolate the approved event class yields unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-kernel-5-1-audit-window-count
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Continuous export uses an authorized S3 destination and partitioned objects.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/info/audit-logs
-      configuration: From one Enterprise export destination's status in its saved configuration, bound to the approved
-        destination alias without bucket names or paths, retain only destination_status. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From one Enterprise export destination's status in its saved configuration, bound to the approved destination
+        alias without bucket names or paths, retain only destination_status. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Compare unique delivered events and source events after the expected delivery delay.
       trigger: Review weekly and after a logging, plan or destination change.
       failure: The complete observation differs from the approved destination_status for this subject.
-      unknown: An active destination or isolated object cannot establish continuous delivery. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: An active destination or isolated object cannot establish continuous delivery. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-kernel-5-2-destination-status
   '5.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Telemetry is configured at browser creation. Replay capture is controlled separately.
     d3fend: []
     monitoring:
       source: https://www.kernel.sh/docs/browsers/telemetry/overview
-      configuration: From the explicit telemetry.enabled selection at browser creation for one approved non-ZDR session
-        class, retain only telemetry_enabled. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Review existing capture metadata, retention authorization and recording boundaries without viewing
-        payloads.
+      configuration: From the explicit telemetry.enabled selection at browser creation for one approved non-ZDR session class,
+        retain only telemetry_enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing capture metadata, retention authorization and recording boundaries without viewing payloads.
       trigger: Review weekly and after a logging, plan or destination change.
       failure: The complete observation differs from the approved telemetry_enabled for this subject.
-      unknown: A configured flag does not establish telemetry arrival, replay creation or authorization for either.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A configured flag does not establish telemetry arrival, replay creation or authorization for either. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-kernel-5-3-telemetry-enabled
 guide_gaps:
-- Kernel separately documents key-level IP restrictions and resource/action policies. Neither has a dedicated numbered
-  control in the guide. https://www.kernel.sh/docs/info/api-keys
+- Kernel separately documents key-level IP restrictions and resource/action policies. Neither has a dedicated numbered control
+  in the guide. https://www.kernel.sh/docs/info/api-keys

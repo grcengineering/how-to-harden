@@ -1,14 +1,11 @@
 scope: Buildkite organization, teams, pipelines, clusters, self-hosted agents and Package Registries.
 caveats:
-- Rules and reporting depend on organization features. Pipeline records describe assignment, and independent agent or
-  provider evidence is required for execution and trust decisions.
+- Rules and reporting depend on organization features. Pipeline records describe assignment, and independent agent or provider
+  evidence is required for execution and trust decisions.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity or build outside its intended Buildkite scope
@@ -75,111 +72,71 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
 threats:
   t1:
     title: A cloud account retains unintended Buildkite authority
     impact: Organization settings or team assignments could change without approval.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A change outside the approved pipeline boundary influences a release
     impact: An unauthorized revision or build may affect release artifacts.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A job runs on infrastructure with unintended trust
     impact: One workload may gain access to resources intended for another.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: A workload identity receives authority beyond its purpose
     impact: Secrets or package operations may be available to an unauthorized workload.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: A release or fleet change cannot be attributed
     impact: Operators may rely on an unverified artifact or miss a containment gap.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Organization SAML settings connect sign-in to the approved identity provider.
     d3fend: []
     monitoring:
       source: https://buildkite.com/docs/apis/rest-api/organizations/members
-      configuration: 'Organization owner reviews SSO provider assignment, required mode and emergency exceptions. Vendor
-        configuration reference: https://buildkite.com/docs/platform/sso/custom-saml Offline input: Organization members
-        GET / one visible membership.'
+      configuration: 'Organization owner reviews SSO provider assignment, required mode and emergency exceptions. Vendor configuration
+        reference: https://buildkite.com/docs/platform/sso/custom-saml Offline input: Organization members GET / one visible
+        membership.'
       functional: Reconcile a retained member sign-in with its IdP assertion decision.
       trigger: On SSO, membership or token changes and monthly.
       failure: A covered member signed in through an unapproved route.
@@ -188,13 +145,12 @@ controls:
       status: pack
       technique: monitor-buildkite-1-1-member-sso-mode
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Buildkite can require two-factor enrollment for members.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://buildkite.com/docs/platform/team-management/enforce-2fa
       configuration: Organization owner reviews organization 2FA requirement and exempt or federated identities.
@@ -204,13 +160,12 @@ controls:
       unknown: An enabled requirement alone cannot establish the upstream factor used.
       status: gap
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Teams group users and carry resource-specific access.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://buildkite.com/docs/platform/team-management/permissions
       configuration: Organization owner reviews team roster, maintainer roles and associated pipeline grants.
@@ -220,37 +175,35 @@ controls:
       unknown: One team roster omits overlapping grants.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A team's pipeline access level controls available operations.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://buildkite.com/docs/apis/rest-api/teams/pipelines
-      configuration: 'Pipeline owner reviews access_level on the selected team-to-pipeline association. Offline input:
-        Teams REST / selected team pipeline association.'
+      configuration: 'Pipeline owner reviews access_level on the selected team-to-pipeline association. Offline input: Teams
+        REST / selected team pipeline association.'
       functional: Match an earlier pipeline change or build initiation to the actor's effective grant.
       trigger: After pipeline, rule or template changes and weekly.
       failure: The grant differs or an action exceeded approved team access.
-      unknown: One association omits other teams and administrative access. The reviewer needs a complete, successful
-        capture with matching case and scope inside the approved freshness window.
+      unknown: One association omits other teams and administrative access. The reviewer needs a complete, successful capture
+        with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-buildkite-2-2-team-pipeline-access
   '2.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Organization administrators have broader authority than team managers.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://buildkite.com/docs/apis/rest-api/organizations/members
-      configuration: 'Organization owner reviews organization administrator roster and time-bound exception approvals.
-        Vendor configuration reference: https://buildkite.com/docs/platform/team-management/permissions Offline input:
-        Organization members GET / one membership.'
+      configuration: 'Organization owner reviews organization administrator roster and time-bound exception approvals. Vendor
+        configuration reference: https://buildkite.com/docs/platform/team-management/permissions Offline input: Organization
+        members GET / one membership.'
       functional: Review a previous privileged change against the named administrator's duty.
       trigger: On SSO, membership or token changes and monthly.
       failure: An unapproved administrator or privileged action is present.
@@ -259,8 +212,7 @@ controls:
       status: pack
       technique: monitor-buildkite-2-3-organization-role
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Separate handling of fork-origin changes and trusted build definitions limits what unreviewed input can affect.
@@ -278,8 +230,7 @@ controls:
       status: pack
       technique: monitor-buildkite-2-4-provider-forks
   '2.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The API Access Audit page exposes organization-related user token inventory.
@@ -293,8 +244,7 @@ controls:
       unknown: Token inventory does not prove consumer-side custody.
       status: gap
   '2.6':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The inactive-user list is scoped to a selected period.
@@ -308,13 +258,12 @@ controls:
       unknown: Absence of visible activity alone cannot establish employment status.
       status: gap
   '2.7':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Cluster rules specify which pipelines may trigger builds or access artifacts across boundaries.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://buildkite.com/docs/pipelines/security/clusters/rules
       configuration: Pipeline owner reviews rule actions, source and target pipeline selectors in the deployed rule document.
@@ -324,32 +273,30 @@ controls:
       unknown: A rule in isolation omits overlapping rules and feature availability.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A cluster token authorizes registration of agents within its supported scope.
     d3fend: []
     monitoring:
       source: https://buildkite.com/docs/agent/self-hosted/tokens
-      configuration: Agent platform owner reviews token ownership, cluster, queue restrictions and retirement metadata
-        without token values.
+      configuration: Agent platform owner reviews token ownership, cluster, queue restrictions and retirement metadata without
+        token values.
       functional: Reconcile existing agent registration records to the issued token scope.
       trigger: After fleet or queue changes and weekly.
       failure: A retired token or unexpected registration is confirmed.
       unknown: Token inventory alone cannot establish which hosts are trustworthy.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A pipeline's cluster_id identifies its assigned execution boundary.
     d3fend: []
     monitoring:
       source: https://buildkite.com/docs/apis/rest-api/pipelines
-      configuration: 'Agent platform owner reviews cluster_id in a read-only pipeline record and queue membership for
-        the selected organization. Offline input: Pipelines REST / pipeline cluster assignment.'
+      configuration: 'Agent platform owner reviews cluster_id in a read-only pipeline record and queue membership for the
+        selected organization. Offline input: Pipelines REST / pipeline cluster assignment.'
       functional: Compare an existing job's actual queue and agent cluster with the pipeline assignment.
       trigger: After fleet or queue changes and weekly.
       failure: The pipeline cluster differs or a sensitive job reached an unapproved agent.
@@ -358,8 +305,7 @@ controls:
       status: pack
       technique: monitor-buildkite-3-2-pipeline-cluster
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Self-hosted agent hosts and job environments are separate from the hosted control plane.
@@ -373,8 +319,7 @@ controls:
       unknown: A cluster label cannot establish the underlying host state.
       status: gap
   '3.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Signed pipelines require verification by agents configured to enforce the applicable signing policy.
@@ -388,24 +333,21 @@ controls:
       unknown: Signature presence alone does not establish verification or signer authorization.
       status: gap
   '3.5':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Buildkite Secrets ties secret access to the relevant cluster and policies.
     d3fend: []
     monitoring:
       source: https://buildkite.com/docs/pipelines/security/secrets/buildkite-secrets
-      configuration: Workload identity owner reviews secret metadata, allowed pipelines and workload conditions without
-        values.
+      configuration: Workload identity owner reviews secret metadata, allowed pipelines and workload conditions without values.
       functional: Match a prior secret access record to its approved workload and job scope.
       trigger: On trust or secret changes and weekly.
       failure: A secret was available to an unauthorized pipeline.
       unknown: A secret name cannot establish delivery or subsequent handling.
       status: gap
   '3.6':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: OIDC federation binds a Buildkite job's claims to an external cloud role.
@@ -419,13 +361,12 @@ controls:
       unknown: An available OIDC token does not prove cloud-side trust restrictions.
       status: gap
   '3.7':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Cluster maintainers can manage designated cluster resources without broad organization administration.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://buildkite.com/docs/pipelines/security/clusters/manage
       configuration: Agent platform owner reviews maintainer assignments and fallback organization-level grants.
@@ -435,24 +376,21 @@ controls:
       unknown: An organization-admin account obscures delegation boundaries.
       status: gap
   '3.8':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Published provenance binds an artifact to a build and builder identity.
     d3fend: []
     monitoring:
       source: https://buildkite.com/docs/package-registries/security/slsa-provenance
-      configuration: Release assurance owner reviews required provenance policy, artifact digest and trusted builder
-        references.
+      configuration: Release assurance owner reviews required provenance policy, artifact digest and trusted builder references.
       functional: Compare a previously verified attestation's subject and builder with the release inventory.
       trigger: After publication or incident and weekly.
       failure: An approved release lacks provenance for its exact digest.
       unknown: A provenance tab or uploaded statement alone does not establish authenticity.
       status: gap
   '3.9':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Checkout override mode determines whether job-supplied settings can replace the agent's checkout choices.
@@ -469,8 +407,7 @@ controls:
       status: pack
       technique: monitor-buildkite-3-9-checkout-mode
   '3.10':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Assigned pipeline templates centrally govern the steps available to a pipeline.
@@ -484,25 +421,22 @@ controls:
       unknown: Template existence alone does not establish assignment.
       status: gap
   '3.11':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: A registry OIDC policy limits accepted issuer and claim combinations.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://buildkite.com/docs/package-registries/security/oidc
-      configuration: Workload identity owner reviews registry trust statement, issuer, audience and pipeline subject
-        conditions.
+      configuration: Workload identity owner reviews registry trust statement, issuer, audience and pipeline subject conditions.
       functional: Compare a previous registry authorization decision with the issuing workload.
       trigger: On trust or secret changes and weekly.
       failure: A registry accepted an unintended workload or operation.
       unknown: An outbound cloud-role policy does not establish inbound registry trust.
       status: gap
   '4.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: The audit log records supported organization changes within the plan's coverage.
@@ -516,8 +450,7 @@ controls:
       unknown: One entry cannot establish coverage of all agent host actions.
       status: gap
   '4.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Fleet containment depends on limiting dispatch and retiring affected identities.

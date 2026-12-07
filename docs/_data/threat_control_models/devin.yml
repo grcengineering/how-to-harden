@@ -1,14 +1,11 @@
 scope: Commercial Devin enterprise root, child organizations, cloud sessions and dedicated deployment options.
 caveats:
-- Commercial controls do not configure Devin Federal. Desktop management, a customer Outpost and external service
-  permissions need separate owners and evidence.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Commercial controls do not configure Devin Federal. Desktop management, a customer Outpost and external service permissions
+  need separate owners and evidence.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Member or delegated session beyond its approved scope
@@ -75,113 +72,74 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
 threats:
   t1:
     title: A principal retains unauthorized access
     impact: Alternate login methods, role grants and personal tokens may outlast an assignment.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Work reaches an unintended network or host
     impact: Build workers, session VMs and customer gateways apply separate controls.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Agent authority exceeds the approved task
     impact: Stored sessions, triggers and publisher rights can broaden downstream access.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - AML.T0010.005
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
   t4:
     title: Data is retained or processed beyond approved terms
     impact: Guardrails, retention and key ownership depend on feature and edition.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: A material change is missing from review
     impact: Filtered or incomplete audit pages can hide reportable activity.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Enabling SSO can leave email and social sign-in available.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.devin.ai/enterprise/security-access/sso/guide
-      configuration: From the Enterprise sign-in methods enabled for the verified domain, retain only methods. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Enterprise sign-in methods enabled for the verified domain, retain only methods. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile an existing login decision with the IdP challenge and recovery cases.
       trigger: On identity policy or personnel changes and weekly.
       failure: The complete observation differs from the approved methods for this subject.
@@ -189,36 +147,33 @@ controls:
       status: pack
       technique: monitor-devin-1-1-methods
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Directory provisioning and automatic enrollment at sign-in have separate effects.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.devin.ai/enterprise/security-access/scim
-      configuration: The owner reviews the Enterprise SCIM mapping and IdP removal case against the signed-off case
-        scope.
+      configuration: The owner reviews the Enterprise SCIM mapping and IdP removal case against the signed-off case scope.
       functional: Match removal to final child-organization access after the sync interval.
       trigger: On identity policy or personnel changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the Enterprise SCIM mapping
-        and IdP removal case.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the Enterprise SCIM mapping and IdP
+        removal case.
       unknown: Directory setup alone does not exclude JIT re-enrollment.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Custom roles separate organization work from enterprise administration.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.devin.ai/enterprise/security-access/custom-roles
-      configuration: From the complete permission set of one assigned custom role, retain only permissions. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete permission set of one assigned custom role, retain only permissions. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile direct and group assignments for a named service-user scope.
       trigger: On identity policy or personnel changes and weekly.
       failure: The complete observation differs from the approved permissions for this subject.
@@ -226,38 +181,35 @@ controls:
       status: pack
       technique: monitor-devin-1-3-permissions
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Mode determines whether a member can create a token directly.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.devin.ai/api-reference/personal-access-tokens
-      configuration: From the Enterprise PAT policy mode, retain only mode. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the Enterprise PAT policy mode, retain only mode. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Review outstanding approvals, expiry and existing token disposition.
       trigger: On identity policy or personnel changes and weekly.
       failure: The complete observation differs from the approved mode for this subject.
-      unknown: A policy mode is distinct from a particular token's lifetime and use. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A policy mode is distinct from a particular token's lifetime and use. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-devin-1-4-mode
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Source IP policy can bound entry from external networks.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://docs.devin.ai/enterprise/security-access/ip-access-lists
-      configuration: From the active enterprise web and API ingress allowlist, retain only networks. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the active enterprise web and API ingress allowlist, retain only networks. Replace identities and
+        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
       functional: Review an existing admission decision from the covered path and exceptions.
       trigger: On deployment or profile changes and weekly.
       failure: The complete observation differs from the approved networks for this subject.
@@ -265,56 +217,52 @@ controls:
       status: pack
       technique: monitor-devin-2-1-networks
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A mandatory session profile constrains lower-level choices.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.devin.ai/product-guides/security-profiles
-      configuration: From the reviewed default session security profile's mandatory status, retain only mandatory.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the reviewed default session security profile's mandatory status, retain only mandatory. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the actual selected profile and covered restriction for a prior session.
       trigger: On deployment or profile changes and weekly.
       failure: The complete observation differs from the approved mandatory for this subject.
-      unknown: Build defaults and customer-managed Outposts have distinct behavior. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Build defaults and customer-managed Outposts have distinct behavior. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-devin-2-2-mandatory
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Outpost infrastructure must implement the supplied network policy.
     d3fend:
-    - D3-OTF
+    - id: D3-OTF
     monitoring:
       source: https://docs.devin.ai/cloud/outposts/reference
       configuration: The owner reviews the build profile and customer Outpost worker policy records against the signed-off
         case scope.
       functional: Reconcile an existing worker decision with the build or session profile in force.
       trigger: On deployment or profile changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the build profile and customer
-        Outpost worker policy records.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the build profile and customer Outpost
+        worker policy records.
       unknown: The cloud control plane cannot establish that an external worker enforced the policy.
       status: gap
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A destination requires authorization on both sides of the connection.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://docs.devin.ai/enterprise/deployment/devin-connect
-      configuration: From the customer gateway allowlist for one dedicated Devin Connect deployment, retain only routes.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the customer gateway allowlist for one dedicated Devin Connect deployment, retain only routes. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Match a prior gateway decision to the control-plane route and session policy.
       trigger: On deployment or profile changes and weekly.
       failure: The complete observation differs from the approved routes for this subject.
@@ -322,171 +270,159 @@ controls:
       status: pack
       technique: monitor-devin-2-4-routes
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Pairing gives the cloud session a separate local execution boundary.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.devin.ai/work-with-devin/local-hands
-      configuration: The owner reviews the paired Local Hands host, owning session and local permission-review case
-        against the signed-off case scope.
+      configuration: The owner reviews the paired Local Hands host, owning session and local permission-review case against
+        the signed-off case scope.
       functional: Review recorded unpairing and local access disposition for the approved host.
       trigger: On deployment or profile changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the paired Local Hands host,
-        owning session and local permission-review case.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the paired Local Hands host, owning
+        session and local permission-review case.
       unknown: A stopped cloud session alone cannot establish host authorization or revocation.
       status: gap
   '2.6':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: An organization list can replace the root list.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.devin.ai/enterprise/local/controls
-      configuration: From the effective organization model list after resolving the local-agent settings override,
-        retain only models. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the effective organization model list after resolving the local-agent settings override, retain
+        only models. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare an enrolled client’s effective list to the reviewed inheritance decision.
       trigger: On deployment or profile changes and weekly.
       failure: The complete observation differs from the approved models for this subject.
-      unknown: Tenants without the override rollout have a different effective source. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Tenants without the override rollout have a different effective source. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-devin-2-6-models
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A profile constrains eligible installed organization integrations.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.devin.ai/product-guides/security-profiles
       configuration: From the session security profile’s explicit MCP server list, retain only servers. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile the actual server identity, SCM install and upstream repository grants.
       trigger: On integration or automation changes and weekly.
       failure: The complete observation differs from the approved servers for this subject.
-      unknown: An MCP list gives no evidence about an independently granted repository. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An MCP list gives no evidence about an independently granted repository. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-devin-3-1-servers
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Provider trust determines which workload may receive a short-lived grant.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.devin.ai/product-guides/oidc
-      configuration: From the relying party's Devin workload-identity audience for one trust binding, retain only
-        audience_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the relying party's Devin workload-identity audience for one trust binding, retain only audience_alias.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a prior identity decision including issuer and subject restrictions.
       trigger: On integration or automation changes and weekly.
       failure: The complete observation differs from the approved audience_alias for this subject.
-      unknown: Audience alone cannot prove the binding excludes other subjects or static credentials. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Audience alone cannot prove the binding excludes other subjects or static credentials. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-devin-3-2-audience-alias
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Trigger conditions determine when persistent agent authority can be exercised.
     d3fend: []
     monitoring:
       source: https://docs.devin.ai/product-guides/automations
-      configuration: From the configured trigger set for one named automation, retain only triggers. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the configured trigger set for one named automation, retain only triggers. Replace identities and
+        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
       functional: Reconcile a prior notification with its filter, run identity and budget.
       trigger: On integration or automation changes and weekly.
       failure: The complete observation differs from the approved triggers for this subject.
-      unknown: Matching a trigger class cannot establish origin or downstream scope. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Matching a trigger class cannot establish origin or downstream scope. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-devin-3-3-triggers
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A shared connection and an individual OAuth session expose different authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.devin.ai/work-with-devin/mcp
-      configuration: The owner reviews the selected MCP connection, upstream account grants and messaging context
-        against the signed-off case scope.
+      configuration: The owner reviews the selected MCP connection, upstream account grants and messaging context against
+        the signed-off case scope.
       functional: Check the prior upstream authorization decision for the actual execution identity.
       trigger: On integration or automation changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the selected MCP connection,
-        upstream account grants and messaging context.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the selected MCP connection, upstream
+        account grants and messaging context.
       unknown: Tool instructions cannot prove database privileges or row access.
       status: gap
   '3.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Saving authenticated state is privileged while reuse is organization-wide.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.devin.ai/work-with-devin/browser-auth
-      configuration: From the approved roster holding Manage Org Blueprints for browser profile creation, retain only
-        holders. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the approved roster holding Manage Org Blueprints for browser profile creation, retain only holders.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review reusable profile ownership, upstream roles and retirement without opening a profile.
       trigger: On integration or automation changes and weekly.
       failure: The complete observation differs from the approved holders for this subject.
-      unknown: Creation permission does not restrict which organization sessions can load existing state. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Creation permission does not restrict which organization sessions can load existing state. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-devin-3-5-holders
   '3.6':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Managed releases constrain admitted plugin code and dependencies.
     d3fend: []
     monitoring:
       source: https://docs.devin.ai/product-guides/plugin-ecosystem
-      configuration: From the organization’s selected managed plugin release inventory, retain only plugins. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the organization’s selected managed plugin release inventory, retain only plugins. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile deployed versions and any governance retrieval failure with release approval.
       trigger: On integration or automation changes and weekly.
       failure: The complete observation differs from the approved plugins for this subject.
-      unknown: A declared plugin does not establish its loaded dependency versions. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A declared plugin does not establish its loaded dependency versions. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-devin-3-6-plugins
   '3.7':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Review automation and the right to approve or change code are separate privileges.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.devin.ai/work-with-devin/devin-review
-      configuration: The owner reviews the repository review enrollment, autoapproval exceptions and protected branch
-        decisions against the signed-off case scope.
+      configuration: The owner reviews the repository review enrollment, autoapproval exceptions and protected branch decisions
+        against the signed-off case scope.
       functional: Reconcile an existing merge with independent reviewer identity and enforced checks.
       trigger: On integration or automation changes and weekly.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the repository review enrollment,
@@ -494,108 +430,101 @@ controls:
       unknown: A review summary is insufficient evidence of the actual merge gate.
       status: gap
   '3.8':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Persistent memory can influence later cloud sessions.
     d3fend: []
     monitoring:
       source: https://docs.devin.ai/product-guides/memory
-      configuration: From the organization memory switch where the enterprise permits local choice, retain only enabled.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the organization memory switch where the enterprise permits local choice, retain only enabled. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective root policy and the disposition of previously saved context.
       trigger: On policy or entitlement changes and monthly.
       failure: The complete observation differs from the approved enabled for this subject.
-      unknown: Changing the switch alone cannot establish deletion of stored material. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Changing the switch alone cannot establish deletion of stored material. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-devin-3-8-enabled
   '3.9':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Current Apps sharing settings distinguish restricted access from wider audiences.
     d3fend: []
     monitoring:
       source: https://docs.devin.ai/product-guides/deployment-capabilities
-      configuration: The owner reviews the app-specific sharing record and external publication approval against the
-        signed-off case scope.
+      configuration: The owner reviews the app-specific sharing record and external publication approval against the signed-off
+        case scope.
       functional: Reconcile visibility of enrolled and legacy deployments with their owner decisions.
       trigger: On integration or automation changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the app-specific sharing record
-        and external publication approval.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the app-specific sharing record and
+        external publication approval.
       unknown: The current Apps page does not establish the legacy public-deploy switch for every tenant.
       status: gap
   '4.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: A complete audit window can corroborate expected changes.
     d3fend: []
     monitoring:
       source: https://docs.devin.ai/api-reference/v3/audit-logs/enterprise-audit-logs
-      configuration: From Admin API complete list of Enterprise audit metadata for one closed window and event class,
-        retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From Admin API complete list of Enterprise audit metadata for one closed window and event class, retain
+        only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile individual dispositions and downstream receipt with the independent change register.
       trigger: Daily after publication and on collector changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: An unauthorized, filtered or nonterminal response cannot establish the expected count. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An unauthorized, filtered or nonterminal response cannot establish the expected count. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-devin-4-1-audit-window-count
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: The action determines whether a covered event is logged, warned about or blocked.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.devin.ai/enterprise/features/ai-guardrails
-      configuration: From the enabled Enterprise input guardrail action for one detector, retain only action. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the enabled Enterprise input guardrail action for one detector, retain only action. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review an existing guardrail disposition on the intended surface without message content.
       trigger: On policy or entitlement changes and monthly.
       failure: The complete observation differs from the approved action for this subject.
-      unknown: An off or unidentified detector is outside this enabled-policy comparison. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An off or unidentified detector is outside this enabled-policy comparison. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-devin-4-2-action
   '4.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: The dedicated tenant's storage key lifecycle affects recoverability and access.
     d3fend: []
     monitoring:
       source: https://docs.devin.ai/enterprise/security-access/security/customer-managed-keys
-      configuration: The owner reviews the Enterprise Assured tenant's provisioning and KMS custody decision against
-        the signed-off case scope.
+      configuration: The owner reviews the Enterprise Assured tenant's provisioning and KMS custody decision against the signed-off
+        case scope.
       functional: Review provider attestation, key availability and approved recovery records.
       trigger: On policy or entitlement changes and monthly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the Enterprise Assured tenant's
-        provisioning and KMS custody decision.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the Enterprise Assured tenant's provisioning
+        and KMS custody decision.
       unknown: A key alias alone cannot prove the dedicated tenant was provisioned with it.
       status: gap
   '4.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Attribution filtering applies to documented file-edit operations.
     d3fend: []
     monitoring:
       source: https://docs.devin.ai/enterprise/features/attribution-filtering
-      configuration: The owner reviews the Enterprise support enablement record and surface-specific coverage statement
-        against the signed-off case scope.
+      configuration: The owner reviews the Enterprise support enablement record and surface-specific coverage statement against
+        the signed-off case scope.
       functional: Review redacted existing filter decisions separately for cloud and local edits.
       trigger: On policy or entitlement changes and monthly.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the Enterprise support enablement
@@ -603,20 +532,19 @@ controls:
       unknown: No self-service toggle or cross-surface enforcement readback was established.
       status: gap
   '4.5':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Training choices and retention terms have different effects.
     d3fend: []
     monitoring:
       source: https://docs.devin.ai/admin/security
-      configuration: The owner reviews the commercial account’s data controls, contract and retention evidence against
-        the signed-off case scope.
+      configuration: The owner reviews the commercial account’s data controls, contract and retention evidence against the
+        signed-off case scope.
       functional: Compare disposal and exception records with the terms covering each integration.
       trigger: On policy or entitlement changes and monthly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the commercial account’s data
-        controls, contract and retention evidence.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the commercial account’s data controls,
+        contract and retention evidence.
       unknown: Public security statements cannot establish an individual tenant's contract or deletion.
       status: gap
 guide_gaps:

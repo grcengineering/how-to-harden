@@ -1,14 +1,11 @@
 scope: Google Workspace Gmail sender domains, organizational-unit safety rules, mail access and oversight.
 caveats:
-- Policy rows apply to one explicit OU and setting at capture time. Reconcile inheritance, exceptions, edition and rule
-  precedence independently. Protocol metadata and aggregate outcomes suffice for review.
+- Policy rows apply to one explicit OU and setting at capture time. Reconcile inheritance, exceptions, edition and rule precedence
+  independently. Protocol metadata and aggregate outcomes suffice for review.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Sender or integration outside the intended mail boundary
@@ -63,99 +60,64 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: An unaffiliated sender appears trustworthy
     impact: Receiving systems lack an enforceable identity decision.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: Mail receives a weaker disposition than intended
     impact: An exception or missing rule changes filtering, quarantine or recipient handling.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Mail becomes available beyond the approved scope
     impact: An application, protocol or forwarding rule retains unintended access.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Mail governance assurance is incomplete
     impact: Reviewers cannot account for retention, confidentiality or encryption decisions.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SPF identifies authorized sending infrastructure for an envelope domain.
     d3fend: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/security/set-up-spf
-      configuration: DNS owner reconciles the full published SPF policy and its included services against the sender
-        inventory.
+      configuration: DNS owner reconciles the full published SPF policy and its included services against the sender inventory.
       functional: Review a prior aggregate SPF result scoped to the authorized sending service.
       trigger: Weekly and after domain, provider or key changes.
       failure: An unauthorized service remains in the published policy.
       unknown: A TXT record alone omits dependency resolution and recipient evaluation.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: DKIM publishes the public selector used to validate signatures.
@@ -169,8 +131,7 @@ controls:
       unknown: A published key alone gives no evidence that outgoing mail was signed.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: DMARC publishes the requested disposition for alignment failures.
@@ -183,24 +144,22 @@ controls:
       trigger: Weekly and after domain, provider or key changes.
       failure: The captured policy tag differs from the approved enforcement stage.
       unknown: An ambiguous record, partial rollout or missing aggregate evidence leaves effective enforcement unresolved.
-        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
-        window.
+        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-gmail-1-3-domain-policy
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Gmail distinguishes spoofing detectors from their actions.
     d3fend: []
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
-      configuration: 'Messaging owner reviews domain and employee impersonation detectors, actions and group coverage.
-        Vendor configuration reference: https://knowledge.workspace.google.com/admin/gmail/advanced/advanced-phishing-and-malware-protection
+      configuration: 'Messaging owner reviews domain and employee impersonation detectors, actions and group coverage. Vendor
+        configuration reference: https://knowledge.workspace.google.com/admin/gmail/advanced/advanced-phishing-and-malware-protection
         Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
-        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
-        or inherited-only row is insufficient.'
+        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent or
+        inherited-only row is insufficient.'
       functional: Review aggregate spoofing dispositions for the affected OU.
       trigger: Weekly and after rule, OU or license changes.
       failure: A required detector was disabled or its action allowed an unapproved disposition.
@@ -208,19 +167,18 @@ controls:
       status: pack
       technique: monitor-gmail-2-1-spoofing-and-authentication
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Encrypted, scripted and anomalous attachments have separate protection settings.
     d3fend: []
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
-      configuration: 'Messaging owner reviews each protection and associated action for the OU. Vendor configuration
-        reference: https://knowledge.workspace.google.com/admin/gmail/advanced/advanced-phishing-and-malware-protection
-        Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
-        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
-        or inherited-only row is insufficient.'
+      configuration: 'Messaging owner reviews each protection and associated action for the OU. Vendor configuration reference:
+        https://knowledge.workspace.google.com/admin/gmail/advanced/advanced-phishing-and-malware-protection Offline input:
+        Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy reader must bind
+        the explicit setting.type and value to the selected customer and organizational unit. An absent or inherited-only
+        row is insufficient.'
       functional: Compare a prior aggregate attachment classification with the configured disposition.
       trigger: Weekly and after rule, OU or license changes.
       failure: A required attachment class lacks the approved protection.
@@ -228,8 +186,7 @@ controls:
       status: pack
       technique: monitor-gmail-2-2-email-attachment-safety
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Short-link scanning and external image scanning are independently configurable.
@@ -237,20 +194,19 @@ controls:
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
       configuration: 'Mail owner reviews short-link inspection, linked images and untrusted-link warnings. Vendor configuration
-        reference: https://knowledge.workspace.google.com/admin/gmail/advanced/advanced-phishing-and-malware-protection
-        Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
-        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
-        or inherited-only row is insufficient.'
+        reference: https://knowledge.workspace.google.com/admin/gmail/advanced/advanced-phishing-and-malware-protection Offline
+        input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy reader
+        must bind the explicit setting.type and value to the selected customer and organizational unit. An absent or inherited-only
+        row is insufficient.'
       functional: Review historical aggregate warning or inspection outcomes for the selected class.
       trigger: Weekly and after rule, OU or license changes.
       failure: The selected scanning option is off against approval.
-      unknown: Inspection configuration cannot show that a particular link was assessed. The reviewer needs a complete,
-        successful capture with matching case and scope inside the approved freshness window.
+      unknown: Inspection configuration cannot show that a particular link was assessed. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-gmail-2-3-links-and-external-images
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Enhanced pre-delivery scanning permits additional checks before delivery.
@@ -258,20 +214,19 @@ controls:
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
       configuration: 'Mail owner checks the enhanced scanning switch for the applicable OU. Vendor configuration reference:
-        https://knowledge.workspace.google.com/admin/security/help-prevent-phishing-with-pre-delivery-message-scanning
-        Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
-        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
-        or inherited-only row is insufficient.'
+        https://knowledge.workspace.google.com/admin/security/help-prevent-phishing-with-pre-delivery-message-scanning Offline
+        input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy reader
+        must bind the explicit setting.type and value to the selected customer and organizational unit. An absent or inherited-only
+        row is insufficient.'
       functional: Review prior scoped scanning disposition metadata where available.
       trigger: Weekly and after rule, OU or license changes.
       failure: Enhanced scanning is disabled in a covered unit.
-      unknown: Ordinary delivery timestamps alone do not identify a scanning decision. The reviewer needs a complete,
-        successful capture with matching case and scope inside the approved freshness window.
+      unknown: Ordinary delivery timestamps alone do not identify a scanning decision. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-gmail-2-4-enhanced-pre-delivery-message-scanning
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Security Sandbox analyzes supported attachments according to configured rules and edition.
@@ -285,8 +240,7 @@ controls:
       unknown: No sandbox verdict or applicable entitlement was established by configuration alone.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Gmail can warn users about external recipients in covered situations.
@@ -294,10 +248,10 @@ controls:
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
       configuration: 'Mail owner records the OU warning option and the documented recipient exceptions. Vendor configuration
-        reference: https://knowledge.workspace.google.com/admin/gmail/advanced/control-gmail-external-recipient-warnings
-        Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
-        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
-        or inherited-only row is insufficient.'
+        reference: https://knowledge.workspace.google.com/admin/gmail/advanced/control-gmail-external-recipient-warnings Offline
+        input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy reader
+        must bind the explicit setting.type and value to the selected customer and organizational unit. An absent or inherited-only
+        row is insufficient.'
       functional: Review existing user-interface assurance evidence stripped of recipient details.
       trigger: Weekly and after rule, OU or license changes.
       failure: The warning setting is disabled for an approved scope.
@@ -306,8 +260,7 @@ controls:
       status: pack
       technique: monitor-gmail-3-1-external-recipient-warning
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: IP allowlists and custom spam bypasses can weaken ordinary filtering.
@@ -317,18 +270,17 @@ controls:
       configuration: 'Mail owner checks the explicit IP list plus address-list bypass rules and their assignments. Vendor
         configuration reference: https://knowledge.workspace.google.com/admin/gmail/advanced/add-ip-addresses-to-allowlists-in-gmail
         Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
-        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
-        or inherited-only row is insufficient.'
+        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent or
+        inherited-only row is insufficient.'
       functional: Review an existing aggregate bypass disposition against the approved exception register.
       trigger: Weekly and after rule, OU or license changes.
       failure: An unapproved allowlist entry or bypass remains in force.
-      unknown: An empty IP list does not exclude other bypass paths. The reviewer needs a complete, successful capture
-        with matching case and scope inside the approved freshness window.
+      unknown: An empty IP list does not exclude other bypass paths. The reviewer needs a complete, successful capture with
+        matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-gmail-3-2-email-spam-filter-ip-allowlist
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Administrative quarantines separate held mail from release authority.
@@ -342,8 +294,7 @@ controls:
       unknown: A quarantine definition alone gives no release or membership history.
       status: gap
   '3.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Attachment compliance rules scope actions by file criteria and mail direction.
@@ -357,8 +308,7 @@ controls:
       unknown: Rule presence alone omits ordering, bypasses and file classification.
       status: gap
   '3.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Content and objectionable-content rules apply distinct conditions and actions.
@@ -373,8 +323,7 @@ controls:
       unknown: A rule inventory cannot show matching behavior or precedence.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Workspace app access controls restrict which OAuth applications can use Gmail services.
@@ -388,8 +337,7 @@ controls:
       unknown: App trust and consent evidence may have different scope or dates.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: POP and IMAP expose separate mailbox access paths.
@@ -398,8 +346,8 @@ controls:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
       configuration: 'Mail owner checks both protocol flags, OU inheritance and approved client exceptions. Vendor configuration
         reference: https://knowledge.workspace.google.com/admin/sync/turn-pop-and-imap-on-or-off-for-users Offline input:
-        Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy reader must
-        bind the explicit setting.type and value to the selected customer and organizational unit. An absent or inherited-only
+        Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy reader must bind
+        the explicit setting.type and value to the selected customer and organizational unit. An absent or inherited-only
         row is insufficient.'
       functional: Review prior aggregate protocol-access decisions under that policy.
       trigger: Weekly and after grants or protocol changes.
@@ -409,8 +357,7 @@ controls:
       status: pack
       technique: monitor-gmail-4-2-pop-access
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Automatic forwarding control limits user-configured forwarding.
@@ -420,8 +367,8 @@ controls:
       configuration: 'Mail owner reviews user forwarding policy, permitted destinations and separate administrative routing.
         Vendor configuration reference: https://knowledge.workspace.google.com/admin/gmail/let-users-automatically-forward-their-own-gmail-emails
         Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
-        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
-        or inherited-only row is insufficient.'
+        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent or
+        inherited-only row is insufficient.'
       functional: Review historical forwarding-rule change metadata for the covered OU.
       trigger: Weekly and after grants or protocol changes.
       failure: User forwarding is enabled where policy disallows it.
@@ -430,8 +377,7 @@ controls:
       status: pack
       technique: monitor-gmail-4-3-auto-forwarding
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Comprehensive storage covers specified delivery patterns. Gmail log events supply separate investigation evidence.
@@ -445,8 +391,7 @@ controls:
       unknown: Logs alone do not prove mailbox retention, completeness or Vault coverage.
       status: gap
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Hosted S/MIME and confidential mode govern different protections.
@@ -456,8 +401,8 @@ controls:
       configuration: 'Encryption owner reviews S/MIME entitlement, certificates and OU settings separately from confidential
         mode. Vendor configuration reference: https://knowledge.workspace.google.com/admin/gmail/advanced/protect-gmail-messages-with-confidential-mode
         Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
-        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
-        or inherited-only row is insufficient.'
+        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent or
+        inherited-only row is insufficient.'
       functional: Review historical certificate validity and aggregated encryption status for the approved scope.
       trigger: Weekly and after storage, certificate or export changes.
       failure: A required OU has S/MIME disabled or a required certificate is expired.

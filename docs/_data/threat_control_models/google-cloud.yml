@@ -1,14 +1,11 @@
 scope: Google Cloud organization, ancestor IAM and organization-owned aggregated logging sinks.
 caveats:
-- Organization creation date does not establish effective policy at a child project. IAM allow policy, organization
-  constraints and log delivery are independent.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Organization creation date does not establish effective policy at a child project. IAM allow policy, organization constraints
+  and log delivery are independent.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal or policy outside the approved resource boundary
@@ -51,108 +48,80 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: Long-lived key guardrails diverge
     impact: An exception can permit persistent credential issuance outside approval.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: A parent grant exceeds connector scope
     impact: A connector or principal retains administrative reach across unintended projects.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    path: [cross-2, apply-2, reach-2]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t3:
     title: Descendant evidence is omitted
     impact: A routing mismatch can leave project changes outside central review.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Effective policy at the intended project resolves inherited organization constraints. Creation and upload
-      are distinct constraints. https://docs.cloud.google.com/resource-manager/docs/manage-baseline-constraints
+    basis: Effective policy at the intended project resolves inherited organization constraints. Creation and upload are distinct
+      constraints. https://docs.cloud.google.com/resource-manager/docs/manage-baseline-constraints
     d3fend: []
     monitoring:
       source: https://docs.cloud.google.com/organization-policy/reference/rest/v2/projects.policies/getEffectivePolicy
-      configuration: Organization Policy reviewer compares enforced booleans from two existing effective policy records
-        for the same project, binding the exact creation and upload constraint names to the case. Use only unconditional
-        boolean rules and the enforced specification. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
-      functional: Reconcile approved exceptions and separately review pre-existing keys. An enforced prohibition on
-        new keys leaves older credentials in scope.
+      configuration: Organization Policy reviewer compares enforced booleans from two existing effective policy records for
+        the same project, binding the exact creation and upload constraint names to the case. Use only unconditional boolean
+        rules and the enforced specification. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Reconcile approved exceptions and separately review pre-existing keys. An enforced prohibition on new keys
+        leaves older credentials in scope.
       trigger: Weekly and after organization policy or hierarchy changes.
       failure: Creation or upload is permitted contrary to the reviewed project baseline.
-      unknown: Missing one constraint, a conditional rule, dry-run-only policy or unresolved legacy/managed name is
-        UNKNOWN. An incomplete or stale capture is UNKNOWN.
+      unknown: Missing one constraint, a conditional rule, dry-run-only policy or unresolved legacy/managed name is UNKNOWN.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-cloud-1-1-effective-key-constraints
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: IAM allow grants accumulate from ancestors. A single project read omits grants inherited from folders and
-      the organization.
+    basis: IAM allow grants accumulate from ancestors. A single project read omits grants inherited from folders and the organization.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.cloud.google.com/iam/docs/resource-hierarchy-access-control
-      configuration: IAM owner retains a complete, scoped snapshot of applicable direct and ancestor grants for the
-        connector, including conditions, group membership and custom role definitions.
-      functional: Reconcile effective permissions and any deny constraints against approved connector functions. No
-        connector execution is needed.
+      configuration: IAM owner retains a complete, scoped snapshot of applicable direct and ancestor grants for the connector,
+        including conditions, group membership and custom role definitions.
+      functional: Reconcile effective permissions and any deny constraints against approved connector functions. No connector
+        execution is needed.
       trigger: Monthly and whenever the project moves or a connector role changes.
       failure: An inherited privilege exceeds the connector approval.
-      unknown: Missing ancestor visibility, condition evaluation or group membership prevents an effective-access
-        verdict.
+      unknown: Missing ancestor visibility, condition evaluation or group membership prevents an effective-access verdict.
       status: gap
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: disabled controls whether a sink exports; includeChildren extends an organization sink to descendant resources.
@@ -160,10 +129,10 @@ controls:
     monitoring:
       source: https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/organizations.sinks
       configuration: Logging owner retains an existing organization sink configuration and projects disabled and includeChildren.
-        Bind exact sink and destination approval separately; omit destination values. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Check audit generation, filters/exclusions, destination writer authorization and independent receipt
-        evidence for the intended projects.
+        Bind exact sink and destination approval separately; omit destination values. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Check audit generation, filters/exclusions, destination writer authorization and independent receipt evidence
+        for the intended projects.
       trigger: Weekly and after routing or IAM changes.
       failure: The approved sink is disabled, omits children or has a documented delivery failure.
       unknown: No routing outcome follows from the two flags alone. Missing fields without resolved defaults are UNKNOWN.

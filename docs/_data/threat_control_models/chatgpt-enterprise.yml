@@ -1,15 +1,12 @@
-scope: ChatGPT Enterprise workspace governance, collaboration, app authorization and delegated agent work. Personal
-  Health, relying parties, receiving systems and the API Platform are separate administrators.
+scope: ChatGPT Enterprise workspace governance, collaboration, app authorization and delegated agent work. Personal Health,
+  relying parties, receiving systems and the API Platform are separate administrators.
 caveats:
-- Effective grants can combine across roles. OpenAI authentication, ChatGPT workspace permissions, third-party source
-  rights and receiver-side evidence are distinct. Product availability and rollout must be confirmed for the workspace.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Effective grants can combine across roles. OpenAI authentication, ChatGPT workspace permissions, third-party source rights
+  and receiver-side evidence are distinct. Product availability and rollout must be confirmed for the workspace.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Member or connected service outside its approved workspace duty
@@ -88,149 +85,102 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  cross-6: [actor, entry-6]
+  reach-6: [boundary-6, asset-6]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
+  apply-6: [entry-6, boundary-6]
 threats:
   t1:
     title: Workforce access outlives approval
     impact: An alternate login or inherited role retains access outside current authorization.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Content leaves its approved audience or lifecycle
     impact: A share, export or downstream copy can persist outside a workspace decision.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An app exceeds the user's intended authority
     impact: A connected tool, plugin or shared identity reaches data beyond its approved purpose.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - AML.T0010.005
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
   t4:
     title: Expected activity is missing from review
     impact: An incomplete export or aggregate report leaves a governance decision unaccounted for.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: A recipient accepts an unintended action
     impact: Workspace sign-in or grant approval can be misapplied to another session, resource or transaction.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
   t6:
     title: A delegated task continues beyond authorization
     impact: A retained connection, task or trigger can continue acting after a membership or policy change.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings:
-    - AML.T0010.005
+    path: [cross-6, apply-6, reach-6]
+    attack: []
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SSO enforcement is product-specific and external members may have approved exceptions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://help.openai.com/en/articles/9534785-single-sign-on-sso-setup-for-openai-products
-      configuration: From a complete, authorized record of ChatGPT Enterprise workspace Require SSO setting, retain
-        only required. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of ChatGPT Enterprise workspace Require SSO setting, retain only required.
+        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing sign-in decisions and separately approved external-member exceptions.
       trigger: Weekly and after identity, role or group changes.
-      failure: The observed required differs from the separate approval for this ChatGPT Enterprise workspace Require
-        SSO setting record.
-      unknown: A shared IdP configuration cannot establish product-specific enforcement. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed required differs from the separate approval for this ChatGPT Enterprise workspace Require SSO
+        setting record.
+      unknown: A shared IdP configuration cannot establish product-specific enforcement. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-1-1-workspace-sso
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: OpenAI personal MFA enrollment and IdP enforcement are separately administered. Enabling personal MFA does
-      not end existing sessions.
+    basis: OpenAI personal MFA enrollment and IdP enforcement are separately administered. Enabling personal MFA does not
+      end existing sessions.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://help.openai.com/en/articles/7967234-managing-multi-factor-authentication-mfa
       configuration: Workspace federation and independently approved IdP MFA policy for the member population
@@ -241,72 +191,66 @@ controls:
       unknown: Public documentation does not establish a workspace-wide native MFA enforcement setting.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Provisioning is tied to a specific product and assignment boundary.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://help.openai.com/en/articles/10011769-scim-provisioning-and-management
       configuration: From a complete, authorized record of ChatGPT Enterprise SCIM provisioning assignment group aliases,
-        retain only groups. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only groups. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile a prior removal with final workspace membership and independent direct grants.
       trigger: Weekly and after identity, role or group changes.
-      failure: The observed groups differs from the separate approval for this ChatGPT Enterprise SCIM provisioning
-        assignment group aliases record.
-      unknown: An enabled connector does not establish synchronization success or deletion of content. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed groups differs from the separate approval for this ChatGPT Enterprise SCIM provisioning assignment
+        group aliases record.
+      unknown: An enabled connector does not establish synchronization success or deletion of content. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-1-3-scim-groups
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Workspace roles combine default and assigned capabilities.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/roles-and-workspace-permissions
-      configuration: From a complete, authorized record of ChatGPT workspace confirmed member role assignments, retain
-        only roles. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of ChatGPT workspace confirmed member role assignments, retain only
+        roles. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the effective capability union and relevant group membership separately.
       trigger: Weekly and after identity, role or group changes.
-      failure: The observed roles differs from the separate approval for this ChatGPT workspace confirmed member role
-        assignments record.
-      unknown: A narrower custom role cannot cancel broader independent assignments. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed roles differs from the separate approval for this ChatGPT workspace confirmed member role assignments
+        record.
+      unknown: A narrower custom role cannot cancel broader independent assignments. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-1-4-member-roles
   '1.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: Lockdown Mode restricts selected capabilities with behavior dependent on the applicable workspace and chat
-      policy.
+    basis: Lockdown Mode restricts selected capabilities with behavior dependent on the applicable workspace and chat policy.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://help.openai.com/en/articles/20001061-lockdown-mode
-      configuration: From a complete, authorized record of Enterprise Lockdown Mode policy assignment for one approved
-        population, retain only groups. Resolve identifiers to stable case-local aliases before projection. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Enterprise Lockdown Mode policy assignment for one approved population,
+        retain only groups. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a retained capability disposition and permitted exceptions for that chat context.
       trigger: On app, tool, publisher or grant changes and weekly.
       failure: The observed groups differs from the separate approval for this Enterprise Lockdown Mode policy assignment
         for one approved population record.
-      unknown: Assignment alone cannot establish that every external path, including Codex networking, is restricted.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Assignment alone cannot establish that every external path, including Codex networking, is restricted. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-1-5-lockdown-assignment
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Business data handling and training commitments apply within a defined product and agreement.
@@ -321,8 +265,7 @@ controls:
       unknown: A workspace badge or trust certification cannot establish downstream retention or training use.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Chats, files and other retained copies have separate deletion semantics.
@@ -337,29 +280,26 @@ controls:
       unknown: Removal from the interface or loss of access cannot establish back-end deletion.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Enterprise Key Management registration binds a provider key to the organization and eligible content.
     d3fend: []
     monitoring:
       source: https://help.openai.com/en/articles/20000943-openai-enterprise-key-management-ekm-overview
-      configuration: From a complete, authorized record of OpenAI Enterprise registered encryption key provider and
-        binding alias, retain only policy_alias. Resolve identifiers to stable case-local aliases before projection.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From a complete, authorized record of OpenAI Enterprise registered encryption key provider and binding
+        alias, retain only policy_alias. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile KMS access records, lifecycle state and product-specific exclusions.
       trigger: On classification, sharing or retention changes and monthly.
-      failure: The observed policy_alias differs from the separate approval for this OpenAI Enterprise registered
-        encryption key provider and binding alias record.
-      unknown: A registered key alone does not establish protection for every workload or local copy. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed policy_alias differs from the separate approval for this OpenAI Enterprise registered encryption
+        key provider and binding alias record.
+      unknown: A registered key alone does not establish protection for every workload or local copy. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-2-3-ekm-binding
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A use policy informs governance; enforcement depends on the actual product controls and integration decisions.
@@ -374,29 +314,27 @@ controls:
       unknown: Publication or acknowledgement alone cannot establish operational enforcement.
       status: gap
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Site publication and audience controls have a scope distinct from Space and project sharing.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/sites
       configuration: From a complete, authorized record of ChatGPT Site audience configuration for one approved published
-        Site, retain only audience_aliases. Resolve identifiers to stable case-local aliases before projection. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        Site, retain only audience_aliases. Resolve identifiers to stable case-local aliases before projection. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile active external grants, prior copies, project members and Space audiences separately.
       trigger: On classification, sharing or retention changes and monthly.
       failure: The observed audience_aliases differs from the separate approval for this ChatGPT Site audience configuration
         for one approved published Site record.
-      unknown: A Site setting cannot establish who retained shared snapshots or other project content. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A Site setting cannot establish who retained shared snapshots or other project content. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-2-5-site-audience
   '2.6':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Personal Health connections, saved conversations and other retained data have separate lifecycle decisions.
@@ -411,12 +349,10 @@ controls:
       unknown: A workspace admin has no demonstrated organization-wide readback for personal Health copies.
       status: gap
   '2.7':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Prism exports can move to a separate Codex project whose access and collaboration rules must be reviewed
-      anew.
+    basis: Prism exports can move to a separate Codex project whose access and collaboration rules must be reviewed anew.
     d3fend: []
     monitoring:
       source: https://help.openai.com/en/articles/20001615-prism-to-codex-migration-guide
@@ -428,91 +364,85 @@ controls:
       unknown: An export alone cannot establish collaborator parity or withdrawal of old copies.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Workspace GPT access and sharing restrictions do not fully describe an action's external permissions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/gpts-and-sharing
-      configuration: From a complete, authorized record of Enterprise workspace permitted GPT sharing audience policy,
-        retain only audiences. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Enterprise workspace permitted GPT sharing audience policy, retain
+        only audiences. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review installed GPT actions, permitted domains and downstream authorization independently.
       trigger: On app, tool, publisher or grant changes and weekly.
-      failure: The observed audiences differs from the separate approval for this Enterprise workspace permitted GPT
-        sharing audience policy record.
+      failure: The observed audiences differs from the separate approval for this Enterprise workspace permitted GPT sharing
+        audience policy record.
       unknown: The audience setting does not establish action-level access. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-3-1-gpt-audience
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Workspace owners control apps and selected actions; connected services still enforce source access.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://help.openai.com/en/articles/11509118-admin-controls-security-and-compliance-for-plugins-and-apps
-      configuration: From a complete, authorized record of ChatGPT Enterprise approved action aliases for one enabled
-        app, retain only actions. Resolve identifiers to stable case-local aliases before projection. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of ChatGPT Enterprise approved action aliases for one enabled app,
+        retain only actions. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual source identity, data scope and retained read or write decisions.
       trigger: On app, tool, publisher or grant changes and weekly.
-      failure: The observed actions differs from the separate approval for this ChatGPT Enterprise approved action
-        aliases for one enabled app record.
-      unknown: Unreviewed tools, rollout or other assigned roles leave effective coverage unresolved. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed actions differs from the separate approval for this ChatGPT Enterprise approved action aliases
+        for one enabled app record.
+      unknown: Unreviewed tools, rollout or other assigned roles leave effective coverage unresolved. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-3-2-app-action-set
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Custom instructions guide future behavior and may remain reflected in earlier chats.
     d3fend: []
     monitoring:
       source: https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions
-      configuration: From a complete, authorized record of Member custom instructions enablement for the approved
-        account context, retain only enabled. Resolve identifiers to stable case-local aliases before projection.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From a complete, authorized record of Member custom instructions enablement for the approved account
+        context, retain only enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing policy on what may be included without recording instructions or chat content.
       trigger: On app, tool, publisher or grant changes and weekly.
-      failure: The observed enabled differs from the separate approval for this Member custom instructions enablement
-        for the approved account context record.
-      unknown: A member preference gives no assurance of organization-wide enforcement or deletion. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed enabled differs from the separate approval for this Member custom instructions enablement for
+        the approved account context record.
+      unknown: A member preference gives no assurance of organization-wide enforcement or deletion. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-3-3-instructions-enabled
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Usage and publication are different plugin authorities.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/plugin-management
-      configuration: From a complete, authorized record of Workspace role plugin publishing permission, retain only
-        permitted. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Workspace role plugin publishing permission, retain only permitted.
+        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review publisher identity, installed revision and any custom MCP or skill grants.
       trigger: On app, tool, publisher or grant changes and weekly.
-      failure: The observed permitted differs from the separate approval for this Workspace role plugin publishing
-        permission record.
-      unknown: Permission to use an approved plugin does not establish approval to publish updates. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The observed permitted differs from the separate approval for this Workspace role plugin publishing permission
+        record.
+      unknown: Permission to use an approved plugin does not establish approval to publish updates. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-3-4-plugin-publishing
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Analytics aggregates usage over reporting periods with defined client coverage.
@@ -527,12 +457,11 @@ controls:
       unknown: An aggregate count cannot establish the actor or authorization of a particular action.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
-    basis: The Compliance Platform can support external compliance integrations; downstream configuration controls
-      actual collection.
+    basis: The Compliance Platform can support external compliance integrations; downstream configuration controls actual
+      collection.
     d3fend: []
     monitoring:
       source: https://help.openai.com/en/articles/9261474-openai-compliance-platform-for-enterprise-and-edu-customers
@@ -544,117 +473,108 @@ controls:
       unknown: An available OpenAI export does not establish a functioning Purview connector.
       status: gap
   '4.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Covered compliance records support scoped review of workspace activity.
     d3fend: []
     monitoring:
       source: https://help.openai.com/en/articles/9261474-openai-compliance-platform-for-enterprise-and-edu-customers
-      configuration: From a complete, authorized record of Settled Enterprise compliance record count for one confirmed
-        family and interval, retain only count. Resolve identifiers to stable case-local aliases before projection.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From a complete, authorized record of Settled Enterprise compliance record count for one confirmed family
+        and interval, retain only count. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile independently expected changes with individual record disposition and the receiving system.
       trigger: Daily after the applicable reporting delay and on collector changes.
-      failure: The observed count differs from the separate approval for this Settled Enterprise compliance record
-        count for one confirmed family and interval record.
-      unknown: Unsettled or incomplete exports and an undocumented event family are unknown. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The observed count differs from the separate approval for this Settled Enterprise compliance record count for
+        one confirmed family and interval record.
+      unknown: Unsettled or incomplete exports and an undocumented event family are unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-4-3-audit-window-count
   '5.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A shared connection can use a source identity distinct from the individual member.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/shared-connections
-      configuration: From a complete, authorized record of Workspace shared connection permitted audience aliases,
-        retain only groups. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Workspace shared connection permitted audience aliases, retain
+        only groups. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare the source identity's own authorized resource scope with actual member duties.
       trigger: On app, tool, publisher or grant changes and weekly.
-      failure: The observed groups differs from the separate approval for this Workspace shared connection permitted
-        audience aliases record.
-      unknown: Workspace eligibility cannot establish member-level source restrictions. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed groups differs from the separate approval for this Workspace shared connection permitted audience
+        aliases record.
+      unknown: Workspace eligibility cannot establish member-level source restrictions. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-5-3-connection-audience
   '5.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The Slack or Teams integration has workspace-side and channel-side administration.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/chatgpt-slack-and-teams
-      configuration: From a complete, authorized record of Workspace messaging integration approved deployment audience,
-        retain only groups. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Workspace messaging integration approved deployment audience, retain
+        only groups. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review channel membership, guest access and prior reply destinations separately.
       trigger: On app, tool, publisher or grant changes and weekly.
-      failure: The observed groups differs from the separate approval for this Workspace messaging integration approved
-        deployment audience record.
-      unknown: An allowed deployment does not prove the audience for a particular reply. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed groups differs from the separate approval for this Workspace messaging integration approved deployment
+        audience record.
+      unknown: An allowed deployment does not prove the audience for a particular reply. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-5-4-messaging-audience
   '5.5':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Team Task membership and scheduled or active runs have separate lifecycles.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/teams
-      configuration: From a complete, authorized record of ChatGPT Team Task confirmed membership alias set, retain
-        only members. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of ChatGPT Team Task confirmed membership alias set, retain only members.
+        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review history visibility, active runs, future triggers and downstream connections at offboarding.
       trigger: On deployment, task-owner or trigger changes and weekly.
-      failure: The observed members differs from the separate approval for this ChatGPT Team Task confirmed membership
-        alias set record.
-      unknown: Removing a member does not establish that delegated work stopped. An incomplete or stale capture is
-        UNKNOWN.
+      failure: The observed members differs from the separate approval for this ChatGPT Team Task confirmed membership alias
+        set record.
+      unknown: Removing a member does not establish that delegated work stopped. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-5-5-task-members
   '5.6':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Sign in with ChatGPT authenticates an account for a relying party that owns its own session.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.openai.com/siwc/website
-      configuration: From a complete, authorized record of Registered relying-party callback binding aliases, retain
-        only callbacks. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Registered relying-party callback binding aliases, retain only
+        callbacks. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review prior issuer, audience and transaction-bound state decisions independently.
       trigger: On integration release, key rotation or transaction-policy changes and weekly.
-      failure: The observed callbacks differs from the separate approval for this Registered relying-party callback
-        binding aliases record.
-      unknown: A callback registration cannot establish nonce validation, account linking or local session expiry.
-        An incomplete or stale capture is UNKNOWN.
+      failure: The observed callbacks differs from the separate approval for this Registered relying-party callback binding
+        aliases record.
+      unknown: A callback registration cannot establish nonce validation, account linking or local session expiry. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-5-6-rp-callback
   '5.7':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
-    basis: Account-security notifications require independent signature and session-claim validation at the relying
-      party.
+    basis: Account-security notifications require independent signature and session-claim validation at the relying party.
     d3fend: []
     monitoring:
       source: https://developers.openai.com/siwc/account-security-notification
@@ -666,29 +586,27 @@ controls:
       unknown: Transport receipt cannot prove verification or termination of the correct session.
       status: gap
   '5.8':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Apps SDK authorization depends on the server and the identity and scope supplied to each tool.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.openai.com/plugins/build/auth
-      configuration: From a complete, authorized record of Approved resource and OAuth scope aliases for one protected
-        tool, retain only scopes. Resolve identifiers to stable case-local aliases before projection. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of Approved resource and OAuth scope aliases for one protected tool,
+        retain only scopes. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile a retained server-side authorization decision with its particular resource and actor.
       trigger: On integration release, key rotation or transaction-policy changes and weekly.
-      failure: The observed scopes differs from the separate approval for this Approved resource and OAuth scope aliases
-        for one protected tool record.
-      unknown: Declared scopes cannot establish validation or object-level access at the server. An incomplete or
-        stale capture is UNKNOWN.
+      failure: The observed scopes differs from the separate approval for this Approved resource and OAuth scope aliases for
+        one protected tool record.
+      unknown: Declared scopes cannot establish validation or object-level access at the server. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-5-8-tool-scopes
   '5.9':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: Commerce authorization, order creation and payment confirmation occur at different boundaries.
@@ -704,71 +622,66 @@ controls:
       unknown: An authorization or a delivery acknowledgement cannot establish unique order completion.
       status: gap
   '6.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Workspace agents require population-specific access and separate builder authority.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://help.openai.com/en/articles/20001143-chatgpt-workspace-agents-for-enterprise-and-business
-      configuration: From a complete, authorized record of ChatGPT workspace agent builder entitlement for one reviewed
-        role, retain only allowed. Resolve identifiers to stable case-local aliases before projection. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of ChatGPT workspace agent builder entitlement for one reviewed role,
+        retain only allowed. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the effective default and full custom-role union for an independent member.
       trigger: On deployment, task-owner or trigger changes and weekly.
       failure: The observed allowed differs from the separate approval for this ChatGPT workspace agent builder entitlement
         for one reviewed role record.
-      unknown: A disabled single role cannot exclude builder rights from another grant. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A disabled single role cannot exclude builder rights from another grant. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-6-1-agent-builder
   '6.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Connected app actions and source credentials bound the work an agent can perform.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/apps-and-connectors
-      configuration: From a complete, authorized record of ChatGPT workspace agent approved connector action set,
-        retain only actions. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of ChatGPT workspace agent approved connector action set, retain only
+        actions. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile source principal and actual destination decisions, including alternative routes.
       trigger: On deployment, task-owner or trigger changes and weekly.
       failure: The observed actions differs from the separate approval for this ChatGPT workspace agent approved connector
         action set record.
-      unknown: A read-only app listing cannot establish that a browser or another connection lacks write access. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: A read-only app listing cannot establish that a browser or another connection lacks write access. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-6-2-agent-actions
   '6.3':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Workspace agent builders can select a write approval mode for supported apps.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://help.openai.com/en/articles/20001143-chatgpt-workspace-agents-for-enterprise-and-business
-      configuration: For a single supported write action on the published workspace agent, project its configured
-        approval mode. Bind the agent version and action to the approved subject. Compare the minimized capture with
-        a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: For a single supported write action on the published workspace agent, project its configured approval
+        mode. Bind the agent version and action to the approved subject. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review whether a human authorized the specific sensitive action at the actual runtime.
       trigger: On deployment, task-owner or trigger changes and weekly.
-      failure: Fail when the published action’s configured approval mode differs from the independent action-owner
-        baseline.
-      unknown: Custom rules require separate inspection. The selected mode cannot establish a prompt, human decision
-        or completed action. An incomplete or stale capture is UNKNOWN.
+      failure: Fail when the published action’s configured approval mode differs from the independent action-owner baseline.
+      unknown: Custom rules require separate inspection. The selected mode cannot establish a prompt, human decision or completed
+        action. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-6-3-approval-reviewers
   '6.4':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: detects
     basis: Tool inventory and change review help identify combinations of private data, external inputs and consequential
@@ -784,8 +697,7 @@ controls:
       unknown: Public controls do not guarantee first-use telemetry for every MCP or connector tool.
       status: gap
   '6.5':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Pausing future work and interrupting active or delegated work have separate effects.
@@ -800,8 +712,7 @@ controls:
       unknown: A paused schedule alone cannot establish effective containment.
       status: gap
   '6.6':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Enterprise compliance export requires retention, delivery and downstream custody decisions.
@@ -816,8 +727,7 @@ controls:
       unknown: An empty interval, truncated pagination or unknown export permissions cannot establish delivery completeness.
       status: gap
   '6.7':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Pre-launch governance spans multiple workspace decisions and named owners.
@@ -832,27 +742,26 @@ controls:
       unknown: A completed checklist or an unverified attestation is insufficient.
       status: gap
   '6.8':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Triggering a workspace agent involves scoped bearer authority and a separate run lifecycle.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.openai.com/workspace-agents/trigger-runs
-      configuration: From a complete, authorized record of Approved trigger credential scope aliases for the designated
-        workspace agent, retain only scopes. Resolve identifiers to stable case-local aliases before projection. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review a retained authorized run and reconcile replay handling and conversation boundaries at the
-        receiving application.
+      configuration: From a complete, authorized record of Approved trigger credential scope aliases for the designated workspace
+        agent, retain only scopes. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review a retained authorized run and reconcile replay handling and conversation boundaries at the receiving
+        application.
       trigger: On deployment, task-owner or trigger changes and weekly.
-      failure: The observed scopes differs from the separate approval for this Approved trigger credential scope aliases
-        for the designated workspace agent record.
+      failure: The observed scopes differs from the separate approval for this Approved trigger credential scope aliases for
+        the designated workspace agent record.
       unknown: A scoped credential alone cannot establish that previous runs ended or replays were rejected. An incomplete
         or stale capture is UNKNOWN.
       status: pack
       technique: monitor-chatgpt-enterprise-6-8-trigger-scopes
 guide_gaps:
-- External-member exceptions to required SSO require a separate expiry and owner review. A product enforcement switch
-  does not inventory these exceptions. https://help.openai.com/en/articles/9534785-single-sign-on-sso-setup-for-openai-products
+- External-member exceptions to required SSO require a separate expiry and owner review. A product enforcement switch does
+  not inventory these exceptions. https://help.openai.com/en/articles/9534785-single-sign-on-sso-setup-for-openai-products

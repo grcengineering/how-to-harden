@@ -1,15 +1,33 @@
 scope: Federated sign-in and publication boundaries for an internal, non-Verified ArcGIS Online organization.
 caveats:
-  - Esri login settings describe the federation surface. Phishing resistance depends on the external identity provider.
-  - Intentional public publishing, privileged roles and already-public item URLs require separate review.
+- Esri login settings describe the federation surface. Phishing resistance depends on the external identity provider.
+- Intentional public publishing, privileged roles and already-public item URLs require separate review.
 zones: [People, Identity and sharing, GIS resources]
 nodes:
-  actor: {label: Threat actor, kind: actor, zone: People}
-  login: {label: Federated login, kind: entry, zone: Identity and sharing}
-  member: {label: Member session, kind: identity, zone: Identity and sharing}
-  sharing: {label: Public audience, kind: boundary, zone: Identity and sharing}
-  private: {label: Member GIS data, kind: asset, zone: GIS resources}
-  item: {label: Published item, kind: asset, zone: GIS resources}
+  actor:
+    label: Threat actor
+    kind: actor
+    zone: People
+  login:
+    label: Federated login
+    kind: entry
+    zone: Identity and sharing
+  member:
+    label: Member session
+    kind: identity
+    zone: Identity and sharing
+  sharing:
+    label: Public audience
+    kind: boundary
+    zone: Identity and sharing
+  private:
+    label: Member GIS data
+    kind: asset
+    zone: GIS resources
+  item:
+    label: Published item
+    kind: asset
+    zone: GIS resources
 edges:
   signin: [actor, login]
   session: [login, member]
@@ -22,19 +40,26 @@ threats:
     impact: A password-only sign-in route can expose GIS resources accessible to the member.
     target: private
     path: [signin, session, read]
-    mappings: [T1078.004]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Unintended public item exposure
     impact: An item shared to everyone can expose organization data beyond its intended audience.
     target: item
     path: [discover, public]
-    mappings: []
+    attack: []
+    atlas: []
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
-    basis: A phishing-resistant method required by the IdP constrains password-only access on that federated route. Native logins have separate policy.
-    d3fend: [D3-MFA]
+    coverage:
+      t1: limits
+    basis: A phishing-resistant method required by the IdP constrains password-only access on that federated route. Native
+      logins have separate policy.
+    d3fend:
+    - id: D3-MFA
     monitoring:
       source: https://doc.arcgis.com/en/arcgis-online/administer/manage-logins.htm
       configuration: Review allowed ArcGIS sign-in routes and the IdP policy assigned to the federated application.
@@ -45,17 +70,22 @@ controls:
       status: gap
   '2.1':
     at: [sharing]
-    coverage: {t2: limits}
-    basis: Restricting non-admin public sharing reduces new exposure. Existing public items and roles with publishing exceptions remain in scope for separate review.
-    d3fend: [D3-APA]
+    coverage:
+      t2: limits
+    basis: Restricting non-admin public sharing reduces new exposure. Existing public items and roles with publishing exceptions
+      remain in scope for separate review.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.arcgis.com/rest/users-groups-and-items/portal-self/
       configuration: Check access and canSharePublic in a signed-in Portal Self capture for the approved internal organization.
       functional: Compare existing item sharing and publication history with approved audiences, including privileged publishers.
       trigger: On sharing, role or organization-status changes and during quarterly review.
       failure: Either checked setting permits public access or member public sharing contrary to the internal profile.
-      unknown: Anonymous, mismatched or incomplete captures and Verified Organizations fall outside the check. Item exposure requires independent evidence.
+      unknown: Anonymous, mismatched or incomplete captures and Verified Organizations fall outside the check. Item exposure
+        requires independent evidence.
       status: pack
       technique: monitor-arcgis-online-2-1-private-sharing
 guide_gaps:
-  - The guide calls for reviewing existing public items and intentional exceptions. It has no separate control for expiring public-release approvals.
+- The guide calls for reviewing existing public items and intentional exceptions. It has no separate control for expiring
+  public-release approvals.

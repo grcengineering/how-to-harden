@@ -1,13 +1,10 @@
 scope: Default tenant login policy, model roles and tenant audit review.
 caveats:
 - Visiting users fall outside the tenant IP allowlist. Model roles and selective access are separate decisions.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity outside approved planning scope
@@ -50,122 +47,94 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: Login from an unapproved network
     impact: An account can reach planning tools from outside the intended network.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Excess model access
     impact: A model user may see or change planning data beyond their assignment.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    path: [cross-2, apply-2, reach-2]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t3:
     title: Missing administrative evidence
     impact: A change can escape review when the tenant export is incomplete.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The default tenant can enable an IP allowlist for supported login routes.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://help.anaplan.com/ip-allowlist-90adad3e-aa57-44c1-8ec4-71ca1a25a563
-      configuration: The tenant security administrator records the enabled flag and aliases for every current allowlist
-        entry from the policy view. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
-      functional: Review an existing decision for a covered login route. Resolve default tenant and visiting-user
-        status separately.
+      configuration: The tenant security administrator records the enabled flag and aliases for every current allowlist entry
+        from the policy view. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review an existing decision for a covered login route. Resolve default tenant and visiting-user status separately.
       trigger: After policy or egress changes and weekly.
       failure: Policy state or approved range membership differs.
-      unknown: Unsupported tool, visiting identity or unresolved range alias prevents an enforcement conclusion. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Unsupported tool, visiting identity or unresolved range alias prevents an enforcement conclusion. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-anaplan-1-1-default-tenant-policy
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Model roles establish access to model elements. Selective access can narrow list items further.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://help.anaplan.com/control-user-access-within-models-8c495688-216e-49c4-aa56-a4b70487e5d7
-      configuration: Retain one model user's assigned role as an opaque alias, tied to its model and workspace. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile role permissions, selective access and dynamic cell access for the intended slice of model
-        data.
+      configuration: Retain one model user's assigned role as an opaque alias, tied to its model and workspace. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile role permissions, selective access and dynamic cell access for the intended slice of model data.
       trigger: At role changes and monthly.
       failure: The role differs from the model owner's assignment.
-      unknown: Missing list or cell restrictions leave effective data access unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Missing list or cell restrictions leave effective data access unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-anaplan-1-2-model-role
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Tenant audit events provide evidence for supported classes of change.
     d3fend: []
     monitoring:
       source: https://help.anaplan.com/audit-034cf52f-8ccf-49e0-a545-96861b12a645
-      configuration: An audit custodian reconciles one complete tenant export and event class in a closed window,
-        retaining only its count. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: An audit custodian reconciles one complete tenant export and event class in a closed window, retaining
+        only its count. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Compare the count with independently recorded expected changes. Check review and escalation separately.
       trigger: Daily after export availability.
       failure: A complete count differs from the independent change register.
-      unknown: Missing entitlement, delayed records, unknown event coverage or partial export leaves the window unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Missing entitlement, delayed records, unknown event coverage or partial export leaves the window unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-anaplan-1-3-audit-window-count
 guide_gaps:

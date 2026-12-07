@@ -1,15 +1,12 @@
-scope: Workato workspace, environment and project roles, automation data, connectivity, deployment governance, Agent
-  Studio and MCP. Applicable permissions model and plan must be established per workspace.
+scope: Workato workspace, environment and project roles, automation data, connectivity, deployment governance, Agent Studio
+  and MCP. Applicable permissions model and plan must be established per workspace.
 caveats:
-- Workspace access, API Platform clients, platform management clients, on-prem agents and delegated end-user connections
-  have distinct grants. Optional Enterprise, private networking and agent features require entitlement.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Workspace access, API Platform clients, platform management clients, on-prem agents and delegated end-user connections have
+  distinct grants. Optional Enterprise, private networking and agent features require entitlement.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Collaborator, API client or agent end user
@@ -88,130 +85,83 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  cross-6: [actor, entry-6]
+  reach-6: [boundary-6, asset-6]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
+  apply-6: [entry-6, boundary-6]
 threats:
   t1:
     title: Workspace access persists beyond an approved role
     impact: Misaligned membership, authentication or group assignment leaves excessive authority.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Sensitive material exceeds its approved storage boundary
     impact: Configuration or job data can remain readable beyond its intended scope.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An integration receives excessive connectivity or authority
     impact: A service grant or reachable endpoint crosses the approved resource boundary.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - T1550.001
+    path: [cross-3, apply-3, reach-3]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
   t4:
     title: An unapproved revision reaches production
     impact: Development changes can operate with production connections or credentials.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: An administrative change or failure is missed
     impact: Missing routing or incomplete monitoring leaves an operational gap.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
   t6:
     title: Agent capabilities exceed a user's approved scope
     impact: Build-time grants or shared connections may exceed the intended runtime authority.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    path: [cross-6, apply-6, reach-6]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A SAML configuration establishes the intended federation provider.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/user-accounts-and-teams/single-sign-on
-      configuration: From the SAML identity provider bound to one workspace, retain only idp_binding_alias. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the SAML identity provider bound to one workspace, retain only idp_binding_alias. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Compare successful federated sessions and eligible staff separately.
       trigger: Review monthly and after IdP, membership or role changes.
       failure: The complete observation differs from the approved idp_binding_alias for this subject.
@@ -219,54 +169,51 @@ controls:
       status: pack
       technique: monitor-workato-1-1-idp-binding-alias
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Native sign-in and SSO depend on different authenticators.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://docs.workato.com/security/two-factor-authentication.html
-      configuration: The owner reviews the native account two-factor enrollment summary and the IdP-enforced MFA policy
-        for the federated population against the signed-off case scope.
+      configuration: The owner reviews the native account two-factor enrollment summary and the IdP-enforced MFA policy for
+        the federated population against the signed-off case scope.
       functional: Reconcile actual authentication route with enrollment and IdP assurance.
       trigger: Review monthly and after IdP, membership or role changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the native account two-factor
-        enrollment summary and the IdP-enforced MFA policy for the federated population.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the native account two-factor enrollment
+        summary and the IdP-enforced MFA policy for the federated population.
       unknown: One enrollment list cannot attest both routes.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Requiring SSO limits use of direct login for users in scope.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/user-accounts-and-teams/single-sign-on
-      configuration: From the workspace's SSO enforcement policy for the eligible sign-in population, retain only
-        sso_required. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: 'Review the workspace owner separately: that account uses native credentials even when collaborators
-        must use SSO.'
+      configuration: From the workspace's SSO enforcement policy for the eligible sign-in population, retain only sso_required.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: 'Review the workspace owner separately: that account uses native credentials even when collaborators must
+        use SSO.'
       trigger: Review monthly and after IdP, membership or role changes.
       failure: The complete observation differs from the approved sso_required for this subject.
       unknown: Configuring SAML alone cannot establish enforcement. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-workato-1-3-sso-required
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: JIT can create a collaborator when an eligible user first signs in.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/user-accounts-and-teams/single-sign-on
-      configuration: From the workspace's SSO just-in-time provisioning selection, retain only jit_enabled. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the workspace's SSO just-in-time provisioning selection, retain only jit_enabled. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review IdP assignment, default role and new member outcomes separately.
       trigger: Review monthly and after IdP, membership or role changes.
       failure: The complete observation differs from the approved jit_enabled for this subject.
@@ -274,94 +221,86 @@ controls:
       status: pack
       technique: monitor-workato-1-4-jit-enabled
   '1.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SCIM maps users and groups to Workato with separate environment permissions.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/scim
-      configuration: The owner reviews the scoped SCIM application, assignment inventory and provisioning job status
-        without tokens against the signed-off case scope.
+      configuration: The owner reviews the scoped SCIM application, assignment inventory and provisioning job status without
+        tokens against the signed-off case scope.
       functional: Reconcile approved joiner and leaver outcomes with current members.
       trigger: Review monthly and after IdP, membership or role changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the scoped SCIM application,
-        assignment inventory and provisioning job status without tokens.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the scoped SCIM application, assignment
+        inventory and provisioning job status without tokens.
       unknown: A configured connection cannot attest deprovisioning latency or actual session closure.
       status: gap
   '1.6':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Idle timeout limits the duration of inactive workspace sessions.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/security
-      configuration: From the supported workspace session timeout value mapped to an approved duration alias, retain
-        only idle_duration_alias. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the supported workspace session timeout value mapped to an approved duration alias, retain only
+        idle_duration_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review already recorded sign-out evidence and applicable exceptions.
       trigger: Review monthly and after IdP, membership or role changes.
       failure: The complete observation differs from the approved idle_duration_alias for this subject.
-      unknown: A selected duration does not prove termination of a specific session. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A selected duration does not prove termination of a specific session. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-workato-1-6-idle-duration-alias
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Environment and project permissions are separate in the current permissions model.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.workato.com/en/user-accounts-and-teams/saml-role-sync
       configuration: From one collaborator's environment role within its identified environment, retain only environment_role_alias.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review all project grants and group membership independently.
       trigger: Review monthly and after IdP, membership or role changes.
       failure: The complete observation differs from the approved environment_role_alias for this subject.
-      unknown: A workspace-wide interpretation of one environment grant is invalid. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A workspace-wide interpretation of one environment grant is invalid. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-workato-2-1-environment-role-alias
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Workato uses role attributes to assign environment roles.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.workato.com/en/user-accounts-and-teams/saml-role-sync
-      configuration: From the IdP mapping of one approved group's SAML role attributes, qualified by environment,
-        retain only mapped_roles. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the IdP mapping of one approved group's SAML role attributes, qualified by environment, retain only
+        mapped_roles. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile effective roles after an actual sign-in and any fallback behavior.
       trigger: Review monthly and after IdP, membership or role changes.
       failure: The complete observation differs from the approved mapped_roles for this subject.
-      unknown: A mapping rule cannot establish that the intended assertion was used. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A mapping rule cannot establish that the intended assertion was used. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-workato-2-2-mapped-roles
   '2.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Collaborator groups can confer project access through membership.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.workato.com/en/user-accounts-and-teams/role-based-access/new-model/collaborator-groups
       configuration: From the complete membership of one collaborator group, retain only group_members. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review project role assignments and directly granted permissions separately.
       trigger: Review monthly and after IdP, membership or role changes.
       failure: The complete observation differs from the approved group_members for this subject.
@@ -369,18 +308,17 @@ controls:
       status: pack
       technique: monitor-workato-2-3-group-members
   '2.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Custom roles allow different permissions from preset roles.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.workato.com/en/user-accounts-and-teams/role-based-access/permission-model-faqs
-      configuration: From the full permission set of one custom role with type and environment bound to the case,
-        retain only custom_permissions. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the full permission set of one custom role with type and environment bound to the case, retain only
+        custom_permissions. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review assigned users and effective rights across scopes.
       trigger: Review monthly and after IdP, membership or role changes.
       failure: The complete observation differs from the approved custom_permissions for this subject.
@@ -388,71 +326,66 @@ controls:
       status: pack
       technique: monitor-workato-2-4-custom-permissions
   '2.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Administrative privileges permit broad workspace changes.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.workato.com/en/user-accounts-and-teams/role-based-access/managing-team-collaborators.html
-      configuration: From the complete administrator population of the selected workspace and permission model, retain
-        only admin_principals. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete administrator population of the selected workspace and permission model, retain only
+        admin_principals. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile owners, exceptional access and recent departures independently.
       trigger: Review monthly and after IdP, membership or role changes.
       failure: The complete observation differs from the approved admin_principals for this subject.
-      unknown: An incomplete collaborator inventory cannot establish an admin count. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An incomplete collaborator inventory cannot establish an admin count. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-workato-2-5-admin-principals
   '2.6':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Periodic review must account for inherited and direct grants.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/user-accounts-and-teams/role-based-access/managing-team-collaborators.html
-      configuration: The owner reviews the review owner's approved collaborator inventory, role scopes and outstanding
-        access exceptions against the signed-off case scope.
+      configuration: The owner reviews the review owner's approved collaborator inventory, role scopes and outstanding access
+        exceptions against the signed-off case scope.
       functional: Check disposition of removed or expired authorizations using current membership.
       trigger: Review monthly and after IdP, membership or role changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the review owner's approved
-        collaborator inventory, role scopes and outstanding access exceptions.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the review owner's approved collaborator
+        inventory, role scopes and outstanding access exceptions.
       unknown: An inventory alone cannot prove completion of a review.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Customer-managed encryption relies on external key access and supported data scope.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/security/data-protection/encryption-key-management/enterprise-key-management
-      configuration: The owner reviews the Enterprise workspace's EKM setup and separately administered key policy
-        metadata without key material against the signed-off case scope.
+      configuration: The owner reviews the Enterprise workspace's EKM setup and separately administered key policy metadata
+        without key material against the signed-off case scope.
       functional: Review authorized key use, availability and rotation evidence independently.
       trigger: Review monthly and after retention, masking or key-policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the Enterprise workspace's
-        EKM setup and separately administered key policy metadata without key material.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the Enterprise workspace's EKM setup
+        and separately administered key policy metadata without key material.
       unknown: Selecting a key cannot establish effective coverage across every stored data type.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Step masking limits visibility of selected job data.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/recipes/recipe-security
-      configuration: From the documented data masking selection on one recipe step in the reviewed version, retain
-        only masking_enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the documented data masking selection on one recipe step in the reviewed version, retain only masking_enabled.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review adjacent steps, error handling and external destinations without reading job contents.
       trigger: Review monthly and after retention, masking or key-policy changes.
       failure: The complete observation differs from the approved masking_enabled for this subject.
@@ -460,27 +393,25 @@ controls:
       status: pack
       technique: monitor-workato-3-2-masking-enabled
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Retention of job data differs from other audit or exported records.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/security/data-protection/data-retention
-      configuration: From the effective configured job data retention period for the scoped workspace and plan, retain
-        only job_retention_alias. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the effective configured job data retention period for the scoped workspace and plan, retain only
+        job_retention_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual disposal and separately retained copies independently.
       trigger: Review monthly and after retention, masking or key-policy changes.
       failure: The complete observation differs from the approved job_retention_alias for this subject.
-      unknown: A job retention setting is insufficient for claims about audit history or recipe versions. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A job retention setting is insufficient for claims about audit history or recipe versions. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-workato-3-3-job-retention-alias
   '3.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Properties make reusable environment-specific configuration available to recipes.
@@ -491,13 +422,12 @@ controls:
         their values against the signed-off case scope.
       functional: Review whether any separately classified credential belongs in the secrets manager.
       trigger: Review monthly and after retention, masking or key-policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the reviewed classification
-        and access scope for environment properties, excluding their values.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the reviewed classification and access
+        scope for environment properties, excluding their values.
       unknown: An inventory without classification cannot establish absence of sensitive values.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Workato connections can execute using privileges granted at an external provider.
@@ -508,23 +438,22 @@ controls:
         without tokens against the signed-off case scope.
       functional: Review provider-specific permissions, expiry and revocation records separately.
       trigger: Review weekly and after connection, network or API changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the connection owner's approved
-        external service identity and scope grant evidence without tokens.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the connection owner's approved external
+        service identity and scope grant evidence without tokens.
       unknown: Presence of a connection does not establish least privilege.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Project roles govern access to connection assets.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.workato.com/en/user-accounts-and-teams/role-based-access/new-model/system-project-roles
-      configuration: From the selected collaborator's project role for the project holding the connection, retain
-        only connection_role_alias. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the selected collaborator's project role for the project holding the connection, retain only connection_role_alias.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile sharing, other role assignments and actual provider grants separately.
       trigger: Review weekly and after connection, network or API changes.
       failure: The complete observation differs from the approved connection_role_alias for this subject.
@@ -532,35 +461,33 @@ controls:
       status: pack
       technique: monitor-workato-4-2-connection-role-alias
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The on-prem agent connects private resources to an authorized group.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/on-prem
-      configuration: The owner reviews the on-prem agent group's approved deployment inventory, permissions and declared
-        network boundary against the signed-off case scope.
+      configuration: The owner reviews the on-prem agent group's approved deployment inventory, permissions and declared network
+        boundary against the signed-off case scope.
       functional: Review independent host health, versions and network controls for each installed agent.
       trigger: Review weekly and after connection, network or API changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the on-prem agent group's
-        approved deployment inventory, permissions and declared network boundary.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the on-prem agent group's approved
+        deployment inventory, permissions and declared network boundary.
       unknown: A registered group cannot prove that every agent operates on an approved host.
       status: gap
   '4.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The documented list restricts callers using this API Platform access profile.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://docs.workato.com/en/workato-api/api-platform.html
-      configuration: From the active API access profile’s complete ip_allow_list, mapped to case-local network aliases,
-        retain only permitted_ranges. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the active API access profile’s complete ip_allow_list, mapped to case-local network aliases, retain
+        only permitted_ranges. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review observed consumer decisions, per-key restrictions and workspace sign-in controls separately.
       trigger: Review weekly and after connection, network or API changes.
       failure: The complete observation differs from the approved permitted_ranges for this subject.
@@ -569,8 +496,7 @@ controls:
       status: pack
       technique: monitor-workato-4-4-permitted-ranges
   '4.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Verification depends on the connector and sender's documented signing contract.
@@ -581,49 +507,46 @@ controls:
         sender metadata against the signed-off case scope.
       functional: Review existing receiver decisions and key lifecycle without payloads.
       trigger: Review weekly and after connection, network or API changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the specific connector trigger's
-        signature-verification configuration and approved sender metadata.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the specific connector trigger's signature-verification
+        configuration and approved sender metadata.
       unknown: No universal signature toggle across all webhook triggers was verified.
       status: gap
   '4.6':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Private connectivity depends on matched network configuration at both providers.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/security/data-protection/private-connectivity
-      configuration: The owner reviews the entitled region's private endpoint association and separately approved
-        provider-side network boundary against the signed-off case scope.
+      configuration: The owner reviews the entitled region's private endpoint association and separately approved provider-side
+        network boundary against the signed-off case scope.
       functional: Review independent route, DNS and endpoint acceptance evidence.
       trigger: Review weekly and after connection, network or API changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the entitled region's private
-        endpoint association and separately approved provider-side network boundary.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the entitled region's private endpoint
+        association and separately approved provider-side network boundary.
       unknown: An endpoint request does not establish functioning private-only traffic.
       status: gap
   '5.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: API Platform protects consumer access separately from platform management APIs.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/api-mgmt/api-security
-      configuration: From one exposed API collection's configured authentication scheme and authorized client scope,
-        retain only api_auth_mode_alias. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one exposed API collection's configured authentication scheme and authorized client scope, retain
+        only api_auth_mode_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review client profiles and authorization of individual recipes.
       trigger: Review weekly and after connection, network or API changes.
       failure: The complete observation differs from the approved api_auth_mode_alias for this subject.
-      unknown: A collection-level scheme cannot establish effective access across every endpoint. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A collection-level scheme cannot establish effective access across every endpoint. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-workato-5-1-api-auth-mode-alias
   '5.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Access policies can impose consumer request limits.
@@ -631,8 +554,8 @@ controls:
     monitoring:
       source: https://docs.workato.com/api-mgmt/api-access-policies.html
       configuration: From the rate policy associated with one applicable API access profile, retain only rate_policy_alias.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review thresholds, windows, other profiles and existing enforcement records.
       trigger: Review weekly and after connection, network or API changes.
       failure: The complete observation differs from the approved rate_policy_alias for this subject.
@@ -640,126 +563,117 @@ controls:
       status: pack
       technique: monitor-workato-5-2-rate-policy-alias
   '5.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Management clients are distinct from consumers of published recipe APIs.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.workato.com/en/workato-api/api-clients
-      configuration: From the complete roles or privileges granted to one Workato platform API client, retain only
-        client_scoped_roles. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete roles or privileges granted to one Workato platform API client, retain only client_scoped_roles.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review project restrictions, secret rotation and owner independently.
       trigger: Review weekly and after connection, network or API changes.
       failure: The complete observation differs from the approved client_scoped_roles for this subject.
-      unknown: One management client's permissions do not attest all credentials. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: One management client's permissions do not attest all credentials. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-workato-5-3-client-scoped-roles
   '6.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: External secret management supports retrieval of protected connection configuration.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/security/data-protection/secrets-management/secrets-management
-      configuration: From the configured external secrets-manager binding for one eligible project or workspace, retain
-        only secret_manager_alias. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the configured external secrets-manager binding for one eligible project or workspace, retain only
+        secret_manager_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review upstream read grants, rotation and successful refresh independently.
       trigger: Review monthly and after retention, masking or key-policy changes.
       failure: The complete observation differs from the approved secret_manager_alias for this subject.
-      unknown: A configured manager does not establish that every connection references it. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A configured manager does not establish that every connection references it. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-workato-6-1-secret-manager-alias
   '6.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Properties are reusable across recipes in their assigned environment.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/features/account-properties
-      configuration: The owner reviews the environment owner's property classifications and approved substitution
-        rules without values against the signed-off case scope.
+      configuration: The owner reviews the environment owner's property classifications and approved substitution rules without
+        values against the signed-off case scope.
       functional: Review separation of production properties and sensitive credential handling independently.
       trigger: Review monthly and after retention, masking or key-policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the environment owner's property
-        classifications and approved substitution rules without values.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the environment owner's property classifications
+        and approved substitution rules without values.
       unknown: Property names alone cannot establish safe classification or downstream usage.
       status: gap
   '7.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Environment segregation separates development, testing and production responsibilities.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/features/environments/best-practices
-      configuration: From the destination environment bound to the reviewed project or deployment record, retain only
-        deployment_environment_alias. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the destination environment bound to the reviewed project or deployment record, retain only deployment_environment_alias.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual connections and identities in each environment.
       trigger: Review with every promotion and monthly for environment assignments.
       failure: The complete observation differs from the approved deployment_environment_alias for this subject.
-      unknown: An environment label cannot establish isolation of its credentials. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An environment label cannot establish isolation of its credentials. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-workato-7-1-deployment-environment-alias
   '7.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Recipe lifecycle management supports packaging and promotion across environments.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/recipe-development-lifecycle
-      configuration: The owner reviews the reviewed lifecycle package manifest, target environment and change approval
-        metadata against the signed-off case scope.
+      configuration: The owner reviews the reviewed lifecycle package manifest, target environment and change approval metadata
+        against the signed-off case scope.
       functional: Reconcile the deployed revision with reviewed changes and approved dependencies.
       trigger: Review with every promotion and monthly for environment assignments.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the reviewed lifecycle package
-        manifest, target environment and change approval metadata.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the reviewed lifecycle package manifest,
+        target environment and change approval metadata.
       unknown: Manifest approval alone cannot establish deployment of that version.
       status: gap
   '7.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Automated deployment depends on the external pipeline's identity and approvals.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/recipe-development-lifecycle
-      configuration: The owner reviews the pipeline owner's approved deployment manifest, protected approval record
-        and target identifiers without credentials against the signed-off case scope.
+      configuration: The owner reviews the pipeline owner's approved deployment manifest, protected approval record and target
+        identifiers without credentials against the signed-off case scope.
       functional: Verify actual deployment receipt and initiating authority separately.
       trigger: Review with every promotion and monthly for environment assignments.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the pipeline owner's approved
-        deployment manifest, protected approval record and target identifiers without credentials.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the pipeline owner's approved deployment
+        manifest, protected approval record and target identifiers without credentials.
       unknown: Workato's deployment interface cannot attest external review gates.
       status: gap
   '8.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: The Activity Audit Log records supported workspace changes.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/features/activity-audit-log-view
-      configuration: From the full filtered Activity Audit Log count for a selected action, environment and closed
-        review window, retain only count. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the full filtered Activity Audit Log count for a selected action, environment and closed review
+        window, retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare independently expected changes with recorded events.
       trigger: Review weekly and after destination, routing or organization changes.
       failure: The complete observation differs from the approved count for this subject.
@@ -767,17 +681,16 @@ controls:
       status: pack
       technique: monitor-workato-8-1-audit-window-count
   '8.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: Streaming forwards supported subsequent events to configured destinations.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/features/activity-audit-log-streaming
-      configuration: From one configured audit streaming destination identified by a redacted destination alias, retain
-        only stream_destination_alias. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one configured audit streaming destination identified by a redacted destination alias, retain only
+        stream_destination_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Correlate expected activity with receiver continuity, access and retention.
       trigger: Review weekly and after destination, routing or organization changes.
       failure: The complete observation differs from the approved stream_destination_alias for this subject.
@@ -785,50 +698,47 @@ controls:
       status: pack
       technique: monitor-workato-8-2-stream-destination-alias
   '8.3':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: RecipeOps can monitor defined recipe and job events.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/recipes/monitor-errors-recipeops
-      configuration: The owner reviews the review owner's RecipeOps monitoring scope and existing notification or
-        job-error metadata against the signed-off case scope.
+      configuration: The owner reviews the review owner's RecipeOps monitoring scope and existing notification or job-error
+        metadata against the signed-off case scope.
       functional: Compare known failures with independent notification receipt and owner disposition.
       trigger: Review weekly and after destination, routing or organization changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the review owner's RecipeOps
-        monitoring scope and existing notification or job-error metadata.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the review owner's RecipeOps monitoring
+        scope and existing notification or job-error metadata.
       unknown: A configured monitoring recipe cannot establish receipt of every error.
       status: gap
   '8.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: HQ and managed workspaces have separate administrative boundaries.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/ahq-managed-workspace.html
-      configuration: The owner reviews the Automation HQ owner's managed-workspace inventory and authority assignments
-        for each workspace against the signed-off case scope.
+      configuration: The owner reviews the Automation HQ owner's managed-workspace inventory and authority assignments for
+        each workspace against the signed-off case scope.
       functional: Reconcile local SSO, roles and exceptions for each workspace.
       trigger: Review monthly and after IdP, membership or role changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the Automation HQ owner's
-        managed-workspace inventory and authority assignments for each workspace.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the Automation HQ owner's managed-workspace
+        inventory and authority assignments for each workspace.
       unknown: An HQ relationship does not prove consistent local controls.
       status: gap
   '9.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Builder and end-user authority govern different stages of agent use.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/agentic/agent-studio/security
-      configuration: The owner reviews one genie's collaborator permissions and its independently approved end-user
-        access population against the signed-off case scope.
+      configuration: The owner reviews one genie's collaborator permissions and its independently approved end-user access
+        population against the signed-off case scope.
       functional: Reconcile deployed skill connections and runtime identity separately.
       trigger: Review before publication and after changes to genie, MCP or end-user access.
       failure: Fail when the owner confirms a deviation from the authorized baseline in one genie's collaborator permissions
@@ -836,80 +746,76 @@ controls:
       unknown: An authoring role cannot prove end-user authorization.
       status: gap
   '9.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Workato distinguishes configurable guardrails from built-in content safety.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/agentic/agent-studio/guardrails/guardrails
-      configuration: From the configured PII type selection on one eligible genie with feature version recorded, retain
-        only pii_types. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the configured PII type selection on one eligible genie with feature version recorded, retain only
+        pii_types. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review enabled categories and existing enforcement decisions without prompt content.
       trigger: Review before publication and after changes to genie, MCP or end-user access.
       failure: The complete observation differs from the approved pii_types for this subject.
-      unknown: A PII selection cannot establish effective treatment of every input or output. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A PII selection cannot establish effective treatment of every input or output. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-workato-9-2-pii-types
   '9.3':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Genie governance separates identity, available tools and action constraints.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/agentic/agent-studio/genie-governance/genie-governance
-      configuration: The owner reviews the named owner's identity, tool authorization and human-approval decisions
-        for the reviewed genie against the signed-off case scope.
+      configuration: The owner reviews the named owner's identity, tool authorization and human-approval decisions for the
+        reviewed genie against the signed-off case scope.
       functional: Review independent downstream authorization and approval evidence.
       trigger: Review before publication and after changes to genie, MCP or end-user access.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the named owner's identity,
-        tool authorization and human-approval decisions for the reviewed genie.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the named owner's identity, tool authorization
+        and human-approval decisions for the reviewed genie.
       unknown: A declared identity in conversational content cannot attest real authorization.
       status: gap
   '10.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Token-based and per-user identity routes have distinct authority.
     d3fend: []
     monitoring:
       source: https://docs.workato.com/en/mcp/mcp-control-plane
-      configuration: From the selected MCP server's configured authentication mode, retain only gateway_auth_alias.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the selected MCP server's configured authentication mode, retain only gateway_auth_alias. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review runtime user connections and underlying privileges separately.
       trigger: Review before publication and after changes to genie, MCP or end-user access.
       failure: The complete observation differs from the approved gateway_auth_alias for this subject.
-      unknown: Gateway mode does not establish which identity a downstream tool actually used. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Gateway mode does not establish which identity a downstream tool actually used. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-workato-10-1-gateway-auth-alias
   '10.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Tool-level access controls govern a narrower surface than server registration.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.workato.com/en/mcp/mcp-control-plane
       configuration: From the complete permitted tool set for one selected MCP server and role, retain only permitted_tools.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review registry approvals, role membership and effective downstream grants.
       trigger: Review before publication and after changes to genie, MCP or end-user access.
       failure: The complete observation differs from the approved permitted_tools for this subject.
-      unknown: A catalog entry or approved tool name cannot establish runtime enforcement. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A catalog entry or approved tool name cannot establish runtime enforcement. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-workato-10-2-permitted-tools
 guide_gaps:
-- Workato describes separate limits and controls for MCP server activity logs. No standalone numbered control reviews
-  their retention and availability for a selected tool. https://docs.workato.com/en/mcp/mcp-control-plane
+- Workato describes separate limits and controls for MCP server activity logs. No standalone numbered control reviews their
+  retention and availability for a selected tool. https://docs.workato.com/en/mcp/mcp-control-plane

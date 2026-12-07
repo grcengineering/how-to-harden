@@ -1,15 +1,12 @@
-scope: Bito Cloud GitHub App installation and agent instance configuration, plus the separate self-hosted AI Code
-  Review Agent property file.
+scope: Bito Cloud GitHub App installation and agent instance configuration, plus the separate self-hosted AI Code Review Agent
+  property file.
 caveats:
 - A GitHub App installation grant, Bito review activation and self-hosted scanner settings belong to different administrative
   surfaces.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Unapproved repository or review input
@@ -40,70 +37,52 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: The App retains access to unintended repositories
     impact: A broad installation can expose source beyond the repositories approved for review.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1213
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
   t2:
     title: A review applies unapproved policy or misses sensitive changes
     impact: Repository input can influence automated review while gaps in independent scanning remain unseen.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Selected installation scope limits which repositories the App may reach.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.bito.ai/ai-code-reviews-in-git/install-run-using-bito-cloud/guide-for-github
-      configuration: From the Bito GitHub App installation’s repository selection and complete selected repository
-        roster, mapped to aliases, retain only repository_selection, granted_repositories. Replace identities and
-        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: From the Bito GitHub App installation’s repository selection and complete selected repository roster,
+        mapped to aliases, retain only repository_selection, granted_repositories. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review the separate set activated in the Bito instance and retained installation change records.
       trigger: Review at App installation, repository transfer and monthly.
-      failure: The complete observation differs from the approved repository_selection, granted_repositories for this
-        subject.
-      unknown: An incomplete selected list or unknown installation owner is unknown. Bito activation alone cannot
-        establish GitHub permission. An incomplete or stale capture is UNKNOWN.
+      failure: The complete observation differs from the approved repository_selection, granted_repositories for this subject.
+      unknown: An incomplete selected list or unknown installation owner is unknown. Bito activation alone cannot establish
+        GitHub permission. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-bito-1-1-repository-selection-granted-repositories
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Disabling repository overrides preserves central control of eligible settings.
@@ -111,35 +90,32 @@ controls:
     monitoring:
       source: https://docs.bito.ai/ai-code-reviews-in-git/install-run-using-bito-cloud/create-or-customize-an-agent-instance
       configuration: From the Bito Cloud agent instance’s Allow config file settings selection, retain only allow_repo_config.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review agent instruction ingestion and the effective configuration used in an existing pull request
-        separately.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review agent instruction ingestion and the effective configuration used in an existing pull request separately.
       trigger: Review on agent, repository-policy or scanner changes and weekly.
       failure: The complete observation differs from the approved allow_repo_config for this subject.
-      unknown: A central selection does not prove every review ran under that instance or ignored all instruction
-        sources. An incomplete or stale capture is UNKNOWN.
+      unknown: A central selection does not prove every review ran under that instance or ignored all instruction sources.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-bito-2-1-allow-repo-config
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
     basis: Enabling scanner feedback can surface evidence of sensitive changes in reviews.
     d3fend: []
     monitoring:
       source: https://docs.bito.ai/ai-code-reviews-in-git/install-run-as-a-self-hosted-service/agent-configuration-bito-cra.properties-file
-      configuration: From the explicit secret_scanner_feedback property in the deployed self-hosted agent configuration,
-        normalized to a boolean, retain only secret_scanner_feedback. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
-      functional: Review independent required-check configuration and previously retained scanner job status without
-        any finding contents.
+      configuration: From the explicit secret_scanner_feedback property in the deployed self-hosted agent configuration, normalized
+        to a boolean, retain only secret_scanner_feedback. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review independent required-check configuration and previously retained scanner job status without any finding
+        contents.
       trigger: Review on agent, repository-policy or scanner changes and weekly.
       failure: The complete observation differs from the approved secret_scanner_feedback for this subject.
-      unknown: A property value cannot establish that the scan ran, a finding was reported or the independent check
-        was required. An incomplete or stale capture is UNKNOWN.
+      unknown: A property value cannot establish that the scan ran, a finding was reported or the independent check was required.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-bito-2-2-secret-scanner-feedback
 guide_gaps:

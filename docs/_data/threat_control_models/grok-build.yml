@@ -1,15 +1,12 @@
-scope: Grok Build’s native Terminal UI on a managed host and the separate hosted Build mode on grok.com/mobile. Origin,
-  Agents Window and Cloud Agents have their own product boundaries.
+scope: Grok Build’s native Terminal UI on a managed host and the separate hosted Build mode on grok.com/mobile. Origin, Agents
+  Window and Cloud Agents have their own product boundaries.
 caveats:
-- The current native Terminal UI uses its documented system requirements and discovery rules. Reading compatible Cursor
-  files does not establish Cursor organization policy enforcement. Local, hosted and BYOK retention are distinct.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- The current native Terminal UI uses its documented system requirements and discovery rules. Reading compatible Cursor files
+  does not establish Cursor organization policy enforcement. Local, hosted and BYOK retention are distinct.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Operator or instruction outside approved scope
@@ -52,177 +49,146 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: Terminal authority exceeds the approved host policy
     impact: An unintended identity or permission mode can obtain workspace capabilities.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: Untrusted repository material influences agent behavior
     impact: Indirect instructions in project material can affect work performed with the operator’s authority.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - AML.T0051.001
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
   t3:
     title: Work persists or travels beyond its approved scope
     impact: Local state, routed requests and hosted sessions have different custodians and lifetimes.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Enforcing team login bounds accepted team principals and the key-auth route.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.x.ai/build/enterprise#restricting-login-methods
-      configuration: From the root-owned native requirements file’s force_login_team_uuid and disable_api_key_auth
-        for the enrolled Terminal UI machine, retain only team_pins, disable_api_key_auth. Replace identities and
-        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
-      functional: Confirm the effective login policy in a retained native inspection and examine any separate BYOK
-        routes.
+      configuration: From the root-owned native requirements file’s force_login_team_uuid and disable_api_key_auth for the
+        enrolled Terminal UI machine, retain only team_pins, disable_api_key_auth. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Confirm the effective login policy in a retained native inspection and examine any separate BYOK routes.
       trigger: Review at each managed release, enrollment or policy change.
       failure: The complete observation differs from the approved team_pins, disable_api_key_auth for this subject.
-      unknown: Unknown for a user-writable file, another client or an unverified policy layer. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Unknown for a user-writable file, another client or an unverified policy layer. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-grok-build-1-1-team-pins-disable-api-key-auth
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The root-level lock restricts always-approve mode on supported clients.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.x.ai/build/enterprise#security-controls
-      configuration: From the native root-owned requirements policy’s ui.disable_bypass_permissions_mode for this
-        Terminal UI host, retain only disable_bypass_permissions_mode. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the native root-owned requirements policy’s ui.disable_bypass_permissions_mode for this Terminal
+        UI host, retain only disable_bypass_permissions_mode. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Review effective mode and remembered or inherited approvals for interactive and headless jobs.
       trigger: Review at each managed release, enrollment or policy change.
       failure: The complete observation differs from the approved disable_bypass_permissions_mode for this subject.
-      unknown: Compatibility-only keys and unverified file ownership are unknown. Sandbox isolation needs separate
-        evidence. An incomplete or stale capture is UNKNOWN.
+      unknown: Compatibility-only keys and unverified file ownership are unknown. Sandbox isolation needs separate evidence.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-build-2-1-disable-bypass-permissions-mode
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Pinning a restrictive profile limits permitted effects after approval.
     d3fend: []
     monitoring:
       source: https://docs.x.ai/build/enterprise#sandbox
-      configuration: From the native system sandbox.profile for one managed Terminal UI installation using a named
-        built-in profile, retain only sandbox_profile. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the native system sandbox.profile for one managed Terminal UI installation using a named built-in
+        profile, retain only sandbox_profile. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review retained platform-specific isolation evidence for filesystem and networking separately.
       trigger: Review at each managed release, enrollment or policy change.
       failure: The complete observation differs from the approved sandbox_profile for this subject.
-      unknown: Custom profiles, unsupported operating systems or missing effective layer are unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Custom profiles, unsupported operating systems or missing effective layer are unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-grok-build-2-2-sandbox-profile
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Reviewing resolved definitions can catch a replacement hidden behind a previously approved name.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.x.ai/build/features/mcp-servers
-      configuration: From the full native effective MCP inventory after project and user precedence, aliasing each
-        server together with its resolved launch definition, retain only effective_servers. Replace identities and
-        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: From the full native effective MCP inventory after project and user precedence, aliasing each server
+        together with its resolved launch definition, retain only effective_servers. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review service authentication and the target server’s actual authorization separately.
       trigger: Review each repository trust or extension change.
       failure: The complete observation differs from the approved effective_servers for this subject.
-      unknown: A list of display names alone, an unresolved override or an incomplete discovery view is unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: A list of display names alone, an unresolved override or an incomplete discovery view is unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-build-3-1-effective-servers
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Reviewing project instructions reduces unintended delegation to repository material.
     d3fend: []
     monitoring:
       source: https://docs.x.ai/build/features/project-rules
-      configuration: The owner reviews the discovered rule files and their reviewed revisions in the repository’s
-        actual working-directory ancestry against the signed-off case scope.
+      configuration: The owner reviews the discovered rule files and their reviewed revisions in the repository’s actual working-directory
+        ancestry against the signed-off case scope.
       functional: Compare effective hook, plugin, skill and rule revisions with independent trust decisions.
       trigger: Review each repository trust or extension change.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the discovered rule files
-        and their reviewed revisions in the repository’s actual working-directory ancestry.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the discovered rule files and their
+        reviewed revisions in the repository’s actual working-directory ancestry.
       unknown: A filename cannot establish instruction semantics or script behavior. No content is collected.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A positive model allowlist limits selection in this client.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.x.ai/build/settings/reference
-      configuration: From one explicit allowed_models list from deployed native Terminal UI policy, using model aliases,
-        retain only allowed_models. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one explicit allowed_models list from deployed native Terminal UI policy, using model aliases, retain
+        only allowed_models. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual destinations, provider identity and the tool authority of any delegated work.
       trigger: Review on release, storage or account changes and monthly.
       failure: The complete observation differs from the approved allowed_models for this subject.
@@ -231,8 +197,7 @@ controls:
       status: pack
       technique: monitor-grok-build-4-1-allowed-models
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The native privacy preference constrains eligible code-data retention.
@@ -240,36 +205,33 @@ controls:
     monitoring:
       source: https://docs.x.ai/developers/faq/security#grok-build-cli
       configuration: From the native Terminal UI privacy preference for retaining code data, confirmed for this installation,
-        retain only code_retention_allowed. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only code_retention_allowed. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review local session storage, crash reporting, team ZDR and external video storage independently.
       trigger: Review on release, storage or account changes and monthly.
       failure: The complete observation differs from the approved code_retention_allowed for this subject.
-      unknown: Hosted Build, other providers and local records are outside this preference. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Hosted Build, other providers and local records are outside this preference. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-grok-build-4-2-code-retention-allowed
   '5.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Knowing the installed client and its effective inputs supports removal of remaining authority.
     d3fend: []
     monitoring:
       source: https://docs.x.ai/build/cli/reference
-      configuration: The owner reviews a redacted native CLI inspection inventory and owner’s containment record for
-        this managed installation against the signed-off case scope.
-      functional: Reconcile active tasks, stored credentials and retained worktree artifacts against the departure
-        case.
+      configuration: The owner reviews a redacted native CLI inspection inventory and owner’s containment record for this
+        managed installation against the signed-off case scope.
+      functional: Reconcile active tasks, stored credentials and retained worktree artifacts against the departure case.
       trigger: Review at each managed release, enrollment or policy change.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in a redacted native CLI inspection
-        inventory and owner’s containment record for this managed installation.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in a redacted native CLI inspection inventory
+        and owner’s containment record for this managed installation.
       unknown: A version string or completed session cannot establish containment. A complete central export was unverified.
       status: gap
   '6.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The hosted choice governs eligibility of app and session material for improvement.
@@ -277,15 +239,14 @@ controls:
     monitoring:
       source: https://docs.x.ai/developers/faq/security#grokcom-build-mode
       configuration: From the grok.com or mobile account’s improvement toggle for hosted Build, retain only hosted_improve_model.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review published app audience and retained hosted sessions independently.
       trigger: Review on release, storage or account changes and monthly.
       failure: The complete observation differs from the approved hosted_improve_model for this subject.
-      unknown: Hosted sessions persist for functionality. No native terminal setting establishes hosted retention
-        or publication scope. An incomplete or stale capture is UNKNOWN.
+      unknown: Hosted sessions persist for functionality. No native terminal setting establishes hosted retention or publication
+        scope. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-grok-build-6-1-hosted-improve-model
 guide_gaps:
-- Cloud send moves work across the local execution boundary and has no dedicated published control in this guide.
-  https://docs.grok.com/build/features/cloud-send
+- Cloud send moves work across the local execution boundary and has no dedicated published control in this guide. https://docs.grok.com/build/features/cloud-send

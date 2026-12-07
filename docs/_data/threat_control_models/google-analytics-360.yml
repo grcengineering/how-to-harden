@@ -1,14 +1,11 @@
 scope: Google Analytics 360 account access bindings, property retention and client-side web stream redaction.
 caveats:
-- Access can be inherited. Property retention differs by data class. Web stream redaction applies only to its documented
-  client-side surface.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Access can be inherited. Property retention differs by data class. Web stream redaction applies only to its documented client-side
+  surface.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Analytics principal or collection stream outside policy
@@ -51,86 +48,61 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: An inherited role exceeds approval
     impact: A broader parent grant confers administrative authority.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A retention window exceeds policy
     impact: Event or user data persists longer than approved.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A stream keeps a prohibited field
     impact: Sensitive parameters enter the analytics dataset.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A direct account access binding grants roles at a parent scope.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1alpha/accounts.accessBindings
-      configuration: A permitted Analytics Admin API reader selects one account-level binding and retains the complete
-        roles array under a subject alias. Review property bindings and groups separately. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: A permitted Analytics Admin API reader selects one account-level binding and retains the complete roles
+        array under a subject alias. Review property bindings and groups separately. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile an existing effective access review against all direct and inherited roles and restrictions.
       trigger: Weekly and after access or group changes.
       failure: The selected role set differs from approval or an inherited binding grants broader effective access.
-      unknown: Missing binding identity, a partial list or an unsupported role leaves the result unknown. A direct
-        match omits other grants. An incomplete or stale capture is UNKNOWN.
+      unknown: Missing binding identity, a partial list or an unsupported role leaves the result unknown. A direct match omits
+        other grants. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-analytics-360-1-1-account-binding
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The property singleton distinguishes event retention, user retention and reset on new activity.
@@ -138,34 +110,30 @@ controls:
     monitoring:
       source: https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1beta/DataRetentionSettings
       configuration: A reader with Analytics readonly access compares both enums and the reset flag from one 360 property.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a dated retention outcome for each eligible data class and review exported copies independently.
       trigger: Monthly and after property edition or retention changes.
       failure: A duration or reset flag differs from approval, or a covered record outlasts the effective window.
-      unknown: Unspecified durations and missing flags are unknown. Aggregates and independent exports require separate
-        review. An incomplete or stale capture is UNKNOWN.
+      unknown: Unspecified durations and missing flags are unknown. Aggregates and independent exports require separate review.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-analytics-360-1-2-retention-settings
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A web stream can redact email-like values and a configured set of query keys.
     d3fend: []
     monitoring:
       source: https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1alpha/DataRedactionSettings
-      configuration: The stream owner compares both flags and the full approved set of parameter names from the selected
-        web stream. Omit all values and URLs. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
-      functional: Reconcile a prior sanitized tagging review for the same stream and review server-side collection
-        separately.
+      configuration: The stream owner compares both flags and the full approved set of parameter names from the selected web
+        stream. Omit all values and URLs. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile a prior sanitized tagging review for the same stream and review server-side collection separately.
       trigger: After tagging or web stream changes and weekly.
-      failure: A flag or configured parameter list differs from approval, or a covered source collected a forbidden
-        field.
-      unknown: Omitted arrays, duplicate or unsupported key syntax are unknown. Client pattern matching cannot establish
-        prevention at every source. An incomplete or stale capture is UNKNOWN.
+      failure: A flag or configured parameter list differs from approval, or a covered source collected a forbidden field.
+      unknown: Omitted arrays, duplicate or unsupported key syntax are unknown. Client pattern matching cannot establish prevention
+        at every source. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-google-analytics-360-1-3-stream-redaction
 guide_gaps:

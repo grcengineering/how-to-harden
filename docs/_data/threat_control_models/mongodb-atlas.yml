@@ -1,14 +1,11 @@
 scope: Atlas organization and project administration, eligible clusters and client-owned encryption configuration.
 caveats:
-- Organization members, database users and cloud-provider principals are distinct. Free, Flex and dedicated deployments
-  have different networking, auditing and backup features. A private endpoint does not disable public network paths.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Organization members, database users and cloud-provider principals are distinct. Free, Flex and dedicated deployments have
+  different networking, auditing and backup features. A private endpoint does not disable public network paths.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal or configuration outside the approved Atlas scope
@@ -75,198 +72,151 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
 threats:
   t1:
     title: Unapproved connection path remains available
     impact: Network or provisioning scope can extend beyond approved environments.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: Excess Atlas access
     impact: An identity retains database or management privileges outside its intended role.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    path: [cross-2, apply-2, reach-2]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t3:
     title: A required encryption layer is missing
     impact: A deployment can satisfy one layer while leaving a required client or customer-key boundary uncovered.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Recovery retention diverges
     impact: A project can retain fewer usable recovery points than policy requires.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: A change lacks accountable evidence
     impact: A database or administrative change can fall outside its respective evidence source.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Project IP access lists govern network access to databases; the administration API uses a separate list.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://www.mongodb.com/docs/atlas/security/ip-access-list/
-      configuration: Project network owner compares the complete persistent IPv4/CIDR entries for one project with
-        its approved ranges. Only this entry class is accepted. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile temporary access, security-group entries, private connectivity and effective exposure
-        for every intended cluster.
+      configuration: Project network owner compares the complete persistent IPv4/CIDR entries for one project with its approved
+        ranges. Only this entry class is accepted. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Reconcile temporary access, security-group entries, private connectivity and effective exposure for every
+        intended cluster.
       trigger: Weekly and after project network changes.
       failure: An unapproved range is present or a required range is absent from the comparable inventory.
-      unknown: Temporary or non-CIDR entries, partial pagination or an API access list in place of a project list
-        is UNKNOWN. An incomplete or stale capture is UNKNOWN.
+      unknown: Temporary or non-CIDR entries, partial pagination or an API access list in place of a project list is UNKNOWN.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-mongodb-atlas-1-1-project-networks
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Private endpoints can coexist with public IP access lists and peering. Region and provider matter.
     d3fend: []
     monitoring:
       source: https://www.mongodb.com/docs/atlas/security-private-endpoint/
-      configuration: Network owner retains approved connectivity option, endpoint lifecycle state, network association
-        and DNS routing scope for the actual tier.
-      functional: Reconcile all public exceptions and independent client routing assurance. A provisioned endpoint
-        cannot demonstrate exclusive private use.
+      configuration: Network owner retains approved connectivity option, endpoint lifecycle state, network association and
+        DNS routing scope for the actual tier.
+      functional: Reconcile all public exceptions and independent client routing assurance. A provisioned endpoint cannot
+        demonstrate exclusive private use.
       trigger: After topology changes and monthly.
       failure: A required private route is missing or a disallowed public path remains.
       unknown: Missing provider-side routing, DNS or tier eligibility leaves effective reach unknown.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Organization Resource Policies constrain supported Atlas operations. Existing noncompliant resources may
-      persist.
+    basis: Organization Resource Policies constrain supported Atlas operations. Existing noncompliant resources may persist.
     d3fend: []
     monitoring:
       source: https://www.mongodb.com/docs/atlas/atlas-resource-policies/
-      configuration: Organization owner reconciles versioned policy and target resources against approved restrictions.
-        Do not ingest executable policy expressions.
+      configuration: Organization owner reconciles versioned policy and target resources against approved restrictions. Do
+        not ingest executable policy expressions.
       functional: Independently review the noncompliant-resource inventory and exceptions after policy changes.
       trigger: At policy changes and weekly.
       failure: The approved rule is absent or known noncompliant resources remain unresolved past their deadline.
       unknown: Policy presence or a partial compliance inventory cannot establish retroactive enforcement.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Database user permissions come from assigned roles and any resource restrictions. These are separate from
-      Atlas console roles.
+    basis: Database user permissions come from assigned roles and any resource restrictions. These are separate from Atlas
+      console roles.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://www.mongodb.com/docs/atlas/security-add-mongodb-users/
-      configuration: Database security owner projects the complete database/role pairs for one database user into
-        case aliases, omitting principal identifiers. Retain restrictions separately. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Database security owner projects the complete database/role pairs for one database user into case aliases,
+        omitting principal identifiers. Retain restrictions separately. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile custom role privileges and cluster scope with the intended application duty.
       trigger: After user or custom role edits and monthly.
       failure: The assigned tuple set differs or approved role definitions grant excess authority.
-      unknown: Partial assignments, unresolved custom roles or unknown cluster restrictions limit effective assurance.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Partial assignments, unresolved custom roles or unknown cluster restrictions limit effective assurance. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-mongodb-atlas-2-1-database-roles
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Atlas documents an organization MFA requirement. Federated authentication also requires review of IdP enforcement.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://www.mongodb.com/docs/atlas/security-multi-factor-authentication/
-      configuration: Organization owner projects the saved requirement for applicable Atlas logins and retains the
-        federated cohort and IdP factor policy separately. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: Organization owner projects the saved requirement for applicable Atlas logins and retains the federated
+        cohort and IdP factor policy separately. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
       functional: Review enrollment and independent evidence for local, federated and recovery identities.
       trigger: After federation or MFA changes and monthly.
       failure: Required MFA is off or an approved cohort lacks its required factor.
-      unknown: A setting cannot establish successful MFA enrollment or IdP behavior. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A setting cannot establish successful MFA enrollment or IdP behavior. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-mongodb-atlas-2-2-organization-mfa
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: X.509 database authentication has distinct Atlas-managed and self-managed certificate paths, with compatibility
@@ -274,145 +224,136 @@ controls:
     d3fend: []
     monitoring:
       source: https://www.mongodb.com/docs/atlas/security-add-mongodb-users/
-      configuration: Database identity owner reviews approved authentication method, certificate authority custody,
-        renewal scope and database role association. No certificate or key enters the case.
+      configuration: Database identity owner reviews approved authentication method, certificate authority custody, renewal
+        scope and database role association. No certificate or key enters the case.
       functional: Reconcile intended client coverage, retired identities and applicable revocation evidence independently.
       trigger: At issuance-policy changes and before renewal.
       failure: An unapproved issuer, stale identity or unsupported method remains configured.
       unknown: Unknown certificate management mode or renewal inventory leaves client authentication unknown.
       status: gap
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Organization and project roles grant different privileges. Group and team membership can add authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://www.mongodb.com/docs/atlas/reference/user-roles/
-      configuration: Organization owner normalizes a single member’s role assignments to distinct sets of organization
-        and selected-project role aliases. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
-      functional: Resolve team grants, other projects and any federation-driven mappings before judging effective
-        access.
+      configuration: Organization owner normalizes a single member’s role assignments to distinct sets of organization and
+        selected-project role aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Resolve team grants, other projects and any federation-driven mappings before judging effective access.
       trigger: After role changes and monthly.
       failure: A role in either scope exceeds its approved assignment.
-      unknown: Wrong project, missing parent roles or unmatched principal aliases prevents comparison. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Wrong project, missing parent roles or unmatched principal aliases prevents comparison. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-mongodb-atlas-2-4-atlas-admin-roles
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Organization policy can require an Administration API access list; API principals and database connection
-      rules have separate lifecycles.
+    basis: Organization policy can require an Administration API access list; API principals and database connection rules
+      have separate lifecycles.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://www.mongodb.com/docs/atlas/configure-api-access/
-      configuration: API owner projects the organization’s requirement for an Administration API access list. Retain
-        service-account role, credential expiry and exception approvals separately. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review actual permitted management networks and lifecycle of legacy keys versus service accounts
-        without generating tokens.
+      configuration: API owner projects the organization’s requirement for an Administration API access list. Retain service-account
+        role, credential expiry and exception approvals separately. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review actual permitted management networks and lifecycle of legacy keys versus service accounts without
+        generating tokens.
       trigger: Weekly and after API access changes.
       failure: The organization requirement is disabled contrary to approval or a legacy principal lacks an exception.
-      unknown: A requirement switch cannot identify the permitted ranges or prove that application credentials expired.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A requirement switch cannot identify the permitted ranges or prove that application credentials expired. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-mongodb-atlas-2-5-admin-api-perimeter
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: Atlas supplies storage encryption and transport protection. Their operation and key ownership have different
-      evidence.
+    basis: Atlas supplies storage encryption and transport protection. Their operation and key ownership have different evidence.
     d3fend: []
     monitoring:
       source: https://www.mongodb.com/docs/atlas/architecture/current/data-encryption/
       configuration: Platform owner retains the deployment/region inventory and applicable service terms, plus independently
         controlled client TLS verification settings.
-      functional: Reconcile current service assurance and approved client trust settings. Do not inspect database
-        contents or negotiate a connection.
+      functional: Reconcile current service assurance and approved client trust settings. Do not inspect database contents
+        or negotiate a connection.
       trigger: After deployment or client changes and quarterly.
       failure: A deployment falls outside required service assurance or an approved client disables certificate verification.
       unknown: Service-wide documentation alone cannot establish a specific client or deployment configuration.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Project customer key management and cluster-level adoption must both be considered.
     d3fend: []
     monitoring:
       source: https://www.mongodb.com/docs/atlas/security-kms-encryption/
-      configuration: Key owner projects whether customer key management applies to the selected eligible cluster;
-        separately record project provider setup. Omit provider identities and key references. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Key owner projects whether customer key management applies to the selected eligible cluster; separately
+        record project provider setup. Omit provider identities and key references. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review KMS authorization, lifecycle and recovery assurance for that cluster and its backups.
       trigger: After key or cluster changes and monthly.
       failure: The approved cluster lacks customer key protection or the dependency is retired.
-      unknown: A project provider configuration alone does not settle existing cluster coverage. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A project provider configuration alone does not settle existing cluster coverage. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-mongodb-atlas-3-2-cluster-customer-key
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: CSFLE encrypts selected fields on the client. Default Atlas encryption addresses a different boundary.
     d3fend: []
     monitoring:
       source: https://www.mongodb.com/docs/manual/core/csfle/
-      configuration: Application owner reviews approved driver mode, client-side schema and eligible client paths.
-        No schema contents, ciphertext or encryption material are captured.
-      functional: Reconcile every writer and reader with approved client policy and independent assurance for the
-        protected field classes.
+      configuration: Application owner reviews approved driver mode, client-side schema and eligible client paths. No schema
+        contents, ciphertext or encryption material are captured.
+      functional: Reconcile every writer and reader with approved client policy and independent assurance for the protected
+        field classes.
       trigger: After driver or schema changes and quarterly.
       failure: An intended writer lacks the required client encryption configuration.
       unknown: Absent client inventory or driver support leaves field-level protection unknown.
       status: gap
   '3.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
-    basis: Backup Compliance Policy applies to M10+ dedicated clusters. Disabling it requires the documented support
-      approval process.
+    basis: Backup Compliance Policy applies to M10+ dedicated clusters. Disabling it requires the documented support approval
+      process.
     d3fend: []
     monitoring:
       source: https://www.mongodb.com/docs/atlas/backup/cloud-backup/backup-compliance-policy/
-      configuration: Backup owner projects the project policy option requiring point-in-time restore across clusters.
-        Independently retain policy enablement, cluster eligibility and schedule. Compare the minimized capture with
-        a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Backup owner projects the project policy option requiring point-in-time restore across clusters. Independently
+        retain policy enablement, cluster eligibility and schedule. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review retained recovery-point coverage and approved restore assurance for the eligible fleet.
       trigger: After backup changes and monthly.
       failure: The policy requirement differs or an eligible cluster lacks required retained points.
-      unknown: An absent policy, an ineligible tier or missing schedule prevents a compliance verdict. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An absent policy, an ineligible tier or missing schedule prevents a compliance verdict. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-mongodb-atlas-3-4-backup-pitr-requirement
   '4.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
-    basis: Database auditing and auditAuthorizationSuccess determine which database authorization events are eligible
-      under the configured filter.
+    basis: Database auditing and auditAuthorizationSuccess determine which database authorization events are eligible under
+      the configured filter.
     d3fend: []
     monitoring:
       source: https://www.mongodb.com/docs/atlas/database-auditing/
-      configuration: Database audit owner compares auditing enablement and the configured authorization-success flag
-        on an eligible project, keeping filter scope separately. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
-      functional: Review independent coverage for intended operation classes and receiver retention. A broad success
-        setting can increase overhead.
+      configuration: Database audit owner compares auditing enablement and the configured authorization-success flag on an
+        eligible project, keeping filter scope separately. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Review independent coverage for intended operation classes and receiver retention. A broad success setting
+        can increase overhead.
       trigger: After audit/filter changes and weekly.
       failure: The saved selections differ from approved policy or known eligible operations lack settled audit evidence.
       unknown: Unsupported cluster tiers, unknown filter or incomplete sink evidence leave outcomes unknown. An incomplete
@@ -420,19 +361,17 @@ controls:
       status: pack
       technique: monitor-mongodb-atlas-4-1-database-auditing
   '4.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
-    basis: Project and organization activity feeds expose administrative activity. They do not substitute for database
-      auditing.
+    basis: Project and organization activity feeds expose administrative activity. They do not substitute for database auditing.
     d3fend: []
     monitoring:
       source: https://www.mongodb.com/docs/atlas/tutorial/activity-feed/
-      configuration: Governance owner records the approved organization/project scope, access permissions and relevant
-        administrative change classes.
-      functional: Compare independent change approvals with retained activity review for that scope. Only configuration
-        fixtures are authorized here.
+      configuration: Governance owner records the approved organization/project scope, access permissions and relevant administrative
+        change classes.
+      functional: Compare independent change approvals with retained activity review for that scope. Only configuration fixtures
+        are authorized here.
       trigger: After privileged changes and weekly.
       failure: A known supported change is absent after a complete review interval.
       unknown: Unknown visibility or missing history prevents interpreting absence as failure.

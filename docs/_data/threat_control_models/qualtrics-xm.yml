@@ -1,13 +1,10 @@
 scope: Qualtrics XM brand authentication, proxy login settings and account-specific division and expiration review.
 caveats:
 - Brand configuration, federated policy, respondent identity and per-user permissions have different owners and populations.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Brand user or delegated administrator
@@ -38,108 +35,89 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: Brand access bypasses an intended identity boundary
     impact: A user or administrator may obtain session authority beyond the intended sign-in policy.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A stale account assignment persists
     impact: Resources remain available under a division assignment that is no longer authorized.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    path: [cross-2, apply-2, reach-2]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Qualtrics distinguishes native accounts from SSO users whose authentication is controlled by the IdP.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://www.qualtrics.com/support/survey-platform/sp-administration/organization-settings/
-      configuration: From the brand administrator's two-factor requirement for native users in Organization Settings,
-        retain only native_two_factor_required. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the brand administrator's two-factor requirement for native users in Organization Settings, retain
+        only native_two_factor_required. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile federated authentication policy and applicable user populations independently.
       trigger: Review monthly and after SSO, brand or proxy-policy changes.
       failure: The complete observation differs from the approved native_two_factor_required for this subject.
-      unknown: A native setting does not establish assurance for SSO or survey participants. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A native setting does not establish assurance for SSO or survey participants. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-qualtrics-xm-1-1-native-two-factor-required
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Brand administrators and other privileged accounts can proxy within documented limits when allowed.
     d3fend: []
     monitoring:
       source: https://www.qualtrics.com/support/survey-platform/sp-administration/security-tab/
-      configuration: From the brand's Allow Proxy Logins setting on the Security tab, retain only allow_proxy_logins.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the brand's Allow Proxy Logins setting on the Security tab, retain only allow_proxy_logins. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing exception approvals, user permissions and applicable proxy audit evidence.
       trigger: Review monthly and after SSO, brand or proxy-policy changes.
       failure: The complete observation differs from the approved allow_proxy_logins for this subject.
-      unknown: The setting does not enumerate past proxy sessions or every applicable license exception. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: The setting does not enumerate past proxy sessions or every applicable license exception. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-qualtrics-xm-1-2-allow-proxy-logins
   '1.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: An account's division is a narrower observation than its full permissions or expiration lifecycle.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developer-docs.qualtrics.com/docs/public-api/guides/common-tasks/managing-users/
-      configuration: From the authorized custodian's single user-read response bound to the expected brand and user,
-        projecting only a non-null division alias and an unambiguous timestamp with timezone from accountExpirationDate,
-        retain only division_alias, account_expiration. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the authorized custodian's single user-read response bound to the expected brand and user, projecting
+        only a non-null division alias and an unambiguous timestamp with timezone from accountExpirationDate, retain only
+        division_alias, account_expiration. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the actual deactivation outcome, assigned user type and division permissions independently.
       trigger: Review with each lifecycle change and at least monthly.
       failure: The complete observation differs from the approved division_alias, account_expiration for this subject.
-      unknown: A missing division, absent expiration or date without a verified timezone yields UNKNOWN. One record
-        cannot establish actual deactivation or complete brand membership. An incomplete or stale capture is UNKNOWN.
+      unknown: A missing division, absent expiration or date without a verified timezone yields UNKNOWN. One record cannot
+        establish actual deactivation or complete brand membership. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-qualtrics-xm-1-3-division-alias-account-expiration
 guide_gaps:
-- The Security tab documents idle session timeout and maximum concurrent sessions. No numbered control separately
-  reviews brand session limits. https://www.qualtrics.com/support/survey-platform/sp-administration/security-tab/
+- The Security tab documents idle session timeout and maximum concurrent sessions. No numbered control separately reviews
+  brand session limits. https://www.qualtrics.com/support/survey-platform/sp-administration/security-tab/

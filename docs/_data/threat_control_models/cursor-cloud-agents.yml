@@ -1,14 +1,11 @@
 scope: Cursor Cloud Agents on hosted machines and customer-operated workers, including automation and app publication.
 caveats:
-- Hosted egress locks do not configure the network on a self-hosted worker. Tool execution on customer compute still
-  depends on the vendor control plane.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Hosted egress locks do not configure the network on a self-hosted worker. Tool execution on customer compute still depends
+  on the vendor control plane.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Delegated agent or publisher outside its assignment
@@ -51,111 +48,85 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: A task reaches an unintended repository or environment
     impact: Worker placement, secret lifetime and network policy determine its reachable resources.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - AML.T0010.005
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
   t2:
     title: A delegated action reaches the wrong audience
     impact: Automation identity, upstream approvals and app publication are distinct boundaries.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Residual work survives withdrawal of access
     impact: Worker state and cloud conversation retention have separate lifetimes.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The provider installation bounds the set of repositories visible to the integration.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://cursor.com/docs/cloud-agent/security
-      configuration: From the SCM installation's selected repository scope, retain only repositories. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the SCM installation's selected repository scope, retain only repositories. Replace identities and
+        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
       functional: Review the triggering user's effective access and organization claim separately.
       trigger: On installation, environment or trust changes and weekly.
       failure: The complete observation differs from the approved repositories for this subject.
-      unknown: Selected repositories do not prove branch protection or user authorization. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Selected repositories do not prove branch protection or user authorization. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-cursor-cloud-agents-1-1-repositories
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Self-hosting relocates tools while planning and inference still involve the provider.
     d3fend: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/self-hosted
-      configuration: The owner reviews the assigned self-hosted worker pool and execution-location decision against
-        the signed-off case scope.
+      configuration: The owner reviews the assigned self-hosted worker pool and execution-location decision against the signed-off
+        case scope.
       functional: Reconcile historical run placement and worker network controls with data-flow approval.
       trigger: On installation, environment or trust changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the assigned self-hosted worker
-        pool and execution-location decision.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the assigned self-hosted worker pool
+        and execution-location decision.
       unknown: A pool registration does not prove workload isolation or offline inference.
       status: gap
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Build and runtime credentials have different exposure windows.
     d3fend: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/security-network
-      configuration: The owner reviews the environment owner’s classification of build versus runtime secret references
-        against the signed-off case scope.
+      configuration: The owner reviews the environment owner’s classification of build versus runtime secret references against
+        the signed-off case scope.
       functional: Review prior image disposition and redacted runtime exposure assessment.
       trigger: On installation, environment or trust changes and weekly.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the environment owner’s classification
@@ -163,93 +134,86 @@ controls:
       unknown: A name or inventory count cannot establish absence from a snapshot.
       status: gap
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Locking limits member overrides of hosted egress policy.
     d3fend:
-    - D3-OTF
+    - id: D3-OTF
     monitoring:
       source: https://cursor.com/docs/cloud-agent/security-network
-      configuration: From the Enterprise hosted team’s Lock Network Access Policy switch, retain only policy_locked.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Enterprise hosted team’s Lock Network Access Policy switch, retain only policy_locked. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the resolved environment mode and an existing permitted or denied decision.
       trigger: On installation, environment or trust changes and weekly.
       failure: The complete observation differs from the approved policy_locked for this subject.
-      unknown: A lock can preserve a permissive policy and does not cover self-hosted workers. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A lock can preserve a permissive policy and does not cover self-hosted workers. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-cursor-cloud-agents-2-2-policy-locked
   '3.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: An audience restriction reduces the eligible token context.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://cursor.com/docs/cloud-agent/identity
       configuration: From the relying party's approved Cloud Agent OIDC audience for one trust rule, retain only audience_alias.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile issuer, subject, runtime and an existing relying-party decision.
       trigger: On installation, environment or trust changes and weekly.
       failure: The complete observation differs from the approved audience_alias for this subject.
-      unknown: Audience alone does not prove signature, freshness or authorization. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Audience alone does not prove signature, freshness or authorization. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cursor-cloud-agents-3-1-audience-alias
   '4.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Editing authority can change triggers and the task executed under its run identity.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://cursor.com/docs/cloud-agent/automations
-      configuration: From the team automation's Share access mode, retain only access. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From the team automation's Share access mode, retain only access. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review the actual owner and event filter with the independent automation approval.
       trigger: On trigger, publication or integration changes and weekly.
       failure: The complete observation differs from the approved access for this subject.
-      unknown: The sharing mode cannot establish which identity ran a specific task. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: The sharing mode cannot establish which identity ran a specific task. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cursor-cloud-agents-4-1-access
   '4.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A review agent can supply a signal while the SCM governs merge authorization.
     d3fend: []
     monitoring:
       source: https://cursor.com/docs/approval-agents
-      configuration: The owner reviews the protected branch’s permitted reviewers and required independent approval
-        against the signed-off case scope.
+      configuration: The owner reviews the protected branch’s permitted reviewers and required independent approval against
+        the signed-off case scope.
       functional: Match a prior change to its actual independent approval and bypass disposition.
       trigger: On trigger, publication or integration changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the protected branch’s permitted
-        reviewers and required independent approval.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the protected branch’s permitted reviewers
+        and required independent approval.
       unknown: A review result cannot establish that an agent was unable to authorize its own change.
       status: gap
   '4.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A rollout assessment can initiate a separate fix workflow.
     d3fend: []
     monitoring:
       source: https://cursor.com/docs/rollouts
-      configuration: The owner reviews the Rollouts service and telemetry integration scope approved for production
-        against the signed-off case scope.
+      configuration: The owner reviews the Rollouts service and telemetry integration scope approved for production against
+        the signed-off case scope.
       functional: Review access decisions for the telemetry source and authorization for any resulting change.
       trigger: On trigger, publication or integration changes and weekly.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the Rollouts service and telemetry
@@ -257,28 +221,26 @@ controls:
       unknown: A deployment notification cannot attest to the permissions of a fix agent.
       status: gap
   '4.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: App publication can open a distinct audience beyond agent users.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://cursor.com/docs/cloud-agent/apps#security-and-controls
-      configuration: From the team's Apps public-sharing permission, retain only public_sharing. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the team's Apps public-sharing permission, retain only public_sharing. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Reconcile actual app visibility, API access and the current member roster.
       trigger: On trigger, publication or integration changes and weekly.
       failure: The complete observation differs from the approved public_sharing for this subject.
-      unknown: A disabled public-sharing option cannot attest to access through an existing credential. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A disabled public-sharing option cannot attest to access through an existing credential. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-cursor-cloud-agents-4-4-public-sharing
   '4.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: An administrator may override specific publication findings.
@@ -294,41 +256,39 @@ controls:
       unknown: Review status does not establish correct handling of all runtime secrets.
       status: gap
   '5.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Snapshot expiry, conversations and customer-managed encryption cover different state.
     d3fend: []
     monitoring:
       source: https://cursor.com/docs/enterprise/privacy-and-data-governance
-      configuration: The owner reviews the eligible team's conversation retention terms and key-management record
-        against the signed-off case scope.
+      configuration: The owner reviews the eligible team's conversation retention terms and key-management record against
+        the signed-off case scope.
       functional: Review expired conversation disposition and independent key coverage by feature.
       trigger: Weekly and upon offboarding or policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the eligible team's conversation
-        retention terms and key-management record.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the eligible team's conversation retention
+        terms and key-management record.
       unknown: A snapshot expiry does not establish deletion of conversations.
       status: gap
   '5.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Stopping an agent leaves separate artifacts and credentials to reconcile.
     d3fend: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/api/endpoints
-      configuration: From admin API status of one previously identified Cloud Agent run in the offboarding case, retain
-        only run_status. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From admin API status of one previously identified Cloud Agent run in the offboarding case, retain only
+        run_status. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Confirm the final state of prior runs and each independent trigger or worker disposition.
       trigger: Weekly and upon offboarding or policy changes.
       failure: The complete observation differs from the approved run_status for this subject.
-      unknown: A stopped run does not establish removal of its transcript or external grants. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A stopped run does not establish removal of its transcript or external grants. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-cursor-cloud-agents-5-2-run-status
 guide_gaps:
-- The team setting for machines used by multiplayer projects can change whether personal machine state is shared.
-  Review this separately from automation creator ownership. https://cursor.com/docs/cloud-agent/settings
+- The team setting for machines used by multiplayer projects can change whether personal machine state is shared. Review this
+  separately from automation creator ownership. https://cursor.com/docs/cloud-agent/settings

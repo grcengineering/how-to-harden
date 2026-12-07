@@ -1,14 +1,11 @@
 scope: DocuWare Cloud organization sign-in, cabinet grants and organization audit reports.
 caveats:
-- A cabinet profile may be granted directly or through groups and roles. Audit reports have separate document, cabinet
-  and organization scopes. The Cloud SSO exception list requires independent recovery-owner review.
+- A cabinet profile may be granted directly or through groups and roles. Audit reports have separate document, cabinet and
+  organization scopes. The Cloud SSO exception list requires independent recovery-owner review.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity outside its approved role
@@ -51,124 +48,97 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: A local sign-in escapes workforce policy
     impact: An identity obtains a session outside its approved route.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A principal retains unintended cabinet privileges
     impact: A redundant grant survives a role change.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A known change escapes review
     impact: An unexplained organization change persists without an owner.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Cloud offers organization-wide SSO enforcement and exclusions for individual users.
     d3fend: []
     monitoring:
       source: https://support.docuware.com/en-US/knowledgebase/article/KBA-36912
-      configuration: 'Organization administrator records the enforcement switch, reconciles excluded identities with
-        recovery approvals and reviews their separate protections. Offline input: Cloud organization Security tab / Enforce
-        single sign-on authentication for all users.'
+      configuration: 'Organization administrator records the enforcement switch, reconciles excluded identities with recovery
+        approvals and reviews their separate protections. Offline input: Cloud organization Security tab / Enforce single
+        sign-on authentication for all users.'
       functional: Compare a retained workforce sign-in decision with its IdP assignment and review the most recent authorized
         recovery evidence separately.
       trigger: Monthly and after IdP, recovery or exception changes.
       failure: The switch is off against approval, an exception is unauthorized, or the recovery owner lacks the required
         access.
-      unknown: A matching switch cannot establish recovery availability, effective MFA or an empty exclusion list. The
-        reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: A matching switch cannot establish recovery availability, effective MFA or an empty exclusion list. The reviewer
+        needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-docuware-1-1-sso-enforcement
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The Use column records assignment of a cabinet profile. Direct and inherited grants can coexist.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://knowledgecenter.docuware.com/docs/en/user-administration
-      configuration: 'Cabinet owner selects the organization, cabinet, user and profile and records the explicit Use
-        checkbox for that assignment. Offline input: User management / selected file cabinet profile Use checkbox.'
+      configuration: 'Cabinet owner selects the organization, cabinet, user and profile and records the explicit Use checkbox
+        for that assignment. Offline input: User management / selected file cabinet profile Use checkbox.'
       functional: Review existing effective rights for the same cabinet and role change, including group and other profile
         grants.
       trigger: Weekly and after cabinet, group or role changes.
       failure: The selected assignment contradicts approval or effective rights exceed the approved cabinet duties.
-      unknown: One assignment, or a visible organization ID, cannot determine effective document access. The reviewer
-        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: One assignment, or a visible organization ID, cannot determine effective document access. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-docuware-1-2-cabinet-profile-assignment
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
-    basis: DocuWare provides downloadable organization-level audit reports for configuration changes, separately from
-      cabinet and document reports.
+    basis: DocuWare provides downloadable organization-level audit reports for configuration changes, separately from cabinet
+      and document reports.
     d3fend: []
     monitoring:
       source: https://knowledgecenter.docuware.com/docs/audit-reports
       configuration: 'Audit owner selects the organization report and a closed change window, verifies access and completeness,
-        and tallies rows for one independently recorded configuration change. Offline input: Organization audit report
-        CSV / matched configuration-change row count. The reviewer fixes the closed interval and filter reference before
-        matching. Use the count for a known change, never an assumed quiet period.'
+        and tallies rows for one independently recorded configuration change. Offline input: Organization audit report CSV
+        / matched configuration-change row count. The reviewer fixes the closed interval and filter reference before matching.
+        Use the count for a known change, never an assumed quiet period.'
       functional: Reconcile the minimized count and window with the independent change ticket and its review disposition.
       trigger: After administrative changes and at least weekly.
       failure: A complete comparable report contradicts the approved event count for the known change.
-      unknown: Missing report rights, excluded event classes, ambiguous matching or a partial export leave the result
-        unknown. The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
-        window.
+      unknown: Missing report rights, excluded event classes, ambiguous matching or a partial export leave the result unknown.
+        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-docuware-2-1-organization-audit-count
 guide_gaps:

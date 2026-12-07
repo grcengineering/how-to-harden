@@ -1,15 +1,12 @@
-scope: Anomaly OpenCode V2, the guide's 2.3.0 candidate, managed policy sources and the separate local service. V1
-  package and policy evidence are outside this contract.
+scope: Anomaly OpenCode V2, the guide's 2.3.0 candidate, managed policy sources and the separate local service. V1 package
+  and policy evidence are outside this contract.
 caveats:
-- Policies and per-agent tool permissions have different semantics. An allowed policy statement can lift a restriction
-  without granting tool permission. External containment and runtime outcomes require independent evidence.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Policies and per-agent tool permissions have different semantics. An allowed policy statement can lift a restriction without
+  granting tool permission. External containment and runtime outcomes require independent evidence.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Unapproved client or executable workspace resource
@@ -52,75 +49,51 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: A deployment accepts an unintended route
     impact: Wrong-version or ignored policy statements can leave access broader than the reviewed configuration.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: Executable components exceed task scope
     impact: A compromised supply-chain component may inherit host authority when loaded.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1195
+    path: [cross-2, apply-2, reach-2]
+    attack:
+    - id: T1195
+      tactic: Initial Access
+    atlas: []
   t3:
     title: A session remains reachable beyond its intended audience
     impact: Listener exposure and retained pairing authority can outlive a reviewed task.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A release comparison can detect a deployment outside the candidate policy contract.
     d3fend: []
     monitoring:
       source: https://opencode.ai/docs/migrate-v1/
-      configuration: From the installed @opencode/cli V2 version selected by the reviewed launcher, retain only version.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the installed @opencode/cli V2 version selected by the reviewed launcher, retain only version. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Confirm the running service version and verify feature support for the rules in use.
       trigger: Review on release, managed-source or workspace-policy changes and weekly.
       failure: The complete observation differs from the approved version for this subject.
@@ -129,45 +102,41 @@ controls:
       status: pack
       technique: monitor-opencode-1-1-version
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Reconciliation of the ordered list detects omitted or reordered restrictions at that layer.
     d3fend: []
     monitoring:
       source: https://opencode.ai/docs/policies/
-      configuration: From the protected managed source’s ordered policy statements, aliasing each complete action,
-        resource and effect tuple, retain only managed_rules. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the protected managed source’s ordered policy statements, aliasing each complete action, resource
+        and effect tuple, retain only managed_rules. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review loaded source provenance, parse warnings and the resolved policy for the target resource.
       trigger: Review on release, managed-source or workspace-policy changes and weekly.
       failure: The complete observation differs from the approved managed_rules for this subject.
-      unknown: Unresolved selectors, ambiguous aliasing or a lower-priority settings file are unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unresolved selectors, ambiguous aliasing or a lower-priority settings file are unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-opencode-1-2-managed-rules
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A whole-process boundary can limit plugins that execute outside normal tool permissions.
     d3fend: []
     monitoring:
       source: https://opencode.ai/docs/plugins/
-      configuration: The owner reviews the deployment owner’s OS isolation and filesystem/socket exposures for the
-        actual OpenCode process and installed plugins against the signed-off case scope.
+      configuration: The owner reviews the deployment owner’s OS isolation and filesystem/socket exposures for the actual
+        OpenCode process and installed plugins against the signed-off case scope.
       functional: Review retained deployment evidence covering plugin initialization and child processes.
       trigger: Review on resource installation, host or agent policy changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the deployment owner’s OS
-        isolation and filesystem/socket exposures for the actual OpenCode process and installed plugins.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the deployment owner’s OS isolation
+        and filesystem/socket exposures for the actual OpenCode process and installed plugins.
       unknown: The project working directory and agent permission prompts cannot establish host containment.
       status: gap
   '2.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A loopback listener reduces direct network reachability.
@@ -180,114 +149,105 @@ controls:
       functional: Check retained listener, reverse-proxy, pairing and TLS trust evidence independently.
       trigger: Review on listener, proxy or client changes and during offboarding.
       failure: The complete observation differs from the approved bind_scope for this subject.
-      unknown: A default assumed from the documentation or a client proxy alone is unknown. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A default assumed from the documentation or a client proxy alone is unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-opencode-2-2-bind-scope
   '3.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Restricting named inference providers narrows eligible routes.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://opencode.ai/docs/policies/
-      configuration: From the ordered provider.use subset of the managed policy with exact resource and effect tuples
-        mapped to aliases, retain only provider_rules. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review integration.connect and integration.use plus the actual Console workspace and credential
-        binding.
+      configuration: From the ordered provider.use subset of the managed policy with exact resource and effect tuples mapped
+        to aliases, retain only provider_rules. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review integration.connect and integration.use plus the actual Console workspace and credential binding.
       trigger: Review on release, managed-source or workspace-policy changes and weekly.
       failure: The complete observation differs from the approved provider_rules for this subject.
-      unknown: This comparison covers only one action family. A provider ID cannot identify an authorized account.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: This comparison covers only one action family. A provider ID cannot identify an authorized account. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-opencode-3-1-provider-rules
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Separate resource-class policies limit which executable or tool inputs load.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://opencode.ai/docs/policies/
-      configuration: From the ordered policy subset for mcp.use, skill.use and plugin.use on the approved V2 release,
-        preserving distinct action/resource/effect tuples, retain only resource_rules. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From the ordered policy subset for mcp.use, skill.use and plugin.use on the approved V2 release, preserving
+        distinct action/resource/effect tuples, retain only resource_rules. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Review effective loaded resources and trusted plugin versions independently.
       trigger: Review on resource installation, host or agent policy changes and weekly.
       failure: The complete observation differs from the approved resource_rules for this subject.
-      unknown: An integration.use wildcard alone supplies no evidence for these three families. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: An integration.use wildcard alone supplies no evidence for these three families. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-opencode-3-2-resource-rules
   '4.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A hard policy deny limits otherwise permitted tool decisions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://opencode.ai/docs/policies/
-      configuration: From the ordered tool.use statements from the managed source, aliasing each selector with its
-        effect, retain only tool_policy. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the ordered tool.use statements from the managed source, aliasing each selector with its effect,
+        retain only tool_policy. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review per-agent permissions, matching order and the existing decision for the intended agent/resource.
       trigger: Review on resource installation, host or agent policy changes and weekly.
       failure: The complete observation differs from the approved tool_policy for this subject.
-      unknown: A policy allow alone cannot establish an effective grant. Plugin code is outside normal tool prompts.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A policy allow alone cannot establish an effective grant. Plugin code is outside normal tool prompts. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-opencode-4-1-tool-policy
   '4.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Restricting the search route narrows externally processed queries.
     d3fend: []
     monitoring:
       source: https://opencode.ai/docs/policies/#web-search
-      configuration: From the ordered websearch.use rules, aliasing each allowed or denied provider selector with
-        its effect, retain only search_rules. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the ordered websearch.use rules, aliasing each allowed or denied provider selector with its effect,
+        retain only search_rules. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Independently verify filesystem/secret isolation, shell reach and existing outbound decisions.
       trigger: Review on resource installation, host or agent policy changes and weekly.
       failure: The complete observation differs from the approved search_rules for this subject.
-      unknown: A web-search policy cannot govern arbitrary child processes or prove that source material stayed local.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A web-search policy cannot govern arbitrary child processes or prove that source material stayed local. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-opencode-4-2-search-rules
   '5.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
     basis: Comparing accepted statements to the complete approved list can reveal an ignored rule.
     d3fend: []
     monitoring:
       source: https://opencode.ai/docs/policies/
-      configuration: The owner reviews the owner's reviewed candidate and actual policy diagnostics after that revision
-        loaded against the signed-off case scope.
+      configuration: The owner reviews the owner's reviewed candidate and actual policy diagnostics after that revision loaded
+        against the signed-off case scope.
       functional: Review parse warnings and effective matching rules across managed and connected workspace sources.
       trigger: Review on release, managed-source or workspace-policy changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner's reviewed candidate
-        and actual policy diagnostics after that revision loaded.
-      unknown: Startup success or syntactically valid JSON cannot establish a complete accepted policy. No stable
-        report for all dropped rules was verified.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner's reviewed candidate and
+        actual policy diagnostics after that revision loaded.
+      unknown: Startup success or syntactically valid JSON cannot establish a complete accepted policy. No stable report for
+        all dropped rules was verified.
       status: gap
   '5.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Documenting service and session ownership supports retirement of residual access.
@@ -298,10 +258,10 @@ controls:
         against the signed-off case scope.
       functional: Reconcile stopped services, pairing changes and upstream credential retirement separately.
       trigger: Review on listener, proxy or client changes and during offboarding.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the authorized service-status
-        metadata and incident case for the intended installation.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the authorized service-status metadata
+        and incident case for the intended installation.
       unknown: An exit code cannot establish revocation, cleanup or restricted diagnostics.
       status: gap
 guide_gaps:
-- Console workspace policy delivery is an additional dependency. The guide has no dedicated control for reconciling
-  active workspace policy delivery with the managed host layer. https://opencode.ai/docs/policies/
+- Console workspace policy delivery is an additional dependency. The guide has no dedicated control for reconciling active
+  workspace policy delivery with the managed host layer. https://opencode.ai/docs/policies/

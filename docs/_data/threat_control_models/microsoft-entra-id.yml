@@ -1,14 +1,11 @@
 scope: Microsoft Entra tenant. Authentication, Conditional Access, role governance, applications and reporting.
 caveats:
-- Sign-in risk policies depend on licensing. Report-only policies, exclusions, emergency accounts and application
-  grants need separate treatment.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Sign-in risk policies depend on licensing. Report-only policies, exclusions, emergency accounts and application grants need
+  separate treatment.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity outside an approved tenant sign-in or privilege boundary
@@ -51,84 +48,58 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: A sign-in reaches applications outside approved conditions
     impact: User sessions can be admitted despite an unintended authentication or device exception.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: An approval outlives the intended entitlement
     impact: Directory roles or service principals can retain excessive reach.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Identity changes fall outside the review window
     impact: Missing categories or incomplete recommendations can conceal a governance change.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: A strength selects allowed method combinations. Registration and policy assignment determine who can satisfy
-      it.
+    basis: A strength selects allowed method combinations. Registration and policy assignment determine who can satisfy it.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strength-advanced-options
       configuration: Review the selected strength's method combinations and enabled method policy.
       functional: Inspect an independent sign-in authentication detail for an applicable user.
       trigger: Review weekly and after a change affecting “Configure Authentication Methods and Authentication Strengths”.
       failure: The assigned strength permits a method combination outside the approved set.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Emergency access depends on explicit exclusions and independently usable credentials.
@@ -140,50 +111,47 @@ controls:
       functional: Review existing emergency access verification and monitoring records for each account.
       trigger: Review weekly and after a change affecting “Maintain the Emergency Access Exclusion Group”.
       failure: An emergency account lacks its approved exclusion or an unrelated user belongs to that exclusion group.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Legacy client conditions and a block grant determine the targeted policy behavior.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-block-legacy-authentication
-      configuration: Review the state of the named legacy-client block policy once client types, grant and exclusions
-        are independently identified. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
+      configuration: Review the state of the named legacy-client block policy once client types, grant and exclusions are
+        independently identified. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review eligible legacy-client sign-in decisions and policy results.
       trigger: Review weekly and after a change affecting “Block Legacy Authentication”.
       failure: FAIL when the scoped observation differs from the independent baseline for policy state.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-entra-id-2-1-policy-state
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: An all-users policy can require a strength for targeted cloud applications.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-mfa-strength
-      configuration: Review whether the specified MFA policy is enabled for the independently scoped population. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Review whether the specified MFA policy is enabled for the independently scoped population. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile effective sign-in results, excluded accounts and overlapping policies.
       trigger: Review weekly and after a change affecting “Require MFA for All Users”.
       failure: FAIL when the scoped observation differs from the independent baseline for policy state.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-entra-id-2-2-policy-state
   '2.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Device grant controls can select compliant or hybrid joined devices for administrators.
@@ -194,12 +162,11 @@ controls:
       functional: Verify the device claim and Conditional Access result from an existing applicable sign-in.
       trigger: Review weekly and after a change affecting “Require Compliant Devices for Admins”.
       failure: The effective administrator policy permits a device state outside the approved grant conditions.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The selected sign-in risk level determines which sessions a risk policy evaluates.
@@ -210,142 +177,132 @@ controls:
       functional: Review the recorded risk at sign-in and resulting policy decision separately.
       trigger: Review weekly and after a change affecting “Block High-Risk Sign-Ins”.
       failure: A covered high-risk sign-in falls outside the approved block policy.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Microsoft-managed policies have a rollout state and an editable exclusion scope.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/entra/identity/conditional-access/managed-policies
-      configuration: Record the state of one identified Microsoft-managed policy. Compare the minimized capture with
-        a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record the state of one identified Microsoft-managed policy. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review exclusions and per-user MFA states separately before concluding migration is complete.
-      trigger: Review weekly and after a change affecting “Review Microsoft-Managed Conditional Access Policies and
-        Retire Per-User MFA”.
+      trigger: Review weekly and after a change affecting “Review Microsoft-Managed Conditional Access Policies and Retire
+        Per-User MFA”.
       failure: FAIL when the scoped observation differs from the independent baseline for policy state.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-entra-id-2-5-policy-state
   '2.6':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: An authentication-flows condition distinguishes device code flow from ordinary sign-in.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-authentication-flows
-      configuration: Review the state of the policy whose documented flow condition is device code and grant is block.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Review the state of the policy whose documented flow condition is device code and grant is block. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Match an existing flow-classified sign-in to its own policy decision.
       trigger: Review weekly and after a change affecting “Block Device Code Flow”.
       failure: FAIL when the scoped observation differs from the independent baseline for policy state.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-entra-id-2-6-policy-state
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: PIM role settings govern eligible activation separately from permanent active assignments.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings
-      configuration: Record the maximum activation duration in hours for one Microsoft Entra role. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record the maximum activation duration in hours for one Microsoft Entra role. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile activation history, standing grants and exceptions to the approved role population.
       trigger: Review weekly and after a change affecting “Enable Just-In-Time Access for Admin Roles”.
       failure: FAIL when the scoped observation differs from the independent baseline for activation hours.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-entra-id-3-1-activation-hours
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Recurring access reviews create decisions for an assigned resource and population.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/id-governance/perform-access-review
       configuration: Review scope, reviewers, recurrence and decision application for the review series.
       functional: Reconcile a completed denial with resulting effective membership.
       trigger: Review weekly and after a change affecting “Configure Access Reviews”.
       failure: An overdue access review denial still has its effective grant after the agreed application deadline.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Restricted management administrative units protect member objects subject to role and operation exceptions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-restricted-management
-      configuration: Review the unit's restricted-management setting for one designated unit. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Review the unit's restricted-management setting for one designated unit. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Independently reconcile membership and applicable administrators for supported operations.
-      trigger: Review weekly and after a change affecting “Protect High-Value Accounts with Restricted Management
-        Administrative Units”.
+      trigger: Review weekly and after a change affecting “Protect High-Value Accounts with Restricted Management Administrative
+        Units”.
       failure: FAIL when the scoped observation differs from the independent baseline for restricted management.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-entra-id-3-3-restricted-management
   '4.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: User consent depends on which permission-grant policies the default user role can apply.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent
-      configuration: Complete set of permission-grant policy references applicable to the default user role, using
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Complete set of permission-grant policy references applicable to the default user role, using aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing consent grants and application assignments independently.
       trigger: Review weekly and after a change affecting “Restrict User Consent to Applications”.
       failure: FAIL when the scoped observation differs from the independent baseline for grant policies.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-entra-id-4-1-grant-policies
   '4.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Delegated consent and application permissions create different grants.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.microsoft.com/entra/identity/enterprise-apps/manage-application-permissions
       configuration: Review service principal app-role assignments separately from delegated grants and user assignments.
       functional: Reconcile actual consent records against independently approved permissions and resource ownership.
       trigger: Review weekly and after a change affecting “Review and Restrict Application Permissions”.
       failure: An app role or delegated permission exceeds the approved resource and consent scope.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '4.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Migration recommendations identify applications observed using the retiring Azure AD Graph surface.
@@ -353,34 +310,32 @@ controls:
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/monitoring-health/recommendation-migrate-to-microsoft-graph-api
       configuration: Review migration inventory and observation window for the named workload.
-      functional: Reconcile owner migration evidence with independent dependency or usage records. Absence in a short
-        window is inconclusive.
+      functional: Reconcile owner migration evidence with independent dependency or usage records. Absence in a short window
+        is inconclusive.
       trigger: Review weekly and after a change affecting “Retire Azure AD Graph API Usage”.
       failure: A workload still depends on a retired Azure AD Graph operation after its migration deadline.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '5.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Export configuration selects which log categories reach the destination.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options
-      configuration: Complete set of enabled category aliases for one tenant diagnostic setting and destination. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Complete set of enabled category aliases for one tenant diagnostic setting and destination. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare a separately known sign-in or audit interval with destination receipt.
       trigger: Review weekly and after a change affecting “Export Entra ID Sign-In and Audit Logs”.
       failure: FAIL when the scoped observation differs from the independent baseline for log categories.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-entra-id-5-1-log-categories
   '5.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Identity Secure Score summarizes recommendations within the measured tenant scope.
@@ -388,13 +343,12 @@ controls:
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-identity-secure-score
       configuration: Review the dated identity score and its applicable recommendation list.
-      functional: Reconcile individual recommendation evidence and accepted exceptions. A score alone cannot prove
-        enforcement.
+      functional: Reconcile individual recommendation evidence and accepted exceptions. A score alone cannot prove enforcement.
       trigger: Review weekly and after a change affecting “Monitor Identity Secure Score”.
       failure: An applicable recommendation has no disposition by its owner’s review deadline.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
 guide_gaps:
-- Microsoft documents emergency access sign-in alerts. No separate numbered control covers alert routing specifically
-  for emergency accounts. https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access
+- Microsoft documents emergency access sign-in alerts. No separate numbered control covers alert routing specifically for
+  emergency accounts. https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access

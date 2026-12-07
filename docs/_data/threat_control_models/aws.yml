@@ -1,16 +1,37 @@
 scope: AWS Organizations management, delegated services and audit delivery across member accounts.
 caveats:
-  - SCPs bound permissions in member accounts. Management-account principals and service-linked roles are exempt.
-  - A configured organization trail and an enabled policy type each require independent evidence of the intended outcome.
+- SCPs bound permissions in member accounts. Management-account principals and service-linked roles are exempt.
+- A configured organization trail and an enabled policy type each require independent evidence of the intended outcome.
 zones: [Identities, Organization, Member accounts]
 nodes:
-  actor: {label: Threat actor, kind: actor, zone: Identities}
-  admin: {label: Cloud principal, kind: identity, zone: Identities}
-  org: {label: Organization root, kind: boundary, zone: Organization}
-  delegate: {label: Delegated service, kind: service, zone: Organization}
-  trail: {label: Organization trail, kind: service, zone: Organization}
-  member: {label: Account resources, kind: asset, zone: Member accounts}
-  records: {label: Audit archive, kind: asset, zone: Member accounts}
+  actor:
+    label: Threat actor
+    kind: actor
+    zone: Identities
+  admin:
+    label: Cloud principal
+    kind: identity
+    zone: Identities
+  org:
+    label: Organization root
+    kind: boundary
+    zone: Organization
+  delegate:
+    label: Delegated service
+    kind: service
+    zone: Organization
+  trail:
+    label: Organization trail
+    kind: service
+    zone: Organization
+  member:
+    label: Account resources
+    kind: asset
+    zone: Member accounts
+  records:
+    label: Audit archive
+    kind: asset
+    zone: Member accounts
 edges:
   account: [actor, admin]
   govern: [admin, org]
@@ -25,28 +46,36 @@ threats:
     impact: A cloud principal can exercise permissions outside the reviewed organizational guardrails.
     target: member
     path: [account, govern, boundary]
-    mappings: [T1078.004]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Unreviewed delegated authority
     impact: A trusted service can retain access across more accounts than its owner approved.
     target: member
     path: [account, govern, delegate, authority]
-    mappings: []
+    attack: []
+    atlas: []
   t3:
     title: Organization activity goes unrecorded
     impact: A change to audit scope or delivery can leave member-account activity missing from the archive.
     target: records
     path: [account, govern, selectors, delivery]
-    mappings: []
+    attack: []
+    atlas: []
 controls:
   '1.1':
     at: [org]
-    coverage: {t1: limits}
+    coverage:
+      t1: limits
     basis: Applicable SCPs cap permissions across a member account's ancestry. Feature mode is only a prerequisite.
-    d3fend: [D3-APA]
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://docs.aws.amazon.com/organizations/latest/APIReference/API_Organization.html
-      configuration: Check the expected organization ID and FeatureSet. Review root policy-type enablement and SCP attachments separately.
+      configuration: Check the expected organization ID and FeatureSet. Review root policy-type enablement and SCP attachments
+        separately.
       functional: Review existing scoped authorization decisions alongside the applicable policy ancestry to assess enforcement.
       trigger: After organization or OU changes and at each guardrail review.
       failure: The intended organization reports consolidated billing only. An unapproved attachment gap also requires review.
@@ -55,9 +84,12 @@ controls:
       technique: monitor-aws-1-1-feature-set
   '1.2':
     at: [delegate]
-    coverage: {t2: limits}
-    basis: Removing unnecessary trusted access after dependency review reduces the number of member accounts a service can administer.
-    d3fend: [D3-APA]
+    coverage:
+      t2: limits
+    basis: Removing unnecessary trusted access after dependency review reduces the number of member accounts a service can
+      administer.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://docs.aws.amazon.com/organizations/latest/userguide/orgs_integrate_services.html
       configuration: Reconcile enabled trusted services and registered delegated administrators with approved service owners.
@@ -68,7 +100,8 @@ controls:
       status: gap
   '2.1':
     at: [trail, records]
-    coverage: {t3: detects}
+    coverage:
+      t3: detects
     basis: Reviewing trail health and an expected member-account record can reveal a break in audit delivery.
     d3fend: []
     monitoring:
@@ -80,4 +113,5 @@ controls:
       unknown: Without an expected event, an empty archive interval cannot establish a delivery failure.
       status: gap
 guide_gaps:
-  - The guide identifies the management-account SCP exemption. A dedicated privileged-session review control for that account is outside these three numbered controls.
+- The guide identifies the management-account SCP exemption. A dedicated privileged-session review control for that account
+  is outside these three numbered controls.

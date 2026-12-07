@@ -1,15 +1,12 @@
-scope: Microsoft 365 cloud mailboxes and licensed Defender for Office 365 recipients across Exchange Online Protection
-  and Defender policy rules.
+scope: Microsoft 365 cloud mailboxes and licensed Defender for Office 365 recipients across Exchange Online Protection and
+  Defender policy rules.
 caveats:
 - Standard, Strict and built-in protections resolve by feature and recipient. A preset rule from Exchange Online Protection
   cannot attest to Defender Plan 1 or Plan 2 eligibility.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Recipient outside the policy owner's intended protection
@@ -40,68 +37,50 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: An intended recipient misses a protection
     impact: Recipient selection and protection settings jointly determine coverage.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: A quarantined item is released without appropriate review
     impact: The verdict category and applicable policy restrict available release actions.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The state helps establish whether a Defender preset participates in policy resolution.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/defender-office-365/preset-security-policies
       configuration: From the named Standard or Strict Defender preset rule state from an authorized ATPProtectionPolicyRule
-        read, retain only state. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review actual recipient filters, exceptions, priority, licensing and separate EOP rule for the same
-        mailbox class.
+        read, retain only state. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review actual recipient filters, exceptions, priority, licensing and separate EOP rule for the same mailbox
+        class.
       trigger: Weekly and on recipient, license or policy-priority changes.
       failure: The complete observation differs from the approved state for this subject.
-      unknown: A missing rule, an EOP-only capture or an enabled preset alone cannot establish mailbox coverage. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: A missing rule, an EOP-only capture or an enabled preset alone cannot establish mailbox coverage. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-defender-for-office-365-1-1-state
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: These settings affect URL protection in different clients.
@@ -110,35 +89,33 @@ controls:
       source: https://learn.microsoft.com/en-us/defender-office-365/safe-links-policies-configure
       configuration: From the scoped Safe Links policy's EnableSafeLinksForEmail, EnableSafeLinksForTeams and AllowClickThrough
         values, retain only email, teams, allow_click_through. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Review recipient rule resolution and a prior protection disposition; separately assess Safe Attachments
         and impersonation settings.
       trigger: Weekly and on recipient, license or policy-priority changes.
       failure: The complete observation differs from the approved email, teams, allow_click_through for this subject.
-      unknown: One Safe Links policy cannot establish coverage for attachments, every client or all recipients. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: One Safe Links policy cannot establish coverage for attachments, every client or all recipients. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-defender-for-office-365-1-2-email-teams-allow-click-through
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Some threat verdicts impose stricter release rules regardless of the selected policy.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.microsoft.com/en-us/defender-office-365/quarantine-policies
-      configuration: The owner reviews the quarantine policy, reason for quarantine, assigned user permissions and
-        analyst release role against the signed-off case scope.
-      functional: Reconcile one redacted release request with the actual approving role, alert disposition and final
-        action.
+      configuration: The owner reviews the quarantine policy, reason for quarantine, assigned user permissions and analyst
+        release role against the signed-off case scope.
+      functional: Reconcile one redacted release request with the actual approving role, alert disposition and final action.
       trigger: On each quarantine policy or analyst role change and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the quarantine policy, reason
-        for quarantine, assigned user permissions and analyst release role.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the quarantine policy, reason for
+        quarantine, assigned user permissions and analyst release role.
       unknown: A permission mask alone cannot establish effective release rights for a specific verdict.
       status: gap
 guide_gaps:
-- Zero-hour auto purge can act on messages after delivery in supported cloud mailboxes. Its post-delivery scope needs
-  separate review from preset policy and quarantine access. https://learn.microsoft.com/en-us/defender-office-365/zero-hour-auto-purge
+- Zero-hour auto purge can act on messages after delivery in supported cloud mailboxes. Its post-delivery scope needs separate
+  review from preset policy and quarantine access. https://learn.microsoft.com/en-us/defender-office-365/zero-hour-auto-purge

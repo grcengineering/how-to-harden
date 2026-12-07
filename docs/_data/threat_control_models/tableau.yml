@@ -2,10 +2,7 @@ scope: Tableau Cloud site and tenant administration, published workbooks, data c
 caveats:
 - Separate site permissions, tenant administration and identity-provider policy. Tableau Server trusted tickets are deployment-specific.
   Tenant events do not establish site log delivery.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity outside the intended site audience
@@ -60,93 +57,60 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: An account retains excess administrative reach
     impact: A user can act beyond the site or tenant role approved for them.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A workbook reveals data outside its audience
     impact: A permitted workbook user can see records beyond their approved data scope.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Published views reach unintended audiences
     impact: Loose project permissions or embedding scope broaden access to visualizations.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Material activity escapes review
     impact: Missing activity records leave access changes and unusual traffic unexplained.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: An approved authentication configuration routes a site member to the intended identity provider.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_users_and_groups.htm
-      configuration: Site admin records the authentication configuration ID for one member and the IdP owner's factor
-        requirement.
+      configuration: Site admin records the authentication configuration ID for one member and the IdP owner's factor requirement.
       functional: Match an ordinary historical sign-in to its IdP policy decision and phishing-resistant method.
       trigger: On authentication changes and weekly.
       failure: The assigned configuration differs from the approved ID or a known session used an excluded method.
@@ -154,13 +118,12 @@ controls:
       status: pack
       technique: monitor-tableau-1-1-user-auth-configuration
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A site role caps the capabilities available through content permissions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_users_and_groups.htm
       configuration: Site admin compares one user's siteRole with the approved role for that site.
@@ -171,13 +134,12 @@ controls:
       status: pack
       technique: monitor-tableau-1-2-member-site-role
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Separate review of Cloud Administrator changes limits unnoticed tenant-level authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://help.tableau.com/current/online/en-us/activity_log_tenant_schema.htm
       configuration: Cloud Administrator records the tenant roster, request and independently approved change.
@@ -188,8 +150,7 @@ controls:
       status: pack
       technique: monitor-tableau-1-3-tenant-role-outcome
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: An approved data connection identity bounds the grants used by a published workbook.
@@ -204,25 +165,22 @@ controls:
       status: pack
       technique: monitor-tableau-2-1-connection-user
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: User filters or data policies constrain rows according to the effective viewer identity.
     d3fend: []
     monitoring:
       source: https://help.tableau.com/current/server/en-us/rls_options_overview.htm
-      configuration: Data steward records the published policy version, identity rule and subject-to-row entitlement
-        baseline.
-      functional: Compare prior authorized observations for different viewer entitlements with the expected rows without
-        retaining row contents.
+      configuration: Data steward records the published policy version, identity rule and subject-to-row entitlement baseline.
+      functional: Compare prior authorized observations for different viewer entitlements with the expected rows without retaining
+        row contents.
       trigger: After publishing or entitlement changes and monthly.
       failure: A reviewed result includes rows outside the viewer entitlement.
       unknown: No approved paired viewer evidence or portable per-view effective-row export was established.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Locked project permissions restrict owner overrides for published content.
@@ -237,16 +195,15 @@ controls:
       status: pack
       technique: monitor-tableau-3-1-project-lock
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Connected app embedding restrictions narrow eligible origins.
     d3fend: []
     monitoring:
       source: https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_connected_app.htm
-      configuration: App owner records the connected application ID, unrestrictedEmbedding value and separately approved
-        domain safelist.
+      configuration: App owner records the connected application ID, unrestrictedEmbedding value and separately approved domain
+        safelist.
       functional: Reconcile historical embedded sessions to permitted origins and project scope.
       trigger: After app changes and weekly.
       failure: Unrestricted mode differs from approval or a session originated outside the list.
@@ -254,8 +211,7 @@ controls:
       status: pack
       technique: monitor-tableau-3-2-embedding-scope
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Site Status administrative views make traffic available to a site administrator for review.
@@ -269,8 +225,7 @@ controls:
       unknown: Admin Views are embedded dashboards. A generic view counter cannot establish a scoped review.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Collecting scoped activity records preserves evidence for incident review.

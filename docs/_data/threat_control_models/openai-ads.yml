@@ -1,15 +1,12 @@
-scope: OpenAI Ads tenant identity, individual advertising accounts, measurement integrations and account-specific
-  audit evidence. ChatGPT workspace and API Platform administration have separate grants.
+scope: OpenAI Ads tenant identity, individual advertising accounts, measurement integrations and account-specific audit evidence.
+  ChatGPT workspace and API Platform administration have separate grants.
 caveats:
-- Use only redacted settings or counts. Never retain leads, audience identifiers, payment information, signing material
-  or event payloads.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Use only redacted settings or counts. Never retain leads, audience identifiers, payment information, signing material or
+  event payloads.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal or integration outside the approved advertising account
@@ -52,148 +49,118 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: An unintended principal can change a campaign or account
     impact: A valid cloud account with an excessive grant could authorize unwanted spend.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Signals flow to an unintended destination or audience
     impact: Misbound measurement can disclose data or apply the wrong audience.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An event is lost or routed across accounts
     impact: Accountability and confidential delivery depend on distinct evidence chains.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The highest account grant determines what the member may do.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://help.openai.com/en/articles/20001273-managing-identity-and-access-for-ads-manager
-      configuration: From the account member’s effective Ads role after reconciling all direct and group grants, retain
-        only effective_role. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the account member’s effective Ads role after reconciling all direct and group grants, retain only
+        effective_role. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Independently reconcile tenant sign-in policy, SCIM changes and remaining effective administrators.
       trigger: Review after each role, authorization or billing change and weekly.
       failure: The complete observation differs from the approved effective_role for this subject.
-      unknown: Direct role alone is unknown. Tenant global roles do not imply this account role. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Direct role alone is unknown. Tenant global roles do not imply this account role. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-openai-ads-1-1-effective-role
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A matching account binding limits accidental cross-advertiser use.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.openai.com/ads/api-reference/authentication
-      configuration: From the account identity from an existing account-bound Ads credential verification matched
-        to the approved advertiser, retain only account_alias. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the account identity from an existing account-bound Ads credential verification matched to the approved
+        advertiser, retain only account_alias. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review OAuth scopes and separate handling of API keys and refresh credentials.
       trigger: Review after each role, authorization or billing change and weekly.
       failure: The complete observation differs from the approved account_alias for this subject.
-      unknown: Ambiguous multi-account contexts or an API Platform credential yield unknown. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Ambiguous multi-account contexts or an API Platform credential yield unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-openai-ads-1-2-account-alias
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Matching a separately approved amount for the specific window can reveal drift in the account spending
-      ceiling.
+    basis: Matching a separately approved amount for the specific window can reveal drift in the account spending ceiling.
     d3fend: []
     monitoring:
       source: https://developers.openai.com/ads/openapi.json
       configuration: From one dated window from the authorized invoice account’s spend-limit readback, using amount_micros
-        and the inclusive start and exclusive end dates in the account calendar, retain only amount_micros. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+        and the inclusive start and exclusive end dates in the account calendar, retain only amount_micros. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile effective enforcement, overlapping rules, campaign activation and actual invoice separately.
       trigger: Review after each role, authorization or billing change and weekly.
       failure: The complete observation differs from the approved amount_micros for this subject.
-      unknown: A missing or ambiguous window, different currency, date range or account is unknown. Only synthetic
-        amounts are used in testing. An incomplete or stale capture is UNKNOWN.
+      unknown: A missing or ambiguous window, different currency, date range or account is unknown. Only synthetic amounts
+        are used in testing. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-openai-ads-2-1-amount-micros
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Tenant approval limits whether this partner may connect.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://help.openai.com/en/articles/20001522-setting-up-chatgpt-ads-in-hubspot
       configuration: From the Business or Enterprise global admin setting for HubSpot Ads access, retain only hubspot_ads_access.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a user’s connected accounts and proposed plugin changes independently.
       trigger: Review after each role, authorization or billing change and weekly.
       failure: The complete observation differs from the approved hubspot_ads_access for this subject.
-      unknown: Unknown for other organization types or when only a user consent page is visible. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Unknown for other organization types or when only a user consent page is visible. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-openai-ads-2-2-hubspot-ads-access
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: An explicit denial before initialization constrains early measurement in consent-required deployments.
@@ -201,131 +168,123 @@ controls:
     monitoring:
       source: https://developers.openai.com/ads/measurement-pixel#control-measurement-consent
       configuration: From the ordered explicit consent and initialization calls in the released official Pixel integration
-        for one site and tag, projected to a single ordering category without identifiers, retain only initial_consent.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        for one site and tag, projected to a single ordering category without identifiers, retain only initial_consent. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review runtime withdrawal, stored consent, additional tags and recipients separately.
       trigger: Review each release, integration or consent policy change and monthly.
       failure: The complete observation differs from the approved initial_consent for this subject.
-      unknown: Missing calls, unresolved dynamic tag order or a different Pixel implementation yield unknown. Static
-        release evidence cannot show actual browser delivery. An incomplete or stale capture is UNKNOWN.
+      unknown: Missing calls, unresolved dynamic tag order or a different Pixel implementation yield unknown. Static release
+        evidence cannot show actual browser delivery. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-openai-ads-3-1-initial-consent
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Binding the sender to the intended Pixel reduces misattribution.
     d3fend: []
     monitoring:
       source: https://developers.openai.com/ads/conversions-api
-      configuration: From the intended server-side Pixel ID in a released Conversions integration config, projected
-        as one alias, retain only pixel_alias. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Review protected credential custody and existing deduplication outcomes for the paired browser and
-        server flows.
+      configuration: From the intended server-side Pixel ID in a released Conversions integration config, projected as one
+        alias, retain only pixel_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review protected credential custody and existing deduplication outcomes for the paired browser and server
+        flows.
       trigger: Review each release, integration or consent policy change and monthly.
       failure: The complete observation differs from the approved pixel_alias for this subject.
-      unknown: Pixel selection alone cannot establish deduplication, authorized transfer or delivery. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Pixel selection alone cannot establish deduplication, authorized transfer or delivery. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-openai-ads-3-2-pixel-alias
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A documented first-party source and reconciliation limit unintended audience membership.
     d3fend: []
     monitoring:
       source: https://developers.openai.com/ads/custom-audiences
-      configuration: The owner reviews the approved audience purpose, source and removal case for the selected account
-        against the signed-off case scope.
+      configuration: The owner reviews the approved audience purpose, source and removal case for the selected account against
+        the signed-off case scope.
       functional: Review retained aggregate removal results and the custodian’s independent authorization record.
       trigger: Review each release, integration or consent policy change and monthly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved audience purpose,
-        source and removal case for the selected account.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved audience purpose, source
+        and removal case for the selected account.
       unknown: Hashed audience entries cannot prove consent. No customer list is acceptable as fixture evidence.
       status: gap
   '3.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Reviewing replacement semantics limits unintended removal or retention of catalog entries.
     d3fend: []
     monitoring:
       source: https://developers.openai.com/ads/product-feeds
-      configuration: From the explicit is_full_refresh value of a reviewed product-feed submission definition for
-        the selected feed, retain only is_full_refresh. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the explicit is_full_refresh value of a reviewed product-feed submission definition for the selected
+        feed, retain only is_full_refresh. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile retained ingestion status and serving eligibility for that feed release.
       trigger: Review each release, integration or consent policy change and monthly.
       failure: The complete observation differs from the approved is_full_refresh for this subject.
-      unknown: A product-feed flag cannot establish a hotel integration’s behavior or authorization to publish. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: A product-feed flag cannot establish a hotel integration’s behavior or authorization to publish. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-openai-ads-3-4-is-full-refresh
   '3.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Explicit property binding limits data sharing to the intended integration source.
     d3fend: []
     monitoring:
       source: https://help.openai.com/en/articles/20001562-connecting-google-analytics-4-to-openai-ads-manager
-      configuration: From the selected property from the approved GA4 connection to this Ads account, retain only
-        ga4_property_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the selected property from the approved GA4 connection to this Ads account, retain only ga4_property_alias.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual retained partner grants and independent disconnection evidence.
       trigger: Review each release, integration or consent policy change and monthly.
       failure: The complete observation differs from the approved ga4_property_alias for this subject.
-      unknown: Read-only integration still discloses data. Other partners and already shared data are outside scope.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Read-only integration still discloses data. Other partners and already shared data are outside scope. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-openai-ads-3-5-ga4-property-alias
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Comparing a closed account window with independently known changes helps detect missing export evidence.
     d3fend: []
     monitoring:
       source: https://developers.openai.com/ads/api-reference/audit-logs
-      configuration: From a fully paginated account-key Ads audit export for an approved audit_log_type and closed
-        interval, retain only count. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a fully paginated account-key Ads audit export for an approved audit_log_type and closed interval,
+        retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile account audit IDs at the destination and inspect cursor continuity separately.
       trigger: Reconcile daily and after a delivery or receiver change.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Unknown for an incomplete cursor sequence, unsupported event class or OAuth-only source. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unknown for an incomplete cursor sequence, unsupported event class or OAuth-only source. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-openai-ads-4-1-audit-window-count
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A subscription binding narrows which receiver context may accept a delivery.
     d3fend: []
     monitoring:
       source: https://developers.openai.com/ads/openapi.json
-      configuration: From a retained authorized lead delivery subscription binding projected from OpenAI-Subscription-Id
-        to a single approved alias without a lead or signature, retain only subscription_alias. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a retained authorized lead delivery subscription binding projected from OpenAI-Subscription-Id to
+        a single approved alias without a lead or signature, retain only subscription_alias. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review independent receiver verification, freshness decisions, durable acknowledgement and CRM destination
         controls.
       trigger: Reconcile daily and after a delivery or receiver change.
       failure: The complete observation differs from the approved subscription_alias for this subject.
-      unknown: Header metadata alone cannot authenticate a delivery or establish safe downstream use. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Header metadata alone cannot authenticate a delivery or establish safe downstream use. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-openai-ads-4-2-subscription-alias
 guide_gaps:

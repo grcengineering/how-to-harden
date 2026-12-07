@@ -2,13 +2,10 @@ scope: Azure management-group governance, inherited RBAC and subscription Activi
 caveats:
 - Scope inheritance, exemptions and group membership can change effective authority. The Activity Log covers the management
   plane.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal outside approved Azure scope
@@ -39,110 +36,87 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: Inherited authority exceeds subscription intent
     impact: An unexpected inherited grant or exemption can widen authority over child resources.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Administrative activity outside retained evidence
     impact: Missing export coverage can leave a subscription without the approved review history.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Management-group Azure Policy assignments can affect descendants. Effects, exclusions and exemptions alter
-      evaluation.
+    basis: Management-group Azure Policy assignments can affect descendants. Effects, exclusions and exemptions alter evaluation.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://learn.microsoft.com/en-us/azure/governance/policy/overview
-      configuration: Inventory assignment aliases applicable from the named management group and compare with the
-        governance register. Record exemptions separately. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
-      functional: Review compliance evaluation for an existing child resource including the policy effect and applicable
-        exemptions.
+      configuration: Inventory assignment aliases applicable from the named management group and compare with the governance
+        register. Record exemptions separately. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Review compliance evaluation for an existing child resource including the policy effect and applicable exemptions.
       trigger: After hierarchy or policy changes and weekly.
-      failure: The complete assignment inventory differs from the approved list or a reviewed child has an unexpected
-        exemption.
-      unknown: Missing parent scope, evaluation timing or exemption data leaves the actual resource outcome unknown.
-        An incomplete or stale capture is UNKNOWN.
+      failure: The complete assignment inventory differs from the approved list or a reviewed child has an unexpected exemption.
+      unknown: Missing parent scope, evaluation timing or exemption data leaves the actual resource outcome unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-azure-1-1-inherited-policy-inventory
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Azure CLI documents inherited role assignments. Direct grants alone understate subscription access.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-list-cli
-      configuration: Review the scoped role assignment list including inherited entries and compare one principal's
-        role and scope assignment aliases with approval. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile effective access for a reviewed resource including group membership, active elevation,
-        conditions and deny assignments.
+      configuration: Review the scoped role assignment list including inherited entries and compare one principal's role and
+        scope assignment aliases with approval. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Reconcile effective access for a reviewed resource including group membership, active elevation, conditions
+        and deny assignments.
       trigger: After role or hierarchy changes and weekly.
       failure: A scoped inherited or direct assignment differs from the approved authorization record.
-      unknown: Incomplete group expansion, missing assignment conditions or unknown elevation state prevents effective
-        access assessment. An incomplete or stale capture is UNKNOWN.
+      unknown: Incomplete group expansion, missing assignment conditions or unknown elevation state prevents effective access
+        assessment. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-azure-1-2-inherited-role-inventory
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
-    basis: Azure retains the subscription Activity Log for a default period. Diagnostic settings can route it to durable
-      destinations.
+    basis: Azure retains the subscription Activity Log for a default period. Diagnostic settings can route it to durable destinations.
     d3fend: []
     monitoring:
       source: https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/activity-log
-      configuration: Review selected categories, destination scope and retention independently for each subscription.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: For one approved category and interval compare the positive source-side activity count to complete
-        retained destination records.
+      configuration: Review selected categories, destination scope and retention independently for each subscription. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: For one approved category and interval compare the positive source-side activity count to complete retained
+        destination records.
       trigger: Daily and after diagnostic setting or destination changes.
       failure: The complete retained count differs from the independently recorded source total for that interval.
-      unknown: Unknown ingestion delay, unmatched filters or a source total of zero prevents delivery assurance. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Unknown ingestion delay, unmatched filters or a source total of zero prevents delivery assurance. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-azure-2-1-audit-window-count
 guide_gaps:
-- Separate guide gap for resource data-plane diagnostic logs. Subscription Activity Log retention and export do not
-  establish collection of resource logs. https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/activity-log
+- Separate guide gap for resource data-plane diagnostic logs. Subscription Activity Log retention and export do not establish
+  collection of resource logs. https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/activity-log

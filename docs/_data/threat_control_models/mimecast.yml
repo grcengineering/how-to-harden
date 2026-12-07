@@ -1,14 +1,11 @@
 scope: Mimecast Email Security Cloud Gateway, Targeted Threat Protection, administrator access and Event Push.
 caveats:
-- Policy definitions require a matching active policy, order, scope and licensed service. Admin IP restrictions apply
-  to the console; OAuth API access has a separate boundary.
+- Policy definitions require a matching active policy, order, scope and licensed service. Admin IP restrictions apply to the
+  console; OAuth API access has a separate boundary.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Sender or administrator outside the approved trust boundary
@@ -63,84 +60,52 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: Mail follows an unintended route or trust decision
     impact: The intended gateway or transport policy misses part of the domain.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: A covered threat class receives a weaker decision
     impact: URL, attachment, internal or impersonation protections omit a class of recipients.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An unintended administrator retains access
     impact: Protection policy can change outside approved duties.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - T1078.004
+    path: [cross-3, apply-3, reach-3]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t4:
     title: A policy exception escapes review
     impact: A missing event or unreviewed exception delays response.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: MX publication points a domain at the assigned inbound gateway.
@@ -158,8 +123,7 @@ controls:
       status: pack
       technique: monitor-mimecast-1-1-mx-exchanges
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: DNS authentication definitions govern the handling of inbound SPF, DKIM and DMARC results.
@@ -173,8 +137,7 @@ controls:
       unknown: Published DNS records alone do not establish Mimecast policy or receiver actions.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Secure Delivery definitions distinguish opportunistic from required transport protection.
@@ -188,8 +151,7 @@ controls:
       unknown: An assigned TLS definition without a matching transaction leaves negotiation unknown.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: URL Protect definitions choose inspection and handling for links.
@@ -203,8 +165,7 @@ controls:
       unknown: Definition presence cannot establish policy precedence or coverage of every link.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Attachment Protect definitions choose handling for eligible attachments.
@@ -218,8 +179,7 @@ controls:
       unknown: No per-class telemetry means actual attachment coverage is unresolved.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Internal Email Protect extends protection to supported internal mail flows.
@@ -233,8 +193,7 @@ controls:
       unknown: External gateway traffic alone cannot demonstrate internal coverage.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: An Impersonation Protect definition determines what indicators and actions apply.
@@ -248,8 +207,7 @@ controls:
       unknown: Threshold settings alone do not establish detection accuracy.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Impersonation protection can be scoped to selected names and groups.
@@ -263,8 +221,7 @@ controls:
       unknown: An identity list alone gives no evidence of policy action.
       status: gap
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Advanced BEC separates monitoring from enforcement.
@@ -281,13 +238,12 @@ controls:
       status: pack
       technique: monitor-mimecast-3-3-bec-monitor-mode
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Administration roles distinguish protected and security permissions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000745394963
       configuration: Security owner reviews named roles, permission classes and assigned administrative duties.
@@ -297,13 +253,12 @@ controls:
       unknown: Counting administrators cannot show effective role permissions.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Two-step authentication requires both an authentication profile and an applicable binding.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000822265619
       configuration: Identity owner checks profile factor requirements and Application Settings precedence.
@@ -313,8 +268,7 @@ controls:
       unknown: A profile without binding or sign-in evidence leaves enforcement uncertain.
       status: gap
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Directory synchronization maintains eligible users and groups.
@@ -328,13 +282,12 @@ controls:
       unknown: A successful sync may omit destructive actions when another integration is disabled.
       status: gap
   '4.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Admin IP lists restrict console access and exclude the public API boundary.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000359768083-Account-Settings
       configuration: 'Network owner reviews approved console egress ranges, exceptions and expiry. Offline input: Account
@@ -347,8 +300,7 @@ controls:
       status: pack
       technique: monitor-mimecast-4-4-console-origin-ranges
   '4.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A backup administrator supports recovery from loss of primary access.
@@ -362,8 +314,7 @@ controls:
       unknown: Inventory cannot establish present recoverability or credential custody.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Audit events and Event Push provide separate source and receiver observations.
@@ -377,8 +328,7 @@ controls:
       unknown: A configured subscription alone cannot demonstrate delivery.
       status: gap
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Gateway policy definitions and precedence provide the inventory for periodic review.
@@ -392,8 +342,7 @@ controls:
       unknown: A policy listing does not establish quarterly review completion.
       status: gap
   '5.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: The Analysis and Response dashboard groups security observations for investigation.

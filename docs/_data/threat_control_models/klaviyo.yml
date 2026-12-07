@@ -1,15 +1,11 @@
-scope: Klaviyo account and organization roles, private integrations, remote MCP clients, profile access and sending
-  identity.
+scope: Klaviyo account and organization roles, private integrations, remote MCP clients, profile access and sending identity.
 caveats:
-- Organization and account roles are distinct. Account editions, custom-role availability, client configuration and
-  sending traffic class must match the evidence.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Organization and account roles are distinct. Account editions, custom-role availability, client configuration and sending
+  traffic class must match the evidence.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal outside its approved marketing role
@@ -88,299 +84,239 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  cross-6: [actor, entry-6]
+  reach-6: [boundary-6, asset-6]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
+  apply-6: [entry-6, boundary-6]
 threats:
   t1:
     title: Excess workforce authority
     impact: A cloud account can retain a login exception or excessive organization privileges.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Overbroad integration scope
     impact: A connected application may have wider access or receive additional event classes.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Untrusted content influences a tool decision
     impact: User-generated material in a tool result can influence an assistant operating with marketing permissions.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - AML.T0051.001
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
   t4:
     title: Unapproved export authority
     impact: A user can have permission to export subscriber data outside the approved stewardship group.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: Unreviewed account changes
     impact: An eligible account change may be absent from a review period.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
   t6:
     title: Unapproved sending identity
     impact: An inactive or incorrectly associated domain can undermine sender authentication for the intended traffic.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    path: [cross-6, apply-6, reach-6]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Klaviyo supports enforced SSO and exceptions for eligible accounts. MFA on the SSO route depends on the
-      IdP.
+    basis: Klaviyo supports enforced SSO and exceptions for eligible accounts. MFA on the SSO route depends on the IdP.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/9353860331035
-      configuration: Record the enforcement flag and approved aliases of all exceptions. Review the IdP MFA requirement
-        separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Correlate an existing login with the actual route and factor decision. Klaviyo documents paid-account
-        MFA separately at https://help.klaviyo.com/hc/en-us/articles/360026617692.
+      configuration: Record the enforcement flag and approved aliases of all exceptions. Review the IdP MFA requirement separately.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Correlate an existing login with the actual route and factor decision. Klaviyo documents paid-account MFA
+        separately at https://help.klaviyo.com/hc/en-us/articles/360026617692.
       trigger: At SSO and exception changes and weekly.
       failure: The enforced state or exception set differs from approval.
-      unknown: Unknown account eligibility or unresolved upstream MFA leaves authentication assurance unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Unknown account eligibility or unresolved upstream MFA leaves authentication assurance unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-klaviyo-1-1-sso-exceptions
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Account-level static roles grant different capabilities within a single Klaviyo account.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/115005231648
-      configuration: Capture the assigned static role for one account member. Exclude custom-role assignments from
-        this comparison. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: Capture the assigned static role for one account member. Exclude custom-role assignments from this comparison.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile role rights with retained approved activity and any separate organization grants.
       trigger: At membership changes and monthly.
       failure: The assigned static role differs from the approved role.
-      unknown: An unresolved custom or organization grant prevents an effective privilege conclusion. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An unresolved custom or organization grant prevents an effective privilege conclusion. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-klaviyo-1-2-account-role
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Organization roles span linked accounts and have a different scope from individual account roles.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/53645875708955
-      configuration: For one organization member with a predefined role, record its displayed assignment. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: For Analyst, verify its All accounts, By group or Specific account scope. Super Admin spans all
-        linked accounts. Review any separate account roles.
+      configuration: For one organization member with a predefined role, record its displayed assignment. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: For Analyst, verify its All accounts, By group or Specific account scope. Super Admin spans all linked accounts.
+        Review any separate account roles.
       trigger: When the organization links accounts or changes roles and monthly.
       failure: The predefined organization role differs from its approval.
-      unknown: A custom role or unknown account linkage leaves inherited scope unresolved. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A custom role or unknown account linkage leaves inherited scope unresolved. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-klaviyo-1-3-organization-role
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Private API keys have permissions for individual API scopes.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/7423954176283
-      configuration: For one identified private key, retain aliases for its complete granted resource and access-level
-        pairs. Discard the key itself. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
+      configuration: For one identified private key, retain aliases for its complete granted resource and access-level pairs.
+        Discard the key itself. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review the application's actual credential inventory and an existing API activity summary.
       trigger: At creation, replacement or workload change and monthly.
       failure: A resource or access level differs from the workload's approved grant.
-      unknown: Parallel credentials, incomplete scope details or ambiguous identity leave effective authority unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Parallel credentials, incomplete scope details or ambiguous identity leave effective authority unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-klaviyo-2-1-private-scopes
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The Webhooks API identifies the topics associated with a system webhook. A subscription and receiver verification
       are different controls.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.klaviyo.com/en/reference/webhooks
-      configuration: Use an existing successful complete subscription read for one system webhook. Retain only aliases
-        for its topic relationships. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
-      functional: Check retained receiver-side signature-verification evidence and the approved destination separately.
-        Exclude event bodies and signing material.
+      configuration: Use an existing successful complete subscription read for one system webhook. Retain only aliases for
+        its topic relationships. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Check retained receiver-side signature-verification evidence and the approved destination separately. Exclude
+        event bodies and signing material.
       trigger: On subscription or receiver changes and weekly.
       failure: The registered topics differ from the approved subscription.
-      unknown: An omitted relationship, incomplete topic list or unverified receiver leaves delivery assurance unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An omitted relationship, incomplete topic list or unverified receiver leaves delivery assurance unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-klaviyo-2-2-webhook-topics
   '2.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The remote MCP server supports read-only and user-generated-content tool restrictions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server
-      configuration: Project the two documented booleans from one approved remote client's resolved configuration.
-        Keep credentials and account content out of the capture. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: Project the two documented booleans from one approved remote client's resolved configuration. Keep credentials
+        and account content out of the capture. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
       functional: Review that client's granted tools, upstream OAuth access and human approval for sensitive operations.
       trigger: After client updates or authorization changes and weekly.
       failure: The read-only or user-content restriction differs from the approved client configuration.
-      unknown: Unknown defaults, an alternate client or a local-server configuration leaves the available tool surface
-        unresolved. An incomplete or stale capture is UNKNOWN.
+      unknown: Unknown defaults, an alternate client or a local-server configuration leaves the available tool surface unresolved.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-klaviyo-2-3-remote-tool-restrictions
   '3.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: For custom roles, the Profiles, lists and segments permission level governs export in that product area.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/40493034144795
-      configuration: Record the effective export capability of one eligible custom role from the documented permission
-        hierarchy. Retain no profile attributes. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: Record the effective export capability of one eligible custom role from the documented permission hierarchy.
+        Retain no profile attributes. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
       functional: Review assigned users, other roles and completion evidence for approved privacy requests separately.
       trigger: After permission changes and monthly.
       failure: Export capability on the selected role differs from the approved data-access policy.
-      unknown: A role definition alone leaves account-wide profile access and erasure outcomes unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A role definition alone leaves account-wide profile access and erasure outcomes unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-klaviyo-3-1-profile-export
   '3.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Klaviyo assigns active branded domains by send type. A warming domain may coexist during a transition.
     d3fend: []
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/115000357752
-      configuration: For one specific send type outside a transition, retain its active domain as an approved opaque
-        alias. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review retained domain-alignment results for that traffic class. Exclude addresses, headers and
-        message contents.
+      configuration: For one specific send type outside a transition, retain its active domain as an approved opaque alias.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review retained domain-alignment results for that traffic class. Exclude addresses, headers and message
+        contents.
       trigger: After DNS or traffic routing changes and weekly.
       failure: The active domain differs from the approved one for that send type.
-      unknown: Warming or unresolved DNS alignment leaves actual sending identity unknown. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Warming or unresolved DNS alignment leaves actual sending identity unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-klaviyo-3-2-active-sending-domain
   '4.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: The activity log records supported account events within its documented availability.
     d3fend: []
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/44579125790747
-      configuration: Use a complete retained view for one eligible event category and closed window. Retain its count
-        only. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Use a complete retained view for one eligible event category and closed window. Retain its count only.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare with a positive independent change count and reconcile reviewer follow-up separately.
       trigger: Daily after records have settled.
       failure: The count differs from the independent change register.
-      unknown: Unavailable history or an unsupported event class leaves review completeness unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unavailable history or an unsupported event class leaves review completeness unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-klaviyo-4-1-audit-window-count
 guide_gaps:

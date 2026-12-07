@@ -2,12 +2,9 @@ scope: Idira (CyberArk) PAM Self-Hosted, Privilege Cloud, Identity and Secrets H
   boundaries.
 caveats:
 - The guide retains the cyberark slug. Self-hosted PAM, Privilege Cloud and Identity evidence is deployment-specific.
-- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of
-  the path require separate review.
-zones:
-- Caller
-- Control boundary
-- Product
+- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of the
+  path require separate review.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity or system outside approved privileged duties
@@ -74,108 +71,69 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
 threats:
   t1:
     title: Privileged access exceeds the approved identity boundary
     impact: Administrative authority or managed account access could be misassigned.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: An infrastructure dependency weakens privileged access protection
     impact: Vault confidentiality or recovery availability may be impaired.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An application token confers unintended access to a managed secret
     impact: An application may gain unintended access to managed secrets.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - T1550.001
+    path: [cross-3, apply-3, reach-3]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
   t4:
     title: A privileged session or credential outlasts its approved use
     impact: Privileges may persist beyond the intended window.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: A privileged-access exception remains unreviewed
     impact: Unresolved drift can persist without an accountable owner.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Authentication profiles define strong authentication for their assigned populations.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://docs.cyberark.com/setup/latest/en/content/setup-space/authentication/enforce-strong-authentication.htm
       configuration: Identity owner reviews authentication profile, assignment, factors and explicit exclusions.
@@ -185,25 +143,23 @@ controls:
       unknown: Enrollment and profile assignment omit other login routes.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Safe retrieval permissions and platform policy influence whether a stored account can be displayed.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?id=kA1hj0000001WAjCAM&lang=en_US&refURL=http%3A%2F%2Fknowledgebase.paloaltonetworks.com%2FKCSArticleDetail
-      configuration: Vault owner compares direct and inherited safe permissions and applicable master-policy exceptions
-        with the approval.
+      configuration: Vault owner compares direct and inherited safe permissions and applicable master-policy exceptions with
+        the approval.
       functional: Reconcile a prior authorized account action with effective safe membership and policy.
       trigger: After membership edits and monthly.
       failure: An identity has retrieval privileges outside its approved safe.
       unknown: One permission alone cannot establish effective vault access.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Master credentials and recovery material have distinct custody requirements.
@@ -218,24 +174,21 @@ controls:
       unknown: An inventory entry cannot establish recovery availability.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Self-hosted vault hardening restricts operating-system services, firewall policy and domain dependencies.
     d3fend: []
     monitoring:
       source: https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?id=kA1hj0000000jraCAA&lang=en_US
-      configuration: Infrastructure owner compares the installed Vault host role, authorized services and applicable
-        baseline.
+      configuration: Infrastructure owner compares the installed Vault host role, authorized services and applicable baseline.
       functional: Reconcile a previous drift scan already on file with the host and approved exceptions.
       trigger: After platform changes and monthly.
       failure: An unauthorized service or network exposure is confirmed on the Vault host.
       unknown: Connector hardening evidence cannot establish Vault OS hardening.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A disaster-recovery Vault depends on successful replication of the intended primary.
@@ -249,8 +202,7 @@ controls:
       unknown: Replication alone does not establish successful promotion or client reconnection.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Privilege Cloud connector hardening depends on the connector's deployment and applied policy.
@@ -264,33 +216,31 @@ controls:
       unknown: A deployment template alone cannot attest to current host state.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Shared Services authentication for a workload is distinct from self-hosted PVWA session authentication.
     d3fend: []
     monitoring:
       source: https://live.paloaltonetworks.com/t5/idira-success-blogs/securing-rest-api-automation-with-oauth2-on-the-idira-shared/ba-p/1430426?attachment-id=18918
-      configuration: Integration owner scopes the identity, allowed authentication method, token lifetime and authorized
-        client for that deployment.
+      configuration: Integration owner scopes the identity, allowed authentication method, token lifetime and authorized client
+        for that deployment.
       functional: Match a previous workload authentication to its approved identity and grant scope.
       trigger: On client or authentication changes and monthly.
       failure: A workload authenticated with an unapproved identity or scope.
       unknown: Shared Services OAuth evidence cannot validate every self-hosted authentication method.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Provider access depends on the permissions granted on its specific safe.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://community.cyberark.com/s/article/How-to-provide-Permissions-for-Provider-user-in-PVWA
-      configuration: Safe owner compares the provider's retrieve permission and separately reconciles other grants and
-        application restrictions.
+      configuration: Safe owner compares the provider's retrieve permission and separately reconciles other grants and application
+        restrictions.
       functional: Match a prior provider retrieval decision to the approved application and safe.
       trigger: On integration or safe edits and monthly.
       failure: Retrieval permission or a confirmed retrieval exceeds the approved safe boundary.
@@ -298,8 +248,7 @@ controls:
       status: pack
       technique: monitor-cyberark-3-2-safe-retrieval
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Secrets Hub synchronization policies bind selected source secrets to a registered external store.
@@ -313,8 +262,7 @@ controls:
       unknown: Registration alone cannot establish synchronization or external access restrictions.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Platform exceptions can override PSM recording in the Master Policy.
@@ -329,8 +277,7 @@ controls:
       status: pack
       technique: monitor-cyberark-4-1-platform-recording
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: JIT approval duration and a cloud provider's session lifetime can differ.
@@ -345,16 +292,15 @@ controls:
         needs a separate CPM change record.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: CPM automatic management is an account-level setting distinct from a completed change.
     d3fend: []
     monitoring:
       source: https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?id=kA1hj0000000oclCAA&lang=en_US&refURL=http%3A%2F%2Fknowledgebase.paloaltonetworks.com%2FKCSArticleDetail
-      configuration: CPM owner compares automaticManagementEnabled under secretManagement for one selected account and
-        reviews platform cadence.
+      configuration: CPM owner compares automaticManagementEnabled under secretManagement for one selected account and reviews
+        platform cadence.
       functional: Reconcile an earlier change completion and timestamp with the expected platform interval.
       trigger: On account onboarding or platform edits and weekly.
       failure: The flag differs or an in-scope account missed its approved rotation deadline.
@@ -362,8 +308,7 @@ controls:
       status: pack
       technique: monitor-cyberark-5-1-automatic-management
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: A failed CPM change may be retried or leave management requiring operator attention.
@@ -377,8 +322,7 @@ controls:
       unknown: Retry settings alone do not establish recovery.
       status: gap
   '6.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: PTA depends on receiving eligible Vault audit events through the intended forwarding path.
@@ -392,21 +336,20 @@ controls:
       unknown: A PTA example cannot establish comprehensive SIEM or Identity event coverage.
       status: gap
   '6.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: Identity Insights summarizes MFA coverage findings and supports rechecks after remediation.
     d3fend: []
     monitoring:
       source: https://docs.cyberark.com/detect-and-respond/latest/en/content/identity/security-insights/manage-security-insights.htm
-      configuration: Identity owner reviews alert population, finding count, severity and last assessment time in the
-        selected tenant.
+      configuration: Identity owner reviews alert population, finding count, severity and last assessment time in the selected
+        tenant.
       functional: Reconcile an existing MFA finding with the remediation record and a later evaluation for the same population.
       trigger: After remediation and weekly.
       failure: An independently confirmed MFA exception remains after its remediation deadline.
-      unknown: A single summary or a recheck without matching scope cannot establish population-wide MFA enforcement.
-        A documented machine-readable findings export was unconfirmed.
+      unknown: A single summary or a recheck without matching scope cannot establish population-wide MFA enforcement. A documented
+        machine-readable findings export was unconfirmed.
       status: gap
 guide_gaps:
 - Secrets Hub target-store registration order and existing synchronization-policy reconciliation have no dedicated control.

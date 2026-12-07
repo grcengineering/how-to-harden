@@ -1,11 +1,8 @@
 scope: Teammate identity, inbox and export permissions, workspace security review and the separate REST API boundary.
 caveats:
-- Activity observations use the documented v2.5 event representation. Bind the workspace, regional API origin and event
-  ID independently. Some UI settings have no verified typed readback in this batch.
-zones:
-- Caller
-- Control boundary
-- Product
+- Activity observations use the documented v2.5 event representation. Bind the workspace, regional API origin and event ID
+  independently. Some UI settings have no verified typed readback in this batch.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Outside approved scope
@@ -44,92 +41,71 @@ nodes:
     kind: asset
     zone: Product
 edges:
-  cross-1:
-  - actor
-  - boundary-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - boundary-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - boundary-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - boundary-4
-  reach-4:
-  - boundary-4
-  - asset-4
+  cross-1: [actor, boundary-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, boundary-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, boundary-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, boundary-4]
+  reach-4: [boundary-4, asset-4]
 threats:
   t1:
     title: A teammate session survives its approval
     impact: An unmanaged or stale session may retain access to workspace conversations.
     target: asset-1
-    path:
-    - cross-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: An assignment exposes another team’s inbox
     impact: Excessive role permissions can expose conversations or workspace administration.
     target: asset-2
-    path:
-    - cross-2
-    - reach-2
-    mappings: []
+    path: [cross-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Sensitive conversation data leaves its intended scope
     impact: An export, an authorized API integration or unredacted content may expose customer data.
     target: asset-3
-    path:
-    - cross-3
-    - reach-3
-    mappings: []
+    path: [cross-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: A workspace change escapes review
     impact: A missing audit event or unresolved Health Check finding can delay investigation.
     target: asset-4
-    path:
-    - cross-4
-    - reach-4
-    mappings: []
+    path: [cross-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Required SAML directs teammates to the workspace IdP.
     d3fend: []
     monitoring:
       source: https://developers.intercom.com/docs/references/2.5/rest-api/admins/view-admin-activity-logs
-      configuration: 'The workspace owner reconciles workspace authentication methods and recovery exceptions. Vendor
-        configuration reference: https://www.intercom.com/help/en/articles/181-protect-your-account-with-2fa-google-sign-on-or-saml-sso'
+      configuration: 'The workspace owner reconciles workspace authentication methods and recovery exceptions. Vendor configuration
+        reference: https://www.intercom.com/help/en/articles/181-protect-your-account-with-2fa-google-sign-on-or-saml-sso'
       functional: Compare an IdP transaction with the historical workspace login.
       trigger: After changes to this setting and at monthly workspace review.
       failure: Investigate when an unapproved alternative sign-in route remains available or the expected event ID records
         a different action.
-      unknown: An event classification proves neither current configuration nor complete collection; a missing event
-        or unbound workspace is unknown.
+      unknown: An event classification proves neither current configuration nor complete collection; a missing event or unbound
+        workspace is unknown.
       status: pack
       technique: monitor-intercom-1-1-app-authentication-method-change
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Workspace 2FA reduces reliance on local teammate passwords.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://www.intercom.com/help/en/articles/181-protect-your-account-with-2fa-google-sign-on-or-saml-sso
       configuration: The workspace owner reconciles the local 2FA requirement and separate federated factor rules.
@@ -140,8 +116,7 @@ controls:
         scoped disposition evidence leaves effectiveness unknown.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The configured session length bounds continued teammate access.
@@ -156,13 +131,12 @@ controls:
         scoped disposition evidence leaves effectiveness unknown.
       status: gap
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Workspace restrictions constrain the origins of teammate sessions.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://www.intercom.com/help/en/articles/8931206-restricting-access-to-your-intercom-workspace-using-ip-restrictions
       configuration: The workspace owner reconciles workspace access ranges, exceptions and corporate egress ownership.
@@ -173,87 +147,82 @@ controls:
         scoped disposition evidence leaves effectiveness unknown.
       status: gap
   '1.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SCIM removal can end a teammate membership in one workspace.
     d3fend: []
     monitoring:
       source: https://developers.intercom.com/docs/references/2.5/rest-api/admins/view-admin-activity-logs
-      configuration: 'The workspace owner reconciles IdP assignment, excluded teammates and destination for reassigned
-        items. Vendor configuration reference: https://www.intercom.com/help/en/articles/5798401-system-for-cross-domain-identity-management-scim-provisioning'
+      configuration: 'The workspace owner reconciles IdP assignment, excluded teammates and destination for reassigned items.
+        Vendor configuration reference: https://www.intercom.com/help/en/articles/5798401-system-for-cross-domain-identity-management-scim-provisioning'
       functional: Compare the IdP departure with the corresponding workspace removal.
       trigger: After changes to this setting and at monthly workspace review.
-      failure: Investigate when a departed teammate retains an unapproved membership or the expected event ID records
-        a different action.
-      unknown: An event classification proves neither current configuration nor complete collection; a missing event
-        or unbound workspace is unknown.
+      failure: Investigate when a departed teammate retains an unapproved membership or the expected event ID records a different
+        action.
+      unknown: An event classification proves neither current configuration nor complete collection; a missing event or unbound
+        workspace is unknown.
       status: pack
       technique: monitor-intercom-1-5-admin-deprovisioned
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Teammate roles constrain workspace permissions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developers.intercom.com/docs/references/2.5/rest-api/admins/view-admin-activity-logs
       configuration: 'The workspace owner reconciles the role definition and assigned teammate roster. Vendor configuration
         reference: https://www.intercom.com/help/en/articles/176-teammate-permissions-how-to-control-workspace-access'
       functional: Compare a prior role change with the approved permission amendment.
       trigger: After changes to this setting and at monthly workspace review.
-      failure: Investigate when a role retains capabilities outside its approved duties or the expected event ID records
-        a different action.
-      unknown: An event classification proves neither current configuration nor complete collection; a missing event
-        or unbound workspace is unknown.
+      failure: Investigate when a role retains capabilities outside its approved duties or the expected event ID records a
+        different action.
+      unknown: An event classification proves neither current configuration nor complete collection; a missing event or unbound
+        workspace is unknown.
       status: pack
       technique: monitor-intercom-2-1-role-change
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Conversation access settings limit which inbox conversations a teammate can see.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developers.intercom.com/docs/references/2.5/rest-api/admins/view-admin-activity-logs
       configuration: 'The workspace owner reconciles team and teammate conversation access settings. Vendor configuration
         reference: https://www.intercom.com/help/en/articles/4707721-limit-teammates-access-to-conversations'
       functional: Compare an existing inbox access change with the intended assignment.
       trigger: After changes to this setting and at monthly workspace review.
-      failure: Investigate when a teammate retains access to an unauthorized inbox or the expected event ID records a
-        different action.
-      unknown: An event classification proves neither current configuration nor complete collection; a missing event
-        or unbound workspace is unknown.
+      failure: Investigate when a teammate retains access to an unauthorized inbox or the expected event ID records a different
+        action.
+      unknown: An event classification proves neither current configuration nor complete collection; a missing event or unbound
+        workspace is unknown.
       status: pack
       technique: monitor-intercom-2-2-inbox-access-change
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Limiting administration reduces the population able to change workspace security.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developers.intercom.com/docs/references/2.5/rest-api/admins/view-admin-activity-logs
-      configuration: 'The workspace owner reconciles workspace administration permissions and accountable assignment
-        owners. Vendor configuration reference: https://www.intercom.com/help/en/articles/176-teammate-permissions-how-to-control-workspace-access'
+      configuration: 'The workspace owner reconciles workspace administration permissions and accountable assignment owners.
+        Vendor configuration reference: https://www.intercom.com/help/en/articles/176-teammate-permissions-how-to-control-workspace-access'
       functional: Compare a recorded permission change with the approver and resulting assignment.
       trigger: After changes to this setting and at monthly workspace review.
-      failure: Investigate when workspace administration is granted without approval or the expected event ID records
-        a different action.
-      unknown: An event classification proves neither current configuration nor complete collection; a missing event
-        or unbound workspace is unknown.
+      failure: Investigate when workspace administration is granted without approval or the expected event ID records a different
+        action.
+      unknown: An event classification proves neither current configuration nor complete collection; a missing event or unbound
+        workspace is unknown.
       status: pack
       technique: monitor-intercom-2-3-admin-permission-change
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Export permissions constrain who can copy workspace data.
@@ -266,21 +235,20 @@ controls:
       trigger: After changes to this setting and at monthly workspace review.
       failure: Investigate when an export occurred outside the approved purpose or the expected event ID records a different
         action.
-      unknown: An event classification proves neither current configuration nor complete collection; a missing event
-        or unbound workspace is unknown.
+      unknown: An event classification proves neither current configuration nor complete collection; a missing event or unbound
+        workspace is unknown.
       status: pack
       technique: monitor-intercom-3-1-app-data-export
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Redaction rules can remove covered sensitive text from supported conversation surfaces.
     d3fend: []
     monitoring:
       source: https://www.intercom.com/help/en/articles/13925174-redacting-sensitive-data-in-conversations-with-custom-rules
-      configuration: The workspace owner reconciles enabled custom patterns, PAN setting and supported channels without
-        recording sample values.
+      configuration: The workspace owner reconciles enabled custom patterns, PAN setting and supported channels without recording
+        sample values.
       functional: Compare a redacted production-history record with its applicable rule using only disposition metadata.
       trigger: After changes to this setting and at monthly workspace review.
       failure: Investigate when a covered pattern remains readable in a reviewed conversation.
@@ -288,8 +256,7 @@ controls:
         scoped disposition evidence leaves effectiveness unknown.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: A reviewable login record supports investigations of teammate activity.
@@ -300,15 +267,14 @@ controls:
         reference: https://www.intercom.com/help/en/articles/4667982-review-actions-taken-in-your-workspace-with-teammate-activity-logs'
       functional: Compare an independently identified login with the captured audit event.
       trigger: After changes to this setting and at monthly workspace review.
-      failure: Investigate when a known login is absent from a complete review interval or the expected event ID records
-        a different action.
-      unknown: An event classification proves neither current configuration nor complete collection; a missing event
-        or unbound workspace is unknown.
+      failure: Investigate when a known login is absent from a complete review interval or the expected event ID records a
+        different action.
+      unknown: An event classification proves neither current configuration nor complete collection; a missing event or unbound
+        workspace is unknown.
       status: pack
       technique: monitor-intercom-4-1-admin-login-success
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Health Check flags workspace settings requiring owner investigation.
@@ -323,13 +289,12 @@ controls:
         scoped disposition evidence leaves effectiveness unknown.
       status: gap
   '5.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A populated API allowlist limits the origins from which authorized integrations can read workspace data.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://www.intercom.com/help/en/articles/13941009-restrict-rest-api-access-by-ip-allowlist
       configuration: The workspace owner reconciles the REST API restriction and nonempty approved address list separately
@@ -341,5 +306,5 @@ controls:
         scoped disposition evidence leaves effectiveness unknown.
       status: gap
 guide_gaps:
-- SCIM removal deletes membership in one workspace and may reassign conversations. The guide has no separate control
-  for reviewing the destination of reassigned items.
+- SCIM removal deletes membership in one workspace and may reassign conversations. The guide has no separate control for reviewing
+  the destination of reassigned items.

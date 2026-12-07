@@ -2,10 +2,7 @@ scope: Commercial Acrobat Sign account and group policy, recipient verification 
 caveats:
 - The readback pack is scoped to NA1. Receiver provenance and account/shard ownership must be established by the evidence
   custodian. Government deployments are outside this model.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Person outside agreement authority
@@ -60,109 +57,75 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: An admin can change unrelated group policy
     impact: Excess authority can change signing requirements for another group.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: The signing link reaches the wrong recipient
     impact: An insufficient check can attribute a signature to the wrong individual.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A completed document has a weak access boundary
     impact: An unintended viewer can read sensitive agreement content.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: A status observation is attached to the wrong case
     impact: Misattributed evidence can conceal the agreement’s actual state.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Product authority determines who can administer an account or group.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://learn.microsoft.com/en-us/connectors/adobesign/#usergroupinfov6
-      configuration: 'The Sign administrator compares the dated authority roster to the delegation register. For one
-        user and group retain the Adobe-published GetAllUserGroups result and explicit userId from its trusted request.
-        Vendor configuration reference: https://helpx.adobe.com/sign/web/administers/user-management/user-authority-levels-setting.html'
+      configuration: 'The Sign administrator compares the dated authority roster to the delegation register. For one user
+        and group retain the Adobe-published GetAllUserGroups result and explicit userId from its trusted request. Vendor
+        configuration reference: https://helpx.adobe.com/sign/web/administers/user-management/user-authority-levels-setting.html'
       functional: Match an existing settings change to the administrator’s group authority at that time.
       trigger: At delegation changes and quarterly.
-      failure: The matched group-admin flag differs from the approved delegation, or the separate account-level review
-        identifies excessive authority.
-      unknown: Group membership alone cannot establish account administration, cross-group reporting scope or subsequent
-        changes. License assignment omits Sign authority.
+      failure: The matched group-admin flag differs from the approved delegation, or the separate account-level review identifies
+        excessive authority.
+      unknown: Group membership alone cannot establish account administration, cross-group reporting scope or subsequent changes.
+        License assignment omits Sign authority.
       status: pack
       technique: monitor-adobe-acrobat-sign-1-1-group-authority
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Requiring the approved recipient method limits reliance on possession of a signing link.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developer.adobe.com/acrobat-sign/docs/overview/acrobat_sign_events/webhookpayloadoverview
       configuration: The group owner records the applicable recipient policy. Compare a minimized trusted agreement-created
@@ -170,48 +133,45 @@ controls:
       functional: Review existing agreement history for completion of the identity challenge by the intended recipient.
       trigger: At sending-policy edits and per sensitive case.
       failure: The observed signing method differs from the independent recipient requirement.
-      unknown: A creation event cannot prove challenge completion. Omitted participant detail and unsupported method
-        values are unknown.
+      unknown: A creation event cannot prove challenge completion. Omitted participant detail and unsupported method values
+        are unknown.
       status: pack
       technique: monitor-adobe-acrobat-sign-1-2-recipient-method
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Content Protection governs subsequent agreement views.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://helpx.adobe.com/sign/web/settings-configuration/send-settings/content-protection.html
-      configuration: The group administrator reviews inherited and explicit content protection and the completed-view
-        method for the recipient class.
+      configuration: The group administrator reviews inherited and explicit content protection and the completed-view method
+        for the recipient class.
       functional: Inspect retained completed-view evidence for a matching recipient and agreement, including the alternative
         verification method for Government ID or KBA.
       trigger: On policy changes and after completion of sensitive agreements.
       failure: The applicable completed-view policy allows access outside the approved recipient requirement.
-      unknown: Signing authentication does not establish protection of later views. A typed readback of completed-view
-        enforcement was not verified.
+      unknown: Signing authentication does not establish protection of later views. A typed readback of completed-view enforcement
+        was not verified.
       status: gap
   '1.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: The exact agreement ID binds a status observation to the intended case.
     d3fend: []
     monitoring:
       source: https://developer.adobe.com/acrobat-sign/docs/overview/developer_guide/apiusage
-      configuration: The case owner authorizes one agreement and verifies commercial shard provenance and agreement_read
-        scope before retaining the redacted readback.
+      configuration: The case owner authorizes one agreement and verifies commercial shard provenance and agreement_read scope
+        before retaining the redacted readback.
       functional: Reconcile its observed status with the case timeline and separately review the agreement’s Audit Report
         if needed.
       trigger: At case closure and during evidence review.
       failure: The identified agreement status contradicts the independently recorded case state.
-      unknown: Wrong shard or absent ID leaves the sample unknown. Status omits the contents and integrity of the Audit
-        Report.
+      unknown: Wrong shard or absent ID leaves the sample unknown. Status omits the contents and integrity of the Audit Report.
       status: pack
       technique: monitor-adobe-acrobat-sign-1-4-agreement-status
 guide_gaps:
-- Account Settings Activity Audit covers configuration history separately from individual agreement audit reports. The
-  guide has no separately numbered review of that history.
+- Account Settings Activity Audit covers configuration history separately from individual agreement audit reports. The guide
+  has no separately numbered review of that history.

@@ -1,255 +1,328 @@
-scope: "Managed Notion workspaces, Enterprise provisioning and audit, teamspaces, public pages and connected applications."
+scope: Managed Notion workspaces, Enterprise provisioning and audit, teamspaces, public pages and connected applications.
 caveats:
-  - "SCIM evidence is workspace-scoped on Enterprise. An integration sees pages available to it. Content-report status requires an Enterprise organization enrolled in the beta, content-analytics:read, and API version 2026-06-01. Omit signed download links."
-  - "The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration and independent outcome. A pack verdict covers only its named capture."
-zones: ["Caller","Workspace boundary","Work content"]
+- SCIM evidence is workspace-scoped on Enterprise. An integration sees pages available to it. Content-report status requires
+  an Enterprise organization enrolled in the beta, content-analytics:read, and API version 2026-06-01. Omit signed download
+  links.
+- The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration
+  and independent outcome. A pack verdict covers only its named capture.
+zones: [Caller, Workspace boundary, Work content]
 nodes:
-  actor: {label: "Outside approval", kind: actor, zone: "Caller"}
-  login: {label: "Workspace sign-in", kind: entry, zone: "Workspace boundary"}
-  member: {label: "Workspace identity", kind: identity, zone: "Workspace boundary"}
-  roles: {label: "Owner authority", kind: boundary, zone: "Workspace boundary"}
-  share: {label: "Page audience", kind: boundary, zone: "Workspace boundary"}
-  app: {label: "Connection or agent", kind: service, zone: "Workspace boundary"}
-  page: {label: "Workspace pages", kind: asset, zone: "Work content"}
-  settings: {label: "Workspace settings", kind: asset, zone: "Work content"}
+  actor:
+    label: Outside approval
+    kind: actor
+    zone: Caller
+  login:
+    label: Workspace sign-in
+    kind: entry
+    zone: Workspace boundary
+  member:
+    label: Workspace identity
+    kind: identity
+    zone: Workspace boundary
+  roles:
+    label: Owner authority
+    kind: boundary
+    zone: Workspace boundary
+  share:
+    label: Page audience
+    kind: boundary
+    zone: Workspace boundary
+  app:
+    label: Connection or agent
+    kind: service
+    zone: Workspace boundary
+  page:
+    label: Workspace pages
+    kind: asset
+    zone: Work content
+  settings:
+    label: Workspace settings
+    kind: asset
+    zone: Work content
 edges:
-  actor-login: ["actor","login"]
-  login-member: ["login","member"]
-  member-page: ["member","page"]
-  actor-member: ["actor","member"]
-  member-roles: ["member","roles"]
-  roles-settings: ["roles","settings"]
-  actor-share: ["actor","share"]
-  share-page: ["share","page"]
-  actor-app: ["actor","app"]
-  app-page: ["app","page"]
+  actor-login: [actor, login]
+  login-member: [login, member]
+  member-page: [member, page]
+  actor-member: [actor, member]
+  member-roles: [member, roles]
+  roles-settings: [roles, settings]
+  actor-share: [actor, share]
+  share-page: [share, page]
+  actor-app: [actor, app]
+  app-page: [app, page]
 threats:
   t1:
-    title: "Retained workspace access"
-    impact: "A person outside the managed workforce can retain access to pages through workspace membership."
+    title: Retained workspace access
+    impact: A person outside the managed workforce can retain access to pages through workspace membership.
     target: page
-    path: ["actor-login","login-member","member-page"]
-    mappings: ["T1078.004"]
+    path: [actor-login, login-member, member-page]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
-    title: "Excess owner authority"
-    impact: "An identity with unintended workspace authority can change sensitive workspace settings."
+    title: Excess owner authority
+    impact: An identity with unintended workspace authority can change sensitive workspace settings.
     target: settings
-    path: ["actor-member","member-roles","roles-settings"]
-    mappings: ["T1078.004"]
+    path: [actor-member, member-roles, roles-settings]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t3:
-    title: "Unapproved page disclosure"
-    impact: "A public link, export or external teamspace audience can expose restricted page content."
+    title: Unapproved page disclosure
+    impact: A public link, export or external teamspace audience can expose restricted page content.
     target: page
-    path: ["actor-share","share-page"]
-    mappings: ["T1213"]
+    path: [actor-share, share-page]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
   t4:
-    title: "Connected processor outside approval"
-    impact: "A connection or agent can process pages made available to its user or integration identity."
+    title: Connected processor outside approval
+    impact: A connection or agent can process pages made available to its user or integration identity.
     target: page
-    path: ["actor-app","app-page"]
-    mappings: []
+    path: [actor-app, app-page]
+    attack: []
+    atlas: []
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
-    basis: "Configured SAML provides a managed sign-in route for the verified domain."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    basis: Configured SAML provides a managed sign-in route for the verified domain.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://www.notion.com/help/saml-sso-configuration
-      configuration: "Record the IdP, verified domains and workspace SAML configuration."
-      functional: "Match an existing workspace member login to its IdP result."
-      trigger: "On domain or identity-provider changes."
-      failure: "An unapproved provider or domain is trusted."
-      unknown: "A successful SAML login cannot demonstrate that SAML is required."
+      configuration: Record the IdP, verified domains and workspace SAML configuration.
+      functional: Match an existing workspace member login to its IdP result.
+      trigger: On domain or identity-provider changes.
+      failure: An unapproved provider or domain is trusted.
+      unknown: A successful SAML login cannot demonstrate that SAML is required.
       status: gap
   '1.2':
     at: [login]
-    coverage: {t1: limits}
-    basis: "Enforcing SAML restricts login alternatives for the covered population."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    basis: Enforcing SAML restricts login alternatives for the covered population.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://www.notion.com/help/saml-sso-configuration
-      configuration: "Review enforcement separately from configuration and identify guest and recovery routes."
-      functional: "Review the sign-in method for a member subject to enforcement and record exceptions separately."
-      trigger: "On enforcement or exception changes."
-      failure: "A covered member retains a prohibited native route."
-      unknown: "A guest or recovery login cannot attest the ordinary member policy."
+      configuration: Review enforcement separately from configuration and identify guest and recovery routes.
+      functional: Review the sign-in method for a member subject to enforcement and record exceptions separately.
+      trigger: On enforcement or exception changes.
+      failure: A covered member retains a prohibited native route.
+      unknown: A guest or recovery login cannot attest the ordinary member policy.
       status: gap
   '1.3':
     at: [member]
-    coverage: {t1: limits}
-    basis: "SCIM can deactivate a managed user in the target workspace."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t1: limits
+    basis: SCIM can deactivate a managed user in the target workspace.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://www.notion.com/help/provision-users-and-groups-with-scim
-      configuration: "Review the active flag for an independently identified leaver in the correct workspace's SCIM response."
-      functional: "Match a prior IdP lifecycle change with the product disposition and timestamp."
-      trigger: "On departure and SCIM integration changes."
-      failure: "The expected deactivated user remains active."
-      unknown: "A missing user, wrong workspace or guest outside provisioning gives no state verdict."
+      configuration: Review the active flag for an independently identified leaver in the correct workspace's SCIM response.
+      functional: Match a prior IdP lifecycle change with the product disposition and timestamp.
+      trigger: On departure and SCIM integration changes.
+      failure: The expected deactivated user remains active.
+      unknown: A missing user, wrong workspace or guest outside provisioning gives no state verdict.
       status: pack
       technique: monitor-notion-1-3-leaver-state
   '2.1':
     at: [member]
-    coverage: {t1: limits}
-    basis: "Workspace membership differs from a guest invitation to a page."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t1: limits
+    basis: Workspace membership differs from a guest invitation to a page.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://www.notion.com/help/provision-users-and-groups-with-scim
-      configuration: "Compare the selected authorized member's active SCIM state and workspace role with their expected assignment."
-      functional: "Reconcile a dated workspace join or removal with their subsequent access review."
-      trigger: "On onboarding, transfer and access review."
-      failure: "The approved ordinary active member has a different role or state."
-      unknown: "SCIM membership does not enumerate every page guest or external share."
+      configuration: Compare the selected authorized member's active SCIM state and workspace role with their expected assignment.
+      functional: Reconcile a dated workspace join or removal with their subsequent access review.
+      trigger: On onboarding, transfer and access review.
+      failure: The approved ordinary active member has a different role or state.
+      unknown: SCIM membership does not enumerate every page guest or external share.
       status: pack
       technique: monitor-notion-2-1-member-state
   '2.2':
     at: [share]
-    coverage: {t3: limits}
-    basis: "Teamspace access and membership govern which workspace members can discover or enter it."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t3: limits
+    basis: Teamspace access and membership govern which workspace members can discover or enter it.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://www.notion.com/help/intro-to-teamspaces
-      configuration: "Review open, closed or private status and inherited page permissions with the teamspace owner."
-      functional: "Review a prior page-access outcome against teamspace membership and any direct grant."
-      trigger: "After teamspace or page sharing changes."
-      failure: "An effective teamspace audience exceeds approval."
-      unknown: "A private teamspace does not rule out explicit sharing on a page."
+      configuration: Review open, closed or private status and inherited page permissions with the teamspace owner.
+      functional: Review a prior page-access outcome against teamspace membership and any direct grant.
+      trigger: After teamspace or page sharing changes.
+      failure: An effective teamspace audience exceeds approval.
+      unknown: A private teamspace does not rule out explicit sharing on a page.
       status: gap
   '2.3':
     at: [roles]
-    coverage: {t2: limits}
-    basis: "The SCIM Notion role extension distinguishes ordinary members, membership admins and owners."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t2: limits
+    basis: The SCIM Notion role extension distinguishes ordinary members, membership admins and owners.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://www.notion.com/help/provision-users-and-groups-with-scim
-      configuration: "Check the selected active user's workspace role against an independently approved ordinary membership."
-      functional: "Match any prior delegation change to the owner register and its authorization."
-      trigger: "On role change and quarterly owner review."
-      failure: "The named ordinary member holds a different workspace role."
-      unknown: "A general users listing with no role extension cannot establish owner status."
+      configuration: Check the selected active user's workspace role against an independently approved ordinary membership.
+      functional: Match any prior delegation change to the owner register and its authorization.
+      trigger: On role change and quarterly owner review.
+      failure: The named ordinary member holds a different workspace role.
+      unknown: A general users listing with no role extension cannot establish owner status.
       status: pack
       technique: monitor-notion-2-3-workspace-role
   '3.1':
     at: [share]
-    coverage: {t3: limits}
-    basis: "Workspace sharing settings and individual public page state govern distinct audiences."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    basis: Workspace sharing settings and individual public page state govern distinct audiences.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://developers.notion.com/reference/page
-      configuration: "For a page requiring no public publication, inspect its public_url property and record workspace sharing settings separately."
-      functional: "Review a dated publication or unpublication and subsequent sharing state. Exclude page contents and link values from reports."
-      trigger: "On page publication, ownership or policy changes."
-      failure: "The identified page returns a public URL against its private baseline."
-      unknown: "An absent property, inaccessible page or null URL cannot resolve guest or direct page permissions."
+      configuration: For a page requiring no public publication, inspect its public_url property and record workspace sharing
+        settings separately.
+      functional: Review a dated publication or unpublication and subsequent sharing state. Exclude page contents and link
+        values from reports.
+      trigger: On page publication, ownership or policy changes.
+      failure: The identified page returns a public URL against its private baseline.
+      unknown: An absent property, inaccessible page or null URL cannot resolve guest or direct page permissions.
       status: pack
       technique: monitor-notion-3-1-page-publication
   '3.2':
     at: [share]
-    coverage: {t3: limits}
-    basis: "Disabling transfer or duplication across workspaces limits a specific content movement route."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    basis: Disabling transfer or duplication across workspaces limits a specific content movement route.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://www.notion.com/help/guides/notion-enterprise-security-provisions
-      configuration: "Record workspace transfer and duplication restrictions and the approved exceptions."
-      functional: "Review a previous cross-workspace decision against the source workspace and user class."
-      trigger: "On transfer-policy or workspace changes."
-      failure: "Cross-workspace movement remains enabled outside approval."
-      unknown: "The restriction does not establish removal of earlier duplicates."
+      configuration: Record workspace transfer and duplication restrictions and the approved exceptions.
+      functional: Review a previous cross-workspace decision against the source workspace and user class.
+      trigger: On transfer-policy or workspace changes.
+      failure: Cross-workspace movement remains enabled outside approval.
+      unknown: The restriction does not establish removal of earlier duplicates.
       status: gap
   '3.3':
     at: [share]
-    coverage: {t3: limits}
-    basis: "Disabling workspace exports can constrain the covered export operation."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    basis: Disabling workspace exports can constrain the covered export operation.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://www.notion.com/help/guides/notion-enterprise-security-provisions
-      configuration: "Review export controls, owner exceptions and the protected workspace scope."
-      functional: "Reconcile a previous export request with the applicable decision and requesting role."
-      trigger: "On export-policy or owner changes."
-      failure: "A prohibited export remains available for a covered role."
-      unknown: "An export setting does not establish that prior archives were destroyed."
+      configuration: Review export controls, owner exceptions and the protected workspace scope.
+      functional: Reconcile a previous export request with the applicable decision and requesting role.
+      trigger: On export-policy or owner changes.
+      failure: A prohibited export remains available for a covered role.
+      unknown: An export setting does not establish that prior archives were destroyed.
       status: gap
   '3.4':
     at: [share]
-    coverage: {t3: detects}
-    basis: "An entitled DLP integration can surface supported sensitive-content events for review."
+    coverage:
+      t3: detects
+    basis: An entitled DLP integration can surface supported sensitive-content events for review.
     d3fend: []
     monitoring:
       source: https://www.notion.com/help/guides/notion-enterprise-security-provisions
-      configuration: "Record authorized provider, account connection, supported event types and reviewer assignment."
-      functional: "Match a known redacted provider finding with a dated Notion page action and remediation."
-      trigger: "On DLP provider changes and each delivery review."
-      failure: "A known in-scope finding is absent from a complete provider interval or lacks required disposition."
-      unknown: "No matches or incomplete connector scope cannot establish clean content."
+      configuration: Record authorized provider, account connection, supported event types and reviewer assignment.
+      functional: Match a known redacted provider finding with a dated Notion page action and remediation.
+      trigger: On DLP provider changes and each delivery review.
+      failure: A known in-scope finding is absent from a complete provider interval or lacks required disposition.
+      unknown: No matches or incomplete connector scope cannot establish clean content.
       status: gap
   '3.5':
     at: [app]
-    coverage: {t4: limits}
-    basis: "Workspace AI settings govern the supported capabilities available to the selected audience."
-    d3fend: ["D3-APA"]
+    coverage:
+      t4: limits
+    basis: Workspace AI settings govern the supported capabilities available to the selected audience.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://www.notion.com/help/notion-ai-faqs
-      configuration: "Review enabled AI features and data handling settings for the workspace and plan."
-      functional: "Review prior feature availability for an in-scope user without retaining prompts or content."
-      trigger: "On AI entitlement or policy changes."
-      failure: "A prohibited capability remains available to the selected population."
-      unknown: "An AI setting alone cannot prove a specific retrieval or processor outcome."
+      configuration: Review enabled AI features and data handling settings for the workspace and plan.
+      functional: Review prior feature availability for an in-scope user without retaining prompts or content.
+      trigger: On AI entitlement or policy changes.
+      failure: A prohibited capability remains available to the selected population.
+      unknown: An AI setting alone cannot prove a specific retrieval or processor outcome.
       status: gap
   '3.6':
     at: [app]
-    coverage: {t4: limits}
-    basis: "MCP and agent connections operate with the connecting identity's access; tool confirmation depends on the client."
-    d3fend: ["D3-APA"]
+    coverage:
+      t4: limits
+    basis: MCP and agent connections operate with the connecting identity's access; tool confirmation depends on the client.
+    d3fend:
+    - id: D3-APA
     monitoring:
       source: https://www.notion.com/help/notion-mcp
-      configuration: "Record approved connections, users, client and write-confirmation settings."
-      functional: "Reconcile an existing connection or authorized tool action with the intended client and user grant."
-      trigger: "After client registration or consent changes."
-      failure: "A connected client has an unapproved grant or required confirmation is disabled."
-      unknown: "A workspace preference cannot establish confirmation in every MCP client."
+      configuration: Record approved connections, users, client and write-confirmation settings.
+      functional: Reconcile an existing connection or authorized tool action with the intended client and user grant.
+      trigger: After client registration or consent changes.
+      failure: A connected client has an unapproved grant or required confirmation is disabled.
+      unknown: A workspace preference cannot establish confirmation in every MCP client.
       status: gap
   '3.7':
     at: [app]
-    coverage: {t4: limits}
-    basis: "Connections have an integration identity and can access content shared with that identity."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t4: limits
+    basis: Connections have an integration identity and can access content shared with that identity.
+    d3fend:
+    - id: D3-UAP
     monitoring:
       source: https://developers.notion.com/reference/get-self
-      configuration: "Match the captured bot identity and workspace to the approved connection register, then review shared pages and capabilities independently."
-      functional: "Compare a prior authorized page operation with the integration's assigned content."
-      trigger: "After connection install, page grant or retirement."
-      failure: "The named workspace reports a bot different from the approved connection identity."
-      unknown: "Identity alone cannot establish capability scopes or the full page audience."
+      configuration: Match the captured bot identity and workspace to the approved connection register, then review shared
+        pages and capabilities independently.
+      functional: Compare a prior authorized page operation with the integration's assigned content.
+      trigger: After connection install, page grant or retirement.
+      failure: The named workspace reports a bot different from the approved connection identity.
+      unknown: Identity alone cannot establish capability scopes or the full page audience.
       status: pack
       technique: monitor-notion-3-7-connection-identity
   '4.1':
     at: [roles]
-    coverage: {t2: detects}
-    basis: "Enterprise organization owners can review recorded workspace administrative events."
+    coverage:
+      t2: detects
+    basis: Enterprise organization owners can review recorded workspace administrative events.
     d3fend: []
     monitoring:
       source: https://www.notion.com/help/audit-log
-      configuration: "Record workspace, reader privileges, event categories and available audit period."
-      functional: "Match a known owner action to its audit entry and downstream delivery record."
-      trigger: "On sink changes and each audit review."
-      failure: "A supported owner action is missing from a complete retained interval."
-      unknown: "Analytics page views or an incomplete export cannot establish audit loss."
+      configuration: Record workspace, reader privileges, event categories and available audit period.
+      functional: Match a known owner action to its audit entry and downstream delivery record.
+      trigger: On sink changes and each audit review.
+      failure: A supported owner action is missing from a complete retained interval.
+      unknown: Analytics page views or an incomplete export cannot establish audit loss.
       status: gap
   '4.2':
     at: [page]
-    coverage: {t3: detects}
-    basis: "Workspace analytics can identify page usage that warrants review against its intended audience."
+    coverage:
+      t3: detects
+    basis: Workspace analytics can identify page usage that warrants review against its intended audience.
     d3fend: []
     monitoring:
       source: https://developers.notion.com/reference/admin/get-content-pages-analytics-report
-      configuration: "Confirm Enterprise beta availability, the organization owner’s content-analytics:read grant, workspace and intended reporting interval."
-      functional: "Inspect metadata for one previously requested content-pages report. Reconcile page activity with the owner separately. Discard the signed download URL and all page and viewer data."
-      trigger: "At the periodic content review and after audience changes."
-      failure: "The expected report explicitly failed generation. An observed audience inconsistent with approval is a separate review finding."
-      unknown: "Pending, expired, empty, wrong-period and inaccessible reports cannot support review. Aggregate activity does not prove individual authorization."
+      configuration: Confirm Enterprise beta availability, the organization owner’s content-analytics:read grant, workspace
+        and intended reporting interval.
+      functional: Inspect metadata for one previously requested content-pages report. Reconcile page activity with the owner
+        separately. Discard the signed download URL and all page and viewer data.
+      trigger: At the periodic content review and after audience changes.
+      failure: The expected report explicitly failed generation. An observed audience inconsistent with approval is a separate
+        review finding.
+      unknown: Pending, expired, empty, wrong-period and inaccessible reports cannot support review. Aggregate activity does
+        not prove individual authorization.
       status: pack
       technique: monitor-notion-4-2-content-report
 guide_gaps:
-  - "Enterprise Admin API legal holds and their independent scoping are outside the published numbered controls. Analytics report status cannot verify legal hold enforcement."
-  - "An integration identity check cannot enumerate all pages granted to it. No separate numbered periodic grant-expiry control is present."
+- Enterprise Admin API legal holds and their independent scoping are outside the published numbered controls. Analytics report
+  status cannot verify legal hold enforcement.
+- An integration identity check cannot enumerate all pages granted to it. No separate numbered periodic grant-expiry control
+  is present.

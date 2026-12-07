@@ -1,13 +1,10 @@
 scope: Krisp team domains and meeting sharing, with Contact Center retention scoped to its supported call products.
 caveats:
 - Meeting sharing, Contact Center call storage and team audit visibility are separate product surfaces.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Team member or meeting recipient
@@ -38,117 +35,93 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: Unapproved domains are associated with the team
     impact: Unintended domain association weakens the organization's membership boundary.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: Retained or shared meeting information exceeds approval
     impact: Stored call artifacts or shared meeting material can remain available to an unintended audience.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A verified domain establishes ownership for the selected team.
     d3fend: []
     monitoring:
       source: https://help.krisp.ai/hc/en-us/articles/6104366488220-Verify-your-domain
-      configuration: From the complete set of verified domains shown to the team administrator, replaced with case
-        aliases, retain only verified_domains. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the complete set of verified domains shown to the team administrator, replaced with case aliases,
+        retain only verified_domains. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual team enrollment and membership separately.
       trigger: Review monthly and after team ownership changes.
       failure: The complete observation differs from the approved verified_domains for this subject.
-      unknown: A pending verification or missing domain entry leaves the comparison incomplete. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A pending verification or missing domain entry leaves the comparison incomplete. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-krisp-1-1-verified-domains
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Krisp configures transcript, screen recording and entire-call deletion independently.
     d3fend: []
     monitoring:
       source: https://help.krisp.ai/hc/en-us/articles/29322678567068-Manage-call-data-and-content-for-your-team
-      configuration: From the finite screen recording retention selected in the Contact Center team's Call Content
-        settings for Speech Analytics, retain only screen_days. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review separate transcript and whole-call rules and existing deletion metadata for material past
-        retention.
+      configuration: From the finite screen recording retention selected in the Contact Center team's Call Content settings
+        for Speech Analytics, retain only screen_days. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review separate transcript and whole-call rules and existing deletion metadata for material past retention.
       trigger: Review monthly and after sharing or retention changes.
       failure: The complete observation differs from the approved screen_days for this subject.
-      unknown: An unsupported product, unrecognized duration or missing deletion history leaves effective deletion
-        unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: An unsupported product, unrecognized duration or missing deletion history leaves effective deletion unknown.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-krisp-2-1-screen-days
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The link audience and explicit meeting invitations both influence access.
     d3fend: []
     monitoring:
       source: https://help.krisp.ai/hc/en-us/articles/30666838645660-Share-your-meetings
-      configuration: From the Invite only selection for one identified meeting in its sharing settings, without invitee
-        details, retain only invite_only. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Invite only selection for one identified meeting in its sharing settings, without invitee details,
+        retain only invite_only. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile named recipients and automatic shares independently with the approved audience.
       trigger: Review monthly and after sharing or retention changes.
       failure: The complete observation differs from the approved invite_only for this subject.
-      unknown: A restricted link does not resolve earlier explicit grants or calendar sharing. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A restricted link does not resolve earlier explicit grants or calendar sharing. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-krisp-2-2-invite-only
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
     basis: Team Audit Logs can record events such as transcript export.
     d3fend: []
     monitoring:
       source: https://help.krisp.ai/hc/en-us/articles/26372960857244-Audit-Logs
-      configuration: From the count of one approved team audit event class in an already available complete interval,
-        without exporting event details, retain only count. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the count of one approved team audit event class in an already available complete interval, without
+        exporting event details, retain only count. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the count to independently recorded activity and verify reviewer access separately.
       trigger: Review monthly and after sharing or retention changes.
       failure: The complete observation differs from the approved count for this subject.
@@ -157,5 +130,5 @@ controls:
       status: pack
       technique: monitor-krisp-3-1-audit-window-count
 guide_gaps:
-- Krisp also documents conditional exclusions from call recording. No separate numbered control requires validating
-  each exclusion condition. https://help.krisp.ai/hc/en-us/articles/29322678567068-Manage-call-data-and-content-for-your-team
+- Krisp also documents conditional exclusions from call recording. No separate numbered control requires validating each exclusion
+  condition. https://help.krisp.ai/hc/en-us/articles/29322678567068-Manage-call-data-and-content-for-your-team

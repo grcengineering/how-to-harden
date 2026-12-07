@@ -1,13 +1,10 @@
 scope: Organization authentication, team and project grants, ingestion settings and audit evidence.
 caveats:
 - Organization roles and project controls have different scopes. An inbound blocked-IP list is not a source allowlist.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Account, integration or project outside the approved boundary
@@ -62,134 +59,97 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: Unapproved access to projects
     impact: An identity gains access beyond approved projects or teams.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: An obsolete integration retains authority
     impact: A non-personal token can remain valid after its original owner leaves.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Unapproved data reaches processing
     impact: An unexpected source or missed redaction can affect collected data.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Governance changes escape review
     impact: An unaccounted credential change weakens administrative oversight.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: hasAuthProvider identifies a configured provider. The SAML method and required use need separate evidence.
     d3fend: []
     monitoring:
       source: https://docs.sentry.io/api/organizations/retrieve-an-organization/
-      configuration: Organization owner projects hasAuthProvider from a retained organization read (org:read) and
-        retains SAML-specific enforcement settings separately. https://docs.sentry.io/organization/authentication/sso/
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Organization owner projects hasAuthProvider from a retained organization read (org:read) and retains
+        SAML-specific enforcement settings separately. https://docs.sentry.io/organization/authentication/sso/ Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile approved SAML cohort, exceptions and independent past sign-in assurance.
       trigger: Monthly and after provider changes.
       failure: A required provider is absent or an unintended cohort is exempt.
-      unknown: Provider type or enforcement absent leaves SAML assurance unknown. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: Provider type or enforcement absent leaves SAML assurance unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sentry-1-1-auth-provider
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: require2FA records the organization policy. Federated users depend on the provider’s factor policy.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://docs.sentry.io/api/organizations/retrieve-an-organization/
-      configuration: Organization owner projects require2FA from an org:read record. Identify direct login separately
-        from federated users. https://docs.sentry.io/organization/authentication/two-factor-authentication/ Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Organization owner projects require2FA from an org:read record. Identify direct login separately from
+        federated users. https://docs.sentry.io/organization/authentication/two-factor-authentication/ Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile direct-user enrollment and IdP factor coverage for their respective populations.
       trigger: After factor changes and monthly.
       failure: The required organization policy is off or an approved population lacks factor coverage.
-      unknown: Missing enrollment or IdP policy prevents a population-wide verdict. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Missing enrollment or IdP policy prevents a population-wide verdict. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sentry-1-2-require-2fa
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Open Membership permits members to join teams freely.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.sentry.io/api/organizations/update-an-organization/
-      configuration: Organization owner projects the saved Open Membership setting from organization settings. No
-        update is performed. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: Organization owner projects the saved Open Membership setting from organization settings. No update is
+        performed. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Reconcile existing team grants and IdP-managed groups with approved assignments.
       trigger: Monthly and after team policy changes.
       failure: Unapproved open membership or an excess team assignment is present.
@@ -197,48 +157,45 @@ controls:
       status: pack
       technique: monitor-sentry-2-1-open-membership
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: A project read identifies teams assigned to that project.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.sentry.io/api/projects/retrieve-a-project/
-      configuration: Project owner retains a scoped project:read response and projects its teams array into a complete
-        set of independently bound synthetic team aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: Project owner retains a scoped project:read response and projects its teams array into a complete set
+        of independently bound synthetic team aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
       functional: Reconcile members of assigned teams and organization roles that can reach the project.
       trigger: After project ownership changes and monthly.
       failure: An extra team is assigned or approved access is missing.
-      unknown: Incomplete team list, unresolved alias binding or inherited organization access prevents effective
-        assurance. An incomplete or stale capture is UNKNOWN.
+      unknown: Incomplete team list, unresolved alias binding or inherited organization access prevents effective assurance.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sentry-2-2-project-teams
   '2.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Organization and team roles contribute different administrative privileges.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.sentry.io/api/organizations/retrieve-an-organization-member/
-      configuration: Access owner projects orgRole for one member from a scoped organization-member read. Retain no
-        member identifier in the fixture. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
+      configuration: Access owner projects orgRole for one member from a scoped organization-member read. Retain no member
+        identifier in the fixture. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Reconcile team-specific overrides and the full privileged population against role approvals.
       trigger: Weekly and at role changes.
       failure: The observed organization role differs from approval or an effective team role is excessive.
-      unknown: New or unsupported role vocabulary, unknown cohort or missing team roles prevents an overall verdict.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: New or unsupported role vocabulary, unknown cohort or missing team roles prevents an overall verdict. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sentry-2-3-organization-role
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Organization auth tokens are independent of membership and have a restricted CI scope.
@@ -247,112 +204,102 @@ controls:
       source: https://docs.sentry.io/api/organizations/create-an-org-auth-token/
       configuration: Automation owner inventories token purpose, integration owner and retirement approval using aliases,
         omitting all token values.
-      functional: Reconcile retired integrations with token revocation evidence. Departure of the creator does not
-        revoke the token.
+      functional: Reconcile retired integrations with token revocation evidence. Departure of the creator does not revoke
+        the token.
       trigger: On release pipeline retirement and monthly.
       failure: A retired integration retains a token or lacks an accountable owner.
       unknown: Unknown token class or inventory completeness leaves lifecycle assurance unknown.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Project readback includes dataScrubber and dataScrubberDefaults; advanced rules add separate coverage.
     d3fend: []
     monitoring:
       source: https://docs.sentry.io/api/projects/retrieve-a-project/
-      configuration: Project owner projects both flags from an existing project:read capture and separately retains
-        the approved rule scope. https://docs.sentry.io/security-legal-pii/scrubbing/advanced-datascrubbing/ Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review independent assurance for covered attribute classes at each processing layer. Neither flag
-        demonstrates a value was scrubbed.
+      configuration: Project owner projects both flags from an existing project:read capture and separately retains the approved
+        rule scope. https://docs.sentry.io/security-legal-pii/scrubbing/advanced-datascrubbing/ Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review independent assurance for covered attribute classes at each processing layer. Neither flag demonstrates
+        a value was scrubbed.
       trigger: After project rule or SDK changes and monthly.
       failure: A required flag differs or a covered class lacks an approved rule.
-      unknown: Missing organization inheritance or advanced rules leaves effective scrubbing unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Missing organization inheritance or advanced rules leaves effective scrubbing unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-sentry-3-1-scrubber-settings
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A project can have multiple client keys. isActive identifies the selected key’s state.
     d3fend: []
     monitoring:
       source: https://docs.sentry.io/api/projects/list-a-projects-client-keys/
-      configuration: Project owner retains a project:read key inventory and projects only isActive for one previously
-        bound key alias. Omit DSNs, key values and endpoints. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile other active keys and intended ingestion sources. An active key does not authenticate
-        the sender as authorized.
+      configuration: Project owner retains a project:read key inventory and projects only isActive for one previously bound
+        key alias. Omit DSNs, key values and endpoints. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Reconcile other active keys and intended ingestion sources. An active key does not authenticate the sender
+        as authorized.
       trigger: After key rotation or retirement and monthly.
       failure: A selected retired key remains active or an unexpected key appears.
-      unknown: Missing key identity, page or project context prevents a retirement conclusion. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Missing key identity, page or project context prevents a retirement conclusion. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-sentry-3-2-client-key-active
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: The documented project setting filters blocked IP addresses. It does not establish an approved-only network
-      perimeter.
+    basis: The documented project setting filters blocked IP addresses. It does not establish an approved-only network perimeter.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://docs.sentry.io/api/projects/retrieve-a-project/
-      configuration: Project owner projects the complete filters:blacklisted_ips setting from an existing project:read
-        capture into canonical IPv4 CIDRs for a nonempty IPv4-only case. Unrecognized entries, empty settings and
-        other address families are UNKNOWN. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
-      functional: Compare the filter policy with the intended direction of restriction. Effective treatment or default
-        denial needs separate evidence.
+      configuration: Project owner projects the complete filters:blacklisted_ips setting from an existing project:read capture
+        into canonical IPv4 CIDRs for a nonempty IPv4-only case. Unrecognized entries, empty settings and other address families
+        are UNKNOWN. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Compare the filter policy with the intended direction of restriction. Effective treatment or default denial
+        needs separate evidence.
       trigger: After filter changes and monthly.
-      failure: A prohibited source range is outside the actual deny rules or an allowlist claim rests solely on a
-        denylist.
-      unknown: No verified default-deny readback for the guide’s allowed-IP wording. An incomplete or stale capture
-        is UNKNOWN.
+      failure: A prohibited source range is outside the actual deny rules or an allowlist claim rests solely on a denylist.
+      unknown: No verified default-deny readback for the guide’s allowed-IP wording. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-sentry-3-3-project-blocked-networks
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A customer-managed Relay places a processing boundary before data reaches Sentry.
     d3fend: []
     monitoring:
       source: https://docs.sentry.io/product/relay/
-      configuration: Platform owner retains the approved deployment mode and routing/scrubbing policy for the designated
-        ingress path.
-      functional: Review previous control assurance for each intended producer and unresolved direct paths, without
-        original events or live routing.
+      configuration: Platform owner retains the approved deployment mode and routing/scrubbing policy for the designated ingress
+        path.
+      functional: Review previous control assurance for each intended producer and unresolved direct paths, without original
+        events or live routing.
       trigger: At Relay or producer changes and monthly.
       failure: An intended producer bypasses the approved Relay or its required rule is missing.
       unknown: Deployment inventory without path coverage or rule execution evidence cannot establish scrubbing.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
-    basis: Creation of an organization auth token is recorded in the organization audit log. This supports one event
-      class.
+    basis: Creation of an organization auth token is recorded in the organization audit log. This supports one event class.
     d3fend: []
     monitoring:
       source: https://docs.sentry.io/api/organizations/create-an-org-auth-token/
-      configuration: Audit owner identifies the organization and a closed interval of independently approved token
-        creations. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Compare the minimized complete aggregate for that event class to the independent creation count;
-        other actions and attribution remain outside scope.
+      configuration: Audit owner identifies the organization and a closed interval of independently approved token creations.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare the minimized complete aggregate for that event class to the independent creation count; other actions
+        and attribution remain outside scope.
       trigger: Weekly and after token creation.
       failure: The complete audit count differs from the independent creation record.
-      unknown: An empty expected set, unknown retention or a partially visible window is inconclusive. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An empty expected set, unknown retention or a partially visible window is inconclusive. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-sentry-4-1-audit-window-count
 guide_gaps:

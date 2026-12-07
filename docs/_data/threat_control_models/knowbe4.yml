@@ -1,13 +1,10 @@
 scope: KnowBe4 KSAT account sign-in, delegated administration, campaign reporting and audit review.
 caveats:
 - Workspace administration and KSAT account settings have different scopes. Campaign review uses metadata only.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: KSAT user or provisioning integration
@@ -50,67 +47,44 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: Account access exceeds approved privileges
     impact: An unintended account or administrator can view or alter restricted training administration.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Training results reach an unintended audience
     impact: Identifiable training results can be retained or shared beyond the approved audience.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A retained integration can access account records
     impact: An obsolete grant can continue to expose training or user metadata.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - T1550.001
+    path: [cross-3, apply-3, reach-3]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SAML enablement, password sign-in and administrator bypass are separate settings.
@@ -118,48 +92,46 @@ controls:
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/12769050560403-KnowBe4-Console-Account-Settings-Account-Integrations
       configuration: From the KSAT owner's Account Integrations SAML checkboxes from one account, retain only saml_enabled,
-        disable_non_saml, admin_mfa_bypass. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        disable_non_saml, admin_mfa_bypass. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review historical sign-in method and approved recovery exceptions separately.
       trigger: Review monthly and after identity or admin changes.
-      failure: The complete observation differs from the approved saml_enabled, disable_non_saml, admin_mfa_bypass
-        for this subject.
+      failure: The complete observation differs from the approved saml_enabled, disable_non_saml, admin_mfa_bypass for this
+        subject.
       unknown: An IdP setup screen alone cannot establish KSAT enforcement. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-knowbe4-1-1-saml-enabled-disable-non-saml-admin-mfa-bypass
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Local authentication and federated authentication have separate MFA policy owners.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/12731036715411-KnowBe4-Console-Account-Settings-User-Management
-      configuration: From the KSAT owner’s MFA requirement for the applicable administrator and user populations,
-        retain only mfa_requirement. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the KSAT owner’s MFA requirement for the applicable administrator and user populations, retain only
+        mfa_requirement. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare enrollment and historical sign-in assurance for each route with the approved population.
       trigger: Review monthly and after identity or admin changes.
       failure: The complete observation differs from the approved mfa_requirement for this subject.
-      unknown: Personal MFA status or a Workspace policy without a KSAT scope match leaves enforcement unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Personal MFA status or a Workspace policy without a KSAT scope match leaves enforcement unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-knowbe4-1-2-mfa-requirement
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Security roles delegate selected permissions through groups.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/115015389767-Security-Roles-Guide
-      configuration: From the assigned group aliases for one KSAT security role as captured by its administrator,
-        retain only role_groups. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the assigned group aliases for one KSAT security role as captured by its administrator, retain only
+        role_groups. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual group membership, permission details and direct administrators separately.
       trigger: Review monthly and after identity or admin changes.
       failure: The complete observation differs from the approved role_groups for this subject.
@@ -167,36 +139,34 @@ controls:
       status: pack
       technique: monitor-knowbe4-2-1-role-groups
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Direct administrator assignment grants broad console authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/205015187-Assign-and-Remove-Admin-Functions-from-a-User
-      configuration: From the account owner's complete list of users with the Admin function enabled, retain only
-        admin_users. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the account owner's complete list of users with the Admin function enabled, retain only admin_users.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the independent owner approval for each current administrator and the latest removal records.
       trigger: Review monthly and after identity or admin changes.
       failure: The complete observation differs from the approved admin_users for this subject.
-      unknown: A user search filtered to one group cannot establish the full administrator roster. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A user search filtered to one group cannot establish the full administrator roster. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-knowbe4-2-2-admin-users
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Hiding a campaign from reporting changes reporting inclusion. It does not anonymize results.
     d3fend: []
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/360000440548-Hide-a-Phishing-Campaign-from-Reports
-      configuration: The owner reviews the campaign owner's authorization record for audience, results visibility
-        and reporting treatment against the signed-off case scope.
+      configuration: The owner reviews the campaign owner's authorization record for audience, results visibility and reporting
+        treatment against the signed-off case scope.
       functional: Review the separately approved results audience and retention decision without participant records.
       trigger: Review before campaign approval and after reporting changes.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the campaign owner's authorization
@@ -204,44 +174,39 @@ controls:
       unknown: Reporting exclusion alone cannot demonstrate privacy, recipient authorization or delivery safeguards.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The account setting controls availability of the reporting integration.
     d3fend: []
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/12769050560403-KnowBe4-Console-Account-Settings-Account-Integrations
-      configuration: From the Reporting API enablement setting from the KSAT account's Account Integrations page,
-        without tokens, retain only reporting_api_enabled. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Reconcile authorized consumers, token custody and separate provisioning grants with integration
-        owners.
+      configuration: From the Reporting API enablement setting from the KSAT account's Account Integrations page, without
+        tokens, retain only reporting_api_enabled. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile authorized consumers, token custody and separate provisioning grants with integration owners.
       trigger: Review monthly and after integration or provisioning changes.
       failure: The complete observation differs from the approved reporting_api_enabled for this subject.
-      unknown: This setting cannot attest SCIM or ADI rotation, use or revocation. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: This setting cannot attest SCIM or ADI rotation, use or revocation. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-knowbe4-3-2-reporting-api-enabled
   '4.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
     basis: The account audit log exposes a bounded administrative event history.
     d3fend: []
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/23542330166163-KnowBe4-Audit-Log-Overview
-      configuration: From the deduplicated count for one complete KSAT Audit Log interval independently reconciled
-        to known administrative changes, below the export cap, retain only count. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From the deduplicated count for one complete KSAT Audit Log interval independently reconciled to known
+        administrative changes, below the export cap, retain only count. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Compare matching event classes and actual arrival in the approved archive against the change ledger.
       trigger: Review monthly and after identity or admin changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: A capped export, retention gap or unavailable event class prevents a complete review. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A capped export, retention gap or unavailable event class prevents a complete review. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-knowbe4-4-1-audit-window-count
 guide_gaps:

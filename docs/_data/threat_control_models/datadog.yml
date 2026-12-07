@@ -1,11 +1,8 @@
 scope: Datadog organization access, scoped keys, audit evidence, telemetry redaction and delegated cloud integrations.
 caveats:
-- Capture examples use US1. The custodian must bind each capture to its authenticated organization and approved resource
-  using independent inventory. Store only the listed fields, excluding key material, external IDs and log content.
-zones:
-- Caller
-- Control boundary
-- Product
+- Capture examples use US1. The custodian must bind each capture to its authenticated organization and approved resource using
+  independent inventory. Store only the listed fields, excluding key material, external IDs and log content.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal outside approved duties
@@ -84,125 +81,77 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, entry-5]
+  reach-5: [boundary-5, asset-5]
+  cross-6: [actor, entry-6]
+  reach-6: [boundary-6, asset-6]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
+  apply-5: [entry-5, boundary-5]
+  apply-6: [entry-6, boundary-6]
 threats:
   t1:
     title: An unintended account or session reaches the console
     impact: Unapproved web access can expose operational telemetry.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A user has broader administrative reach than approved
     impact: Excess membership or network access can expose organization controls.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An unnecessary key or grant remains active
     impact: Excess programmatic authority can persist beyond its approved purpose.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: An administrative event escapes reconciliation
     impact: Incomplete event evidence can conceal an unexpected organization change.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: Sensitive fields remain visible in telemetry
     impact: A disabled rule or inappropriate replacement can leave sensitive values readable.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    path: [cross-5, apply-5, reach-5]
+    attack: []
+    atlas: []
   t6:
     title: An unexpected delegation extends operational reach
     impact: An unintended cloud identity or remote configuration capability changes who can reach infrastructure.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    path: [cross-6, apply-6, reach-6]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SAML enablement establishes an organization sign-in route through the IdP.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.datadoghq.com/api/latest/organizations/get-organization-information.md
       configuration: The identity owner compares the organization’s saml.enabled flag to the approved rollout state.
@@ -213,17 +162,16 @@ controls:
       status: pack
       technique: monitor-datadog-1-1-saml-enabled
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: SAML strict mode limits alternative sign-in routes for the covered organization.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.datadoghq.com/api/latest/organizations/get-organization-information.md
-      configuration: The identity owner records the public organization ID and compares saml_strict_mode.enabled to the
-        required state.
+      configuration: The identity owner records the public organization ID and compares saml_strict_mode.enabled to the required
+        state.
       functional: Check an existing sign-in decision for the covered user population and review exceptions separately.
       trigger: At rollout, fallback changes and monthly.
       failure: The strict-mode flag differs from the approved requirement.
@@ -231,31 +179,29 @@ controls:
       status: pack
       technique: monitor-datadog-1-2-saml-strict-mode-enabled
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Maximum duration and idle timeout limit the lifetime of new web sessions.
     d3fend: []
     monitoring:
       source: https://docs.datadoghq.com/account_management/org_settings/
-      configuration: The organization administrator records maximum duration, idle timeout and the time the settings
-        took effect.
-      functional: Review an existing expired web session that began after the policy change, with its last activity and
-        termination times.
+      configuration: The organization administrator records maximum duration, idle timeout and the time the settings took
+        effect.
+      functional: Review an existing expired web session that began after the policy change, with its last activity and termination
+        times.
       trigger: After session-policy changes and quarterly.
       failure: The approved timeout is absent or a qualifying session exceeds its approved limit.
-      unknown: Mobile sessions are outside the documented setting. A typed readback of these specific org config names
-        was not verified.
+      unknown: Mobile sessions are outside the documented setting. A typed readback of these specific org config names was
+        not verified.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Role assignment constrains the privileges of an organization member.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.datadoghq.com/api/latest/users/get-user-details.md
       configuration: The access owner compares one user’s role identifiers and organization relationship from a user_access_read
@@ -267,17 +213,16 @@ controls:
       status: pack
       technique: monitor-datadog-2-1-user-roles
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A bounded membership review can reveal unapproved holders of the administrator role.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.datadoghq.com/api/latest/roles/get-all-users-of-a-role.md
-      configuration: The access owner verifies the admin role ID independently and reconciles a complete unfiltered role
-        membership page with the administrator register.
+      configuration: The access owner verifies the admin role ID independently and reconciles a complete unfiltered role membership
+        page with the administrator register.
       functional: Review recent privileged actions and their business purpose for users in that role.
       trigger: After privilege changes and monthly.
       failure: The complete observed roster differs from the authorized roster.
@@ -285,17 +230,16 @@ controls:
       status: pack
       technique: monitor-datadog-2-2-admin-role-members
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: An enabled IP allowlist bounds sources that can reach the organization.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://docs.datadoghq.com/api/latest/ip-allowlist/get-ip-allowlist.md
-      configuration: The network owner compares the US1 organization’s enabled flag and complete canonical CIDR set to
-        the approved network inventory.
+      configuration: The network owner compares the US1 organization’s enabled flag and complete canonical CIDR set to the
+        approved network inventory.
       functional: Review existing organization access decisions for the approved and excluded source classes.
       trigger: At range changes and monthly.
       failure: The enabled state or observed networks differ from the approved policy.
@@ -304,35 +248,32 @@ controls:
       status: pack
       technique: monitor-datadog-2-3-allowed-networks
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Reviewing idle keys helps identify ingestion credentials retained beyond their purpose.
     d3fend: []
     monitoring:
       source: https://docs.datadoghq.com/api/latest/key-management/get-api-key.md
-      configuration: The integration owner records the key ID, use case and earliest acceptable last-use time. Retain
-        date_last_used only from the captured key metadata.
+      configuration: The integration owner records the key ID, use case and earliest acceptable last-use time. Retain date_last_used
+        only from the captured key metadata.
       functional: Reconcile the last use with telemetry from the key’s intended integration before retirement.
       trigger: At integration retirement and monthly.
       failure: The sampled key was last used before its independently approved activity cutoff.
-      unknown: A null date cannot establish inactivity. Recent use does not establish approved usage, safe storage or
-        rotation.
+      unknown: A null date cannot establish inactivity. Recent use does not establish approved usage, safe storage or rotation.
       status: pack
       technique: monitor-datadog-3-1-key-last-use
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Explicit application key scopes bound programmatic permissions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://docs.datadoghq.com/api/latest/key-management/get-an-application-key.md
-      configuration: The grant owner records the identified application key’s authorized operations and compares its
-        returned scope array with the grant register.
+      configuration: The grant owner records the identified application key’s authorized operations and compares its returned
+        scope array with the grant register.
       functional: Review a prior application action and its applicable key owner permissions.
       trigger: After key or owner-role changes and monthly.
       failure: The observed explicit scopes differ from the independently approved set.
@@ -340,18 +281,16 @@ controls:
       status: pack
       technique: monitor-datadog-3-2-application-scopes
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: Reconciling a known event can reveal a discrepancy in the audit trail.
     d3fend: []
     monitoring:
       source: https://docs.datadoghq.com/api/latest/audit/get-a-list-of-audit-logs-events.md
-      configuration: The audit owner verifies Audit Trail entitlement, audit_logs_read scope, retention and collector
-        ownership.
-      functional: Match the known event ID to its occurrence time and originating service in a retained audit response.
-        Remove message and tags.
+      configuration: The audit owner verifies Audit Trail entitlement, audit_logs_read scope, retention and collector ownership.
+      functional: Match the known event ID to its occurrence time and originating service in a retained audit response. Remove
+        message and tags.
       trigger: During incident review and weekly.
       failure: The uniquely identified event attributes it to a different service from the recorded change.
       unknown: Missing or stale events are unknown. One observed event cannot establish continuous export, alert delivery
@@ -359,16 +298,15 @@ controls:
       status: pack
       technique: monitor-datadog-4-1-audit-event
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
     basis: A scanner rule’s enabled state and replacement action affect the handling of matching data.
     d3fend: []
     monitoring:
       source: https://docs.datadoghq.com/api/latest/sensitive-data-scanner/list-scanning-groups.md
-      configuration: The data owner compares the approved rule ID, enabled flag and replacement type in the captured
-        scanner configuration.
+      configuration: The data owner compares the approved rule ID, enabled flag and replacement type in the captured scanner
+        configuration.
       functional: Review a retained redacted sample and rule group/filter scope for the affected pipeline without collecting
         original values.
       trigger: After rule or pipeline changes and monthly.
@@ -377,45 +315,41 @@ controls:
       status: pack
       technique: monitor-datadog-5-1-scanner-rule
   '6.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: A scoped role registration supports delegation to the intended AWS identity.
     d3fend: []
     monitoring:
       source: https://docs.datadoghq.com/api/latest/aws-integration/get-an-aws-integration-by-config-id.md
-      configuration: The cloud owner compares the integration configuration ID, AWS account and registered role name
-        to the approved trust inventory. Omit external IDs and keys.
+      configuration: The cloud owner compares the integration configuration ID, AWS account and registered role name to the
+        approved trust inventory. Omit external IDs and keys.
       functional: Reconcile a retained AWS role-assumption event with the principal, role trust conditions and collection
         period.
       trigger: On cloud integration or trust changes and quarterly.
       failure: The observed registered role differs from the approved role for this account.
-      unknown: A missing role name or a different credential shape is unknown. Datadog registration cannot prove AWS
-        trust or successful assumption.
+      unknown: A missing role name or a different credential shape is unknown. Datadog registration cannot prove AWS trust
+        or successful assumption.
       status: pack
       technique: monitor-datadog-6-1-aws-role
   '6.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Registering the intended STS service account narrows the identity used for delegated collection.
     d3fend: []
     monitoring:
       source: https://docs.datadoghq.com/api/latest/gcp-integration/list-all-gcp-sts-enabled-service-accounts.md
-      configuration: The cloud owner binds the integration ID and registered client_email to the approved GCP service
-        account. Pseudonymize both consistently before review.
-      functional: Check retained Google Cloud impersonation events, delegate IAM bindings and absence of legacy keys
-        separately.
+      configuration: The cloud owner binds the integration ID and registered client_email to the approved GCP service account.
+        Pseudonymize both consistently before review.
+      functional: Check retained Google Cloud impersonation events, delegate IAM bindings and absence of legacy keys separately.
       trigger: At service-account changes and quarterly.
       failure: The registered account for the selected STS integration differs from the approved one.
       unknown: A registration does not prove token creation privileges, project coverage or retirement of legacy keys.
       status: pack
       technique: monitor-datadog-6-2-gcp-sts-account
   '6.3':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
     basis: Limiting remote configuration to approved layers reduces unintended reach to Agents.
@@ -432,5 +366,5 @@ controls:
       status: pack
       technique: monitor-datadog-6-3-key-remote-config
 guide_gaps:
-- User-specific identity provider overrides have a separate documented read surface in the Users API. The guide does
-  not number a review of these per-user overrides.
+- User-specific identity provider overrides have a separate documented read surface in the Users API. The guide does not number
+  a review of these per-user overrides.

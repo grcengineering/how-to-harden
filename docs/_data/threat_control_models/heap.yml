@@ -1,14 +1,11 @@
 scope: Heap workspace identity, project permissions, governed definitions and SDK collection boundaries.
 caveats:
-- Mandatory SAML covers non-Admins. Project permissions do not establish independent environment isolation. SDK capture
-  and proxy controls apply to specific releases.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Mandatory SAML covers non-Admins. Project permissions do not establish independent environment isolation. SDK capture and
+  proxy controls apply to specific releases.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Analytics identity or instrumented client outside its approval
@@ -63,230 +60,186 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: A sign-in uses an unintended route
     impact: Workspace analytics are accessible outside the approved sign-in policy.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A teammate retains excess project privileges
     impact: Sensitive analysis or administration exceeds approved duties.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An unreviewed definition changes analysis
     impact: Metrics can reflect unapproved label changes.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: A client sends unintended telemetry
     impact: Text or analytics egress exceeds the release policy.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Heap makes SSO mandatory for non-Admins when enabled.
     d3fend: []
     monitoring:
       source: https://help.heap.io/hc/en-us/articles/37271982657425-SAML-SSO-Integration-Guide
-      configuration: A workspace Admin reviews SAML enablement and the separate Admin recovery population. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: A workspace Admin reviews SAML enablement and the separate Admin recovery population. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile a retained non-Admin sign-in with the assigned IdP and approved decision.
       trigger: Weekly and after federation or Admin changes.
       failure: SSO is disabled against approval or a non-Admin used an unapproved route.
-      unknown: The setting cannot establish Admin enforcement or IdP factor policy. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: The setting cannot establish Admin enforcement or IdP factor policy. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-heap-1-1-workspace-saml
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The domain mandatory 2FA policy can distinguish Admin-only enforcement from all users.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://help.heap.io/hc/en-us/articles/37271997621777-2FA
-      configuration: An Admin normalizes the selected mandatory population to all_users or admins for an enabled domain
-        policy. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: An Admin normalizes the selected mandatory population to all_users or admins for an enabled domain policy.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review completed factor decisions for existing accounts in both role populations.
       trigger: After policy and recovery changes and weekly.
       failure: The selected population differs from approval or an in-scope sign-in lacked its required challenge.
-      unknown: Personal enrollment is insufficient. Disabled or unsupported modes outside this comparison require
-        separate review. An incomplete or stale capture is UNKNOWN.
+      unknown: Personal enrollment is insufficient. Disabled or unsupported modes outside this comparison require separate
+        review. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-heap-1-2-mandatory-factor-scope
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Built-in roles give different analytics and administrative rights.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://help.heap.io/hc/en-us/articles/37271998011665-Teammates-Permissions
-      configuration: A workspace Admin reads the built-in role of one selected teammate. Review custom permissions
-        separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: A workspace Admin reads the built-in role of one selected teammate. Review custom permissions separately.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile a prior privileged decision with the effective role and project access.
       trigger: At assignment changes and monthly.
       failure: A built-in role differs from approval or existing decisions show excess privilege.
-      unknown: A custom role or unresolved team assignment cannot be evaluated by the built-in role check. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A custom role or unresolved team assignment cannot be evaluated by the built-in role check. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-heap-2-1-teammate-role
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Heap documents per-project team permissions. They determine project access for team members.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://help.heap.io/hc/en-us/articles/37271986348817-Manage-Project-Access-Permissions
-      configuration: The project owner reviews the team-to-project permission matrix and separately establishes which
-        environments it covers.
+      configuration: The project owner reviews the team-to-project permission matrix and separately establishes which environments
+        it covers.
       functional: Review effective access evidence for the intended production environment and subject.
       trigger: After project creation, team moves or environment changes.
       failure: Effective access includes an unapproved production environment.
-      unknown: An independent environment ACL or reliable one-to-one mapping from project role was not verified. Manual
-        reconciliation required.
+      unknown: An independent environment ACL or reliable one-to-one mapping from project role was not verified. Manual reconciliation
+        required.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The Admin role can manage users, projects and SSO.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://help.heap.io/hc/en-us/articles/37271998011665-Teammates-Permissions
-      configuration: An independent workspace reviewer reconciles the complete Admin list, inherited membership and
-        individual duties.
+      configuration: An independent workspace reviewer reconciles the complete Admin list, inherited membership and individual
+        duties.
       functional: Review a prior change to privileged workspace settings for authorized ownership.
       trigger: On role changes and monthly.
       failure: An unexplained Admin remains or an administrative change has no authorized owner.
       unknown: A count or one selected role gives no assurance over the full roster. Manual named reconciliation.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Only Admins and Architects can change verified labels.
     d3fend: []
     monitoring:
       source: https://help.heap.io/hc/en-us/articles/37271986796433-Event-property-and-segment-verification
-      configuration: The data steward captures the verification state for one governed labeled event under an alias.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: The data steward captures the verification state for one governed labeled event under an alias. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile a prior label modification with the authorized steward and approved definition.
       trigger: After definition changes and monthly.
       failure: The label is unverified against approval or an unauthorized change reached governed analysis.
-      unknown: Verification does not establish definition correctness, collection privacy or change provenance. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Verification does not establish definition correctness, collection privacy or change provenance. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-heap-3-1-verified-label
   '3.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Separate SDK options disable interaction text, accessibility labels and page titles for supported platforms.
     d3fend: []
     monitoring:
       source: https://developers.heap.io/docs/hide-sensitive-data
-      configuration: The mobile release owner reviews explicit options from the same supported native SDK release
-        and build. Omit screen and event data. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
-      functional: Review the matching build and a previous privacy assessment covering sensitive views and custom
-        events.
+      configuration: The mobile release owner reviews explicit options from the same supported native SDK release and build.
+        Omit screen and event data. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review the matching build and a previous privacy assessment covering sensitive views and custom events.
       trigger: On every SDK or application release.
       failure: A configured capture flag differs from approval or a sensitive view lacks the intended exclusion.
-      unknown: Unknown platforms, missing options and per-view overrides prevent broader assurance. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unknown platforms, missing options and per-view overrides prevent broader assurance. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-heap-3-2-native-text-options
   '3.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: The HeapJS ingestServer option selects the proxy destination.
     d3fend: []
     monitoring:
       source: https://developers.heap.io/docs/setup-proxy-for-heap
-      configuration: The web release owner compares the configured origin in the release to the preapproved proxy
-        origin. Only origin-only deployments are comparable. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: The web release owner compares the configured origin in the release to the preapproved proxy origin.
+        Only origin-only deployments are comparable. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
       functional: Review an existing proxy receipt for this build and intended upstream without retaining traffic.
       trigger: At each deployment and routing change.
       failure: The configured origin differs from approval or the build bypasses the intended proxy.
-      unknown: A matching origin cannot establish DNS, TLS, receiver custody or downstream filtering. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A matching origin cannot establish DNS, TLS, receiver custody or downstream filtering. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-heap-3-3-ingest-origin
 guide_gaps:

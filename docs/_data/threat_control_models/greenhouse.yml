@@ -2,10 +2,7 @@ scope: Greenhouse Recruiting workforce sign-in, recruiting permissions and eligi
 caveats:
 - Recruiting permission levels may be customized. Audit evidence is limited to the retained interval and the credential’s
   organization. Exclude candidate records and event metadata.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal outside the approved hiring team
@@ -48,94 +45,67 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: Password access persists after the intended cutover
     impact: An identity outside the intended provider policy can enter the hiring workspace.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A recruiting user retains excessive authority
     impact: Broad site or developer privileges widen access to candidate data.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: A recruiting API operation is unaccounted for
     impact: A missing or misattributed event prevents timely investigation.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Finalizing SSO removes the optional sign-in route used during testing.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://support.greenhouse.io/hc/en-us/articles/360040753811-Configure-single-sign-on-SSO-for-Greenhouse-Recruiting
-      configuration: Identity owner preserves the Dev Center SSO Status for this organization and the approved change
-        window.
+      configuration: Identity owner preserves the Dev Center SSO Status for this organization and the approved change window.
       functional: Reconcile a normal post-cutover session with its IdP decision and assigned population.
       trigger: At cutover, certificate changes and weekly.
-      failure: Configured was required but the status still reads In testing, or an observed login bypassed the intended
-        route.
+      failure: Configured was required but the status still reads In testing, or an observed login bypassed the intended route.
       unknown: An unreadable status or a missing IdP decision leaves effective authentication unconfirmed.
       status: pack
       technique: monitor-greenhouse-1-1-sso-status
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A user’s permission level bounds recruiting actions together with per-job and developer grants.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://support.greenhouse.io/hc/en-us/articles/210957383-User-permissions-grid
-      configuration: Recruiting administrator compares the permission level beside a selected account on the Users page
-        with its approved duties.
+      configuration: Recruiting administrator compares the permission level beside a selected account on the Users page with
+        its approved duties.
       functional: Review effective job access, custom permissions and a past sensitive action separately.
       trigger: On assignment or developer-grant changes and monthly.
       failure: The listed level differs or a reviewed action exceeded authorization.
@@ -143,22 +113,20 @@ controls:
       status: pack
       technique: monitor-greenhouse-1-2-recruiting-level
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: A timestamped Harvest event can corroborate a known request in the correct organization.
     d3fend: []
     monitoring:
       source: https://docs.greenhouse.io/audit-log.html#events
-      configuration: Audit owner documents entitlement, region, request reference, organization and the retained time
-        window.
-      functional: Match the projected organization, request ID, event type and occurrence time against an independently
-        recorded operation.
+      configuration: Audit owner documents entitlement, region, request reference, organization and the retained time window.
+      functional: Match the projected organization, request ID, event type and occurrence time against an independently recorded
+        operation.
       trigger: Daily before expiry and on material integration changes.
       failure: The linked event has a different type or a known covered operation is absent after confirmed ingestion.
-      unknown: Empty, partial or ambiguous evidence cannot establish completeness. Exclude actor details, request URLs
-        and event metadata.
+      unknown: Empty, partial or ambiguous evidence cannot establish completeness. Exclude actor details, request URLs and
+        event metadata.
       status: pack
       technique: monitor-greenhouse-1-3-harvest-event
 guide_gaps:

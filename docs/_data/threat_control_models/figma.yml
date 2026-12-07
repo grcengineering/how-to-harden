@@ -1,11 +1,8 @@
 scope: Figma organization sign-in, roles, managed networks, design-file sharing and Enterprise activity records.
 caveats:
-- Activity fixtures compare a separately identified change or decision with a single Enterprise organization event. They
-  establish the observed action only. File content, event actor details and client IPs are excluded.
-zones:
-- Caller
-- Control boundary
-- Product
+- Activity fixtures compare a separately identified change or decision with a single Enterprise organization event. They establish
+  the observed action only. File content, event actor details and client IPs are excluded.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Outside approved scope
@@ -52,91 +49,66 @@ nodes:
     kind: asset
     zone: Product
 edges:
-  cross-1:
-  - actor
-  - boundary-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - boundary-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - boundary-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - boundary-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - boundary-5
-  reach-5:
-  - boundary-5
-  - asset-5
+  cross-1: [actor, boundary-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, boundary-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, boundary-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, boundary-4]
+  reach-4: [boundary-4, asset-4]
+  cross-5: [actor, boundary-5]
+  reach-5: [boundary-5, asset-5]
 threats:
   t1:
     title: Workforce access outlives identity approval
     impact: A user session or unmanaged domain can retain access to organization designs.
     target: asset-1
-    path:
-    - cross-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A role or token exceeds the approved assignment
     impact: A delegated identity can change projects or policies outside its assigned duties.
     target: asset-2
-    path:
-    - cross-2
-    - reach-2
-    mappings: []
+    path: [cross-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Network policy admits the wrong origin or organization
     impact: A network exception can expose internal designs or allow external workspaces from a managed network.
     target: asset-3
-    path:
-    - cross-3
-    - reach-3
-    mappings: []
+    path: [cross-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Design material crosses its approved audience
     impact: File links, exports or training choices can extend use of design assets beyond their intended recipients.
     target: asset-4
-    path:
-    - cross-4
-    - reach-4
-    mappings: []
+    path: [cross-4, reach-4]
+    attack: []
+    atlas: []
   t5:
     title: An export cannot be reconstructed
     impact: A missing event can prevent investigation of a known file export.
     target: asset-5
-    path:
-    - cross-5
-    - reach-5
-    mappings: []
+    path: [cross-5, reach-5]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Required organization SAML makes the IdP a boundary for workforce sign-in.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
-      configuration: The organization owner reconciles the required SSO mode and recovery exceptions with the approved
-        scope. Compare the captured saml_sso_setting against the independently approved change.
+      configuration: The organization owner reconciles the required SSO mode and recovery exceptions with the approved scope.
+        Compare the captured saml_sso_setting against the independently approved change.
       functional: Compare an IdP assertion and the corresponding organization login.
       trigger: At saml login policy changes and monthly.
       failure: Investigate when an unapproved password sign-in succeeds, or when the independently identified event records
@@ -146,91 +118,85 @@ controls:
       status: pack
       technique: monitor-figma-1-1-saml-sso-auth-change
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Requiring a second factor reduces dependence on the local account password.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
-      configuration: The organization owner reconciles the required-factor setting and local-account exceptions with
-        the approved scope.
+      configuration: The organization owner reconciles the required-factor setting and local-account exceptions with the approved
+        scope.
       functional: Compare a previous local login and its factor decision.
       trigger: At organization mfa changes and monthly.
       failure: Investigate when a covered local account authenticates without the required factor, or when the independently
         identified event records a different action.
-      unknown: A sampled mfa_required_setting_change event cannot establish current policy, all affected resources or
-        end-to-end enforcement. Missing event identity or log entitlement leaves the comparison unknown.
+      unknown: A sampled mfa_required_setting_change event cannot establish current policy, all affected resources or end-to-end
+        enforcement. Missing event identity or log entitlement leaves the comparison unknown.
       status: pack
       technique: monitor-figma-1-2-mfa-required-setting-change
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Deprovisioning removes a directory-managed user’s organization assignment.
     d3fend: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
-      configuration: The organization owner reconciles the IdP assignment and Figma lifecycle mapping with the approved
-        scope.
+      configuration: The organization owner reconciles the IdP assignment and Figma lifecycle mapping with the approved scope.
       functional: Compare the directory departure and the resulting seat or access removal.
       trigger: At scim deactivation changes and monthly.
       failure: Investigate when a departed user remains active after the approved removal window, or when the independently
         identified event records a different action.
-      unknown: A sampled idp_user_deactivate event cannot establish current policy, all affected resources or end-to-end
-        enforcement. Missing event identity or log entitlement leaves the comparison unknown.
+      unknown: A sampled idp_user_deactivate event cannot establish current policy, all affected resources or end-to-end enforcement.
+        Missing event identity or log entitlement leaves the comparison unknown.
       status: pack
       technique: monitor-figma-1-3-idp-user-deactivate
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: An idle timeout bounds how long an unattended covered session persists.
     d3fend: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
-      configuration: The organization owner reconciles the organization idle period and its applicable client scope with
-        the approved scope. Compare the captured new_idle_timeout_setting against the independently approved change.
+      configuration: The organization owner reconciles the organization idle period and its applicable client scope with the
+        approved scope. Compare the captured new_idle_timeout_setting against the independently approved change.
       functional: Compare last activity and reauthentication for a prior idle session.
       trigger: At idle session expiry changes and monthly.
-      failure: Investigate when an idle covered session continues past the approved interval, or when the independently
-        identified event records a different action. A different recorded setting also fails the change review.
-      unknown: A sampled idle_timeout_setting_change event cannot establish current policy, all affected resources or
-        end-to-end enforcement. Missing event identity or log entitlement leaves the comparison unknown.
+      failure: Investigate when an idle covered session continues past the approved interval, or when the independently identified
+        event records a different action. A different recorded setting also fails the change review.
+      unknown: A sampled idle_timeout_setting_change event cannot establish current policy, all affected resources or end-to-end
+        enforcement. Missing event identity or log entitlement leaves the comparison unknown.
       status: pack
       technique: monitor-figma-1-4-idle-timeout-setting-change
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Project permissions restrict who may edit designs in that project.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
-      configuration: The organization owner reconciles the assigned project role and inherited team membership with the
-        approved scope.
+      configuration: The organization owner reconciles the assigned project role and inherited team membership with the approved
+        scope.
       functional: Compare a past edit and the role in force when it occurred.
       trigger: At project membership changes and monthly.
-      failure: Investigate when a project editor has only viewer approval, or when the independently identified event
-        records a different action.
-      unknown: A sampled project_member_permission_change event cannot establish current policy, all affected resources
-        or end-to-end enforcement. Missing event identity or log entitlement leaves the comparison unknown.
+      failure: Investigate when a project editor has only viewer approval, or when the independently identified event records
+        a different action.
+      unknown: A sampled project_member_permission_change event cannot establish current policy, all affected resources or
+        end-to-end enforcement. Missing event identity or log entitlement leaves the comparison unknown.
       status: pack
       technique: monitor-figma-2-1-project-member-permission-change
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Org roles determine who may change organization settings.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles administrative roles and the authorities delegated to each assignee
@@ -239,13 +205,12 @@ controls:
       trigger: At organization administration changes and monthly.
       failure: Investigate when an administrator operates beyond the approved remit, or when the independently identified
         event records a different action. A different recorded setting also fails the change review.
-      unknown: A sampled org_user_permission_change event cannot establish current policy, all affected resources or
-        end-to-end enforcement. Missing event identity or log entitlement leaves the comparison unknown.
+      unknown: A sampled org_user_permission_change event cannot establish current policy, all affected resources or end-to-end
+        enforcement. Missing event identity or log entitlement leaves the comparison unknown.
       status: pack
       technique: monitor-figma-2-2-org-user-permission-change
   '2.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Network access restrictions constrain access to personal Figma accounts from corporate networks.
@@ -258,22 +223,21 @@ controls:
       trigger: At network access restrictions changes and monthly.
       failure: Investigate when the managed network permits a disallowed organization, or when the independently identified
         event records a different action. A different recorded setting also fails the change review.
-      unknown: A sampled network_access_restriction_range_update event cannot establish current policy, all affected
-        resources or end-to-end enforcement. Missing event identity or log entitlement leaves the comparison unknown.
+      unknown: A sampled network_access_restriction_range_update event cannot establish current policy, all affected resources
+        or end-to-end enforcement. Missing event identity or log entitlement leaves the comparison unknown.
       status: pack
       technique: monitor-figma-2-3-network-access-restriction-range-update
   '2.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The inbound allowlist constrains where users can access the organization.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
-      configuration: The organization owner reconciles inbound ranges, exceptions and applicable organization settings
-        with the approved scope.
+      configuration: The organization owner reconciles inbound ranges, exceptions and applicable organization settings with
+        the approved scope.
       functional: Compare a recorded rejected connection and the list in effect at that time.
       trigger: At organization ip allowlist changes and monthly.
       failure: Investigate when a covered organization session originates outside all approved ranges, or when the independently
@@ -283,8 +247,7 @@ controls:
       status: pack
       technique: monitor-figma-2-4-ip-allowlist-rejected
   '2.5':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Disabling content training limits the approved use of organizational designs for training.
@@ -297,70 +260,66 @@ controls:
       trigger: At content training preference changes and monthly.
       failure: Investigate when training is enabled outside the owner’s approved scope, or when the independently identified
         event records a different action.
-      unknown: A sampled ai_content_training_disable event cannot establish current policy, all affected resources or
-        end-to-end enforcement. Missing event identity or log entitlement leaves the comparison unknown.
+      unknown: A sampled ai_content_training_disable event cannot establish current policy, all affected resources or end-to-end
+        enforcement. Missing event identity or log entitlement leaves the comparison unknown.
       status: pack
       technique: monitor-figma-2-5-ai-content-training-disable
   '2.6':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Revoking a personal token ends that grant’s continued delegated access.
     d3fend: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
-      configuration: The organization owner reconciles permitted token lifetime, owner, expiry and revocation approvals
-        without token values with the approved scope.
+      configuration: The organization owner reconciles permitted token lifetime, owner, expiry and revocation approvals without
+        token values with the approved scope.
       functional: Compare a documented retirement and the matching deletion record.
       trigger: At personal access token lifecycle changes and monthly.
-      failure: Investigate when a retired token remains available after the approved deadline, or when the independently
-        identified event records a different action.
-      unknown: A sampled personal_access_token_delete event cannot establish current policy, all affected resources or
-        end-to-end enforcement. Missing event identity or log entitlement leaves the comparison unknown.
+      failure: Investigate when a retired token remains available after the approved deadline, or when the independently identified
+        event records a different action.
+      unknown: A sampled personal_access_token_delete event cannot establish current policy, all affected resources or end-to-end
+        enforcement. Missing event identity or log entitlement leaves the comparison unknown.
       status: pack
       technique: monitor-figma-2-6-personal-access-token-delete
   '3.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: The explicit link audience limits who can follow the design file link.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://developers.figma.com/docs/rest-api/file-endpoints/
-      configuration: The organization owner reconciles one file’s linkAccess and its parent project when inherited with
-        the approved scope.
+      configuration: The organization owner reconciles one file’s linkAccess and its parent project when inherited with the
+        approved scope.
       functional: Compare prior file access and the intended external audience.
       trigger: At file link permissions changes and monthly.
       failure: Investigate when a sampled file explicitly allows an audience wider than approved.
-      unknown: An inherited or absent linkAccess value requires the parent project permissions; a file capture cannot
-        establish access via other grants.
+      unknown: An inherited or absent linkAccess value requires the parent project permissions; a file capture cannot establish
+        access via other grants.
       status: pack
       technique: monitor-figma-3-1-file-link-scope
   '3.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: Removing an external team member reduces access inherited from that team.
     d3fend: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
-      configuration: The organization owner reconciles the external collaborator roster and the teams each guest may
-        enter with the approved scope.
+      configuration: The organization owner reconciles the external collaborator roster and the teams each guest may enter
+        with the approved scope.
       functional: Compare a completed removal and the guest’s remaining file assignments.
       trigger: At external collaboration changes and monthly.
       failure: Investigate when an external member retains access after its sponsor approval ends, or when the independently
         identified event records a different action.
-      unknown: A sampled team_member_remove_external event cannot establish current policy, all affected resources or
-        end-to-end enforcement. Missing event identity or log entitlement leaves the comparison unknown.
+      unknown: A sampled team_member_remove_external event cannot establish current policy, all affected resources or end-to-end
+        enforcement. Missing event identity or log entitlement leaves the comparison unknown.
       status: pack
       technique: monitor-figma-3-2-team-member-remove-external
   '3.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
     basis: File export controls constrain copying by the audiences to which the policy applies.
@@ -371,45 +330,43 @@ controls:
         scope. Compare the captured file_export_setting against the independently approved change.
       functional: Compare an existing file export event and the exporter’s role at the time.
       trigger: At export restrictions changes and monthly.
-      failure: Investigate when an unauthorized viewer exports restricted material, or when the independently identified
-        event records a different action. A different recorded setting also fails the change review.
+      failure: Investigate when an unauthorized viewer exports restricted material, or when the independently identified event
+        records a different action. A different recorded setting also fails the change review.
       unknown: A sampled file_export_controls_setting_change event cannot establish current policy, all affected resources
         or end-to-end enforcement. Missing event identity or log entitlement leaves the comparison unknown.
       status: pack
       technique: monitor-figma-3-3-file-export-controls-setting-change
   '4.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
     basis: A recorded export gives reviewers an event to reconcile with the approved file activity.
     d3fend: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
-      configuration: The organization owner reconciles organization log entitlement, reader scope and collector window
-        with the approved scope.
+      configuration: The organization owner reconciles organization log entitlement, reader scope and collector window with
+        the approved scope.
       functional: Compare a known export and its event ID in the captured organization log.
       trigger: At activity log review changes and monthly.
-      failure: Investigate when a confirmed export lacks a record in an independently complete interval, or when the
-        independently identified event records a different action.
-      unknown: A sampled fig_file_export event cannot establish current policy, all affected resources or end-to-end
-        enforcement. Missing event identity or log entitlement leaves the comparison unknown.
+      failure: Investigate when a confirmed export lacks a record in an independently complete interval, or when the independently
+        identified event records a different action.
+      unknown: A sampled fig_file_export event cannot establish current policy, all affected resources or end-to-end enforcement.
+        Missing event identity or log entitlement leaves the comparison unknown.
       status: pack
       technique: monitor-figma-4-1-fig-file-export
   '4.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Governance+ can assign different identity providers to managed domains. A domain-to-provider mapping helps
-      constrain the login route for a sensitive population.
+    basis: Governance+ can assign different identity providers to managed domains. A domain-to-provider mapping helps constrain
+      the login route for a sensitive population.
     d3fend: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
-      configuration: The organization admin reviews Governance+ entitlement and domain mappings for each approved IdP.
-        Review key management, internal policies and Discovery separately.
-      functional: Reconcile a known domain-to-IdP change with the corresponding organization audit event and inspect
-        subsequent federation evidence for that domain.
+      configuration: The organization admin reviews Governance+ entitlement and domain mappings for each approved IdP. Review
+        key management, internal policies and Discovery separately.
+      functional: Reconcile a known domain-to-IdP change with the corresponding organization audit event and inspect subsequent
+        federation evidence for that domain.
       trigger: At provider migration, domain changes and quarterly.
       failure: A mapping directs a covered domain to the wrong provider or the identified event records a different action.
       unknown: A mapping-change event cannot establish current assignments, successful federation, Developer Logs delivery
@@ -417,8 +374,7 @@ controls:
       status: pack
       technique: monitor-figma-4-2-domain-idp-mapping
   '4.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Domain verification establishes ownership used by organization identity and capture policies.
@@ -429,12 +385,12 @@ controls:
         scope.
       functional: Compare a prior verification event and the resulting domain ownership state.
       trigger: At domain management changes and monthly.
-      failure: Investigate when a managed domain points at an unapproved organization or IdP, or when the independently
-        identified event records a different action.
-      unknown: A sampled org_domain_verify event cannot establish current policy, all affected resources or end-to-end
-        enforcement. Missing event identity or log entitlement leaves the comparison unknown.
+      failure: Investigate when a managed domain points at an unapproved organization or IdP, or when the independently identified
+        event records a different action.
+      unknown: A sampled org_domain_verify event cannot establish current policy, all affected resources or end-to-end enforcement.
+        Missing event identity or log entitlement leaves the comparison unknown.
       status: pack
       technique: monitor-figma-4-3-org-domain-verify
 guide_gaps:
-- A personal token deletion and a plan access token revocation are separate activity types. The guide has no separately
-  numbered plan-token lifecycle control.
+- A personal token deletion and a plan access token revocation are separate activity types. The guide has no separately numbered
+  plan-token lifecycle control.

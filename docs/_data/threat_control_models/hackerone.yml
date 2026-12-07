@@ -1,15 +1,11 @@
-scope: HackerOne customer organization authentication, program membership, API authorization and administrative audit
-  visibility.
+scope: HackerOne customer organization authentication, program membership, API authorization and administrative audit visibility.
 caveats:
-- Verified domains, program permissions and organization credentials have different administrators. A program roster
-  omits group permissions and audit visibility depends on the selected log.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Verified domains, program permissions and organization credentials have different administrators. A program roster omits
+  group permissions and audit visibility depends on the selected log.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Program member or organization integration
@@ -40,95 +36,77 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: Program access outlives its intended authorization
     impact: A retained identity or program membership can expose restricted program resources.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Integration permissions exceed their intended use
     impact: Overbroad token grants permit changes outside an integration's approved program scope.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    path: [cross-2, apply-2, reach-2]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: HackerOne uses a verified domain for SAML configuration.
     d3fend: []
     monitoring:
       source: https://docs.hackerone.com/en/articles/8490190-domain-verification
-      configuration: From the set of domains with Verified status in the full organization domain list, mapped to
-        distinct aliases before review, retain only verified_domains. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the set of domains with Verified status in the full organization domain list, mapped to distinct
+        aliases before review, retain only verified_domains. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile recent federated sign-ins and exceptions to the intended domain population.
       trigger: Review monthly and after domain, provider or membership changes.
       failure: The complete observation differs from the approved verified_domains for this subject.
-      unknown: The SAML provider must be reviewed separately. A verified domain alone does not show the expected sign-in
-        method for every member. An incomplete or stale capture is UNKNOWN.
+      unknown: The SAML provider must be reviewed separately. A verified domain alone does not show the expected sign-in method
+        for every member. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-hackerone-1-1-verified-domains
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The program roster identifies members available to that program.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://api.hackerone.com/customer-resources/#programs-get-program-members
-      configuration: From the complete membership list from an existing successful Program Members response for one
-        authorized program, with member identifiers aliased, retain only program_members. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From the complete membership list from an existing successful Program Members response for one authorized
+        program, with member identifiers aliased, retain only program_members. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Reconcile group-derived permissions and historical changes separately with the program owner.
       trigger: Review monthly and after domain, provider or membership changes.
       failure: The complete observation differs from the approved program_members for this subject.
-      unknown: Missing pages, unresolved members or a different program make the roster unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Missing pages, unresolved members or a different program make the roster unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-hackerone-1-2-program-members
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Program and organization permissions determine what the assigned groups authorize.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.hackerone.com/en/articles/9095492-permissions
       configuration: The owner reviews the organization's token-to-group assignments and each referenced group's permissions
@@ -140,24 +118,23 @@ controls:
       unknown: A token label or a program roster alone cannot resolve effective privileges.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
     basis: HackerOne exposes separate organization and program audit logs.
     d3fend: []
     monitoring:
       source: https://docs.hackerone.com/en/articles/8524901-audit-logs
-      configuration: From the count of independently reconciled changes in one complete filtered organization or program
-        audit interval, retain only count. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the count of independently reconciled changes in one complete filtered organization or program audit
+        interval, retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare selected event classes with the independently approved change ledger and investigate discrepancies.
       trigger: Review monthly and after token or group changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Incomplete retention, ambiguous filters or combining the two log scopes leaves the result unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Incomplete retention, ambiguous filters or combining the two log scopes leaves the result unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-hackerone-2-2-audit-window-count
 guide_gaps:
-- Provider migration can trigger notifications and password-reset instructions for existing users. The guide covers
-  certificate rollover but does not cover review of this fallback during a provider change. https://docs.hackerone.com/en/articles/8487039-single-sign-on-sso-via-saml
+- Provider migration can trigger notifications and password-reset instructions for existing users. The guide covers certificate
+  rollover but does not cover review of this fallback during a provider change. https://docs.hackerone.com/en/articles/8487039-single-sign-on-sso-via-saml

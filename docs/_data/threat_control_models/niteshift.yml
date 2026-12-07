@@ -1,15 +1,11 @@
-scope: Niteshift GitHub App installation, repository-defined environments, services, browser state and automation
-  governance.
+scope: Niteshift GitHub App installation, repository-defined environments, services, browser state and automation governance.
 caveats:
-- GitHub controls merge authorization. Niteshift controls the environment and automation configuration. Published
-  ports and tunnels expose different audiences.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- GitHub controls merge authorization. Niteshift controls the environment and automation configuration. Published ports and
+  tunnels expose different audiences.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Repository collaborator or automation principal
@@ -52,178 +48,144 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: Agent-assisted changes exceed repository approval
     impact: A broad installation or unreviewed merge can affect repositories outside the approved scope.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    path: [cross-1, apply-1, reach-1]
+    attack: []
+    atlas: []
   t2:
     title: Environment configuration exposes protected development resources
     impact: Lifecycle code, published services, credentials or browser state can expand the environment's reach.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Automations act beyond their approved purpose
     impact: Unreviewed triggers and tool authority can expose work artifacts or create unintended changes.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Repository installation grants determine where the integration is available.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://docs.niteshift.dev/interfaces/github
-      configuration: From the complete selected repository aliases in the GitHub App installation for the reviewed
-        Niteshift organization, retain only installation_repos. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the complete selected repository aliases in the GitHub App installation for the reviewed Niteshift
+        organization, retain only installation_repos. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Validate related repositories, marketplace access and the actual installation owner separately.
       trigger: Review monthly and after app, branch or trigger changes.
       failure: The complete observation differs from the approved installation_repos for this subject.
-      unknown: An all-repositories installation or unresolved organization cannot be compared as a finite selected
-        list. An incomplete or stale capture is UNKNOWN.
+      unknown: An all-repositories installation or unresolved organization cannot be compared as a finite selected list. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-niteshift-1-1-installation-repos
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Niteshift integrates with GitHub workflows while GitHub administers branch protection.
     d3fend: []
     monitoring:
       source: https://docs.niteshift.dev/interfaces/github
-      configuration: The owner reviews the repository owner's branch rules, app exceptions, review requirements and
-        authorized trigger population against the signed-off case scope.
+      configuration: The owner reviews the repository owner's branch rules, app exceptions, review requirements and authorized
+        trigger population against the signed-off case scope.
       functional: Review existing merge and check records against the independent approval policy.
       trigger: Review monthly and after app, branch or trigger changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the repository owner's branch
-        rules, app exceptions, review requirements and authorized trigger population.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the repository owner's branch rules,
+        app exceptions, review requirements and authorized trigger population.
       unknown: An app installation screenshot does not identify bypass actors or required checks.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Repository configuration controls environment lifecycle behavior.
     d3fend: []
     monitoring:
       source: https://docs.niteshift.dev/environment-configuration/overview
-      configuration: From the SHA-256 of the approved repository environment configuration bundle, using an identical
-        path manifest and digest procedure for each review, retain only configuration_digest. Replace identities and
-        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
-      functional: Compare the actual prepared environment revision and reviewer approval with the authorized build
-        record.
+      configuration: From the SHA-256 of the approved repository environment configuration bundle, using an identical path
+        manifest and digest procedure for each review, retain only configuration_digest. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Compare the actual prepared environment revision and reviewer approval with the authorized build record.
       trigger: Review before accepting repository or environment changes.
       failure: The complete observation differs from the approved configuration_digest for this subject.
-      unknown: A hash generated only from the working branch supplies no independent approval. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A hash generated only from the working branch supplies no independent approval. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-niteshift-2-1-configuration-digest
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A published preview and a tunnel have different access boundaries.
     d3fend: []
     monitoring:
       source: https://docs.niteshift.dev/environment-configuration/services
-      configuration: From one internal service's saved manifest declarations for preview port and public tunnel, without
-        addresses, retain only preview_declared, tunnel_declared. Replace identities and resource identifiers with
-        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: From one internal service's saved manifest declarations for preview port and public tunnel, without addresses,
+        retain only preview_declared, tunnel_declared. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile previously published endpoints and effective routing from existing service inventory separately.
       trigger: Review before accepting repository or environment changes.
       failure: The complete observation differs from the approved preview_declared, tunnel_declared for this subject.
-      unknown: An unresolved service revision or runtime overrides prevent conclusions about effective exposure. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: An unresolved service revision or runtime overrides prevent conclusions about effective exposure. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-niteshift-2-2-preview-declared-tunnel-declared
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: The build and running agent have different uses for stored secrets.
     d3fend: []
     monitoring:
       source: https://docs.niteshift.dev/environment-configuration/overview
-      configuration: The owner reviews the owner's approved secret scopes for setup and agent use, together with the
-        protected upstream resource inventory, excluding values against the signed-off case scope.
+      configuration: The owner reviews the owner's approved secret scopes for setup and agent use, together with the protected
+        upstream resource inventory, excluding values against the signed-off case scope.
       functional: Review downstream grants, credential retirement and effective injection separately.
       trigger: Review before accepting repository or environment changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner's approved secret
-        scopes for setup and agent use, together with the protected upstream resource inventory, excluding values.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner's approved secret scopes
+        for setup and agent use, together with the protected upstream resource inventory, excluding values.
       unknown: Metadata alone cannot establish that all running environments stopped using the credential.
       status: gap
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Authenticated browser state carries the permissions of the seed account.
     d3fend: []
     monitoring:
       source: https://docs.niteshift.dev/environment-configuration/browser-authentication
-      configuration: The owner reviews the approved nonproduction browser identity, browser authentication setup and
-        retention decisions for stored state against the signed-off case scope.
+      configuration: The owner reviews the approved nonproduction browser identity, browser authentication setup and retention
+        decisions for stored state against the signed-off case scope.
       functional: Reconcile existing identity grants and artifact accessibility with the account owner.
       trigger: Review before accepting repository or environment changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved nonproduction
-        browser identity, browser authentication setup and retention decisions for stored state.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved nonproduction browser
+        identity, browser authentication setup and retention decisions for stored state.
       unknown: A successful setup record cannot attest low privilege or deletion of prior browser artifacts.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Plugin selection can add tools or hooks to an agent environment.
@@ -231,53 +193,49 @@ controls:
     monitoring:
       source: https://docs.niteshift.dev/customizing-agents/plugins
       configuration: From the complete configured plugin identifiers for one repository revision, mapped to case aliases,
-        retain only approved_plugins. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only approved_plugins. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Verify marketplace provenance, reviewed versions and provider-side grants separately.
       trigger: Review before activation and after plugin, trigger or identity changes.
       failure: The complete observation differs from the approved approved_plugins for this subject.
-      unknown: A mutable plugin source or unresolved inheritance prevents assurance about loaded code. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A mutable plugin source or unresolved inheritance prevents assurance about loaded code. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-niteshift-3-1-approved-plugins
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The repository schema supports paused and active states.
     d3fend: []
     monitoring:
       source: https://docs.niteshift.dev/automations.md
-      configuration: From the explicit status in one reviewed repository automation definition, without instructions
-        or trigger contents, retain only automation_status. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the explicit status in one reviewed repository automation definition, without instructions or trigger
+        contents, retain only automation_status. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing registered triggers, service identities and any previously active revisions separately.
       trigger: Review before activation and after plugin, trigger or identity changes.
       failure: The complete observation differs from the approved automation_status for this subject.
-      unknown: Missing status or unresolved deployed revision cannot demonstrate that a running automation is paused.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Missing status or unresolved deployed revision cannot demonstrate that a running automation is paused. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-niteshift-3-2-automation-status
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Autofix can respond to changes in repository activity.
     d3fend: []
     monitoring:
       source: https://docs.niteshift.dev/autofix
-      configuration: The owner reviews the repository owner's approved autofix scope, eligible triggers, reviewer
-        and destination for resulting artifacts against the signed-off case scope.
+      configuration: The owner reviews the repository owner's approved autofix scope, eligible triggers, reviewer and destination
+        for resulting artifacts against the signed-off case scope.
       functional: Reconcile completed changes and artifact visibility against existing human review records.
       trigger: Review before activation and after plugin, trigger or identity changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the repository owner's approved
-        autofix scope, eligible triggers, reviewer and destination for resulting artifacts.
-      unknown: An enabled integration without a documented review outcome cannot establish approval or confidential
-        handling.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the repository owner's approved autofix
+        scope, eligible triggers, reviewer and destination for resulting artifacts.
+      unknown: An enabled integration without a documented review outcome cannot establish approval or confidential handling.
       status: gap
 guide_gaps:
-- The services documentation explains that a stable tunnel URL must be handled as a credential. Revoking previously
-  distributed tunnel addresses has no independent numbered lifecycle control. https://docs.niteshift.dev/environment-configuration/services
+- The services documentation explains that a stable tunnel URL must be handled as a credential. Revoking previously distributed
+  tunnel addresses has no independent numbered lifecycle control. https://docs.niteshift.dev/environment-configuration/services

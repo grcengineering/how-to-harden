@@ -2,13 +2,10 @@ scope: LaunchDarkly account administration and project/environment flag governan
 caveats:
 - Server SDK credentials, client identifiers and management API tokens have different authority. Environment configuration
   is distinct from flag evaluation by an application.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity or integration outside its approved environment
@@ -51,130 +48,101 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: Excessive administrative access
     impact: An overbroad identity or integration can administer unintended environments.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Unapproved production flag change
     impact: An unapproved change can alter application behavior for a production audience.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: Unreconciled change history
     impact: An unrecorded or filtered change may escape review.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Eligible plans support SAML single sign-on. Factor policy and provisioning have separate evidence sources.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://launchdarkly.com/docs/home/account/sso
-      configuration: Review the account SSO enforcement setting and approved exceptions against the owner's approved
-        record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Review the account SSO enforcement setting and approved exceptions against the owner's approved record.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review an existing SSO login with its IdP assurance record and a separate deprovisioning outcome.
       trigger: After IdP changes and monthly.
-      failure: A complete scoped review shows a deviation from the approved account SSO enforcement setting and approved
-        exceptions.
-      unknown: SSO configuration cannot establish factor use, SCIM completeness or recovery access. An incomplete
-        or stale capture is UNKNOWN.
+      failure: A complete scoped review shows a deviation from the approved account SSO enforcement setting and approved exceptions.
+      unknown: SSO configuration cannot establish factor use, SCIM completeness or recovery access. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-launchdarkly-1-1-sso-required
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Custom roles use policies scoped to resources and actions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://launchdarkly.com/docs/home/account/role-create
-      configuration: Review the complete role assignment aliases for the selected member with the plan and project
-        identified against the owner's approved record. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: Review the complete role assignment aliases for the selected member with the plan and project identified
+        against the owner's approved record. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review a retained authorization decision alongside the applicable allow and deny statements.
       trigger: After role changes and monthly.
-      failure: A complete scoped review shows a deviation from the approved complete role assignment aliases for the
-        selected member with the plan and project identified.
+      failure: A complete scoped review shows a deviation from the approved complete role assignment aliases for the selected
+        member with the plan and project identified.
       unknown: A role assignment cannot establish effective authority without its policy and resource match. An incomplete
         or stale capture is UNKNOWN.
       status: pack
       technique: monitor-launchdarkly-1-2-member-roles
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Server-side SDK keys belong to an environment and must be handled independently of client-side identifiers.
     d3fend: []
     monitoring:
       source: https://launchdarkly.com/docs/home/account/environment/keys
-      configuration: Review the environment credential class, owner and rotation record without any key material against
-        the owner's approved record.
+      configuration: Review the environment credential class, owner and rotation record without any key material against the
+        owner's approved record.
       functional: Reconcile the intended SDK environment with existing deployment and rotation evidence.
       trigger: On environment or credential changes and monthly.
-      failure: A complete scoped review shows a deviation from the approved environment credential class, owner and
-        rotation record without any key material.
+      failure: A complete scoped review shows a deviation from the approved environment credential class, owner and rotation
+        record without any key material.
       unknown: The presence of a client identifier cannot establish server key custody or successful rotation.
       status: gap
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Access tokens carry roles or policy scope and may have expiration dates.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://launchdarkly.com/docs/home/account/api
       configuration: For a custom-role token, compare the selected custom role aliases with the independent authorization.
@@ -182,77 +150,70 @@ controls:
         approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare existing attributed administrative activity with its approved project and environment.
       trigger: At token issue, owner departure and monthly.
-      failure: A complete scoped review shows a deviation from the approved selected token role or inline policy and
-        lifecycle records.
-      unknown: Missing token type, inherited role or policy prevents an effective privilege verdict. An incomplete
-        or stale capture is UNKNOWN.
+      failure: A complete scoped review shows a deviation from the approved selected token role or inline policy and lifecycle
+        records.
+      unknown: Missing token type, inherited role or policy prevents an effective privilege verdict. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-launchdarkly-2-2-token-roles
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Environments separate flag configurations. Environment review settings govern changes where enabled.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://launchdarkly.com/docs/home/account/environment
       configuration: Review the production environment change-comment requirement; review approval requirements separately
-        against the owner's approved record. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+        against the owner's approved record. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Reconcile an existing production change with its approval history, author and intended environment.
       trigger: After environment policy changes and weekly.
-      failure: A complete scoped review shows a deviation from the approved production environment change-comment
-        requirement.
-      unknown: Requiring a comment does not establish independent approval or actual deploy behavior. An incomplete
-        or stale capture is UNKNOWN.
+      failure: A complete scoped review shows a deviation from the approved production environment change-comment requirement.
+      unknown: Requiring a comment does not establish independent approval or actual deploy behavior. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-launchdarkly-3-1-environment-comment
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Tags categorize flags and can identify resources for custom role policies.
     d3fend:
-    - D3-APA
+    - id: D3-APA
     monitoring:
       source: https://launchdarkly.com/docs/home/account/tags
-      configuration: Review the tag aliases on one independently designated sensitive flag against the owner's approved
-        record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Review the tag aliases on one independently designated sensitive flag against the owner's approved record.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the matched access policy and a completed change approval for that flag.
       trigger: After tag or role policy changes and weekly.
-      failure: A complete scoped review shows a deviation from the approved tag aliases on one independently designated
-        sensitive flag.
+      failure: A complete scoped review shows a deviation from the approved tag aliases on one independently designated sensitive
+        flag.
       unknown: A tag alone cannot restrict who edits targeting rules or ensure correct application behavior. An incomplete
         or stale capture is UNKNOWN.
       status: pack
       technique: monitor-launchdarkly-3-2-flag-tags
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
     basis: Change history event hooks can forward selected administrative changes.
     d3fend: []
     monitoring:
       source: https://launchdarkly.com/docs/guides/integrations/build-audit-log-event-hook
-      configuration: Review the subscription filter, approved receiver and event classes against the owner's approved
-        record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Compare a positive independent history count with complete destination records for the same project
-        and interval.
+      configuration: Review the subscription filter, approved receiver and event classes against the owner's approved record.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare a positive independent history count with complete destination records for the same project and
+        interval.
       trigger: Daily and after subscription edits.
-      failure: The complete, filtered destination count differs from the independent positive source count for the
-        same interval.
-      unknown: Unknown filter scope, delivery lag or duplicate handling prevents a reliable comparison. An incomplete
-        or stale capture is UNKNOWN.
+      failure: The complete, filtered destination count differs from the independent positive source count for the same interval.
+      unknown: Unknown filter scope, delivery lag or duplicate handling prevents a reliable comparison. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-launchdarkly-4-1-audit-window-count
 guide_gaps:
-- Guide gap for resource tagging governance. Removal of a tag can change which resources match a custom role policy
-  and deserves separate review. https://launchdarkly.com/docs/home/account/tags
-- Missing numbered coverage for reviewing stale flags and lifecycle criteria before retiring a flag. Tag and edit
-  controls do not establish safe retirement. https://launchdarkly.com/changelog/lifecycle-settings/
+- Guide gap for resource tagging governance. Removal of a tag can change which resources match a custom role policy and deserves
+  separate review. https://launchdarkly.com/docs/home/account/tags
+- Missing numbered coverage for reviewing stale flags and lifecycle criteria before retiring a flag. Tag and edit controls
+  do not establish safe retirement. https://launchdarkly.com/changelog/lifecycle-settings/

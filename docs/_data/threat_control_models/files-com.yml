@@ -1,14 +1,11 @@
 scope: Files.com site, managed users, transfer identities and recipient restrictions for Share Links.
 caveats:
-- SSO factor policy, account protocol grants, group grants and individual Share Links operate at different scopes. A
-  user or link observation cannot establish effective access to a folder.
+- SSO factor policy, account protocol grants, group grants and individual Share Links operate at different scopes. A user
+  or link observation cannot establish effective access to a folder.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity outside approved site or recipient scope
@@ -51,96 +48,70 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
 threats:
   t1:
     title: A user lacks the required factor coverage
     impact: A session is admitted on a weaker authentication route.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: A workload retains an unnecessary protocol
     impact: The integration has a wider access surface than its approved data flow.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
   t3:
     title: An unintended recipient can use a share link
     impact: The configured recipient boundary is wider than approved.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Files.com distinguishes its own factor requirement from upstream SSO enforcement and allows site-dependent
-      user overrides.
+    basis: Files.com distinguishes its own factor requirement from upstream SSO enforcement and allows site-dependent user
+      overrides.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://developers.files.com/rest/resources/user-accounts/users/
-      configuration: 'Identity owner obtains a successful read of the selected active user and compares the explicit
-        require_2fa value and active_2fa flag for the approved password sign-in method. Review site override authority and eligible factors
+      configuration: 'Identity owner obtains a successful read of the selected active user and compares the explicit require_2fa
+        value and active_2fa flag for the approved password sign-in method. Review site override authority and eligible factors
         separately. Vendor configuration reference: https://www.files.com/docs/security/authentication-and-credentials/two-factor-authentication/managing-2fa-requirements
         Offline input: Users / active password user and explicit require_2fa value.'
       functional: Reconcile a previous sign-in for the selected route with its factor decision and enrollment state.
       trigger: Weekly and after site, IdP or user override changes.
       failure: The explicit user setting or active factor flag conflicts with approval, or a covered sign-in lacks the required
         factor.
-      unknown: An inherited requirement leaves site policy unresolved. An active factor flag cannot establish the method
-        or a challenge at sign-in. The reviewer needs a complete, successful capture with matching case and scope inside the
+      unknown: An inherited requirement leaves site policy unresolved. An active factor flag cannot establish the method or
+        a challenge at sign-in. The reviewer needs a complete, successful capture with matching case and scope inside the
         approved freshness window.
       status: pack
       technique: monitor-files-com-1-1-user-factor-policy
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Workload identities have protocol grants and folder permissions. A site-wide key can survive departure of
-      its creator.
+    basis: Workload identities have protocol grants and folder permissions. A site-wide key can survive departure of its creator.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://developers.files.com/rest/resources/user-accounts/users/
       configuration: 'Workload owner checks the selected active user''s FTP and SFTP grants, separately reconciling groups,
@@ -156,24 +127,20 @@ controls:
       status: pack
       technique: monitor-files-com-1-2-workload-protocols
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: The site can enforce recipient access control on Share Links. Additional per-link restrictions may apply.
     d3fend: []
     monitoring:
       source: https://www.files.com/docs/send-and-receive/share-links/share-link-security
-      configuration: 'Site owner records the Enforce access control for all Share Links switch and reviews legacy links,
-        eligible recipients and expiry separately. Offline input: Site Share Link settings / Enforce access control for
-        all Share Links.'
-      functional: Reconcile existing invitation and access decision metadata for the same link class with the approved
-        audience.
+      configuration: 'Site owner records the Enforce access control for all Share Links switch and reviews legacy links, eligible
+        recipients and expiry separately. Offline input: Site Share Link settings / Enforce access control for all Share Links.'
+      functional: Reconcile existing invitation and access decision metadata for the same link class with the approved audience.
       trigger: Weekly and after site policy or link changes.
       failure: Site enforcement is disabled against approval or existing link evidence shows an unintended audience.
-      unknown: A site switch, registration form or password does not establish actual recipient identity or old-link
-        coverage. The reviewer needs a complete, successful capture with matching case and scope inside the approved
-        freshness window.
+      unknown: A site switch, registration form or password does not establish actual recipient identity or old-link coverage.
+        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-files-com-2-1-recipient-enforcement
 guide_gaps:

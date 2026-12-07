@@ -1,13 +1,10 @@
 scope: Account-scoped Control Center IAM and EdgeGrid clients.
 caveats:
 - Interactive sign-in, API client grants and federated authentication have separate boundaries.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Principal outside approved administrative scope
@@ -38,78 +35,61 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
 threats:
   t1:
     title: Interactive account reaches administration outside policy
     impact: An unapproved sign-in path can expose account administration.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: Excess delegated authority
     impact: A principal can reach groups or APIs outside its assigned responsibility.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    path: [cross-2, apply-2, reach-2]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: IAM reports allowlist status and CIDR entries separately. An entry alone does not enforce the account policy.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
     monitoring:
       source: https://techdocs.akamai.com/iam-api/reference/api-summary
-      configuration: Account security owner normalizes the account allowlist status to enabled or disabled for the
-        approved rollout stage. Retain the complete approved CIDR inventory separately. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Account security owner normalizes the account allowlist status to enabled or disabled for the approved
+        rollout stage. Retain the complete approved CIDR inventory separately. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the active perimeter, approved administrative egress and recovery arrangements after rollout.
       trigger: At each rollout stage and weekly.
       failure: The switch differs from its approved stage or an active range is outside approval.
-      unknown: Unknown account context, incomplete ranges or an unverified recovery route limit assurance. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unknown account context, incomplete ranges or an unverified recovery route limit assurance. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-akamai-control-center-1-1-allowlist-state
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: User details optionally include group and role assignments. Role names alone omit group scope.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://techdocs.akamai.com/iam-api/reference/get-ui-identity
-      configuration: IAM owner selects the complete group/role tuple list for one user with assignments explicitly
-        included. Project the tuples to independently bound case aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: IAM owner selects the complete group/role tuple list for one user with assignments explicitly included.
+        Project the tuples to independently bound case aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review inherited group access and parallel grants against the user’s current role.
       trigger: After group or role changes and monthly.
       failure: A returned group-role pair differs from the approved tuple set.
@@ -118,41 +98,38 @@ controls:
       status: pack
       technique: monitor-akamai-control-center-1-2-group-role-assignments
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Account IAM supports additional authentication for interactive users. Federated MFA depends on the upstream
-      IdP.
+    basis: Account IAM supports additional authentication for interactive users. Federated MFA depends on the upstream IdP.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://techdocs.akamai.com/iam-api/reference/api-summary
-      configuration: Identity owner records local factor requirements or the assigned IdP policy, cohort and exceptions
-        for each login path.
-      functional: Reconcile approved factor coverage with historical authentication assurance for each population,
-        without any sign-in test.
+      configuration: Identity owner records local factor requirements or the assigned IdP policy, cohort and exceptions for
+        each login path.
+      functional: Reconcile approved factor coverage with historical authentication assurance for each population, without
+        any sign-in test.
       trigger: After policy changes and monthly.
       failure: An administrator has a permitted interactive path without the required factor.
       unknown: A factor enrollment flag alone cannot establish enforcement across local and federated paths.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: A client read can include apiAccess and groupAccess. Both are optional expansions.
     d3fend: []
     monitoring:
       source: https://techdocs.akamai.com/iam-api/reference/get-api-client
-      configuration: Client owner retains complete API grants with access levels and group grants in the same account.
-        Project the two sets to case-bound grant aliases. Exclude credential records. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Client owner retains complete API grants with access levels and group grants in the same account. Project
+        the two sets to case-bound grant aliases. Exclude credential records. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare effective client reach and client ownership against the integration’s approved duties.
       trigger: At client creation or permission changes and quarterly.
       failure: An extra API grant, access level or group assignment appears.
-      unknown: Omitted expansions, incomplete grants or unresolved client identity prevent comparison. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Omitted expansions, incomplete grants or unresolved client identity prevent comparison. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-akamai-control-center-2-2-client-grants
 guide_gaps:

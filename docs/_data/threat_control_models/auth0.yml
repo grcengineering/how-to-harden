@@ -2,12 +2,9 @@ scope: Auth0 database connections, tenant administrators, applications, extensib
 caveats:
 - Management API observations use independently scoped redacted extracts. Login-flow compatibility, exceptions and destination
   receipt require separate evidence.
-- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of
-  the path require separate review.
-zones:
-- Caller
-- Control boundary
-- Product
+- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of the
+  path require separate review.
+zones: [Caller, Control boundary, Product]
 nodes:
   actor:
     label: Identity outside the approved application or tenant scope
@@ -62,85 +59,54 @@ nodes:
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1]
+  reach-1: [boundary-1, asset-1]
+  cross-2: [actor, entry-2]
+  reach-2: [boundary-2, asset-2]
+  cross-3: [actor, entry-3]
+  reach-3: [boundary-3, asset-3]
+  cross-4: [actor, entry-4]
+  reach-4: [boundary-4, asset-4]
+  apply-1: [entry-1, boundary-1]
+  apply-2: [entry-2, boundary-2]
+  apply-3: [entry-3, boundary-3]
+  apply-4: [entry-4, boundary-4]
 threats:
   t1:
     title: Unexpected sign-in to a protected application
     impact: An unapproved identity can receive application access.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    path: [cross-1, apply-1, reach-1]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t2:
     title: An administrative change crosses the intended tenant boundary
     impact: Production authentication settings may change outside change control.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    path: [cross-2, apply-2, reach-2]
+    attack:
+    - id: T1078.004
+      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+    atlas: []
   t3:
     title: Application trust differs from the approved deployment
     impact: A client may accept an unintended identity or redirect destination.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    path: [cross-3, apply-3, reach-3]
+    attack: []
+    atlas: []
   t4:
     title: Authentication events do not reach review
     impact: An unexpected identity decision can go uninvestigated.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    path: [cross-4, apply-4, reach-4]
+    attack: []
+    atlas: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Brute-force settings determine whether protection is active.
@@ -155,8 +121,7 @@ controls:
       status: pack
       technique: monitor-auth0-1-1-brute-force-enabled
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: IP throttling constrains repeated requests from a source subject to the configured thresholds.
@@ -171,8 +136,7 @@ controls:
       status: pack
       technique: monitor-auth0-1-2-throttling-enabled
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Breached-password detection can respond to known compromised passwords in supported flows.
@@ -187,8 +151,7 @@ controls:
       status: pack
       technique: monitor-auth0-1-3-detection-enabled
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Bot detection can challenge high-risk traffic in supported login experiences.
@@ -202,8 +165,7 @@ controls:
       unknown: No eligible transaction or unsupported flow leaves effectiveness unknown.
       status: gap
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: The database connection password policy constrains accepted new passwords.
@@ -218,13 +180,12 @@ controls:
       status: pack
       technique: monitor-auth0-2-1-connection-strength
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Enabled factors and a tenant MFA requirement jointly govern prompting.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://auth0.com/docs/secure/multi-factor-authentication/enable-mfa
       configuration: Identity owner records the tenant policy, enabled factors and Action-based exceptions.
@@ -235,13 +196,12 @@ controls:
       status: pack
       technique: monitor-auth0-2-2-mfa-requirement
   '2.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
     basis: Adaptive MFA evaluates documented risk signals in supported flows.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
     monitoring:
       source: https://auth0.com/docs/secure/multi-factor-authentication/adaptive-mfa
       configuration: Identity owner records entitlement, adaptive policy, factor availability and flow applicability.
@@ -251,25 +211,23 @@ controls:
       unknown: No risk assessment, unsupported flow or remembered session prevents attribution.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Tenant member roles constrain dashboard administrative duties.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
     monitoring:
       source: https://support.auth0.com/center/s/article/How-to-add-new-tenant-members
-      configuration: 'Tenant owner compares the membership roster and role for one production tenant with the approvals.
-        Review dashboard MFA separately: https://auth0.com/docs/get-started/manage-dashboard-access/add-change-remove-mfa'
+      configuration: 'Tenant owner compares the membership roster and role for one production tenant with the approvals. Review
+        dashboard MFA separately: https://auth0.com/docs/get-started/manage-dashboard-access/add-change-remove-mfa'
       functional: Match a retained administrative change to the actor's approved role and MFA evidence.
       trigger: After membership changes and monthly.
       failure: An unapproved member or role can administer this tenant.
       unknown: Roster evidence excludes separately managed organization access and session history.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Distinct tenants separate development and production identity configuration.
@@ -283,8 +241,7 @@ controls:
       unknown: An environment tag alone cannot establish isolation.
       status: gap
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
     basis: Global client secret rotation changes a sensitive tenant credential.
@@ -298,16 +255,15 @@ controls:
       unknown: No version attribution or retained rotation record leaves retirement unknown.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: A connection's strategy identifies the trust mechanism requiring review.
     d3fend: []
     monitoring:
       source: https://auth0.com/docs/api/management/v2/connections/get-connections-by-id
-      configuration: Connection owner compares the selected connection strategy and separately reviews enabled clients
-        and upstream issuer.
+      configuration: Connection owner compares the selected connection strategy and separately reviews enabled clients and
+        upstream issuer.
       functional: Trace a prior login to the approved upstream identity and client binding.
       trigger: After connection or issuer changes and monthly.
       failure: The strategy or observed trust relationship differs from approval.
@@ -315,8 +271,7 @@ controls:
       status: pack
       technique: monitor-auth0-4-1-connection-strategy
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: Registered callback destinations constrain redirects for a client.
@@ -332,25 +287,23 @@ controls:
       status: pack
       technique: monitor-auth0-4-2-registered-callbacks
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
     basis: An Action must be deployed and bound to its trigger to affect a flow.
     d3fend: []
     monitoring:
       source: https://support.auth0.com/center/s/article/Action-says-Deployed-but-it-s-not-being-executed
-      configuration: Extensibility owner compares trigger bindings and deployed Action versions with the release record
-        and inventories residual Rules and Hooks.
+      configuration: Extensibility owner compares trigger bindings and deployed Action versions with the release record and
+        inventories residual Rules and Hooks.
       functional: Match a retained eligible transaction to the intended Action execution and disposition.
       trigger: On deployment or migration and weekly.
       failure: An approved Action was absent from the trigger or an obsolete binding still ran.
-      unknown: Deployment status alone omits execution and legacy dependencies. An execution trace does not establish
-        safe Action code or error handling.
+      unknown: Deployment status alone omits execution and legacy dependencies. An execution trace does not establish safe
+        Action code or error handling.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
     basis: A tenant log stream has a status independent of event receipt at its destination.
