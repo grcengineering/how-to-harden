@@ -1,160 +1,299 @@
+ai_components: false
+sources:
+  vercel-apr-2026:
+    title: Vercel April 2026 security incident
+    date: Apr 2026
+    by: Vercel
+    url: https://vercel.com/kb/bulletin/vercel-april-2026-security-incident
 scope: Vercel team and project controls, deployed application configuration, network boundaries and administrative evidence
   in this rollout checkout.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Vercel, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Team, project, environment, deployment and application controls have different enforcement points. Plan and add-on entitlements
   are evaluated for the selected project. Later signed Vercel work requires separate reconciliation.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Team member, integration or deployment visitor
+    label: Member, app or visitor
+    sub: Team, integration, web
     kind: actor
     zone: Caller
   boundary-1:
-    label: Team authentication and delegated roles
+    label: Team auth and roles
+    sub: SSO, SCIM, 2FA, tokens
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Team and project administration
+    label: Team administration
+    sub: Projects, settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Build approval and deployment protection
+    label: Deploy protection
+    sub: Fork approval, access
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Published application and artifacts
+    label: Published deployments
+    sub: App builds, source maps
     kind: asset
     zone: Product
   boundary-3:
-    label: Edge and application traffic policy
+    label: Firewall and edge
+    sub: WAF, bots, rate limits
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Application routes
+    sub: Pages, APIs, functions
     kind: asset
     zone: Product
   boundary-4:
-    label: Storage, build exposure and ownership
+    label: Secrets and ownership
+    sub: Env vars, hooks, DNS
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Secrets and project data
+    label: Project secrets, data
+    sub: Keys, artifacts, domains
     kind: asset
     zone: Product
   boundary-5:
-    label: Authorization and review pipeline
+    label: Logging and review
+    sub: Drains, audit, crons
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Operational evidence
+    sub: Logs, findings
     kind: asset
     zone: Product
   boundary-6:
-    label: Dependency, resource and authorization policy
+    label: App and package policy
+    sub: Patches, authz, images
     kind: boundary
     zone: Control boundary
   asset-6:
-    label: Application data and images
+    label: App data and images
+    sub: Data, container images
     kind: asset
     zone: Product
   entry-1:
-    label: User or integration identity
+    label: User or integration
+    sub: Account, token, app
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Source revision or deployment viewer
+    label: Revision or viewer
+    sub: Git push, preview URL
     kind: entry
     zone: Control boundary
   entry-3:
     label: Inbound request
+    sub: Browser, bot, API call
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Project configuration or service identity
+    label: Project configuration
+    sub: Env, hooks, domains
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Scheduled invocation or security event
+    label: Cron or security event
+    sub: Invocation, log event
     kind: entry
     zone: Control boundary
   entry-6:
-    label: Application revision
+    label: App revision
+    sub: Code and dependencies
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  cross-6: [actor, entry-6]
-  reach-6: [boundary-6, asset-6]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
-  apply-6: [entry-6, boundary-6]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, pushes or views]
+  reach-2: [boundary-2, asset-2, publishes]
+  cross-3: [actor, entry-3, sends request]
+  reach-3: [boundary-3, asset-3, reaches route]
+  cross-4: [actor, entry-4, configures]
+  reach-4: [boundary-4, asset-4, exposes]
+  cross-5: [actor, entry-5, triggers]
+  reach-5: [boundary-5, asset-5, records]
+  cross-6: [actor, entry-6, ships]
+  reach-6: [boundary-6, asset-6, serves data]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, gated by]
+  apply-3: [entry-3, boundary-3, filtered by]
+  apply-4: [entry-4, boundary-4, governed by]
+  apply-5: [entry-5, boundary-5, verified by]
+  apply-6: [entry-6, boundary-6, constrained by]
 threats:
   t1:
     title: An unintended identity retains project authority
     impact: A persistent account or integration retains access to project resources.
+    description: A former member, an account without 2FA, a long-lived API token or an over-scoped integration keeps access
+      to the team and can change projects, deployments and settings.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1199
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Vercel's April 2026 incident started with a compromised third-party app's OAuth access to an employee's
+        Google Workspace account.
+      weakness: Accounts outside SSO and SCIM, tokens without expiry and broad integration grants.
+      attack_path: Phish or reuse a member login, steal a token, or compromise an integration that holds access.
+      impact: Control of projects, deployments and their secrets.
+    incidents:
+    - source: vercel-apr-2026
+      summary: A compromised third-party AI tool gave an attacker an employee's Google Workspace account and then their Vercel
+        account, which reached internal systems.
   t2:
     title: A deployment exposes an unapproved revision or artifact
     impact: Production or preview content becomes visible outside its approved release boundary.
+    description: A build from a fork, a preview deployment left public or exposed source maps publish code or content outside
+      the approved release.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    - id: T1593
+      tactic: Reconnaissance
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Preview URLs and fork builds are easy to find and often skip production protections.
+      weakness: Deployment protection scoped to previews only, and fork builds that run without approval.
+      attack_path: Open a fork pull request that builds with project settings, or browse unprotected deployments.
+      impact: Unreleased features, source code or a malicious build exposed to users.
+    incidents: []
   t3:
     title: Traffic reaches a route outside the intended policy
     impact: A mis-scoped rule leaves a protected service or costly route exposed.
+    description: Requests reach application routes that the firewall, bot rules or rate limits should have filtered, so exploits,
+      scraping or floods hit a protected or costly route.
     target: asset-3
+    marker: entry-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Denial of service, Elevation of privilege]
+    attack:
+    - id: T1190
+      tactic: Initial Access
+    - id: T1499.003
+      tactic: Impact
+    - id: T1498
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Public routes are scanned and flooded constantly, and serverless cost grows with traffic.
+      weakness: Managed rules in log mode, no rate limits, and a proxy in front that hides client signals.
+      attack_path: Send exploit, bot or flood traffic straight at sensitive or expensive routes.
+      impact: Exploited endpoints, outages and runaway function costs.
+    incidents: []
   t4:
     title: Project material remains available to an unintended audience
     impact: Credentials, build artifacts or domains outlive their approved scope.
+    description: Secrets kept as non-sensitive environment variables, old deployments, deploy hooks or dangling domains stay
+      readable or usable after they should have been removed.
     target: asset-4
+    marker: entry-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Information disclosure, Spoofing]
+    attack:
+    - id: T1552
+      tactic: Credential Access
+    - id: T1584.001
+      tactic: Resource Development
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In April 2026 an attacker inside Vercel enumerated customers' non-sensitive environment variables.
+      weakness: Secrets not marked sensitive, hooks never rotated and DNS records left pointing at Vercel.
+      attack_path: Read non-sensitive variables, call an old deploy hook or claim a dangling subdomain.
+      impact: Production credentials leaked or a subdomain serving attacker content.
+    incidents:
+    - source: vercel-apr-2026
+      summary: The attacker enumerated and decrypted some customers' non-sensitive environment variables, and Vercel told
+        customers to rotate them and mark secrets sensitive.
   t5:
     title: A privileged action or finding escapes independent review
     impact: An unverified receiver or missing finding can undermine incident review.
+    description: Audit or log drains stop delivering, accept unsigned events, or cron endpoints run without the secret check,
+      so privileged actions and findings go unreviewed or are faked.
     target: asset-5
+    marker: entry-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Repudiation, Spoofing]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1565.002
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers rely on missing or untrusted logs to act without being seen.
+      weakness: Drains without signature checks, crons without CRON_SECRET and findings nobody triages.
+      attack_path: Act while logs are not delivered, or send forged events or cron calls.
+      impact: Incidents found late and evidence that cannot be trusted.
+    incidents: []
   t6:
     title: Runtime behavior exceeds the approved application boundary
     impact: Unreviewed inputs, access rules or package visibility expose data or artifacts.
+    description: Application code relies on middleware alone for authorization, runs an unpatched Next.js release, fetches
+      images from any host or publishes a container image, exposing data or artifacts.
     target: asset-6
+    marker: entry-6
     path: [cross-6, apply-6, reach-6]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1190
+      tactic: Initial Access
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Framework flaws that bypass middleware give unauthenticated access to protected pages.
+      weakness: Authorization only in middleware, slow patching and open image or registry settings.
+      attack_path: Exploit a framework bypass or an open image fetch, or pull a public image.
+      impact: Protected data and secrets baked into images exposed.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Team members sign in through the IdP, its MFA and its offboarding.
     basis: Team enforcement differs from a user's personal login method.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: SAML enforcement puts team sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/saml
       configuration: From the reviewed team's Enterprise SAML enforcement state, retain only saml_enforced. Replace identities
@@ -170,8 +309,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Directory Sync removes members and updates roles when the directory changes.
     basis: Directory Sync manages team membership from a configured directory.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: team membership and roles follow the directory.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/directory-sync
       configuration: The owner reviews the team's Directory Sync assignment, mapped groups and existing provisioning history
@@ -186,9 +330,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members get the narrowest team and project role their work needs.
     basis: Team and project roles confer different permissions.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/rbac/access-roles
       configuration: From one member's current team role identified by a stable role alias, retain only team_role_alias. Replace
@@ -204,8 +351,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Scoped tokens with expiry limit what a stolen token reaches and for how long.
     basis: A token's selected scope bounds the account or team resources it can address.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/accounts/access-tokens
       configuration: From one named access token's scope metadata bound to an approved holder, without its value, retain only
@@ -221,9 +373,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Integrations are limited to selected projects, and unused grants are removed.
     basis: Installation permissions and project selection constrain delegated access.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/integrations/install-an-integration/manage-integrations-reference
       configuration: From the complete selected project inventory of one installed integration with explicit project selection,
@@ -240,9 +395,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members must use a second factor, so a stolen password alone does not open the team.
     basis: Team enforcement applies to membership access and has separate applicability for SSO.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/two-factor-enforcement
       configuration: From the team's two-factor enforcement setting, retain only team_two_factor_required. Replace identities
@@ -258,8 +416,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Deployment URLs in scope need Vercel sign-in or a password to view.
     basis: The selected scope determines which deployment URLs the policy covers.
-    d3fend: []
+    d3fend:
+    - id: D3-NRAM
+      fit: 'Closest fit: access to deployment URLs is mediated by authentication.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/deployment-protection
       configuration: From the configured Deployment Protection scope for one project and protection method, retain only protection_scope_alias.
@@ -276,8 +439,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Fork builds need a team member's approval before they deploy.
     basis: The setting governs authorization of eligible deployments from forks.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: a project policy decides which commits may build and deploy.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/project-configuration/security-settings
       configuration: From one project's Git Fork Protection setting bound to its linked repository, retain only fork_protection_enabled.
@@ -294,8 +462,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A new release reaches a small share of traffic first, so a bad revision can be stopped.
     basis: Rolling releases divide production traffic across release stages.
     d3fend: []
+    d3fend_note: D3FEND has no technique for staged rollout of a release; this limits exposure rather than blocking it.
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/rolling-releases
       configuration: From one approved rolling-release configuration with stage order and percentage encoded in each alias,
@@ -312,8 +484,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Production deployments also require authentication, not only previews.
     basis: Preview-only protection leaves production-domain access outside that scope.
-    d3fend: []
+    d3fend:
+    - id: D3-NRAM
+      fit: 'Closest fit: access to production URLs is mediated by authentication.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/deployment-protection
       configuration: From the selected project's protection scope as it applies to the named production domain, retain only
@@ -330,8 +507,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Source maps are served only to authorized team members.
     basis: Protection changes who can obtain browser source maps through supported serving paths.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: a project setting decides who may fetch source maps.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/deployment-protection/protected-source-maps
       configuration: From the Protected Source Maps setting of the selected project, retain only source_maps_protected. Replace
@@ -347,9 +529,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Managed rulesets in deny mode block known exploit patterns before they reach routes.
     basis: A managed rule may log or enforce depending on action and overrides.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/vercel-firewall/vercel-waf/managed-rulesets
       configuration: From one entitled project's selected managed ruleset action, retain only managed_ruleset_action_alias.
@@ -365,9 +550,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: IP blocks and rate limits cut abusive sources and floods on chosen routes.
     basis: Firewall rules apply to a defined request population.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/vercel-firewall/vercel-waf/custom-rules
       configuration: From the enabled state of one custom rule scoped to its match conditions and rate-limit policy, retain
@@ -383,9 +571,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Persistent actions keep blocking a source after its first matching request.
     basis: Persistent actions extend a decision beyond the original matching request.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/vercel-firewall/vercel-waf/custom-rules
       configuration: From the presence of a persistent action on one active eligible custom rule, retain only persistent_action_configured.
@@ -401,9 +592,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Classified AI bots are logged or denied before they scrape routes.
     basis: The ruleset classifies supported bot traffic.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/vercel-firewall/vercel-waf/managed-rulesets
       configuration: From the configured action of the AI Bots managed ruleset for the selected project, retain only ai_bots_action_alias.
@@ -419,8 +613,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: BotID rejects automated clients on the high-value routes it protects.
     basis: BotID protects selected routes and requires application integration.
-    d3fend: []
+    d3fend:
+    - id: D3-ITF
+      fit: 'Closest fit: requests classified as bots are refused on protected routes.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/botid
       configuration: The owner reviews the application owner's route inventory and associated client and server BotID integration
@@ -435,8 +634,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Functions run in a dedicated network, so backends accept traffic only from known IPs.
     basis: Secure Compute provides a scoped deployment network on eligible plans.
-    d3fend: []
+    d3fend:
+    - id: D3-NI
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/networking/secure-compute
       configuration: From the Secure Compute network assigned to one project in the reviewed region, retain only compute_network_alias.
@@ -453,8 +656,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Attack Challenge Mode challenges every visitor during an attack, on top of platform DDoS mitigation.
     basis: The operator can configure challenge mode independently of platform DDoS mitigation.
-    d3fend: []
+    d3fend:
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/vercel-firewall/attack-mode
       configuration: From the project's Attack Challenge Mode selection during its authorized review window, retain only attack_challenge_mode.
@@ -471,8 +678,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Security headers tell browsers to block framing, sniffing and unsafe content.
     basis: Route-specific header configuration can define browser protections.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://nextjs.org/docs/app/api-reference/config/next-config-js/headers
       configuration: From a canonical hash of reviewed security-header declarations for the selected route and revision, retain
@@ -489,8 +700,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Secrets marked sensitive cannot be read back from the dashboard or API.
     basis: Vercel supports sensitive variables with distinct visibility after creation.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+      fit: 'Closest fit: sensitive values cannot be read back once saved.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/environment-variables/sensitive-environment-variables
       configuration: From the sensitivity classification of one scoped environment variable without its name or value, retain
@@ -506,8 +722,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Old deployments holding outdated secrets or code are removed on a schedule.
     basis: Configured retention applies to selected deployments with documented exceptions.
-    d3fend: []
+    d3fend:
+    - id: D3-OE
+      fit: 'Closest fit: old deployments and their artifacts are deleted after the retention window.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/deployment-retention
       configuration: From the deployment retention setting for one project and eligible deployment category, retain only retention_duration_alias.
@@ -523,8 +744,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Rotated deploy hooks stop an old hook URL from triggering builds.
     basis: A deploy hook is a credential-bearing deployment trigger.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/deploy-hooks
       configuration: The owner reviews the deploy-hook inventory with creator, repository branch and retirement approval abstracted
@@ -539,8 +764,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: CI fails a build that puts a secret into a NEXT_PUBLIC_ variable.
     basis: Next.js may inline NEXT_PUBLIC_ variables into browser bundles during the build.
-    d3fend: []
+    d3fend:
+    - id: D3-FCOA
+      fit: 'Closest fit: CI scans variable names and values for secrets bound for the browser.'
+    public_use: []
     monitoring:
       source: https://nextjs.org/docs/app/guides/environment-variables
       configuration: The owner reviews the approved classification of public build variables and the release review record
@@ -555,8 +785,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Removing dangling CNAME records stops someone else claiming the subdomain.
     basis: Domain verification and DNS ownership are distinct administrative boundaries.
     d3fend: []
+    d3fend_note: D3FEND has no technique for DNS record hygiene or subdomain ownership.
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/domains/working-with-domains/claim-domain-ownership
       configuration: The owner reviews the domain owner's reconciled inventory of project assignments, proof of ownership
@@ -571,8 +805,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Managed certificates keep traffic to custom domains on valid TLS.
     basis: Vercel manages certificates for properly configured domains.
-    d3fend: []
+    d3fend:
+    - id: D3-ET
+      fit: 'Closest fit: traffic to the app is carried over TLS.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/cdn-security/encryption
       configuration: The owner reviews the owner's existing certificate status, domain binding and approved TLS requirements
@@ -587,8 +826,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Drains send logs to the SIEM, where missing or unusual activity can be found.
     basis: Drain configurations select which event sources are forwarded.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: forwarded request and function logs support access pattern analysis.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/drains
       configuration: From the complete source selection for one configured project or team drain, retain only drain_sources.
@@ -604,8 +848,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Audit events stream to the SIEM, so team changes are reviewed outside Vercel.
     basis: Team audit logs cover documented administrative events.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: member and setting changes are watched in Vercel''s audit log.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/audit-log
       configuration: From a complete Enterprise audit event count for one approved action class, team and closed window, retain
@@ -622,8 +871,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Cron endpoints reject calls without the CRON_SECRET bearer value.
     basis: Scheduling and authentication of a cron invocation are separate controls.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+      fit: 'Closest fit: each cron request carries a secret the function checks.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/cron-jobs/manage-cron-jobs
       configuration: The owner reviews the scheduled route's authorization review and scoped record of cron-secret configuration
@@ -638,8 +892,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: The receiver rejects drain payloads without a valid Vercel signature.
     basis: Signature verification depends on the receiver checking the vendor-defined signing scheme.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/drains/security
       configuration: The owner reviews the receiver owner's configured drain-signature verification policy and existing verification-result
@@ -654,8 +912,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Security Review findings on code changes are triaged and tracked.
     basis: Vercel Security Review can surface findings for eligible code changes.
-    d3fend: []
+    d3fend:
+    - id: D3-SCH
+      fit: 'Closest fit: flaws found in code changes are fixed before they ship.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/agent/security-review
       configuration: The owner reviews the selected team's Security Review enablement, repository coverage and finding-owner
@@ -670,8 +933,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Patched Next.js and a rule stripping the internal middleware header close known bypasses.
     basis: Supported branches and patch levels must be assessed at review time.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://nextjs.org/support-policy
       configuration: The owner reviews the deployed Next.js version inventory and a dated comparison with the applicable supported
@@ -686,8 +953,13 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: The image optimizer fetches only from allowlisted hosts.
     basis: Remote patterns constrain external image sources through the Next.js image optimizer.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: the optimizer''s outbound fetches are limited to approved hosts.'
+    public_use: []
     monitoring:
       source: https://nextjs.org/docs/app/api-reference/components/image
       configuration: From a canonical digest of the selected revision's complete images.remotePatterns definitions, retain
@@ -704,8 +976,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Authorization is checked again next to the data, so a middleware bypass alone does not expose it.
     basis: Next.js recommends checking authorization close to the data source.
-    d3fend: []
+    d3fend:
+    - id: D3-AMED
+    public_use: []
     monitoring:
       source: https://nextjs.org/docs/app/guides/authentication
       configuration: The owner reviews the application owner's authorization coverage of protected server operations and data
@@ -720,8 +996,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Bot protection sees real client signals because no proxy sits in front of it.
     basis: Reverse proxies can affect the client signals available to bot protection.
-    d3fend: []
+    d3fend:
+    - id: D3-ITF
+      fit: 'Closest fit: it keeps the inputs bot filtering relies on intact.'
+    public_use: []
     monitoring:
       source: https://vercel.com/docs/bot-management
       configuration: The owner reviews the approved ingress topology and project Bot Protection configuration for the selected
@@ -736,8 +1017,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Making a registry repository public needs a reviewed change, so images are not published by accident.
     basis: Publishing a repository changes who may obtain its images.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: a change process governs who may make a repository public.'
+    public_use: []
     monitoring:
       source: https://vercel.com/changelog/vercel-container-registry-repositories-can-now-be-made-public
       configuration: From one Vercel Container Registry repository's visibility as recorded by its owner, retain only repository_public.

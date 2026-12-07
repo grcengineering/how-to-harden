@@ -1,76 +1,119 @@
+ai_components: false
+sources: {}
 scope: Celonis Platform cloud team, SCIM identity provisioning, application OAuth grants and Platform Usage Audit Log API
   v2. Team/realm, OAuth scopes and application permissions must be bound to the same review.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Celonis, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - The OAuth access scope and the application's permission assignment govern different layers. A sample that returns one page
   cannot establish all expected events, login history or continued collection.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved team identity or application client
+    label: Unapproved user or app
+    sub: IdP user, OAuth client
     kind: actor
     zone: Caller
   boundary-1:
-    label: Team-specific SCIM mapping
+    label: SCIM group mapping
+    sub: Groups to team roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Celonis team roles
+    sub: Team permissions
     kind: asset
     zone: Product
   boundary-2:
-    label: Client scopes and team audit authorization
+    label: Client scope, audit
+    sub: OAuth scope, permission
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Celonis Platform team evidence
+    label: Team data and audit
+    sub: Resources, audit events
     kind: asset
     zone: Product
   entry-1:
-    label: Provisioned user or group
+    label: Provisioned identity
+    sub: SCIM user or group
     kind: entry
     zone: Control boundary
   entry-2:
     label: Application credential
+    sub: OAuth client secret
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, is provisioned]
+  reach-1: [boundary-1, asset-1, grants]
+  cross-2: [actor, entry-2, requests a token]
+  reach-2: [boundary-2, asset-2, reads]
+  apply-1: [entry-1, boundary-1, mapped by]
+  apply-2: [entry-2, boundary-2, scoped by]
 threats:
   t1:
     title: A provisioned identity receives unintended team authority
     impact: A valid cloud account can retain or inherit privileges beyond its approved lifecycle.
+    description: A broad IdP assignment or group mapping provisions a user into the Celonis team with a stronger role than
+      approved, or a leaver isn't deprovisioned. The account then holds team authority outside its lifecycle.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Celonis teams hold business process data and the settings that govern it.
+      weakness: Wide SCIM assignment and unchecked group-to-role mappings.
+      attack_path: Get provisioned through an over-broad group, or keep an account the IdP never removed.
+      impact: Team data and settings available to the wrong person.
+    incidents: []
   t2:
     title: A client has excess authority or loses expected audit visibility
     impact: An application access token with unnecessary grants can expose team resources. Missing audit evidence can delay
       discovery.
+    description: One OAuth client holds scopes and permissions for many services, so a leaked secret reaches far more than
+      the job needs. If the audit client loses its scope or permission, team events stop arriving unnoticed.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Repudiation]
     attack:
+    - id: T1552
+      tactic: Credential Access
     - id: T1550.001
       tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Client secrets are long-lived and used by unattended jobs, so a leak often goes unseen.
+      weakness: Multipurpose clients with broad scopes, and audit collection that is never checked for gaps.
+      attack_path: Use a stolen client secret to get a token and call whatever its scopes and permissions allow.
+      impact: Team data exposed, and an incomplete audit trail to show it.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Checking that SCIM is on and each group's resolved role catches mappings that grant more than approved.
     basis: Reviewing both settings can reveal unintended privileged group provisioning.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.celonis.com/celonis-apis/scim-api/configuring-scim-api
       configuration: From the team's Enable SCIM setting and the intended group's resolved Celonis role from a paired SCIM
@@ -88,9 +131,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A dedicated client with only audit.log:read and the matching permission limits what a leaked secret can do.
     basis: Requiring both audit.log:read alone and the corresponding permission narrows this dedicated client's intended authority.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developer.celonis.com/celonis-apis/connecting-to-celonis-platform
       configuration: From the dedicated team audit OAuth client's public scope names and its Audit logs Use API permission,
@@ -107,8 +153,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Comparing a bounded audit sample with expected events shows when team audit delivery has gaps.
     basis: Comparison with independently expected activity can identify missing audit events for this team.
     d3fend: []
+    d3fend_note: D3FEND has no technique for checking that a SaaS audit feed is complete.
+    public_use: []
     monitoring:
       source: https://developer.celonis.com/celonis-apis/audit-log-api/overview
       configuration: From the team's v2 audit result for an approved event population in a closed time window, with every

@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Coveo search organization, its built-in Administrators group, indexed source permission mode and one administrative
   API key.
 caveats:
@@ -7,67 +9,107 @@ caveats:
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member, search principal or integration outside its authorized scope
+    label: Out-of-scope principal
+    sub: Member, searcher or key
     kind: actor
     zone: Caller
   boundary-1:
-    label: Group membership or API key privileges
+    label: Groups and key rights
+    sub: Admin group, key scope
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Coveo organization
+    sub: Sources, pipelines, keys
     kind: asset
     zone: Product
   boundary-2:
-    label: Indexed source security mode
+    label: Source security mode
+    sub: Item ACLs or Everyone
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Searchable items
+    sub: Indexed documents
     kind: asset
     zone: Product
   entry-1:
     label: Organization principal
+    sub: Console user or API key
     kind: entry
     zone: Control boundary
   entry-2:
     label: Search principal
+    sub: Search page user
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, uses console or API]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, searches]
+  reach-2: [boundary-2, asset-2, returns results]
+  apply-1: [entry-1, boundary-1, checks privileges]
+  apply-2: [entry-2, boundary-2, applies item ACLs]
 threats:
   t1:
     title: Administrative access exceeds the approved boundary
     impact: Membership and integration key authority can independently authorize organization operations.
+    description: A user left in the built-in Administrators group, or a leaked API key with broad privileges and no IP filter,
+      can change sources, pipelines and keys across the organization.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1552.001
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Administrators can read all indexed content, so their accounts and keys are high-value.
+      weakness: Large Administrators membership and broad, unfiltered API keys.
+      attack_path: Take over an admin account or reuse a leaked key, then change sources or keys.
+      impact: Organization-wide control and access to every indexed document.
+    incidents: []
   t2:
     title: A result is visible beyond the intended audience
     impact: Connector security mode determines how source item permissions are represented.
+    description: A source indexed with the Everyone permission mode returns restricted documents to any user of the search
+      page, including anonymous visitors.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Search indexes gather documents from many systems into one place that is easy to query.
+      weakness: Secured sources indexed with Everyone instead of the content system's permissions.
+      attack_path: Query the search interface for terms that surface restricted documents.
+      impact: Disclosure of documents the searcher could not open in the source system.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Routine admins get narrower groups, so few members hold the uneditable Administrators rights.
     basis: The built-in group's direct members receive its administrative authority.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.coveo.com/en/1980/manage-an-organization/manage-groups
       configuration: From the complete direct membership of the built-in Administrators group as case-local aliases, retain
@@ -84,9 +126,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Item permissions follow the content system, so results respect source access.
     basis: Item security and a single configured audience represent different access boundaries.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.coveo.com/en/1779/index-content/content-security
       configuration: From the named source's content security choice normalized to source-permissions, specific-audience or
@@ -103,9 +148,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Narrow privileges, expiry and an IP allowlist cap what a leaked key can do and from where.
     basis: Privileges and permitted origins constrain distinct aspects of key use.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.coveo.com/en/1718/manage-an-organization/manage-api-keys
       configuration: From the named API key's complete allowed IP ranges and service-domain-access-level privilege tuples,

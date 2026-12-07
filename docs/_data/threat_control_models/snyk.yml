@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Snyk group and Organization identities, integrations, Project findings and Enterprise audit.
 caveats:
 - Snyk Group, Organization and SCM-side grants are distinct. A Broker connection does not establish the effective repository
@@ -5,90 +7,151 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Snyk, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside assigned Snyk Organization
+    label: Out-of-scope identity
+    sub: Member, token or bot
     kind: actor
     zone: Caller
   boundary-1:
-    label: Group and Organization authorization
+    label: Group and org roles
+    sub: SSO, roles, Broker scope
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Organization project data
+    label: Org project data
+    sub: Findings, code, reports
     kind: asset
     zone: Product
   boundary-2:
-    label: Ignore scope and review
+    label: Ignore policy
+    sub: Reason, scope, expiry
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Project risk record
+    sub: Open and ignored issues
     kind: asset
     zone: Product
   boundary-3:
-    label: Enterprise audit export
+    label: Audit log export
+    sub: API, 90-day retention
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Retained activity history
+    label: Activity history
+    sub: Kept in your SIEM
     kind: asset
     zone: Product
   entry-1:
-    label: Workforce or integration identity
+    label: Member or integration
+    sub: SSO user, service token
     kind: entry
     zone: Control boundary
   entry-2:
     label: Finding disposition
+    sub: Ignore request
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Administrative change
+    label: Admin change
+    sub: Roles, settings, tokens
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, views findings]
+  cross-2: [actor, entry-2, ignores issue]
+  reach-2: [boundary-2, asset-2, hides finding]
+  cross-3: [actor, entry-3, changes settings]
+  reach-3: [boundary-3, asset-3, keeps record]
+  apply-1: [entry-1, boundary-1, checks role]
+  apply-2: [entry-2, boundary-2, applies policy]
+  apply-3: [entry-3, boundary-3, is logged]
 threats:
   t1:
     title: Excessive access to findings
     impact: A member or integration can reach project information outside its intended Organization.
+    description: A former employee, an over-privileged member or a leaked service account token reaches an Organization it
+      was never assigned to. Vulnerability findings and project history show where the code is weakest.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Open findings are a map of exploitable weaknesses in an organization's code and dependencies.
+      weakness: Broad default roles, non-expiring API keys and SCM grants wider than the projects Snyk tests.
+      attack_path: Sign in with a stale account or call the API with a leaked token, then read findings across Organizations.
+      impact: Disclosure of unpatched vulnerabilities and project source details.
+    incidents: []
   t2:
     title: Expired or unjustified suppression
     impact: A suppression can outlive its rationale and obscure a finding from routine review.
+    description: A finding is ignored with no reason or expiry, or with a scope wider than intended. It stays hidden from
+      reports and gates after the original justification has lapsed.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Suppressing a finding is the quietest way to keep a known flaw out of release gates.
+      weakness: Ignores allowed without a required reason, expiry date or periodic review.
+      attack_path: Ignore a finding with an open-ended rule so it stops failing tests and reports.
+      impact: A known vulnerability ships and stays unreviewed.
+    incidents: []
   t3:
     title: Missing Organization audit evidence
     impact: A change can be absent from the destination used for investigation.
+    description: A role, token or setting change happens and is never seen in the investigation destination, because audit
+      logs were not exported before the 90-day window expired.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Account and role changes are a common way to keep access, and short retention erases the trail.
+      weakness: Audit logs kept only in Snyk for 90 days, with no export or reconciliation.
+      attack_path: Make an admin change and rely on the retention window to remove the record.
+      impact: An investigation cannot show who changed access or policy.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through the IdP with MFA, so a password alone or a user removed at the IdP cannot reach the Organization.
     basis: Snyk supports enterprise SSO connections. Federated factor assurance belongs to the IdP.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.snyk.io/platform-administration/user-management/single-sign-on-sso-for-authentication-to-snyk/set-up-snyk-single-sign-on-sso
       configuration: Review the organization SSO connection, approved login methods and IdP policy assignment against the
@@ -103,9 +166,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members hold the least role their job needs, so fewer accounts can read or administer every Organization.
     basis: Group and Organization roles govern different permission scopes.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.snyk.io/platform-administration/user-management/pre-defined-roles
       configuration: Review the member role assignment aliases for the named Group or Organization against the owner's approved
@@ -122,10 +188,15 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Service account credentials get a chosen type, scope and lifetime, so a leaked token reaches less and stops working
+        sooner.
     basis: Snyk supports distinct service account authentication types. Rotation and expiry evidence depends on credential
       type.
     d3fend:
     - id: D3-UAP
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://docs.snyk.io/platform-administration/service-accounts/choose-a-service-account-type-to-use-with-snyk-apis
       configuration: Review the approved service account type, role, scope and credential lifecycle record with material excluded
@@ -143,9 +214,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each SCM connection reaches only the repositories it needs, with private code reached through the Broker.
     basis: Universal Broker mediates access to supported private integrations. SCM permissions remain separately assigned.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.snyk.io/platform-administration/snyk-broker/universal-broker
       configuration: Review the approved repository grant aliases on the SCM side for the named Snyk integration against the
@@ -163,9 +237,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only members of the Organization with view permission can see its findings and reports.
     basis: Project visibility depends on Organization membership and role permissions.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.snyk.io/platform-administration/user-management/pre-defined-roles
       configuration: Review the Organization member aliases and applicable permission to view the selected Project against
@@ -180,9 +257,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each ignore needs a reason and an expiry, so a suppression lapses and the finding returns to review.
     basis: Snyk ignore rules can carry a reason, scope and expiration. Their applicability depends on the scanner and policy
       source.
     d3fend: []
+    d3fend_note: D3FEND has no technique for governing suppression of vulnerability findings.
+    public_use: []
     monitoring:
       source: https://docs.snyk.io/developer-tools/snyk-cli/commands/ignore
       configuration: Capture only the expiry of the selected expiring policy ignore as a timezone-aware instant. Keep issue
@@ -200,8 +281,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Exported audit logs keep admin and user activity in the SIEM beyond the 90-day window.
     basis: Enterprise provides scoped audit logs of supported user-initiated activity via the API.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://docs.snyk.io/platform-administration/user-management/user-management-with-the-api/retrieve-audit-logs-of-user-initiated-activity-by-api-for-an-org-or-group
       configuration: Review the Group or Organization scope, entitled event class and export window against the owner's approved

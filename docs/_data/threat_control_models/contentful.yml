@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Contentful organization membership, SAML and organization audit delivery.
 caveats:
 - Organization role and space permissions have distinct scopes. Audit coverage depends on entitlement and documented event
@@ -6,67 +8,109 @@ caveats:
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside approved editorial administration
+    label: Unapproved identity
+    sub: No approved org role
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization role and sign-in policy
+    label: Org role and SAML
+    sub: Admin roles, enforcement
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Content administration
+    label: Content admin
+    sub: Org settings, spaces
     kind: asset
     zone: Product
   boundary-2:
-    label: Audit export and retention
+    label: Audit export
+    sub: Daily or near real time
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Organization audit history
+    label: Org audit history
+    sub: Management events
     kind: asset
     zone: Product
   entry-1:
     label: Organization identity
+    sub: Member sign-in
     kind: entry
     zone: Control boundary
   entry-2:
     label: Management activity
+    sub: Management API changes
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants admin]
+  cross-2: [actor, entry-2, makes changes]
+  reach-2: [boundary-2, asset-2, retains]
+  apply-1: [entry-1, boundary-1, checks role]
+  apply-2: [entry-2, boundary-2, logs event]
 threats:
   t1:
     title: Unapproved editorial authority
     impact: Administrative access can extend beyond the approved organization role or space.
+    description: A member keeps Owner or Admin after their duties change, or signs in around SAML with an older method, and
+      can change organization settings, users and spaces.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Organization admins control users, apps and tokens across every space, so their accounts are the prize.
+      weakness: Too many Owners and Admins, and SAML configured but not enforced.
+      attack_path: Sign in with a stale admin account or a non-SSO login, then change roles or settings.
+      impact: Content tampering and control of organization access.
+    incidents: []
   t2:
     title: Missing management audit evidence
     impact: An administrative change can remain outside the retained audit history.
+    description: A change to users, roles, tokens or apps is made but no audit record reaches protected storage, so it cannot
+      be investigated later.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098.001
+      tactic: Persistence
+    - id: T1685.002
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers who add tokens or roles count on nobody keeping the record.
+      weakness: Audit export not configured, or delivered to storage the changer can also edit.
+      attack_path: Make a management change, then rely on missing or erasable audit delivery.
+      impact: Persistent access with no evidence to investigate it.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Fewer Owners and Admins means fewer accounts with organization-wide settings access.
     basis: Organization owners and admins can administer organization-wide resources. Space privileges need separate review.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.contentful.com/help/roles/organization-roles/
       configuration: Review the organization owner and administrator roster with role-qualified aliases against the owner's
@@ -84,9 +128,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enforced SAML sends covered members through the IdP and its MFA instead of older sign-in methods.
     basis: Enterprise SAML enforcement routes covered members through the configured identity provider.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.contentful.com/help/faq/sso/
       configuration: Review the organization SSO enforcement selection; review exception identities separately against the
@@ -103,8 +150,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Exported audit events give an independent record of management changes.
     basis: Near-real-time audit logs describe supported management activity. Delivery needs independent evidence.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: reviewers analyse who changed which resource. D3FEND has no audit log retention technique.'
+    public_use: []
     monitoring:
       source: https://www.contentful.com/developers/docs/concepts/near-real-time-audit-logs/
       configuration: Review the audit delivery subscription, destination and covered event classes against the owner's approved

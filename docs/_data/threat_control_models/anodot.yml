@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Anodot cloud anomaly monitoring. Workforce sign-in, stream and channel RBAC, public dashboard distribution and upstream
   collector authority have different owners.
 caveats:
@@ -6,68 +8,116 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Anodot, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved reader or integration identity
+    label: Unapproved identity
+    sub: Reader or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: SAML and account privileges
+    label: SAML, admin privileges
+    sub: IdP sign-in, admin role
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Monitoring administration
+    label: Monitoring admin
+    sub: Alerts, users, settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Stream groups and sharing boundaries
+    label: Streams and sharing
+    sub: Groups, channels, links
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Operational metrics and dashboards
+    label: Metrics, dashboards
+    sub: Business KPIs, anomalies
     kind: asset
     zone: Product
   entry-1:
     label: Workforce session
+    sub: Browser sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Connected data source
+    label: Data source
+    sub: Collectors, API keys
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, connects source]
+  reach-2: [boundary-2, asset-2, exposes data]
+  apply-1: [entry-1, boundary-1, 'checks SAML, role']
+  apply-2: [entry-2, boundary-2, applies groups]
 threats:
   t1:
     title: A cloud account outside the approved group retains authority
     impact: An account can continue to administer monitors and access operational information.
+    description: An account that bypasses SAML, or keeps Administrator after leaving the owner group, can change monitors
+      and read every stream. Administrators are not limited by stream RBAC.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1098
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Anomaly monitoring sees revenue, usage and operational KPIs across the business.
+      weakness: Local sign-in left open and Administrator granted more widely than needed.
+      attack_path: Use a password login or a leftover admin account to reach all streams and alerts.
+      impact: Full view of monitored data and the power to silence alerts.
+    incidents: []
   t2:
     title: Monitoring data reaches an unintended audience
     impact: The audience can expand through streams, notification destinations, dashboard links or an overprivileged source
       connection.
+    description: Sensitive metrics reach people outside the approved groups through a broad stream, an alert channel to an
+      outside tool, a public dashboard link, or a collector credential that reads more than it needs.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1552
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Business metrics leak quietly through links and integrations that nobody reviews.
+      weakness: Public links, wide notification routes and over-privileged source credentials.
+      attack_path: Open a forwarded public link or reuse a collector credential against its source.
+      impact: Exposure of business metrics and of the connected data source.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through signed SAML with the IdP's MFA and session limits, closing the local bypass.
     basis: Requiring federation for administrators reduces access through alternate sign-in.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+    - id: D3-APA
+      fit: Closest fit for requiring one federated sign-in route. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://support.anodot.com/docs/saml-sso-authentication
       configuration: From the saved SAML selection and enforce-for-administrators checkbox in this account's Authentication
@@ -85,9 +135,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Fewer administrators, matched by name to the owner groups, leaves fewer accounts that see every stream.
     basis: An exact membership review identifies an unexpected administrator even when the count stays constant.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.anodot.com/docs/managing-users-and-groups
       configuration: From the complete active Administrator roster from Users and Groups, with each person represented by
@@ -104,9 +157,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Sensitive streams and alert channels reach only the groups approved for them.
     basis: Restricting the ingestion boundary limits which groups can see the stream.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.anodot.com/docs/role-based-access-control-rbac
       configuration: From the sensitive stream's Access settings, including the all-users selection and complete assigned
@@ -124,8 +180,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Old public links stop working, so a forwarded URL no longer opens the dashboard.
     basis: Revoking old public links reduces continued exposure outside authenticated distribution.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+      fit: 'Closest fit: a public link works as a bearer secret, and revoking it ends that access.'
+    public_use: []
     monitoring:
       source: https://support.anodot.com/docs/managing-your-dashboard-and-tiles
       configuration: The owner reviews the dashboard owner's internal distribution choice and existing evidence that previous
@@ -141,8 +202,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A stolen collector or API credential reads only what monitoring needs from the source.
     basis: A narrowly scoped source identity limits what a connected collector can read.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: Applied to the collector's own identity on the connected source.
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://support.anodot.com/docs/updating-source-credentials-for-existing-sources
       configuration: The owner reviews the collector owner's documented source credential type, rotation record and upstream

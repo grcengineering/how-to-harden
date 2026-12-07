@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Proofpoint on Demand administrative access, email policy and licensed Threat Insight reporting.
 caveats:
 - On Demand, Essentials and Threat Insight have different administration surfaces. Essentials sources describe only that edition.
@@ -5,89 +7,157 @@ caveats:
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Proofpoint, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or sender outside intended authority
+    label: Identity or sender
+    sub: Outside intended roles
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation and administrative delegation
+    label: Federation and roles
+    sub: SAML, MFA, admin roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Email protection administration
+    label: Email admin console
+    sub: Policies, quarantine
     kind: asset
     zone: Product
   boundary-2:
-    label: Email protection and VIP policy
+    label: Protection, VIP policy
+    sub: Filters, URL and TAP
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Covered recipients
+    sub: Mailboxes, VIP list
     kind: asset
     zone: Product
   boundary-3:
-    label: Audit capture and reconciliation
+    label: Audit capture
+    sub: Logs, reconciliation
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Change history
+    sub: Who changed what
     kind: asset
     zone: Product
   entry-1:
     label: Portal identity
+    sub: Admin or API login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Mail classification
+    sub: Inbound message
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Administrative change
+    label: Admin change
+    sub: Policy or user edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, manages]
+  cross-2: [actor, entry-2, sends mail]
+  reach-2: [boundary-2, asset-2, delivers]
+  cross-3: [actor, entry-3, changes policy]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, 'checks SSO, role']
+  apply-2: [entry-2, boundary-2, 'scans, classifies']
+  apply-3: [entry-3, boundary-3, is logged]
 threats:
   t1:
     title: A principal retains unapproved authority
     impact: Mail protection settings can change outside approved duties.
+    description: An attacker or over-privileged staff member signs in to the Proofpoint console, or uses a Threat Insight
+      API credential, with more authority than their duties need. They can loosen filtering, release quarantined mail or read
+      threat telemetry.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1552.001
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Whoever controls the email gateway decides what malicious mail reaches the organization.
+      weakness: Local console passwords, broad admin roles and API credentials shared with interactive logins.
+      attack_path: Take over an admin login or a leaked API credential and change mail policy.
+      impact: Weakened filtering for everyone, or exposure of threat telemetry.
+    incidents: []
   t2:
     title: A protected group receives weaker filtering
     impact: An exception or omission changes the handling of mail for sensitive roles.
+    description: Executives or finance staff sit outside the VIP list or behind a policy exception, so tailored phishing and
+      impersonation mail reaches them with ordinary scanning.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Spoofing]
+    attack:
+    - id: T1566.001
+      tactic: Initial Access
+    - id: T1566.002
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Executives and finance staff are the usual targets of payment fraud and spearphishing.
+      weakness: A stale VIP list, loose default policies or filter exceptions for sensitive roles.
+      attack_path: Send tailored phishing or impersonation mail to a high-value recipient left on weaker policy.
+      impact: Credential theft or payment fraud through a key person.
+    incidents: []
   t3:
     title: A management change escapes review
     impact: The organization cannot attribute an unexpected policy change.
+    description: An administrator weakens a filter, adds an allow rule or changes a user, and no admin audit record is collected
+      or reviewed. Threat telemetry from the TAP SIEM API does not show the change.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
+    - id: T1070
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers who reach a security console turn its protections down quietly.
+      weakness: Admin audit logs left in the console and not sent to a reviewed SIEM.
+      attack_path: Change a policy and rely on nobody reconciling the audit log.
+      impact: Weakened mail protection with no attributable record.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Console sign-in goes through the IdP, so its conditional access and offboarding apply.
     basis: The Entra integration documents SAML for the Proofpoint on Demand application.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: Closest fit for routing sign-in through one IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/proofpoint-ondemand-tutorial
       configuration: Identity owner reviews application assignment, SAML binding and exception register for the specific deployment.
@@ -100,9 +170,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A stolen admin password alone no longer opens the console.
     basis: An IdP factor rule can protect the federated route covered by the published integration.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/proofpoint-ondemand-tutorial
       configuration: Identity owner checks the app factor requirement plus local or recovery exceptions.
@@ -115,9 +188,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each admin holds only the role their job needs, with read-only roles for analysts.
     basis: Essentials documents distinct user profiles and organization administration.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.proofpoint.com/sites/default/files/essentials-getting_started_guide_us2-cm.pdf
       configuration: Product owner reconciles actual deployed edition, assigned admin permissions and approved job duties.
@@ -130,9 +206,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Fewer admin accounts leaves fewer logins able to change mail policy.
     basis: Separating administrators from ordinary users limits the population with management authority.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.proofpoint.com/sites/default/files/essentials-getting_started_guide_us2-cm.pdf
       configuration: Product owner reconciles admin holders and role expiry with the approved roster for the deployed edition.
@@ -145,8 +224,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Dedicated, rotated API credentials stay apart from admin logins and limit what a leak exposes.
     basis: Threat Insight APIs use service credentials distinct from interactive sign-in.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://help.proofpoint.com/Threat_Insight_Dashboard/API_Documentation/Threat_API
       configuration: Integration owner reconciles credential aliases, service owner, secret custody and rotation date without
@@ -160,8 +243,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: URL, attachment and impersonation defenses apply to all mail in the intended filter order.
     basis: Essentials documents mail-flow scanning and filter order, which affect which policy acts.
-    d3fend: []
+    d3fend:
+    - id: D3-EF
+    public_use: []
     monitoring:
       source: https://help.proofpoint.com/Essentials/Support/Support_Knowledge_Base/Email_Security/KB_Mail_Flow_Scanning_and_Filters_Order_of_Processing
       configuration: Gateway owner records product edition, ordered policy and exceptions for the selected recipient class.
@@ -174,8 +261,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Named VIPs get stricter scanning and impersonation alerts.
     basis: Threat Insight reports include a VIP classification for selected users in report scope.
-    d3fend: []
+    d3fend:
+    - id: D3-EF
+      fit: 'Closest fit: it applies stricter email filtering to a named group.'
+    public_use: []
     monitoring:
       source: https://help.proofpoint.com/Threat_Insight_Dashboard/API_Documentation/Reports_API
       configuration: 'Security owner reconciles one approved VIP alias to a matching report row and separately checks actual
@@ -193,8 +285,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Admin policy and user changes are logged and reviewed, so an unexpected change can be attributed.
     basis: The TAP SIEM API documents threat telemetry. Administrative change auditing requires its own source.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://help.proofpoint.com/Threat_Insight_Dashboard/API_Documentation/SIEM_API
       configuration: Audit owner identifies the licensed administrative audit source, covered console and receiver separately

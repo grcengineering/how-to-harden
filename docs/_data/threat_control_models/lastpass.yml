@@ -1,95 +1,179 @@
+ai_components: false
+sources:
+  lastpass-2023-update:
+    title: '03-01-2023: Security Incident Update and Recommended Actions'
+    date: Mar 2023
+    by: LastPass
+    url: https://blog.lastpass.com/posts/2023/03/security-incident-update-recommended-actions
+  lastpass-2021-logins:
+    title: 'Unusual Attempted Login Activity: How LastPass Protects You'
+    date: Dec 2021
+    by: LastPass
+    url: https://blog.lastpass.com/posts/unusual-attempted-login-activity-how-lastpass-protects-you
 scope: LastPass Business administrative policy and reporting. Federated users, native vault login, personal accounts and shared
   folders have distinct boundaries.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against LastPass, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Public documentation establishes selected policy names and reporting behaviors. Local field names describe minimized observations;
   they are not a LastPass API schema.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside approved vault or sharing scope
+    label: Unapproved identity
+    sub: User, admin or outsider
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation and vault policy
+    label: Vault sign-in policy
+    sub: MFA, SSO, password rules
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Business vault session
+    sub: Decrypted vault items
     kind: asset
     zone: Product
   boundary-2:
-    label: Business sharing and role policy
+    label: Sharing and roles
+    sub: Sharing, linking, admin
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Enterprise records and privileges
+    label: Records and privileges
+    sub: Shared folders, rights
     kind: asset
     zone: Product
   boundary-3:
-    label: Reporting and alert review
+    label: Reports and alerts
+    sub: Score, reports, alerts
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Security owner decision
+    label: Owner decision
+    sub: Follow-up on findings
     kind: asset
     zone: Product
   entry-1:
-    label: User or administrator sign-in
+    label: Sign-in
+    sub: Vault or console login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Vault or admin assignment
+    label: Vault or admin grant
+    sub: Share or role grant
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Vault security or sign-in signal
+    label: Security signal
+    sub: Exposure or login event
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens vault]
+  cross-2: [actor, entry-2, gets grant]
+  reach-2: [boundary-2, asset-2, reaches records]
+  cross-3: [actor, entry-3, triggers]
+  reach-3: [boundary-3, asset-3, informs]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, limited by]
+  apply-3: [entry-3, boundary-3, reviewed in]
 threats:
   t1:
     title: An identity reaches the vault with unintended assurance
     impact: An exception or unsupported sign-in path can weaken the expected vault boundary.
+    description: A reused or weak master password, a user exempt from MFA, or a trusted device that skips prompts lets someone
+      else open a vault, either online or by cracking a stolen encrypted copy.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1110.002
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: LastPass saw credential stuffing against vault logins in 2021, and encrypted vault backups were stolen
+        in 2022.
+      weakness: Short or reused master passwords, MFA exceptions and long-lived device trust.
+      attack_path: Stuff a reused master password online, or crack a stolen vault offline.
+      impact: Every password in the vault, and the systems they open.
+    incidents:
+    - source: lastpass-2021-logins
+      summary: LastPass reported credential stuffing attempts against vault logins with passwords from other breaches and
+        urged unique master passwords and MFA.
+    - source: lastpass-2023-update
+      summary: Attackers took backups of all customer vault data, so the strength of each master password became the protection
+        for the encrypted fields.
   t2:
     title: A grant crosses the intended business boundary
     impact: Sharing or administrative rights can extend beyond the named population.
+    description: A shared folder shared to an outside domain, a business vault linked to a personal account, or a super admin
+      who can reset master passwords moves records or control beyond the approved group.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1537
+      tactic: Exfiltration
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Shared folders and admin reset rights let one account reach many other users' credentials.
+      weakness: Sharing to external domains, personal account linking and broad super admin rights.
+      attack_path: Share records to an outside account, or reset a user's master password as an admin.
+      impact: Company credentials held outside company control.
+    incidents: []
   t3:
     title: A security issue remains outside owner review
     impact: Eligibility or report scope can hide unresolved events.
+    description: Breached, weak or reused passwords, lockouts and unusual login locations are flagged but nobody owns the
+      follow-up, so exposed credentials stay in use.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Credentials exposed in other breaches are tried at scale against many services.
+      weakness: Security score, dark web alerts and login reports with no owner or deadline.
+      attack_path: Reuse an exposed password that was flagged but never changed.
+      impact: Account takeover that the warnings should have prevented.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Native vault logins need a second factor, so a stuffed or cracked master password alone fails online.
     basis: Require use of any MFA option applies to native accounts. Federated login requires scrutiny at the upstream IdP.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
       configuration: Record whether this native MFA policy is enabled for the scoped native account group. Compare the minimized
@@ -105,8 +189,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Federated users sign in through the IdP and its MFA and offboarding.
     basis: Federated login delegates a supported group's authentication to its configured IdP.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it moves vault sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://www.lastpass.com/features/federated-login
       configuration: Review the federation provider and actual assigned population, including fallback accounts.
@@ -120,8 +209,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Limited device trust and browser logoff mean MFA is asked again instead of skipped.
     basis: A trusted device can change future MFA prompts. Browser logoff and device trust are separate settings.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+      fit: 'Closest fit: browser logoff ends vault sessions; D3FEND has no technique for MFA device trust.'
+    public_use: []
     monitoring:
       source: https://www.lastpass.com/-/media/5ff68a21130641f8a2ed36d20516059e.pdf#page=7
       configuration: Complete aliases of trusted devices in one approved user account. The vendor documents reviewing this
@@ -138,8 +232,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Long master passwords resist stuffing and slow offline cracking of stolen vault copies.
     basis: The Length of master password policy can use separate values for MFA and non-MFA populations.
-    d3fend: []
+    d3fend:
+    - id: D3-SPP
+    public_use: []
     monitoring:
       source: https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
       configuration: Record the minimum length for the approved non-federated policy branch. Compare the minimized capture
@@ -155,8 +253,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Shared folders can only go to approved domains.
     basis: Shared-folder restrictions can allow named external domains even when enabled.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it limits which accounts can receive shared records.'
+    public_use: []
     monitoring:
       source: https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
       configuration: Record whether Prohibit Sharing Except for Shared Folders is enabled for the scoped population. Compare
@@ -172,8 +275,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Business vaults cannot be linked to personal accounts, so company records stay under company policy.
     basis: Business and personal vaults may be linked, with different control over personal items.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it limits which accounts can reach business vault items.'
+    public_use: []
     monitoring:
       source: https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
       configuration: Review the organization's linking policy and existing relationships as separate records.
@@ -187,9 +295,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only a few named admins can reset master passwords or change policy.
     basis: Super admin master password reset is a distinct privileged capability.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
       configuration: Compare designated reset-admin aliases to the approved population when the reset policy is enabled. Compare
@@ -206,8 +317,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: The security score shows weak, reused and unprotected accounts for follow-up.
     basis: Security Dashboard score summarizes a measured population and depends on the configured calculation.
-    d3fend: []
+    d3fend:
+    - id: D3-CH
+      fit: 'Closest fit: the score points owners at credentials that need strengthening.'
+    public_use: []
     monitoring:
       source: https://www.lastpass.com/features/security-dashboard
       configuration: Review score calculation policy, reporting period and denominator.
@@ -222,8 +338,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Alerts tell users when a stored credential shows up in a known breach.
     basis: Dark web monitoring alerts eligible users to known exposures.
-    d3fend: []
+    d3fend:
+    - id: D3-CCSA
+      fit: 'Closest fit: it flags which stored credentials appear in known exposures.'
+    public_use: []
     monitoring:
       source: https://www.lastpass.com/features/security-dashboard
       configuration: Review eligible subscriptions, activation and review coverage without monitored addresses.
@@ -237,8 +358,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: The audit finds weak and reused passwords so they can be changed.
     basis: The dashboard identifies weak or reused passwords within its measured scope.
-    d3fend: []
+    d3fend:
+    - id: D3-CH
+      fit: 'Closest fit: it finds stored passwords that need replacing with strong, unique ones.'
+    public_use: []
     monitoring:
       source: https://www.lastpass.com/features/security-dashboard
       configuration: Review only aggregate issue categories and the covered population.
@@ -253,8 +379,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Admin and user activity reports give the events to review.
     basis: Admin and user activity reports observe different event populations.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: reviewing activity reports looks for account actions outside normal use.'
+    public_use: []
     monitoring:
       source: https://blog.lastpass.com/posts/enhanced-reporting-features-for-lastpass-enterprise-admins
       configuration: Review report class, reporting rights and retained intervals for the business account.
@@ -268,8 +399,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Lockout alerts reach admins while a login attack is under way.
     basis: Notify admins upon user lockout routes a defined class of login-related event.
-    d3fend: []
+    d3fend:
+    - id: D3-ANET
+    public_use: []
     monitoring:
       source: https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
       configuration: Record whether the lockout notification policy is enabled for the reviewed account. Compare the minimized
@@ -286,8 +421,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Logins from countries outside the allowed list are refused.
     basis: Login geography is an independent condition from an IP allow list or a user travel preference.
-    d3fend: []
+    d3fend:
+    - id: D3-UGLPA
+      fit: 'Closest fit: it acts on login location; D3FEND lists location analysis, not location blocking.'
+    public_use: []
     monitoring:
       source: https://www.lastpass.com/features/security-policies/geofencing
       configuration: Review the effective business country policy, intended population and exception approvals.

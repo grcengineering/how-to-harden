@@ -1,116 +1,218 @@
+ai_components: false
+sources:
+  s1-byoi:
+    title: Protection Against Local Upgrade Technique Described in Aon Research
+    date: May 2025
+    by: SentinelOne
+    url: https://www.sentinelone.com/blog/protection-against-local-upgrade-technique-described-in-aon-research/
+  bleeping-byoi:
+    title: New "Bring Your Own Installer" EDR bypass used in ransomware attack
+    date: May 2025
+    by: BleepingComputer
+    url: https://www.bleepingcomputer.com/news/security/new-bring-your-own-installer-edr-bypass-used-in-ransomware-attack
 scope: Singularity endpoint console administration, licensed policy and rule scope, and deployment oversight.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against SentinelOne, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. The Static AI engine is a detection model inside the agent, not an AI part this
+  model draws, so both show as not applicable.
 - Platform, license and policy inheritance affect coverage. Public product descriptions substantiate capabilities but often
   omit current administrative export schemas. No telemetry or endpoints are used.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or assigned policy outside the authorized site
+    label: Outside site scope
+    sub: Console user or intruder
     kind: actor
     zone: Caller
   boundary-1:
-    label: Interactive authentication and service authority
+    label: Console sign-in
+    sub: SSO, 2FA, service users
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Singularity administration
+    label: Singularity admin
+    sub: Sites, policies, roles
     kind: asset
     zone: Product
   boundary-2:
-    label: Platform eligibility and policy choices
+    label: Policy choices
+    sub: Mode, engines, upgrades
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Protection coverage
+    sub: Agents on endpoints
     kind: asset
     zone: Product
   boundary-3:
-    label: Rule scope and response selection
+    label: Rules and exclusions
+    sub: STAR rules, exclusions
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Detection and response oversight
+    label: Detection and response
+    sub: Alerts, response actions
     kind: asset
     zone: Product
   boundary-4:
-    label: Agent health, notification and release review
+    label: Health and alerting
+    sub: Agents, notifications
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Operational assurance
+    sub: Fleet health, versions
     kind: asset
     zone: Product
   entry-1:
-    label: Console or integration identity
+    label: Console or API login
+    sub: Admin or service user
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Endpoint policy assignment
+    label: Policy assignment
+    sub: Site and group policy
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Detection rule or exemption
+    label: Rule or exclusion
+    sub: Hash, path, STAR rule
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Deployment and monitoring inventory
+    label: Deployment inventory
+    sub: Endpoints and versions
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, changes policy]
+  reach-2: [boundary-2, asset-2, sets coverage]
+  cross-3: [actor, entry-3, adds exclusion]
+  reach-3: [boundary-3, asset-3, shapes alerts]
+  cross-4: [actor, entry-4, deploys agents]
+  reach-4: [boundary-4, asset-4, assures]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, applied as]
+  apply-3: [entry-3, boundary-3, scoped by]
+  apply-4: [entry-4, boundary-4, reviewed by]
 threats:
   t1:
     title: An identity has excessive site authority
     impact: A principal can change configuration outside its intended scope.
+    description: A phished console admin or an over-scoped service user token lets someone change policies, add exclusions
+      or remove agents across sites.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The EDR console can turn off protection on every endpoint at once.
+      weakness: Console users without SSO or two-factor, and service users with broad roles and long-lived tokens.
+      attack_path: Phish an admin or find a service token, then weaken policy from the console.
+      impact: Fleet-wide loss of protection ahead of an intrusion.
+    incidents: []
   t2:
     title: Assigned protection differs from the approved policy
     impact: A site may report coverage for devices or capabilities outside the selected policy.
+    description: Endpoints left in Detect mode, with engines off or without upgrade authorization, look covered but would
+      not stop an attack. A local administrator can interrupt an agent upgrade to unload protection.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
+    - id: T1486
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In 2025 attackers interrupted a SentinelOne upgrade to unload the agent, then ran Babuk ransomware.
+      weakness: Detect-only policies, disabled engines and local upgrades allowed without console approval.
+      attack_path: Gain local admin, run a signed installer and stop it once the agent is down.
+      impact: Ransomware runs on an endpoint the console still counts as covered.
+    incidents:
+    - source: bleeping-byoi
+      summary: Attackers with local admin ran a legitimate SentinelOne installer and killed it mid-upgrade, leaving the host
+        unprotected before deploying Babuk ransomware.
+    - source: s1-byoi
+      summary: SentinelOne confirmed the upgrade technique and pointed customers to Local Upgrade Authorization, which existing
+        customers had to turn on themselves.
   t3:
     title: Exceptions or rule settings reduce visibility
     impact: Alerts or authorized responses can differ from the security team's expectations.
+    description: A broad path or hash exclusion, or a STAR rule scoped too narrowly, lets malicious activity run without an
+      alert or an automated response.
     target: asset-3
+    marker: entry-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Tampering]
+    attack:
+    - id: T1036.005
+      tactic: Stealth
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Excluded folders are a known place for attackers to hide tools.
+      weakness: Wide exclusions added for performance, with no owner or review date.
+      attack_path: Drop tools in an excluded path or name them like an excluded binary.
+      impact: Malware runs with no alert and no response.
+    incidents: []
   t4:
     title: Unreported devices or missing notifications look healthy
     impact: The expected service population can lose oversight.
+    description: Endpoints with no agent, agents that went offline and notifications that never reach a responder can look
+      the same as a healthy fleet on a dashboard.
     target: asset-4
+    marker: entry-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An agent that silently goes offline is often the first sign of tampering.
+      weakness: No owner for agent health, version drift or notification delivery.
+      attack_path: Stop or remove the agent and rely on nobody noticing the host went quiet.
+      impact: Attacks proceed on hosts the team believes are protected.
+    incidents:
+    - source: bleeping-byoi
+      summary: After the upgrade was interrupted, the attacked host simply showed as offline in the SentinelOne console.
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SSO with two-factor means a phished console password alone does not sign in.
     basis: SentinelOne describes SSO and two-factor authentication for console access.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.sentinelone.com/blog/a-seamless-onboarding-experience-plan-pilot-deploy-celebrate/
       configuration: Review scoped console identity routes, MFA policy and approved fallback exceptions.
@@ -123,9 +225,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Service users get only the role, site scope and token lifetime their integration needs.
     basis: Service-user role and scope govern the documented integration identity.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/Sentinel-One/ai-siem/main/plugins/s1-secops-skills/docs/credentials.md
       configuration: Compare approved service role and account or site aliases; exclude token values. Compare the minimized
@@ -140,8 +245,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Protect mode blocks and mitigates threats instead of only reporting them.
     basis: Detect and Protect are distinct policy modes selectable for specific confidence levels.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: choosing the blocking policy hardens the EDR''s own configuration.'
+    public_use: []
     monitoring:
       source: https://www.sentinelone.com/blog/decrypting-sentinelones-detection-an-in-depth-look-at-our-real-time-cwpp-static-ai-engine/
       configuration: Compare the displayed mode for one approved product, policy and confidence class. Compare the minimized
@@ -157,8 +267,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Static and behavioral engines both stay on, so file and behavior detections both run.
     basis: Static AI and behavioral engines have different detection boundaries; the cited example is a CWPP agent.
-    d3fend: []
+    d3fend:
+    - id: D3-FCOA
+    - id: D3-PA
+    public_use: []
     monitoring:
       source: https://www.sentinelone.com/blog/decrypting-sentinelones-detection-an-in-depth-look-at-our-real-time-cwpp-static-ai-engine/
       configuration: Review engine entitlement and documented settings for the actual agent family.
@@ -171,8 +286,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Rollback, where supported, restores files that ransomware encrypted.
     basis: Rollback is a platform- and package-dependent response capability.
-    d3fend: []
+    d3fend:
+    - id: D3-RF
+    public_use: []
     monitoring:
       source: https://www.sentinelone.com/platform-packages/
       configuration: Record supported OS and purchased package plus the approved rollback policy scope.
@@ -185,8 +304,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Agent firewall rules limit endpoint traffic on supported operating systems.
     basis: Singularity Control adds firewall management for supported operating systems.
-    d3fend: []
+    d3fend:
+    - id: D3-NTF
+    public_use: []
     monitoring:
       source: https://www.sentinelone.com/platform/singularity-control/
       configuration: Record approved firewall policy, scope and available platform-specific entitlement.
@@ -199,8 +322,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Narrow, reviewed exclusions leave fewer places where malicious files go unseen.
     basis: SentinelOne documents exclusions that can change protection within a policy.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: limiting exclusions hardens the detection policy itself.'
+    public_use: []
     monitoring:
       source: https://www.sentinelone.com/blog/announcing-2-5-bahamas-release/
       configuration: Review approved exception scope, owner, purpose and expiry; keep expressions out of the capture.
@@ -213,8 +341,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Custom STAR rules raise alerts on activity the default engines may miss.
     basis: STAR rules can generate detections within their selected scope.
-    d3fend: []
+    d3fend:
+    - id: D3-PA
+      fit: 'Closest fit: STAR rules match endpoint process and event telemetry.'
+    public_use: []
     monitoring:
       source: https://www.sentinelone.com/press/sentinelone-unveils-storyline-active-response-star-to-transform-xdr/
       configuration: Review rule ownership, authorized groups and the intended alert disposition without retaining query expressions.
@@ -227,8 +360,17 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Local upgrades need console approval, so an interrupted installer cannot unload the agent.
     basis: Local Upgrade Authorization is documented for Windows agents; installation defaults depend on deployment history.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it hardens the agent''s own upgrade setting. D3FEND has no anti-tamper technique.'
+    public_use:
+    - source: s1-byoi
+      company: SentinelOne
+      summary: Made Local Upgrade Authorization the default for every new customer after the Aon research, and advised existing
+        customers to enable it.
     monitoring:
       source: https://www.sentinelone.com/blog/protection-against-local-upgrade-technique-described-in-aon-research/
       configuration: Capture the selected Windows policy setting for local upgrade authorization. Compare the minimized capture
@@ -244,8 +386,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Automated kill and quarantine run on detections within the approved scope.
     basis: STAR supports alerts and optional response actions; authority and selected action need separate review.
-    d3fend: []
+    d3fend:
+    - id: D3-PT
+    - id: D3-FEV
+    public_use: []
     monitoring:
       source: https://www.sentinelone.com/press/sentinelone-unveils-storyline-active-response-star-to-transform-xdr/
       configuration: Review the rule's approved response disposition and the site assignment, excluding rule bodies.
@@ -258,8 +405,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Threat intelligence context helps analysts confirm or dismiss alerts quickly.
     basis: Threat Center provides intelligence context for investigations.
-    d3fend: []
+    d3fend:
+    - id: D3-IRA
+      fit: 'Closest fit: intelligence enriches indicators in an alert with reputation.'
+    public_use: []
     monitoring:
       source: https://www.sentinelone.com/blog/feature-spotlight-gain-intelligence-insight-with-threat-center/
       configuration: Review approved intelligence sources, edition and the analyst team's review process.
@@ -272,8 +424,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Notifications send alerts to a named responder instead of only the console.
     basis: Operations Center centralizes triage; configured notifications need their own delivery evidence.
     d3fend: []
+    d3fend_note: D3FEND has no technique for routing or delivering alert notifications.
+    public_use: []
     monitoring:
       source: https://www.sentinelone.com/blog/singularity-operations-center-unified-security-operations-for-rapid-triage/
       configuration: Review approved alert classes and notification ownership without retaining destinations.
@@ -286,8 +442,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Health views show endpoints with an offline, degraded or missing agent.
     basis: Onboarding distinguishes a deployment pilot from fleet-wide rollout.
-    d3fend: []
+    d3fend:
+    - id: D3-EHB
+    public_use: []
     monitoring:
       source: https://www.sentinelone.com/blog/a-seamless-onboarding-experience-plan-pilot-deploy-celebrate/
       configuration: Review the independently approved eligible population and the freshness window for agent status.
@@ -300,8 +460,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Supported agent versions keep detection and anti-tamper fixes current across the fleet.
     basis: The vendor upgrade role distinguishes deployment parameters from installed agent versions.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/Sentinel-One/ansible_collection_s1agents/main/roles/s1_agent_upgrade/README.md
       configuration: Review the approved upgrade cohort, platform and release selection without executing the role.

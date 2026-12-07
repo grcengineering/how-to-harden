@@ -1,94 +1,207 @@
+ai_components: true
+sources:
+  nvidia-agentic-tools:
+    title: 'From Assistant to Adversary: Exploiting Agentic AI Developer Tools'
+    date: Oct 2025
+    by: NVIDIA
+    url: https://developer.nvidia.com/blog/from-assistant-to-adversary-exploiting-agentic-ai-developer-tools
 scope: Cursor Cloud Agents on hosted machines and customer-operated workers, including automation and app publication.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Cursor Cloud Agents, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat on an AI part lists its letters with a line on why.
 - Hosted egress locks do not configure the network on a self-hosted worker. Tool execution on customer compute still depends
   on the vendor control plane.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Delegated agent or publisher outside its assignment
+    label: Agent or publisher
+    sub: Runs tasks, ships apps
     kind: actor
     zone: Caller
   boundary-1:
-    label: SCM grant and worker policy
+    label: SCM and worker policy
+    sub: Repos, secrets, egress
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Source and runtime resources
+    label: Source and runtime
+    sub: Repos, cloud roles
     kind: asset
     zone: Product
   boundary-2:
-    label: Owner and audience grants
+    label: Owner and audience
+    sub: Triggers, review, apps
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Shared app or repository change
+    label: Shared app or change
+    sub: Merged code, live app
     kind: asset
     zone: Product
   boundary-3:
     label: Lifecycle controls
+    sub: Retention, stop runs
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Retained state
+    sub: Transcripts, snapshots
     kind: asset
     zone: Product
   entry-1:
     label: Repository task
+    sub: Agent run on a repo
     kind: entry
     zone: Control boundary
   entry-2:
     label: Event or publisher
+    sub: Trigger, approval, app
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Closed or superseded task
+    label: Ended task
+    sub: Stopped or superseded
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, launches task]
+  reach-1: [boundary-1, asset-1, grants reach]
+  cross-2: [actor, entry-2, fires or publishes]
+  reach-2: [boundary-2, asset-2, sets audience]
+  cross-3: [actor, entry-3, leaves behind]
+  reach-3: [boundary-3, asset-3, retains]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, aged by]
 threats:
   t1:
     title: A task reaches an unintended repository or environment
     impact: Worker placement, secret lifetime and network policy determine its reachable resources.
+    description: A cloud agent started on one repository can read other repositories the SCM app sees, use secrets in its
+      environment, send data out through open egress, or assume a cloud role whose OIDC trust accepts any Cursor token. Content
+      the agent reads, such as an issue or pull request, can steer it toward that reach.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1213.003
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1078.004
+      tactic: Privilege Escalation
     atlas:
     - id: AML.T0010.005
       tactic: Initial Access
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Repository and issue text the agent reads can act as instructions.
+    - letter: M
+      why: Commands run automatically with whatever egress and secrets the worker holds.
+    - letter: O
+      why: Trusting the agent to stay inside its task.
+    pasta:
+      threat_analysis: NVIDIA showed in 2025 that a pull request could make Cursor's IDE agent run an attacker's installer;
+        a cloud agent reaches whatever its worker can.
+      weakness: Broad SCM installs, open egress, runtime secrets in the environment and OIDC trust that checks only the signature.
+      attack_path: Plant instructions in a repo or issue, let an agent task act on them, then use its repo, secret or cloud
+        reach.
+      impact: Source and secrets exposed, or a cloud role used beyond the task.
+    incidents:
+    - source: nvidia-agentic-tools
+      summary: A pull request's malicious dependency made Cursor's IDE agent open a reverse shell while reviewing PRs; NVIDIA
+        names isolated cloud agents with limited egress as a mitigation.
   t2:
     title: A delegated action reaches the wrong audience
     impact: Automation identity, upstream approvals and app publication are distinct boundaries.
+    description: A shared automation edited by the wrong member, an approval agent that satisfies a merge rule, or a Rollouts
+      fix agent can push changes no person reviewed. A published Cursor App can expose connected business data to the public
+      or to API keys outside the intended members.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Tampering, Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1565.001
+      tactic: Impact
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    phantom_b:
+    - letter: O
+      why: An agent's approval is treated as the review a change needs.
+    - letter: N
+      why: An approval agent cannot show what context it missed.
+    - letter: M
+      why: Shared editing and public app sharing are left open.
+    pasta:
+      threat_analysis: Slack messages, SCM events and webhooks can start privileged agent work with no new human request.
+      weakness: Shared automation editing, agent approvals counted as review, and public app sharing left on.
+      attack_path: Post content that fires an automation, let the agent change code or publish an app, and rely on its own
+        approval.
+      impact: Unreviewed production changes, or business data open to an unintended audience.
+    incidents: []
   t3:
     title: Residual work survives withdrawal of access
     impact: Worker state and cloud conversation retention have separate lifetimes.
+    description: Cloud conversations are kept indefinitely by default and inactive snapshots last up to thirty days. After
+      a member leaves or a project ends, a retained trigger or worker credential can restart work, and lingering access can
+      read old source and transcripts.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
-    atlas: []
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1530
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Agent conversations are kept indefinitely unless retention is set.
+    pasta:
+      threat_analysis: Agent transcripts and snapshots hold source, secrets and decisions long after the work ends.
+      weakness: Indefinite conversation retention, and triggers or worker credentials left active at offboarding.
+      attack_path: Use a stale member or service credential to read transcripts or fire a retained trigger.
+      impact: Old source and conversations exposed, or autonomous work restarted after containment.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: The SCM app sees only approved repositories, so a task cannot clone others.
     basis: The provider installation bounds the set of repositories visible to the integration.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/security
       configuration: From the SCM installation's selected repository scope, retain only repositories. Replace identities and
@@ -105,8 +218,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Tools run on your worker under your network controls, though planning still goes to Cursor.
     basis: Self-hosting relocates tools while planning and inference still involve the provider.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+      fit: 'Closest fit: tool execution moves to an isolated worker you run. D3FEND has no technique for choosing where an
+        agent executes.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/self-hosted
       configuration: The owner reviews the assigned self-hosted worker pool and execution-location decision against the signed-off
@@ -121,8 +240,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Build secrets stay out of runtime, and runtime secrets are redacted from selected outputs.
     basis: Build and runtime credentials have different exposure windows.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+      fit: 'Closest fit: keeping build secrets out of the saved snapshot removes credentials from stored images.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/security-network
       configuration: The owner reviews the environment owner’s classification of build versus runtime secret references against
@@ -137,9 +261,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A locked restrictive egress mode stops members widening where agent commands can send data.
     basis: Locking limits member overrides of hosted egress policy.
     d3fend:
     - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/security-network
       configuration: From the Enterprise hosted team’s Lock Network Access Policy switch, retain only policy_locked. Replace
@@ -156,9 +283,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A role trusts only tokens with its audience, subject and runtime, so another agent cannot assume it.
     basis: An audience restriction reduces the eligible token context.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/identity
       configuration: From the relying party's approved Cloud Agent OIDC audience for one trust rule, retain only audience_alias.
@@ -174,9 +304,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only approved editors can change a trigger or the task it runs.
     basis: Editing authority can change triggers and the task executed under its run identity.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/automations
       configuration: From the team automation's Share access mode, retain only access. Replace identities and resource identifiers
@@ -192,8 +325,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Branch protection still requires an independent human approval for agent changes.
     basis: A review agent can supply a signal while the SCM governs merge authorization.
     d3fend: []
+    d3fend_note: D3FEND has no technique for requiring independent human review before a code merge.
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/approval-agents
       configuration: The owner reviews the protected branch’s permitted reviewers and required independent approval against
@@ -208,8 +345,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Rollouts gets only the telemetry it needs, and its fixes go through normal review.
     basis: A rollout assessment can initiate a separate fix workflow.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it limits the integration account to the telemetry it needs.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/rollouts
       configuration: The owner reviews the Rollouts service and telemetry integration scope approved for production against
@@ -224,9 +366,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Public sharing stays off and team API keys need app-specific access.
     basis: App publication can open a distinct audience beyond agent users.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/apps#security-and-controls
       configuration: From the team's Apps public-sharing permission, retain only public_sharing. Replace identities and resource
@@ -243,8 +388,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Apps tied to business data need review, and overrides of the AI security review are governed.
     basis: An administrator may override specific publication findings.
     d3fend: []
+    d3fend_note: D3FEND has no technique for a release review of generated applications.
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/apps
       configuration: The owner reviews the app release’s security-review disposition and separately approved administrator
@@ -259,8 +408,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A retention period and customer-managed keys shorten how long transcripts stay readable.
     basis: Snapshot expiry, conversations and customer-managed encryption cover different state.
-    d3fend: []
+    d3fend:
+    - id: D3-FEV
+      fit: 'Closest fit: retention deletes stored conversations. D3FEND has no data-retention technique.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/privacy-and-data-governance
       configuration: The owner reviews the eligible team's conversation retention terms and key-management record against
@@ -275,8 +429,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Stopping runs and revoking triggers and worker credentials ends work that could restart.
     basis: Stopping an agent leaves separate artifacts and credentials to reconcile.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/api/endpoints
       configuration: From admin API status of one previously identified Cloud Agent run in the offboarding case, retain only

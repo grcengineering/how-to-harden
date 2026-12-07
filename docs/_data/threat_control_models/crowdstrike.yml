@@ -1,3 +1,11 @@
+ai_components: false
+sources:
+  cs-pir-2024:
+    title: 'Preliminary Post Incident Review (PIR): Content Configuration Update Impacting the Falcon Sensor and the Windows
+      Operating System (BSOD)'
+    date: Jul 2024
+    by: CrowdStrike
+    url: https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/
 scope: Falcon console and API administration, Windows policy settings, sensor and content update groups, and monitoring.
 caveats:
 - Falcon modules, platform support and policy precedence vary. A policy definition, even when enabled, cannot establish sensor
@@ -6,111 +14,189 @@ caveats:
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or policy outside the approved Falcon scope
+    label: Out-of-scope actor
+    sub: User, API client, policy
     kind: actor
     zone: Caller
   boundary-1:
-    label: Administrative roles and sign-in controls
+    label: Roles and sign-in
+    sub: RBAC, 2FA, IP allowlist
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Falcon tenant settings
+    sub: Policies, users, clients
     kind: asset
     zone: Product
   boundary-2:
-    label: Group assignment and policy precedence
+    label: Groups and precedence
+    sub: Host groups, order
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Endpoint protection configuration
+    label: Endpoint protection
+    sub: Prevention, tamper, RTR
     kind: asset
     zone: Product
   boundary-3:
-    label: Ring assignment and recovery decision
+    label: Rings and rollback
+    sub: Canary, N-1, pause
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Fleet availability
+    sub: Hosts staying up
     kind: asset
     zone: Product
   boundary-4:
-    label: Exclusion scope and forwarding visibility
+    label: Exclusions and streams
+    sub: IOA exclusions, SIEM
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Security oversight
+    sub: Detections the SOC sees
     kind: asset
     zone: Product
   entry-1:
-    label: Falcon identity or API client
+    label: Console user or API
+    sub: Login or OAuth client
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Sensor or response policy
+    label: Sensor or RTR policy
+    sub: Prevention, response
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Sensor and content release policy
+    label: Release policy
+    sub: Sensor build, content
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Detection review or stream
+    label: Detection tuning
+    sub: Exclusions, event stream
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, edits policy]
+  reach-2: [boundary-2, asset-2, protects hosts]
+  cross-3: [actor, entry-3, releases update]
+  reach-3: [boundary-3, asset-3, updates fleet]
+  cross-4: [actor, entry-4, tunes detections]
+  reach-4: [boundary-4, asset-4, feeds SOC]
+  apply-1: [entry-1, boundary-1, checks role]
+  apply-2: [entry-2, boundary-2, targets groups]
+  apply-3: [entry-3, boundary-3, stages rollout]
+  apply-4: [entry-4, boundary-4, scopes exclusions]
 threats:
   t1:
     title: A principal reaches unintended administration
     impact: Roles, location or client scopes may permit unapproved changes.
+    description: A phished console user, an over-scoped API client secret, or an admin signing in from an unexpected network
+      changes Falcon policies, users or response settings.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An EDR console can switch off protection and run commands on every host, so it is a prime target.
+      weakness: Password-only sign-in, broad roles and API clients with write scopes.
+      attack_path: Take over a console account or API secret, then weaken policies or add access.
+      impact: Fleet-wide loss of protection and a remote command channel for the attacker.
+    incidents: []
   t2:
     title: A host group receives an unintended policy
     impact: The intended prevention or response policy may miss part of the fleet.
+    description: A host lands in the wrong group, or a weaker policy outranks the intended one, so tamper protection, prevention
+      or RTR limits miss part of the fleet.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers on a host try to stop or remove the sensor first.
+      weakness: Hosts outside the intended group, or policies without uninstall and tamper protection.
+      attack_path: Find a host with weak policy, then disable or remove its sensor.
+      impact: Unprotected hosts that attackers can use without detection.
+    incidents: []
   t3:
     title: A release reaches the wrong cohort
     impact: An unreviewed rollout or rollback can affect service availability.
+    description: A sensor build or content update reaches the whole fleet at once instead of a canary ring, or an unreviewed
+      rollback pins old builds, and hosts fail before anyone can pause it.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Denial of service]
+    attack:
+    - id: T1689
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: CrowdStrike's July 2024 Channel File 291 update crashed Windows hosts that received it before it was
+        reverted.
+      weakness: Updates with no customer staging, or every host in one ring.
+      attack_path: A faulty or downgraded build or content version is released to all groups at once.
+      impact: Fleet-wide outage and a protection gap during recovery.
+    incidents:
+    - source: cs-pir-2024
+      summary: A Rapid Response Content update with a defect that passed validation reached Windows sensors on 19 July 2024
+        and crashed hosts until it was reverted about 80 minutes later.
   t4:
     title: Tuning or forwarding gaps obscure coverage
     impact: The security team can overestimate available detection evidence.
+    description: Broad IOA exclusions hide real attacker activity, or the event stream to the SIEM breaks, so the SOC believes
+      it sees detections it does not.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1564.012
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers stage tools in paths and processes that defenders have excluded.
+      weakness: Wide or stale exclusions, and no check that events still reach the SIEM.
+      attack_path: Run tooling from an excluded path while forwarding gaps go unnoticed.
+      impact: Missed detections and false confidence in coverage.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Console sign-in needs a second factor, so a phished password alone fails.
     basis: Falcon distinguishes console two-factor authentication from IP allowlisting.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.crowdstrike.com/wp-content/uploads/2023/12/csu-falcon-200-course-syllabus.pdf
       configuration: Review console authentication route, exception scope and IdP requirements where federated. https://learn.microsoft.com/en-us/entra/identity/saas-apps/crowdstrike-falcon-platform-tutorial
@@ -123,9 +209,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users hold only the roles their job needs, so one account cannot change everything.
     basis: Falcon user management exposes role grants for a user and customer scope.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.crowdstrike.com/api-reference/collections/user-management/
       configuration: Compare complete redacted role aliases for one principal and CID. Compare the minimized capture with
@@ -141,8 +230,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Console sign-ins from outside the approved IP ranges are refused.
     basis: Console IP allowlisting narrows acceptable sign-in origins.
-    d3fend: []
+    d3fend:
+    - id: D3-NRAM
+      fit: 'Closest fit: it limits which networks can reach the console. D3FEND has no source-IP login restriction technique.'
+    public_use: []
     monitoring:
       source: https://www.crowdstrike.com/wp-content/uploads/2023/12/csu-falcon-200-course-syllabus.pdf
       configuration: Review the approved CID network policy, administrative routes and exceptions without retaining addresses.
@@ -155,8 +249,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: API clients carry only the scopes they need, so a leaked secret can change less.
     basis: API clients carry explicit scopes and access levels.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.crowdstrike.com/falcon-mcp/getting-started/credentials/
       configuration: Compare complete aliases for each scope and access-level pair, excluding client identifiers and credentials.
@@ -171,8 +269,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: Rate-limit metadata can show a client making unusual call volumes.
     basis: Falcon SDK response metadata can indicate rate pressure; tenant-defined quotas are unverified.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: it watches call volume per client. D3FEND has no API rate monitoring technique.'
+    public_use: []
     monitoring:
       source: https://developer.crowdstrike.com/sdks/python/responses/
       configuration: Review the integration's approved handling for documented rate-limit responses.
@@ -185,8 +288,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Uninstall protection means removing the sensor needs a maintenance token.
     basis: Windows sensor update policies expose uninstall protection separately from prevention-policy tamper settings.
-    d3fend: []
+    d3fend: &id001
+    - id: D3-ACH
+      fit: 'Closest fit: it hardens the sensor configuration against removal or weakening. D3FEND has no EDR tamper protection
+        technique.'
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/CrowdStrike/terraform-provider-crowdstrike/main/docs/resources/sensor_update_policy.md
       configuration: Compare enabled and uninstall_protection for the selected policy; review maintenance exceptions separately.
@@ -202,8 +311,11 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Tamper protection and hardened prevention settings stay on for the covered hosts.
     basis: Falcon Windows prevention policy has distinct tamper protection and on-write quarantine settings.
-    d3fend: []
+    d3fend: *id001
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/CrowdStrike/terraform-provider-crowdstrike/main/docs/resources/prevention_policy_windows.md
       configuration: Capture the approved prevention settings for one Windows policy. Compare the minimized capture with a
@@ -219,8 +331,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Clear group rules put each host under the policy meant for it.
     basis: Static and dynamic host groups derive membership differently.
-    d3fend: []
+    d3fend:
+    - id: D3-AI
+      fit: 'Closest fit: grouping depends on an accurate inventory of hosts. D3FEND has no policy targeting technique.'
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/CrowdStrike/terraform-provider-crowdstrike/main/docs/resources/host_group.md
       configuration: Record the group type without hostnames, IDs, membership filters or host records. Compare the minimized
@@ -235,8 +352,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only installs that present the tenant's token can enroll, so stray sensors stay out.
     basis: Installation-token policy limits enrollment into the selected customer scope.
-    d3fend: []
+    d3fend:
+    - id: D3-AA
+    public_use: []
     monitoring:
       source: https://developer.crowdstrike.com/api-reference/collections/installation-tokens/
       configuration: Use only tokens_required from a successful existing customer-settings-read observation for the reviewed
@@ -252,8 +373,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: RTR policies restrict which response commands are available on each group.
     basis: RTR response policies bound response functions available for covered groups.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it limits what responders can run on hosts. D3FEND has no remote response command policy technique.'
+    public_use: []
     monitoring:
       source: https://developer.crowdstrike.com/api-reference/collections/response-policies/
       configuration: For one response policy, review its enabled flag and complete set of group aliases from an existing successful
@@ -269,8 +395,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Ringed sensor policies let a canary group take a bad build first.
     basis: A sensor update policy associates a build and schedule with target groups.
-    d3fend: []
+    d3fend: &id002
+    - id: D3-SU
+      fit: 'Closest fit: it governs how updates reach hosts. D3FEND has no staged deployment technique.'
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/CrowdStrike/terraform-provider-crowdstrike/main/docs/resources/sensor_update_policy.md
       configuration: Retain the selected policy's enabled flag and redacted host-group set for one rollout stage. Compare
@@ -286,9 +417,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A tested rollback path shortens recovery from a faulty release.
     basis: Falcon distinguishes sensor releases from rapid response content; recovery evidence must identify the affected
       release type.
-    d3fend: []
+    d3fend:
+    - id: D3-RS
+    public_use: []
     monitoring:
       source: https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/
       configuration: Review the approved rollback decision, owner and available support path for that release class.
@@ -301,8 +436,11 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Content rings and pins keep new content on a canary group before the fleet.
     basis: Content ring assignments control release timing separately from sensor build policies.
-    d3fend: []
+    d3fend: *id002
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/CrowdStrike/terraform-provider-crowdstrike/main/docs/resources/content_update_policy.md
       configuration: Review ring_assignment for the rapid_response content category in the chosen policy. Other content categories
@@ -319,8 +457,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Narrow, reviewed exclusions keep attacker activity in excluded paths visible.
     basis: IOA exclusion records define exceptions to a detection boundary.
     d3fend: []
+    d3fend_note: D3FEND has no technique for reviewing detection exclusions.
+    public_use: []
     monitoring:
       source: https://developer.crowdstrike.com/api-reference/collections/ioa-exclusions/
       configuration: Review approved exception inventory, rule ownership and scoped groups without retaining expressions.
@@ -333,8 +475,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Forwarded events give the SOC an independent copy of detections to alert on.
     basis: Falcon event streams provide a distinct forwarding surface.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: forwarded events feed activity analysis in the SIEM. D3FEND has no log forwarding technique.'
+    public_use: []
     monitoring:
       source: https://developer.crowdstrike.com/api-reference/collections/event-streams/
       configuration: Review approved stream subscription scope and independent destination ownership without connection data.

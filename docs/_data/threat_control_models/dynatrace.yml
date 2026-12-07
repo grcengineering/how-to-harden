@@ -1,92 +1,159 @@
+ai_components: false
+sources: {}
 scope: Dynatrace account federation, group permissions and OAuth client administration.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Dynatrace, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Account settings, per-environment federation and token permissions have distinct scopes.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or client outside its intended scope
+    label: Out-of-scope identity
+    sub: User or OAuth client
     kind: actor
     zone: Caller
   boundary-1:
     label: Domain-specific SSO
+    sub: SAML per verified domain
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Account session
+    sub: Account and env access
     kind: asset
     zone: Product
   boundary-2:
-    label: Permission assignment scope
+    label: Permission scope
+    sub: Account or environment
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Environment resources
+    sub: Telemetry, settings
     kind: asset
     zone: Product
   boundary-3:
-    label: Configured permission ceiling
+    label: Permission ceiling
+    sub: Client's allowed scopes
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Account operations
+    sub: Users, groups, settings
     kind: asset
     zone: Product
   entry-1:
     label: Federation domain
+    sub: Verified email domain
     kind: entry
     zone: Control boundary
   entry-2:
     label: User group
+    sub: Policies and bindings
     kind: entry
     zone: Control boundary
   entry-3:
     label: OAuth client
+    sub: Account Management API
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, joins group]
+  reach-2: [boundary-2, asset-2, grants access]
+  cross-3: [actor, entry-3, requests token]
+  reach-3: [boundary-3, asset-3, calls API]
+  apply-1: [entry-1, boundary-1, routed to]
+  apply-2: [entry-2, boundary-2, bound by]
+  apply-3: [entry-3, boundary-3, capped by]
 threats:
   t1:
     title: Federated accounts miss approved sign-in policy
     impact: An incorrectly scoped federation leaves accounts outside the intended sign-in policy.
+    description: A user whose domain is not federated, or is federated only for some environments, signs in with a Dynatrace
+      password instead of the corporate IdP. That account escapes IdP MFA and offboarding.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Monitoring accounts see production topology and logs, which can carry secrets.
+      weakness: Domain federation scoped to some environments, leaving local passwords elsewhere.
+      attack_path: Use a stolen or stale local password where SSO does not apply.
+      impact: Account and environment access outside corporate sign-in policy.
+    incidents: []
   t2:
     title: Group grants extend outside the environment
     impact: Unintended environments inherit administrative access.
+    description: A group binding applied account-wide, or a group every user inherits, gives admin rights in environments
+      the group was never meant for.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One over-broad group turns any member compromise into admin access across environments.
+      weakness: Permissions bound at account scope or to groups every user inherits.
+      attack_path: Compromise any member of the broad group, then administer unrelated environments.
+      impact: Settings changed and telemetry read across environments.
+    incidents: []
   t3:
     title: OAuth client has excess authority
     impact: A client could receive broader permissions than its service requires.
+    description: An OAuth client holds more scopes than its integration needs, or is shared between integrations. A leaked
+      client secret then lets anyone run account administration.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1552
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Client secrets live in scripts and pipelines, where they leak more easily than user passwords.
+      weakness: Broad Account Management scopes and one client shared across integrations.
+      attack_path: Take a leaked client secret, mint a token and call the account API.
+      impact: Users, groups and policies changed without a human sign-in.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Federated domains send users to the IdP and its MFA instead of a local password.
     basis: A verified domain may be federated globally or for specific environments. Enable SSO finalizes the configuration.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+      fit: 'Closest fit: federation sends users to the IdP, where MFA is enforced.'
+    public_use: []
     monitoring:
       source: https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml
       configuration: Federation owner retains verified domain, selected environment scope and the Enable SSO state of that
@@ -104,9 +171,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Narrow, environment-scoped group grants keep admin rights where they belong.
     basis: Permission assignments can apply account-wide or to selected environments, optionally with finer boundaries.
     d3fend:
     - id: D3-UAP
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-group-management
       configuration: Account owner records the selected assignment and projects its account versus environment scope. Retain
@@ -123,8 +194,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Each client can request only its configured scopes, so a leaked secret reaches less.
     basis: A client can request only configured scopes. Actual tokens may use a subset.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: configured scopes limit what the client''s tokens may do. D3FEND has no OAuth scope technique.'
+    public_use: []
     monitoring:
       source: https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients
       configuration: Client owner compares allowed scope names on one client against its approved purpose. Record the account

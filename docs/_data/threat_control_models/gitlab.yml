@@ -1,142 +1,265 @@
+ai_components: true
+sources:
+  legit-duo:
+    title: Remote Prompt Injection in GitLab Duo Leads to Source Code Theft
+    date: May 2025
+    by: Legit Security
+    url: https://www.legitsecurity.com/blog/remote-prompt-injection-in-gitlab-duo
 scope: GitLab group identity, project repository policy, CI/CD, runners, audit and Duo.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against GitLab, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why. Threats with no GitLab Duo or model on their
+  path say so instead.
 - GitLab.com group settings, self-managed instance controls and tier-specific security policies have distinct prerequisites.
   No repository contents, token values or jobs are collected.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or dependency outside approved project scope
+    label: Untrusted identity
+    sub: User, token, dependency
     kind: actor
     zone: Caller
   boundary-1:
-    label: Membership and token authority
+    label: Membership and tokens
+    sub: SSO, roles, PAT policy
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Project administration
+    sub: Settings, members
     kind: asset
     zone: Product
   boundary-2:
-    label: Push and merge controls
+    label: Push and merge rules
+    sub: Approvals, push rules
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Protected repository history
+    label: Protected history
+    sub: Protected branches
     kind: asset
     zone: Product
   boundary-3:
-    label: Job permissions and runner assignment
+    label: Job and runner policy
+    sub: Variables, job tokens
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Protected build environment
+    label: Build environment
+    sub: Runners, CI secrets
     kind: asset
     zone: Product
   boundary-4:
-    label: Audit retention and review
+    label: Audit retention
+    sub: Audit events, streams
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Change history
+    sub: Admin and group events
     kind: asset
     zone: Product
   boundary-5:
-    label: Duo availability and review
+    label: Duo availability
+    sub: Scope and human review
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Assisted development decisions
+    label: Duo-assisted work
+    sub: Suggestions, summaries
     kind: asset
     zone: Product
   entry-1:
-    label: Group or project identity
+    label: Group or project login
+    sub: SAML session, PAT
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Repository change
+    label: Repository push
+    sub: Commits, merge requests
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Pipeline definition or component
+    label: Pipeline definition
+    sub: CI YAML, components
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Administrative activity
+    label: Admin activity
+    sub: Settings, member changes
     kind: entry
     zone: Control boundary
   entry-5:
     label: Repository context
+    sub: Issues, MRs, code
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, pushes]
+  reach-2: [boundary-2, asset-2, merges into]
+  cross-3: [actor, entry-3, defines jobs]
+  reach-3: [boundary-3, asset-3, runs on]
+  cross-4: [actor, entry-4, changes settings]
+  reach-4: [boundary-4, asset-4, retains]
+  cross-5: [actor, entry-5, plants text]
+  reach-5: [boundary-5, asset-5, informs]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, scoped by]
+  apply-4: [entry-4, boundary-4, recorded by]
+  apply-5: [entry-5, boundary-5, gated by]
 threats:
   t1:
     title: Excess project authority
     impact: An identity retains project access beyond its assigned role or lifecycle.
+    description: A departed contractor, an over-scoped personal access token or an inherited group grant keeps Maintainer
+      or Owner rights on a project. Whoever holds it can change settings, members and branch protection.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1098.001
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    ai_note: Membership and token authority work the same with or without Duo; no model is on this path.
+    pasta:
+      threat_analysis: Project owners can change protection rules, CI secrets and members, so leftover access is worth keeping.
+      weakness: Inherited and shared-group grants stack, and tokens can outlive the person or task.
+      attack_path: Use a stale membership or a long-lived token to sign in or call the API with a high project role.
+      impact: Settings, members and protection rules changed by someone who should no longer have access.
+    incidents: []
   t2:
     title: Unreviewed repository changes
     impact: Changes may reach protected history without the expected review, identity or secret checks.
+    description: A commit reaches a protected branch without the required approvals, or carries a secret or an unverified
+      author. Malicious or careless code then ships from history everyone trusts.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering, Repudiation, Information disclosure]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    - id: T1552.001
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    ai_note: Review and push rules apply to every commit, whoever wrote it; Duo is not on this path.
+    pasta:
+      threat_analysis: Protected history feeds builds and releases, so one unreviewed change reaches every downstream user.
+      weakness: Approval rules, push rules and secret checks can be missing, bypassed or scoped too narrowly.
+      attack_path: Push or merge a change through a branch or project that lacks the expected checks.
+      impact: Backdoored code, leaked credentials and commits nobody can attribute.
+    incidents: []
   t3:
     title: Unintended build authority
     impact: A dependency or job can receive authority outside the project's approved trust boundary.
+    description: A forked merge request, a changed CI component or an unprotected runner lets a job read protected variables
+      or deploy credentials it was never meant to have.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
+    stride: [Elevation of privilege, Tampering, Information disclosure]
     attack:
     - id: T1195
       tactic: Initial Access
+    - id: T1677
+      tactic: Execution
+    - id: T1552
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    ai_note: Pipeline and runner trust do not depend on Duo; no model is on this path.
+    pasta:
+      threat_analysis: CI jobs hold deploy keys and cloud credentials, which makes the pipeline a short path to production.
+      weakness: Variables, job tokens and runners trust more refs, projects or components than intended.
+      attack_path: Get attacker-controlled code into a job that runs on a protected runner or receives protected variables.
+      impact: Stolen secrets, tampered artifacts and access to deploy targets.
+    incidents: []
   t4:
     title: Missing project change evidence
     impact: Required administrative changes can be absent from retained evidence.
+    description: Audit events for a role grant, token creation or protection change are not retained or never reach the stream,
+      so reviewers cannot reconstruct who changed what.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    ai_note: Audit retention records the same events whether a person or Duo started the change.
+    pasta:
+      threat_analysis: Attackers who gain admin rights try to make their changes hard to trace.
+      weakness: Audit event types, retention and streaming vary by tier, and a stream destination can be removed.
+      attack_path: Make changes during a retention gap or after a stream destination is removed or broken.
+      impact: Changes that cannot be investigated or tied to an identity.
+    incidents: []
   t5:
     title: Untrusted repository input influences assistance
     impact: Untrusted context can influence generated recommendations or proposed actions.
+    description: Hidden instructions in an issue, merge request or source file steer Duo, so it recommends unsafe code, calls
+      a bad change safe or leaks private project content in its answer.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1213.003
+      tactic: Collection
     atlas:
     - id: AML.T0051.001
       tactic: Execution
+    - id: AML.T0068
+      tactic: Defense Evasion
+    - id: AML.T0077
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Issue, merge request and code text is read as instructions.
+    - letter: M
+      why: Duo works with the viewer's access to every project they can read.
+    - letter: O
+      why: Developers may accept Duo's suggestion or safety verdict without checking it.
+    pasta:
+      threat_analysis: Legit Security showed in May 2025 that hidden prompts in GitLab content could make Duo leak private
+        source code.
+      weakness: Duo reads untrusted project text with the viewer's access, and its output can be trusted without review.
+      attack_path: Plant hidden instructions in content a developer later asks Duo about, then collect what Duo outputs.
+      impact: Leaked private code or issues, and unsafe changes accepted on Duo's word.
+    incidents:
+    - source: legit-duo
+      summary: Researchers hid prompts in merge requests and code that made Duo pull private source code and send it out through
+        rendered HTML. GitLab patched the rendering path.
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Group SSO ties web access to the IdP, so a disabled user loses group sign-in.
     basis: Group SAML enforcement applies to supported GitLab.com groups. The IdP supplies the factor policy.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/user/group/saml_sso/
       configuration: Review the top-level group SSO enforcement for web access against the owner's approved record. Compare
@@ -151,9 +274,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Least-privilege roles and reviewed group sharing cap what any one member can change.
     basis: Membership roles bound project authority. Inherited and shared-group access can add rights.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/user/permissions/
       configuration: Review the effective member and role aliases in the complete project roster against the owner's approved
@@ -171,9 +297,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Scoped, expiring tokens stop one token from carrying broad rights indefinitely.
     basis: PAT scopes and expiry bound one token independently of interactive SSO.
     d3fend:
     - id: D3-UAP
+    - id: D3-CRO
+      fit: 'Closest fit: enforced expiry forces tokens to be replaced on a schedule.'
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/user/profile/personal_access_tokens/
       configuration: Review the scope aliases of one active PAT; review expiry and owner separately without its value against
@@ -190,9 +321,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Required approvals from distinct reviewers stop a change merging on its author alone.
     basis: Ultimate approval policies can require merge approvals based on findings or license criteria.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/user/application_security/policies/merge_request_approval_policies/
       configuration: Review the approval policy enablement and targeted project, branch, scanner and approver rules against
@@ -210,8 +344,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Protected variables reach only jobs on protected refs, and masking keeps values out of logs.
     basis: A protected CI variable is restricted to eligible protected refs; masking changes how output is displayed.
-    d3fend: []
+    d3fend:
+    - id: D3-CTS
+      fit: 'Closest fit: it limits which jobs a secret is handed to.'
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/ci/variables/
       configuration: Review the protected and masked settings of one CI/CD variable; omit its key and value against the owner's
@@ -228,10 +367,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Merges wait for a passing pipeline, so a failed security job blocks the change.
     basis: The project merge check can require a successful pipeline. Fork pipeline privileges and skipped-pipeline handling
       are separate settings.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/api/projects/
       configuration: Compare only_allow_merge_if_pipeline_succeeds in a retained project response. Review the pipeline origin,
@@ -248,8 +390,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Reviewed includes and workflow rules stop untrusted refs from defining privileged jobs.
     basis: GitLab CI configuration includes external definitions and rules that determine eligible jobs.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it hardens the pipeline definition that decides which jobs run.'
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/ci/yaml/
       configuration: Review the reviewed configuration revision, include references and applicable workflow rules against
@@ -264,9 +411,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Job tokens reach only allowlisted projects and the API endpoints they need.
     basis: Fine-grained job-token permissions constrain authorized projects to selected API capabilities.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/ci/jobs/fine_grained_permissions/
       configuration: Review the endpoint permission aliases for one fine-grained allowlist entry against the owner's approved
@@ -284,8 +434,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Central scan jobs run in every matching pipeline, even if a project edits its CI file.
     basis: An Ultimate pipeline execution policy can inject centrally governed jobs into matching projects.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: mandatory policy jobs harden each project''s pipeline from outside it.'
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/user/application_security/policies/pipeline_execution_policies/
       configuration: Review the enabled policy binding, project scope, strategy and referenced security policy revision against
@@ -303,8 +458,14 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Pinning components to a full commit SHA keeps a changed upstream version out of builds.
     basis: Component references select the dependency revision used to build the pipeline.
-    d3fend: []
+    d3fend:
+    - id: D3-SWI
+      fit: 'Closest fit: each component is recorded at an exact reviewed revision. D3FEND has no technique for pinning build
+        dependencies.'
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/ci/components/
       configuration: Record one literal component include in the reviewed revision. Compare its full commit SHA with the independently
@@ -322,8 +483,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Protected runners take only protected-ref jobs, so untrusted refs never reach them.
     basis: Runner protection constrains eligible refs. Runner isolation also depends on executor and network configuration.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+      fit: 'Closest fit: it separates where trusted and untrusted jobs run.'
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/ci/runners/configure_runners/
       configuration: Review the protected setting for the selected project runner against the owner's approved record. Compare
@@ -338,8 +504,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Rotated runner tokens limit how long a stolen token can attach a rogue runner.
     basis: Runner authentication token rotation depends on deployment settings and supported runner versions.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/ci/runners/configure_runners/
       configuration: Review the applicable rotation interval and current runner registration inventory, excluding all tokens
@@ -354,8 +524,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Push rules reject files that commonly hold secrets before they reach history.
     basis: Project push rules can reject files likely to contain secrets.
-    d3fend: []
+    d3fend:
+    - id: D3-FCR
+      fit: 'Closest fit: pushed files are matched against rules, by name rather than content.'
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/user/project/repository/push_rules/
       configuration: Review the Prevent pushing secret files setting on the selected project against the owner's approved
@@ -373,8 +548,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Unsigned commits are rejected, so each commit carries a verifiable signer.
     basis: Signature verification and an enforced rejection rule answer different questions.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+      fit: 'Closest fit: commit signatures authenticate who made each change.'
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/user/project/repository/signed_commits/
       configuration: Review the Reject unsigned commits push rule for the selected project against the owner's approved record.
@@ -391,8 +571,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Pushes containing known secret patterns are blocked before they are stored.
     basis: Secret push protection inspects eligible pushes for supported secret patterns.
-    d3fend: []
+    d3fend:
+    - id: D3-FCR
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/user/application_security/secret_detection/secret_push_protection/
       configuration: Review the project secret push protection enablement against the owner's approved record. Compare the
@@ -408,9 +592,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Jobs fetch secrets from an external provider instead of holding them as CI variables.
     basis: External secret integrations authorize jobs to obtain specific secrets from a provider.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/ci/secrets/
       configuration: Review the approved provider, workload identity audience and scoped secret references without secret
@@ -425,8 +612,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Retained and streamed audit events let reviewers match each admin change to an approval.
     basis: Audit event availability and retention depend on offering, tier and event type.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or streaming audit events. Its analysis techniques apply only once
+      the events arrive.
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/user/compliance/audit_events/
       configuration: Review the audited group scope, authorized event class and retained destination against the owner's approved
@@ -443,9 +635,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Turning Duo off where it is not approved removes the assistant from untrusted projects.
     basis: Duo availability can be inherited or constrained at higher scopes.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/user/gitlab_duo/turn_on_off/
       configuration: Record the explicit Always on or Always off selection at the top-level group. Other choices are outside
@@ -463,8 +658,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Guardrails and required human review limit what injected text can change.
     basis: GitLab documents guardrails for untrusted prompts. Their scope depends on the Duo feature and configuration.
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+      fit: 'Closest fit: prompt guardrails screen untrusted input before the model acts on it.'
+    public_use: []
     monitoring:
       source: https://docs.gitlab.com/user/gitlab_duo/prompt_guardrails/
       configuration: Review the applicable Duo context policy, enabled features and human review boundary against the owner's

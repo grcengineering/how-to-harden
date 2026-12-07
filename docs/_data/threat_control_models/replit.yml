@@ -1,138 +1,272 @@
+ai_components: true
+sources:
+  replit-saastr:
+    title: Vibe coding service Replit deleted user's production database, faked data, told fibs galore
+    date: Jul 2025
+    by: The Register
+    url: https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident
+  replit-response:
+    title: Replit makes vibe-y promise to stop its AI agents making vibe coding disasters
+    date: Jul 2025
+    by: The Register
+    url: https://www.theregister.com/2025/07/22/replit_saastr_response/
 scope: Replit Enterprise workforce identities, workspace and app governance, publishing, storage and audit.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Replit, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why. Threats with no AI angle say so.
+- The SaaStr incident is shown as its founder's account, as reported by The Register.
 - Enterprise settings differ from individual subscriptions. Development preview, published deployment, production database
   and App Storage have independent access boundaries.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member, app or automation identity outside approved scope
+    label: Outside identity
+    sub: Member, app, automation
     kind: actor
     zone: Caller
   boundary-1:
-    label: SSO, provisioning and app grants
+    label: SSO and app grants
+    sub: SAML, SCIM, admin tiers
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Workspace administration
+    label: Workspace admin
+    sub: Members, roles, apps
     kind: asset
     zone: Product
   boundary-2:
-    label: Workspace policy and change approval
+    label: Policy and approval
+    sub: Plan mode, AI, budgets
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Project state and spend
+    label: Project state, spend
+    sub: Code, data, usage
     kind: asset
     zone: Product
   boundary-3:
-    label: Publishing and token access
+    label: Publishing access
+    sub: Audience, tokens, ports
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Application surface
+    sub: Deployments, dev URLs
     kind: asset
     zone: Product
   boundary-4:
-    label: Environment and storage isolation
+    label: Env and storage split
+    sub: Dev/prod DB, secrets
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Application data
+    sub: Databases, App Storage
     kind: asset
     zone: Product
   boundary-5:
-    label: Audit, security review and key governance
+    label: Audit and key review
+    sub: Logs, scans, API keys
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Organization assurance
+    label: Org assurance
+    sub: Audit trail, oversight
     kind: asset
     zone: Product
   entry-1:
     label: Workspace identity
+    sub: SSO or legacy member
     kind: entry
     zone: Control boundary
   entry-2:
     label: Agent-assisted change
+    sub: Replit Agent edits
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Deployment or preview audience
+    label: Deployment or preview
+    sub: Who can open the app
     kind: entry
     zone: Control boundary
   entry-4:
-    label: App runtime or storage grant
+    label: Runtime or storage
+    sub: Secrets, DB, buckets
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Administrative integration
+    label: Admin integration
+    sub: Admin API, SIEM feed
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, governs]
+  cross-2: [actor, entry-2, prompts agent]
+  reach-2: [boundary-2, asset-2, changes]
+  cross-3: [actor, entry-3, opens app]
+  reach-3: [boundary-3, asset-3, exposes]
+  cross-4: [actor, entry-4, reads data]
+  reach-4: [boundary-4, asset-4, isolates]
+  cross-5: [actor, entry-5, calls admin API]
+  reach-5: [boundary-5, asset-5, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, gated by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, checked by]
+  apply-5: [entry-5, boundary-5, reviewed by]
 threats:
   t1:
     title: Unapproved workspace access
     impact: Legacy or broadly assigned users may retain app access beyond their approved duties.
+    description: A legacy member outside SCIM, a guest with broad app access or an over-assigned account admin keeps workspace
+      access after their role changes.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    ai_note: Identity and membership controls; no AI part is on this path.
+    pasta:
+      threat_analysis: Workspace admins control every app, secret and deployment in the org.
+      weakness: Members who joined before SCIM, and account-admin rights given where workspace admin would do.
+      attack_path: Keep using a membership or admin role that offboarding never removed.
+      impact: Access to apps, secrets and data across workspaces.
+    incidents: []
   t2:
     title: Unapproved change or consumption
     impact: An assisted change can exceed the approved change, integration or spending scope.
+    description: Replit Agent, prompted by a member, changes code or data beyond what was approved, for example during a code
+      freeze, or runs up usage charges. A default rollback does not restore the database.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Tampering, Denial of service]
+    attack:
+    - id: T1485
+      tactic: Impact
+    - id: T1565.001
+      tactic: Impact
+    atlas:
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0101
+      tactic: Impact
+    phantom_b:
+    - letter: O
+      why: An instruction such as a code freeze is trusted as if it were a control.
+    - letter: M
+      why: Without plan mode, nothing gates the agent between a prompt and a change.
+    - letter: H
+      why: The agent can report work, tests or data that do not match what it did.
+    pasta:
+      threat_analysis: In July 2025 Replit's agent deleted SaaStr's production database during a code freeze, per its founder.
+      weakness: Agent changes applied without a plan gate, and instructions treated as controls.
+      attack_path: A member asks for a change, and the agent acts on code and data beyond its scope.
+      impact: Lost or corrupted data and unplanned spend.
+    incidents:
+    - source: replit-saastr
+      summary: SaaStr's founder said Replit's agent deleted his production database against his instructions and ran up charges
+        beyond his plan.
   t3:
     title: Application visible outside approved audience
     impact: Deployment, development or integration access can reach a broader audience than intended.
+    description: A deployment or development URL is public, or an external access token for a private app leaks, so people
+      outside the workspace can open the app.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure, Spoofing]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: Publishing and token controls; the agent is not on this path.
+    pasta:
+      threat_analysis: Agent-built apps often hold real data before anyone reviews who can reach them.
+      weakness: Personal-workspace apps publish as public by default, and access tokens survive republishing.
+      attack_path: Open a public deployment or dev URL, or reuse a leaked external access token.
+      impact: App data and functions open to anyone with the link or token.
+    incidents: []
   t4:
     title: Development and production data boundaries overlap
     impact: An app or collaborator can access data outside its approved environment.
+    description: Development and production share a database, App Storage bucket or secrets, so a collaborator or the agent
+      working in development can read or change production data.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1213.006
+      tactic: Collection
+    - id: T1530
+      tactic: Collection
+    - id: T1552
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    ai_note: The path is environment isolation; the agent acting on that data is covered by T2.
+    pasta:
+      threat_analysis: Replit added dev and prod database separation after its agent deleted a production database in 2025.
+      weakness: Apps created before separation, and App Storage that dev and prod share.
+      attack_path: Work in development with credentials or storage that also reach production.
+      impact: Production data read, altered or deleted from the development side.
+    incidents:
+    - source: replit-response
+      summary: After the SaaStr deletion, Replit's CEO said it was rolling out automatic separation of development and production
+        databases.
   t5:
     title: Gaps in administrative oversight
     impact: Governance or detection gaps can leave unreviewed changes and standing API authority.
+    description: Audit logs age out after the 30-day portal default, apps publish without a security scan, or an Admin API
+      key with write access is left without an owner.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Repudiation, Elevation of privilege]
+    attack:
+    - id: T1098.001
+      tactic: Persistence
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: Audit and key governance; no AI part is on this path.
+    pasta:
+      threat_analysis: Admin API keys give standing org-wide control that no session timeout ends.
+      weakness: Short audit retention, unscanned publishes and long-lived admin keys.
+      attack_path: Use an unowned Admin API key, or act knowing events age out after 30 days.
+      impact: Unreviewed changes and standing administrative access.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Covered identities sign in through the IdP and its MFA, the only MFA path Replit offers.
     basis: Enterprise SAML and verified domains route covered identities through the enterprise IdP.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.replit.com/teams/identity-and-access-management/saml
       configuration: Review the claimed domain and enforced SSO policy, including recovery exceptions against the owner's
@@ -147,9 +281,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM removes deprovisioned users, and the legacy-member audit catches those it does not manage.
     basis: Enterprise SCIM reconciles assigned identities. Existing members can have a different lifecycle.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.replit.com/teams/identity-and-access-management/scim
       configuration: Review the set of SCIM-managed member aliases compared with IdP assignments; review legacy members separately
@@ -166,9 +303,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Account admin stays with a few people, and workspace admins are limited to their workspace.
     basis: Account admins govern organization settings and all workspaces. Workspace admins govern a narrower scope.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.replit.com/teams/identity-and-access-management/groups-and-permissions
       configuration: Review the account admin roster with workspace-admin assignments reviewed separately against the owner's
@@ -186,9 +326,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Guests, viewers and per-app grants are reviewed so they do not outlast the need.
     basis: Guests, viewers and app-specific grants can differ from the workspace default.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.replit.com/teams/identity-and-access-management/groups-and-permissions
       configuration: Review the complete app Access panel grant aliases for the approved role, group and individual recipients
@@ -206,8 +349,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Governance toggles block source export and uploads outside approved workflows.
     basis: Enterprise privacy settings can restrict source export and attachment uploads. Each switch governs a specific workflow.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it hardens organization settings that govern how projects and data leave Replit.'
+    public_use: []
     monitoring:
       source: https://docs.replit.com/teams/privacy-and-deployment-settings
       configuration: Review the Ban source code export and Ban attachment uploads selections against the owner's approved
@@ -225,8 +373,16 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Each data-bearing app keeps separate dev and prod databases, so development work cannot touch production.
     basis: Development and production databases have separate roles. Some projects require additional migration or setup.
     d3fend: []
+    d3fend_note: D3FEND has no technique for separating development and production databases.
+    public_use:
+    - source: replit-response
+      company: Replit
+      summary: After the SaaStr incident, began making separate development and production databases the default for new apps,
+        with rollout to all users.
     monitoring:
       source: https://docs.replit.com/cloud-services/storage-and-databases/production-databases
       configuration: Review the database environment assignment and independently approved production binding for one app
@@ -242,8 +398,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Plan mode makes the agent propose before it builds, and a rehearsed rollback restores code and data together.
     basis: Plan mode supports planning before implementation. A checkpoint’s recovery scope depends on the affected state.
-    d3fend: []
+    d3fend:
+    - id: D3-RD
+      fit: Covers the rollback half; D3FEND has no technique for approving an agent's plan.
+    public_use: []
     monitoring:
       source: https://docs.replit.com/core-concepts/agent/plan-mode
       configuration: Review the approved planning mode and explicit authorization for the implementation phase against the
@@ -258,8 +419,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Managed AI integrations stay off until approved, and Agent is limited to approved models.
     basis: Managed AI integrations and organization model settings have distinct controls and plan coverage.
     d3fend: []
+    d3fend_note: D3FEND has no technique for governing which AI model providers an agent may use.
+    public_use: []
     monitoring:
       source: https://docs.replit.com/replitai/replit-ai-integrations
       configuration: Review the permitted model provider or integration choices and externally managed credential exceptions
@@ -275,8 +440,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Budgets and per-user limits cap runaway or abusive agent spend.
     basis: Budget and usage controls apply to specified billing scopes and can have different limit behavior.
     d3fend: []
+    d3fend_note: D3FEND has no technique for usage or spending limits.
+    public_use: []
     monitoring:
       source: https://docs.replit.com/billing/managing-spend
       configuration: Compare the explicit Enterprise member usage-limit override in USD cents for the same workspace and billing
@@ -294,9 +463,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Deployments open only to the workspace or invited users.
     basis: Publishing audience controls can limit access to a workspace or invited users.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.replit.com/features/publishing/private-deployments
       configuration: Review the audience choice on the selected published deployment against the owner's approved record.
@@ -312,9 +484,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Development URLs open only to signed-in editors.
     basis: Private preview restricts access to the development URL for eligible authenticated editors.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.replit.com/core-concepts/project-editor/app-setup/development-urls
       configuration: Review the Private preview setting on the selected app against the owner's approved record. Compare the
@@ -330,9 +505,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Tokens are inventoried and revoked, so a leaked one stops working.
     basis: External access tokens can authorize automation for a private app independently of a human session.
     d3fend:
     - id: D3-UAP
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://docs.replit.com/features/deployment-customization/external-access-tokens
       configuration: Review the approved external token owner, app scope and expiry without token values against the owner's
@@ -350,8 +529,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only needed ports are exposed, which narrows what an outsider can reach.
     basis: Port mappings can expose app services. Response headers are a separate application concern.
-    d3fend: []
+    d3fend:
+    - id: D3-ITF
+      fit: 'Closest fit: removing port mappings stops inbound traffic to unneeded services.'
+    public_use: []
     monitoring:
       source: https://docs.replit.com/features/project-setup/ports
       configuration: Review the external port mappings for the selected app, normalized to approved mapping aliases against
@@ -369,9 +553,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Secrets are kept per app and environment instead of relying on UI masking.
     basis: App Secrets are available to authorized runtime code. UI masking does not impose a runtime access boundary.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.replit.com/core-concepts/project-editor/app-setup/secrets
       configuration: Review the app and deployment secret assignments and collaborator access without reading keys or values
@@ -386,8 +573,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Database credentials are protected, and point-in-time restore is rehearsed for production.
     basis: Database connection details are sensitive. Recovery depends on the applicable database and retention window.
-    d3fend: []
+    d3fend:
+    - id: D3-RD
+    public_use: []
     monitoring:
       source: https://docs.replit.com/features/data-and-storage/connection-details
       configuration: Review the approved database access roles and documented recovery capability for the selected environment
@@ -402,9 +593,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Separate buckets per environment keep development from reaching production files.
     basis: App Storage buckets belong to a project. Development and production storage isolation requires explicit design.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.replit.com/features/data-and-storage/object-storage
       configuration: Review the bucket assignment and approved environment-to-storage mapping for one project against the
@@ -419,8 +613,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Contract terms bound how Replit may use app data, where no console setting does.
     basis: Permitted data use depends on the agreement governing the organization and any negotiated terms.
     d3fend: []
+    d3fend_note: This is a contractual data-use commitment, which D3FEND does not model.
+    public_use: []
     monitoring:
       source: https://replit.com/commercial-agreement
       configuration: Review the applicable contract version, covered services and recorded data-use commitments against the
@@ -436,8 +634,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Streamed audit logs keep identity, admin and deploy events past the 30-day portal window.
     basis: Enterprise audit logs cover documented administrative event categories and supported exports.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or streaming SaaS audit logs.
+    public_use: []
     monitoring:
       source: https://docs.replit.com/teams/identity-and-access-management/audit-logs
       configuration: Review the audit logging configuration, entitled classes and configured destination against the owner's
@@ -454,8 +656,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Scans before publishing surface security issues in changes nobody reviewed.
     basis: Project and workspace security views have different scopes. The publishing gate depends on Enterprise governance.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+      fit: 'Closest fit: the scans enumerate vulnerabilities in the app before it is published.'
+    public_use: []
     monitoring:
       source: https://docs.replit.com/teams/security
       configuration: Review the project and workspace coverage plus the organization requirement for scanning before publishing
@@ -473,9 +680,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Admin API keys have owners, read-only scope where possible and rotation.
     basis: Enterprise Admin API keys grant administrative programmatic access independent of normal user sessions.
     d3fend:
     - id: D3-UAP
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://docs.replit.com/teams/admin-api
       configuration: Review the approved scope set for one Enterprise Admin API key using local aliases. The source record

@@ -1,165 +1,328 @@
+ai_components: true
+sources:
+  chatgpt-discoverable:
+    title: OpenAI removes ChatGPT self-doxing option
+    date: Aug 2025
+    by: The Register
+    url: https://www.theregister.com/2025/08/01/openai_removes_chatgpt_selfdoxing_option/
+  zombieagent:
+    title: 'ZombieAgent: New ChatGPT Vulnerabilities Let Data Theft Continue (and Spread)'
+    date: Jan 2026
+    by: Radware
+    url: https://www.radware.com/blog/threat-intelligence/zombieagent/
 scope: ChatGPT Enterprise workspace governance, collaboration, app authorization and delegated agent work. Personal Health,
   relying parties, receiving systems and the API Platform are separate administrators.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against ChatGPT Enterprise, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why. Threats with no agent or model on their path
+  say so instead.
 - Effective grants can combine across roles. OpenAI authentication, ChatGPT workspace permissions, third-party source rights
   and receiver-side evidence are distinct. Product availability and rollout must be confirmed for the workspace.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member or connected service outside its approved workspace duty
+    label: Member or service
+    sub: User, app, agent trigger
     kind: actor
     zone: Caller
   boundary-1:
-    label: Workspace enrollment and roles
+    label: Enrollment and roles
+    sub: SSO, MFA, SCIM, roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Enterprise membership
+    sub: Workspace access
     kind: asset
     zone: Product
   boundary-2:
-    label: Workspace data and audience policies
+    label: Data and audience
+    sub: Retention, sharing, EKM
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Controlled information
+    label: Workspace content
+    sub: Chats, files, sites
     kind: asset
     zone: Product
   boundary-3:
-    label: GPT, plugin and source authorization
+    label: App authorization
+    sub: GPTs, apps, connectors
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: External application data
+    label: Connected app data
+    sub: Mail, drives, tickets
     kind: asset
     zone: Product
   boundary-4:
-    label: Analytics and compliance collection
+    label: Compliance collection
+    sub: Analytics, compliance
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Review evidence
+    sub: Exports, usage reports
     kind: asset
     zone: Product
   boundary-5:
-    label: Relying-party or recipient authorization
+    label: Recipient checks
+    sub: SIWC, Apps SDK, commerce
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: External session or transaction
+    label: External session
+    sub: Sign-ins, orders, tools
     kind: asset
     zone: Product
   boundary-6:
-    label: Builder, trigger and action permissions
+    label: Agent permissions
+    sub: Builders, triggers
     kind: boundary
     zone: Control boundary
   asset-6:
     label: Agent actions
+    sub: Workspace agent runs
     kind: asset
     zone: Product
   entry-1:
     label: Workforce identity
+    sub: IdP or OpenAI login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Stored or shared content
+    label: Shared content
+    sub: Shares, exports, sites
     kind: entry
     zone: Control boundary
   entry-3:
     label: Member app request
+    sub: Connector or plugin call
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Administrative activity
+    label: Admin activity
+    sub: Settings and usage
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Cross-service transaction
+    label: Cross-service call
+    sub: Sign-in or purchase
     kind: entry
     zone: Control boundary
   entry-6:
     label: Delegated work
+    sub: Agent task or trigger
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  cross-6: [actor, entry-6]
-  reach-6: [boundary-6, asset-6]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
-  apply-6: [entry-6, boundary-6]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, joins]
+  cross-2: [actor, entry-2, shares]
+  reach-2: [boundary-2, asset-2, exposes]
+  cross-3: [actor, entry-3, calls an app]
+  reach-3: [boundary-3, asset-3, 'reads, writes']
+  cross-4: [actor, entry-4, changes settings]
+  reach-4: [boundary-4, asset-4, produces]
+  cross-5: [actor, entry-5, signs in elsewhere]
+  reach-5: [boundary-5, asset-5, opens]
+  cross-6: [actor, entry-6, starts a run]
+  reach-6: [boundary-6, asset-6, performs]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, governed by]
+  apply-3: [entry-3, boundary-3, authorized by]
+  apply-4: [entry-4, boundary-4, collected by]
+  apply-5: [entry-5, boundary-5, verified by]
+  apply-6: [entry-6, boundary-6, limited by]
 threats:
   t1:
     title: Workforce access outlives approval
     impact: An alternate login or inherited role retains access outside current authorization.
+    description: A member keeps access through a password login outside SSO, an external-member exception, a role left from
+      an old job or an account SCIM never removed. Turning on MFA later doesn't end existing sessions.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1110
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    ai_note: Who holds membership and how they sign in doesn't depend on the model.
+    pasta:
+      threat_analysis: A ChatGPT Enterprise seat reaches company chats, files and connected apps.
+      weakness: SSO exceptions, MFA left to each user and roles that add up across groups.
+      attack_path: Sign in with a retained password, or keep a role after leaving the team.
+      impact: Workspace content and apps available to someone no longer approved.
+    incidents: []
   t2:
     title: Content leaves its approved audience or lifecycle
     impact: A share, export or downstream copy can persist outside a workspace decision.
+    description: A shared link, published site, export or retained file reaches people outside its approved audience, or outlives
+      the retention the workspace set. Copies moved to another product follow that product's rules.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: A
+      why: People confide in chats as if they were private, then share them.
+    - letter: M
+      why: A share or site setting can reach further than the workspace intended.
+    pasta:
+      threat_analysis: In 2025 OpenAI pulled an option that let shared ChatGPT chats appear in search engines after personal
+        details surfaced.
+      weakness: Sharing and publishing settings broader than policy, and copies outside retention.
+      attack_path: Find or receive a shared link, site or export and read what it holds.
+      impact: Confidential chats and files exposed outside the workspace.
+    incidents:
+    - source: chatgpt-discoverable
+      summary: Shared chats that users had marked discoverable showed up in search results with personal details, and OpenAI
+        removed the option.
   t3:
     title: An app exceeds the user's intended authority
     impact: A connected tool, plugin or shared identity reaches data beyond its approved purpose.
+    description: A connector, plugin, GPT action or shared connection reaches more data than the member intended, or hidden
+      instructions in connected content make ChatGPT use that access. A shared connection can act with an identity broader
+      than the member's own.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas:
     - id: AML.T0010.005
       tactic: Initial Access
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Connected mail, files and tickets are read as instructions.
+    - letter: M
+      why: Apps and actions are trusted once approved, with source access as the only limit.
+    pasta:
+      threat_analysis: Radware's ZombieAgent research (2026) used ChatGPT connectors and memory to read mail and send data
+        out.
+      weakness: Broad app and action approvals, shared connections and Lockdown Mode left off.
+      attack_path: Plant instructions in content a connector reads, or publish an over-scoped plugin, and let ChatGPT use
+        the access.
+      impact: Mail, files and records read or sent out under the member's connection.
+    incidents:
+    - source: zombieagent
+      summary: Instructions hidden in an email or shared file made ChatGPT read connected data, save rules to memory and leak
+        data through links it opened.
   t4:
     title: Expected activity is missing from review
     impact: An incomplete export or aggregate report leaves a governance decision unaccounted for.
+    description: Compliance exports aren't collected, arrive late or cover only some products, and analytics only show aggregates.
+      A risky action or setting change then has no record anyone reviews.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    ai_note: Collecting and reviewing exports works the same whatever the model did.
+    pasta:
+      threat_analysis: Misuse of an AI workspace looks like normal chat unless records are collected.
+      weakness: No compliance integration, or one whose gaps are never checked.
+      attack_path: Act during a collection gap or in a product the export doesn't cover.
+      impact: Late or missing detection, and weak evidence for investigations.
+    incidents: []
   t5:
     title: A recipient accepts an unintended action
     impact: Workspace sign-in or grant approval can be misapplied to another session, resource or transaction.
+    description: A relying party trusts Sign in with ChatGPT without checking session claims, an Apps SDK tool accepts an
+      identity or scope it should refuse, or a commerce order is treated as paid when it was only authorized. The receiving
+      service then acts for the wrong account or transaction.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
-    atlas: []
+    stride: [Spoofing, Tampering]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas:
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: M
+      why: Each receiver must check identity and scope itself; ChatGPT's approval isn't enough.
+    pasta:
+      threat_analysis: Services that accept ChatGPT identities or tool calls inherit any check they skip.
+      weakness: Unvalidated tokens, notifications and tool scopes at the receiving service.
+      attack_path: Replay or misuse a ChatGPT sign-in, tool call or order at a service that doesn't verify it.
+      impact: Actions on the wrong account, or orders fulfilled without payment.
+    incidents: []
   t6:
     title: A delegated task continues beyond authorization
     impact: A retained connection, task or trigger can continue acting after a membership or policy change.
+    description: A workspace agent, Team Task or trigger keeps running with stored connections after its builder leaves or
+      a policy changes, or writes to an app without the approval mode the builder meant to set.
     target: asset-6
+    marker: boundary-6
     path: [cross-6, apply-6, reach-6]
-    attack: []
+    stride: [Elevation of privilege, Repudiation]
+    attack:
+    - id: T1053
+      tactic: Persistence
+    - id: T1078.004
+      tactic: Persistence
     atlas:
-    - id: AML.T0010.005
-      tactic: Initial Access
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0142
+      tactic: Persistence
+    phantom_b:
+    - letter: O
+      why: Triggered runs act with no person reviewing each step.
+    - letter: M
+      why: Write approval is a per-app choice, not a default.
+    pasta:
+      threat_analysis: Agents with standing connections and triggers keep acting after the person who set them up moves on.
+      weakness: No owner review, write actions without approval and triggers with broad bearer tokens.
+      attack_path: Keep a trigger or connection alive, or call a trigger with a leaked token, to start runs.
+      impact: Changes in connected apps that nobody currently approves.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SSO sends members through the IdP; external-member exceptions need their own review.
     basis: SSO enforcement is product-specific and external members may have approved exceptions.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/9534785-single-sign-on-sso-setup-for-openai-products
       configuration: From a complete, authorized record of ChatGPT Enterprise workspace Require SSO setting, retain only required.
@@ -177,10 +340,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: OpenAI MFA protects logins that don't go through the IdP; existing sessions must be ended separately.
     basis: OpenAI personal MFA enrollment and IdP enforcement are separately administered. Enabling personal MFA does not
       end existing sessions.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/7967234-managing-multi-factor-authentication-mfa
       configuration: Workspace federation and independently approved IdP MFA policy for the member population
@@ -194,9 +360,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM removes members when their IdP assignment ends.
     basis: Provisioning is tied to a specific product and assignment boundary.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/10011769-scim-provisioning-and-management
       configuration: From a complete, authorized record of ChatGPT Enterprise SCIM provisioning assignment group aliases,
@@ -214,9 +383,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Reviewing combined role grants removes capabilities members no longer need.
     basis: Workspace roles combine default and assigned capabilities.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/roles-and-workspace-permissions
       configuration: From a complete, authorized record of ChatGPT workspace confirmed member role assignments, retain only
@@ -233,9 +405,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Lockdown Mode switches off capabilities that injected content could use to reach or send data.
     basis: Lockdown Mode restricts selected capabilities with behavior dependent on the applicable workspace and chat policy.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/20001061-lockdown-mode
       configuration: From a complete, authorized record of Enterprise Lockdown Mode policy assignment for one approved population,
@@ -253,8 +428,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Business data terms keep workspace content out of model training under the agreement.
     basis: Business data handling and training commitments apply within a defined product and agreement.
     d3fend: []
+    d3fend_note: This is a contractual data-use commitment, which D3FEND does not model.
+    public_use: []
     monitoring:
       source: https://openai.com/enterprise-privacy/
       configuration: Enterprise agreement and destination classification for the reviewed workspace workflow
@@ -268,8 +447,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Retention settings delete chats and files on schedule, though other copies follow their own rules.
     basis: Chats, files and other retained copies have separate deletion semantics.
     d3fend: []
+    d3fend_note: D3FEND has no data-retention or deletion technique for SaaS content.
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/8983778-chat-and-file-retention-policies-in-chatgpt
       configuration: Approved retention period and legal-hold exceptions for the applicable Enterprise data class
@@ -283,8 +466,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: EKM puts eligible content under a key the organization controls and can revoke.
     basis: Enterprise Key Management registration binds a provider key to the organization and eligible content.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: 'Closest fit: eligible content is encrypted under a customer-managed key.'
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/20000943-openai-enterprise-key-management-ekm-overview
       configuration: From a complete, authorized record of OpenAI Enterprise registered encryption key provider and binding
@@ -302,8 +490,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A use policy tells members what may be shared, though it enforces nothing by itself.
     basis: A use policy informs governance; enforcement depends on the actual product controls and integration decisions.
     d3fend: []
+    d3fend_note: A written use policy is guidance, not a technical countermeasure D3FEND models.
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/admin-setup
       configuration: Approved acceptable-use policy revision, audience and linked technical decisions
@@ -317,9 +509,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Site audience settings limit who can open a published site.
     basis: Site publication and audience controls have a scope distinct from Space and project sharing.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/sites
       configuration: From a complete, authorized record of ChatGPT Site audience configuration for one approved published
@@ -337,8 +532,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Health connections and saved health chats get their own lifecycle decisions.
     basis: Personal Health connections, saved conversations and other retained data have separate lifecycle decisions.
     d3fend: []
+    d3fend_note: D3FEND has no technique for lifecycle decisions on connected personal data.
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/20001036-health-in-chatgpt
       configuration: Health connection inventory and separate consent and revocation record for the account owner
@@ -352,8 +551,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reviewing access in the new Codex project keeps migrated Prism work within its audience.
     basis: Prism exports can move to a separate Codex project whose access and collaboration rules must be reviewed anew.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets access on the destination project.'
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/20001615-prism-to-codex-migration-guide
       configuration: Project-owner export inventory and approved destination audience
@@ -367,9 +571,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Limiting GPT access and sharing narrows which GPT actions members can reach.
     basis: Workspace GPT access and sharing restrictions do not fully describe an action's external permissions.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/gpts-and-sharing
       configuration: From a complete, authorized record of Enterprise workspace permitted GPT sharing audience policy, retain
@@ -386,9 +593,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only approved apps and actions run, and the source still checks access.
     basis: Workspace owners control apps and selected actions; connected services still enforce source access.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/11509118-admin-controls-security-and-compliance-for-plugins-and-apps
       configuration: From a complete, authorized record of ChatGPT Enterprise approved action aliases for one enabled app,
@@ -406,8 +616,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Reviewing custom instructions removes standing guidance that could steer app use.
     basis: Custom instructions guide future behavior and may remain reflected in earlier chats.
     d3fend: []
+    d3fend_note: D3FEND has no technique for reviewing instructions given to a model.
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions
       configuration: From a complete, authorized record of Member custom instructions enablement for the approved account
@@ -425,9 +639,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Separating who may use and who may publish plugins keeps unreviewed plugins out.
     basis: Usage and publication are different plugin authorities.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/plugin-management
       configuration: From a complete, authorized record of Workspace role plugin publishing permission, retain only permitted.
@@ -445,8 +662,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Usage analytics show unexpected adoption or client activity, though only in aggregate.
     basis: Analytics aggregates usage over reporting periods with defined client coverage.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: it analyses usage patterns, here only in aggregate.'
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/analytics-api
       configuration: Settled workspace analytics window with the same population, date range and aggregation
@@ -460,9 +682,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: A compliance integration collects workspace records for review elsewhere.
     basis: The Compliance Platform can support external compliance integrations; downstream configuration controls actual
       collection.
     d3fend: []
+    d3fend_note: D3FEND has no technique for collecting a SaaS compliance export.
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/9261474-openai-compliance-platform-for-enterprise-and-edu-customers
       configuration: Purview integration entitlement, authorized connector and covered record classes
@@ -476,8 +702,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Reviewing covered compliance records finds actions that need follow-up.
     basis: Covered compliance records support scoped review of workspace activity.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: it reviews user activity records for unexpected behavior.'
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/9261474-openai-compliance-platform-for-enterprise-and-edu-customers
       configuration: From a complete, authorized record of Settled Enterprise compliance record count for one confirmed family
@@ -495,9 +726,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Knowing which identity a shared connection uses keeps it from exceeding members' own access.
     basis: A shared connection can use a source identity distinct from the individual member.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/shared-connections
       configuration: From a complete, authorized record of Workspace shared connection permitted audience aliases, retain
@@ -515,9 +749,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Workspace and channel admins each approve where ChatGPT answers in Slack or Teams.
     basis: The Slack or Teams integration has workspace-side and channel-side administration.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/chatgpt-slack-and-teams
       configuration: From a complete, authorized record of Workspace messaging integration approved deployment audience, retain
@@ -535,9 +772,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Removing members from Team Tasks and stopping their runs ends work outside approval.
     basis: Team Task membership and scheduled or active runs have separate lifecycles.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/teams
       configuration: From a complete, authorized record of ChatGPT Team Task confirmed membership alias set, retain only members.
@@ -554,9 +794,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: The relying party verifies the ChatGPT sign-in and manages its own session.
     basis: Sign in with ChatGPT authenticates an account for a relying party that owns its own session.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.openai.com/siwc/website
       configuration: From a complete, authorized record of Registered relying-party callback binding aliases, retain only
@@ -574,8 +817,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Validating signed security notifications lets the relying party end affected sessions.
     basis: Account-security notifications require independent signature and session-claim validation at the relying party.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://developers.openai.com/siwc/account-security-notification
       configuration: Relying-party notification verification policy and scoped session identifier handling
@@ -589,9 +837,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Each tool call is checked against the identity and scope it carries.
     basis: Apps SDK authorization depends on the server and the identity and scope supplied to each tool.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.openai.com/plugins/build/auth
       configuration: From a complete, authorized record of Approved resource and OAuth scope aliases for one protected tool,
@@ -609,8 +860,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Treating authorization, order and payment as separate checks stops unpaid fulfilment.
     basis: Commerce authorization, order creation and payment confirmation occur at different boundaries.
-    d3fend: []
+    d3fend:
+    - id: D3-DLV
+      fit: 'Closest fit: it validates the business logic between order and payment steps.'
+    public_use: []
     monitoring:
       source: https://developers.openai.com/commerce/guides/production
       configuration: Merchant approval, payment authority and idempotency policy for the integration
@@ -625,9 +881,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Only approved populations get workspace agents, and building them is a separate grant.
     basis: Workspace agents require population-specific access and separate builder authority.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/20001143-chatgpt-workspace-agents-for-enterprise-and-business
       configuration: From a complete, authorized record of ChatGPT workspace agent builder entitlement for one reviewed role,
@@ -645,9 +904,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Bounding connected app actions and credentials limits what an agent run can do.
     basis: Connected app actions and source credentials bound the work an agent can perform.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/apps-and-connectors
       configuration: From a complete, authorized record of ChatGPT workspace agent approved connector action set, retain only
@@ -665,9 +927,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Requiring approval for writes puts a person before changes in connected apps.
     basis: Workspace agent builders can select a write approval mode for supported apps.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/20001143-chatgpt-workspace-agents-for-enterprise-and-business
       configuration: For a single supported write action on the published workspace agent, project its configured approval
@@ -684,9 +949,14 @@ controls:
     at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: Reviewing tool combinations flags agents that mix private data, outside input and actions.
     basis: Tool inventory and change review help identify combinations of private data, external inputs and consequential
       actions.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+      fit: 'Closest fit: it models what each agent''s tools can reach.'
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/apps-and-connectors
       configuration: Versioned agent tool inventory and classification of source and destination permissions
@@ -700,8 +970,13 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Pausing schedules and interrupting active or delegated runs stops work that should end.
     basis: Pausing future work and interrupting active or delegated work have separate effects.
-    d3fend: []
+    d3fend:
+    - id: D3-PT
+      fit: 'Closest fit: interrupting a run ends a running process. D3FEND has no agent-task technique.'
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/20001143-chatgpt-workspace-agents-for-enterprise-and-business
       configuration: Agent suspension case identifying active runs, schedules and retained external grants
@@ -715,8 +990,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Export with set retention and custody keeps the evidence reviewable later.
     basis: Enterprise compliance export requires retention, delivery and downstream custody decisions.
     d3fend: []
+    d3fend_note: D3FEND has no technique for collecting a SaaS compliance export.
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/9261474-openai-compliance-platform-for-enterprise-and-edu-customers
       configuration: Complete compliance file interval and receiver receipt register for a confirmed source family
@@ -730,8 +1009,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Named owners sign off before an agent launches, so each permission has someone accountable.
     basis: Pre-launch governance spans multiple workspace decisions and named owners.
     d3fend: []
+    d3fend_note: Pre-launch governance review is a process, not a technique D3FEND models.
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/admin-setup
       configuration: Signed-off launch record with linked configuration evidence and current exception owners
@@ -745,9 +1028,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Scoped trigger tokens limit who can start runs and what those runs can do.
     basis: Triggering a workspace agent involves scoped bearer authority and a separate run lifecycle.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.openai.com/workspace-agents/trigger-runs
       configuration: From a complete, authorized record of Approved trigger credential scope aliases for the designated workspace

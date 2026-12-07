@@ -1,117 +1,212 @@
+ai_components: true
+sources: {}
 scope: Kernel organization and project administration, managed authentication, browser policy and audit delivery. Key policy,
   storage and browser sessions each have distinct effective scope.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Kernel, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why. The AI part is the customer's agent driving Kernel
+  browsers.
 - Project isolation depends on credential scope as well as resource assignment. Start-Up and Enterprise include audit search
   and download. Continuous S3 export and negotiated retention controls have separate Enterprise prerequisites.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workload identity or browser project operator
+    label: Agent or operator
+    sub: AI agent or key holder
     kind: actor
     zone: Caller
   boundary-1:
-    label: Key and project authorization
+    label: Key and project scope
+    sub: Project scope, expiry
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Project resources
+    sub: Browsers, apps, profiles
     kind: asset
     zone: Product
   boundary-2:
-    label: Credential and profile persistence
+    label: Credential persistence
+    sub: Saved logins, profiles
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Authenticated session state
+    label: Session state
+    sub: Cookies, stored sessions
     kind: asset
     zone: Product
   boundary-3:
-    label: Execution and network settings
+    label: Execution settings
+    sub: Policy, extension, proxy
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Project browser sessions
+    label: Browser sessions
+    sub: Running cloud browsers
     kind: asset
     zone: Product
   boundary-4:
-    label: Audit delivery and retention
+    label: Audit delivery
+    sub: Audit log, S3 export
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Investigation records
+    sub: Logs, telemetry, replays
     kind: asset
     zone: Product
   entry-1:
     label: Client credential
+    sub: API key or OAuth
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Application or managed connection
+    label: Managed connection
+    sub: Managed auth login
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Browser creation policy
+    label: Browser creation
+    sub: Browser create request
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Administrative and browser activity
+    label: Platform activity
+    sub: API and browser events
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, calls API]
+  reach-1: [boundary-1, asset-1, controls]
+  cross-2: [actor, entry-2, logs in]
+  reach-2: [boundary-2, asset-2, persists]
+  cross-3: [actor, entry-3, creates browser]
+  reach-3: [boundary-3, asset-3, runs]
+  cross-4: [actor, entry-4, generates]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, scoped by]
+  apply-2: [entry-2, boundary-2, saved per]
+  apply-3: [entry-3, boundary-3, configured by]
+  apply-4: [entry-4, boundary-4, delivered by]
 threats:
   t1:
     title: Workload authority persists beyond its intended project or lifetime
     impact: A retained or overly broad key can authorize access beyond the approved workload.
+    description: An org-wide or never-expiring API key leaks from code or CI and lets its holder create and drive browsers,
+      read profiles and reach every project.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
+    - id: T1552.001
+      tactic: Credential Access
     - id: T1550.001
       tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: Key scope and lifetime limit any caller, agent or human, in the same way.
+    pasta:
+      threat_analysis: A Kernel key unlocks a browser fleet plus every saved login the agents use.
+      weakness: Org-scoped keys with no expiry, and old keys never retired.
+      attack_path: Take a leaked key and call the API against any project.
+      impact: Agent logins, session cookies and browsers used for the attacker's ends.
+    incidents: []
   t2:
     title: Reusable login state remains available outside its intended scope
     impact: A retained profile or credential can preserve access after its owner's authorization ends.
+    description: Saved credentials and browser profiles keep live sessions for third-party sites, so anyone who reaches them
+      can act as the agent on those sites long after the task ends.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1539
+      tactic: Credential Access
+    - id: T1550.004
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: Storing logins and profiles is a persistence setting that holds whatever the agent does.
+    pasta:
+      threat_analysis: Stored session cookies skip passwords and MFA on the sites they belong to.
+      weakness: Profiles saved back after every session and logins saved by default.
+      attack_path: Load a saved profile or credential and reuse its session elsewhere.
+      impact: Access to third-party accounts as the agent.
+    incidents: []
   t3:
     title: A browser runs outside approved execution or retention settings
     impact: Unreviewed policy, extensions or routing can change where sensitive session activity is exposed.
+    description: A browser runs with unvetted extensions, open egress or no Chrome policy, so an agent steered by text on
+      a web page can be made to fetch, post or download where it should not.
     target: asset-3
+    marker: entry-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
-    atlas: []
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1176.001
+      tactic: Persistence
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Web page text the agent reads is treated as instructions.
+    - letter: M
+      why: Browsers run with open egress and default policy unless set otherwise.
+    pasta:
+      threat_analysis: Agents read untrusted pages, so injected instructions are the main way to steer them.
+      weakness: No Chrome policy, unpinned extensions and direct internet egress.
+      attack_path: Plant instructions on a page, then let the agent act in an open browser.
+      impact: Data sent to attacker sites, or actions taken with the agent's logins.
+    incidents: []
   t4:
     title: Reviewers cannot reconstruct an authorized activity interval
     impact: Missing records or excessive capture undermines investigation and privacy commitments.
+    description: Audit logs are not kept, exported or reviewed, or replays capture more than approved, so an incident cannot
+      be traced or the records themselves expose sensitive data.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation, Information disclosure]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1070
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    ai_note: Log delivery and retention are the same whatever drove the browser.
+    pasta:
+      threat_analysis: Without logs, misuse of keys and browsers cannot be traced.
+      weakness: No continuous export, short retention, and replays turned on broadly.
+      attack_path: Misuse a key or browser in a period with no exported record.
+      impact: An incident that cannot be scoped or proven.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A project-scoped key reaches only that project's browsers and profiles.
     basis: Project binding sets a resource boundary and a separate policy may restrict actions.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/info/api-keys
       configuration: Compare authorized key inventory metadata with an independently approved project for the same organization,
@@ -128,8 +223,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Every key expires, so a leaked one stops working on a set date.
     basis: Expiring credentials bound the lifetime of an issued key.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+      fit: 'Closest fit: expiry forces keys to be replaced on a schedule.'
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/info/api-keys
       configuration: From the expiry metadata of one key, retaining only the timestamp or the local label never for explicitly
@@ -146,8 +246,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Rotation with a short grace period ends the old key soon after the new one is live.
     basis: A rotation may leave the old key valid for a bounded period.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/info/api-keys
       configuration: The owner reviews the independent rotation record pairing prior and replacement key references with the
@@ -162,8 +266,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Unused keys are revoked instead of waiting to leak.
     basis: Key inventory informs retirement decisions. A never-used key requires its creation context.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/info/api-keys
       configuration: The owner reviews the complete key inventory with creation, last-use metadata where available, and independently
@@ -178,8 +286,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Interactive MCP clients use OAuth tokens instead of a long-lived static key.
     basis: Interactive MCP clients can authorize using OAuth. Headless key exceptions require separate custody.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/reference/mcp-server/authentication
       configuration: The owner reviews the managed client's approved authentication configuration distinguishing interactive
@@ -194,8 +306,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Projects split environments, so a key for one cannot touch another's resources.
     basis: Kernel assigns resources to a project and retains a Default project.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: projects set the resource boundary a key can act on.'
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/info/projects
       configuration: From the complete organization project list including Default with project IDs replaced by fixed case
@@ -211,8 +328,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Concurrency caps limit how many browsers a misused key or agent can run at once.
     basis: An explicit project limit participates in a hierarchy with organization defaults and the organization ceiling.
     d3fend: []
+    d3fend_note: D3FEND has no technique for capping how many cloud browsers can run.
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/info/projects
       configuration: From one explicit maximum concurrent sessions override for the selected project, omitting usage records,
@@ -229,8 +350,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Secrets are injected at deploy time, so none sit in app code to be copied.
     basis: App deployments and individual invocations have distinct configuration lifetimes.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+      fit: 'Closest fit: it keeps credentials out of application source.'
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/apps/secrets
       configuration: The owner reviews the deployment owner's review of secret injection declarations and their deployment
@@ -245,8 +371,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Turning off saving stops a login flow from leaving reusable credentials behind.
     basis: Disabling saving limits persistence from this login flow.
-    d3fend: []
+    d3fend:
+    - id: D3-CH
+      fit: 'Closest fit: it limits where reusable credentials are stored.'
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/auth/credentials
       configuration: From the saved connection configuration's explicit save_credentials flag, omitting all credential fields,
@@ -263,9 +394,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The service account sees only the vault items granted to it.
     basis: The connected service account's vault grants constrain available items.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/integrations/1password
       configuration: From the complete accessible vault set for the approved Managed Auth service-account integration, represented
@@ -283,8 +417,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Profiles are only saved back when needed, so fewer live sessions persist.
     basis: Profile save behavior determines whether session changes persist back to the profile.
-    d3fend: []
+    d3fend:
+    - id: D3-CE
+      fit: 'Closest fit: not saving a session back to the profile drops its cookies when the browser ends.'
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/auth/profiles
       configuration: From the explicit save_changes setting on an approved non-pooled profile binding for one browser configuration,
@@ -301,8 +440,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Chrome Enterprise policies restrict downloads, extensions and features the agent can use.
     basis: Kernel passes Chrome policies to the browser or pool configuration.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/browsers/chrome-policies
       configuration: From the explicit DeveloperToolsAvailability integer in the saved Chrome enterprise policy for one selected
@@ -319,8 +462,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only vetted extensions with a pinned checksum are loaded.
     basis: The lowercase SHA-256 is over the uploaded archive bytes.
-    d3fend: []
+    d3fend:
+    - id: D3-EAL
+      fit: 'Closest fit: only extension archives with an approved hash are allowed to load.'
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/browsers/extensions
       configuration: From the extension metadata checksum of the exact archive version selected in the approved project, retain
@@ -337,8 +485,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Egress goes through a managed proxy that can block and inspect where the agent goes.
     basis: A browser can select a custom proxy using its ID.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/proxies/custom
       configuration: From the proxy_id on an approved browser binding mapped to one project-scoped proxy alias, retain only
@@ -355,8 +507,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Zero data retention keeps sensitive session data from being kept after the run.
     basis: Zero data retention requires provider coordination and explicit surface scope.
     d3fend: []
+    d3fend_note: D3FEND has no technique for a provider agreeing not to retain session data.
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/info/zero-data-retention
       configuration: The owner reviews the provider-confirmed Enterprise retention agreement and enabled surface scope for
@@ -371,8 +527,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Signed agent traffic lets participating sites tell your browsers from impostors.
     basis: Web Bot Auth identifies signed browser traffic to a participating recipient.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+      fit: 'Closest fit: each request carries a signature the recipient can check.'
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/browsers/bot-detection/web-bot-auth
       configuration: The owner reviews the approved signing identity and independent relying-party trust configuration with
@@ -387,8 +548,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Regular review of audit logs surfaces unexpected API and browser activity.
     basis: Audit evidence includes authenticated API requests and supports filtered downloads for entitled plans.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/info/audit-logs
       configuration: From the deduplicated count of approved administrative request events in a complete bounded audit download
@@ -405,8 +570,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Continuous export to S3 keeps records outside Kernel and its retention window.
     basis: Continuous export uses an authorized S3 destination and partitioned objects.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: exported logs feed analysis of how keys access resources.'
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/info/audit-logs
       configuration: From one Enterprise export destination's status in its saved configuration, bound to the approved destination
@@ -424,8 +594,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Telemetry and replays show what a high-risk session actually did.
     basis: Telemetry is configured at browser creation. Replay capture is controlled separately.
-    d3fend: []
+    d3fend:
+    - id: D3-WSAA
+    public_use: []
     monitoring:
       source: https://www.kernel.sh/docs/browsers/telemetry/overview
       configuration: From the explicit telemetry.enabled selection at browser creation for one approved non-ZDR session class,

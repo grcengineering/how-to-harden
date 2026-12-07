@@ -1,5 +1,25 @@
+ai_components: false
+sources:
+  cloudflare-fido2:
+    title: The mechanics of a sophisticated phishing scam and how we stopped it
+    date: Aug 2022
+    by: Cloudflare
+    url: https://blog.cloudflare.com/2022-07-sms-phishing-attacks/
+  cloudflare-thanksgiving:
+    title: Thanksgiving 2023 security incident
+    date: Feb 2024
+    by: Cloudflare
+    url: https://blog.cloudflare.com/thanksgiving-2023-security-incident
+  proofpoint-trycloudflare:
+    title: Threat Actor Abuses Cloudflare Tunnels to Deliver RATs
+    date: Aug 2024
+    by: Proofpoint
+    url: https://www.proofpoint.com/us/blog/threat-insight/threat-actor-abuses-cloudflare-tunnels-deliver-rats
 scope: Cloudflare account administration, Access, Cloudflare One Client (WARP), Gateway and Tunnel for a selected account.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Cloudflare, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Account-member 2FA and Access application authentication protect different populations. Device and traffic evidence depends
   on enrollment, route and inspection mode.
 - Browser Isolation, risk signals, DLP, log fields and retention depend on the account's entitlement and deployed clients.
@@ -7,126 +27,270 @@ caveats:
 - For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome
   supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable.
 zones: [People and networks, Cloudflare enforcement, Resources]
+zone_styles:
+  People and networks: external
+  Cloudflare enforcement: boundary
+  Resources: tenant
 nodes:
   actor:
     label: Outside approval
+    sub: Attacker, user or device
     kind: actor
     zone: People and networks
   admin:
     label: Account identity
+    sub: Members and API tokens
     kind: identity
     zone: Cloudflare enforcement
   account:
     label: Account settings
+    sub: Zones, Zero Trust config
     kind: asset
     zone: Resources
   access:
     label: Access policy
+    sub: Who reaches each app
     kind: boundary
     zone: Cloudflare enforcement
   device:
     label: Enrolled client
+    sub: WARP on the endpoint
     kind: entry
     zone: Cloudflare enforcement
   gateway:
     label: Gateway policy
+    sub: DNS, HTTP, network, DLP
     kind: boundary
     zone: Cloudflare enforcement
   tunnel:
     label: Published route
+    sub: Tunnel hostname
     kind: service
     zone: Cloudflare enforcement
   app:
     label: Protected origin
+    sub: Internal or SaaS app
     kind: asset
     zone: Resources
   dest:
     label: External destination
+    sub: Internet sites, tunnels
     kind: asset
     zone: Resources
 edges:
-  actor-admin: [actor, admin]
-  admin-account: [admin, account]
-  actor-access: [actor, access]
-  access-app: [access, app]
-  actor-device: [actor, device]
-  device-access: [device, access]
-  device-gateway: [device, gateway]
-  gateway-dest: [gateway, dest]
-  actor-tunnel: [actor, tunnel]
-  tunnel-access: [tunnel, access]
+  actor-admin: [actor, admin, signs in]
+  admin-account: [admin, account, changes]
+  actor-access: [actor, access, requests app]
+  access-app: [access, app, allows]
+  actor-device: [actor, device, uses device]
+  device-access: [device, access, presents posture]
+  device-gateway: [device, gateway, sends traffic]
+  gateway-dest: [gateway, dest, forwards]
+  actor-tunnel: [actor, tunnel, reaches hostname]
+  tunnel-access: [tunnel, access, checked by]
 threats:
   t1:
     title: Unapproved account administration
     impact: An account identity with excessive authority can change security settings.
+    description: A phished or reused password for an account member, or a role broader than needed, lets someone change DNS,
+      Zero Trust or security settings for the whole account.
     target: account
+    marker: admin
     path: [actor-admin, admin-account]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A Cloudflare account controls DNS and the access rules in front of many apps.
+      weakness: Members without 2FA, and Super Administrator roles handed out broadly.
+      attack_path: Take over a member and use their role to change settings.
+      impact: Redirected traffic, weakened Zero Trust policy and outages.
+    incidents: []
   t2:
     title: Unapproved workforce application access
     impact: A workforce identity outside the intended policy can reach a protected application.
+    description: Someone signs in to a protected app through an unexpected identity provider, or with a phished password and
+      no strong MFA, and Access lets the session through.
     target: app
+    marker: access
     path: [actor-access, access-app]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1557
+      tactic: Credential Access
+    - id: T1621
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Cloudflare's own staff were sent a fake Okta login page by SMS in 2022.
+      weakness: Apps that accept any configured IdP or one-time PIN, with MFA left optional.
+      attack_path: Phish credentials, relay or fatigue the MFA prompt, then pass the Access policy.
+      impact: Internal application data reachable from anywhere.
+    incidents:
+    - source: cloudflare-fido2
+      summary: Three Cloudflare employees typed their passwords into an SMS-phished login page, but their hard security keys
+        stopped the logins.
   t3:
     title: Access from an unmanaged device
     impact: An unenrolled or noncompliant client can reach an application whose audience requires a managed endpoint.
+    description: A personal or noncompliant laptop with valid credentials reaches an app that should only be open to managed,
+      healthy endpoints.
     target: app
+    marker: device
     path: [actor-device, device-access, access-app]
-    attack: []
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Stolen credentials are often replayed from attacker-owned machines.
+      weakness: Apps without a WARP or posture requirement, and open device enrollment.
+      attack_path: Enroll or use an unmanaged device and present valid credentials.
+      impact: App access from a device the organization can't see or clean up.
+    incidents: []
   t4:
     title: Unfiltered outbound traffic
     impact: An unmanaged route or ineffective Gateway rule can expose users to an unapproved destination.
+    description: Traffic skips Gateway through a split tunnel exclusion, a disconnected client or a missing rule, so users
+      reach malware, phishing or command-and-control hosts.
     target: dest
+    marker: gateway
     path: [actor-device, device-gateway, gateway-dest]
-    attack: []
+    stride: [Tampering]
+    attack:
+    - id: T1189
+      tactic: Initial Access
+    - id: T1071.001
+      tactic: Command and Control
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Phishing pages and C2 hosts are reached over ordinary web and DNS traffic.
+      weakness: Clients that can disconnect, broad split tunnel exclusions and permissive rules.
+      attack_path: Lure a user, or run malware, that reaches a destination Gateway never inspects.
+      impact: Credential theft or malware with no block and no log.
+    incidents: []
   t5:
     title: Disclosure in an inspected transfer
     impact: Sensitive data can leave the organization when an applicable transfer escapes inspection or DLP action.
+    description: A user or malware uploads sensitive files to a personal cloud drive or web form, and no DLP profile acts
+      on the HTTP request.
     target: dest
+    marker: gateway
     path: [actor-device, device-gateway, gateway-dest]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1567.002
+      tactic: Exfiltration
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Personal cloud storage and web forms are common exfiltration routes.
+      weakness: No DLP profile bound to HTTP policies, or traffic that isn't decrypted.
+      attack_path: Upload sensitive data over HTTPS to an allowed web service.
+      impact: Regulated or confidential data leaves the organization.
+    incidents: []
   t6:
     title: Unprotected published origin
     impact: A published hostname can expose an origin outside the approved Access audience.
+    description: A tunnel publishes an internal service on a public hostname with no Access application, or the origin still
+      accepts direct inbound connections.
     target: app
+    marker: tunnel
     path: [actor-tunnel, tunnel-access, access-app]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1190
+      tactic: Initial Access
+    - id: T1133
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Exposed internal tools are quickly found by scanning and hostname enumeration.
+      weakness: Published hostnames with no Access policy, and origins left open to the internet.
+      attack_path: Find the hostname or origin IP and connect without authenticating.
+      impact: Internal apps exposed to the internet.
+    incidents: []
   t7:
     title: Unapproved public tunnel destination
     impact: An endpoint can reach an unapproved temporary tunnel destination outside the organization's managed application
       inventory.
+    description: Malware or a user reaches a temporary trycloudflare.com tunnel, which attackers use to host payloads and
+      command-and-control without a Cloudflare account.
     target: dest
+    marker: gateway
     path: [actor-device, device-gateway, gateway-dest]
-    attack: []
+    stride: [Tampering]
+    attack:
+    - id: T1105
+      tactic: Command and Control
+    - id: T1572
+      tactic: Command and Control
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Proofpoint tracked campaigns in 2024 that delivered RATs from TryCloudflare tunnels.
+      weakness: No egress rule for temporary tunnel hostnames.
+      attack_path: Phish a user into opening a shortcut that pulls payloads from a trycloudflare.com host.
+      impact: Remote access trojans installed on endpoints.
+    incidents:
+    - source: proofpoint-trycloudflare
+      summary: Phishing campaigns pulled Xworm, AsyncRAT and other RATs from TryCloudflare tunnels, which need no account
+        to create.
   t8:
     title: Excess API authority
     impact: A broad API credential can change account resources outside the integration's remit.
+    description: A Global API Key or broadly scoped token leaks from a script or CI system and can change any zone or account
+      setting.
     target: account
+    marker: admin
     path: [actor-admin, admin-account]
+    stride: [Spoofing, Elevation of privilege]
     attack:
+    - id: T1552.001
+      tactic: Credential Access
     - id: T1550.001
       tactic: Lateral Movement
+    - id: T1059.009
+      tactic: Execution
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys leak through code, CI logs and config files.
+      weakness: Global API Keys, and tokens scoped to all zones and permissions.
+      attack_path: Find a leaked key and call the Cloudflare API with it.
+      impact: Account-wide changes outside the integration's remit.
+    incidents: []
 controls:
   '1.1':
     at: [access]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Binding each app to the expected IdP refuses sessions from other identity sources.
     basis: Binding the expected IdP to an Access application limits which identity sources can establish a session.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/
       configuration: The account administrator reviews the application login methods and accepted IdP with its identity owner.
@@ -139,9 +303,20 @@ controls:
     at: [access]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Requiring MFA, ideally hard keys, makes a phished password not enough to get in.
     basis: An Access policy can require MFA from the IdP or use independent MFA on the configured route.
     d3fend:
     - id: D3-MFA
+    public_use:
+    - source: cloudflare-fido2
+      company: Cloudflare
+      summary: Access enforces hard security keys for every employee, so passwords phished from three staff in a 2022 SMS
+        attack could not be used.
+    - source: cloudflare-thanksgiving
+      company: Cloudflare
+      summary: Cloudflare says hard security keys enforced with its own Zero Trust tools limited the attacker's lateral movement
+        in its Nov 2023 breach.
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/access-controls/policies/mfa-requirements/
       configuration: The account administrator records which mechanism and methods the application requires.
@@ -154,9 +329,12 @@ controls:
     at: [device]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Enrollment rules keep unapproved users from registering a client.
     basis: Device enrollment rules restrict who can register a client in the organization.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/deployment/device-enrollment/
       configuration: The account administrator reviews the enrollment population, identity conditions and administrative exceptions.
@@ -169,9 +347,12 @@ controls:
     at: [admin]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Scoped roles keep most members from changing account-wide security settings.
     basis: Account roles and resource scopes bound administrative actions.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/fundamentals/manage-members/roles/
       configuration: The account administrator compares member roles and scoped resources with the owner's approved assignments.
@@ -184,9 +365,12 @@ controls:
     at: [admin]
     coverage:
       t8: limits
+    coverage_notes:
+      t8: Scoped tokens replace the Global API Key, so a leaked token reaches only its listed zones and permissions.
     basis: Scoped tokens can limit permissions and resources compared with a user's Global API key.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/fundamentals/api/get-started/keys/
       configuration: The account administrator records integration token scope, resource assignments and legacy-key dependencies
@@ -200,9 +384,12 @@ controls:
     at: [admin]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members must enroll 2FA, so a reused password alone can't take over the dashboard.
     basis: Account settings can require members to enable two-factor authentication.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/api/resources/accounts/methods/get/
       configuration: The account administrator compares settings.enforce_twofactor for the selected account with a required-2FA
@@ -218,9 +405,12 @@ controls:
     at: [access]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Explicit include and require rules admit only the intended groups.
     basis: Access rules determine which identities match the configured application action.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/access-controls/policies/
       configuration: The account administrator compares Include, Require, Exclude and applicable bypass policies against the
@@ -234,9 +424,12 @@ controls:
     at: [access]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Apps accept only sessions that come through the managed WARP client.
     basis: A required client condition narrows application access to the configured client population.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/access-controls/policies/common-policies/
       configuration: The account administrator reviews the required WARP or organization-specific client condition with the
@@ -250,9 +443,12 @@ controls:
     at: [access]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Posture checks turn away devices that fail the chosen conditions.
     basis: Requiring a posture check can exclude devices whose reported state fails the selected condition.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/reusable-components/posture-checks/
       configuration: The account administrator records platform applicability, configured posture checks and their application-policy
@@ -266,9 +462,13 @@ controls:
     at: [access]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Short-lived certificates replace standing SSH keys, so a stolen key stops working.
     basis: Access for Infrastructure can authorize SSH targets and users using short-lived certificates.
     d3fend:
     - id: D3-APA
+    - id: D3-CBAN
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/use-cases/ssh/ssh-infrastructure-access/
       configuration: The account administrator reviews target criteria, permitted usernames and remaining direct SSH trust
@@ -282,9 +482,12 @@ controls:
     at: [access]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Users with a high risk score are refused until the signal clears.
     basis: A user-risk requirement can constrain a decision when that signal is available for the user.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/team-and-resources/users/risk-score/
       configuration: The account administrator records the entitled risk signal, threshold and applicable Access rule.
@@ -297,9 +500,17 @@ controls:
     at: [gateway]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: DNS policies block resolution of known malicious and unapproved domains.
     basis: DNS policies govern queries sent through Gateway for matching names or categories.
     d3fend:
     - id: D3-OTF
+    - id: D3-DNSDL
+    public_use:
+    - source: cloudflare-fido2
+      company: Cloudflare
+      summary: Cloudflare added the phishing domain to Gateway within minutes of the 2022 attack, blocking every employee
+        from reaching it.
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/traffic-controls/get-started/dns/
       configuration: The account administrator checks resolver coverage, rule precedence and actions for intended categories.
@@ -312,9 +523,12 @@ controls:
     at: [gateway]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: HTTP policies block or isolate matching requests once traffic is proxied and inspected.
     basis: HTTP policies can act on matching requests when proxy and applicable TLS inspection are in place.
     d3fend:
     - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/traffic-controls/get-started/http/
       configuration: The account administrator records proxy coverage, inspection exceptions and the HTTP action for the selected
@@ -329,9 +543,12 @@ controls:
     at: [gateway]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Network rules block destinations, ports and protocols outside the approved set.
     basis: Network rules can restrict matching destinations, ports and protocols for traffic routed through Gateway.
     d3fend:
     - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/traffic-controls/network-policies/
       configuration: The account administrator reviews the effective network policy order, transport coverage and approved
@@ -345,8 +562,13 @@ controls:
     at: [gateway]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Risky sites render in a remote browser, keeping their code off the endpoint.
     basis: Isolation can move supported browsing to a remote browser session for the selected audience.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+      fit: 'Closest fit: page code runs in a remote browser, isolated from the endpoint.'
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/remote-browser-isolation/setup/
       configuration: The account administrator records isolation entitlement, matching traffic policy and client coverage.
@@ -359,9 +581,12 @@ controls:
     at: [gateway]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: DLP profiles on HTTP policies block uploads that match sensitive data patterns.
     basis: A DLP profile bound to an applicable HTTP policy can act on matching inspected content.
     d3fend:
     - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/data-loss-prevention/
       configuration: The account administrator checks the required profile entries, inspection coverage, action and exemptions.
@@ -374,9 +599,12 @@ controls:
     at: [device]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Device profiles send the intended traffic through Gateway in the right client mode.
     basis: Device profiles determine client mode and which traffic reaches the security service.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/configure/settings/
       configuration: The account administrator compares selectors, effective profile and client mode with the fleet assignment.
@@ -389,9 +617,12 @@ controls:
     at: [device]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A locked client stops users switching WARP off to skip Gateway.
     basis: Locking the client switch limits users' ability to disconnect through the supported client interface.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/team-and-resources/devices/cloudflare-one-client/configure/settings/
       configuration: The account administrator records the assigned lock setting and permitted temporary disconnect exceptions.
@@ -404,9 +635,12 @@ controls:
     at: [device]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Narrow split tunnel entries keep most traffic going through Gateway.
     basis: Split Tunnel mode and entries decide which destination traffic is routed through the client.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/learning-paths/replace-vpn/configure-device-agent/split-tunnel-settings/
       configuration: The account administrator reconciles Include or Exclude mode and effective ranges with the approved routing
@@ -420,10 +654,13 @@ controls:
     at: [tunnel]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Outbound-only tunnels let the origin close its direct inbound ports.
     basis: A named Tunnel permits an outbound connector to reach Cloudflare. Origin restrictions must separately close direct
       ingress.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/
       configuration: The account administrator compares published hostnames, connector ownership and origin reachability boundaries
@@ -437,9 +674,12 @@ controls:
     at: [access]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: An Access app on the hostname requires sign-in before the origin is reached.
     basis: An Access application bound to the published hostname can restrict the audience of the tunneled service.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/
       configuration: The account administrator reviews hostname and path matching, Access action and any origin-side validation
@@ -453,10 +693,14 @@ controls:
     at: [gateway]
     coverage:
       t7: limits
+    coverage_notes:
+      t7: A Gateway rule blocks or monitors trycloudflare.com destinations.
     basis: A corporate egress rule can limit use of temporary trycloudflare.com destinations without classifying every tunnel
       as malicious.
     d3fend:
     - id: D3-OTF
+    - id: D3-HDDL
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/
       configuration: The account administrator compares approved exceptions and Gateway destination rules with the vendor's
@@ -470,8 +714,12 @@ controls:
     at: [gateway]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Gateway logs record allowed and blocked decisions for review in a SIEM.
     basis: Gateway activity logs expose supported policy decisions for review and downstream reconciliation.
-    d3fend: []
+    d3fend:
+    - id: D3-NTA
+    public_use: []
     monitoring:
       source: https://developers.cloudflare.com/cloudflare-one/insights/logs/dashboard-logs/gateway-logs/
       configuration: The account administrator records enabled DNS, network and HTTP logging scope, policy filters and available

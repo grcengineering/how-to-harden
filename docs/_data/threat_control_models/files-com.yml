@@ -1,95 +1,160 @@
+ai_components: false
+sources: {}
 scope: Files.com site, managed users, transfer identities and recipient restrictions for Share Links.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Files.com, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - SSO factor policy, account protocol grants, group grants and individual Share Links operate at different scopes. A user
   or link observation cannot establish effective access to a folder.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside approved site or recipient scope
+    label: Unapproved identity
+    sub: User, workload, invitee
     kind: actor
     zone: Caller
   boundary-1:
-    label: User and site authentication policy
+    label: User auth policy
+    sub: 2FA, SSO, overrides
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Files.com session
+    sub: Web and app sign-in
     kind: asset
     zone: Product
   boundary-2:
-    label: User protocol grants and group permissions
+    label: Protocol grants
+    sub: FTP, SFTP, group perms
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Transfer authority
+    sub: Folder read and write
     kind: asset
     zone: Product
   boundary-3:
-    label: Site Share Link access control
+    label: Share Link control
+    sub: Recipient enforcement
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: External link audience
+    label: Link audience
+    sub: External recipients
     kind: asset
     zone: Product
   entry-1:
     label: Interactive sign-in
+    sub: Password, SSO, 2FA
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Workload authentication
+    label: Workload auth
+    sub: API key, SFTP key
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Recipient invitation
+    label: Recipient invite
+    sub: Share Link email
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, authenticates]
+  reach-2: [boundary-2, asset-2, grants transfer]
+  cross-3: [actor, entry-3, opens link]
+  reach-3: [boundary-3, asset-3, reveals files]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, checked by]
 threats:
   t1:
     title: A user lacks the required factor coverage
     impact: A session is admitted on a weaker authentication route.
+    description: An attacker signs in with a phished or reused password for a user left on password-only sign-in, or exempted
+      from 2FA by a user-level override.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: File transfer sites hold bulk business files, so their logins are a direct route to data.
+      weakness: Per-user 2FA exceptions and local password users outside SSO.
+      attack_path: Phish or stuff a password for an exempted user, then sign in to the web app.
+      impact: Read, download or replace every file that user can reach.
+    incidents: []
   t2:
     title: A workload retains an unnecessary protocol
     impact: The integration has a wider access surface than its approved data flow.
+    description: An integration user or site-wide API key keeps FTP or SFTP access it no longer needs. If its credential leaks,
+      an attacker reads or plants files in every folder it can reach.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Workload credentials are rarely rotated and often outlive the person who made them.
+      weakness: Unneeded protocol grants and site-wide keys with no owning user.
+      attack_path: Reuse a leaked workload key or password over an open protocol to reach shared folders.
+      impact: Silent bulk download or tampering with files that feed other systems.
+    incidents: []
   t3:
     title: An unintended recipient can use a share link
     impact: The configured recipient boundary is wider than approved.
+    description: A Share Link without recipient access control is forwarded or leaked, and anyone holding the URL can open
+      the shared files.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Share Links leave the tenant by design, so a leaked URL is enough to reach the files.
+      weakness: Links that accept anyone with the URL instead of named recipients.
+      attack_path: Obtain a forwarded or exposed link and open it without a recipient check.
+      impact: Shared files reach people outside the approved audience.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Requiring 2FA per user means a phished or reused password alone no longer opens a session.
     basis: Files.com distinguishes its own factor requirement from upstream SSO enforcement and allows site-dependent user
       overrides.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://developers.files.com/rest/resources/user-accounts/users/
       configuration: 'Identity owner obtains a successful read of the selected active user and compares the explicit require_2fa
@@ -109,9 +174,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Dropping unneeded protocols and retiring orphaned keys shrinks what a leaked workload credential reaches.
     basis: Workload identities have protocol grants and folder permissions. A site-wide key can survive departure of its creator.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.files.com/rest/resources/user-accounts/users/
       configuration: 'Workload owner checks the selected active user''s FTP and SFTP grants, separately reconciling groups,
@@ -130,8 +198,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Links open only for invited recipients, so a forwarded URL alone no longer reveals the files.
     basis: The site can enforce recipient access control on Share Links. Additional per-link restrictions may apply.
-    d3fend: []
+    d3fend:
+    - id: D3-RFAM
+      fit: 'Closest fit: it mediates network access to files. D3FEND has no technique for recipient-bound share links.'
+    public_use: []
     monitoring:
       source: https://www.files.com/docs/send-and-receive/share-links/share-link-security
       configuration: 'Site owner records the Enforce access control for all Share Links switch and reviews legacy links, eligible

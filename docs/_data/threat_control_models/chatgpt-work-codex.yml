@@ -1,141 +1,263 @@
+ai_components: true
+sources:
+  checkpoint-codex-cli:
+    title: 'CVE-2025-61260 — OpenAI Codex CLI: Command Injection via Project-Local Configuration'
+    date: Dec 2025
+    by: Check Point Research
+    url: https://research.checkpoint.com/2025/openai-codex-cli-command-injection-vulnerability/
 scope: ChatGPT Work and Codex administration across local, cloud and remote execution. Service accounts and external integrations
   have their own grants.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against ChatGPT Work or Codex, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why. Threats with no agent or model on their path
+  say so instead.
 - Agent Security Global governs orchestrator decisions. Executor requirements, operating-system isolation, browser policy
   and app/server authorization must each be evaluated on their own surface.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: User, service account or paired device outside the approved execution scope
+    label: User or device
+    sub: Member, service account
     kind: actor
     zone: Caller
   boundary-1:
-    label: Workspace, service account and device access
+    label: Workspace access
+    sub: Login, service accounts
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Work session
+    sub: Codex and Work sessions
     kind: asset
     zone: Product
   boundary-2:
-    label: Executor permission and connection policies
+    label: Executor policy
+    sub: Permissions, MCP, egress
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Local or connected resources
+    label: Local and connected
+    sub: Files, apps, networks
     kind: asset
     zone: Product
   boundary-3:
-    label: Environment publication and copy lifecycle
+    label: Cloud environments
+    sub: Publication, snapshots
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Cloud workspace data
+    sub: Repos, outputs, copies
     kind: asset
     zone: Product
   boundary-4:
-    label: Telemetry and configuration delivery
+    label: Config and telemetry
+    sub: Config server, hooks
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Effective managed policy
+    label: Effective policy
+    sub: What clients enforce
     kind: asset
     zone: Product
   boundary-5:
-    label: Application policy and OS isolation
+    label: Client and sandbox
+    sub: Updates, guardrails, OS
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Approved execution boundary
+    label: Execution boundary
+    sub: Sandboxed workload
     kind: asset
     zone: Product
   entry-1:
     label: Identity binding
+    sub: Login or paired host
     kind: entry
     zone: Control boundary
   entry-2:
     label: Tool request
+    sub: Command, browser, MCP
     kind: entry
     zone: Control boundary
   entry-3:
     label: Cloud task
+    sub: Delegated Codex run
     kind: entry
     zone: Control boundary
   entry-4:
     label: Policy evidence
+    sub: Bundle, hook events
     kind: entry
     zone: Control boundary
   entry-5:
     label: Managed workload
+    sub: Client on a device
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, starts]
+  cross-2: [actor, entry-2, asks for a tool]
+  reach-2: [boundary-2, asset-2, reaches]
+  cross-3: [actor, entry-3, runs a task]
+  reach-3: [boundary-3, asset-3, keeps]
+  cross-4: [actor, entry-4, reports]
+  reach-4: [boundary-4, asset-4, sets]
+  cross-5: [actor, entry-5, runs]
+  reach-5: [boundary-5, asset-5, bounds]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, scoped by]
+  apply-4: [entry-4, boundary-4, delivered by]
+  apply-5: [entry-5, boundary-5, contained by]
 threats:
   t1:
     title: A session runs under an unintended identity
     impact: A different workspace or paired host can retain execution authority.
+    description: A client signs in to a personal or wrong workspace, a service account holds more grants than its job, or
+      a remote connection binds a session to an unapproved host. Work then runs under an identity policy didn't intend.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    ai_note: Which identity and host a session runs under is settled before the model acts.
+    pasta:
+      threat_analysis: Coding agents carry source and credential access, so the identity behind them matters.
+      weakness: Login methods and workspaces not pinned in managed config, and broad service-account roles.
+      attack_path: Run Codex under a personal workspace, an over-granted service account or an unapproved paired host.
+      impact: Work outside workspace policy, logging and data terms.
+    incidents: []
   t2:
     title: Tool use exceeds the approved execution scope
     impact: Separate command, browser or connector routes expose resources beyond the intended task.
+    description: A command, browser, Computer Use or MCP route gives a task reach the approval policy didn't intend. Repository
+      files or tool output can also carry instructions or configuration that start tools on their own.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1195.001
+      tactic: Initial Access
     atlas:
     - id: AML.T0010.005
       tactic: Initial Access
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Repository text and tool output are read as instructions.
+    - letter: M
+      why: Each route has its own switch, so one left open widens reach.
+    pasta:
+      threat_analysis: Check Point found Codex CLI started MCP commands from a repository's own config without a prompt (CVE-2025-61260,
+        2025).
+      weakness: Permissive profiles, unrestricted MCP servers and open command networking.
+      attack_path: Put instructions or MCP config in a repository, then wait for a developer to run Codex there.
+      impact: Commands and data access on the developer's machine or connected services.
+    incidents:
+    - source: checkpoint-codex-cli
+      summary: A .env and config file inside a repository made Codex CLI launch MCP server commands at startup without asking,
+        until version 0.23.0 blocked it.
   t3:
     title: Delegated work retains unintended access
     impact: A published environment or retained snapshot can outlive repository or data approval.
+    description: A published cloud environment keeps repository and secret access after approval ends, or snapshots and task
+      outputs persist longer or in other places than planned.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1213.003
+      tactic: Collection
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    ai_note: Environment publication and copy lifecycles don't depend on what the model does.
+    pasta:
+      threat_analysis: Cloud environments hold repository clones and setup secrets for unattended agent work.
+      weakness: Environments published broadly, and snapshots with no review of lifetime or residency.
+      attack_path: Use a still-published environment, or read a retained snapshot or output.
+      impact: Code and data available after their approval ended.
+    incidents: []
   t4:
     title: A configuration or collection gap goes unnoticed
     impact: An unverified client can continue under a different policy from the administrator's approved revision.
+    description: A client stops getting the managed bundle, or hooks and compliance export miss events, so the admin believes
+      a policy applies when it doesn't.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    ai_note: Policy delivery and event collection work the same whatever the model does.
+    pasta:
+      threat_analysis: Agent policy only protects clients that actually receive and apply it.
+      weakness: No check of the effective bundle, and hook or export gaps treated as quiet periods.
+      attack_path: Run a client that never fetched the bundle, or act where hooks don't fire.
+      impact: Unmanaged agent work that looks governed.
+    incidents: []
   t5:
     title: A client runs outside its approved policy
     impact: An unsupported client, stale binary or missing guardrail can leave a governed workload outside its assigned boundary.
+    description: An old Codex binary, an unsupported client or a workload outside the OS sandbox runs without the guardrails
+      assigned to it. Fixes for known flaws never reach that machine.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
-    atlas: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1059
+      tactic: Execution
+    atlas:
+    - id: AML.T0050
+      tactic: Execution
+    phantom_b:
+    - letter: M
+      why: Updates and sandboxing depend on each client's channel and platform.
+    pasta:
+      threat_analysis: Codex CLI 0.23.0 fixed a repository-triggered command flaw in 2025, which only helps clients that update.
+      weakness: Clients outside the managed update channel, and platforms without the sandbox.
+      attack_path: Target a developer running an outdated or unsandboxed client.
+      impact: Agent commands with the user's full rights on their machine.
+    incidents:
+    - source: checkpoint-codex-cli
+      summary: Codex CLI versions before 0.23.0 trusted repository-local config that could launch commands.
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Managed config pins the allowed workspaces and login methods on the client.
     basis: Allowed workspace and login methods apply to the managed client; local credential storage has its own controls.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/managed-configuration
       configuration: From a complete, authorized record of Codex managed allowed_chatgpt_workspaces aliases, retain only workspaces.
@@ -153,9 +275,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Service accounts get only the role and group grants their job needs.
     basis: A workspace service account has separate role, group and account management grants.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/service-accounts
       configuration: From a complete, authorized record of ChatGPT workspace service account assigned group aliases, retain
@@ -173,9 +298,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Reviewing pairings keeps only trusted devices able to control a host that runs work.
     basis: Remote connections bind the controlling identity to a particular executor.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/remote-connections
       configuration: From a complete, authorized record of Managed client allow_remote_control decision on the approved host,
@@ -192,9 +320,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Restricted permission profiles cap what a task can do whatever approval mode it uses.
     basis: Agent Security can restrict permission profiles separately from approval policy.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/agent-security
       configuration: From a complete, authorized record of Assigned Global allowed_permission_profiles for the selected client,
@@ -212,9 +343,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Browser and Computer Use routes are allowed or blocked on their own.
     basis: Internal browser, external browser and Computer Use are distinct execution routes.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/chatgpt-work-local-security
       configuration: From a complete, authorized record of Codex managed browser_use and browser_use_external feature requirements,
@@ -231,9 +365,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Native app access defaults to deny, and locked-device Computer Use stays off unless reviewed.
     basis: Local Computer Use can be separately restricted when a device is locked.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/chatgpt-work-local-security
       configuration: From a complete, authorized record of Codex local allow_locked_computer_use requirement, retain only
@@ -250,9 +387,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Command network rules block hosts a task shouldn't reach.
     basis: Command networking requirements govern a different path from browser or app traffic.
     d3fend:
     - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/managed-configuration
       configuration: From a complete, authorized record of Codex managed command network allowed domain alias set, retain
@@ -270,9 +410,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only MCP servers with an approved identity can be admitted.
     basis: Managed MCP server identity restrictions constrain which definitions may be admitted.
     d3fend:
     - id: D3-APA
+    - id: D3-EAL
+      fit: 'Closest fit: an allowlist of approved MCP server definitions.'
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/agent-security
       configuration: From a complete, authorized record of Codex Global approved MCP server binding aliases, retain only bindings.
@@ -290,8 +435,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Hook events show agent actions as they happen, where the event and transport are supported.
     basis: Hook registration and actual delivery are separate, and hook failure behavior depends on event and transport.
     d3fend: []
+    d3fend_note: D3FEND has no technique for agent runtime hooks.
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/hooks
       configuration: From a complete, authorized record of Codex managed hook event class subscriptions, retain only event_types.
@@ -308,9 +457,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Slack delegation uses only the workspace and repositories approved for it.
     basis: Slack integration delegation uses distinct workspace and repository authority.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/third-party/slack
       configuration: Slack-to-Codex delegation scope and independently published environments
@@ -324,9 +476,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Publishing environments only to approved people limits who can run with their repositories.
     basis: Published environments have scoped repository and management access.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/environments/cloud-environments
       configuration: From a complete, authorized record of Codex Cloud published environment repository aliases, retain only
@@ -343,8 +498,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Knowing where snapshots and outputs persist lets each copy be scoped and removed.
     basis: Cloud snapshots, task outputs and local copies have different persistence and residency boundaries.
-    d3fend: []
+    d3fend:
+    - id: D3-DI
+      fit: 'Closest fit: it inventories where cloud copies live.'
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/chatgpt-work-cloud-security
       configuration: Snapshot retention and copy inventory for the affected cloud environment and client
@@ -358,8 +518,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Comparing compliance coverage with exporter settings exposes events that aren't collected.
     basis: Compliance coverage and exporter settings describe different records.
     d3fend: []
+    d3fend_note: D3FEND has no technique for collecting a SaaS compliance export.
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/compliance-api
       configuration: Approved telemetry fields, collectors and covered compliance event classes
@@ -373,9 +537,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: An admin-set, authenticated configuration server stops a substituted policy source.
     basis: The system-managed configuration server bootstrap is independent of workspace policy contents.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/configuration-server
       configuration: From a complete, authorized record of Codex managed configuration server origin alias, retain only source_alias.
@@ -393,9 +560,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Security review runs only on the source integration and repositories approved for it.
     basis: Security review authorization is constrained by the source integration and selected repository.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/security/setup
       configuration: Approved repository scope and revision owner for the organization's security review configuration
@@ -411,8 +581,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: An external prompt guardrail screens inputs, with its failure policy decided up front.
     basis: External prompt guardrails have a separate provider and failure policy.
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+      fit: 'Closest fit: the guardrail filters prompt content.'
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/prisma-airs
       configuration: ChatGPT external guardrail failure-handling decision for the approved provider
@@ -426,8 +601,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Keeping the desktop client on its in-app update policy brings security fixes to every install.
     basis: The supported desktop client has an in-app update policy; other binaries have separate release channels.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/enterprise/manage-app-updates
       configuration: On a supported managed desktop, review every applicable policy layer. Project explicitly_disabled as
@@ -444,8 +623,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Preferring MXC and restricting the legacy fallback keeps Windows workloads in the stronger sandbox.
     basis: Native Windows can restrict MXC availability separately from legacy sandbox selection.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+    public_use: []
     monitoring:
       source: https://learn.chatgpt.com/docs/windows/windows-sandbox
       configuration: From a complete, authorized record of Codex native Windows allow_mxc requirement, retain only allowed.

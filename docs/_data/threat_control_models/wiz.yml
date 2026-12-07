@@ -1,94 +1,161 @@
+ai_components: false
+sources: {}
 scope: Wiz cloud connectors, platform identities, custom integrations and audit exports.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Wiz, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Public product evidence describes available features. Connector permissions, integration credentials and Wiz user roles
   have different lifecycles.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside its approved Wiz project or integration
+    label: Out-of-scope principal
+    sub: User, app or export
     kind: actor
     zone: Caller
   boundary-1:
     label: SSO and role scope
+    sub: IdP, MFA, project roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Project findings
+    sub: Issues and attack paths
     kind: asset
     zone: Product
   boundary-2:
-    label: Delegated permissions and lifetime
+    label: Delegated permissions
+    sub: Connector rights, expiry
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Cloud posture metadata
+    sub: Inventory, config, risks
     kind: asset
     zone: Product
   boundary-3:
-    label: Destination and audit accountability
+    label: Export and audit
+    sub: Destinations, audit log
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Shared finding metadata
+    label: Shared findings
+    sub: Sent to Jira or SIEM
     kind: asset
     zone: Product
   entry-1:
     label: Platform identity
+    sub: Wiz user sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Cloud or service integration
+    label: Cloud or service link
+    sub: Connector, service acct
     kind: entry
     zone: Control boundary
   entry-3:
     label: Export workflow
+    sub: Integration or report
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants view]
+  cross-2: [actor, entry-2, uses credential]
+  reach-2: [boundary-2, asset-2, reads cloud]
+  cross-3: [actor, entry-3, starts export]
+  reach-3: [boundary-3, asset-3, sends findings]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, checked by]
 threats:
   t1:
     title: Excessive access to project findings
     impact: An overprivileged identity can view or administer findings beyond its approved project.
+    description: A Wiz user with a broad global role, or a local login that skips SSO, sees and changes findings for projects
+      outside their assignment, including attack paths into cloud accounts.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1538
+      tactic: Discovery
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A security graph lists exposed resources and attack paths, a ready-made target list for an intruder.
+      weakness: Broad global roles and local logins that bypass SSO and MFA.
+      attack_path: Sign in with a broad or local account and browse findings across projects.
+      impact: Exposure of vulnerabilities and attack paths across every connected cloud.
+    incidents: []
   t2:
     title: Integration authority outlives its assignment
     impact: A stale connector or service account can retain unintended access.
+    description: A cloud connector or service account keeps its read rights after the project or integration it served ends,
+      so a leaked client secret still reads cloud inventory and findings.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1580
+      tactic: Discovery
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Connector and service account secrets give standing read access to whole cloud estates.
+      weakness: Long-lived secrets, broad connector roles and service accounts with no expiry.
+      attack_path: Reuse a leaked or forgotten connector secret or service account token from outside.
+      impact: Cloud inventory, configuration and risk data read without an approved owner.
+    incidents: []
   t3:
     title: Unaccounted sharing of findings
     impact: A workflow can send sensitive finding metadata beyond approved recipients without a reconciled record.
+    description: An integration or report sends finding details to a ticketing, chat or SIEM destination outside the approved
+      list, and nobody reconciles what was sent.
     target: asset-3
+    marker: entry-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure, Repudiation]
+    attack:
+    - id: T1020
+      tactic: Exfiltration
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Exported findings describe exploitable weaknesses, so they are valuable outside the tenant.
+      weakness: Export rights held by many users and destinations that are not reviewed.
+      attack_path: Add or reuse an integration or report link that sends findings to a new destination.
+      impact: Vulnerability data leaves the approved boundary with no record to trace it.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through the IdP with MFA, so a stolen password alone does not open a Wiz session.
     basis: Wiz documents SAML SSO and protections for local users. The organization's IdP supplies federated factor policy.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.wiz.io/blog/how-wiz-meets-cisa-secure-by-design-objectives
       configuration: Review SAML issuer, covered accounts, local recovery users and the IdP application's required factor
@@ -102,9 +169,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Project-scoped roles limit which findings each user can see and change.
     basis: The guide limits access by role and project. Deployment-specific entitlements determine which findings are visible.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.wiz.io/academy/cloud-security/how-to-evaluate-wiz-faq
       configuration: Review the identity's role definition, project boundaries and additional group-derived grants.
@@ -118,9 +188,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Read-only, least-privilege connector roles cap what a stale connector can reach in the cloud.
     basis: Wiz describes cloud-native permissions for connected components. Review rights on the actual cloud side.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.wiz.io/blog/how-wiz-meets-cisa-secure-by-design-objectives
       configuration: Compare the complete approved grant aliases for one connector and cloud account against the cloud administrator's
@@ -137,8 +210,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Regular rotation shortens how long a leaked connector secret keeps working.
     basis: A custom integration's short-lived API token is distinct from the credential or delegation used for cloud discovery.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://www.wiz.io/blog/how-wiz-meets-cisa-secure-by-design-objectives
       configuration: Review actual connector authentication mode, its owner and any applicable credential expiry or trust
@@ -152,9 +229,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Scoped service accounts with expiry stop integration access once it is no longer needed.
     basis: Wiz documents scoped service accounts for custom integrations and configurable expiry.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.wiz.io/blog/how-wiz-meets-cisa-secure-by-design-objectives
       configuration: Compare approved scope aliases with the current integration service account permissions. Review expiry
@@ -171,8 +251,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Audit review of API activity can show a service account pulling unusual volumes or calling from new places.
     basis: Wiz publishes platform audit-log capability. Public evidence does not establish that every API read is logged.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: it compares access to resources against a baseline, which is what API usage review does.'
+    public_use: []
     monitoring:
       source: https://www.wiz.io/blog/how-wiz-meets-cisa-secure-by-design-objectives
       configuration: Review which API activity classes, identity fields and retention periods the deployment documents.
@@ -185,9 +270,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Bulk export is held by admins and shared reports expire, so fewer paths send findings outside.
     basis: Wiz documents Jira issue routing for findings. Each enabled integration has its own sharing boundary.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.wiz.io/integrations/jira
       configuration: Review the approved routing rule, project destination and permitted metadata for the specific Jira integration.
@@ -200,8 +288,14 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Audit logs exported to a SIEM record integration and export changes for review.
     basis: Wiz documents platform audit logs, retention and SIEM export. Destination availability requires independent review.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: audit records support review of user and integration actions. D3FEND has no technique for SaaS audit
+        export.'
+    public_use: []
     monitoring:
       source: https://www.wiz.io/blog/how-wiz-meets-cisa-secure-by-design-objectives
       configuration: Record authorized export scope, destination alias and the same time interval on both sides. Compare the

@@ -1,92 +1,181 @@
+ai_components: true
+sources: {}
 scope: Niteshift GitHub App installation, repository-defined environments, services, browser state and automation governance.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Niteshift, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 - GitHub controls merge authorization. Niteshift controls the environment and automation configuration. Published ports and
   tunnels expose different audiences.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Repository collaborator or automation principal
+    label: Collaborator or bot
+    sub: Repo user or automation
     kind: actor
     zone: Caller
   boundary-1:
-    label: GitHub App grants and merge review
+    label: GitHub grants
+    sub: App install, merge rules
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Protected repository
+    label: Protected repos
+    sub: Source and branches
     kind: asset
     zone: Product
   boundary-2:
-    label: Environment setup and service exposure
+    label: Environment setup
+    sub: Lifecycle code, ports
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Development resources
+    label: Dev resources
+    sub: Secrets, ports, sessions
     kind: asset
     zone: Product
   boundary-3:
-    label: Tool grants and execution approval
+    label: Agent tool limits
+    sub: Plugins, MCP, approvals
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Repository changes and work artifacts
+    label: Agent work output
+    sub: Changes, logs, artifacts
     kind: asset
     zone: Product
   entry-1:
-    label: Repository collaborator
+    label: Collaborator
+    sub: Assigns agent tasks
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Repository configuration
+    label: Repo config
+    sub: Setup, services, secrets
     kind: entry
     zone: Control boundary
   entry-3:
     label: Automation event
+    sub: Starts an agent run
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, assigns task]
+  reach-1: [boundary-1, asset-1, writes to]
+  cross-2: [actor, entry-2, edits config]
+  reach-2: [boundary-2, asset-2, exposes]
+  cross-3: [actor, entry-3, triggers]
+  reach-3: [boundary-3, asset-3, produces]
+  apply-1: [entry-1, boundary-1, scoped by]
+  apply-2: [entry-2, boundary-2, run by]
+  apply-3: [entry-3, boundary-3, limited by]
 threats:
   t1:
     title: Agent-assisted changes exceed repository approval
     impact: A broad installation or unreviewed merge can affect repositories outside the approved scope.
+    description: The coding agent works through a GitHub App installed on every repository, and its changes merge without
+      independent review, so one task can alter code outside the approved scope.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
-    attack: []
-    atlas: []
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1195.002
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    phantom_b:
+    - letter: O
+      why: Agent changes merged without an independent human review.
+    - letter: M
+      why: The app installed on all repositories by default.
+    pasta:
+      threat_analysis: A coding agent with write access is a fast path into source code if its task or input is subverted.
+      weakness: All-repository installation and rulesets that let the app skip review.
+      attack_path: Steer an agent task to change code, then merge it without independent review.
+      impact: Unreviewed code in protected repositories.
+    incidents: []
   t2:
     title: Environment configuration exposes protected development resources
     impact: Lifecycle code, published services, credentials or browser state can expand the environment's reach.
+    description: Setup scripts, published ports, tunnels, stored secrets or recorded browser sessions give the environment,
+      and anyone reaching its previews, more access than the task needs.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1539
+      tactic: Credential Access
+    - id: T1133
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    ai_note: The exposure comes from environment code, published ports and stored secrets, which hold whether or not an agent
+      is running.
+    pasta:
+      threat_analysis: Development environments often hold real credentials and signed-in sessions.
+      weakness: Tunnels that skip Niteshift sign-in, literal secrets in config and privileged seed accounts.
+      attack_path: Reach a tunnel or preview, or read a stored secret or browser session.
+      impact: Access to the services and accounts behind the environment.
+    incidents: []
   t3:
     title: Automations act beyond their approved purpose
     impact: Unreviewed triggers and tool authority can expose work artifacts or create unintended changes.
+    description: A repository automation or plugin triggered by issue or webhook text runs the agent with tools and credentials
+      beyond its purpose, and planted instructions steer it to change code or leak artifacts.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
-    atlas: []
+    stride: [Tampering, Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1677
+      tactic: Execution
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Issue, comment and webhook text can carry planted instructions.
+    - letter: M
+      why: Automations start active with broad tool credentials.
+    - letter: O
+      why: Autofix changes can land without a human reading them.
+    pasta:
+      threat_analysis: Event-driven agents read text that outsiders can write, such as issues and comments.
+      weakness: Automations live before review, and broad plugin and MCP tool grants.
+      attack_path: Plant instructions in an issue or webhook payload that triggers the agent.
+      impact: Unintended code changes or leaked work artifacts.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: The app reaches only selected repositories, so agent tasks cannot touch the rest.
     basis: Repository installation grants determine where the integration is available.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.niteshift.dev/interfaces/github
       configuration: From the complete selected repository aliases in the GitHub App installation for the reviewed Niteshift
@@ -103,8 +192,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Rulesets require independent review and CI, and the app is never a bypass actor.
     basis: Niteshift integrates with GitHub workflows while GitHub administers branch protection.
     d3fend: []
+    d3fend_note: D3FEND has no technique for peer review of a change before merge.
+    public_use: []
     monitoring:
       source: https://docs.niteshift.dev/interfaces/github
       configuration: The owner reviews the repository owner's branch rules, app exceptions, review requirements and authorized
@@ -119,8 +212,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Setup and service files are reviewed as executable code and owned by people in GitHub.
     basis: Repository configuration controls environment lifecycle behavior.
     d3fend: []
+    d3fend_note: D3FEND has no technique for reviewing environment setup code before it runs.
+    public_use: []
     monitoring:
       source: https://docs.niteshift.dev/environment-configuration/overview
       configuration: From the SHA-256 of the approved repository environment configuration bundle, using an identical path
@@ -138,8 +235,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Internal services stay unpublished and tunnels stay off, so previews do not expose them.
     basis: A published preview and a tunnel have different access boundaries.
-    d3fend: []
+    d3fend:
+    - id: D3-NI
+      fit: 'Closest fit: undeclared ports keep internal services off the published preview network.'
+    public_use: []
     monitoring:
       source: https://docs.niteshift.dev/environment-configuration/services
       configuration: From one internal service's saved manifest declarations for preview port and public tunnel, without addresses,
@@ -156,8 +258,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Raw secrets stay out of config and commands, and each phase gets only the nonproduction secrets it needs.
     basis: The build and running agent have different uses for stored secrets.
-    d3fend: []
+    d3fend:
+    - id: D3-CTS
+      fit: 'Closest fit: secrets are scoped to the build or agent phase that needs them.'
+    public_use: []
     monitoring:
       source: https://docs.niteshift.dev/environment-configuration/overview
       configuration: The owner reviews the owner's approved secret scopes for setup and agent use, together with the protected
@@ -172,8 +279,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A low-privilege test account seeds the browser state, so a captured session reaches little.
     basis: Authenticated browser state carries the permissions of the seed account.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: the seeded account holds only low-privilege, nonproduction access.'
+    public_use: []
     monitoring:
       source: https://docs.niteshift.dev/environment-configuration/browser-authentication
       configuration: The owner reviews the approved nonproduction browser identity, browser authentication setup and retention
@@ -188,8 +300,14 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only approved plugins and narrow MCP tools are installed, with privileges set at the backing service.
     basis: Plugin selection can add tools or hooks to an agent environment.
-    d3fend: []
+    d3fend:
+    - id: D3-EAL
+      fit: 'Closest fit: only approved plugins and tools are allowed into the agent environment.'
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.niteshift.dev/customizing-agents/plugins
       configuration: From the complete configured plugin identifiers for one repository revision, mapped to case aliases,
@@ -206,8 +324,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Automations start paused under a dedicated service account until someone reviews them.
     basis: The repository schema supports paused and active states.
     d3fend: []
+    d3fend_note: D3FEND has no technique for holding an automation until it is reviewed.
+    public_use: []
     monitoring:
       source: https://docs.niteshift.dev/automations.md
       configuration: From the explicit status in one reviewed repository automation definition, without instructions or trigger
@@ -224,8 +346,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Autofix edits need human review, and logs and artifacts are kept free of production data.
     basis: Autofix can respond to changes in repository activity.
     d3fend: []
+    d3fend_note: D3FEND has no technique for peer review of a change before merge.
+    public_use: []
     monitoring:
       source: https://docs.niteshift.dev/autofix
       configuration: The owner reviews the repository owner's approved autofix scope, eligible triggers, reviewer and destination

@@ -1,115 +1,194 @@
+ai_components: false
+sources: {}
 scope: Coupa Core buyer users, content groups, approval records and OAuth clients. Supplier Portal controls apply only in
   that portal.
 caveats:
 - Buyer and Supplier Portal evidence are separate. Content groups, approval groups, eligibility and actual workflow outcomes
   require separate evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside approved procurement scope
+    label: Out-of-scope principal
+    sub: Buyer, supplier or app
     kind: actor
     zone: Caller
   boundary-1:
-    label: Realm authentication and session policy
+    label: Sign-in policy
+    sub: SSO, MFA, timeout
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Procurement session
+    sub: Buyer or supplier user
     kind: asset
     zone: Product
   boundary-2:
-    label: Role and content-group scope
+    label: Roles and groups
+    sub: Roles, content groups
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Procurement data
+    sub: Requisitions, POs, items
     kind: asset
     zone: Product
   boundary-3:
-    label: Approval chain and evidence
+    label: Approval chain
+    sub: Approvers and records
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Procurement decision
+    sub: Approved PO or supplier
     kind: asset
     zone: Product
   boundary-4:
     label: OAuth scopes
+    sub: Client credentials scope
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Core API data
+    sub: Users, invoices, POs
     kind: asset
     zone: Product
   entry-1:
-    label: Buyer or supplier login
+    label: User login
+    sub: Buyer or supplier
     kind: entry
     zone: Control boundary
   entry-2:
     label: Buyer assignment
+    sub: Role or group change
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Supplier or spend change
+    label: Spend or supplier edit
+    sub: PO, invoice, supplier
     kind: entry
     zone: Control boundary
   entry-4:
     label: Integration client
+    sub: OAuth client app
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, sees data]
+  cross-3: [actor, entry-3, submits change]
+  reach-3: [boundary-3, asset-3, approves]
+  cross-4: [actor, entry-4, requests token]
+  reach-4: [boundary-4, asset-4, reads data]
+  apply-1: [entry-1, boundary-1, checks policy]
+  apply-2: [entry-2, boundary-2, checks scope]
+  apply-3: [entry-3, boundary-3, routes approval]
+  apply-4: [entry-4, boundary-4, checks scopes]
 threats:
   t1:
     title: An account signs in outside the approved policy
     impact: A buyer or supplier session can retain unintended access.
+    description: A buyer or supplier signs in with a local password that SSO or MFA does not cover, or an abandoned session
+      stays open, and someone else uses the account.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Procurement accounts can raise orders and change supplier records that lead to payments.
+      weakness: Local passwords outside SSO, missing MFA and long-lived sessions.
+      attack_path: Spray or phish a local password, or reuse an open session, then act as the user.
+      impact: Unauthorized purchases, supplier edits and exposure of spend data.
+    incidents: []
   t2:
     title: A member receives unapproved procurement access
     impact: Role or group membership can exceed assigned duties.
+    description: A user gains a role or content group beyond their duties, or keeps an admin role after a change, and sees
+      or edits purchasing data they should not.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Broad procurement rights let one person both create and approve spend.
+      weakness: Roles and content groups that grow without review, and too many admins.
+      attack_path: Use an excess or stale role to reach data or functions outside the job.
+      impact: Unauthorized changes and loss of separation of duties.
+    incidents: []
   t3:
     title: A change proceeds without attributable approval
     impact: The organization can lose independent authorization or its audit evidence.
+    description: A supplier bank change or a purchase goes through without an independent approver, or its approval record
+      is missing, so a fraudulent payment can go out.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1657
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Changing where a supplier is paid is a classic route to payment fraud.
+      weakness: Approval chains that allow self-approval or skip review of supplier changes.
+      attack_path: Submit a supplier or spend change and push it through a weak approval chain.
+      impact: Funds sent to the wrong account with no reliable approval trail.
+    incidents: []
   t4:
     title: An integration retains excess object access
     impact: Purchasing data may be available beyond the approved integration purpose.
+    description: An integration's client-credentials app holds scopes beyond its purpose, so a leaked client secret reads
+      or changes far more Coupa data than the integration needs.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
+    stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1550.001
       tactic: Lateral Movement
+    - id: T1552.001
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Client secrets live in middleware and scripts and work without any user sign-in.
+      weakness: Clients granted broad read and write scopes.
+      attack_path: Take a client secret from an integration host, then request tokens and call the API.
+      impact: Bulk exposure or change of purchasing, invoice and user records.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users set to SAML sign in through the IdP, not with a local Coupa password.
     basis: Coupa records an authentication method on the user, separate from the SAML identifier.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: federated sign-in puts the access decision under the IdP''s central policy. D3FEND has no single
+        sign-on technique.'
+    public_use: []
     monitoring:
       source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/reference-data-resources/users-api-%28users%29
       configuration: Identity owner compares authentication-method for one active in-scope buyer with approval and reviews
@@ -124,9 +203,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Supplier users need a second factor, so a stolen password alone fails.
     basis: Coupa documents MFA for supplier users; buyer-side federation depends on a separate policy.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://compass.coupa.com/en-us/products/product-documentation/supplier-resources/for-suppliers/core-supplier-onboarding/announcements-and-general-info/mfa-faq-and-security-best-practices
       configuration: Supplier security owner reviews CSP enrollment and buyer identity owner reviews independently scoped
@@ -140,8 +222,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Short timeouts end abandoned sessions before they can be reused.
     basis: Coupa's application timeout and IdP session lifetime affect different sessions.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+      fit: 'Closest fit: an idle timeout ends the session. D3FEND has no session lifetime policy technique.'
+    public_use: []
     monitoring:
       source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/coupa-core-user-authentication/coupa-saml-faq
       configuration: Platform owner compares the Security Control expiration interval with approval, recording the IdP session
@@ -156,9 +243,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Roles grant only the capabilities each job needs.
     basis: The roles on a user grant business capabilities.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/reference-data-resources/users-api-%28users%29
       configuration: Procurement IAM owner compares the complete role aliases on the selected active buyer to independently
@@ -173,9 +263,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Content groups limit which purchasing content a buyer can see.
     basis: Content groups qualify a buyer's visible purchasing content.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/reference-data-resources/users-api-%28users%29
       configuration: Content administrator compares the selected user's complete content-group memberships to the authorized
@@ -191,9 +284,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Admin roles stay with a small, reviewed set of accounts.
     basis: Administrative role assignments confer privileges on buyer accounts.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/reference-data-resources/users-api-%28users%29
       configuration: IAM reviewer checks the complete role list for the selected administrator against a named exception and
@@ -208,8 +304,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Approval chains require an independent approver before spend is committed.
     basis: An approval record identifies its chain and disposition.
     d3fend: []
+    d3fend_note: D3FEND has no technique for business approval workflows or procurement review.
+    public_use: []
     monitoring:
       source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/transactional-resources/approvals-api-%28approvals%29
       configuration: Workflow owner records chain, object class, required approver and applicable routing branch.
@@ -223,8 +323,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Supplier changes such as bank details wait for approval before they take effect.
     basis: Supplier Information Management records expose an approval state for a supplier change.
     d3fend: []
+    d3fend_note: D3FEND has no technique for business approval workflows or procurement review.
+    public_use: []
     monitoring:
       source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/coupa-core-flat-files-%28csv%29/flat-file-%28csv%29-export/supplier-information-export
       configuration: Supplier owner reviews SIM approval routing and roles authorized to maintain supplier information.
@@ -239,8 +343,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Timestamped approval records let reviewers spot missing or self-approved decisions.
     basis: Approvals carry timestamps and object-level decisions that can support an audit review.
     d3fend: []
+    d3fend_note: D3FEND has no technique for business approval workflows or procurement review.
+    public_use: []
     monitoring:
       source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/transactional-resources/approvals-api-%28approvals%29
       configuration: Audit owner inventories available object histories, reviewer access and retained time windows.
@@ -255,8 +363,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Regular exports give an independent copy of approved reports for audit.
     basis: Standard expense-report export picks up approved reports that have not yet been exported.
     d3fend: []
+    d3fend_note: D3FEND has no technique for business approval workflows or procurement review.
+    public_use: []
     monitoring:
       source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/coupa-core-flat-files-%28csv%29/flat-file-%28csv%29-export/expense-reports-export
       configuration: Reporting owner records export selection, run window and reviewer responsibility.
@@ -269,9 +381,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Each client holds only the scopes its API calls need, so a leaked secret reaches less.
     basis: Client-credentials scopes map to specific Coupa API permissions.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://compass.coupa.com/en-us/products/total-spend-management-platform/integration-playbooks-and-resources/integration-knowledge-articles/oauth-2.0-getting-started-with-coupa-api
       configuration: Integration owner compares the complete scopes configured for one client with approval, recording ownership

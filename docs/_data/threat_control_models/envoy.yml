@@ -1,71 +1,116 @@
+ai_components: false
+sources: {}
 scope: Envoy workforce sign-in, visitor privacy and location audit coverage.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Envoy, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Global administrators retain password sign-in. Visitors Standard and Premium offer location-level retention only.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or site outside the approved visitor program
+    label: Outside visitor program
+    sub: Identity or site
     kind: actor
     zone: Caller
   boundary-1:
-    label: Directory policy and delegated roles
+    label: Directory and roles
+    sub: SAML, delegated roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Visitor administration
+    label: Visitor admin
+    sub: Visitor logs, settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Location retention and inventory review
+    label: Retention review
+    sub: Per location and flow
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Visitor record lifecycle
+    label: Visitor records
+    sub: Personal data per visit
     kind: asset
     zone: Product
   entry-1:
     label: Workforce sign-in
+    sub: SAML or admin password
     kind: entry
     zone: Control boundary
   entry-2:
     label: New visitor flow
+    sub: Sign-in fields per site
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants roles]
+  cross-2: [actor, entry-2, adds flow]
+  reach-2: [boundary-2, asset-2, retains]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: Visitor access outside the workforce assignment
     impact: An existing identity can retain permissions across more locations than approved.
+    description: An employee with a global role, or a global admin still on password sign-in, reaches visitor records at every
+      site. A departed user or a stolen password keeps that reach.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1110.003
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Visitor logs hold personal data for everyone who entered each office.
+      weakness: Global roles for daily operators, and password sign-in kept for global admins.
+      attack_path: Use a global role or a stolen admin password to read visitor records across sites.
+      impact: Visitor personal data exposed across every location.
+    incidents: []
   t2:
     title: An unreviewed flow retains personal data
     impact: A new site or field can escape a location owner's retention review.
+    description: A new site or sign-in flow collects visitor fields that no retention policy covers, so personal data stays
+      indefinitely. A later account compromise then exposes years of visitor history.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Old visitor records add breach scope and privacy liability with no business value.
+      weakness: Retention set per flow, with new sites and fields left out of the policy.
+      attack_path: Reach visitor administration and read the full retained history.
+      impact: More personal data exposed than the retention policy allows.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Required SAML puts ordinary accounts behind the IdP; global admin passwords stay a guarded exception.
     basis: Required SAML governs ordinary accounts while global admins retain password access.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://envoy.help/en/articles/3450163-setting-up-saml
       configuration: From Directory Settings retain the Required toggle for the selected company. Compare the minimized capture
@@ -80,9 +125,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Location roles keep daily operators to their own sites' visitor records.
     basis: Global roles span all sites and location roles are constrained to assigned locations.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://envoy.help/en/articles/6778712-admin-roles-permissions
       configuration: From the role roster project assigned location aliases for one location administrator; omit identities.
@@ -98,8 +146,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Per-flow retention deletes visitor fields after the approved period.
     basis: On eligible plans the retention policy can select fields per flow. Newly added fields need explicit inclusion.
     d3fend: []
+    d3fend_note: D3FEND has no technique for data retention or scheduled deletion of records.
+    public_use: []
     monitoring:
       source: https://envoy.help/en/articles/12356182-data-retention-policy
       configuration: For one Visitors Enterprise flow with a finite policy capture the complete set of selected field aliases;
@@ -116,8 +168,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: A location inventory shows sites whose flows still need a retention review.
     basis: The location list shows inventory visible to the calling integration.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: the review inventories configured locations so none escapes the retention review.'
+    public_use: []
     monitoring:
       source: https://developers.envoy.com/hub/reference/locations-1
       configuration: Use a retained successful locations.read list for the intended company without filters; reconcile every

@@ -1,92 +1,173 @@
+ai_components: false
+sources: {}
 scope: Teammate identity, inbox and export permissions, workspace security review and the separate REST API boundary.
 caveats:
 - Activity observations use the documented v2.5 event representation. Bind the workspace, regional API origin and event ID
   independently. Some UI settings have no verified typed readback in this batch.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Intercom, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
     label: Outside approved scope
+    sub: Stale teammate or caller
     kind: actor
     zone: Caller
   boundary-1:
-    label: Teammate authentication
+    label: Teammate sign-in
+    sub: SAML, 2FA, session, IPs
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Workspace membership
+    sub: Teammate accounts
     kind: asset
     zone: Product
   boundary-2:
-    label: Role and inbox permissions
+    label: Roles and inbox access
+    sub: Custom roles, team scope
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Customer conversations
+    sub: Inbox threads, tickets
     kind: asset
     zone: Product
   boundary-3:
-    label: Export, redaction and API controls
+    label: Export, redaction, API
+    sub: Permissions, allowlist
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Customer data
+    sub: Contacts, messages, PII
     kind: asset
     zone: Product
   boundary-4:
-    label: Workspace security review
+    label: Security review
+    sub: Health Check, logs
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Audit evidence
+    sub: Activity log events
     kind: asset
     zone: Product
 edges:
-  cross-1: [actor, boundary-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, boundary-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, boundary-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, boundary-4]
-  reach-4: [boundary-4, asset-4]
+  cross-1: [actor, boundary-1, signs in]
+  reach-1: [boundary-1, asset-1, admits]
+  cross-2: [actor, boundary-2, opens inbox]
+  reach-2: [boundary-2, asset-2, shows]
+  cross-3: [actor, boundary-3, 'exports, calls API']
+  reach-3: [boundary-3, asset-3, releases]
+  cross-4: [actor, boundary-4, changes settings]
+  reach-4: [boundary-4, asset-4, records]
 threats:
   t1:
     title: A teammate session survives its approval
     impact: An unmanaged or stale session may retain access to workspace conversations.
+    description: A teammate who should have lost access keeps a long web session, signs in with a local password around SAML,
+      or connects from an unapproved network. They keep reading workspace conversations.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1539
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Support inboxes hold customer identities and account details, so teammate access is worth stealing.
+      weakness: Password logins left on beside SAML, multi-day sessions and no network restriction.
+      attack_path: Reuse a stolen password or live session, or keep an account the IdP no longer manages.
+      impact: Ongoing read access to customer conversations.
+    incidents: []
   t2:
     title: An assignment exposes another team’s inbox
     impact: Excessive role permissions can expose conversations or workspace administration.
+    description: A teammate with a broad role or full conversation access reads other teams' inboxes, or changes workspace
+      security settings they were never meant to manage.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1078.004
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One over-permissioned account exposes every inbox and the workspace's security settings.
+      weakness: Default full conversation access and admin rights spread across many teammates.
+      attack_path: Use a compromised or curious teammate's broad role to browse other inboxes or change settings.
+      impact: Exposure of other teams' customer conversations and weaker workspace security.
+    incidents: []
   t3:
     title: Sensitive conversation data leaves its intended scope
     impact: An export, an authorized API integration or unredacted content may expose customer data.
+    description: A bulk export, or an integration token used from an address outside the allowlist, pulls conversations out
+      of the workspace. Card numbers or other secrets that were never redacted leave with them.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The REST API returns full conversations regardless of in-app inbox scoping.
+      weakness: Export rights held widely, no API allowlist and no redaction of sensitive patterns.
+      attack_path: Export from the app, or call the API with a leaked token from attacker infrastructure.
+      impact: Customer data breach, including any payment or secret data customers pasted into chats.
+    incidents: []
   t4:
     title: A workspace change escapes review
     impact: A missing audit event or unresolved Health Check finding can delay investigation.
+    description: A security setting is switched off or a risky change is made, and nobody sees it because activity logs and
+      Health Check findings go unreviewed.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, reach-4]
-    attack: []
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers who reach an admin account weaken controls before taking data.
+      weakness: Activity logs and Health Check findings that nobody reviews or exports.
+      attack_path: Change authentication or permission settings and rely on the change going unnoticed.
+      impact: Longer dwell time and missing evidence for an investigation.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Required SAML sends teammates through the IdP, and turning off password logins closes the local bypass.
     basis: Required SAML directs teammates to the workspace IdP.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: Closest fit for requiring one federated sign-in route. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://developers.intercom.com/docs/references/2.5/rest-api/admins/view-admin-activity-logs
       configuration: 'The workspace owner reconciles workspace authentication methods and recovery exceptions. Vendor configuration
@@ -103,9 +184,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A second factor stops a stolen teammate password from signing in alone.
     basis: Workspace 2FA reduces reliance on local teammate passwords.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.intercom.com/help/en/articles/181-protect-your-account-with-2fa-google-sign-on-or-saml-sso
       configuration: The workspace owner reconciles the local 2FA requirement and separate federated factor rules.
@@ -119,8 +203,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Shorter sessions force re-authentication, so a stale session lapses sooner.
     basis: The configured session length bounds continued teammate access.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://www.intercom.com/help/en/articles/8931217-setting-a-custom-session-length-for-teammates-on-your-workspace
       configuration: The workspace owner reconciles the selected teammate session length.
@@ -134,9 +222,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Web and mobile sessions from outside approved IP ranges are refused.
     basis: Workspace restrictions constrain the origins of teammate sessions.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://www.intercom.com/help/en/articles/8931206-restricting-access-to-your-intercom-workspace-using-ip-restrictions
       configuration: The workspace owner reconciles workspace access ranges, exceptions and corporate egress ownership.
@@ -150,8 +241,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Removing a person in the IdP deletes the teammate, ending their membership.
     basis: SCIM removal can end a teammate membership in one workspace.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: IdP removal takes the teammate account away. D3FEND has no provisioning technique.'
+    public_use: []
     monitoring:
       source: https://developers.intercom.com/docs/references/2.5/rest-api/admins/view-admin-activity-logs
       configuration: 'The workspace owner reconciles IdP assignment, excluded teammates and destination for reassigned items.
@@ -168,9 +264,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Custom roles grant each teammate only the permissions their job needs.
     basis: Teammate roles constrain workspace permissions.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.intercom.com/docs/references/2.5/rest-api/admins/view-admin-activity-logs
       configuration: 'The workspace owner reconciles the role definition and assigned teammate roster. Vendor configuration
@@ -187,9 +286,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Conversation access limits each teammate to their own team's inboxes in the app.
     basis: Conversation access settings limit which inbox conversations a teammate can see.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.intercom.com/docs/references/2.5/rest-api/admins/view-admin-activity-logs
       configuration: 'The workspace owner reconciles team and teammate conversation access settings. Vendor configuration
@@ -206,9 +308,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A small named admin group limits who can change workspace security.
     basis: Limiting administration reduces the population able to change workspace security.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.intercom.com/docs/references/2.5/rest-api/admins/view-admin-activity-logs
       configuration: 'The workspace owner reconciles workspace administration permissions and accountable assignment owners.
@@ -225,8 +330,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only roles granted export can copy workspace data out in bulk.
     basis: Export permissions constrain who can copy workspace data.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.intercom.com/docs/references/2.5/rest-api/admins/view-admin-activity-logs
       configuration: 'The workspace owner reconciles export-capable teammates and their approved purpose. Vendor configuration
@@ -243,8 +352,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Redaction removes card numbers and matched patterns from conversations before anyone exports or reads them.
     basis: Redaction rules can remove covered sensitive text from supported conversation surfaces.
-    d3fend: []
+    d3fend:
+    - id: D3-CNE
+      fit: 'Closest fit: redaction cuts matching sensitive text out of message content.'
+    public_use: []
     monitoring:
       source: https://www.intercom.com/help/en/articles/13925174-redacting-sensitive-data-in-conversations-with-custom-rules
       configuration: The workspace owner reconciles enabled custom patterns, PAN setting and supported channels without recording
@@ -259,8 +373,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Activity logs record teammate sign-ins and setting changes for review.
     basis: A reviewable login record supports investigations of teammate activity.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: teammate activity records support review of user behavior.'
+    public_use: []
     monitoring:
       source: https://developers.intercom.com/docs/references/2.5/rest-api/admins/view-admin-activity-logs
       configuration: 'The workspace owner reconciles workspace log reader, collection window and retention. Vendor configuration
@@ -277,8 +396,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Health Check flags risky workspace settings for owners to investigate.
     basis: Health Check flags workspace settings requiring owner investigation.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: Health Check reviews the workspace''s security settings against expected values.'
+    public_use: []
     monitoring:
       source: https://www.intercom.com/help/en/articles/12609760-workspace-security-health-check
       configuration: The workspace owner reconciles the latest area-by-area assessment and outstanding findings.
@@ -292,9 +416,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: API calls from outside the allowlist get 403, so a leaked token fails from other networks.
     basis: A populated API allowlist limits the origins from which authorized integrations can read workspace data.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://www.intercom.com/help/en/articles/13941009-restrict-rest-api-access-by-ip-allowlist
       configuration: The workspace owner reconciles the REST API restriction and nonempty approved address list separately

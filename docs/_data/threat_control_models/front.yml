@@ -1,72 +1,124 @@
+ai_components: false
+sources: {}
 scope: Front company workforce authentication, administrative events and teammate access state.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Front, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Company SAML policy applies on the next sign-in. Blocking one teammate and withdrawing company integration access are different
   actions.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside its approved Front company assignment
+    label: Unapproved identity
+    sub: Former or wrong teammate
     kind: actor
     zone: Caller
   boundary-1:
-    label: Company sign-in and teammate status
+    label: Company sign-in
+    sub: SAML, teammate status
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Front account
+    sub: Shared inboxes, messages
     kind: asset
     zone: Product
   boundary-2:
-    label: Company audit export
+    label: Audit export
+    sub: Company audit log
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Change evidence
+    sub: Rules, roles, settings
     kind: asset
     zone: Product
   entry-1:
     label: Workforce identity
+    sub: SAML or password login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Administrative action
+    label: Admin action
+    sub: Settings or role change
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens inboxes]
+  cross-2: [actor, entry-2, changes config]
+  reach-2: [boundary-2, asset-2, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, logged by]
 threats:
   t1:
     title: Unexpected access to the company
     impact: An account can retain access outside its current workforce approval.
+    description: A departed or reassigned teammate, or someone holding their password, keeps reading shared inboxes because
+      SAML is not required or the teammate was never blocked. Sessions opened before a SAML change also keep working.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1114.002
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Shared inboxes hold customer conversations, so any working login exposes many threads at once.
+      weakness: Password login left open, and offboarding that never blocks the teammate in Front.
+      attack_path: Sign in with an old or stuffed password and read shared inboxes.
+      impact: Customer messages read by someone no longer authorized.
+    incidents: []
   t2:
     title: Administrative change missed in review
     impact: An incomplete company audit review can leave a documented change unexamined.
+    description: A compromised or careless admin changes a rule, role or integration, for example to forward mail or widen
+      access, and no one reviews the audit export, so the change stays in place.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1114.003
+      tactic: Collection
+    - id: T1671
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Rules and integrations quietly redirect or expose mail long after the change is made.
+      weakness: Audit activity exported but never compared with approved changes.
+      attack_path: Use an admin session to add a forwarding rule, role or app and rely on no review.
+      impact: Ongoing data leakage or access drift that nobody notices.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: New logins must pass the company IdP, so a stolen local password stops working. Existing sessions need separate
+        revocation.
     basis: Company-wide SAML changes apply to new logins. Existing sessions are not automatically invalidated.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.front.com/en/articles/2280
       configuration: Retain whether SAML is enabled in Company security settings. Discard IdP identifiers and signing material.
@@ -82,8 +134,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Reviewing the audit export catches admin changes that no approved change explains.
     basis: Company admins can export filtered audit activity for supported resource classes.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: it compares admins'' recorded actions with expected, approved activity.'
+    public_use: []
     monitoring:
       source: https://help.front.com/en/articles/2925696
       configuration: Use a complete settled export for one class, company and closed window. Retain only a deduplicated count.
@@ -99,10 +156,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Blocking a departed teammate stops their sign-ins while keeping their data for handover.
     basis: The teammate read returns the blocked state for a specific teammate. Blocking is reversible and retains account
       data.
     d3fend:
+    - id: D3-AL
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://dev.frontapp.com/reference/get-teammate
       configuration: From an existing successful teammates:read response, bind the returned ID to the approved subject and

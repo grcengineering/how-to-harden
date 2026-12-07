@@ -1,165 +1,306 @@
+ai_components: false
+sources:
+  cisa-tj-actions:
+    title: Supply Chain Compromise of Third-Party tj-actions/changed-files (CVE-2025-30066) and reviewdog/action-setup@v1
+      (CVE-2025-30154)
+    date: Mar 2025
+    by: CISA
+    url: https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-github-action-cve-2025-30066
+  pypi-ultralytics:
+    title: 'Supply-chain attack analysis: Ultralytics'
+    date: Dec 2024
+    by: The Python Package Index Blog
+    url: https://blog.pypi.org/posts/2024-12-11-ultralytics-attack-analysis/
 scope: GitHub.com organizations and repositories, with explicit Enterprise Cloud, Actions, Secret Protection and Code Security
   prerequisites where applicable.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against GitHub, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Public, private and internal repositories, enterprise-managed users, inherited organization policies and externally administered
   services have different evidence boundaries. A recorded branch requirement does not enumerate its bypasses.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Contributor, service or administrator
+    label: Contributor or service
+    sub: Member, fork, app, admin
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization identity and privileges
+    label: Org identity
+    sub: 2FA, SSO, roles, tokens
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Repository administration
+    label: Repo administration
+    sub: Settings, access, owners
     kind: asset
     zone: Product
   boundary-2:
-    label: Effective branch and repository policy
+    label: Branch policy
+    sub: Rulesets, reviews
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Protected repository state
+    label: Protected refs
+    sub: Default branch, tags
     kind: asset
     zone: Product
   boundary-3:
-    label: Job approval and runner boundary
+    label: Job and runner policy
+    sub: Approval, token, runners
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Workflow execution authority
+    label: Workflow authority
+    sub: Token, secrets, runner
     kind: asset
     zone: Product
   boundary-4:
-    label: Dependency review and provenance checks
+    label: Dependency checks
+    sub: Review, pins, provenance
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Published build output
+    label: Build output
+    sub: Releases, packages
     kind: asset
     zone: Product
   boundary-5:
-    label: Repository grants and secret protection
+    label: Grants and secrets
+    sub: App scope, push checks
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Protected credentials and data
+    label: Credentials and data
+    sub: Secrets, cloud trust
     kind: asset
     zone: Product
   boundary-6:
-    label: Coverage selection and audit delivery
+    label: Coverage and audit
+    sub: Configs, log streaming
     kind: boundary
     zone: Control boundary
   asset-6:
     label: Security review queue
+    sub: Alerts, audit events
     kind: asset
     zone: Product
   entry-1:
     label: Member session
+    sub: Web, PAT, SSH key
     kind: entry
     zone: Control boundary
   entry-2:
     label: Proposed change
+    sub: Push or pull request
     kind: entry
     zone: Control boundary
   entry-3:
     label: Workflow event
+    sub: PR, push, comment
     kind: entry
     zone: Control boundary
   entry-4:
     label: Build input
+    sub: Actions, packages, cache
     kind: entry
     zone: Control boundary
   entry-5:
-    label: App or workflow identity
+    label: App or job identity
+    sub: OAuth, App, OIDC
     kind: entry
     zone: Control boundary
   entry-6:
     label: Security event
+    sub: Alert or admin change
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  cross-6: [actor, entry-6]
-  reach-6: [boundary-6, asset-6]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
-  apply-6: [entry-6, boundary-6]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, pushes]
+  reach-2: [boundary-2, asset-2, updates ref]
+  cross-3: [actor, entry-3, triggers]
+  reach-3: [boundary-3, asset-3, runs job]
+  cross-4: [actor, entry-4, supplies input]
+  reach-4: [boundary-4, asset-4, builds]
+  cross-5: [actor, entry-5, gets token]
+  reach-5: [boundary-5, asset-5, reaches]
+  cross-6: [actor, entry-6, raises event]
+  reach-6: [boundary-6, asset-6, queues]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, gated by]
+  apply-4: [entry-4, boundary-4, checked by]
+  apply-5: [entry-5, boundary-5, scoped by]
+  apply-6: [entry-6, boundary-6, captured by]
 threats:
   t1:
     title: Member access outlives the approved role
     impact: An unapproved identity can retain administrative access to repositories.
+    description: A departed member, an extra owner or a long-lived personal access token keeps admin access to repositories.
+      A phished password without 2FA, or a token used from anywhere, lets an attacker in.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1528
+      tactic: Credential Access
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1213.003
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Source code, signing keys and CI secrets all sit behind organization membership.
+      weakness: Optional 2FA, many owners, manual offboarding and unrestricted classic tokens.
+      attack_path: Phish a member or reuse a leaked token, then act with its repository rights.
+      impact: Code read, changed or deleted, and settings weakened by an outsider.
+    incidents: []
   t2:
     title: A change reaches a protected ref outside approval
     impact: Unreviewed changes or releases can be accepted where the effective policy is weaker than intended.
+    description: A commit, force push or release edit lands on a protected branch or tag without review, signature or checks,
+      because rulesets are missing, bypassed or weaker than intended. Secrets pushed with it also go live.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    - id: T1565.001
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The default branch and release tags are what builds and users trust.
+      weakness: Unprotected branches, admin bypass and mutable releases.
+      attack_path: Push straight to a protected ref or retag a release with a stolen account.
+      impact: Malicious code shipped under the project name.
+    incidents: []
   t3:
     title: A job receives authority beyond its trust level
     impact: A job may use resources unavailable to the person who supplied its inputs.
+    description: A fork pull request, injected expression, poisoned cache or moved action tag runs in a workflow that holds
+      a write token, secrets or a self-hosted runner, giving outside input the job's authority.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1677
+      tactic: Execution
+    - id: T1195.001
+      tactic: Initial Access
+    - id: T1059.004
+      tactic: Execution
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In Dec 2024 a poisoned Actions cache led Ultralytics' release workflow to publish malicious PyPI versions.
+      weakness: Privileged triggers, write-all default tokens and shared runners and caches.
+      attack_path: Open a pull request or event that makes a privileged job run attacker input.
+      impact: Secrets stolen, code pushed or packages published as the project.
+    incidents:
+    - source: pypi-ultralytics
+      summary: Attackers poisoned the GitHub Actions cache used by Ultralytics' build, so its own release workflow published
+        malicious versions to PyPI.
   t4:
     title: An unreviewed dependency is trusted in a release
     impact: Consumers can receive a build with a different origin or dependency set than the one approved.
+    description: A compromised action, package or dependency version is pulled into a build without review or pinning, and
+      its output ships to consumers with no provenance check.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
+    stride: [Tampering]
     attack:
     - id: T1195
       tactic: Initial Access
+    - id: T1195.001
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In Mar 2025 the tj-actions/changed-files action was compromised and exposed CI secrets in repositories
+        that ran it.
+      weakness: Actions referenced by moving tags and dependencies taken without review or pins.
+      attack_path: Compromise an upstream action or package that many builds pull automatically.
+      impact: Malicious code in builds and secrets exposed across many projects.
+    incidents:
+    - source: cisa-tj-actions
+      summary: The compromised tj-actions/changed-files action exposed CI secrets such as access keys, GitHub tokens and npm
+        tokens, and CISA told affected users to rotate them.
   t5:
     title: A delegated identity receives unintended access
     impact: An application or workflow can reach data beyond its approved repository or environment.
+    description: An OAuth app, GitHub App, reusable workflow or job gets more repositories, secrets or cloud trust than it
+      needs, so a leaked token or a compromised job reaches other code and cloud accounts.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
+    stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1550.001
       tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1199
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration tokens and CI secrets give direct access to code and cloud accounts.
+      weakness: All-repository installs, inherited secrets and long-lived cloud keys.
+      attack_path: Steal an app token or job secret, then use its wide grants elsewhere.
+      impact: Access to other repositories, packages and cloud accounts.
+    incidents: []
   t6:
     title: A security-relevant change escapes review
     impact: Missing scope or interrupted delivery can leave maintainers unaware of changes requiring action.
+    description: Audit log streaming stops, repositories fall outside a security configuration or alerts pile up unread, so
+      a risky change or finding goes unnoticed.
     target: asset-6
+    marker: boundary-6
     path: [cross-6, apply-6, reach-6]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers who reach admin rights try to blind monitoring before acting.
+      weakness: No external audit stream and uneven security feature coverage.
+      attack_path: Turn off a stream or feature, or act where nothing is enabled.
+      impact: Changes and exposed secrets found late or not at all.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A phished or reused password alone no longer signs in as a member.
     basis: Requiring a second factor limits reuse of a member password.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/orgs/orgs#get-an-organization
       configuration: Organization two-factor requirement for the selected organization. The responsible organization or repository
@@ -175,10 +316,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Low base permission and restricted deletion and transfer cap what any one member can do.
     basis: Restricting member deletion and transfer limits destructive member privileges. Base repository permission and repository
       creation are separate settings.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/orgs/orgs#get-an-organization
       configuration: 'Organization members_can_delete_repositories boolean from an authorized organization response. The responsible
@@ -199,8 +343,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SSO and SCIM tie membership to the directory, so leavers lose access when removed there.
     basis: Federation and lifecycle provisioning limit continuing access outside the workforce directory.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/enterprise-cloud@latest/admin/managing-iam/using-saml-for-enterprise-iam
       configuration: Enterprise or organization SAML enforcement and the IdP provisioning assignment for that same identity
@@ -217,9 +365,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Few owners means few accounts that can change org-wide policy.
     basis: Restricting owners limits who can change the organization's administrative policies.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/organizations/managing-peoples-access-to-your-organization-with-roles/roles-in-an-organization
       configuration: Complete organization-owner roster as returned to an authorized owner, represented by case-local aliases.
@@ -237,9 +388,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Requests from outside allowed IP ranges are refused, even with a valid token.
     basis: An enforced boundary narrows the sources that may access protected organization resources.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-allowed-ip-addresses-for-your-organization
       configuration: Whether the Enterprise Cloud IP allow list is enabled at the applicable enterprise boundary. The responsible
@@ -257,8 +411,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: New fine-grained tokens need approval before they reach organization repositories.
     basis: Approval limits repository access requested through new fine-grained tokens.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: approval limits which repositories and permissions a new token holds.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/setting-a-personal-access-token-policy-for-your-organization
       configuration: Whether the organization requires owner approval for fine-grained personal access tokens. The responsible
@@ -275,8 +434,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Service accounts lose access to organizations they no longer serve.
     basis: An explicit membership boundary limits residual service access after reassignment.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/orgs/members
       configuration: For the service identity, compare membership and repository grants across the named organizations. The
@@ -291,8 +454,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Required reviews and status checks stop unreviewed commits reaching critical branches.
     basis: Required review and status checks constrain which changes can reach critical refs.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: protection rules set who may change a branch and on what conditions.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch
       configuration: Critical branch inventory and the active rules applicable to each branch. The responsible organization
@@ -308,8 +476,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Scanning flags secrets, vulnerable code and vulnerable dependencies that reach the repository.
     basis: Enabled scanning can surface credential exposure for review.
-    d3fend: []
+    d3fend:
+    - id: D3-FCR
+      fit: 'Closest fit: scanning matches repository content against secret and vulnerability rules.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/repos/repos#get-a-repository
       configuration: Repository security_and_analysis.secret_scanning.status for an entitled repository. The responsible organization
@@ -326,9 +499,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: An active ruleset blocks force pushes, deletions and unreviewed changes to matching refs.
     basis: An active matching ruleset can limit changes to protected refs.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset
       configuration: Selected branch ruleset enforcement mode for its repository and target. The responsible organization
@@ -344,8 +520,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Unsigned commits are refused on the protected branch.
     basis: A branch signature requirement constrains admissible commits on the applicable default branch.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+      fit: 'Closest fit: signatures authenticate each commit''s author.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch
       configuration: 'Resolved repository default branch, its metadata, explicit classic required-signatures response and
@@ -367,8 +548,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Push rules reject files with blocked paths, extensions or sizes.
     basis: File restrictions can limit prohibited content at the push boundary.
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+      fit: 'Closest fit: pushes are filtered on file path, extension and size.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
       configuration: Push ruleset enforcement for the selected repository or fork network. The responsible organization or
@@ -385,8 +571,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only designated reviewers can approve pushing a detected secret.
     basis: Delegated review limits who may authorize an exception.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets who may approve a bypass of push protection.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/code-security/concepts/secret-security/delegated-bypass
       configuration: Configured bypass reviewers for the applicable secret scanning push-protection policy. The responsible
@@ -401,8 +592,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Published releases and their tags cannot be changed afterwards.
     basis: Immutability restricts post-publication changes to covered releases.
     d3fend: []
+    d3fend_note: D3FEND has no technique for locking published releases against change.
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/enterprise-cloud%40latest/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes
       configuration: Repository release immutability setting for future releases. The responsible organization or repository
@@ -419,8 +614,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Flaws are reported privately, so they are not public before a fix.
     basis: A private reporting channel limits unnecessary disclosure during triage.
     d3fend: []
+    d3fend_note: D3FEND has no technique for vulnerability disclosure channels.
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository
       configuration: Private vulnerability reporting enabled for the selected public repository. The responsible organization
@@ -437,8 +636,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Workflows can only use actions from GitHub, verified creators or an allowlist.
     basis: An explicit publisher policy limits eligible external actions.
-    d3fend: []
+    d3fend:
+    - id: D3-EAL
+      fit: 'Closest fit: only allowlisted actions may run in workflows.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/actions/permissions
       configuration: Organization selected-actions policy flag allowing Marketplace actions by verified creators. The responsible
@@ -457,9 +661,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Read-only default tokens mean a hijacked job cannot push code or releases.
     basis: A restrictive default limits implicit workflow token authority.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/actions/permissions
       configuration: Repository default workflow token permission mode. The responsible organization or repository administrator
@@ -476,8 +683,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Workflows from first-time contributors wait for a maintainer before they run.
     basis: Contributor approval can delay unreviewed external jobs until an authorized maintainer acts.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it gates which external jobs may run.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/actions/permissions
       configuration: Selected repository approval policy for workflows from public fork pull requests. The responsible organization
@@ -493,8 +705,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Runner groups keep untrusted repositories off shared self-hosted runners.
     basis: Limiting runner group access restricts which repositories may schedule work on shared infrastructure.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+      fit: 'Closest fit: runner groups keep repositories'' jobs on separate infrastructure.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/actions/self-hosted-runner-groups
       configuration: Selected self-hosted runner group's repository visibility. The responsible organization or repository
@@ -510,8 +727,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Verifying attestations shows whether an artifact came from the expected workflow.
     basis: Verifying provenance ties a specific artifact to an expected producer.
-    d3fend: []
+    d3fend:
+    - id: D3-SBV
+      fit: 'Closest fit: it verifies an artifact''s signed provenance before it is trusted.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/concepts/security/artifact-attestations
       configuration: Attestation subject digest, generating workflow identity and independent artifact digest. The responsible
@@ -527,8 +749,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Specific subject claims stop other repositories or branches from assuming the cloud role.
     basis: Binding more specific identity claims limits unintended cloud federation.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: it hardens the token trust between workflows and the cloud.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/actions/oidc
       configuration: Ordered claim keys in the organization OIDC subject customization template. The responsible organization
@@ -545,8 +772,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Workflow linters and runner monitors flag risky patterns before they run with privilege.
     basis: Reviewing tool authority limits the effects of unapproved workflow dependencies.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+      fit: 'Closest fit: the tools enumerate unsafe patterns in workflow definitions.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/reference/security/secure-use
       configuration: Reviewed workflow revisions and the declared permissions and provenance of the selected external analysis
@@ -562,8 +794,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Fork code never runs in the privileged pull_request_target context with secrets.
     basis: Separating untrusted review inputs from privileged jobs limits unintended execution authority.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+      fit: 'Closest fit: untrusted pull request code runs apart from jobs that hold secrets and write tokens.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/reference/security/secure-use
       configuration: Workflow event, ref provenance, permissions and execution boundary for a pull request target workflow.
@@ -578,8 +815,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Isolated runners stop one job reading another job's files, tokens or network.
     basis: Isolating job environments limits cross-job access to retained state.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/reference/security/secure-use
       configuration: Runner scope and operator-maintained process, filesystem and network separation policy. The responsible
@@ -595,8 +837,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A full commit SHA pin means a moved tag cannot swap in malicious action code.
     basis: Pinning an immutable action revision limits unexpected changes behind a moving tag.
-    d3fend: []
+    d3fend:
+    - id: D3-EAL
+      fit: 'Closest fit: only the pinned commit of each action may run.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/reference/security/secure-use
       configuration: Full commit reference of a reviewed external action at a named workflow revision. The responsible organization
@@ -612,8 +859,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Code owners must approve changes to workflow files before they merge.
     basis: Required owner review restricts changes to sensitive workflow definitions.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets who must approve changes to workflow files.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/branches/branch-protection#get-commit-signature-protection
       configuration: Classic branch protection requires code owner reviews on the named critical branch. The responsible organization
@@ -631,8 +883,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Least-privilege tokens and no secrets limit what injected text can make an AI step do.
     basis: Restricting job authority limits the effect of untrusted text reaching an assistant.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: the job holds the least permission, so injected text can do little.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/reference/security/secure-use
       configuration: Inputs to an AI-assisted job, its tool permissions and the human review boundary. The responsible organization
@@ -647,8 +904,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Passing untrusted values through environment variables keeps them from running as script.
     basis: Separating data from executable text limits accidental interpretation of external input.
-    d3fend: []
+    d3fend:
+    - id: D3-CV
+      fit: 'Closest fit: untrusted input is handled as data instead of being spliced into a script.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/concepts/security/script-injections
       configuration: Workflow revision with untrusted context values separated from executable script text. The responsible
@@ -663,8 +925,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Actions are reviewed for maintainer, permissions and pinning before adoption.
     basis: An adoption review limits use of unapproved software in trusted builds.
-    d3fend: []
+    d3fend:
+    - id: D3-SWI
+      fit: 'Closest fit: reviewed actions enter an approved inventory before use.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/reference/security/secure-use
       configuration: Reviewed action publisher, immutable revision and requested access at adoption. The responsible organization
@@ -679,8 +946,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Narrow triggers stop outsiders' events from starting sensitive jobs.
     basis: Narrow trigger conditions limit which events can initiate a sensitive job.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it limits which actors and events may start a sensitive job.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
       configuration: Declared trigger events, branch filters, actor restrictions and approval gates for a reviewed workflow.
@@ -695,8 +967,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Separate cache scopes stop an untrusted job from seeding the cache a release build reads.
     basis: Separating cache trust scopes limits reuse of unreviewed build inputs.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+      fit: 'Closest fit: separate cache scopes keep untrusted jobs'' state away from trusted builds.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
       configuration: Cache key, ref scope, restore prefixes and trust levels of producer and consumer jobs. The responsible
@@ -711,8 +988,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Only approved OAuth apps can reach organization data.
     basis: Requiring approval narrows apps that can access organization resources.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/organizations/restricting-access-to-your-organizations-data/about-oauth-app-access-restrictions
       configuration: Organization policy restricting third-party OAuth app access. The responsible organization or repository
@@ -729,9 +1010,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Installing apps on selected repositories caps what a compromised app can reach.
     basis: Selecting repositories limits the installation's potential reach.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/apps/apps#list-app-installations-for-an-organization
       configuration: GitHub App installation repository selection mode in the selected organization. The responsible organization
@@ -747,8 +1031,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Fine-grained tokens limit each token to named repositories and permissions.
     basis: Reviewing each grant limits excessive programmatic authority.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/managing-requests-for-personal-access-tokens-in-your-organization
       configuration: An approved fine-grained token request's owner, target repositories, lifetime and requested permissions.
@@ -763,8 +1051,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Environment secrets are released only after required reviewers approve the job.
     basis: Independent review can restrict release of environment secrets to a job.
-    d3fend: []
+    d3fend:
+    - id: D3-CTS
+      fit: 'Closest fit: secrets are sent only to jobs that pass the environment''s review.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/deployments/environments
       configuration: Prevent-self-review setting for a required-reviewers rule on the selected deployment environment. The
@@ -782,8 +1075,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Short-lived OIDC tokens replace stored cloud keys that could leak.
     basis: Federation with scoped trust limits reliance on long-lived cloud keys.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/reference/security/oidc
       configuration: Workflow OIDC permissions and the cloud trust policy's expected subject and audience. The responsible
@@ -798,8 +1095,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Push protection blocks supported secrets before they are published.
     basis: Push protection can limit publication of supported secrets before review.
-    d3fend: []
+    d3fend:
+    - id: D3-FCR
+      fit: 'Closest fit: pushes are matched against secret patterns and blocked.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/code-security/concepts/secret-security/delegated-bypass
       configuration: Repository push protection state and authorized bypass routes. The responsible organization or repository
@@ -816,8 +1118,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Custom patterns extend push protection and alerts to internal secret formats.
     basis: Publishing a reviewed custom pattern extends coverage to organization-specific secret formats.
-    d3fend: []
+    d3fend:
+    - id: D3-FCR
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/code-security/how-tos/secure-your-secrets/customize-leak-detection/manage-custom-patterns
       configuration: Custom pattern scope, published state and dry-run review. The responsible organization or repository
@@ -834,8 +1140,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Reusable workflows receive only the secrets named for them.
     basis: Explicit secret bindings limit the number of caller secrets a reusable job can receive.
-    d3fend: []
+    d3fend:
+    - id: D3-CTS
+      fit: 'Closest fit: a reusable workflow receives only the secrets passed to it by name.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
       configuration: For a named reusable workflow call, whether its secrets argument uses inheritance. The responsible organization
@@ -851,8 +1162,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Classification properties let rulesets and policies target sensitive repositories.
     basis: A classification property can scope organization policy when a consuming rule uses it.
-    d3fend: []
+    d3fend:
+    - id: D3-AI
+      fit: 'Closest fit: it labels repositories so policies can target them.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/orgs/custom-properties
       configuration: Complete effective multi-select classification value of one named custom property for the selected repository.
@@ -869,8 +1185,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Alerts flag the organization's secrets found in public repositories.
     basis: Public monitoring can identify eligible publicly exposed credentials for triage.
-    d3fend: []
+    d3fend:
+    - id: D3-FCR
+      fit: 'Closest fit: public content is matched against the organization''s secret patterns.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/code-security/how-tos/secure-at-scale/configure-enterprise-security/manage-your-coverage/enabling-public-monitoring-for-your-enterprise
       configuration: Enterprise public monitoring configuration and approved monitored organizations or patterns. The responsible
@@ -885,8 +1206,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Removing unneeded outside collaborators cuts unmanaged access to repositories.
     basis: Reviewing external collaborators limits unmanaged repository access.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/orgs/outside-collaborators
       configuration: Complete paginated outside-collaborator roster for the organization represented by local aliases. The
@@ -904,8 +1229,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Pull requests that add vulnerable or disallowed dependencies are flagged before merge.
     basis: Review can identify disallowed dependency changes before merge.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+      fit: 'Closest fit: it lists vulnerable or disallowed packages a pull request adds.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review
       configuration: Dependency review workflow, comparison base and required check on protected pull requests. The responsible
@@ -920,8 +1250,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Hash pins stop a changed or substituted dependency from being installed.
     basis: Pinning limits drift between reviewed and resolved dependencies.
-    d3fend: []
+    d3fend:
+    - id: D3-FH
+      fit: 'Closest fit: each dependency is checked against its recorded hash.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/actions/reference/security/secure-use
       configuration: Lockfile integrity metadata or a full immutable dependency reference for the selected build input. The
@@ -936,8 +1271,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Grouped security updates get fixes reviewed and merged sooner.
     basis: An explicit security-update group helps schedule eligible fixes for review.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
       configuration: Reviewed Dependabot group applies-to setting for the named package ecosystem and directory. The responsible
@@ -954,8 +1293,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Provenance lets consumers check that a package came from the expected build.
     basis: Verifiable provenance helps a consumer identify an unexpected package producer.
-    d3fend: []
+    d3fend:
+    - id: D3-SBV
+      fit: 'Closest fit: it verifies a package''s signed provenance before it is trusted.'
+    public_use: []
     monitoring:
       source: https://docs.npmjs.com/trusted-publishers/
       configuration: Package provenance statement, source repository and publishing workflow identity for an eligible registry
@@ -971,8 +1315,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: An organization ruleset makes dependency review a required check everywhere.
     basis: Central requirements can limit merges without the designated dependency review.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+      fit: 'Closest fit: it lists vulnerable or disallowed packages before merge in every repository.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
       configuration: Organization ruleset requiring the dependency-review workflow on intended repositories. The responsible
@@ -987,8 +1336,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A prepared response rotates exposed secrets and stops trusting affected builds quickly.
     basis: Coordinated response limits continued trust in affected build outputs.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/code-security/reference/security-incident-response/investigation-tools
       configuration: Incident case coverage for affected workflow revisions, credentials, releases and retained audit evidence.
@@ -1003,8 +1357,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A cooldown keeps brand-new, possibly malicious versions out of automated updates for a while.
     basis: A cooldown delays eligible newly released versions entering automated version updates.
     d3fend: []
+    d3fend_note: D3FEND has no technique for delaying adoption of new package versions.
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
       configuration: Dependabot cooldown default-days for the selected version-update ecosystem and directory. The responsible
@@ -1023,8 +1381,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A dependency firewall blocks packages the policy does not allow.
     basis: A policy on the actual package path can restrict unapproved dependencies.
-    d3fend: []
+    d3fend:
+    - id: D3-EAL
+      fit: 'Closest fit: only packages the policy allows can be installed.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/enterprise-cloud%40latest/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/protecting-endpoints-with-package-firewall
       configuration: Dependency firewall enrollment, supported client coverage and the package policy on the installation
@@ -1041,8 +1404,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Turning off unneeded Copilot features narrows what assistants can do with members' access.
     basis: Feature policy limits which Copilot capabilities the organization permits.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it hardens the configuration of an application feature set.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-organization/manage-policies
       configuration: Copilot organization policy for a named feature under the applicable enterprise policy. The responsible
@@ -1057,9 +1425,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Custom roles grant named duties instead of full admin.
     basis: A reviewed custom role limits delegated authority to named duties.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/orgs/custom-roles
       configuration: Selected custom repository role base and additional permissions. The responsible organization or repository
@@ -1076,9 +1447,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Required workflows must pass before changes merge in every targeted repository.
     basis: An applicable workflow requirement limits merging unreviewed changes.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
       configuration: Active organization ruleset requiring the selected workflow for the matching repository and branch. The
@@ -1093,8 +1467,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: Streamed audit events reach the SIEM, where admin changes are reviewed and alerted on.
     basis: A reviewed audit stream enables independent detection of organization changes.
     d3fend: []
+    d3fend_note: D3FEND has no technique for forwarding SaaS audit logs. The detections run in the SIEM.
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/enterprise-cloud@latest/admin/monitoring-activity-in-your-enterprise/reviewing-audit-logs-for-your-enterprise/streaming-the-audit-log-for-your-enterprise
       configuration: Enterprise audit stream configuration for a named provider and destination. The responsible organization
@@ -1109,8 +1487,13 @@ controls:
     at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: The overview shows repositories with open alerts or security features turned off.
     basis: Reviewing eligible repositories helps identify unresolved security findings.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+      fit: 'Closest fit: it lists open findings across repositories.'
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/code-security/security-overview/about-security-overview
       configuration: Security overview visibility, repository filter, alert class and reporting interval. The responsible
@@ -1125,8 +1508,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Applying the recommended configuration turns on security features in every repository.
     basis: An applied security configuration can reduce missed feature enablement.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/rest/code-security/configurations#list-repositories-associated-with-a-code-security-configuration
       configuration: Security configuration attachment and applied status for a selected repository. The responsible organization

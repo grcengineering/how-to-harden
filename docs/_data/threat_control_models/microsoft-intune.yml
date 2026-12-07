@@ -1,3 +1,10 @@
+ai_components: false
+sources:
+  bc-stryker-cisa:
+    title: CISA urges US orgs to secure Microsoft Intune systems after Stryker breach
+    date: Mar 2026
+    by: BleepingComputer
+    url: https://www.bleepingcomputer.com/news/security/cisa-warns-businesses-to-secure-microsoft-intune-systems-after-stryker-breach/
 scope: Intune tenant administration, Entra identity governance and Conditional Access, managed browser policy, and Azure Monitor
   or Sentinel where separately configured.
 caveats:
@@ -6,90 +13,162 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Intune, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Administrative principal outside the approved authority
+    label: Unapproved admin
+    sub: Stolen or excess account
     kind: actor
     zone: Caller
   boundary-1:
-    label: Role assignment, device and authentication policy
+    label: Admin access policy
+    sub: RBAC, MFA, PIM, device
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Management authority
+    sub: Intune admin rights
     kind: asset
     zone: Product
   boundary-2:
-    label: Approval exemptions and wipe authority
+    label: Approval, wipe rights
+    sub: Multi Admin Approval
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Managed device estate
+    sub: Enrolled devices
     kind: asset
     zone: Product
   boundary-3:
-    label: Token protection and incident correlation
+    label: Session and detection
+    sub: Token binding, Sentinel
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Security oversight
+    sub: Audit trail, alerts
     kind: asset
     zone: Product
   entry-1:
-    label: Intune or Entra administrator session
+    label: Admin session
+    sub: Intune or Entra portal
     kind: entry
     zone: Control boundary
   entry-2:
-    label: High-impact administrative request
+    label: High-impact request
+    sub: Wipe, policy, RBAC
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Administrative session and audit routing
+    label: Session and audit feed
+    sub: Tokens, audit events
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants rights]
+  cross-2: [actor, entry-2, requests action]
+  reach-2: [boundary-2, asset-2, 'wipes, changes']
+  cross-3: [actor, entry-3, uses session]
+  reach-3: [boundary-3, asset-3, feeds review]
+  apply-1: [entry-1, boundary-1, 'checks role, MFA']
+  apply-2: [entry-2, boundary-2, needs approval]
+  apply-3: [entry-3, boundary-3, 'binds, logs']
 threats:
   t1:
     title: An identity gains excessive administrative reach
     impact: Intune resources outside its intended boundary may be managed.
+    description: A stolen admin credential, or a standing role with tenant-wide scope, gives an attacker Intune Administrator
+      rights over every device. Weak MFA, no PIM or an unmanaged browser let the session through.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1555.003
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In March 2026 attackers used a compromised admin account and a new Global Administrator to wipe Stryker's
+        devices through Intune.
+      weakness: Permanent, tenant-wide Intune roles reachable with phishable MFA.
+      attack_path: Steal an admin credential, create or use a privileged account, then open the Intune console.
+      impact: Control of every managed device.
+    incidents:
+    - source: bc-stryker-cisa
+      summary: Attackers compromised an administrator account at Stryker, created a new Global Administrator and used it for
+        the attack.
   t2:
     title: A consequential change lacks independent authorization
     impact: Devices outside an approved change could be affected.
+    description: One admin issues a mass wipe, retire or policy change with no second approver, or through an app excluded
+      from approval. Devices across the estate are wiped or reconfigured before anyone can stop it.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering, Denial of service]
+    attack:
+    - id: T1651
+      tactic: Execution
+    - id: T1485
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The 2026 attack on Stryker wiped devices with Intune's own wipe command, with no malware needed.
+      weakness: Wipes and policy changes that need only one admin, and broad approval exclusions.
+      attack_path: Issue bulk wipe commands from one privileged session.
+      impact: Mass device loss and business outage.
+    incidents:
+    - source: bc-stryker-cisa
+      summary: Handala claimed it wiped nearly 80,000 Stryker devices with Intune's wipe command; CISA then urged multi-admin
+        approval for wipes and other sensitive changes.
   t3:
     title: Session or change anomalies remain unreviewed
     impact: Investigators can lack a complete administrative trail.
+    description: A stolen admin session token is replayed, or bulk admin actions run without an alert, because tokens are
+      not bound and audit events never reach a detection rule. The trail is incomplete when investigators need it.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation, Spoofing]
+    attack:
+    - id: T1539
+      tactic: Credential Access
+    - id: T1550.004
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A stolen session token skips the MFA that protected the password.
+      weakness: Unbound admin tokens, and audit events left inside Intune with no rule watching them.
+      attack_path: Replay a stolen admin session and act before anyone correlates the activity.
+      impact: Late detection and missing evidence.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Least-privilege roles keep one account from holding every Intune permission.
     basis: Intune assignments combine permissions, admin members and scope groups.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/assign-role
       configuration: Compare the assigned role and complete scope group aliases for one role assignment. Compare the minimized
@@ -105,8 +184,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Scope tags confine an admin to the devices and policies in scope, shrinking what one account can reach.
     basis: Scope tags constrain visibility for eligible resource types.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: scope tags narrow which objects a role assignment covers.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/scope-tags
       configuration: Compare the tag aliases for one eligible resource to its approved administrative boundary. Compare the
@@ -122,9 +206,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Phishing-resistant methods stop stolen passwords and relayed codes from opening an admin session.
     basis: Entra authentication strengths can require phishing-resistant methods for targeted administrators.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths
       configuration: Review the applicable Conditional Access policy state, strength and principal/resource exclusions. https://learn.microsoft.com/en-us/graph/api/resources/conditionalaccesspolicy
@@ -141,8 +228,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Intune roles held through PIM-governed groups exist only while activated and approved.
     basis: PIM for Groups can govern eligible membership in groups assigned Intune authority.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/concept-pim-for-groups
       configuration: Review group eligibility, activation requirements and separately granted permanent memberships.
@@ -155,8 +246,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Admin sessions must come from a compliant device, so credentials stolen on a general workstation fail.
     basis: Requiring a compliant device is a Conditional Access grant control.
-    d3fend: []
+    d3fend:
+    - id: D3-EHB
+      fit: 'Closest fit: access depends on the device reporting its compliance state.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance
       configuration: Review the approved admin device population, policy assignment and exclusion inventory.
@@ -170,8 +266,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Limiting extensions on admin browsers removes a common way to steal admin sessions.
     basis: Edge policies can be deployed via Intune to governed browsers. https://learn.microsoft.com/en-us/deployedge/configure-edge-with-intune
-    d3fend: []
+    d3fend:
+    - id: D3-EAL
+      fit: 'Closest fit: only approved browser extensions may run.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/extensionsettings
       configuration: Review the wildcard installation_mode from the selected Edge ExtensionSettings policy. The evaluator
@@ -189,8 +290,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A second admin must approve wipes and covered policy changes before they run.
     basis: Intune multi-admin approval covers specified policy resource types.
     d3fend: []
+    d3fend_note: D3FEND has no technique for two-person approval of administrative actions.
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/multi-admin-approval-graph-api
       configuration: Compare the selected protected workload categories with the approved change boundary. Compare the minimized
@@ -206,9 +311,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A short exclusion list stops apps from skipping approval for protected actions.
     basis: An access policy may exclude up to 50 enterprise applications from approval for app-authenticated calls to that
       policy's protected resource.
     d3fend: []
+    d3fend_note: D3FEND has no technique for two-person approval or its exemptions.
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/multi-admin-approval
       configuration: Review all excluded application aliases for one access policy against its approved exception register;
@@ -226,8 +335,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Wipe sits in a role few admins hold, so most admin accounts cannot wipe devices.
     basis: Wipe is a separately authorized Intune remote action and platform semantics vary.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/intune/device-management/actions/wipe
       configuration: Review whether the selected custom role grants the Wipe remote task, and its scope. Compare the minimized
@@ -243,9 +356,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: A rule on wipe volume alerts when many devices are wiped in a short time.
     basis: Scheduled Sentinel analytics rules can detect action volume in ingested records; a preventive Intune wipe quota
       is unverified.
-    d3fend: []
+    d3fend:
+    - id: D3-AZET
+      fit: 'Closest fit: it alerts when wipe actions pass a volume threshold.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/azure/sentinel/scheduled-rules-overview
       configuration: Review the approved rule's source, operation selection, time window and threshold.
@@ -259,8 +377,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Token protection binds supported sessions to the device, so a replayed token fails.
     basis: Entra token protection binds supported sign-in sessions within its documented client and resource scope.
-    d3fend: []
+    d3fend:
+    - id: D3-TB
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-token-protection
       configuration: Review target resources, supported clients, enforcement state and exceptions.
@@ -273,8 +395,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: A practiced investigation finds where stolen tokens were used and what they did.
     basis: Microsoft's token-theft investigation guidance supports a scoped evidence review.
-    d3fend: []
+    d3fend:
+    - id: D3-CCSA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/security/operations/token-theft-playbook
       configuration: Review the runbook owner, required sources and analysis window without any session data.
@@ -287,8 +413,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Forwarding audit events gives investigators a durable record of admin changes.
     basis: Intune audit events record administrative changes. Diagnostic forwarding is configured separately. https://learn.microsoft.com/en-us/intune/governance/integrate-azure-monitor
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining audit records; its detection techniques analyze events rather than
+      keep them.
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/graph/api/intune-auditing-auditevent-list
       configuration: Review the selected tenant event class and an independently expected nonzero administrative count. Compare
@@ -304,8 +435,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Correlation rules flag the Stryker pattern, such as a new admin followed by bulk wipes.
     basis: Sentinel scheduled rules correlate ingested events under configured timing and logic.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: privileged account activity is correlated from ingested audit events.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/azure/sentinel/scheduled-rules-overview
       configuration: Review audit-source prerequisites, scheduled rule enablement and covered administrative changes.

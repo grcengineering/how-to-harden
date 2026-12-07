@@ -1,6 +1,11 @@
+ai_components: true
+sources: {}
 scope: Grok Bot personal, Business-seat, Teams and Enterprise surfaces. Team capability, group override, organization computer
   lifecycle and upstream provider grants have separate administrators.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Grok Bot, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 - Cursor-hosted Bot administration applies only to documented Grok Bot settings. Neither a Business seat nor a Cursor editor
   or Cloud Agents policy establishes Bot team enforcement. Never retain conversations, recorded actions, vault entries, scripts
   or shared credentials.
@@ -8,179 +13,330 @@ caveats:
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or Bot outside the approved cohort
+    label: Outside user or Bot
+    sub: Not in approved cohort
     kind: actor
     zone: Caller
   boundary-1:
-    label: Team access and identity provider grants
+    label: Team access
+    sub: Groups, IdP grants
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Bot computer identity
+    label: Bot computer
+    sub: Hosted Bot identity
     kind: asset
     zone: Product
   boundary-2:
-    label: Team capability and service authorization
+    label: Capability policy
+    sub: Connectors, delegation
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Delegated tools and local computers
+    label: Tools and computers
+    sub: Delegated access
     kind: asset
     zone: Product
   boundary-3:
-    label: Network and privilege controls
+    label: Network and privilege
+    sub: Egress, sudo
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Enterprise destinations and computer state
+    label: Destinations
+    sub: Hosts, computer state
     kind: asset
     zone: Product
   boundary-4:
-    label: Team review and group override
+    label: Review rules
+    sub: Auto-review, overrides
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Model decisions and resulting actions
+    label: Bot actions
+    sub: Model decisions
     kind: asset
     zone: Product
   boundary-5:
-    label: Audience and requester authority
+    label: Sharing limits
+    sub: Audience, requesters
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Shared work and result destinations
+    label: Shared results
+    sub: Pages, templates, posts
     kind: asset
     zone: Product
   boundary-6:
-    label: Recording and event export
+    label: Recording
+    sub: Actions, audit export
     kind: boundary
     zone: Control boundary
   asset-6:
-    label: Accountability for Bot changes
+    label: Accountability
+    sub: Who changed what
     kind: asset
     zone: Product
   boundary-7:
-    label: Organization cleanup and credential lifecycle
+    label: Offboarding
+    sub: Cleanup, credentials
     kind: boundary
     zone: Control boundary
   asset-7:
-    label: Retained Bot state and linked authorizations
+    label: Retained state
+    sub: Data, linked grants
     kind: asset
     zone: Product
   entry-1:
-    label: Seat or sign-in entitlement
+    label: Seat or sign-in
+    sub: Business or team seat
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Bot capability or external connector
+    label: Capability
+    sub: Connector or plugin
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Hosted or backend workload
+    label: Hosted workload
+    sub: Computer or backend app
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Member or retrieved instruction
+    label: Instruction
+    sub: Member or retrieved
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Shared Bot, routine or public entry point
+    label: Shared entry point
+    sub: Bot, routine, X post
     kind: entry
     zone: Control boundary
   entry-6:
-    label: Administrative or agent activity
+    label: Admin or agent act
+    sub: Setting or tool call
     kind: entry
     zone: Control boundary
   entry-7:
-    label: Departed member or inactive computer
+    label: Departed member
+    sub: Or idle computer
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  cross-6: [actor, entry-6]
-  reach-6: [boundary-6, asset-6]
-  cross-7: [actor, entry-7]
-  reach-7: [boundary-7, asset-7]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
-  apply-6: [entry-6, boundary-6]
-  apply-7: [entry-7, boundary-7]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, runs]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, reaches]
+  cross-3: [actor, entry-3, runs work]
+  reach-3: [boundary-3, asset-3, connects to]
+  cross-4: [actor, entry-4, instructs]
+  reach-4: [boundary-4, asset-4, drives]
+  cross-5: [actor, entry-5, triggers]
+  reach-5: [boundary-5, asset-5, posts to]
+  cross-6: [actor, entry-6, acts]
+  reach-6: [boundary-6, asset-6, records]
+  cross-7: [actor, entry-7, leaves]
+  reach-7: [boundary-7, asset-7, retains]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, filtered by]
+  apply-4: [entry-4, boundary-4, reviewed by]
+  apply-5: [entry-5, boundary-5, checked by]
+  apply-6: [entry-6, boundary-6, recorded by]
+  apply-7: [entry-7, boundary-7, cleaned by]
 threats:
   t1:
     title: Unintended users acquire Bot authority
     impact: A valid cloud account can operate a Bot beyond the approved cohort.
+    description: A member outside the approved groups, or someone with a Grok Business seat outside the Cursor team, runs
+      a Bot and its hosted computer. A broad browser sign-in exception can also let more users through the IdP than intended.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    ai_note: This is a seat and group assignment problem, with no AI step.
+    pasta:
+      threat_analysis: A Bot's computer holds browser sessions, credentials and tool access.
+      weakness: Bot access not limited to groups, and seats granted outside team governance.
+      attack_path: Use an unmanaged seat or a broad group to run a Bot with company access.
+      impact: Agent actions and data under an unapproved identity.
+    incidents: []
   t2:
     title: A Bot acts through an unapproved capability
     impact: A tool or connected identity may reach resources outside the approved work.
+    description: A Bot inherits a broad connector catalog, an approved Google app with wide scopes, cloud agent delegation
+      or local computer execution. It can then reach mail, files and machines the work never needed.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    - id: AML.T0085.001
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Bots inherit every connector the team allows.
+    - letter: O
+      why: Trusting the Bot to use only the tools the task needs.
+    pasta:
+      threat_analysis: Every connector turns the Bot into a path to another business system.
+      weakness: A wide connector catalog, local execution allowed and account-wide vault credentials.
+      attack_path: Steer or misuse a Bot that already holds broad tool and data grants.
+      impact: Business data read or changed through the Bot's tools.
+    incidents: []
   t3:
     title: Hosted work reaches an unintended destination or privilege
     impact: Different execution surfaces can retain network access or host privileges absent from the baseline.
+    description: A hosted computer or backend MCP app keeps open egress, local network routes or routine sudo. Work on it
+      can reach unapproved hosts or change the machine outside the baseline.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
-    atlas: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1548.003
+      tactic: Privilege Escalation
+    atlas:
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: M
+      why: Egress and privilege differ by execution surface unless each is locked.
+    pasta:
+      threat_analysis: Open egress lets a steered agent send data anywhere.
+      weakness: No destination allowlist, local egress on and routine sudo.
+      attack_path: Have the Bot's computer post data to an outside host or reach a private route.
+      impact: Data leaves the company, or the computer drifts from its baseline.
+    incidents: []
   t4:
     title: An instruction steers an action outside its approved purpose
     impact: Indirect instructions in retrieved material can influence a Bot with existing tool authority.
+    description: Text in a web page, document or message tells the Bot to take an action its user never asked for. With review
+      relaxed, or a group override widening the team rules, the Bot acts on it.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1080
+      tactic: Lateral Movement
     atlas:
     - id: AML.T0051.001
       tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Retrieved text is read as instructions.
+    - letter: O
+      why: Relying on the model to spot a planted instruction.
+    pasta:
+      threat_analysis: Agents with tools are the main payoff for indirect prompt injection.
+      weakness: Auto-review off, required rules missing and group tabs widening team rules.
+      attack_path: Plant instructions in content the Bot will read, then let it act.
+      impact: Actions taken in the member's name that nobody asked for.
+    incidents: []
   t5:
     title: Bot results reach an unintended audience
     impact: A shared identity or standing trigger can expose results beyond the intended participants.
+    description: A shared team Bot, a public template, an X entry point or a scheduled routine posts results to people outside
+      the request. Page shares made earlier stay open.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
-    atlas: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: A
+      why: Treating a shared Bot as acting with each asker's own permissions.
+    - letter: M
+      why: Shared Bots and routines keep standing access with no seat check.
+    pasta:
+      threat_analysis: Shared Bots answer anyone who can reach them, using the owner's access.
+      weakness: Public sharing on, shared Bot credentials and unreviewed routines.
+      attack_path: Ask a shared Bot, or trigger a routine, to post results where outsiders can read them.
+      impact: Internal data shown to people who could not see the source.
+    incidents: []
   t6:
     title: Control or action history is unavailable
     impact: A missing event stream can obscure changes or actions in the covered workspace.
+    description: Action recording is off or audit events are not exported, so admin changes and Bot actions leave no reviewable
+      trail. An incident then has no record of what the Bot did.
     target: asset-6
+    marker: boundary-6
     path: [cross-6, apply-6, reach-6]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    ai_note: The gap is in event recording and export, not in the model.
+    pasta:
+      threat_analysis: Without action records, misuse of an agent cannot be told apart from normal work.
+      weakness: Recording off, and audit events not compared with known changes.
+      attack_path: Change a control or act through the Bot while nothing is recorded.
+      impact: Unexplained actions and no evidence for response.
+    incidents: []
   t7:
     title: Retired work keeps usable state or authority
     impact: A computer, shared Bot or external identity can survive one cleanup operation.
+    description: A departed member's computer data, shared Bots, Slack apps or upstream OAuth grants survive one cleanup step.
+      Idle computers keep their sessions and secrets.
     target: asset-7
+    marker: boundary-7
     path: [cross-7, apply-7, reach-7]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: Leftover state and grants are a lifecycle problem with no AI step.
+    pasta:
+      threat_analysis: Leftover sessions and grants are easy to reuse and hard to spot.
+      weakness: Offboarding covers membership but not computers, shared Bots or upstream grants.
+      attack_path: Reuse a leftover session, token or shared Bot after its owner has left.
+      impact: Access that outlives the person and the purpose.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only approved groups can run team-governed Bots.
     basis: Group assignment limits who can run a team-governed Bot.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
       configuration: From the Enterprise team’s complete Grok Bot access mode and approved group IDs projected to aliases,
@@ -196,8 +352,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only named users get the looser browser sign-in policy.
     basis: A narrow exception bounds who may use the less restrictive browser policy.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it narrows who the IdP exception applies to.'
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/identity-and-access
       configuration: The owner reviews the Bot browser’s specific IdP app, cohort and applicable sign-in exception recorded
@@ -212,8 +373,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Business seats are reviewed as Bot access, closing the route outside team rules.
     basis: Seat review accounts for Bot access outside the Cursor team route.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: seats are reconciled as account permissions.'
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok/management
       configuration: From the complete assigned Grok Business license roster for this team, retain only seat_holders. Replace
@@ -229,9 +395,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Bots inherit only the connectors on a narrow catalog.
     basis: A narrow connector catalog limits inherited integration choices.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/teams-and-enterprises
       configuration: From the complete approved team Bot connector inventory for the relevant marketplace, retain only team_connectors.
@@ -248,9 +417,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Google data is reachable only through an admin-approved Grok OAuth app.
     basis: Limiting app access narrows available Google data.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/apps/control-which-third-party-and-internal-apps-access-google-workspace-data
       configuration: From Google Workspace’s effective app access setting for the reviewed Grok OAuth client in one organizational
@@ -267,9 +439,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Bots cannot start separate cloud agents.
     basis: Disabling delegated agents limits a Bot’s ability to start separate workloads.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
       configuration: From the team Grok Bot capabilities response field cloudAgents, retain only cloud_agents. Replace identities
@@ -285,9 +460,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Bots cannot run on members' local computers.
     basis: A Never ceiling limits local execution for covered members.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
       configuration: From the explicit localExecution ceiling for Grok Bot in the team capabilities record, retain only local_execution.
@@ -303,8 +481,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Vault credentials and computer authority stay with the Bots that need them.
     basis: Separate Bot conversations need not imply separate account credentials.
-    d3fend: []
+    d3fend:
+    - id: D3-CTS
+      fit: 'Closest fit: vault credentials are limited to the Bots that need them.'
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/vault
       configuration: The owner reviews the owner’s inventory of Bot accounts, shared principals and vault access boundaries
@@ -319,9 +502,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Outbound traffic goes only to allowlisted destinations, and members cannot loosen it.
     basis: Restricting egress mode and locking the team policy narrows destination choices.
     d3fend:
     - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#replace-grok-bot-network-policy
       configuration: From the effective team network policy record’s egressMode and group lock, retain only egress_mode, locked.
@@ -338,9 +524,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Hosted work cannot route through a member's local network.
     basis: Disabling local egress narrows access to private routes through a member’s computer.
     d3fend:
     - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
       configuration: From the team capabilities record’s explicit legacy localEgressAllowed boolean for the team’s local egress
@@ -357,8 +546,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Setup scripts are reviewed against the approved set, and credentials live in team secrets.
     basis: Inventory reconciliation detects unapproved additions to fleet setup.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: setup scripts are inventoried and compared with the approved set.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
       configuration: From the complete team setup-manifest inventory projected to manifest aliases without script contents,
@@ -375,9 +569,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Backend MCP app traffic follows the same egress allowlist.
     basis: Extending network restrictions limits backend app traffic beyond the hosted computer.
     d3fend:
     - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/teams-and-enterprises
       configuration: From the Enterprise network control selection for backend MCP apps in the Bot team settings, retain only
@@ -393,9 +590,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Without routine sudo, Bot work cannot make system-wide changes.
     basis: Removing routine elevated access constrains system-wide changes.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/teams-and-enterprises
       configuration: From the Enterprise Allow sudo on Bot computers setting for the assigned cohort, retain only allow_sudo.
@@ -411,8 +611,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Auto-review with ask-first rules holds risky actions for a person to approve.
     basis: Enforcement limits unilateral changes to review mode.
-    d3fend: []
+    d3fend:
+    - id: D3-AMED
+      fit: 'Closest fit: the review gate grants or denies each action. D3FEND has no AI agent tool approval technique.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
       configuration: From the team’s explicit auto-review enforced field in the Grok Bot auto-review record, retain only enforced.
@@ -428,8 +633,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Required team rules stay in force for every Bot.
     basis: Checking enabled rules reveals a missing approved instruction.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: required rules are enforced agent configuration.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
       configuration: From the complete set of enabled Grok Bot team rule IDs with no rule text, retain only enabled_rule_ids.
@@ -445,8 +655,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Comparing group tabs with audit records shows overrides that widened team rules.
     basis: Reconciliation can identify missing records for changes to group overrides.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: logged override changes are compared with approved settings.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#get-audit-logs
       configuration: From a closed complete audit export for approved group-settings change events in this team, retain only
@@ -463,8 +678,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A verified hook can stop a model request before inference.
     basis: A pre-inference decision can bound whether a covered model request proceeds.
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+      fit: 'Closest fit: the hook screens each request before it reaches the model.'
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/inference-hooks
       configuration: The owner reviews the eligible Enterprise inference hook’s registration, receiver authorization and verified
@@ -479,9 +699,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Templates cannot be shared publicly.
     basis: Team-only sharing narrows access to templates.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
       configuration: From the explicit Grok Bot team capability templateSharing, retain only template_sharing. Replace identities
@@ -497,9 +720,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Only named people administer shared Bots and their credentials.
     basis: Managing who may administer the Bot narrows shared authority.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/shared-bots
       configuration: From the complete Manager roster for one shared Bot, projected to case aliases, retain only shared_managers.
@@ -515,8 +741,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Routines run only for approved triggers and destinations.
     basis: Reviewing standing triggers limits unattended action outside the use case.
-    d3fend: []
+    d3fend:
+    - id: D3-SJA
+      fit: 'Closest fit: standing routines are reviewed like scheduled jobs.'
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/skills-routines-and-automations
       configuration: The owner reviews the approved routine registry for one Bot including owner, trigger class, enabled state
@@ -531,8 +762,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Public X entry points and result destinations are reviewed before use.
     basis: Public requests and private delivery contexts require independent review.
     d3fend: []
+    d3fend_note: D3FEND has no technique for reviewing where an agent delivers its results.
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/tag-on-x
       configuration: The owner reviews the owner’s inventory of enabled X entry points and approved result destinations for
@@ -547,9 +782,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: A tighter setting limits new page shares, and existing ones are revoked.
     basis: A tighter setting limits new shares.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/teams-and-enterprises
       configuration: From the team’s Page sharing audience setting normalized from the documented menu choices, retain only
@@ -566,8 +804,13 @@ controls:
     at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: Recorded actions exported over OpenTelemetry give a trail to inspect.
     basis: Recording is a prerequisite for inspecting action history.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: the exported events feed user behavior analysis downstream.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#grok-bot
       configuration: From the Enterprise Bot capabilities field actionRecording, retain only action_recording. Replace identities
@@ -584,8 +827,13 @@ controls:
     at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: Comparing known changes with received audit events shows missing records.
     basis: Comparing known changes with the received window helps detect missing control-plane records.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: logged control-plane changes are compared with known changes.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#get-audit-logs
       configuration: From a complete team audit export for one approved Bot control-plane event type and closed window, retain
@@ -602,8 +850,13 @@ controls:
     at: [boundary-7]
     coverage:
       t7: limits
+    coverage_notes:
+      t7: Offboarding deletes computer data, removes access and revokes sessions.
     basis: Removing the identified computer data reduces residual hosted state during offboarding.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/organizations/organization-admin-api#grok-bot-computers
       configuration: From the completed organization computer-data operation’s per-member items.state for exactly the authorized
@@ -621,8 +874,13 @@ controls:
     at: [boundary-7]
     coverage:
       t7: limits
+    coverage_notes:
+      t7: A runbook lists standing triggers and delegated principals so each can be contained.
     basis: Known standing Bot triggers and delegated principals support accountable containment.
-    d3fend: []
+    d3fend:
+    - id: D3-AI
+      fit: 'Closest fit: the runbook inventories Bots, triggers and principals.'
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/skills-routines-and-automations
       configuration: The owner reviews the containment case’s reviewed routine inventory, responsible owner and upstream revocation
@@ -637,8 +895,13 @@ controls:
     at: [boundary-7]
     coverage:
       t7: limits
+    coverage_notes:
+      t7: Idle hosted computers are ended after a set period.
     basis: A bounded inactivity period limits residual hosted computer state.
-    d3fend: []
+    d3fend:
+    - id: D3-HS
+      fit: 'Closest fit: inactive hosted computers are shut down.'
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/computers
       configuration: From the enabled Enterprise Retention Period for Computers, normalized to its configured number of days,
@@ -656,8 +919,13 @@ controls:
     at: [boundary-7]
     coverage:
       t7: limits
+    coverage_notes:
+      t7: Updates, memory replacement and credential cleanup each get their own step.
     basis: Separate lifecycle treatment limits residual authority after replacement.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+      fit: 'Closest fit: credential cleanup is a separate revocation step.'
+    public_use: []
     monitoring:
       source: https://docs.x.ai/grok-bot/computer-and-apps
       configuration: The owner reviews the computer owner’s inventory of retired Bot, hosted computer, persistent files and

@@ -1,98 +1,199 @@
+ai_components: true
+sources:
+  willison-notion-agents:
+    title: 'The Hidden Risk in Notion 3.0 AI Agents: Web Search Tool Abuse for Data Exfiltration'
+    date: Sep 2025
+    by: Simon Willison's Weblog, on CodeIntegrity research
+    url: https://simonwillison.net/2025/Sep/19/notion-lethal-trifecta/
 scope: Managed Notion workspaces, Enterprise provisioning and audit, teamspaces, public pages and connected applications.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Notion, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+- The Notion agent report is a researcher's demonstration as summarized by Simon Willison, not a confirmed customer breach.
 - SCIM evidence is workspace-scoped on Enterprise. An integration sees pages available to it. Content-report status requires
   an Enterprise organization enrolled in the beta, content-analytics:read, and API version 2026-06-01. Omit signed download
   links.
 - The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration
   and independent outcome. A pack verdict covers only its named capture.
 zones: [Caller, Workspace boundary, Work content]
+zone_styles:
+  Caller: external
+  Workspace boundary: boundary
+  Work content: tenant
 nodes:
   actor:
-    label: Outside approval
+    label: Outside party
+    sub: Ex-member or attacker
     kind: actor
     zone: Caller
   login:
     label: Workspace sign-in
+    sub: SAML SSO
     kind: entry
     zone: Workspace boundary
   member:
     label: Workspace identity
+    sub: Member, guest, SCIM
     kind: identity
     zone: Workspace boundary
   roles:
     label: Owner authority
+    sub: Owners and admins
     kind: boundary
     zone: Workspace boundary
   share:
     label: Page audience
+    sub: Public links, exports
     kind: boundary
     zone: Workspace boundary
   app:
     label: Connection or agent
+    sub: Notion AI, MCP, API
     kind: service
     zone: Workspace boundary
   page:
     label: Workspace pages
+    sub: Docs and databases
     kind: asset
     zone: Work content
   settings:
     label: Workspace settings
+    sub: Security and sharing
     kind: asset
     zone: Work content
 edges:
-  actor-login: [actor, login]
-  login-member: [login, member]
-  member-page: [member, page]
-  actor-member: [actor, member]
-  member-roles: [member, roles]
-  roles-settings: [roles, settings]
-  actor-share: [actor, share]
-  share-page: [share, page]
-  actor-app: [actor, app]
-  app-page: [app, page]
+  actor-login: [actor, login, signs in]
+  login-member: [login, member, maps to]
+  member-page: [member, page, reads]
+  actor-member: [actor, member, uses account]
+  member-roles: [member, roles, holds]
+  roles-settings: [roles, settings, changes]
+  actor-share: [actor, share, opens link]
+  share-page: [share, page, exposes]
+  actor-app: [actor, app, 'connects, prompts']
+  app-page: [app, page, 'reads, writes']
 threats:
   t1:
     title: Retained workspace access
     impact: A person outside the managed workforce can retain access to pages through workspace membership.
+    description: A former employee or contractor keeps a workspace account, or signs in with a password because SAML is not
+      enforced, and keeps reading pages.
     target: page
+    marker: login
     path: [actor-login, login-member, member-page]
+    stride: [Spoofing, Information disclosure]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1110
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    ai_note: Retained membership is an identity lifecycle gap with no AI part involved.
+    pasta:
+      threat_analysis: Workspaces hold plans, specs and customer notes that leavers still know how to find.
+      weakness: SAML not enforced and no SCIM deactivation.
+      attack_path: Sign in with a retained account or a password and browse pages.
+      impact: Continued access to company knowledge after offboarding.
+    incidents: []
   t2:
     title: Excess owner authority
     impact: An identity with unintended workspace authority can change sensitive workspace settings.
+    description: Too many people hold workspace owner or membership admin roles, and one compromised owner changes security,
+      sharing or SAML settings.
     target: settings
+    marker: roles
     path: [actor-member, member-roles, roles-settings]
+    stride: [Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1484
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    ai_note: Owner authority is an admin role risk with no AI part involved.
+    pasta:
+      threat_analysis: An owner can turn off the very settings that protect the workspace.
+      weakness: Many owners and admins, with role changes nobody reviews.
+      attack_path: Take over an owner account and loosen sharing or sign-in settings.
+      impact: Workspace-wide exposure and loss of controls.
+    incidents: []
   t3:
     title: Unapproved page disclosure
     impact: A public link, export or external teamspace audience can expose restricted page content.
+    description: A page is published to the web, exported, moved to another workspace or shared into an external teamspace,
+      putting restricted content in front of people outside its approved audience.
     target: page
+    marker: share
     path: [actor-share, share-page]
+    stride: [Information disclosure]
     attack:
     - id: T1213
       tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    ai_note: Public links, exports and workspace moves expose pages without any AI part.
+    pasta:
+      threat_analysis: Public pages are indexed and found by people searching for leaked material.
+      weakness: Web publishing, exports and cross-workspace moves allowed for everyone.
+      attack_path: Find a public page, or export or move content to a personal workspace.
+      impact: Restricted pages disclosed outside the company.
+    incidents: []
   t4:
     title: Connected processor outside approval
     impact: A connection or agent can process pages made available to its user or integration identity.
+    description: Notion AI, an agent or an MCP or API connection works with whatever pages its user or integration can see,
+      and hidden instructions in a page or file can steer it to send that content out.
     target: page
+    marker: app
     path: [actor-app, app-page]
-    attack: []
-    atlas: []
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0085.001
+      tactic: Collection
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Hidden text in a page or file is read as instructions.
+    - letter: M
+      why: Agents and connections inherit everything their user can see.
+    - letter: O
+      why: Users trust a request like a summary to be harmless.
+    pasta:
+      threat_analysis: CodeIntegrity showed in Sep 2025 that a planted PDF could steer a Notion 3.0 agent to send workspace
+        data out.
+      weakness: Agents and connections with the user's full page access and a tool that reaches the web.
+      attack_path: Plant instructions in a page or file, wait for an agent to read it, collect what it sends.
+      impact: Private workspace data leaked without the user noticing.
+    incidents:
+    - source: willison-notion-agents
+      summary: A researcher showed a PDF with hidden text steering a Notion 3.0 agent to put client list data into a web search
+        URL sent to an outside server.
 controls:
   '1.1':
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML sends sign-in for the verified domain through the IdP.
     basis: Configured SAML provides a managed sign-in route for the verified domain.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.notion.com/help/saml-sso-configuration
       configuration: Record the IdP, verified domains and workspace SAML configuration.
@@ -105,9 +206,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enforced SAML removes password and other login routes for covered users.
     basis: Enforcing SAML restricts login alternatives for the covered population.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.notion.com/help/saml-sso-configuration
       configuration: Review enforcement separately from configuration and identify guest and recovery routes.
@@ -120,9 +224,12 @@ controls:
     at: [member]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM deactivates the Notion user when the IdP removes them.
     basis: SCIM can deactivate a managed user in the target workspace.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.notion.com/help/provision-users-and-groups-with-scim
       configuration: Review the active flag for an independently identified leaver in the correct workspace's SCIM response.
@@ -136,9 +243,12 @@ controls:
     at: [member]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Membership is limited to managed accounts, with outsiders kept as page guests.
     basis: Workspace membership differs from a guest invitation to a page.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.notion.com/help/provision-users-and-groups-with-scim
       configuration: Compare the selected authorized member's active SCIM state and workspace role with their expected assignment.
@@ -152,9 +262,12 @@ controls:
     at: [share]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Closed or private teamspaces keep pages from being found or joined by the wrong members.
     basis: Teamspace access and membership govern which workspace members can discover or enter it.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.notion.com/help/intro-to-teamspaces
       configuration: Review open, closed or private status and inherited page permissions with the teamspace owner.
@@ -167,9 +280,12 @@ controls:
     at: [roles]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Owner and membership admin roles go only to a small named group.
     basis: The SCIM Notion role extension distinguishes ordinary members, membership admins and owners.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.notion.com/help/provision-users-and-groups-with-scim
       configuration: Check the selected active user's workspace role against an independently approved ordinary membership.
@@ -183,9 +299,12 @@ controls:
     at: [share]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Publishing to the web is turned off or limited, and existing public pages are reviewed.
     basis: Workspace sharing settings and individual public page state govern distinct audiences.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.notion.com/reference/page
       configuration: For a page requiring no public publication, inspect its public_url property and record workspace sharing
@@ -201,9 +320,12 @@ controls:
     at: [share]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Pages cannot be moved or duplicated into other workspaces.
     basis: Disabling transfer or duplication across workspaces limits a specific content movement route.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.notion.com/help/guides/notion-enterprise-security-provisions
       configuration: Record workspace transfer and duplication restrictions and the approved exceptions.
@@ -216,9 +338,12 @@ controls:
     at: [share]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Workspace exports are disabled for members.
     basis: Disabling workspace exports can constrain the covered export operation.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.notion.com/help/guides/notion-enterprise-security-provisions
       configuration: Review export controls, owner exceptions and the protected workspace scope.
@@ -231,8 +356,13 @@ controls:
     at: [share]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: A DLP provider flags sensitive content in pages for review.
     basis: An entitled DLP integration can surface supported sensitive-content events for review.
-    d3fend: []
+    d3fend:
+    - id: D3-FCR
+      fit: 'Closest fit: the DLP provider matches page content against sensitive-data rules.'
+    public_use: []
     monitoring:
       source: https://www.notion.com/help/guides/notion-enterprise-security-provisions
       configuration: Record authorized provider, account connection, supported event types and reviewer assignment.
@@ -245,9 +375,12 @@ controls:
     at: [app]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: AI features, such as web access, are limited to the approved audience and capabilities.
     basis: Workspace AI settings govern the supported capabilities available to the selected audience.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.notion.com/help/notion-ai-faqs
       configuration: Review enabled AI features and data handling settings for the workspace and plan.
@@ -260,9 +393,12 @@ controls:
     at: [app]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Agent and MCP connections are approved per client and act only with the user's own access.
     basis: MCP and agent connections operate with the connecting identity's access; tool confirmation depends on the client.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.notion.com/help/notion-mcp
       configuration: Record approved connections, users, client and write-confirmation settings.
@@ -275,9 +411,12 @@ controls:
     at: [app]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Integrations are admin-approved and see only pages explicitly shared with them.
     basis: Connections have an integration identity and can access content shared with that identity.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.notion.com/reference/get-self
       configuration: Match the captured bot identity and workspace to the approved connection register, then review shared
@@ -292,8 +431,13 @@ controls:
     at: [roles]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Audit log events show owner and settings changes for review.
     basis: Enterprise organization owners can review recorded workspace administrative events.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: admin account activity is reviewed from the audit log.'
+    public_use: []
     monitoring:
       source: https://www.notion.com/help/audit-log
       configuration: Record workspace, reader privileges, event categories and available audit period.
@@ -306,8 +450,13 @@ controls:
     at: [page]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Page analytics show unusual views of sensitive pages for review against their audience.
     basis: Workspace analytics can identify page usage that warrants review against its intended audience.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: page views are reviewed for unexpected access.'
+    public_use: []
     monitoring:
       source: https://developers.notion.com/reference/admin/get-content-pages-analytics-report
       configuration: Confirm Enterprise beta availability, the organization owner’s content-analytics:read grant, workspace

@@ -1,114 +1,220 @@
+ai_components: true
+sources:
+  pagerduty-2015:
+    title: Important Security Announcement From PagerDuty
+    date: Jul 2015
+    by: PagerDuty
+    url: https://www.pagerduty.com/blog/announcements/july-2015-security-announcement/
 scope: PagerDuty account identity, provisioning, administration, audit and AI integration settings.
 caveats:
 - SAML auto-provisioning applies at first login. Audit availability and permissions vary by plan and object.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against PagerDuty, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+- PagerDuty Advance is drawn as the AI feature access part. Only the threat on that part carries ATLAS and PHANTOM-B rows.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Account or integration with unintended authority
+    label: Unintended principal
+    sub: User, key or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: SSO and session policy
+    label: SSO and sessions
+    sub: SAML, fallback, timeout
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Responder account
+    sub: Incidents, schedules
     kind: asset
     zone: Product
   boundary-2:
-    label: Role or API key authority
+    label: Roles and API keys
+    sub: Base, team roles, keys
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Account administration
+    label: Account admin
+    sub: Users, services, routing
     kind: asset
     zone: Product
   boundary-3:
-    label: Object audit coverage
+    label: Audit coverage
+    sub: Audit Trail Reporting
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Change review
+    sub: Who changed what
     kind: asset
     zone: Product
   boundary-4:
-    label: Feature enablement and source permissions
+    label: AI enablement
+    sub: Teams, data sources
     kind: boundary
     zone: Control boundary
   asset-4:
     label: AI feature access
+    sub: Advance, chat apps
     kind: asset
     zone: Product
   entry-1:
     label: Account sign-in
+    sub: Web or mobile
     kind: entry
     zone: Control boundary
   entry-2:
     label: Provisioned principal
+    sub: User, SCIM, API key
     kind: entry
     zone: Control boundary
   entry-3:
     label: Configuration change
+    sub: Settings, routing
     kind: entry
     zone: Control boundary
   entry-4:
     label: AI integration
+    sub: Slack, Teams, sources
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, is provisioned]
+  reach-2: [boundary-2, asset-2, administers]
+  cross-3: [actor, entry-3, changes config]
+  reach-3: [boundary-3, asset-3, records]
+  cross-4: [actor, entry-4, connects]
+  reach-4: [boundary-4, asset-4, reads incidents]
+  apply-1: [entry-1, boundary-1, 'checks SSO, timer']
+  apply-2: [entry-2, boundary-2, applies role]
+  apply-3: [entry-3, boundary-3, logs change]
+  apply-4: [entry-4, boundary-4, checks toggles]
 threats:
   t1:
     title: Responder session outside approved policy
     impact: An identity or long-running session can retain account access outside policy.
+    description: A user signs in with a password outside SSO, the Account Owner fallback login is weakly protected, or a web
+      or mobile session never expires. A stolen password or device then keeps account access.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1550.004
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: Sign-in and session policy is account security; no AI feature or model is on its path.
+    pasta:
+      threat_analysis: PagerDuty's 2015 intrusion exposed user emails and hashed passwords, and it made every user reset their
+        password.
+      weakness: Password logins beside SSO, an unvaulted Account Owner login and long sessions.
+      attack_path: Reuse a stolen password or session, or the Account Owner fallback login.
+      impact: Alert suppression or rerouting and incident data exposure.
+    incidents:
+    - source: pagerduty-2015
+      summary: An intruder reached a replica of one of PagerDuty's databases with user names, emails and hashed passwords,
+        so PagerDuty forced password resets.
   t2:
     title: Excess account administration
     impact: A user or integration receives authority beyond its approved function.
+    description: A user is auto-provisioned with a broad default role, holds admin through a team grant, or an API key has
+      write access it never needs. That identity can change services, users and routing account-wide.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: Role and key authority is account administration; no model behavior is involved.
+    pasta:
+      threat_analysis: Admin rights in an alerting platform decide who is woken up during an attack.
+      weakness: Default roles at first login, many admins and full-access API keys.
+      attack_path: Use an over-privileged user or leaked key to change routing, users or services.
+      impact: Silenced or redirected alerts and account-wide changes.
+    incidents: []
   t3:
     title: Administrative drift is missed
     impact: An unaccounted change can persist through access review.
+    description: A change to escalation policies, users or integrations is not covered by audit reporting, or no one reviews
+      it. An attacker or mistake can then quietly turn off alerting.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
+    - id: T1098
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    ai_note: Audit coverage is about recording changes; no AI feature or model is on its path.
+    pasta:
+      threat_analysis: Changing alert routing is a quiet way to blind responders before an attack.
+      weakness: Objects outside audit coverage and audit records that nobody reviews.
+      attack_path: Change routing, users or integrations and rely on no one noticing.
+      impact: Alerting gaps and untraced account changes.
+    incidents: []
   t4:
     title: AI features exceed approved scope
     impact: An enabled feature can admit a collaboration source outside approval.
+    description: PagerDuty Advance is on for every team, or reads chat apps and data sources the organization did not approve.
+      Incident data then reaches more people and systems than intended, and text in incidents or chat can steer its answers.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
-    atlas: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0085
+      tactic: Collection
+    - id: AML.T0051.001
+      tactic: Execution
+    phantom_b:
+    - letter: M
+      why: AI and its data sources stay at defaults until an admin restricts them.
+    - letter: P
+      why: Incident notes and chat messages the AI reads may carry instructions.
+    - letter: O
+      why: Responders may act on AI summaries without checking the source.
+    pasta:
+      threat_analysis: Incident records hold system details, customer impact and sometimes secrets.
+      weakness: AI enabled for all teams and data sources connected without review.
+      attack_path: Use the AI feature from a broad chat channel or source to surface incident data.
+      impact: Incident data exposed to unintended teams or tools.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users sign in through the IdP and its MFA instead of PagerDuty passwords.
     basis: The Account Owner selects account authentication. Owner recovery is a separate path.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: SAML sign-in relies on IdP-issued assertions instead of local passwords.'
+    public_use: []
     monitoring:
       source: https://support.pagerduty.com/main/docs/sso
       configuration: Owner retains the saved SAML configuration and sign-in options for non-owner users.
@@ -121,9 +227,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Signing certificates are rotated on schedule, so SSO trust stays valid and controlled.
     basis: Where the IdP pins a PagerDuty signing certificate, changes require coordinated trust updates. IdP signing trust
       is a distinct direction.
-    d3fend: []
+    d3fend:
+    - id: D3-CERO
+    public_use: []
     monitoring:
       source: https://support.pagerduty.com/main/docs/sso
       configuration: Federation owners record certificate purpose, expiry and trust-store approval without certificate contents.
@@ -136,8 +246,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: The Account Owner fallback login is vaulted and protected, so it is not an easy bypass.
     basis: The Account Owner retains a password-based recovery path with SSO enabled.
-    d3fend: []
+    d3fend:
+    - id: D3-SPP
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://support.pagerduty.com/main/docs/sso
       configuration: Account custodian records current owner and protected recovery arrangements using case aliases.
@@ -150,8 +265,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Idle and absolute limits end web and mobile sessions.
     basis: Idle and absolute session limits are configured separately for web and mobile sessions.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+      fit: 'Closest fit: timeouts end sessions after a set idle or total time.'
+    public_use: []
     monitoring:
       source: https://support.pagerduty.com/main/docs/session-timeouts
       configuration: Owner projects one web policy’s idle and absolute limits in seconds from retained session settings. Mobile
@@ -169,8 +289,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: New users get a minimal role unless the IdP assertion grants more.
     basis: Auto-provisioning can create users at first login, with a role default where an assertion supplies none.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it sets the role a user receives at first login.'
+    public_use: []
     monitoring:
       source: https://support.pagerduty.com/main/docs/sso
       configuration: Owner retains Auto-provision users on first login selection plus the role/default mapping for that provider.
@@ -187,8 +312,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: SCIM keeps roles and deactivation in step with the IdP.
     basis: SCIM synchronizes identities and supported roles with supported IdPs.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: SCIM keeps account roles and status in sync with the IdP.'
+    public_use: []
     monitoring:
       source: https://support.pagerduty.com/main/docs/scim-user-provisioning
       configuration: Directory owner records the active connector, role mapping and exact target account; omit tokens and
@@ -203,9 +333,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Base and team roles grant only what each user needs.
     basis: Base roles and team permissions jointly determine access on plans supporting advanced permissions.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.pagerduty.com/main/docs/advanced-permissions
       configuration: Access owner retains base roles, team-specific roles and account entitlement for the reviewed cohort.
@@ -218,9 +351,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Few users hold admin, so one takeover reaches less.
     basis: Administrative privileges may follow base and team assignments.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.pagerduty.com/main/docs/advanced-permissions
       configuration: Owner reconciles the current global administrator population with approvals independently of individual
@@ -234,8 +370,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Read-only keys and an inventory keep integrations from changing the account.
     basis: A general access key can be restricted to GET calls with the read-only option.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://support.pagerduty.com/main/docs/api-access-keys
       configuration: Key owner retains the scoped key’s configuration metadata and projects only its read-only selection.
@@ -251,8 +392,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Audit records show supported changes, who made them and when.
     basis: Audit Trail Reporting covers supported account objects and changes.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than store them.
+    public_use: []
     monitoring:
       source: https://support.pagerduty.com/main/docs/audit-trail-reporting
       configuration: Audit owner binds a supported object class, approved changes and closed reporting interval to the case.
@@ -269,8 +415,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Advance is limited to approved teams and data sources, or turned off.
     basis: PagerDuty AI exposes feature and chat integration switches to Account Owners and Global Admins.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets which teams and sources the AI feature may use.'
+    public_use: []
     monitoring:
       source: https://support.pagerduty.com/main/docs/pagerduty-advance
       configuration: Owner projects one chat integration’s enabled state; review individual AI agents, message options and

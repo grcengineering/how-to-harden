@@ -1,115 +1,203 @@
+ai_components: false
+sources:
+  appomni-netsuite-2024:
+    title: 'Potential Widespread Data Exposure Analysis: Oracle NetSuite'
+    date: Aug 2024
+    by: AppOmni
+    url: https://appomni.com/blog/oracle-netsuite-data-exposure-analysis/
 scope: NetSuite account access, integration records, SuiteApp deployment, custom-field permissions and native audit evidence.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against NetSuite, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Account, role and sandbox or production are independent review scopes. Oracle describes 2027.1 requirements prospectively.
   Check live release status at publication; no runtime or transaction was exercised.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside approved NetSuite duties
+    label: Outside principal
+    sub: Beyond NetSuite duties
     kind: actor
     zone: Caller
   boundary-1:
-    label: Role, network and sign-in requirements
+    label: Sign-in rules
+    sub: 2FA, roles, IP rules
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Financial system session
+    label: Financial session
+    sub: Records, transactions
     kind: asset
     zone: Product
   boundary-2:
-    label: Token and OAuth registration
+    label: Integration auth
+    sub: TBA tokens, OAuth apps
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: SuiteTalk or RESTlet access
+    label: SuiteTalk, RESTlets
+    sub: API access to records
     kind: asset
     zone: Product
   boundary-3:
-    label: Installation approval and execution audience
+    label: Deploy approval
+    sub: SuiteApps, RESTlets
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Custom application behavior
+    label: Custom code
+    sub: SuiteApps and scripts
     kind: asset
     zone: Product
   boundary-4:
-    label: Field access and audit review
+    label: Field access, audit
+    sub: Field levels, audit log
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Restricted records and audit evidence
+    label: Restricted records
+    sub: Sensitive fields, logs
     kind: asset
     zone: Product
   entry-1:
     label: Account sign-in
+    sub: UI login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Integration identity
+    sub: Token or OAuth client
     kind: entry
     zone: Control boundary
   entry-3:
-    label: SuiteApp or script deployment
+    label: Script deployment
+    sub: SuiteApp or RESTlet
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Financial record or login change
+    label: Record change
+    sub: Financial or login edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, 'reads, writes']
+  cross-3: [actor, entry-3, deploys]
+  reach-3: [boundary-3, asset-3, runs]
+  cross-4: [actor, entry-4, changes record]
+  reach-4: [boundary-4, asset-4, exposes]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, authorized by]
+  apply-3: [entry-3, boundary-3, approved by]
+  apply-4: [entry-4, boundary-4, governed by]
 threats:
   t1:
     title: An account reaches an unintended financial role
     impact: Sensitive records can become accessible beyond authorization.
+    description: A user signs in without 2FA, from any network, or holds a customized role with more permissions than the
+      job needs, and reaches financial records and transactions.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An ERP login reaches payments, vendors and the general ledger, so it is a fraud target.
+      weakness: Password-only sign-in on some roles, no IP rules and broad customized roles.
+      attack_path: Reuse or guess a password, sign in from anywhere and act with an over-broad role.
+      impact: Financial records exposed or changed, including payments.
+    incidents: []
   t2:
     title: An integration retains unauthorized account access
     impact: A client can reach financial resources beyond its intended lifecycle.
+    description: A token-based authentication token or OAuth client stays active after its integration retires, or accepts
+      loose redirect URIs, and is used to call SuiteTalk or RESTlets.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing]
     attack:
+    - id: T1528
+      tactic: Credential Access
     - id: T1550.001
       tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration tokens skip 2FA and are stored in many middleware systems.
+      weakness: Inactive rather than revoked tokens, broad grant flows and loose redirect URIs.
+      attack_path: Steal a token or redirect an authorization code, then call the API.
+      impact: Bulk read or change of records through the API.
+    incidents: []
   t3:
     title: An unapproved version or audience gains execution authority
     impact: Custom functionality can run outside the approved change boundary.
+    description: An unapproved SuiteApp version, or a RESTlet deployed to too broad an audience, runs custom code with access
+      to account data.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    - id: T1059.007
+      tactic: Execution
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Custom code runs inside the account with the permissions of its deployment.
+      weakness: No review of SuiteApp versions and script audiences left open to many roles.
+      attack_path: Install or update unreviewed code, or call a broadly deployed RESTlet.
+      impact: Account data read or changed by code nobody approved.
+    incidents: []
   t4:
     title: A sensitive change is visible to the wrong role or missed in review
     impact: Financial information or evidence of its use can fall outside intended controls.
+    description: A sensitive custom field or record is readable by the wrong role, including anonymous website visitors, and
+      the change is not caught in audit review.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Information disclosure, Repudiation]
+    attack:
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: AppOmni found in Aug 2024 that custom records on thousands of public SuiteCommerce sites were readable
+        without sign-in.
+      weakness: Custom records open without permission and default field search levels left open.
+      attack_path: Query exposed records and fields through the public site or an over-broad role.
+      impact: Customer personal data disclosed, often with no log to show it.
+    incidents:
+    - source: appomni-netsuite-2024
+      summary: Thousands of public SuiteCommerce sites let anonymous visitors read custom record data, often customer addresses
+        and phone numbers, because record and field access did not require permission.
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: 2FA on admin and privileged roles stops a password alone from opening the account.
     basis: NetSuite mandates 2FA for administrator and highly privileged roles; other roles require their own review.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1532968056.html
       configuration: Account security owner identifies mandatory roles and reviews selected additional roles and authentication
@@ -123,9 +211,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Customized roles give each job only the permissions and levels it needs.
     basis: Permissions in a customized role have individually assigned access levels.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_N326209.html
       configuration: Role owner compares the level of one named permission on the selected role with approved duties; review
@@ -140,9 +231,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-ins from outside approved IP ranges are refused.
     basis: The IP Address Rules feature enables company or employee-level restrictions.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1535043532.html
       configuration: Administrator compares the feature checkbox with approval and separately reviews actual rules and applicable
@@ -157,8 +251,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A login notice records each user's acknowledgement in the Login Audit Trail.
     basis: Login Notification can present a message and record acknowledgement in the Login Audit Trail.
     d3fend: []
+    d3fend_note: D3FEND has no technique for a login notice or its acknowledgement record.
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_56135727646.html
       configuration: Account owner compares the Login Notification feature setting and separately verifies the approved notification
@@ -173,8 +271,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Unused tokens are revoked rather than made inactive, so they cannot be turned back on.
     basis: Revoking a TBA token is permanent; a merely inactive token can later be enabled.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/bridgehead_4249078810.html
       configuration: Integration owner compares the Revoked disposition for a retired token with its independent retirement
@@ -189,9 +291,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each integration record allows only the OAuth grant flows its app needs.
     basis: Integration records select OAuth grant flows for a specific application.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_157771733782.html
       configuration: App owner compares Authorization Code Grant for an identified interactive integration to approval and
@@ -206,8 +311,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: PKCE ties the code exchange to the app that started it, so an intercepted code is useless.
     basis: PKCE binds an authorization-code exchange to the initiating application.
-    d3fend: []
+    d3fend:
+    - id: D3-TB
+      fit: 'Closest fit: PKCE binds the authorization code to the client that requested it.'
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_160855585734.html
       configuration: Integration owner reviews approved client configuration and its expected challenge method, retaining
@@ -223,8 +333,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Client-credentials mappings bind one app, entity, role and certificate, and certificates rotate.
     basis: Client-credentials mappings bind application, entity, role and certificate within one account environment.
-    d3fend: []
+    d3fend:
+    - id: D3-CBAN
+    - id: D3-CERO
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_162686838198.html
       configuration: Integration owner compares the role alias on one certificate mapping with the approved app and entity,
@@ -239,9 +354,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Fixed redirect URIs and governed dynamic registration keep codes from reaching an attacker's endpoint.
     basis: An integration record may contain multiple redirect URIs. Dynamic registration and consent have separate settings.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_157771733782.html
       configuration: Registration owner compares the complete registered callback aliases with independently approved exact
@@ -256,8 +374,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only reviewed SuiteApp versions are installed.
     basis: The marketplace lists the installed SuiteApp version for the selected account.
-    d3fend: []
+    d3fend:
+    - id: D3-SWI
+      fit: 'Closest fit: installed SuiteApp versions are checked against the approved list.'
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1539797977.html
       configuration: Change owner compares Installed Version for a named SuiteApp with its approved release and publisher.
@@ -271,9 +394,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: RESTlet deployments are limited to the roles and employees that need them.
     basis: A RESTlet script deployment has audience controls. Role, employee and other audience fields can interact.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/chapter_N2999041.html
       configuration: SuiteScript owner compares role selection on the deployed RESTlet with the approved role set and reviews
@@ -288,9 +414,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Sensitive custom fields get no access or search level beyond the roles that need them.
     basis: Custom-field access distinguishes ordinary access from search and reporting levels.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_1106091633.html
       configuration: Data owner compares the selected role's Level for Search/Reporting on one field with its approved reporting
@@ -305,8 +434,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: System Notes and the Transaction Audit Trail show who changed records, for review.
     basis: System Notes and the Transaction Audit Trail expose changes within their supported record and reviewer scopes.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: record changes are reviewed from System Notes and the audit trail.'
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_159232884029.html
       configuration: Audit owner records record types, audit surfaces, reviewer permissions and retention.
@@ -321,8 +455,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Saved-search alerts tell named reviewers when sensitive records are created or changed.
     basis: A saved search can notify selected recipients on record creation or update where supported.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: alerts fire on changes to selected records.'
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_N681962.html
       configuration: Security owner compares the email-alert option on a supported security saved search and separately reviews

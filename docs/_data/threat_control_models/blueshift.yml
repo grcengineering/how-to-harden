@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Blueshift account administration and authentication of email from a single approved sending domain. Identity-provider
   policy, account roles, DNS publication and actual message alignment have different evidence owners.
 caveats:
@@ -7,68 +9,111 @@ caveats:
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved account user or sender using the brand identity
+    label: Unapproved user
+    sub: Or a spoofed sender
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation and user roles
+    label: SAML and user roles
+    sub: Federation, admin roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Campaign and customer administration
+    label: Campaign admin
+    sub: Campaigns, customer data
     kind: asset
     zone: Product
   boundary-2:
-    label: Published DMARC policy
+    label: DMARC policy
+    sub: quarantine or reject
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Recipient trust in the sender
+    label: Recipient trust
+    sub: Mail from your domain
     kind: asset
     zone: Product
   entry-1:
     label: Account sign-in
+    sub: Blueshift login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Message bearing the organization's From domain
+    label: Message as your domain
+    sub: From header
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants role]
+  cross-2: [actor, entry-2, sends mail]
+  reach-2: [boundary-2, asset-2, protects]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: An unauthorized account retains privileged access
     impact: A valid account with excessive permissions can access campaign or customer administration beyond its intended
       duties.
+    description: A former operator or an over-privileged account still signs in and uses admin-only features, such as the
+      User API key, to reach customer data.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Marketing platforms hold large customer lists that attackers can sell or misuse.
+      weakness: Local logins outside the IdP and more admins than the work needs.
+      attack_path: Sign in with a still-valid account and use its admin role or API key.
+      impact: Customer data and campaign settings exposed beyond approved operators.
+    incidents: []
   t2:
     title: A receiver lacks the approved handling policy for unaligned mail
     impact: A missing or weakened policy can reduce protection for mail bearing that domain.
+    description: The From domain has no DMARC record or only p=none, so receivers deliver spoofed mail that claims to come
+      from the brand.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Spoofing]
+    attack:
+    - id: T1566
+      tactic: Initial Access
+    - id: T1684.001
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Brands that send marketing mail are trusted by recipients, which makes their domain a good phishing
+        disguise.
+      weakness: DMARC missing or left at monitoring-only policy at the exact From domain.
+      attack_path: Send unaligned mail with the brand's From domain from any server.
+      impact: Customers phished under the brand name.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML ties sign-in to the IdP, and a short admin list limits who reaches customer data.
     basis: Reviewing exact membership identifies administrative access beyond approved operators.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support-blueshift.blueconic.com/en/articles/809459-users-user-roles
       configuration: From the complete active Admin roster in Blueshift User Management, with each account mapped to a case
@@ -85,8 +130,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: An explicit quarantine or reject policy asks receivers to refuse unaligned mail claiming the domain.
     basis: An explicit enforcement policy requests stricter recipient handling when authentication does not align.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+      fit: 'Closest fit: DMARC lets receivers authenticate mail from the domain. D3FEND has no published domain policy technique.'
+    public_use: []
     monitoring:
       source: https://support-blueshift.blueconic.com/en/articles/810285-email-authentication-spf-dkim-dmarc
       configuration: From a retained exact-domain DNS observation with one unambiguous DMARC1 record, projecting its p policy

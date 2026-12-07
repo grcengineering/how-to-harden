@@ -1,116 +1,211 @@
+ai_components: false
+sources:
+  hubspot-2022:
+    title: Information About HubSpot's March 18, 2022 Security Incident
+    date: Mar 2022
+    by: HubSpot
+    url: https://hubspot.com/en-us/march-2022-security-incident
 scope: HubSpot account security, user permissions, installed applications, API limits, privacy settings and audit history.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against HubSpot, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Subscription, SSO exclusions, seats and app type determine applicable controls. User permissions, private-app scopes and
   OAuth consents describe different authorities.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside approved HubSpot duties
+    label: Out-of-scope principal
+    sub: User, app or token
     kind: actor
     zone: Caller
   boundary-1:
-    label: SSO, permission assignments and lifecycle
+    label: Identity and lifecycle
+    sub: SSO, login methods, SCIM
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Account administration
+    sub: CRM, users, settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Installation approval and app authorization
+    label: App authorization
+    sub: Approval, OAuth scopes
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Integration resources
+    sub: API access, rate limits
     kind: asset
     zone: Product
   boundary-3:
-    label: Privacy and export permissions
+    label: Privacy and export
+    sub: Consent, export approval
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Data handling settings
+    sub: Retention and consent
     kind: asset
     zone: Product
   boundary-4:
-    label: Audit and security health review
+    label: Audit and health
+    sub: Activity log, Health
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Account oversight
+    sub: Review of admin changes
     kind: asset
     zone: Product
   entry-1:
     label: Interactive sign-in
+    sub: Password, social, SSO
     kind: entry
     zone: Control boundary
   entry-2:
     label: App connection
+    sub: Marketplace or private
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Account policy change
+    label: Policy change
+    sub: Privacy or export edit
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Administrative activity
+    label: Admin activity
+    sub: Logins, permission edits
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, installs]
+  reach-2: [boundary-2, asset-2, calls API]
+  cross-3: [actor, entry-3, changes]
+  reach-3: [boundary-3, asset-3, exports]
+  cross-4: [actor, entry-4, acts]
+  reach-4: [boundary-4, asset-4, surfaces]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, approved by]
+  apply-3: [entry-3, boundary-3, governed by]
+  apply-4: [entry-4, boundary-4, reviewed by]
 threats:
   t1:
     title: A user retains access outside assigned duties
     impact: An unintended user or former employee retains account access.
+    description: A departed employee, or anyone holding a phished password, signs in through email-and-password or social
+      login that bypasses SSO, or keeps a Super Admin seat nobody reviewed.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1621
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: HubSpot holds customer contact data that attackers resell or use for targeted phishing.
+      weakness: Non-SSO login methods left open, manual offboarding and broad permission sets.
+      attack_path: Phish or replay a password, approve MFA by social engineering, then sign in and browse CRM data.
+      impact: Customer contact and pipeline data exported.
+    incidents:
+    - source: hubspot-2022
+      summary: An attacker phished a HubSpot employee's password and MFA approval, then used an internal support tool to export
+        contact data from crypto-industry customer accounts.
   t2:
     title: A connected app operates beyond its approved scope
     impact: A workload can reach unapproved operations or exhaust its allowance.
+    description: A marketplace app or private app token holds scopes beyond its job, keeps working after it is no longer used,
+      or is leaked and drives large API pulls until rate limits trip.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure, Denial of service]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: App tokens give API access with no MFA prompt and are often left installed for years.
+      weakness: Installs without admin approval, broad scopes and tokens never rotated or revoked.
+      attack_path: Take a token from an integration or vendor and call the API for every object its scopes reach.
+      impact: Bulk CRM exposure and integrations throttled or broken.
+    incidents: []
   t3:
     title: Handling or export privileges depart from policy
     impact: An export or processing decision can proceed without required oversight.
+    description: A user exports the whole contact database without approval, or privacy and retention settings are turned
+      off so data outlives its legal basis.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Bulk export is the fastest way to take a whole contact list and looks like ordinary use.
+      weakness: Export rights without approval and privacy features left off.
+      attack_path: Use a legitimate export to download contacts and move them off the platform.
+      impact: Customer data breach and regulatory exposure.
+    incidents: []
   t4:
     title: An account security change escapes review
     impact: Important activity or a privileged identity may go unnoticed.
+    description: A new Super Admin, a permission change or a login from an odd place is recorded in activity history, but
+      nobody reviews it or Security Health.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation, Elevation of privilege]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    - id: T1136.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers add admins or users to keep access after the first account is cleaned up.
+      weakness: Activity history kept only in HubSpot, never exported or reviewed.
+      attack_path: Grant a backup admin or create a user, then rely on nobody looking.
+      impact: Lasting unauthorized access that is noticed late.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Covered users sign in through the IdP, where MFA and offboarding apply.
     basis: Requiring SSO routes covered workforce sign-ins to the configured identity provider.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://knowledge.hubspot.com/account-security/set-up-single-sign-on-sso
       configuration: Identity owner reviews required SSO, exceptions and the applicable IdP MFA policy.
@@ -123,9 +218,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Narrow permission sets and few Super Admins limit what any one account can reach.
     basis: Permission sets group permissions for reuse across account users.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.hubspot.com/docs/api-reference/legacy/account/settings/user-provisioning/guide
       configuration: Account admin reviews the selected user's assigned permission sets and effective privileges against approved
@@ -139,9 +237,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Disallowing email-and-password and social login closes the paths that bypass SSO.
     basis: The account can restrict allowed login methods and exempt selected users.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://knowledge.hubspot.com/account-security/restrict-which-login-methods-users-can-use-to-access-your-account
       configuration: 'Identity owner reviews the Allowed login methods toggle, selected methods and exemptions. Offline input:
@@ -157,9 +258,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM deactivates HubSpot users when the IdP offboards them.
     basis: SCIM can provision and deactivate HubSpot users from the connected IdP.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://knowledge.hubspot.com/user-management/provision-hubspot-users-with-scim-through-okta
       configuration: Identity owner reviews the account binding, assigned workforce group and provisioning status.
@@ -172,9 +276,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Admins approve app installs, so users cannot grant CRM access on their own.
     basis: HubSpot supports app access requests and administrator approval with applicable account permissions.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://knowledge.hubspot.com/integrations/manage-access-to-apps
       configuration: App governance owner reviews approved apps, authorized installers and unresolved requests.
@@ -187,8 +294,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reviewing connected apps finds stale or over-scoped grants to revoke.
     basis: The Connected Apps inventory identifies installations for access review.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+      fit: 'Closest fit: the review ends in revoking grants that are no longer needed.'
+    public_use: []
     monitoring:
       source: https://knowledge.hubspot.com/integrations/manage-your-connected-apps
       configuration: App owner reconciles enabled connections and current permissions with approved purpose and responsible
@@ -202,8 +314,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Minimum scopes and rotation limit what a leaked private app token can reach and for how long.
     basis: HubSpot documents the legacy private-app token information response and its scope list.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://developers.hubspot.com/docs/apps/legacy-apps/private-apps/overview
       configuration: 'Integration owner reviews only scopes from an existing response bound to the correct hub and private
@@ -219,8 +335,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Watching request volume against the published limits shows runaway or abusive clients.
     basis: Applicable responses document the maximum request count and its rolling interval in milliseconds.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: it watches API request patterns for unusual volume.'
+    public_use: []
     monitoring:
       source: https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines
       configuration: 'Integration owner compares the Max and Interval headers for a specified app, endpoint class and account
@@ -236,8 +357,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Privacy and retention settings purge records past their lifecycle and track consent.
     basis: Account privacy settings enable privacy features with separate settings for individual surfaces.
     d3fend: []
+    d3fend_note: None mapped. We found no D3FEND technique for consent tracking or data retention.
+    public_use: []
     monitoring:
       source: https://knowledge.hubspot.com/privacy-and-consent/how-do-i-turn-on-gdpr-functionality-in-my-hubspot-account
       configuration: 'Privacy owner reviews the account privacy toggle and the independently approved feature settings. Offline
@@ -253,9 +378,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Export without approval is limited to a few users, so other large exports need sign-off.
     basis: Separate permissions govern exporting, approving exports and exporting without approval.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://knowledge.hubspot.com/user-management/hubspot-user-permissions-guide
       configuration: 'Data owner reviews Export without approval on the selected permission assignment and checks overlapping
@@ -271,8 +399,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Exported activity logs let a SIEM alert on logins and permission changes.
     basis: HubSpot exposes account activity history with coverage that varies by plan and event category.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: log review looks for unusual user and admin activity.'
+    public_use: []
     monitoring:
       source: https://knowledge.hubspot.com/account-management/view-and-export-account-activity-history
       configuration: Audit owner reviews account, category, plan, time window and retained export receipt.
@@ -285,8 +418,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Security Health shows dormant users, missing 2FA and extra Super Admins on a cadence.
     basis: Security Health surfaces account posture items for recurring review.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: it reviews account posture such as dormant users and 2FA enrollment.'
+    public_use: []
     monitoring:
       source: https://knowledge.hubspot.com/account-security/manage-your-account-security-using-hubspost-security-health
       configuration: Security owner reviews the current findings for dormant users, critical grants and super admins against

@@ -1,111 +1,190 @@
+ai_components: false
+sources: {}
 scope: Commercial Acrobat Sign account and group policy, recipient verification and agreement evidence.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Acrobat Sign, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - The readback pack is scoped to NA1. Receiver provenance and account/shard ownership must be established by the evidence
   custodian. Government deployments are outside this model.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Person outside agreement authority
+    label: Outside person
+    sub: Admin, signer or viewer
     kind: actor
     zone: Caller
   boundary-1:
     label: Group authority
+    sub: Account and group admins
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Signing policy
+    sub: Send and signer settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Recipient verification
+    label: Recipient check
+    sub: Signer identification
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Agreement signature
+    sub: Who signed, and how
     kind: asset
     zone: Product
   boundary-3:
-    label: Completed-view authentication
+    label: Completed-view auth
+    sub: Content Protection
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Signed content
+    sub: Completed agreement PDF
     kind: asset
     zone: Product
   boundary-4:
     label: Audit record binding
+    sub: Exact agreement ID
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Case record
+    sub: Status, Audit Report
     kind: asset
     zone: Product
   entry-1:
-    label: Delegated administration
+    label: Delegated admin
+    sub: Account or group role
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Recipient signing link
+    label: Signing link
+    sub: Emailed to recipient
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Completed agreement link
+    label: Completed link
+    sub: Link to signed copy
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Case evidence lookup
+    label: Evidence lookup
+    sub: Status or report read
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, administers]
+  reach-1: [boundary-1, asset-1, changes]
+  cross-2: [actor, entry-2, opens link]
+  reach-2: [boundary-2, asset-2, signs]
+  cross-3: [actor, entry-3, opens link]
+  reach-3: [boundary-3, asset-3, reads]
+  cross-4: [actor, entry-4, looks up]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, scoped by]
+  apply-2: [entry-2, boundary-2, verified by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, bound by]
 threats:
   t1:
     title: An admin can change unrelated group policy
     impact: Excess authority can change signing requirements for another group.
+    description: An account-level or over-scoped group administrator changes signer identification or sending settings for
+      a business unit they do not own.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
-    attack: []
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Weakening signer checks for one group makes later signature fraud easier there.
+      weakness: Account-level admin roles used where a group role would do.
+      attack_path: Use broad admin rights to relax another group's signing settings.
+      impact: Agreements in that group signed with weaker identity checks.
+    incidents: []
   t2:
     title: The signing link reaches the wrong recipient
     impact: An insufficient check can attribute a signature to the wrong individual.
+    description: A signing link is forwarded, or the recipient mailbox is compromised, and someone other than the named signer
+      completes the agreement.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Spoofing, Repudiation]
+    attack:
+    - id: T1684.001
+      tactic: Stealth
+    - id: T1586.002
+      tactic: Resource Development
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A signature in the wrong hands can commit a company to a contract or payment.
+      weakness: Email link possession treated as proof of identity.
+      attack_path: Take over or receive the signer email, then sign in their name.
+      impact: A disputed or fraudulent signature on a binding agreement.
+    incidents: []
   t3:
     title: A completed document has a weak access boundary
     impact: An unintended viewer can read sensitive agreement content.
+    description: A completed agreement link reaches someone outside the parties, who opens it and reads salary, contract or
+      personal data in the signed document.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Signed agreements gather sensitive terms and personal data in one place.
+      weakness: Completed documents viewable by anyone holding the link.
+      attack_path: Open a forwarded or stored completed-agreement link.
+      impact: Disclosure of the agreement content.
+    incidents: []
   t4:
     title: A status observation is attached to the wrong case
     impact: Misattributed evidence can conceal the agreement’s actual state.
+    description: A status or Audit Report read for one agreement is filed against another case, hiding that the real agreement
+      was never signed or was changed.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1565.001
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Wrong evidence lets a disputed or fraudulent agreement pass review.
+      weakness: Evidence gathered by search or broad list calls instead of the exact agreement ID.
+      attack_path: Let a mismatched status or report stand in for the real agreement.
+      impact: Decisions made on the wrong agreement state.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Group-scoped roles keep each admin to the groups they are responsible for.
     basis: Product authority determines who can administer an account or group.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/connectors/adobesign/#usergroupinfov6
       configuration: 'The Sign administrator compares the dated authority roster to the delegation register. For one user
@@ -123,9 +202,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The signer must pass the required identity check, not just hold the link.
     basis: Requiring the approved recipient method limits reliance on possession of a signing link.
     d3fend:
-    - id: D3-APA
+    - id: D3-MFA
+      fit: 'Closest fit: the signer proves identity with a factor beyond the emailed link.'
+    public_use: []
     monitoring:
       source: https://developer.adobe.com/acrobat-sign/docs/overview/acrobat_sign_events/webhookpayloadoverview
       configuration: The group owner records the applicable recipient policy. Compare a minimized trusted agreement-created
@@ -141,9 +224,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Viewing the completed agreement needs authentication, so a forwarded link alone does not open it.
     basis: Content Protection governs subsequent agreement views.
     d3fend:
     - id: D3-APA
+      fit: 'Closest fit: an access policy gates later views of the completed document.'
+    public_use: []
     monitoring:
       source: https://helpx.adobe.com/sign/web/settings-configuration/send-settings/content-protection.html
       configuration: The group administrator reviews inherited and explicit content protection and the completed-view method
@@ -159,8 +246,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Reading status by exact agreement ID ties the evidence to the case it belongs to.
     basis: The exact agreement ID binds a status observation to the intended case.
     d3fend: []
+    d3fend_note: D3FEND has no technique for binding audit evidence to a specific business record.
+    public_use: []
     monitoring:
       source: https://developer.adobe.com/acrobat-sign/docs/overview/developer_guide/apiusage
       configuration: The case owner authorizes one agreement and verifies commercial shard provenance and agreement_read scope

@@ -1,3 +1,5 @@
+ai_components: true
+sources: {}
 scope: monday.com account identity, board audiences, Enterprise administration and integration governance. Guardian capabilities
   require their specific entitlement.
 caveats:
@@ -6,104 +8,202 @@ caveats:
   account access.
 - The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration
   and independent outcome. A pack verdict covers only its named capture.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against monday.com, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 zones: [Caller, Account controls, Work resources]
+zone_styles:
+  Caller: external
+  Account controls: boundary
+  Work resources: tenant
 nodes:
   actor:
     label: Outside approval
+    sub: Person, app or agent
     kind: actor
     zone: Caller
   login:
     label: Managed login
+    sub: SAML, Google SSO, 2FA
     kind: entry
     zone: Account controls
   user:
     label: Account member
+    sub: Member, guest, admin
     kind: identity
     zone: Account controls
   app:
     label: Integration identity
+    sub: Apps, AI agents, tokens
     kind: identity
     zone: Account controls
   sharing:
     label: Board audience
+    sub: Workspaces, guests
     kind: boundary
     zone: Account controls
   board:
     label: Board content
+    sub: Items, files, updates
     kind: asset
     zone: Work resources
   admin:
     label: Account security
+    sub: Admin settings
     kind: asset
     zone: Work resources
   tenant:
     label: Account boundary
+    sub: Region, keys, tenancy
     kind: boundary
     zone: Account controls
 edges:
-  actor-login: [actor, login]
-  login-user: [login, user]
-  user-board: [user, board]
-  actor-user: [actor, user]
-  user-admin: [user, admin]
-  actor-sharing: [actor, sharing]
-  sharing-board: [sharing, board]
-  actor-app: [actor, app]
-  app-board: [app, board]
-  actor-tenant: [actor, tenant]
-  tenant-board: [tenant, board]
+  actor-login: [actor, login, signs in]
+  login-user: [login, user, maps member]
+  user-board: [user, board, works in]
+  actor-user: [actor, user, uses account]
+  user-admin: [user, admin, changes settings]
+  actor-sharing: [actor, sharing, is invited]
+  sharing-board: [sharing, board, exposes]
+  actor-app: [actor, app, connects app]
+  app-board: [app, board, 'reads, writes']
+  actor-tenant: [actor, tenant, uses other account]
+  tenant-board: [tenant, board, holds work]
 threats:
   t1:
     title: Unmanaged account session
     impact: An unintended identity or session can reach assigned board content.
+    description: A user signs in with a password that skips SAML and 2FA, from an unexpected network, or keeps a session open
+      for days. The session opens every board the account can see.
     target: board
+    marker: login
     path: [actor-login, login-user, user-board]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    ai_note: This is identity and permission administration; no AI part sits on this path.
+    pasta:
+      threat_analysis: Work boards hold plans, customer details and files in one place.
+      weakness: Alternative sign-in routes, no 2FA and long sessions.
+      attack_path: Use a phished or reused password through a route SSO does not cover.
+      impact: Access to every board the account can see.
+    incidents: []
   t2:
     title: Excess administration
     impact: An account user with unapproved authority can change security settings.
+    description: A member keeps admin rights after their role changes, or an attacker takes over an admin, and changes login,
+      app or security settings for the whole account.
     target: admin
+    marker: user
     path: [actor-user, user-admin]
+    stride: [Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1484
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    ai_note: This is identity and permission administration; no AI part sits on this path.
+    pasta:
+      threat_analysis: An admin account can switch off the controls protecting everyone else.
+      weakness: Admin rights granted widely, and setting changes never reviewed.
+      attack_path: Use an admin account to loosen login, app or sharing settings.
+      impact: Account-wide weakening of security.
+    incidents: []
   t3:
     title: Board information exceeds its audience
     impact: A guest, public board or export can expose content outside the approved collaboration group.
+    description: A guest, a main board open to everyone, or a broad export permission puts board content in front of people
+      outside the collaboration group.
     target: board
+    marker: sharing
     path: [actor-sharing, sharing-board]
+    stride: [Information disclosure]
     attack:
     - id: T1213
       tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    ai_note: This is board sharing and export; no AI part sits on this path.
+    pasta:
+      threat_analysis: Guests and exports are the quickest way to move many boards at once.
+      weakness: Main workspaces open to all, guests never reconciled, and export open to every role.
+      attack_path: Invite a guest or export a board, then take the content elsewhere.
+      impact: Board content outside the collaboration group.
+    incidents: []
   t4:
     title: Unapproved connected workload
     impact: An app, agent or personal credential can act with authority beyond its intended workload.
+    description: An installed app, an AI agent or a personal API token acts with a member's full board access, beyond what
+      its job needs. Text in a board can also steer an agent that reads it.
     target: board
+    marker: app
     path: [actor-app, app-board]
+    stride: [Information disclosure, Elevation of privilege]
     attack:
     - id: T1550.001
       tactic: Lateral Movement
-    atlas: []
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Board text an agent reads can carry instructions.
+    - letter: M
+      why: Agents and API tokens inherit the full permissions of the member behind them.
+    pasta:
+      threat_analysis: Apps, agents and tokens read boards with a member's access, often across every workspace.
+      weakness: Unreviewed app installs, AI on in every workspace, and long-lived personal tokens.
+      attack_path: Install an app, steer an agent or reuse a token to read boards outside its purpose.
+      impact: Board content processed or exported beyond its approved use.
+    incidents: []
   t5:
     title: Work stored in the wrong tenant
     impact: A user can put work in an account or region outside the organization's approved boundary.
+    description: A user creates a separate monday.com account, or one hosted in another region, and moves company work there.
+      The organization's policies, retention and keys do not apply.
     target: board
+    marker: tenant
     path: [actor-tenant, tenant-board]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1537
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    ai_note: Which account holds the work is decided by account and network settings; no AI part sits on this path.
+    pasta:
+      threat_analysis: Personal or shadow accounts sit outside every control the company set.
+      weakness: No network tenant restriction and no pinned hosting region.
+      attack_path: Sign up for another account and copy boards into it.
+      impact: Company data outside the governed account.
+    incidents: []
 controls:
   '1.1':
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Assigned users sign in through the IdP, so its MFA and offboarding apply.
     basis: SAML federation provides a corporate sign-in route for assigned users.
     d3fend:
     - id: D3-APA
+      fit: Closest fit for routing sign-in through one IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/360000460605-SAML-Single-Sign-on
       configuration: Record trusted IdP, target account and configured login audience.
@@ -116,9 +216,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Login restrictions remove password and other routes around SSO for the covered population.
     basis: Login restrictions limit alternative sign-in methods for the covered population.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/360000460605-SAML-Single-Sign-on
       configuration: Review the selected mode and named guest or emergency exceptions.
@@ -131,9 +234,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Encrypted SAML assertions keep identity details unreadable in transit.
     basis: Certificate-based SAML assertion encryption protects assertion contents in transit between the IdP and monday.com.
     d3fend:
-    - id: D3-APA
+    - id: D3-MENCR
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/360000461565-Custom-SAML-2-0
       configuration: Review the configured encryption certificate, expiry and IdP encryption requirement without assertion
@@ -147,9 +253,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Google sign-in limited to approved Workspace domains blocks personal Google accounts.
     basis: Google SSO can limit sign-in to approved Google Workspace domains under the selected login mode.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/360000810329-Google-Single-Sign-On
       configuration: Review approved domains, requirement and any alternate login paths.
@@ -162,9 +271,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A second factor on local sign-ins stops a reused password alone.
     basis: Native 2FA can require an additional factor on supported local sign-in routes.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/360000787745-Two-Factor-Authentication
       configuration: Record who is required to enroll and which identities authenticate at a separate provider.
@@ -177,9 +289,12 @@ controls:
     at: [user]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Invitation and approved-domain rules keep outsiders from joining as members.
     basis: Invitation and approved-domain policies constrain who can join an account.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/115005319589-Restrict-who-can-join-your-account
       configuration: Review allowed domains, invite authority and external users with the account owner.
@@ -192,9 +307,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Idle and absolute timeouts end sessions an attacker might reuse.
     basis: Idle and absolute session durations govern different expiry conditions.
     d3fend:
-    - id: D3-APA
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/4410500266514-How-to-set-a-session-duration-on-your-account
       configuration: Record both durations and whether either is unlimited.
@@ -207,9 +325,12 @@ controls:
     at: [user]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reviewing who holds admin keeps that group small.
     basis: User kind provides account-level evidence of a selected user's administrative assignment.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.monday.com/api-reference/reference/users
       configuration: Compare the identified user's current kind with their approved ordinary member assignment in the named
@@ -224,9 +345,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: IP allow lists refuse covered access from other networks.
     basis: Account IP restrictions narrow the sources for covered access routes.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/360020408039-How-to-set-up-IP-restrictions-on-an-account
       configuration: Record configured ranges, exemptions and actual company egress.
@@ -239,9 +363,13 @@ controls:
     at: [admin]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Panic mode suspends the account, admins included, while you contain a compromise.
     basis: Panic mode can suspend account access including administrator access during an incident.
     d3fend:
-    - id: D3-APA
+    - id: D3-AL
+      fit: 'Closest fit: it suspends every account''s access at once.'
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/360003250699-The-Panic-Button
       configuration: Document the authorized incident owner, eligible account and vendor-assisted recovery route.
@@ -255,9 +383,13 @@ controls:
     at: [tenant]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Customer-managed keys keep the governed account's data under your control.
     basis: Guardian adds tenant-level encryption and optional customer-managed key authority for eligible accounts.
     d3fend:
-    - id: D3-APA
+    - id: D3-FE
+      fit: 'Closest fit: account data is encrypted under keys the customer can control.'
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/25276756886674-Guardian-add-on
       configuration: Review contracted Guardian features, selected key mode and key ownership.
@@ -270,9 +402,14 @@ controls:
     at: [tenant]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: A pinned region and network tenant restrictions stop work landing in other accounts.
     basis: Hosting-region selection and network tenant restrictions address distinct account boundaries.
     d3fend:
     - id: D3-APA
+    - id: D3-OTF
+      fit: 'Closest fit: the network refuses sign-ins to monday.com accounts other than yours.'
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/8491691268754-Tenant-level-restrictions
       configuration: Record assigned hosting region and allowed monday.com accounts on corporate egress.
@@ -285,9 +422,12 @@ controls:
     at: [sharing]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Private workspaces and boards keep content to members who need it.
     basis: Workspace and board visibility determine which members can discover work.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.monday.com/api-reference/reference/boards
       configuration: Review workspace type and membership. For a selected sensitive board check its board_kind against a private
@@ -302,9 +442,12 @@ controls:
     at: [sharing]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Guests get limited rights and are reconciled with board invitations.
     basis: A guest account type is distinct from an ordinary member's authority and must be reconciled with board invitations.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.monday.com/api-reference/reference/users
       configuration: Compare the selected external user's kind with the approved guest assignment in this account.
@@ -318,9 +461,12 @@ controls:
     at: [app]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Reviewing installed apps and their permissions removes access apps no longer need.
     basis: Reviewing installed apps and their permissions limits standing delegated access.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developer.monday.com/api-reference/reference/app-installs
       configuration: Compare installed apps, owners, grants and active dependencies with the approved register.
@@ -336,9 +482,12 @@ controls:
     at: [app]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: AI limited by role and workspace keeps agents away from sensitive boards.
     basis: AI permissions and governance settings control eligible features and agent use.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/30934592475410-AI-Permissions-and-Governance
       configuration: Review enabled capabilities, eligible roles and permitted agent actions.
@@ -351,9 +500,12 @@ controls:
     at: [app]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Restricting personal tokens limits code acting with a user's full permissions.
     basis: A personal API token acts with its issuing user's permissions.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.monday.com/api-reference/docs/authentication
       configuration: Review token issuance authority, owner and current account role without credential values.
@@ -366,8 +518,13 @@ controls:
     at: [admin]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: The audit log shows admin and security setting changes for review.
     basis: The account audit feed exposes dated account actions for review.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: administrative account activity is reviewed from the audit log.'
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/4406042650002-Audit-Log-API
       configuration: Review Enterprise audit entitlement, account and review interval.
@@ -381,9 +538,12 @@ controls:
     at: [board]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Export limited to chosen roles keeps most members from bulk-moving board data.
     basis: Export permissions limit which roles can move board information through covered export features.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.monday.com/hc/en-us/articles/360019222479-Permissions-on-monday-com
       configuration: Review the role allowed to export and distinguish account export from individual board export.

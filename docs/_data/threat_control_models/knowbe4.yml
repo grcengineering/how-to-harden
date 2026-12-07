@@ -1,94 +1,160 @@
+ai_components: false
+sources: {}
 scope: KnowBe4 KSAT account sign-in, delegated administration, campaign reporting and audit review.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against KnowBe4, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Workspace administration and KSAT account settings have different scopes. Campaign review uses metadata only.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: KSAT user or provisioning integration
+    label: User or integration
+    sub: Person or provisioning
     kind: actor
     zone: Caller
   boundary-1:
-    label: KSAT account permissions
+    label: Account permissions
+    sub: SAML, MFA, admin roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Training administration
+    label: Training admin
+    sub: Users, groups, campaigns
     kind: asset
     zone: Product
   boundary-2:
-    label: Reporting settings and permissions
+    label: Reporting settings
+    sub: Hidden campaigns, access
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Campaign results
+    sub: Phish-prone results
     kind: asset
     zone: Product
   boundary-3:
-    label: KSAT integration grants
+    label: Integration grants
+    sub: Reporting API setting
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Directory and reporting metadata
+    label: Directory metadata
+    sub: Users, groups, results
     kind: asset
     zone: Product
   entry-1:
     label: User identity
+    sub: Console sign-in
     kind: entry
     zone: Control boundary
   entry-2:
     label: Campaign owner
+    sub: Runs phishing tests
     kind: entry
     zone: Control boundary
   entry-3:
     label: Integration identity
+    sub: Reporting API token
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, runs campaign]
+  reach-2: [boundary-2, asset-2, reports on]
+  cross-3: [actor, entry-3, calls API]
+  reach-3: [boundary-3, asset-3, reads]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, governed by]
+  apply-3: [entry-3, boundary-3, allowed by]
 threats:
   t1:
     title: Account access exceeds approved privileges
     impact: An unintended account or administrator can view or alter restricted training administration.
+    description: A password-only console login, an admin who can bypass SAML, or a user given full admin instead of a scoped
+      security role can change training, phishing campaigns and user groups.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A security awareness console lists every employee and can send them email that looks like a trusted
+        test.
+      weakness: Password sign-in left on, admin SAML bypass, and broad direct admin grants.
+      attack_path: Take over an admin login, then change groups, campaigns or roles.
+      impact: Misuse of the phishing platform and exposure of the employee directory.
+    incidents: []
   t2:
     title: Training results reach an unintended audience
     impact: Identifiable training results can be retained or shared beyond the approved audience.
+    description: Per-person phishing and training results are kept in reports or shared with people who have no need to see
+      who clicked.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A list of who clicks phishing tests is a ready-made target list for real phishing.
+      weakness: Results visible to broad roles, and campaigns kept in reports with no review.
+      attack_path: Use a reporting role or export to read named results.
+      impact: Employees singled out for real phishing, and privacy harm.
+    incidents: []
   t3:
     title: A retained integration can access account records
     impact: An obsolete grant can continue to expose training or user metadata.
+    description: A reporting API token or provisioning grant that nobody uses any more keeps working and can read user and
+      training records.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing, Information disclosure]
     attack:
+    - id: T1552.001
+      tactic: Credential Access
     - id: T1550.001
       tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Old API tokens sit in scripts and BI tools long after the project ends.
+      weakness: The reporting integration left on with tokens that are never retired.
+      attack_path: Find an old token and call the reporting API.
+      impact: Bulk read of the employee directory and results.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML sign-in with password login and admin bypass off sends every login through the IdP.
     basis: SAML enablement, password sign-in and administrator bypass are separate settings.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it moves console sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/12769050560403-KnowBe4-Console-Account-Settings-Account-Integrations
       configuration: From the KSAT owner's Account Integrations SAML checkboxes from one account, retain only saml_enabled,
@@ -105,9 +171,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: MFA on local and federated logins stops a password alone from opening the console.
     basis: Local authentication and federated authentication have separate MFA policy owners.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/12731036715411-KnowBe4-Console-Account-Settings-User-Management
       configuration: From the KSAT owner’s MFA requirement for the applicable administrator and user populations, retain only
@@ -124,9 +193,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Security roles give delegates only the console areas they need.
     basis: Security roles delegate selected permissions through groups.
     d3fend:
     - id: D3-APA
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/115015389767-Security-Roles-Guide
       configuration: From the assigned group aliases for one KSAT security role as captured by its administrator, retain only
@@ -142,9 +215,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Few direct admins means fewer accounts that can change the whole console.
     basis: Direct administrator assignment grants broad console authority.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/205015187-Assign-and-Remove-Admin-Functions-from-a-User
       configuration: From the account owner's complete list of users with the Admin function enabled, retain only admin_users.
@@ -161,8 +237,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Hidden campaigns drop out of reports, so fewer people see those results.
     basis: Hiding a campaign from reporting changes reporting inclusion. It does not anonymize results.
     d3fend: []
+    d3fend_note: D3FEND has no technique for removing records from a product's reports.
+    public_use: []
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/360000440548-Hide-a-Phishing-Campaign-from-Reports
       configuration: The owner reviews the campaign owner's authorization record for audience, results visibility and reporting
@@ -177,8 +257,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: The reporting integration is off unless needed, so old tokens have nothing to call.
     basis: The account setting controls availability of the reporting integration.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: the account setting decides whether API access is allowed at all.'
+    public_use: []
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/12769050560403-KnowBe4-Console-Account-Settings-Account-Integrations
       configuration: From the Reporting API enablement setting from the KSAT account's Account Integrations page, without
@@ -194,8 +279,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: The audit log shows admin changes to roles, sign-in settings and campaigns.
     basis: The account audit log exposes a bounded administrative event history.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: reviewing admin events looks for account actions outside normal duties.'
+    public_use: []
     monitoring:
       source: https://support.knowbe4.com/hc/en-us/articles/23542330166163-KnowBe4-Audit-Log-Overview
       configuration: From the deduplicated count for one complete KSAT Audit Log interval independently reconciled to known

@@ -1,75 +1,156 @@
+ai_components: true
+sources:
+  hf-space-secrets:
+    title: Space secrets leak disclosure
+    date: May 2024
+    by: Hugging Face
+    url: https://huggingface.co/blog/space-secrets-disclosure
+  register-hf-tokens:
+    title: Exposed Hugging Face API tokens offered full access to Meta's Llama 2
+    date: Dec 2023
+    by: The Register
+    url: https://www.theregister.com/2023/12/04/exposed_hugging_face_api_tokens/
 scope: Paid Hugging Face Hub organization namespace, token admission, individual repository visibility and organization audit
   events.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Hugging Face, so no campaign badge shows.
+- PHANTOM-B has no ids, so each AI threat lists its letters with a line on why. The AI parts here are the models and datasets
+  the organization hosts.
 - SSO method, external collaborator exceptions and plan entitlement determine scope. Account tokens and SSH keys have their
   own authorization lifecycle.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside the approved organization
+    label: Outside identity
+    sub: User, token or SSH key
     kind: actor
     zone: Caller
   boundary-1:
-    label: Namespace sign-in and token policy
+    label: Namespace access
+    sub: SSO, token policy
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Organization resources
+    label: Organization
+    sub: Repos, members, settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Visibility and organization audit trail
+    label: Visibility and audit
+    sub: Private repos, audit log
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Model, dataset or Space repository
+    label: Repository
+    sub: Model, dataset or Space
     kind: asset
     zone: Product
   entry-1:
-    label: Hub identity or access token
+    label: Hub identity or token
+    sub: Login, token, SSH key
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Repository configuration change
+    label: Repository change
+    sub: Visibility or files
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, authenticates]
+  reach-1: [boundary-1, asset-1, acts in]
+  cross-2: [actor, entry-2, changes repo]
+  reach-2: [boundary-2, asset-2, exposes]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, limited by]
 threats:
   t1:
     title: An unapproved identity can exercise namespace permissions
     impact: An existing cloud account may retain access outside the approved sign-in boundary.
+    description: A leaked classic or broad write token, or a member who skips organization SSO, reaches the organization's
+      repositories and can read private models or push changed weights and data.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
-    atlas: []
+      tactic: Initial Access
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas:
+    - id: AML.T0012
+      tactic: Initial Access
+    - id: AML.T0055
+      tactic: Credential Access
+    - id: AML.T0010.003
+      tactic: Initial Access
+    phantom_b:
+    - letter: T
+      why: Write access lets an attacker alter models and datasets others download.
+    - letter: M
+      why: Classic broad tokens work across every repository the user can reach.
+    pasta:
+      threat_analysis: Hub tokens leak in public code and Spaces, and write access to popular models reaches every downstream
+        user.
+      weakness: Classic read and write tokens admitted by the organization, and no SSO enforcement.
+      attack_path: Find a token in public code or a compromised Space, then read or push to the organization's repositories.
+      impact: Stolen private models or poisoned models and datasets.
+    incidents:
+    - source: register-hf-tokens
+      summary: Lasso Security found over 1,500 exposed Hub tokens, 655 with write access, reaching 723 organizations including
+        Meta, EleutherAI and BigScience.
+    - source: hf-space-secrets
+      summary: Hugging Face detected unauthorized access to Spaces secrets, revoked the Hub tokens among them and moved users
+        to fine-grained tokens.
   t2:
     title: Sensitive repository material is exposed without timely detection
     impact: A reader outside the intended audience could obtain information from an exposed repository.
+    description: A sensitive model, dataset or Space is public, or made public by mistake, and copies are downloaded before
+      anyone notices the change.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
     attack:
     - id: T1213
       tactic: Collection
-    atlas: []
+    - id: T1213.003
+      tactic: Collection
+    atlas:
+    - id: AML.T0007
+      tactic: Discovery
+    - id: AML.T0035
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Visibility is set per repository, and public defaults expose new uploads.
+    pasta:
+      threat_analysis: Private models and datasets are valuable to competitors and attackers studying a target's AI.
+      weakness: Public-by-default repositories and no alerting on visibility changes.
+      attack_path: Search the Hub for the organization's public repositories and download them.
+      impact: Proprietary models, training data or Space code disclosed for good.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members must pass the organization IdP, with its MFA, before acting in the namespace.
     basis: Enforcement narrows which sign-in paths can reach the protected namespace.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://huggingface.co/docs/hub/security-sso-basic
       configuration: From the organization’s enforced Basic SSO setting on a Basic SSO deployment, retain only basic_sso_enforced.
@@ -86,9 +167,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only approved fine-grained tokens are admitted, so leaked classic or broad tokens stop working on the organization.
     basis: Token admission restricts access by otherwise eligible member tokens.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://huggingface.co/docs/hub/enterprise-tokens-management
       configuration: From the organization’s Require administrator approval token policy selection, retain only require_token_approval.
@@ -105,9 +189,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Private repositories cannot be discovered or downloaded by people outside the organization.
     basis: Private visibility limits public discovery and access to the repository.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://huggingface.co/docs/hub/repositories-settings
       configuration: From the individual repository’s visibility setting for its declared Hub namespace and repository type,
@@ -124,8 +211,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Exported audit events show visibility, token and SSO changes for timely review.
     basis: Retained audit events can identify unexpected repository or token changes.
-    d3fend: []
+    d3fend:
+    - id: D3-AZET
+      fit: 'Closest fit: review looks for unexpected visibility and access changes.'
+    public_use: []
     monitoring:
       source: https://huggingface.co/docs/hub/en/audit-logs
       configuration: From a complete filtered organization audit export for a known security event class within a closed interval,

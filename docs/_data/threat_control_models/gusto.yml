@@ -1,113 +1,198 @@
+ai_components: false
+sources: {}
 scope: Gusto company administration, app integrations, payroll permissions, tax documents and payroll change history.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Gusto, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Confirm the company and plan. Custom admin availability varies. App Integrations credentials and Embedded Payroll capabilities
   have different purposes. No payroll amounts or documents enter these checks.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Person or app outside the approved payroll audience
+    label: Outside person or app
+    sub: Not approved for payroll
     kind: actor
     zone: Caller
   boundary-1:
-    label: Account verification and admin roles
+    label: Sign-in and roles
+    sub: 2-step, admin roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Company administration
+    label: Company admin
+    sub: Settings and users
     kind: asset
     zone: Product
   boundary-2:
-    label: Grant, API version and receiver policy
+    label: Integration policy
+    sub: Scopes, webhooks
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Company integration
+    sub: Partner app access
     kind: asset
     zone: Product
   boundary-3:
-    label: Company and role permissions
+    label: Payroll permissions
+    sub: Pay and document rights
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Payroll and tax records
+    label: Payroll and tax data
+    sub: Pay runs, tax forms
     kind: asset
     zone: Product
   boundary-4:
-    label: Payroll history review
+    label: Payroll history
+    sub: Change review
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Change evidence
+    sub: Who changed what
     kind: asset
     zone: Product
   entry-1:
     label: Company sign-in
+    sub: Password or passkey
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Partner authorization or delivery
+    label: Partner app
+    sub: OAuth grant, webhooks
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Payroll or document request
+    label: Payroll request
+    sub: Run pay, open documents
     kind: entry
     zone: Control boundary
   entry-4:
     label: Payroll change
+    sub: Pay or deposit edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, syncs data]
+  cross-3: [actor, entry-3, requests]
+  reach-3: [boundary-3, asset-3, exposes]
+  cross-4: [actor, entry-4, edits payroll]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, reviewed in]
 threats:
   t1:
     title: An unintended admin reaches payroll
     impact: Excess authority or an unverified sign-in can expose payroll administration.
+    description: A phished admin password without two-step verification, or an extra full admin, reaches company administration.
+      That account can change bank details, add admins and run payroll.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Payroll admin access leads straight to money and employee tax data.
+      weakness: Two-step verification not required, and too many full admins.
+      attack_path: Phish an admin login, then change payroll or add another admin.
+      impact: Diverted pay and exposed employee records.
+    incidents: []
   t2:
     title: A partner operates outside its approved integration boundary
     impact: An excessive grant or an untrusted delivery can change which payroll information a partner processes.
+    description: A partner app holds more OAuth scopes than it needs, or one grant reaches several companies. Forged or repeated
+      webhook deliveries can also make the receiver act on false events.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1199
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A payroll integration token can read data for every employee.
+      weakness: Broad scopes, multi-company grants and unverified webhooks.
+      attack_path: Use a stolen partner token, or send forged webhooks to the receiver.
+      impact: Payroll data read or processed outside the partner's purpose.
+    incidents: []
   t3:
     title: Restricted payroll information reaches an unintended recipient
     impact: Excess payroll or document rights expose confidential employment records.
+    description: A manager or admin with full payroll and document rights opens tax forms, pay stubs or offer letters they
+      do not need. A compromised account with those rights exposes them all.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Payroll records hold tax IDs, salaries and bank details.
+      weakness: Payroll and document permissions granted with admin roles by default.
+      attack_path: Use an over-permissioned account to view or download employee documents.
+      impact: Identity theft and privacy harm for employees.
+    incidents: []
   t4:
     title: An unexpected payroll change is missed
     impact: Unreconciled changes may persist until a payment or later review.
+    description: A pay rate, bank account or tax setting is changed and nobody checks payroll history before the next run.
+      The change takes effect in the payment.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1565.001
+      tactic: Impact
+    - id: T1657
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Changing direct deposit details is a common way to steal pay.
+      weakness: Payroll history is not reconciled with approved changes.
+      attack_path: Change deposit details through a compromised account before payroll runs.
+      impact: Pay sent to the wrong account.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A stolen password alone cannot complete sign-in.
     basis: Two-step verification protects password sign-in and initial passkey setup.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://support.gusto.com/article/106622317100000/set-up-manage-and-troubleshoot-2-step-verification
       configuration: Identity owner records the permitted sign-in routes, enrolled methods and recovery governance without
@@ -121,9 +206,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Fewer full admins means fewer accounts that can change payroll or add users.
     basis: Company admin roles determine who can change payroll and administer other accounts.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.gusto.com/article/114138050100000/manage-roles-and-permissions-in-gusto-for-primary-admins
       configuration: Primary admin records the role for one designated administrator and its approved company and plan.
@@ -137,8 +225,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Partner apps get only the scopes approved for their purpose.
     basis: Approved OAuth scopes restrict a partner application's accessible functions.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: approved scopes set what the app may call. D3FEND has no OAuth scope technique.'
+    public_use: []
     monitoring:
       source: https://docs.gusto.com/app-integrations/reference/get-v1-token-info
       configuration: 'Partner owner compares the scope names returned by token info for one approved grant, company and app.
@@ -153,9 +246,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A recorded API version and retirement date keep an integration from changing behavior unnoticed.
     basis: Recording the selected version and its retirement schedule prevents unnoticed loss of an integration's supported
       behavior.
     d3fend: []
+    d3fend_note: D3FEND has no technique for tracking API versions or their retirement.
+    public_use: []
     monitoring:
       source: https://docs.gusto.com/app-integrations/docs/api-versioning
       configuration: Integration owner captures the explicit X-Gusto-API-Version request header for a previously successful
@@ -170,8 +267,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Strict access ties each grant to one company, so a token cannot reach others.
     basis: Strict access binds each grant to a single company.
-    d3fend: []
+    d3fend:
+    - id: D3-CTS
+      fit: 'Closest fit: each grant works for one company only.'
+    public_use: []
     monitoring:
       source: https://docs.gusto.com/app-integrations/docs/strict-access
       configuration: Partner custodian records only resource_type and pseudonymized resource_uuid from the selected strict
@@ -186,8 +288,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The receiver verifies each webhook and ignores repeated deliveries.
     basis: Receiver verification and duplicate handling protect processing of repeated notifications.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://docs.gusto.com/app-integrations/docs/webhooks
       configuration: Receiver owner records subscription identity, verification configuration and the application's replay-handling
@@ -202,9 +308,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Payroll rights go only to named people, so fewer accounts can see pay data.
     basis: Limiting payroll permissions and requiring applicable approvals constrain payroll changes.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.gusto.com/article/114138050100000/manage-roles-and-permissions-in-gusto-for-primary-admins
       configuration: Payroll owner records the selected custom role's Run payroll permission, applicable population and approval
@@ -219,9 +328,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Document access within each role covers only the records the job needs.
     basis: Document access within an admin role determines which workforce records may be viewed or edited.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.gusto.com/article/114138050100000/manage-roles-and-permissions-in-gusto-for-primary-admins
       configuration: Primary admin compares one custom role's Documents permission with its permitted population and purpose.
@@ -235,8 +347,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Payroll history shows recorded changes for review before the next run.
     basis: Payroll history makes certain recorded payroll changes available for review.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: recorded payroll changes are compared with approved changes.'
+    public_use: []
     monitoring:
       source: https://support.gusto.com/article/102787011100000/view-employee-or-contractor-pay-history-for-admins
       configuration: Payroll reviewer records company, covered run and expected history scope and review owner.

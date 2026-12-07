@@ -1,115 +1,198 @@
+ai_components: false
+sources: {}
 scope: Heap workspace identity, project permissions, governed definitions and SDK collection boundaries.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Heap, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Mandatory SAML covers non-Admins. Project permissions do not establish independent environment isolation. SDK capture and
   proxy controls apply to specific releases.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Analytics identity or instrumented client outside its approval
+    label: Out-of-scope identity
+    sub: Teammate, client, script
     kind: actor
     zone: Caller
   boundary-1:
-    label: SAML and mandatory factors
+    label: Sign-in policy
+    sub: SAML SSO, mandatory 2FA
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Analytics session
+    sub: Dashboards and reports
     kind: asset
     zone: Product
   boundary-2:
-    label: Workspace and project permissions
+    label: Roles and projects
+    sub: Role, project access
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Project analytics
+    sub: Events, users, exports
     kind: asset
     zone: Product
   boundary-3:
-    label: Verification and editor privileges
+    label: Definition governance
+    sub: Admin and Architect only
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Governed labels
+    sub: Verified event labels
     kind: asset
     zone: Product
   boundary-4:
-    label: SDK privacy and ingest settings
+    label: SDK privacy settings
+    sub: Text capture, ingest URL
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Collection pipeline
+    sub: Events sent to Heap
     kind: asset
     zone: Product
   entry-1:
     label: Workspace sign-in
+    sub: Password or SSO
     kind: entry
     zone: Control boundary
   entry-2:
     label: Teammate assignment
+    sub: Role or project grant
     kind: entry
     zone: Control boundary
   entry-3:
     label: Definition revision
+    sub: Edit to a label
     kind: entry
     zone: Control boundary
   entry-4:
     label: Instrumented release
+    sub: Web, mobile, native SDK
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, gets assigned]
+  reach-2: [boundary-2, asset-2, reads]
+  cross-3: [actor, entry-3, edits]
+  reach-3: [boundary-3, asset-3, changes]
+  cross-4: [actor, entry-4, sends events]
+  reach-4: [boundary-4, asset-4, ingests]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, gated by]
+  apply-4: [entry-4, boundary-4, filtered by]
 threats:
   t1:
     title: A sign-in uses an unintended route
     impact: Workspace analytics are accessible outside the approved sign-in policy.
+    description: A stolen, reused or phished password opens a Heap session outside SSO, or an Admin signs in without a second
+      factor.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Heap holds product usage data tied to real users, so its logins are reused-password targets.
+      weakness: Admins exempt from mandatory SSO and 2FA not enforced for everyone.
+      attack_path: Replay a breached password against a local login and open the workspace.
+      impact: Access to user-level analytics and workspace settings.
+    incidents: []
   t2:
     title: A teammate retains excess project privileges
     impact: Sensitive analysis or administration exceeds approved duties.
+    description: A teammate keeps Admin or broad project access after a role change, so a compromised account can read every
+      project, export data or change users and SSO.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers and insiders look for accounts that reach the most data with the least scrutiny.
+      weakness: Admin and Architect roles handed out widely and project access never reviewed.
+      attack_path: Use an over-privileged account to open other projects and export analytics.
+      impact: Exposure of user behavior data across projects.
+    incidents: []
   t3:
     title: An unreviewed definition changes analysis
     impact: Metrics can reflect unapproved label changes.
+    description: Someone without the right role edits a verified event or label definition, so dashboards and decisions quietly
+      rest on changed data.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Tampering]
+    attack:
+    - id: T1565.001
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Changing a metric definition is a low-noise way to mislead decisions.
+      weakness: Verification and editing rights held by more people than the data owners.
+      attack_path: Edit a verified label so it matches different events.
+      impact: Wrong metrics drive product and business decisions.
+    incidents: []
   t4:
     title: A client sends unintended telemetry
     impact: Text or analytics egress exceeds the release policy.
+    description: An app release autocaptures interaction text, accessibility labels or page titles holding personal data,
+      or sends events straight to Heap where nobody can inspect the payload.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1119
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Autocapture collects screen text by default, which can include personal or regulated data.
+      weakness: Text capture left on in native SDKs and no first-party proxy to inspect what is sent.
+      attack_path: Ship a release whose defaults send sensitive screen text to Heap.
+      impact: Personal data stored with a third party beyond the release policy.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Non-Admins must sign in through the IdP, where MFA and offboarding apply.
     basis: Heap makes SSO mandatory for non-Admins when enabled.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets SSO as the required sign-in path. D3FEND has no federation technique.'
+    public_use: []
     monitoring:
       source: https://help.heap.io/hc/en-us/articles/37271982657425-SAML-SSO-Integration-Guide
       configuration: A workspace Admin reviews SAML enablement and the separate Admin recovery population. Compare the minimized
@@ -124,9 +207,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A stolen password alone no longer opens a session for any user covered by the policy.
     basis: The domain mandatory 2FA policy can distinguish Admin-only enforcement from all users.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.heap.io/hc/en-us/articles/37271997621777-2FA
       configuration: An Admin normalizes the selected mandatory population to all_users or admins for an enabled domain policy.
@@ -142,9 +228,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Read-only by default and few Architects or Admins limit what one account can change.
     basis: Built-in roles give different analytics and administrative rights.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.heap.io/hc/en-us/articles/37271998011665-Teammates-Permissions
       configuration: A workspace Admin reads the built-in role of one selected teammate. Review custom permissions separately.
@@ -160,9 +249,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Per-project permissions keep teammates out of projects they do not need.
     basis: Heap documents per-project team permissions. They determine project access for team members.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.heap.io/hc/en-us/articles/37271986348817-Manage-Project-Access-Permissions
       configuration: The project owner reviews the team-to-project permission matrix and separately establishes which environments
@@ -177,9 +269,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Few Admins means few accounts that can manage users, projects and SSO.
     basis: The Admin role can manage users, projects and SSO.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.heap.io/hc/en-us/articles/37271998011665-Teammates-Permissions
       configuration: An independent workspace reviewer reconciles the complete Admin list, inherited membership and individual
@@ -193,8 +288,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only Admins and Architects can change verified labels.
     basis: Only Admins and Architects can change verified labels.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it restricts which roles can edit governed definitions.'
+    public_use: []
     monitoring:
       source: https://help.heap.io/hc/en-us/articles/37271986796433-Event-property-and-segment-verification
       configuration: The data steward captures the verification state for one governed labeled event under an alias. Compare
@@ -210,8 +310,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Turning off text, accessibility label and page title capture stops that content from being sent.
     basis: Separate SDK options disable interaction text, accessibility labels and page titles for supported platforms.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: the SDK drops sensitive fields before events leave the app.'
+    public_use: []
     monitoring:
       source: https://developers.heap.io/docs/hide-sensitive-data
       configuration: The mobile release owner reviews explicit options from the same supported native SDK release and build.
@@ -228,8 +333,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A first-party proxy lets you inspect and log what each release actually sends.
     basis: The HeapJS ingestServer option selects the proxy destination.
-    d3fend: []
+    d3fend:
+    - id: D3-PBWSAM
+      fit: 'Closest fit: ingest passes through a proxy you operate before reaching Heap.'
+    public_use: []
     monitoring:
       source: https://developers.heap.io/docs/setup-proxy-for-heap
       configuration: The web release owner compares the configured origin in the release to the preapproved proxy origin.

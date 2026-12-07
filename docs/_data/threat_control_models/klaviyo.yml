@@ -1,162 +1,304 @@
+ai_components: true
+sources:
+  klaviyo-2022:
+    title: Klaviyo security incident
+    date: Aug 2022
+    by: Klaviyo
+    url: https://klaviyo.com/blog/august-2022-security-incident
 scope: Klaviyo account and organization roles, private integrations, remote MCP clients, profile access and sending identity.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Klaviyo, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 - Organization and account roles are distinct. Account editions, custom-role availability, client configuration and sending
   traffic class must match the evidence.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside its approved marketing role
+    label: Unapproved principal
+    sub: User, app or outsider
     kind: actor
     zone: Caller
   boundary-1:
-    label: SSO and role assignment
+    label: SSO and roles
+    sub: SSO, MFA, account roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Klaviyo administrative access
+    label: Klaviyo admin access
+    sub: Account and org settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Private key and webhook subscription
+    label: Key and webhook scope
+    sub: Key scopes, topics
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Workspace integration access
+    label: Integration access
+    sub: API reads and writes
     kind: asset
     zone: Product
   boundary-3:
-    label: Remote MCP client tool restrictions
+    label: MCP tool limits
+    sub: Read-only, no UGC tools
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Agent-mediated account actions
+    label: Agent actions
+    sub: Assistant API actions
     kind: asset
     zone: Product
   boundary-4:
-    label: Export-capable account role
+    label: Export role
+    sub: Role with export right
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Subscriber profile data
+    label: Subscriber profiles
+    sub: Lists and segments
     kind: asset
     zone: Product
   boundary-5:
-    label: Activity log coverage
+    label: Activity log
+    sub: Account activity log
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Security review evidence
+    label: Review evidence
+    sub: Reviewed changes
     kind: asset
     zone: Product
   boundary-6:
-    label: Sender authentication configuration
+    label: Sender authentication
+    sub: SPF, DKIM, DMARC
     kind: boundary
     zone: Control boundary
   asset-6:
-    label: Trust in the sending domain
+    label: Sending domain trust
+    sub: Branded sending domain
     kind: asset
     zone: Product
   entry-1:
     label: Workforce session
+    sub: Web sign-in
     kind: entry
     zone: Control boundary
   entry-2:
     label: Integration grant
+    sub: Private API key
     kind: entry
     zone: Control boundary
   entry-3:
     label: Tool-returned content
+    sub: MCP tool results
     kind: entry
     zone: Control boundary
   entry-4:
     label: User data request
+    sub: Export request
     kind: entry
     zone: Control boundary
   entry-5:
     label: Account change
+    sub: Settings or user change
     kind: entry
     zone: Control boundary
   entry-6:
-    label: Sending domain assignment
+    label: Sending domain
+    sub: Domain by send type
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  cross-6: [actor, entry-6]
-  reach-6: [boundary-6, asset-6]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
-  apply-6: [entry-6, boundary-6]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, reads and writes]
+  cross-3: [actor, entry-3, plants content]
+  reach-3: [boundary-3, asset-3, steers agent]
+  cross-4: [actor, entry-4, requests export]
+  reach-4: [boundary-4, asset-4, downloads]
+  cross-5: [actor, entry-5, changes account]
+  reach-5: [boundary-5, asset-5, records]
+  cross-6: [actor, entry-6, sends mail]
+  reach-6: [boundary-6, asset-6, signs mail]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, filtered by]
+  apply-4: [entry-4, boundary-4, allowed by]
+  apply-5: [entry-5, boundary-5, logged by]
+  apply-6: [entry-6, boundary-6, verified by]
 threats:
   t1:
     title: Excess workforce authority
     impact: A cloud account can retain a login exception or excessive organization privileges.
+    description: A phished password on a login exempt from SSO, or an organization role broader than needed, gives someone
+      admin reach across one or many linked Klaviyo accounts.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    ai_note: The threat is to workforce identity and roles, not to the AI assistant.
+    pasta:
+      threat_analysis: Klaviyo disclosed in 2022 that a phished employee login reached its internal support tools.
+      weakness: SSO exceptions, phishable factors and organization roles granted widely.
+      attack_path: Phish a login that skips SSO, then use its account or organization role.
+      impact: Control of campaigns, flows and subscriber data.
+    incidents:
+    - source: klaviyo-2022
+      summary: A Klaviyo employee's login was phished and used to reach internal support tools that could view customers'
+        accounts.
   t2:
     title: Overbroad integration scope
     impact: A connected application may have wider access or receive additional event classes.
+    description: A private API key with full scopes, or a webhook subscribed to more topics than needed, gives a connected
+      app far more data than its job requires.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: Key and webhook scope applies to any API caller, AI or not.
+    pasta:
+      threat_analysis: E-commerce stores connect many apps, and their keys leak from configs and partners.
+      weakness: Full-access private keys and webhooks with broad topics.
+      attack_path: Take a leaked key and call the API, or read events a webhook sends.
+      impact: Bulk subscriber data and account changes through one key.
+    incidents: []
   t3:
     title: Untrusted content influences a tool decision
     impact: User-generated material in a tool result can influence an assistant operating with marketing permissions.
+    description: Attacker-written text in a profile field, form or review comes back in an MCP tool result, and the assistant
+      follows it with the marketing permissions of the user who connected it.
     target: asset-3
+    marker: entry-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1213
+      tactic: Collection
     atlas:
     - id: AML.T0051.001
       tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Customer-authored text in tool results is read as instructions.
+    - letter: M
+      why: The assistant carries an Owner, Admin or Manager's permissions by default.
+    pasta:
+      threat_analysis: Anyone can submit a signup form or review, so planting text in Klaviyo data is easy.
+      weakness: Tools that return user-generated content, with write tools enabled.
+      attack_path: Plant instructions in a form field, then wait for an assistant to read it.
+      impact: Data sent out or campaigns changed by the assistant.
+    incidents: []
   t4:
     title: Unapproved export authority
     impact: A user can have permission to export subscriber data outside the approved stewardship group.
+    description: A user whose role includes export downloads whole lists or segments of names, emails and phone numbers outside
+      the approved stewardship group.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    ai_note: Export rights come from the user's role, whether or not an assistant is involved.
+    pasta:
+      threat_analysis: Subscriber lists are sold and reused for phishing, as the 2022 Klaviyo incident showed.
+      weakness: View and export or Edit granted to users who only need to view profiles.
+      attack_path: Use an export-capable role to download lists or segments.
+      impact: Customer PII disclosed and targeted phishing against subscribers.
+    incidents:
+    - source: klaviyo-2022
+      summary: The attacker downloaded list or segment data for 38 customer accounts, mostly crypto companies, including names,
+        emails and phone numbers.
   t5:
     title: Unreviewed account changes
     impact: An eligible account change may be absent from a review period.
+    description: A role change, new key or sending change happens in the account but falls outside what the activity log keeps
+      or what anyone reviews.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    - id: T1484
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    ai_note: Reviewing the activity log works the same whoever made the change.
+    pasta:
+      threat_analysis: Attackers add access quietly and rely on nobody reading the log.
+      weakness: Activity log reviewed rarely or not at all, with limited availability.
+      attack_path: Add a user or key while the change goes unreviewed.
+      impact: Persistent access and no evidence for investigation.
+    incidents: []
   t6:
     title: Unapproved sending identity
     impact: An inactive or incorrectly associated domain can undermine sender authentication for the intended traffic.
+    description: A branded sending domain that is inactive, wrongly assigned or missing SPF, DKIM or DMARC weakens mail authentication,
+      so look-alike or spoofed mail is easier to pass off.
     target: asset-6
+    marker: boundary-6
     path: [cross-6, apply-6, reach-6]
-    attack: []
+    stride: [Spoofing]
+    attack:
+    - id: T1684.002
+      tactic: Stealth
+    - id: T1584.001
+      tactic: Resource Development
     atlas: []
+    phantom_b: []
+    ai_note: Sender authentication is DNS and mail configuration with no AI part.
+    pasta:
+      threat_analysis: Marketing domains are trusted by subscribers, which makes them useful for phishing.
+      weakness: Sending domains without full authentication or with stale assignments.
+      attack_path: Send mail that spoofs the brand, or take over a lapsed domain.
+      impact: Phishing of subscribers and damage to deliverability.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through the IdP and its MFA, with exceptions kept to named accounts.
     basis: Klaviyo supports enforced SSO and exceptions for eligible accounts. MFA on the SSO route depends on the IdP.
     d3fend:
     - id: D3-APA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/9353860331035
       configuration: Record the enforcement flag and approved aliases of all exceptions. Review the IdP MFA requirement separately.
@@ -173,9 +315,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Account roles give each user only the capabilities their work needs.
     basis: Account-level static roles grant different capabilities within a single Klaviyo account.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/115005231648
       configuration: Capture the assigned static role for one account member. Exclude custom-role assignments from this comparison.
@@ -191,9 +336,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Organization roles that span linked accounts sit with a small group.
     basis: Organization roles span linked accounts and have a different scope from individual account roles.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/53645875708955
       configuration: For one organization member with a predefined role, record its displayed assignment. Compare the minimized
@@ -210,9 +358,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each private key holds only the API scopes its integration uses.
     basis: Private API keys have permissions for individual API scopes.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/7423954176283
       configuration: For one identified private key, retain aliases for its complete granted resource and access-level pairs.
@@ -229,10 +380,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Webhooks only send the topics a receiver needs.
     basis: The Webhooks API identifies the topics associated with a system webhook. A subscription and receiver verification
       are different controls.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.klaviyo.com/en/reference/webhooks
       configuration: Use an existing successful complete subscription read for one system webhook. Retain only aliases for
@@ -250,9 +404,15 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Read-only mode and turning off tools that return user-generated content keep planted text away from the assistant
+        and its writes.
     basis: The remote MCP server supports read-only and user-generated-content tool restrictions.
     d3fend:
     - id: D3-APA
+    - id: D3-CF
+      fit: 'Closest fit: tools that return user-generated content are removed from what the assistant sees.'
+    public_use: []
     monitoring:
       source: https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server
       configuration: Project the two documented booleans from one approved remote client's resolved configuration. Keep credentials
@@ -269,9 +429,15 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Only a few users hold a role that can export profiles, lists and segments.
     basis: For custom roles, the Profiles, lists and segments permission level governs export in that product area.
     d3fend:
     - id: D3-UAP
+    public_use:
+    - source: klaviyo-2022
+      company: Klaviyo
+      summary: After the 2022 incident, Klaviyo restricted its own employees' ability to download account data.
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/40493034144795
       configuration: Record the effective export capability of one eligible custom role from the documented permission hierarchy.
@@ -288,8 +454,13 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Authenticated, active branded domains let receivers reject mail that spoofs them.
     basis: Klaviyo assigns active branded domains by send type. A warming domain may coexist during a transition.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+      fit: 'Closest fit: DKIM signs each message so receivers can check its sender.'
+    public_use: []
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/115000357752
       configuration: For one specific send type outside a transition, retain its active domain as an approved opaque alias.
@@ -306,8 +477,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Activity log review surfaces covered account changes within the log's availability.
     basis: The activity log records supported account events within its documented availability.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: reviewing the log looks for account actions outside normal duties.'
+    public_use: []
     monitoring:
       source: https://help.klaviyo.com/hc/en-us/articles/44579125790747
       configuration: Use a complete retained view for one eligible event category and closed window. Retain its count only.

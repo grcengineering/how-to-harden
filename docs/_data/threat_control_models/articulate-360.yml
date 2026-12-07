@@ -1,73 +1,117 @@
+ai_components: false
+sources: {}
 scope: Articulate team sign-in and membership, and separately one Reach 360 training role.
 caveats:
 - Creators and admins use a team sign-in arrangement. Reach learner SSO and group scope have separate settings.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Articulate 360, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member outside the approved team or training assignment
+    label: Out-of-scope member
+    sub: Creator or trainer
     kind: actor
     zone: Caller
   boundary-1:
-    label: Team SSO and manager roster
+    label: Team SSO, roster
+    sub: Managed sign-in, review
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Authoring team
+    sub: Courses, team settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Training account role
+    label: Training role
+    sub: Reach 360 account role
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Training administration
+    label: Training admin
+    sub: Learners, reports
     kind: asset
     zone: Product
   entry-1:
     label: Team assignment
+    sub: Seat or manager role
     kind: entry
     zone: Control boundary
   entry-2:
     label: Reach identity
+    sub: Learner or admin user
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, is assigned]
+  reach-1: [boundary-1, asset-1, edits content]
+  cross-2: [actor, entry-2, signs in]
+  reach-2: [boundary-2, asset-2, manages]
+  apply-1: [entry-1, boundary-1, 'checks SSO, role']
+  apply-2: [entry-2, boundary-2, applies role]
 threats:
   t1:
     title: Unexpected creator or manager access
     impact: A valid team identity can retain authoring or administrative access after its assignment changes.
+    description: A creator or team manager who changed roles or left keeps a working sign-in outside managed SSO, and can
+      still edit courses or manage the team.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Leftover accounts are easy to reuse because nobody watches them.
+      weakness: Sign-in outside the IdP lifecycle and manager rights that are never reviewed.
+      attack_path: Sign in with a departed or reassigned member's account.
+      impact: Changed or leaked course content and team settings.
+    incidents: []
   t2:
     title: Training rights exceed the approved assignment
     impact: A training account can retain management privileges independently of its authoring team role.
+    description: A Reach 360 account keeps an admin or manager role after the person's training duties change. It can see
+      learner records and reports or change assignments.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Training platforms hold employee names, progress and compliance records.
+      weakness: Training roles managed apart from the authoring team and not reviewed.
+      attack_path: Use a stale admin role to read learner data or change training records.
+      impact: Exposure or tampering of employee training records.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Creators and admins sign in through the IdP, so its offboarding and MFA apply.
     basis: The vendor-assisted SSO setup covers creators and admins. Reach learners have a separate setup.
     d3fend:
     - id: D3-APA
+      fit: Closest fit for moving sign-in to the managed IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://www.articulatesupport.com/article/Articulate-360-Teams-Single-Sign-On
       configuration: Retain the team enrollment confirmation, verified organization domains and IdP assignments in the case.
@@ -80,9 +124,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Regular review removes creator seats and Manage or admin rights people no longer need.
     basis: Articulate distinguishes Create and Manage permissions. A creator can also have 360 Admin permission.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.articulatesupport.com/article/Articulate-360-Teams-Managing-People-Groups-and-Invites
       configuration: From one confirmed team member in People, retain the Create and 360 Admin permission states. Omit names,
@@ -99,9 +146,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reading back a named user's role confirms their training rights match the assignment.
     basis: An individual Reach user read returns a training role within one account.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.articulatesupport.com/article/Reach-360-Users-API
       configuration: Use an existing successful single-user response with the returned identity bound locally to the reviewed

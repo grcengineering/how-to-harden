@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Jamf Pro administration and macOS management profiles for enrolled, eligible devices.
 caveats:
 - Apple payload keys establish profile intent. Assignment, installation, encryption and compliance are different records.
@@ -5,89 +7,154 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Jamf Pro, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal or device outside the approved management scope
+    label: Out-of-scope principal
+    sub: Admin, API client, Mac
     kind: actor
     zone: Caller
   boundary-1:
-    label: Authentication and API privileges
+    label: Admin and API auth
+    sub: SSO, MFA, API roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Jamf Pro administration
+    sub: Fleet policies, scripts
     kind: asset
     zone: Product
   boundary-2:
-    label: Profile scope and eligibility
+    label: Profile scope
+    sub: Targets, eligibility
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Managed device baseline
+    label: Device baseline
+    sub: Passcode, FileVault, OS
     kind: asset
     zone: Product
   boundary-3:
-    label: Inventory freshness and audit completeness
+    label: Inventory and audit
+    sub: Freshness, change log
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Compliance evidence
+    sub: CIS reports, history
     kind: asset
     zone: Product
   entry-1:
-    label: Console or API identity
+    label: Console or API login
+    sub: Admin user, API client
     kind: entry
     zone: Control boundary
   entry-2:
-    label: macOS configuration or declaration
+    label: macOS profile
+    sub: Payload or declaration
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Baseline assessment and administrative changes
+    label: Assessment and changes
+    sub: CIS scan, admin edits
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, receives]
+  reach-2: [boundary-2, asset-2, enforces]
+  cross-3: [actor, entry-3, 'reports, changes']
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, logged by]
 threats:
   t1:
     title: An identity acquires unintended management authority
     impact: Accounts may alter fleet-wide configuration.
+    description: A phished admin, a local account outside SSO, or an API client with broad privileges gains Jamf Pro rights.
+      From there it can push scripts, policies and profiles to every managed Mac.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1072
+      tactic: Execution
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An MDM console runs code as root on the whole fleet, so it is a prized target.
+      weakness: Local admin accounts beside SSO, and API access through user accounts with wide rights.
+      attack_path: Take over an admin or API credential, then deploy a policy or script to all devices.
+      impact: Code execution and configuration control across every managed Mac.
+    incidents: []
   t2:
     title: A baseline is defined but has gaps in delivery
     impact: Devices can remain outside the password, encryption, firewall or update baseline.
+    description: Some Macs never receive the passcode, FileVault, firewall or update settings because they sit outside the
+      profile's scope or aren't eligible. A lost laptop stays unencrypted, or an unpatched one stays exploitable.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1005
+      tactic: Collection
+    - id: T1110.001
+      tactic: Credential Access
+    - id: T1068
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers look for the one device that missed the baseline.
+      weakness: Profiles scoped to smart groups that miss devices, and payloads that only request settings.
+      attack_path: Steal or reach an unencrypted or unpatched Mac and read its data or exploit a known flaw.
+      impact: Data exposure from lost devices and footholds through unpatched ones.
+    incidents: []
   t3:
     title: Stale inventory conceals drift
     impact: The reported baseline can overstate actual compliance.
+    description: Inventory that hasn't refreshed reports a Mac as compliant after its firewall or other setting was switched
+      off, and unreviewed admin changes hide who loosened a policy.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Weakening a device's defenses is easier when the console still shows it as compliant.
+      weakness: Stale inventory, compliance taken from profile intent, and change logs nobody reads.
+      attack_path: Turn off a device setting or loosen a policy and rely on old inventory to hide it.
+      impact: Compliance reports overstate the fleet's real state.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SSO with MFA and narrow console roles mean a stolen password is not enough and limit what any admin can change.
     basis: Console SSO and local administrative access have separate review boundaries.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.jamf.com/r/en-US/technical-articles/Jamf_Pro_Security_Recommendations
       configuration: Record the console's SSO configuration and approved fallback population; retain counts only.
@@ -100,9 +167,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: API clients carry only the API role privileges their integration needs, using expiring client credentials instead
+        of user accounts.
     basis: API roles define the privileges available to a Jamf Pro API client.
     d3fend:
     - id: D3-UAP
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://developer.jamf.com/jamf-pro/docs/client-credentials
       configuration: Capture the selected client's role aliases and compare the complete assigned set; exclude secrets and
@@ -119,8 +191,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A minimum passcode makes a lost Mac harder to unlock by guessing.
     basis: The Apple passcode payload defines minimum length for the managed policy.
-    d3fend: []
+    d3fend:
+    - id: D3-SPP
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/apple/device-management/release/mdm/profiles/com.apple.mobiledevice.passwordpolicy.yaml
       configuration: Capture minLength from the eligible macOS payload in the Jamf profile. Compare the minimized capture
@@ -136,8 +212,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: FileVault encrypts the disk so a lost or stolen Mac does not expose its data.
     basis: The macOS FileVault payload requests disk encryption on eligible devices.
-    d3fend: []
+    d3fend:
+    - id: D3-DENCR
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/apple/device-management/release/mdm/profiles/com.apple.MCX.FileVault2.yaml
       configuration: Capture Enable from the assigned FileVault payload, omitting all key or disk information. Compare the
@@ -154,8 +234,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The firewall and stealth mode refuse unsolicited inbound connections to managed Macs.
     basis: Apple's firewall payload distinguishes firewall enablement and stealth mode.
-    d3fend: []
+    d3fend:
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/apple/device-management/release/mdm/profiles/com.apple.security.firewall.yaml
       configuration: Retain EnableFirewall and EnableStealthMode from one scoped macOS profile. Compare the minimized capture
@@ -171,8 +255,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Managed updates close known OS flaws on eligible devices on a schedule.
     basis: Managed software updates depend on the target OS, device eligibility and delivery.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://learn.jamf.com/r/en-US/jamf-pro-documentation-current/Updating_macOS_Using_Managed_Software_Updates
       configuration: Compare the target-version choice in the managed software update plan for an approved macOS cohort. This
@@ -189,8 +277,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A benchmark-generated baseline with its own checks gives drift something concrete to be measured against.
     basis: Jamf Compliance Editor generates artifacts from a chosen benchmark and OS baseline.
-    d3fend: []
+    d3fend:
+    - id: D3-PH
+      fit: 'Closest fit: the benchmark profiles harden the macOS platform configuration.'
+    public_use: []
     monitoring:
       source: https://github.com/Jamf-Concepts/jamf-compliance-editor
       configuration: Bind the approved benchmark version and selected rules to the generated profile and assigned group.
@@ -203,8 +296,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Fresh inventory and compliance reports show devices that fell out of the baseline.
     basis: Inventory and compliance reporting can surface baseline deviations within the assessed population.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+    public_use: []
     monitoring:
       source: https://trusted.jamf.com/docs/establishing-compliance-baselines
       configuration: Review the approved assessment rules, inventory update interval and smart-group criteria.
@@ -217,8 +314,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Change management logs show which admin changed a policy or profile, and when.
     basis: Jamf Pro change management records administrative changes.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: reviewing admin change records is analysis of user activity.'
+    public_use: []
     monitoring:
       source: https://learn.jamf.com/r/en-US/jamf-pro-documentation-current/Change_Management
       configuration: Bind the scoped change-management view to a known administrative change class and time window; retain

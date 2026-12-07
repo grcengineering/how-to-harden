@@ -1,3 +1,10 @@
+ai_components: false
+sources:
+  beyondtrust-saas-2024:
+    title: BeyondTrust SaaS instances breached in cyberattack
+    date: Dec 2024
+    by: TechTarget
+    url: https://www.techtarget.com/searchsecurity/news/366617426/BeyondTrust-SaaS-instances-breached-in-cyber-attack
 scope: Privileged Remote Access (PRA), BeyondInsight and Password Safe. Evidence is specific to the named deployment and product.
 caveats:
 - PRA Cloud, Pathfinder, appliances and Password Safe have distinct administrative planes. Scope-check the product and version
@@ -5,113 +12,193 @@ caveats:
 - Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of the
   path require separate review.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal or change outside the approved privileged-access boundary
+    label: Out-of-scope principal
+    sub: Admin, API or change
     kind: actor
     zone: Caller
   boundary-1:
-    label: Group policy and network restrictions
+    label: Group and IP policy
+    sub: MFA, roles, IP limits
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Privileged administration
+    label: Privileged admin
+    sub: Console settings
     kind: asset
     zone: Product
   boundary-2:
-    label: API registration and consumption policy
+    label: API account policy
+    sub: Rotation, rate, alerts
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Privileged integration operations
+    label: Integration operations
+    sub: What API keys can do
     kind: asset
     zone: Product
   boundary-3:
-    label: Jump infrastructure and access policy
+    label: Jump and access policy
+    sub: Jumpoints, approval
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Managed endpoint
+    sub: Systems reached remotely
     kind: asset
     zone: Product
   boundary-4:
-    label: Collection and maintenance review
+    label: Alerting and patching
+    sub: SIEM, email, advisories
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Operational evidence
+    sub: Logs, patch status
     kind: asset
     zone: Product
   entry-1:
-    label: Administrative sign-in
+    label: Admin sign-in
+    sub: Pathfinder or console
     kind: entry
     zone: Control boundary
   entry-2:
     label: Integration request
+    sub: API account call
     kind: entry
     zone: Control boundary
   entry-3:
     label: Remote session
+    sub: Jump to an endpoint
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Appliance event or release
+    label: Event or release
+    sub: Log event or new CVE
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants admin]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, permits]
+  cross-3: [actor, entry-3, starts session]
+  reach-3: [boundary-3, asset-3, reaches]
+  cross-4: [actor, entry-4, triggers]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, reviewed by]
 threats:
   t1:
     title: Access exceeds the approved identity or network boundary
     impact: Privileged settings could be changed outside assigned duties.
+    description: A stolen admin password, a broad role or a login from an unexpected network lets someone change privileged
+      access settings outside their duties.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A privileged access console controls the keys to many other systems.
+      weakness: Sign-in without MFA, everyday use of built-in admin roles and consoles open to any network.
+      attack_path: Sign in as an administrator from anywhere and change groups, policies or credentials.
+      impact: Control over privileged access to managed systems.
+    incidents: []
   t2:
     title: An application token is used outside its authorized integration
     impact: Privileged data or service capacity may be affected.
+    description: An API key that is never rotated or bound to source IPs is stolen and used to reset local account passwords
+      or run other API operations.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1550.001
       tactic: Lateral Movement
+    - id: T1098
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A compromised Remote Support SaaS API key was used against BeyondTrust customers in Dec 2024.
+      weakness: Long-lived API keys with broad permissions and no IP binding or usage alerts.
+      attack_path: Use the stolen key from attacker infrastructure to reset local passwords and sign in.
+      impact: Privileged access to customer instances and the systems they reach.
+    incidents:
+    - source: beyondtrust-saas-2024
+      summary: A compromised Remote Support SaaS API key, able to reset local application account passwords, was used against
+        some customer instances before BeyondTrust revoked it.
   t3:
     title: A remote session falls outside authorized oversight
     impact: Sensitive resources may be reached without required approval or recording.
+    description: A remote session reaches a sensitive endpoint through a flat network path, with no approval step and no recording
+      of what was done.
     target: asset-3
+    marker: entry-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Elevation of privilege, Repudiation]
+    attack:
+    - id: T1133
+      tactic: Initial Access
+    - id: T1219
+      tactic: Command and Control
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Remote access tools give direct hands-on-keyboard access, which attackers prefer to malware.
+      weakness: Jumpoints in flat networks and sessions that need no approval or recording.
+      attack_path: Start a session from a compromised account and jump to sensitive systems unseen.
+      impact: Hands-on access to managed endpoints with no reliable record.
+    incidents: []
   t4:
     title: Unexpected privileged activity or an affected release goes unreviewed
     impact: Investigators may lack timely evidence of exposure.
+    description: Unusual admin or API activity, or a known-exploited flaw in the installed release, goes unnoticed because
+      alerts and logs are not reviewed and patches lag.
     target: asset-4
+    marker: entry-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation, Elevation of privilege]
+    attack:
+    - id: T1190
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Remote access appliances are internet-facing, so new flaws in them are exploited quickly.
+      weakness: No alert delivery, logs kept only on the appliance and slow patching.
+      attack_path: Exploit an unpatched release or act through a stolen account while nobody reads the events.
+      impact: Late detection and a longer exposure window.
+    incidents:
+    - source: beyondtrust-saas-2024
+      summary: BeyondTrust patched two command injection flaws in Remote Support during its investigation, and CISA listed
+        one as known exploited.
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: MFA at Pathfinder and the console stops a password alone from opening admin access.
     basis: Pathfinder PRA groups can require TOTP or FIDO2 for group members.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.beyondtrust.com/pra/docs/pf-group-policies
       configuration: Identity owner examines the winning authentication policy and external provider requirements for each
@@ -125,9 +212,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Separate admin roles and no daily use of the built-in Administrator keep each account to its duties.
     basis: PRA Cloud group memberships and policy priority determine the permissions that can take precedence.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.beyondtrust.com/pra/docs/cloud-group-policies
       configuration: Access owner compares the Policy Members roster, priority and override rules with approved duties.
@@ -140,9 +230,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Console and API logins from outside known IP ranges are refused.
     basis: On-premises appliance network restrictions can apply to the admin, console and API surfaces.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://docs.beyondtrust.com/pra/docs/on-prem-security-settings
       configuration: Appliance owner reviews allowed networks, restriction mode and the named interface.
@@ -155,9 +248,16 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Rotated, IP-bound keys with only the needed permissions shorten and narrow what a stolen key can do.
     basis: PRA Cloud API accounts have an enablement flag and individually assigned permissions; regenerating a secret invalidates
       associated OAuth tokens.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    - id: D3-NRAM
+      fit: 'Closest fit: it limits which networks may use the key. D3FEND has no technique for binding an API key to source
+        IPs.'
+    public_use: []
     monitoring:
       source: https://docs.beyondtrust.com/pra/docs/cloud-api-configuration
       configuration: API owner compares Enabled for the selected retired account and reviews rotation and reporting permissions
@@ -172,9 +272,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Rate limits slow bulk abuse of a stolen key and make it stand out.
     basis: BeyondTrust documents a version-specific SCIM throttling change. Applicability to a general PRA API rate setting
       is unverified.
-    d3fend: []
+    d3fend:
+    - id: D3-ISVA
+      fit: 'Closest fit: it acts on the volume of inbound requests from one client.'
+    public_use: []
     monitoring:
       source: https://docs.beyondtrust.com/bips/changelog/beyondinsight-and-password-safe-26-2-2-release-notes
       configuration: Integration owner identifies product, release, endpoint and any independently managed gateway ceiling.
@@ -187,8 +292,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: API account changes and unusual call patterns show up separately from session activity.
     basis: PRA syslog identifies changes to API accounts separately from session activity.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+    public_use: []
     monitoring:
       source: https://docs.beyondtrust.com/pra/docs/events
       configuration: SOC owner reviews which PRA API events reach the approved destination.
@@ -201,8 +310,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Jumpoints sit in segmented zones, so a session only reaches the network it was placed in.
     basis: A Jumpoint provides a route into its network segment; segmentation also depends on external network policy.
-    d3fend: []
+    d3fend:
+    - id: D3-NI
+    public_use: []
     monitoring:
       source: https://docs.beyondtrust.com/pra/v25.2/docs/installation-windows
       configuration: Network owner reviews connector location, allowed routes and firewall evidence for the selected zone.
@@ -215,8 +328,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Jump Client groups and policies decide which admins can reach which endpoints.
     basis: A Jump Client's group and policy determine how administrators organize and govern endpoint access.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: group membership and jump policy decide which endpoints each admin may reach.'
+    public_use: []
     monitoring:
       source: https://docs.beyondtrust.com/pra/docs/jump-clients
       configuration: PRA owner compares Jump group, policy and entitlement to the approved asset inventory.
@@ -230,8 +348,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Recorded sessions leave a record of what was done, which deters misuse and supports investigation.
     basis: Screen sharing recording covers a specific PRA Cloud session medium.
     d3fend: []
+    d3fend_note: D3FEND has no technique for recording session content for later review.
+    public_use: []
     monitoring:
       source: https://docs.beyondtrust.com/pra/docs/cloud-configuration
       configuration: Session owner compares Enable screen sharing recording with approved settings and checks other media
@@ -246,8 +368,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Jumps to sensitive systems wait for approval before the session can start.
     basis: A Jump Policy can require approval before the associated Jump is available.
-    d3fend: []
+    d3fend:
+    - id: D3-AMED
+    public_use: []
     monitoring:
       source: https://docs.beyondtrust.com/pra/v25.3/docs/cloud-jump-policies
       configuration: PRA owner reviews approval requirement, approvers, time window and assigned Jump items.
@@ -260,8 +386,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Email alerts on security events reach responders instead of waiting in the console.
     basis: BeyondInsight SMTP configuration enables delivery for supported email notifications.
     d3fend: []
+    d3fend_note: D3FEND has no technique for alert delivery. The detections it carries are mapped on 2.3 and 5.2.
+    public_use: []
     monitoring:
       source: https://docs.beyondtrust.com/bips/docs/configuration
       configuration: SOC owner reviews recipient routing and applicable subscribed events in BeyondInsight.
@@ -274,8 +404,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Syslog forwarding puts admin, API and session events in the SIEM for correlation and retention.
     basis: PRA supports forwarding its event records through syslog.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: forwarded events feed correlation of user and session behavior in the SIEM.'
+    public_use: []
     monitoring:
       source: https://docs.beyondtrust.com/pra/docs/syslog
       configuration: 'Logging owner reviews the appliance, destination and configured transport. Syslog message fields: https://docs.beyondtrust.com/pra/docs/message-format'
@@ -289,8 +424,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Tracking advisories and patching critical fixes quickly closes known-exploited flaws.
     basis: BeyondTrust advisories identify affected products and remediation by release.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://www.beyondtrust.com/trust-center/security-advisories
       configuration: Release owner compares deployed product and version inventory with the applicable advisory.

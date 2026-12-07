@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Assembled Workforce Management roles, scheduling, BPO sites, report exports and optional Chrome tracking. Report access,
   workforce restrictions and a destination spreadsheet each have their own controls.
 caveats:
@@ -7,87 +9,148 @@ caveats:
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workforce user or external service outside the approved population
+    label: Out-of-scope user
+    sub: User or external service
     kind: actor
     zone: Caller
   boundary-1:
-    label: Restricted sites, report permissions and exports
+    label: Site and report access
+    sub: Sites, reports, exports
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Workforce and scheduling information
+    label: Workforce data
+    sub: Schedules, team metrics
     kind: asset
     zone: Product
   boundary-2:
-    label: Editing, publishing and change history
+    label: Schedule controls
+    sub: Edit, publish, history
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Published staffing schedule
+    label: Published schedule
+    sub: Staffing for each queue
     kind: asset
     zone: Product
   boundary-3:
-    label: Website tracking and approved sites
+    label: Website tracking
+    sub: Approved sites only
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Workforce adherence records
+    label: Adherence records
+    sub: Active site per agent
     kind: asset
     zone: Product
   entry-1:
-    label: BPO member or report recipient
+    label: BPO user or recipient
+    sub: Reports, Sheets exports
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Schedule change or historical revision
+    label: Schedule change
+    sub: Edits, restores, uploads
     kind: entry
     zone: Control boundary
   entry-3:
     label: Active Chrome tab
+    sub: Extension reports site
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, requests data]
+  reach-1: [boundary-1, asset-1, returns records]
+  cross-2: [actor, entry-2, edits schedule]
+  reach-2: [boundary-2, asset-2, publishes]
+  cross-3: [actor, entry-3, browses]
+  reach-3: [boundary-3, asset-3, records activity]
+  apply-1: [entry-1, boundary-1, checks access]
+  apply-2: [entry-2, boundary-2, checks rights]
+  apply-3: [entry-3, boundary-3, filters sites]
 threats:
   t1:
     title: Workforce data reaches another team or external audience
     impact: Site or report access and recurring exports can carry workforce information beyond approved recipients.
+    description: A BPO user sees records from another site or team, or a recurring Google Sheets export keeps sending workforce
+      data to a spreadsheet outside the approved audience.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Outsourced BPO teams and shared spreadsheets put workforce data in front of people outside the company.
+      weakness: Ordinary site filters are not an authorization boundary, and old recurring exports keep running.
+      attack_path: Use a broad role or a forgotten export to read workforce data for other teams.
+      impact: Agent names, schedules and performance data disclosed beyond the approved audience.
+    incidents: []
   t2:
     title: Unapproved scheduling changes affect staffing
     impact: Edit and publish grants or incomplete change evidence can leave unapproved revisions undetected.
+    description: Someone with broad edit or publish rights changes, restores or bulk uploads a schedule without approval,
+      and the change reaches agents before anyone reviews it.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1565.001
+      tactic: Impact
+    - id: T1078.004
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Schedules drive staffing and pay, so a bad change disrupts coverage across whole queues.
+      weakness: Edit and publish rights held by the same broad group, with no reconciled change evidence.
+      attack_path: Edit or restore a schedule with an over-privileged account and publish it directly.
+      impact: Understaffed queues and disputed hours, with no clear record of who changed what.
+    incidents: []
   t3:
     title: Tracking exceeds the approved workforce purpose
     impact: An excessive tracking configuration can collect more workplace activity metadata than intended.
+    description: Chrome website tracking is turned on for more people or more sites than approved, so the extension records
+      more of each agent's browsing activity than the workforce purpose needs.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1217
+      tactic: Discovery
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Employee monitoring data is sensitive and draws privacy and labor scrutiny when it exceeds its stated
+        purpose.
+      weakness: Tracking enabled broadly or with a wide approved-site list.
+      attack_path: Enable tracking widely, then read the recorded site activity for agents.
+      impact: Excess collection of employee activity and misleading adherence data.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Restricted sites keep a BPO role from reading workforce records outside its own sites.
     basis: A per-person restriction narrows whose records the role can reach.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/17167908394125-Restricted-sites
       configuration: From the complete Restricted sites list on one approved external workforce person's record, including
@@ -105,9 +168,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Role-level report filters show viewers only their assigned teams and queues.
     basis: Applying report restrictions limits the report scope available to that role.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/4414692774285-Roles-and-permissions
       configuration: From the role's report data restriction and its queue and team options, retain only restrict_reports,
@@ -124,9 +190,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only named publishers can release a schedule, so an editor's change stays unpublished until approved.
     basis: Withholding publication separates schedule preparation from release.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/4414692774285-Roles-and-permissions
       configuration: From the role's effective Publish schedules option normalized to whether publication is permitted, retain
@@ -142,8 +211,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Pausing retired exports and restricting destinations stops workforce data flowing to unowned spreadsheets.
     basis: Pausing a retired export limits future scheduled updates.
-    d3fend: []
+    d3fend:
+    - id: D3-DEM
+      fit: 'Closest fit: reviewing recurring exports maps where workforce data flows. D3FEND has no technique for retiring
+        a scheduled export.'
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/27204929306381-Google-Sheets-exports
       configuration: From one identified recurring export's Active or Paused state in Edit recurring exports, retain only
@@ -160,8 +235,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Keeping tracking off, or limited to approved sites, caps the activity metadata collected.
     basis: Keeping tracking off or restricted to approved sites limits the configured activity surface.
     d3fend: []
+    d3fend_note: D3FEND covers defenses against attackers and has no technique for limiting what a workforce monitoring feature
+      collects.
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/42088963628045-Website-tracking-with-the-Assembled-Chrome-extension
       configuration: From the extension's Track approved websites toggle and complete approved website list, with distinct
@@ -179,8 +259,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Reconciling the schedule event feed with approvals surfaces edits nobody signed off.
     basis: Reconciliation can detect missing expected schedule-change evidence.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: reviews who changed schedules against expected activity. D3FEND has no change-record reconciliation
+        technique.'
+    public_use: []
     monitoring:
       source: https://docs.assembled.com/#event-changes
       configuration: From an existing complete event-changes capture for the approved schedule, deduplicated by change ID

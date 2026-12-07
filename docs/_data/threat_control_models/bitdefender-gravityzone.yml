@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: GravityZone Cloud Control Center human identities, service API keys and administrative records.
 caveats:
 - Direct authentication, federated authentication and service keys have different evidence. Console authority does not establish
@@ -6,67 +8,109 @@ caveats:
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside its assigned company
+    label: Out-of-scope identity
+    sub: Admin or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: Identity provider and target assignment
+    label: IdP and target scope
+    sub: 2FA, rights, companies
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Company administration
+    label: Company admin
+    sub: Endpoint policies
     kind: asset
     zone: Product
   boundary-2:
-    label: Company permissions and lifecycle review
+    label: Key rights review
+    sub: Modules, expiry, log
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Delegated administrative authority
+    label: Delegated authority
+    sub: What keys can change
     kind: asset
     zone: Product
   entry-1:
-    label: Control Center sign-in
+    label: Control Center login
+    sub: Direct or federated
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Service key inventory
+    label: Service API keys
+    sub: Integration credentials
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, scopes admin]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, grants rights]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: An identity administers an unintended target
     impact: The wrong company or group can receive administrative changes.
+    description: A stolen or over-scoped administrator account changes endpoint security policy for companies or groups outside
+      its duties, for example weakening protection on many devices.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Endpoint security consoles are prized because one change can switch off protection across a fleet.
+      weakness: Alternate sign-in routes and roles with write rights over more targets than needed.
+      attack_path: Sign in as an administrator and edit policy for an unintended company or group.
+      impact: Weakened endpoint protection across managed devices or tenants.
+    incidents: []
   t2:
     title: Unreviewed service rights outlive their purpose
     impact: An integration retains more authority than its owner approved.
+    description: A service API key keeps broad module rights or no expiry after its integration or owner is gone, so anyone
+      holding it still reaches the console API.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1098.001
+      tactic: Persistence
+    - id: T1078.004
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys survive staff offboarding and are rarely reviewed, which makes them durable footholds.
+      weakness: Keys independent of human accounts, with broad rights and no expiry.
+      attack_path: Use an old or extra key that nobody revoked to call the API.
+      impact: Lasting administrative access outside approved integrations.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Mandatory 2FA, and an equally strong IdP policy for federated users, stops a password alone from opening the console.
     basis: GravityZone documents enforced 2FA for direct sign-in and separate handling for SSO.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.bitdefender.com/business/support/en/77211-149659-enforcing-two-factor-authentication--2fa--in-gravityzone-cloud-faq.html
       configuration: Classify direct and federated users separately; retain only aggregate route counts and the IdP policy
@@ -80,9 +124,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Narrow rights and target scopes keep each admin to the companies and settings they own.
     basis: Role rights and assigned target scope both constrain administrative access.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.bitdefender.com/business/support/en/77212-124345-user-rights.html
       configuration: Compare the selected account's rights and approved company or group scope using local aliases. Compare
@@ -97,8 +144,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A dedicated key with module, target and expiry limits caps what the integration can do and for how long.
     basis: Dedicated service API keys have their own permission selection.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: the key''s own permission set limits what the integration identity can do.'
+    public_use: []
     monitoring:
       source: https://www.bitdefender.com/business/support/en/77211-1658556-service-api-keys.html
       configuration: Review the key's selected APIs for the owning company; omit the key value. Compare the minimized capture
@@ -114,9 +166,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Key creation, edits and reactivation in the activity log are compared with approved changes.
     basis: GravityZone records service-key lifecycle changes in User activity, including creation, suspension, activation
       and deletion.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: it watches for created or changed accounts. Here the accounts are service API keys.'
+    public_use: []
     monitoring:
       source: https://www.bitdefender.com/business/support/en/77211-1658556-service-api-keys.html
       configuration: For one company, select the Service API keys module, one documented action class and a bounded window;

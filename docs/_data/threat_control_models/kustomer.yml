@@ -1,94 +1,164 @@
+ai_components: false
+sources: {}
 scope: Kustomer team authentication, machine-user privileges, support access and audit metadata.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Kustomer, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Technical support access is distinct from team IP restrictions. On Ultimate, allowed range changes take effect as tokens
   expire.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside the approved support assignment
+    label: Unapproved identity
+    sub: Outside identity
     kind: actor
     zone: Caller
   boundary-1:
-    label: Authentication and support access settings
+    label: Sign-in and support
+    sub: SAML, support, IP ranges
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Organization workspace
+    sub: Customers, conversations
     kind: asset
     zone: Product
   boundary-2:
     label: Machine user roles
+    sub: Roles on API key user
     kind: boundary
     zone: Control boundary
   asset-2:
     label: CRM operations
+    sub: Records and workflows
     kind: asset
     zone: Product
   boundary-3:
-    label: Audit query coverage
+    label: Audit log coverage
+    sub: Paged audit events
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Change register
+    sub: Reviewed changes
     kind: asset
     zone: Product
   entry-1:
-    label: Team or support identity
+    label: Team or support login
+    sub: Agent or vendor support
     kind: entry
     zone: Control boundary
   entry-2:
     label: Integration identity
+    sub: API key
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Covered organization change
+    label: Organization change
+    sub: Settings or role change
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens workspace]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, runs operations]
+  cross-3: [actor, entry-3, makes change]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, logged by]
 threats:
   t1:
     title: Support access extends beyond authorization
     impact: An active sign-in route or support grant can persist past its approval.
+    description: Direct password login stays on after SAML, or vendor technical support access stays granted after the ticket
+      closes, leaving a route into the workspace outside approval.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1199
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Support platforms hold customer conversations and personal data, which attackers sell or use for fraud.
+      weakness: Direct login left on beside SSO and standing vendor support access.
+      attack_path: Stuff a direct-login password, or use a support grant nobody revoked.
+      impact: Read and change access to customer records.
+    incidents: []
   t2:
     title: A workload retains excessive permissions
     impact: A key's role set may exceed the integration owner's approved operations.
+    description: An API key whose machine user holds broad roles lets anyone who obtains it read or change far more customer
+      data than its integration needs.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys in integrations and scripts give MFA-free access to bulk customer data.
+      weakness: Machine users given admin roles instead of the narrow roles their workload needs.
+      attack_path: Take a key from an integration config and call the API with its roles.
+      impact: Bulk export or change of customer records.
+    incidents: []
   t3:
     title: An administrative discrepancy goes unreviewed
     impact: Missing audit records or incomplete pagination can hide a discrepancy in the observed window.
+    description: A change to sign-in, roles or keys is never matched to an approval because audit events are missing, outside
+      retention or cut off by pagination.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    - id: T1484
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers who change settings for persistence rely on nobody reviewing the audit log.
+      weakness: Audit review that reads one page or misses events past retention.
+      attack_path: Add a role or relax a setting while the change goes unreviewed.
+      impact: Persistent unauthorized access and no record to investigate.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through SAML with IdP MFA once direct Kustomer login is off.
     basis: Kustomer documents turning off direct Kustomer login after confirming the SAML route.
     d3fend:
     - id: D3-APA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.kustomer.com/saml-authentication-and-sso-login-rJHxwIUAw
       configuration: For one SAML-entitled organization retain the SAML and Kustomer login switch states from Authentication.
@@ -104,9 +174,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each key's machine user holds only the roles its workload needs.
     basis: Each API key is backed by a machine user with assigned roles.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.kustomer.com/docs/get-started/api-keys-and-roles
       configuration: Project only the complete role set from the existing API Keys administration record for the reviewed
@@ -123,9 +196,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Vendor support access is off unless approved, and team sign-in is limited to approved ranges.
     basis: Technical Support Access is a separate organization switch from Ultimate team IP restrictions.
     d3fend:
     - id: D3-UAP
+    - id: D3-NRAM
+      fit: 'Closest fit: team IP ranges limit which networks can reach the workspace.'
+    public_use: []
     monitoring:
       source: https://help.kustomer.com/manage-kustomer-access-Sk9na9x_
       configuration: Project only Technical Support Access for the reviewed organization against an active independently authorized
@@ -142,8 +220,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Complete, paginated audit pulls show each covered change for review.
     basis: The organization audit query is cursor-paginated and documents eventName, publishedAt and retention.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: audit events support review of who changed which organization resources.'
+    public_use: []
     monitoring:
       source: https://developer.kustomer.com/api/core-resources/query-events-associated-with-your-organization
       configuration: Use an existing authorized complete query covering the retained interval and one event name. Keep only

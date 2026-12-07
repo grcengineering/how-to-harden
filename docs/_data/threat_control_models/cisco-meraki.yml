@@ -1,73 +1,122 @@
+ai_components: false
+sources: {}
 scope: Meraki Dashboard organization administrators, SAML and management source restrictions.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Cisco Meraki, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Dashboard local MFA and identity-provider MFA are separate. API key presence does not establish use.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside assigned network scope
+    label: Out-of-scope identity
+    sub: Admin, user or attacker
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization administrator grants
+    label: Admin grants
+    sub: Org, network, SAML roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Dashboard configuration
+    label: Dashboard config
+    sub: Networks and devices
     kind: asset
     zone: Product
   boundary-2:
-    label: Organization login restrictions
+    label: Login restrictions
+    sub: Login IP ranges
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Dashboard and API management plane
+    label: Management plane
+    sub: Dashboard and API
     kind: asset
     zone: Product
   entry-1:
-    label: Direct or federated identity
+    label: Admin identity
+    sub: Direct or SAML login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Management source network
+    label: Source network
+    sub: Admin or API egress IP
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, connects from]
+  reach-2: [boundary-2, asset-2, reaches]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: Unapproved organization administration
     impact: Excessive privileges expose network administration beyond the approved assignment.
+    description: A phished or reused password, or an overbroad SAML role, gives someone organization-wide Dashboard rights
+      they were never approved for. From there they can change network, wireless and security settings at every site.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One Dashboard admin account reaches every network, switch and access point in the organization.
+      weakness: Password-only direct logins and full organization access granted wider than needed.
+      attack_path: Phish or reuse an admin password, or ride an overbroad SAML role, then sign in to Dashboard.
+      impact: Network-wide configuration changes, outages or traffic redirection.
+    incidents: []
   t2:
     title: Management access from unintended sources
     impact: An administrative identity can reach a management surface outside the approved network boundary.
+    description: A stolen administrator password or API key is used from an attacker's network, because Dashboard and API
+      logins are accepted from any source address.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1059.009
+      tactic: Execution
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Admin API keys and passwords leak through scripts, code and phishing, and work from anywhere.
+      weakness: No Login IP ranges or API key IP restrictions on the organization.
+      attack_path: Replay a stolen key or password from attacker infrastructure against Dashboard or the API.
+      impact: Remote control of the management plane without touching the corporate network.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Direct Dashboard logins need a second factor, so a stolen password alone no longer opens the organization.
     basis: The organization can require two-factor authentication for direct Dashboard logins.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://developer.cisco.com/meraki/api-v1/get-organization-login-security/
       configuration: Record enforceTwoFactorAuth from the organization login-security response. Compare the minimized capture
@@ -83,9 +132,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Admins get task-specific SAML roles from IdP groups, so one compromised identity carries only its mapped scope.
     basis: Organization SAML enablement supports federated administration. Role mappings determine privileges.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developer.cisco.com/meraki/api-v1/get-organization-saml/
       configuration: Retain the SAML enabled flag and review the IdP group-to-role mapping and named emergency identities
@@ -103,9 +155,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Full organization access stays with a few named operators, shrinking what a takeover reaches.
     basis: Organization admins can have narrower rights than full organization administration.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.cisco.com/meraki/api-v1/get-organization-admins/
       configuration: Select the approved administrator and compare orgAccess. Separately review network grants and API key
@@ -121,9 +176,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Dashboard logins from outside the approved ranges are refused. API key ranges are a separate setting to check.
     basis: Dashboard Login IP restrictions affect management access. The API key restriction has its own setting.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://developer.cisco.com/meraki/api-v1/get-organization-login-security/
       configuration: Capture enforceLoginIpRanges and apiAuthentication.ipRestrictionsForKeys.enabled separately. The second

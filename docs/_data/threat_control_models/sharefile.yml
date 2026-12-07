@@ -1,94 +1,157 @@
+ai_components: false
+sources: {}
 scope: ShareFile hosted account MFA, employee permissions, link configuration and licensed Security Center scenarios.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against ShareFile, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Employees and client contacts have separate MFA controls. Account sharing options, a link’s selected audience and item permissions
   each require their own evidence. Security Center entitlement and telemetry vary by plan.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or sharing decision outside approved scope
+    label: Outside approved scope
+    sub: Employee, client, link
     kind: actor
     zone: Caller
   boundary-1:
-    label: Population factor rules and employee roles
+    label: Sign-in and roles
+    sub: MFA, employee rights
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Privileged session
+    sub: Account administration
     kind: asset
     zone: Product
   boundary-2:
-    label: Allowed audiences and lifetime
+    label: Link policy
+    sub: Audience and lifetime
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Shared item visibility
+    label: Shared items
+    sub: Files and folders
     kind: asset
     zone: Product
   boundary-3:
-    label: Security Center scenario policy
+    label: Security Center
+    sub: Scenario policy
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Incident response
+    sub: Alerts, auto-remediation
     kind: asset
     zone: Product
   entry-1:
     label: Account sign-in
+    sub: Employee or client
     kind: entry
     zone: Control boundary
   entry-2:
     label: Link creation
+    sub: Share or request link
     kind: entry
     zone: Control boundary
   entry-3:
     label: Unusual activity
+    sub: Flagged account events
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants admin]
+  cross-2: [actor, entry-2, shares item]
+  reach-2: [boundary-2, asset-2, exposes]
+  cross-3: [actor, entry-3, triggers scenario]
+  reach-3: [boundary-3, asset-3, starts response]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, limited by]
+  apply-3: [entry-3, boundary-3, handled by]
 threats:
   t1:
     title: An identity obtains excess account authority
     impact: Account administration becomes available beyond approved duties.
+    description: A reused password on an account without required MFA, or an employee with leftover Manage Employees rights,
+      lets someone administer users and folders beyond their duties.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: ShareFile holds contracts and client documents that are worth stealing.
+      weakness: MFA enabled but not required, and employee management rights never reviewed.
+      attack_path: Sign in with a reused password, then use leftover admin rights.
+      impact: Account-wide access to users, folders and client documents.
+    incidents: []
   t2:
     title: A link can reach an unintended audience
     impact: Account options permit broader access than the owner approved.
+    description: A share link that needs no sign-in or never expires can be forwarded or leaked and opened by anyone who has
+      the URL.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Links travel in email and chat far beyond the intended recipient.
+      weakness: Public links allowed by default, with no maximum lifetime.
+      attack_path: Obtain a forwarded or leaked link and download the document without signing in.
+      impact: Confidential documents disclosed outside the company.
+    incidents: []
   t3:
     title: A selected scenario escapes the expected response
     impact: The account lacks the approved native response to a covered activity class.
+    description: Suspicious account activity in a licensed scenario goes unhandled because the scenario is off, has no owner
+      or only alerts where policy calls for automatic remediation.
     target: asset-3
+    marker: entry-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Intruders using a valid account look like normal users unless someone acts on the signals.
+      weakness: Security Center scenarios left off or without an owner and procedure.
+      attack_path: Use a compromised account while flagged events go unreviewed.
+      impact: Longer access and more documents taken before containment.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Required MFA for employees and client contacts means a password alone does not sign in.
     basis: ShareFile makes MFA requirements configurable separately for employees and client contacts.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.sharefile.com/en-us/sharefile/account_settings/security/multi_factor_authentication
       configuration: 'Account administrator captures the Required checkbox for both populations in the same account. Review
@@ -106,9 +169,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Elevated employee permissions are reconciled with duties and removed when not needed.
     basis: Manage Employees gives an employee authority over other employees.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.sharefile.com/en-us/sharefile/people_settings/user_permissions
       configuration: 'An authorized people administrator reviews this grant on one employee and separately reviews group policies,
@@ -124,9 +190,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Links need the intended audience to sign in and expire, so a leaked URL is not enough.
     basis: ShareFile distinguishes a public link, a public information-collection form and options that require sign-in. Allowed
       choices and the default differ.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: the account sharing policy sets who can open links and for how long.'
+    public_use: []
     monitoring:
       source: https://docs.sharefile.com/en-us/sharefile/account_settings/file_settings/share_setting
       configuration: 'Account owner captures both public audience options and checks signed-in defaults and maximum validity.
@@ -146,8 +217,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Enabled scenarios flag unusual activity and apply an owned, expected response.
     basis: Security Center exposes separately configurable auto-remediation scenarios on eligible plans.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: scenarios flag account behavior that departs from normal.'
+    public_use: []
     monitoring:
       source: https://docs.sharefile.com/en-us/sharefile/account_settings/security/auto_remediation
       configuration: 'Security policy owner records the selected scenario switch in the licensed account and reconciles notification

@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Convo network registration and network-level authentication. The native controls and federated sign-in have separate
   decision points.
 caveats:
@@ -7,67 +9,106 @@ caveats:
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved applicant or holder of a network account
+    label: Unapproved user
+    sub: New or stolen account
     kind: actor
     zone: Caller
   boundary-1:
-    label: Network authentication policy
+    label: Network 2FA policy
+    sub: Required after grace
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Network conversations
+    sub: Posts, chats, files
     kind: asset
     zone: Product
   boundary-2:
     label: Network block list
+    sub: Blocked email domains
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Network membership
+    sub: Approved members
     kind: asset
     zone: Product
   entry-1:
     label: Network login
+    sub: Native sign-in
     kind: entry
     zone: Control boundary
   entry-2:
     label: New registration
+    sub: Self-signup by email
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens network]
+  cross-2: [actor, entry-2, registers]
+  reach-2: [boundary-2, asset-2, admits member]
+  apply-1: [entry-1, boundary-1, checks 2FA]
+  apply-2: [entry-2, boundary-2, checks domain]
 threats:
   t1:
     title: A valid account can reach conversations outside its approved sign-in conditions
     impact: A weaker login requirement leaves network conversations accessible with fewer identity checks.
+    description: Someone with a stolen or reused Convo password signs in on the native route where a second factor is not
+      required, and reads network conversations.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Internal social networks hold candid discussion and files that are useful for follow-on phishing.
+      weakness: Password-only native sign-in while 2FA is optional or in its grace period.
+      attack_path: Replay a leaked or reused password against the network login.
+      impact: Read access to network conversations as the victim.
+    incidents: []
   t2:
     title: An unwanted registration is admitted
     impact: An omitted registration restriction can admit a member to the network.
+    description: A person registers with an email domain that should be refused and is admitted as a network member.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Spoofing]
+    attack:
+    - id: T1136.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Self-registration is the cheapest way for an outsider to join an internal network.
+      weakness: No block list entry for domains that should not join.
+      attack_path: Register a new account with an unwanted domain and wait to be admitted.
+      impact: An outsider reads and posts in internal conversations.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: After the grace period every native login needs a second factor, so a password alone fails.
     basis: The network policy requires enrollment on the native sign-in route after a 24-hour grace period.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.convo.com/2fa/
       configuration: From the administrator's capture of the mandatory two-factor setting for the selected network, retain
@@ -84,9 +125,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: New signups that use a blocked domain are refused.
     basis: A domain entry restricts new signups using that domain.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.convo.com/faqs/
       configuration: From the complete domain portion of the Pro or Enterprise network Block list with domains represented

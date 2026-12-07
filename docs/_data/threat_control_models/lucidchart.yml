@@ -1,91 +1,152 @@
+ai_components: false
+sources: {}
 scope: Enterprise account login, email sharing and SCIM lifecycle for Lucidchart.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Lucidchart, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Enterprise Shield change events describe a point in time. Retain account attribution from the trusted collector and redact
   actor and target details.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved collaborator
+    label: Outside collaborator
+    sub: Outsider, leaver, member
     kind: actor
     zone: Caller
   boundary-1:
     label: Allowed login methods
+    sub: SAML or other methods
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Enterprise documents
+    sub: Diagrams and folders
     kind: asset
     zone: Product
   boundary-2:
-    label: Invitation domain restrictions
+    label: Invitation domains
+    sub: Approved email domains
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Shared diagram
+    sub: One document's audience
     kind: asset
     zone: Product
   boundary-3:
     label: SCIM account state
+    sub: Active or deactivated
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Account access
+    sub: A person's Lucid account
     kind: asset
     zone: Product
   entry-1:
     label: User sign-in
+    sub: SSO or local password
     kind: entry
     zone: Control boundary
   entry-2:
     label: Document invitation
+    sub: Share by email
     kind: entry
     zone: Control boundary
   entry-3:
     label: Provisioned identity
+    sub: Pushed by the IdP
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens documents]
+  cross-2: [actor, entry-2, is invited]
+  reach-2: [boundary-2, asset-2, shares diagram]
+  cross-3: [actor, entry-3, is offboarded]
+  reach-3: [boundary-3, asset-3, keeps access]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, updates]
 threats:
   t1:
     title: Local access persists
     impact: A method outside the approved set permits account access beyond the intended identity boundary.
+    description: A user signs in with a local Lucid password or another method outside SAML, so IdP MFA and offboarding do
+      not apply, and a reused or phished password opens enterprise diagrams.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Architecture and network diagrams are useful maps for an intruder.
+      weakness: Password or social login left on next to SAML.
+      attack_path: Sign in with a reused or phished password instead of through the IdP.
+      impact: Read access to the user's diagrams and shared folders.
+    incidents: []
   t2:
     title: An external address receives an invitation
     impact: A permissive sharing mode can expose a diagram beyond its approved audience.
+    description: A member invites a personal or partner address outside the approved domains to a diagram, and the outside
+      person keeps access to its content.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Diagrams often show internal architecture, so outside sharing hands over reconnaissance.
+      weakness: A sharing mode that allows invitations to any email domain.
+      attack_path: Get invited, or invite a personal address, to a sensitive diagram.
+      impact: Internal system designs disclosed outside the company.
+    incidents: []
   t3:
     title: A former member remains active
     impact: A delayed deactivation can leave diagrams accessible after a member departs.
+    description: A person leaves but SCIM deactivation is delayed or fails, so their Lucid account stays active and can still
+      open diagrams.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Former staff and contractors are a common source of retained SaaS access.
+      weakness: No check that the IdP's deactivation actually reached Lucid.
+      attack_path: Keep using a Lucid account after leaving.
+      impact: Continued access to diagrams after departure.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Allowing only SAML sends every login through the IdP and its MFA.
     basis: Limiting allowed authentication methods narrows entry to the account.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developer.lucid.co/reference/administration
       configuration: The Enterprise admin records allowed methods and exceptions. Compare the Enterprise Shield method-change
@@ -100,8 +161,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: An enforced domain restriction refuses invitations to addresses outside the approved domains.
     basis: An enforced email domain restriction limits external invitations.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets who documents may be shared with. D3FEND has no sharing-domain technique.'
+    public_use: []
     monitoring:
       source: https://developer.lucid.co/reference/administration
       configuration: The sharing owner records approved domains and compares the account sharingViaEmail change to the intended
@@ -116,9 +182,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Checking one account's SCIM state by stable id shows whether offboarding took effect.
     basis: Reconciling SCIM state can surface missed offboarding.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.lucid.co/reference/getuser-1
       configuration: The provisioning owner retains one minimized user read by SCIM ID and the expected active flag from the

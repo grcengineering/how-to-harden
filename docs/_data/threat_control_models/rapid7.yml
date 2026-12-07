@@ -1,93 +1,160 @@
+ai_components: false
+sources: {}
 scope: Rapid7 Command Platform, InsightVM Security Console and engines, and the separately configured InsightIDR integration.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Rapid7 InsightVM, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Platform SSO and InsightVM console SSO are configured independently. Console, engine, site and SIEM coverage require separate
   evidence. Customer-managed hosts and Rapid7-hosted consoles have different responsibilities.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or component outside the authorized management boundary
+    label: Outside identity
+    sub: Unapproved user or host
     kind: actor
     zone: Caller
   boundary-1:
-    label: Independent authentication and role boundaries
+    label: Sign-in and roles
+    sub: SSO, MFA, site roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Vulnerability management authority
+    label: VM authority
+    sub: Sites, scans, admin
     kind: asset
     zone: Product
   boundary-2:
-    label: Console host, key protection and paired engine
+    label: Console and engines
+    sub: Host, keystore, pairing
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Console trust
+    sub: Keys, scan credentials
     kind: asset
     zone: Product
   boundary-3:
-    label: Assessment scope and audit reconciliation
+    label: Scope and audit
+    sub: Sites, policies, logs
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Management reporting
+    label: Management reports
+    sub: Risk, compliance, SIEM
     kind: asset
     zone: Product
   entry-1:
-    label: Platform or console identity
+    label: Platform or console
+    sub: SSO or local sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Administrative infrastructure
+    label: Admin infrastructure
+    sub: Console host, engines
     kind: entry
     zone: Control boundary
   entry-3:
     label: Site or event source
+    sub: Scan scope, log feed
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, manages]
+  cross-2: [actor, entry-2, reaches host]
+  reach-2: [boundary-2, asset-2, protects]
+  cross-3: [actor, entry-3, sets scope]
+  reach-3: [boundary-3, asset-3, reports on]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, hardened by]
+  apply-3: [entry-3, boundary-3, reconciled by]
 threats:
   t1:
     title: A principal retains unintended management access
     impact: A privileged role can affect sites outside its intended scope.
+    description: A user who changed teams, or who signs in with a local console account outside SSO, keeps a Global Administrator
+      or broad site role and can still change sites, scans and credentials.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1110.003
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A vulnerability console maps every weakness in the estate, so its admin roles are a prized foothold.
+      weakness: Platform and console SSO set up separately, local accounts left on, and Global Administrator given out widely.
+      attack_path: Sign in with a retained or local console account and use its site or global role.
+      impact: Scans changed or stopped, sites hidden and the estate's weakness list exposed.
+    incidents: []
   t2:
     title: An infrastructure component falls outside approved management
     impact: Host or engine configuration can undermine the confidentiality of administrative data.
+    description: An attacker who reaches the console host, its keystore files or a paired engine reads the console private
+      key and stored scan credentials, or registers a rogue engine.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure, Tampering, Spoofing]
+    attack:
+    - id: T1190
+      tactic: Initial Access
+    - id: T1552.001
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Scanners hold privileged credentials for many hosts, so their host and keys are high-value.
+      weakness: Console open to broad networks, patches that lag, and keystore files readable beyond the service account.
+      attack_path: Exploit or reach the console host, then read its keystore and stored scan credentials.
+      impact: Privileged credentials for scanned hosts and a trusted scanner the attacker controls.
+    incidents: []
   t3:
     title: A configured site or integration appears more complete than its evidence
     impact: Configuration, compliance and receiver reports can omit eligible assets.
+    description: Sites, engine assignments or policy templates miss part of the estate, so reports and the InsightIDR feed
+      look complete while eligible assets go unscanned.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Assets left out of scans are where unpatched flaws stay hidden longest.
+      weakness: Scope, engine assignment and templates never reconciled with the asset inventory.
+      attack_path: Remove assets or credentials from scan scope, or rely on scope that already misses them.
+      impact: Unknown vulnerabilities and compliance reports that overstate coverage.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Command Platform sign-ins go through the IdP, so its MFA and offboarding apply.
     basis: The Command Platform supports SSO through an external IdP.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: SSO moves platform sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insight/single-sign-on/
       configuration: Review platform IdP configuration, assigned audience and authorized fallback accounts.
@@ -100,8 +167,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Console users sign in through SAML instead of local passwords that offboarding can miss.
     basis: The Security Console maintains a separate SAML configuration.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: SAML moves console sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insightvm/configuring-sso/
       configuration: For a console still using local SAML, compare the selected SAML authentication source alias. Only one
@@ -119,9 +191,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A stolen password alone no longer opens a session for covered users.
     basis: Platform MFA supports all users, a selected population or an exclusion list.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insight/multi-factor-authentication/
       configuration: Compare the normalized platform MFA targeting mode; review any exception membership separately. Compare
@@ -137,9 +212,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only management networks reach the console, over trusted TLS.
     basis: Console access should be limited to authorized management networks and protected transport.
     d3fend:
     - id: D3-ITF
+    - id: D3-ET
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insightvm/security-console-best-practices/
       configuration: Review approved ingress policy and console TLS certificate scope without storing network addresses or
@@ -153,8 +232,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Product and operating-system updates close known flaws on the console host.
     basis: Rapid7 distinguishes product updates from customer-managed operating-system maintenance.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insightvm/security-console-best-practices/
       configuration: Compare automatic product update selection for the named console; review OS patch ownership separately.
@@ -169,8 +252,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Encrypted traffic and unique pairing keys keep a rogue or intercepted engine from being trusted.
     basis: Standard and reverse console-engine communication determine which side initiates communication.
-    d3fend: []
+    d3fend:
+    - id: D3-ET
+    - id: D3-CRO
+      fit: 'Closest fit: per-engine pairing keys are rotated when exposed; D3FEND has no engine-pairing technique.'
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insightvm/scan-engine-communication-methods/
       configuration: Compare the normalized communication direction for one approved distributed engine pair. Compare the
@@ -186,8 +275,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only the service account and host admins can read the keystore, and changes to it raise an alert.
     basis: Rapid7 identifies console keystore, filesystem and backup handling as sensitive administrative boundaries.
-    d3fend: []
+    d3fend:
+    - id: D3-LFP
+    - id: D3-FIM
+    - id: D3-DENCR
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insightvm/security-console-best-practices/
       configuration: Review independent filesystem protection and integrity policy attestations without accessing keys, certificates
@@ -201,9 +296,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Site and asset-group roles keep each user to the assets they own.
     basis: InsightVM preset and custom roles combine permissions with site or asset group access.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insightvm/managing-users-and-authentication/
       configuration: Compare one user’s console role and authorized site aliases under the applicable role model. Compare
@@ -219,8 +317,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A named, reviewed list keeps Global Administrator to a few accounts.
     basis: Global Administrator authority extends beyond individual site and asset-group grants.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it reviews administrator accounts'' permissions against need.'
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insightvm/managing-users-and-authentication/
       configuration: Compare the complete visible roster of global administrators against the approved privileged identity
@@ -237,9 +340,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Audit logs show site, scope and configuration changes so a reviewer can explain them.
     basis: The Security Console has distinct authentication and application logs. Command Platform policy audit is a separate
       source. https://docs.rapid7.com/insightvm/audit-logs/
     d3fend: []
+    d3fend_note: D3FEND has no technique for reviewing an application's own audit log of configuration changes.
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insightvm/troubleshooting/
       configuration: Select an existing complete console authentication window and one event class; retain only the aggregate
@@ -257,8 +364,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Correct engine assignment and least-privilege site credentials let scans reach every in-scope asset.
     basis: A site has an assigned engine or pool; site-scoped credentials are managed separately. https://docs.rapid7.com/insightvm/configuring-site-specific-scan-credentials/
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+      fit: 'Closest fit: authenticated scans with the right engine are how each asset''s vulnerabilities get enumerated.'
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insightvm/selecting-a-scan-engine-for-a-site/
       configuration: Compare the assigned engine or pool alias for the selected site; retain no target or credential records.
@@ -274,8 +386,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Policy-capable templates assess the configurations the compliance reports claim to cover.
     basis: Configuration assessment depends on policy-capable templates and supported technologies.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+      fit: 'Closest fit: policy scans enumerate configuration weaknesses on each asset.'
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insightvm/performing-configuration-assessment/
       configuration: Compare the set of policy-check and version pairs selected in the approved configuration-assessment template.
@@ -292,8 +409,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Asset risk context in InsightIDR shows alerting assets that have no scan coverage.
     basis: Rapid7 documents a separate InsightVM integration that exposes asset risk context in InsightIDR.
-    d3fend: []
+    d3fend:
+    - id: D3-AI
+      fit: 'Closest fit: sharing asset context reconciles the two products'' views of the asset inventory.'
+    public_use: []
     monitoring:
       source: https://docs.rapid7.com/insightidr/integrate-insightvm/
       configuration: Review configured console source and receiver scope, without endpoints, credentials or asset data.

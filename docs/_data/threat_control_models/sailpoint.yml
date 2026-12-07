@@ -1,94 +1,163 @@
+ai_components: false
+sources: {}
 scope: SailPoint Identity Security Cloud tenant. Administrative identity, provisioning sources, API authorization and audit.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against SailPoint Identity Security Cloud, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - SailPoint native authentication controls and upstream IdP controls have distinct enforcement points. IdentityIQ connector
   documentation does not establish SaaS support.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside the approved governance population
+    label: Outside identity
+    sub: Outside governance scope
     kind: actor
     zone: Caller
   boundary-1:
-    label: Tenant sign-in and user level
+    label: Tenant sign-in
+    sub: MFA, levels, network
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Governance administration
+    label: Governance admin
+    sub: Policies, sources, roles
     kind: asset
     zone: Product
   boundary-2:
-    label: Provisioning approval and source scope
+    label: Provisioning scope
+    sub: Approvals, connectors
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Managed application account
+    label: Managed app account
+    sub: Accounts, entitlements
     kind: asset
     zone: Product
   boundary-3:
     label: Audit report scope
+    sub: Events, retention
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Owner review record
+    sub: Who approved what
     kind: asset
     zone: Product
   entry-1:
-    label: Administrator or support session
+    label: Admin or support
+    sub: Admin or vendor session
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Connector or API grant
+    label: Connector or API
+    sub: SCIM, PAT, API client
     kind: entry
     zone: Control boundary
   entry-3:
     label: Governance change
+    sub: Access or policy edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, provisions]
+  cross-3: [actor, entry-3, changes access]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, logged by]
 threats:
   t1:
     title: A session acquires unintended administrative access
     impact: Governance settings can change outside the approved identity or support window.
+    description: An admin session without MFA or from an unexpected network, or a SailPoint support grant left open, changes
+      governance settings for the whole tenant.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
+    - id: T1199
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An identity governance tenant decides who gets access everywhere else, so its admins are a prime target.
+      weakness: Admin sign-in without MFA, long sessions, open support grants and no network limits.
+      attack_path: Sign in as an admin or ride a support grant, then change policies, roles or sources.
+      impact: Access granted or kept across every connected application.
+    incidents: []
   t2:
     title: A lifecycle action exceeds its mandate
     impact: An account or entitlement may survive an approved removal.
+    description: A connector or personal access token with broad scope provisions, or fails to remove, accounts and entitlements
+      beyond an approved request or removal.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Provisioning credentials can create accounts and grant access in many apps at once.
+      weakness: Connectors and tokens with wide scopes and no expiry, and manual fulfillment never checked.
+      attack_path: Use a leaked token or connector credential to grant or keep entitlements.
+      impact: Accounts and rights in downstream apps that nobody approved.
+    incidents: []
   t3:
     title: An entitlement change lacks accountable review
     impact: Incomplete reporting can obscure the outcome of a governance decision.
+    description: An entitlement change is made but falls outside the audit report's scope or retention, so the owner never
+      reviews the outcome.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1078.004
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Governance changes are how access is quietly widened or kept.
+      weakness: Audit reports run ad hoc, with retention shorter than the review cycle.
+      attack_path: Make an entitlement change and rely on it missing the report.
+      impact: Access decisions with no accountable review.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Admins must pass MFA, so a stolen password alone does not open the tenant.
     basis: MFA requirements depend on tenant authentication configuration and user population.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/common/strong_auth.html
       configuration: Review strong authentication settings for administrators and the upstream route for federated users.
@@ -102,9 +171,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Documented user levels keep tenant-wide admin to a few people.
     basis: Documented user levels confer different tenant privileges.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/common/users/index.html
       configuration: Record the complete redacted user-level set on an approved administrative identity. Compare the minimized
@@ -120,8 +192,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Support reaches the tenant only through an approved, time-bound grant that is reviewed.
     basis: Grant Tenant Access is a separately authorized route for SailPoint support.
-    d3fend: []
+    d3fend:
+    - id: D3-AMED
+      fit: 'Closest fit: vendor access is mediated through an approved, time-bound grant.'
+    public_use: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/common/grant-tenant-access.html
       configuration: External Tenant Access slider for this organization in Grant Tenant Access. The baseline includes the
@@ -139,8 +216,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Idle and maximum session limits shorten how long a stolen session works.
     basis: Idle session expiry and maximum session length apply to new sessions and can have different timing.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/common/session_lengths.html
       configuration: Record the configured idle expiration in whole minutes. Compare the minimized capture with a separately
@@ -156,8 +237,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-ins from outside approved networks or countries are refused for the selected profiles.
     basis: Network and country restrictions apply per selected identity profile and operation.
-    d3fend: []
+    d3fend:
+    - id: D3-NRAM
+      fit: 'Closest fit: it limits which networks may reach the tenant per identity profile.'
+    public_use: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/access/restrict_access.html
       configuration: Compare the tenant Trusted Countries aliases only in Allow List mode when the selected identity profile
@@ -174,8 +260,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Lockout after repeated failures slows password guessing.
     basis: Sign-in lockout is configured separately from password reset lockout.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+    public_use: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/setup/lockout.html
       configuration: Record Maximum Attempts for sign-in in the tenant lockout configuration. Compare the minimized capture
@@ -191,8 +281,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The SCIM connector uses a scoped credential and manages only approved entitlements.
     basis: The SCIM 2.0 SaaS connector's authentication and entitlements are constrained by the connected system.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it limits the connector account''s rights in the target system.'
+    public_use: []
     monitoring:
       source: https://documentation.sailpoint.com/connectors/scim_2_0/saas/help/connecting.html
       configuration: Review chosen authentication method, authorized source and downstream service-account privileges without
@@ -207,9 +302,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Tokens carry only needed scopes and expire.
     basis: PAT scopes and expiry constrain one programmatic grant. Changes to scopes can take time to apply.
     d3fend:
     - id: D3-UAP
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/common/api_keys.html
       configuration: Record complete scope aliases for an approved PAT with its value removed. Compare the minimized capture
@@ -225,8 +324,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Provisioning follows approval, and manual fulfillment is tracked to completion.
     basis: Provisioning can be automatic or require manual fulfillment depending on source capabilities.
     d3fend: []
+    d3fend_note: D3FEND has no technique for approval workflows in identity provisioning.
+    public_use: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/provisioning/index.html
       configuration: Review provisioning route, approval decision and fulfillment owner for one entitlement class.
@@ -240,8 +343,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Audit reports show who changed which entitlement, within their retention window.
     basis: Audit reports provide evidence within specific report and retention boundaries.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: it monitors account and entitlement changes, here from SailPoint audit reports.'
+    public_use: []
     monitoring:
       source: https://documentation.sailpoint.com/saas/help/common/audit-reports.html
       configuration: Review report class, population, retention and archived coverage for the tenant.

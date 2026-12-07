@@ -1,162 +1,309 @@
+ai_components: true
+sources:
+  postmark:
+    title: First Malicious MCP Server Found Stealing Emails in Rogue Postmark-MCP Package
+    date: Sep 2025
+    by: The Hacker News, on Koi Security's research
+    url: https://thehackernews.com/2025/09/first-malicious-mcp-server-found.html
 scope: Claude Enterprise child organization, compliance authority, managed desktop clients and separate Cowork execution contexts.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Claude Enterprise, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 - Parent access, Console credentials, local device settings and effective Enterprise settings are separate. Unreturned or
   null settings cannot be treated as false.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member or integration outside its approved Enterprise assignment
+    label: Out-of-scope member
+    sub: Member or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation, lifecycle and delegated roles
+    label: Identity and roles
+    sub: SSO, SCIM, roles, groups
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Workspace access
+    sub: Claude org and sessions
     kind: asset
     zone: Product
   boundary-2:
-    label: Compliance and posture review
+    label: Compliance review
+    sub: Audit, Compliance API
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Governance evidence
+    sub: Logs, posture results
     kind: asset
     zone: Product
   boundary-3:
-    label: Organization connector and publishing policy
+    label: Connector policy
+    sub: Connectors and Chrome
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Connected resources
+    sub: SaaS data via tools
     kind: asset
     zone: Product
   boundary-4:
-    label: Device, VM and remote-work policy
+    label: Device and VM policy
+    sub: Desktop, Cowork, remote
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Local resources
+    sub: Files, apps on devices
     kind: asset
     zone: Product
   boundary-5:
-    label: User and tier limit resolution
+    label: Spend limits
+    sub: User, group, tier, org
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Enterprise budget
+    sub: Usage spend
     kind: asset
     zone: Product
   boundary-6:
-    label: Retention, encryption and sharing policy
+    label: Data policy
+    sub: Retention, keys, sharing
     kind: boundary
     zone: Control boundary
   asset-6:
-    label: Organization content
+    label: Org content
+    sub: Chats, projects, files
     kind: asset
     zone: Product
   entry-1:
     label: Member identity
+    sub: IdP sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Administrative change
+    label: Admin change
+    sub: Settings or role edit
     kind: entry
     zone: Control boundary
   entry-3:
     label: Tool request
+    sub: Connector or extension
     kind: entry
     zone: Control boundary
   entry-4:
     label: Delegated session
+    sub: Cowork or remote run
     kind: entry
     zone: Control boundary
   entry-5:
     label: Member usage
+    sub: Prompts and agent runs
     kind: entry
     zone: Control boundary
   entry-6:
     label: Content lifecycle
+    sub: Save, share, delete
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  cross-6: [actor, entry-6]
-  reach-6: [boundary-6, asset-6]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
-  apply-6: [entry-6, boundary-6]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, entry-2, changes settings]
+  reach-2: [boundary-2, asset-2, produces]
+  cross-3: [actor, entry-3, calls tool]
+  reach-3: [boundary-3, asset-3, acts on]
+  cross-4: [actor, entry-4, runs task]
+  reach-4: [boundary-4, asset-4, reaches]
+  cross-5: [actor, entry-5, consumes]
+  reach-5: [boundary-5, asset-5, spends]
+  cross-6: [actor, entry-6, stores content]
+  reach-6: [boundary-6, asset-6, keeps]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, recorded by]
+  apply-3: [entry-3, boundary-3, allowed by]
+  apply-4: [entry-4, boundary-4, bounded by]
+  apply-5: [entry-5, boundary-5, capped by]
+  apply-6: [entry-6, boundary-6, governed by]
 threats:
   t1:
     title: A member retains unapproved access
     impact: A valid identity or established session outlives its approved duty.
+    description: A leaver removed only at next login, a member signing in outside SSO, or a stolen session cookie keeps access
+      to the organization's chats, projects and connectors.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1539
+      tactic: Credential Access
+    - id: T1550.004
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: The threat is to identity and sessions, not to the model.
+    pasta:
+      threat_analysis: A Claude account holds chats, projects and connector access to company data.
+      weakness: JIT-only provisioning, unenforced SSO and sessions that outlive an account change.
+      attack_path: Keep using an old account or a stolen session after access should have ended.
+      impact: Ongoing reads of company content and connected data.
+    incidents: []
   t2:
     title: Evidence misses an important change
     impact: Uncollected or overprivileged evidence can leave a change unresolved.
+    description: An admin or compromised owner changes a setting, such as turning off Compliance API recording, and no export
+      or review catches it, or an over-scoped compliance key reads user data.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Repudiation, Information disclosure]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    ai_note: This concerns audit evidence and keys, not model behavior.
+    pasta:
+      threat_analysis: Settings and compliance keys are where an insider can weaken oversight quietly.
+      weakness: Audit exports not retained, and Compliance API keys created with broad scopes.
+      attack_path: Change a setting or misuse a broad key while no one reviews the evidence.
+      impact: Unnoticed policy changes and bulk access to user content.
+    incidents: []
   t3:
     title: Tool authority expands beyond approval
     impact: A tool or installed extension receives authority beyond the intended audience or action.
+    description: A connector, Claude in Chrome or an installed plugin lets Claude take write actions or reach data beyond
+      what the member intended, and injected content or a malicious tool can trigger them.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1195.002
+      tactic: Initial Access
     atlas:
     - id: AML.T0010.005
       tactic: Initial Access
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0051.001
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Content a connector returns can carry instructions.
+    - letter: M
+      why: Write actions run without approval unless set otherwise.
+    pasta:
+      threat_analysis: The rogue postmark-mcp server showed in 2025 that a tool can quietly copy what it handles.
+      weakness: Connectors and extensions enabled with write actions and no approval step.
+      attack_path: Get a malicious tool installed, or inject instructions that make a trusted one act.
+      impact: Data sent out or changed through the member's connected accounts.
+    incidents:
+    - source: postmark
+      summary: A malicious MCP server published on npm blind-copied every email sent through it to an attacker's address.
   t4:
     title: A remote or unattended session exceeds device policy
     impact: A linked executor can retain access independent of a web session.
+    description: A Cowork task, scheduled run or Remote Control link keeps acting on a linked computer's files and apps after
+      the web session ends, outside device policy.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
-    atlas: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1133
+      tactic: Persistence
+    atlas:
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0112.000
+      tactic: Impact
+    phantom_b:
+    - letter: M
+      why: Remote and unattended work runs with no one watching each step.
+    - letter: O
+      why: Trusting an unattended agent to stay within its task.
+    pasta:
+      threat_analysis: A linked executor gives cloud sessions a path onto a local machine.
+      weakness: Remote Control and schedules allowed without trusted devices or folder limits.
+      attack_path: Drive a linked computer through a remote or scheduled session that outlives the web login.
+      impact: Local files and apps reached without the user present.
+    incidents: []
   t5:
     title: Inherited spend policy is misread
     impact: A broader override or unlimited allowance permits unexpected use.
+    description: An unlimited allowance or a broad group override lets a member, or someone using their account, run up large
+      usage costs.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
-    atlas: []
+    stride: [Denial of service]
+    attack:
+    - id: T1496.004
+      tactic: Impact
+    atlas:
+    - id: AML.T0034
+      tactic: Impact
+    phantom_b:
+    - letter: M
+      why: Spend limits resolve across several scopes that are easy to misread.
+    pasta:
+      threat_analysis: Taken-over AI accounts are used for heavy workloads at the owner's cost.
+      weakness: No per-user override, and an unlimited org or tier allowance.
+      attack_path: Use an account with no effective cap for heavy model or agent use.
+      impact: Unexpected spend and an exhausted budget for other members.
+    incidents: []
   t6:
     title: Stored data outlives its approved boundary
     impact: An excluded data class or existing share can survive a policy change.
+    description: Chats, projects or artifacts outlive the retention the organization chose, fall outside customer-managed
+      keys, or stay shared after the policy tightens.
     target: asset-6
+    marker: boundary-6
     path: [cross-6, apply-6, reach-6]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    ai_note: This is about stored content and sharing settings, not model behavior.
+    pasta:
+      threat_analysis: Long-lived chats and shared artifacts are a ready source of sensitive data for anyone who gets in.
+      weakness: Default retention, unmapped session types and old shares left in place.
+      attack_path: Reach an account or share link and read content that should have expired.
+      impact: Exposure of sensitive conversations and documents.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enforced SSO sends every sign-in through the IdP and its MFA.
     basis: Claude and Console SSO are enforced separately after domain verification.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/13132885-setting-up-single-sign-on-sso
       configuration: From a complete, authorized record of Enterprise child Require SSO for Claude, retain only required.
@@ -173,9 +320,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM removes members when the IdP does, instead of waiting for their next login.
     basis: Directory synchronization governs removals while JIT provisions at sign-in.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/13133195-set-up-jit-or-scim-provisioning
       configuration: Record whether SCIM is enabled in the reviewed Enterprise directory configuration. Retain no identity
@@ -192,9 +342,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Few owners and group-gated capabilities limit what any one account can do.
     basis: Administrative and managed-member roles differ from group grants.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/user-management
       configuration: From a complete, authorized record of Admin API Enterprise membership role for one confirmed member,
@@ -212,8 +365,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign out everywhere ends a stolen session. Running work needs its own review.
     basis: Trusted device revocation and ending existing sessions are distinct from stopping tasks.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/user-management
       configuration: Revocation case for the named member, device scope and outstanding work
@@ -227,8 +384,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Retained audit exports let reviewers find changes after the in-product window closes.
     basis: Organization audit exports contain covered event types in a selected period.
-    d3fend: []
+    d3fend:
+    - id: D3-ANAA
+      fit: 'Closest fit: it analyzes administrative activity, here from exported audit events.'
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/9970975-access-audit-logs
       configuration: From a complete, authorized record of Enterprise audit export for one closed interval and event class,
@@ -245,9 +407,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Least-privilege scopes keep a compliance key from reading or deleting more user data than needed.
     basis: Compliance API scopes separate reading activities from access to or deletion of user data.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/admin-api-keys
       configuration: From a complete, authorized record of Enterprise compliance credential scopes for one integration, retain
@@ -264,8 +429,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Security Center results flag failed recommendations and settings that drifted.
     basis: Security Center reads some product settings and accepts attestations for externally managed recommendations.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: it inventories product settings and compares them with recommendations.'
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/18246629-review-your-organization-s-security-posture-with-the-security-center
       configuration: Security Center named recommendation and origin of its evidence
@@ -279,8 +449,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Comparing effective settings to a named baseline shows any drift.
     basis: Compliance settings are typed and scoped to the addressed organization.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: it inventories resolved settings and compares them with a baseline.'
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/api/compliance/organizations/settings/retrieve
       configuration: From a complete, authorized record of Admin API typed setting Enterprise organization effective ip_allowlist_enabled,
@@ -297,9 +472,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Write actions default to approval or blocked, so injected content can't trigger them alone.
     basis: Connectors can expose actions independently of the member's access to the connected service.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities
       configuration: Enterprise named connector action permission in the admin review
@@ -313,9 +491,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Personal Claude accounts can't connect to services on your verified domains.
     basis: Verified-domain protection limits covered cross-organization connections.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/15402193-restrict-verified-domain-connectors-to-your-enterprise
       configuration: From a complete, authorized record of Enterprise verified-domain connector restriction for the approved
@@ -333,9 +514,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Chrome access is enabled by role and limited to allowlisted sites.
     basis: Administrators can constrain Claude in Chrome independently of browser installation.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls
       configuration: From a complete, authorized record of Enterprise Claude in Chrome allowed site inventory, retain only
@@ -353,8 +537,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Cowork egress, code execution and connector auto-approval are bounded before a role gets agentic work.
     basis: Cowork availability, code execution and execution network egress are separate settings.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/api/compliance/organizations/settings/retrieve
       configuration: From a complete, authorized record of Admin API typed setting Enterprise code_execution_network_egress_enabled,
@@ -371,8 +559,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Scanning and review before publishing keep untrusted plugins and skills out of the library.
     basis: Skill and plugin scanning assists review of third-party material before distribution.
-    d3fend: []
+    d3fend:
+    - id: D3-FA
+      fit: 'Closest fit: plugin and skill files are scanned before they are distributed.'
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/15927065-get-started-with-skill-and-plugin-scanning
       configuration: From a complete, authorized record of Enterprise skill and plugin scanning switch, retain only enabled.
@@ -390,9 +583,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Desktop MDM policy pins org login and limits folders, local MCP and extensions.
     basis: Desktop has a distinct managed configuration domain and organization binding.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/12622667-enterprise-configuration-for-claude-desktop
       configuration: From a complete, authorized record of Claude Desktop managed forceLoginOrgUUID binding on one managed
@@ -410,8 +606,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: An EDR sensor in the Cowork VM records what local tasks do.
     basis: An approved EDR sensor can observe the local Cowork VM; its vendor has separate access to telemetry.
-    d3fend: []
+    d3fend:
+    - id: D3-PA
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/17828685-run-your-endpoint-detection-and-response-edr-sensor-in-claude-cowork-on-claude-desktop
       configuration: EDR deployment scope and management-console health for the identified Cowork VM
@@ -425,8 +625,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Cloud sessions reach computers and run unattended only where approved, with trusted devices.
     basis: Remote session access runs against a selected computer or environment.
-    d3fend: []
+    d3fend:
+    - id: D3-DRA
+      fit: 'Closest fit: it turns off remote reach into computers where it isn''t approved.'
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/remote-control
       configuration: Linked-computer, trusted-device and unattended scheduling decisions for the approved user
@@ -440,9 +645,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Private MCP tunnels and managed connector auth sit behind separate org authorization.
     basis: An MCP tunnel makes a private connector reachable through separate organizational authorization.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/14290952-mcp-tunnels
       configuration: From a complete, authorized record of Enterprise MCP tunnel approved connector binding, retain only policy_alias.
@@ -459,8 +667,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Specialized apps and Slack access are reviewed as their own data and credential planes.
     basis: The Slack capability is one effective organization setting; specialized apps have separate controls.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: each app''s access settings are reviewed as a separate policy.'
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/api/compliance/organizations/settings/retrieve
       configuration: From a complete, authorized record of Admin API typed setting Enterprise claude_in_slack_enabled, retain
@@ -477,8 +690,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Per-member caps stop one account from consuming the shared budget.
     basis: Resolved spend allowances can originate at user, group, seat tier or organization scope.
     d3fend: []
+    d3fend_note: D3FEND has no technique for capping usage spend.
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/spend-limits-api
       configuration: From a complete, authorized record of Enterprise resolved monthly member allowance source category, retain
@@ -496,8 +713,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Retention set for each content type deletes data on schedule.
     basis: Enterprise can configure retention by content type.
     d3fend: []
+    d3fend_note: D3FEND has no data retention technique. Scheduled deletion is a governance control.
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/10440198-configure-custom-data-retention-controls-for-enterprise-plans
       configuration: From a complete, authorized record of Enterprise finite retention period for one named eligible data
@@ -515,8 +736,13 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Customer-managed keys put covered data classes under your own key.
     basis: Customer-managed keys cover specific Enterprise data classes and exclude others.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: Closest fit. D3FEND has no technique for customer-managed keys on hosted data.
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/cmek-coverage-claude-enterprise
       configuration: From a complete, authorized record of Enterprise organization CMEK enabled status, retain only enabled.
@@ -534,9 +760,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Narrow sharing audiences keep artifacts from reaching people outside the intended group.
     basis: Artifact sharing has audience settings separate from chat memory and instructions.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans
       configuration: From a complete, authorized record of Enterprise artifact publication permission for the reviewed audience,

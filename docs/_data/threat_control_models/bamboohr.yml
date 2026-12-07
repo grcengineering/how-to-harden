@@ -1,113 +1,193 @@
+ai_components: false
+sources: {}
 scope: BambooHR sign-in, access levels, integrations, employee-field disclosure, reports and access reviews.
 caveats:
 - Access-level exports and webhook reads are scoped to the account and caller. Use pseudonyms and field names only. A receiver-side
   signature decision requires separate evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or integration outside its approved HR scope
+    label: Out-of-scope principal
+    sub: User or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: SSO and access levels
+    label: Sign-in and access
+    sub: SSO, access levels
     kind: boundary
     zone: Control boundary
   asset-1:
     label: HR workspace
+    sub: Employee records, pay
     kind: asset
     zone: Product
   boundary-2:
-    label: App grants and webhook ownership
+    label: Integration grants
+    sub: OAuth apps, webhooks
     kind: boundary
     zone: Control boundary
   asset-2:
     label: HR event stream
+    sub: Webhook payloads
     kind: asset
     zone: Product
   boundary-3:
-    label: Field and sharing permissions
+    label: Field permissions
+    sub: Fields, report sharing
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Sensitive HR information
+    label: Sensitive HR data
+    sub: SSN, pay, bank details
     kind: asset
     zone: Product
   boundary-4:
     label: History and review
+    sub: Access level history
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Security review evidence
+    label: Review evidence
+    sub: Who changed what access
     kind: asset
     zone: Product
   entry-1:
     label: Workforce sign-in
+    sub: SSO or local password
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Integration registration
+    label: Integration setup
+    sub: API key, app, webhook
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Employee record or report request
+    label: Record or report
+    sub: Employee data request
     kind: entry
     zone: Control boundary
   entry-4:
     label: Access-level change
+    sub: Admin assignment
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens records]
+  cross-2: [actor, entry-2, registers app]
+  reach-2: [boundary-2, asset-2, receives events]
+  cross-3: [actor, entry-3, requests data]
+  reach-3: [boundary-3, asset-3, returns fields]
+  cross-4: [actor, entry-4, changes access]
+  reach-4: [boundary-4, asset-4, records history]
+  apply-1: [entry-1, boundary-1, checks access]
+  apply-2: [entry-2, boundary-2, checks grant]
+  apply-3: [entry-3, boundary-3, filters fields]
+  apply-4: [entry-4, boundary-4, logs change]
 threats:
   t1:
     title: A user retains unintended HR access
     impact: A sign-in exception or excess access level widens access to employee records.
+    description: A phished or reused password on a local login that sidesteps SSO, or an access level broader than the job,
+      gives someone wide reach into employee records.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An HR system holds SSNs, pay and bank details for every employee, which makes its logins valuable.
+      weakness: Local password logins left beside SSO and broad default access levels.
+      attack_path: Phish or reuse a password on the local login, then browse records the level allows.
+      impact: Personal, payroll and performance data for many employees disclosed.
+    incidents: []
   t2:
     title: An integration receives more than its approved scope
     impact: Overbroad grants or webhook destinations expose changes in employee data.
+    description: An API key, OAuth app or webhook receives more employee data than its purpose needs, or a receiver accepts
+      a spoofed webhook delivery.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure, Spoofing]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1199
+      tactic: Initial Access
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: HR integrations carry bulk employee data to payroll, benefits and IT tools.
+      weakness: API keys inherit a broad user's rights and webhooks are owned by individuals.
+      attack_path: Steal an integration credential or spoof a webhook to read or inject HR data.
+      impact: Bulk employee data exfiltrated or downstream records corrupted.
+    incidents: []
   t3:
     title: HR information reaches an unintended reader
     impact: Excess field access or a shared report exposes restricted information.
+    description: A user or report recipient sees SSNs, pay or bank details their role does not need, for example through a
+      shared custom report.
     target: asset-3
+    marker: entry-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Sensitive HR fields are the target of insider snooping and fraud.
+      weakness: Field permissions not restricted and reports shared without checking recipients.
+      attack_path: Open or receive a report that includes restricted fields.
+      impact: Regulated personal and financial data disclosed inside or outside the company.
+    incidents: []
   t4:
     title: A change in HR authority goes unnoticed
     impact: An unreviewed assignment can persist after duties change.
+    description: An access level is assigned or widened and nobody reviews the history, so excess HR authority stays after
+      duties change.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation, Elevation of privilege]
+    attack:
+    - id: T1098
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Privilege creep in HR systems goes unnoticed because few people review access changes.
+      weakness: Access Level History is available but not reviewed on a schedule.
+      attack_path: Grant or keep an elevated access level that no reviewer checks.
+      impact: Standing access to sensitive HR data beyond the approved role.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through the IdP with MFA, and local two-step login covers any remaining password route.
     basis: Federated sign-in and local two-step login cover different authentication routes.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.bamboohr.com/s/article/1328496
       configuration: Identity owner records SSO assignment, IdP factors and whether BambooHR email/password remains available.
@@ -120,9 +200,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Narrow access levels limit which employees and fields one account can reach.
     basis: Assigned access levels determine which HR permissions a person receives.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.bamboohr.com/product-updates/access-level-permissions-and-history-updates
       configuration: HR administrator compares the complete assigned-level set for one pseudonymized account from the Assignments
@@ -137,8 +220,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: OAuth grants are scoped and revocable per integration, unlike API keys that inherit a user's rights.
     basis: OAuth permits a tenant integration to request a defined grant.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: OAuth issues scoped, revocable tokens instead of a key tied to a user.'
+    public_use: []
     monitoring:
       source: https://documentation.bamboohr.com/docs/getting-started.md
       configuration: Integration owner records the issued scope field from a successful authorization for one app and company.
@@ -153,8 +241,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reviewing each app grant keeps third parties to the HR functions they were approved for.
     basis: Reviewing each app grant limits third-party access to approved HR functions.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: admin review decides which apps may hold HR access.'
+    public_use: []
     monitoring:
       source: https://documentation.bamboohr.com/docs/getting-started.md
       configuration: App owner records the approved app, owner, tenant and need for offline access. Retain only the scope
@@ -169,8 +262,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Receivers check the signature and timestamp, rejecting spoofed or replayed deliveries.
     basis: An authenticated receiver can reject unauthenticated webhook deliveries before processing.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://documentation.bamboohr.com/docs/webhooks.md
       configuration: Receiver owner records the expected signing implementation, destination and rotation procedure without
@@ -186,8 +283,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Webhooks owned by a documented service account carry only that account's fields.
     basis: The creator’s access level bounds what a permissioned webhook can monitor.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: Applied to the service account whose access level bounds the webhook payload.
+    public_use: []
     monitoring:
       source: https://documentation.bamboohr.com/docs/permissioned-webhooks
       configuration: Integration owner binds the authenticated owner and hook ID to its approved monitored-field set in a
@@ -202,9 +304,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Restricted field permissions keep SSN, pay and bank fields from roles that do not need them.
     basis: Caller permissions limit the fields returned for an employee request.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://documentation.bamboohr.com/reference/get-employee
       configuration: Data steward approves a fixed requested-field set, caller, subject class and permitted response names.
@@ -220,8 +325,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Report sharing follows each recipient's field access, limiting what a shared report shows.
     basis: Report sharing depends on the recipient’s underlying field access.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: sharing rules decide which recipients see report fields.'
+    public_use: []
     monitoring:
       source: https://www.bamboohr.com/product-updates/know-what-fields-are-required-when-sharing-a-report
       configuration: Report owner records the recipient audience, included fields and permission changes made to enable sharing.
@@ -234,8 +344,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Access Level History shows privilege changes so reviewers can catch and reverse them.
     basis: Access Level History can expose privilege changes for investigation.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: watches changes to account privileges, here BambooHR access levels.'
+    public_use: []
     monitoring:
       source: https://www.bamboohr.com/product-updates/access-level-permissions-and-history-updates
       configuration: Security owner records review scope, access-level history coverage and the login evidence available in

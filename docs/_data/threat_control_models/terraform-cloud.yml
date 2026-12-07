@@ -1,139 +1,257 @@
+ai_components: true
+sources: {}
 scope: HCP Terraform organization and workspace settings, external provider trust and separately deployed Terraform MCP server.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against HCP Terraform, so no campaign badge shows.
+- The Terraform MCP server is drawn inside the workload or assistant identity part. Only the threat on that part carries ATLAS
+  and PHANTOM-B rows; PHANTOM-B has no ids, so it lists letters with a line on why.
 - HCP Terraform SaaS, self-hosted Terraform Enterprise, HCP platform IAM and a customer-operated MCP server are separate products
   or components.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or integration outside the intended workspace boundary
+    label: Outside the workspace
+    sub: Person, run or AI client
     kind: actor
     zone: Caller
   boundary-1:
-    label: Team and workspace permissions
+    label: Teams and permissions
+    sub: SSO, team roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Workspace access
+    sub: Projects, workspaces
     kind: asset
     zone: Product
   boundary-2:
-    label: Execution and policy controls
+    label: Run and policy gates
+    sub: Apply mode, Sentinel
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Infrastructure change authority
+    label: Change authority
+    sub: Applies to real infra
     kind: asset
     zone: Product
   boundary-3:
-    label: State sharing and variable policy
+    label: State and variables
+    sub: Sharing, sensitive flag
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Protected workspace material
+    label: Workspace material
+    sub: State, secrets, output
     kind: asset
     zone: Product
   boundary-4:
-    label: Provider and integration trust
+    label: Provider trust
+    sub: OIDC, Vault, MCP server
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: External service permissions
+    label: Cloud permissions
+    sub: Roles a run can assume
     kind: asset
     zone: Product
   boundary-5:
-    label: Audit review and token lifecycle
+    label: Audit and tokens
+    sub: Audit trail, expiry
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Administrative accountability
+    label: Admin accountability
+    sub: Who changed what
     kind: asset
     zone: Product
   entry-1:
-    label: Organization identity
+    label: Org identity
+    sub: User or team token
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Workspace run configuration
+    label: Run configuration
+    sub: VCS push, run trigger
     kind: entry
     zone: Control boundary
   entry-3:
     label: Workspace data
+    sub: State file, variables
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Workload or assistant identity
+    label: Workload or assistant
+    sub: Run identity, MCP client
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Organization governance
+    label: Org governance
+    sub: Audit trail token
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants access]
+  cross-2: [actor, entry-2, queues run]
+  reach-2: [boundary-2, asset-2, applies change]
+  cross-3: [actor, entry-3, reads]
+  reach-3: [boundary-3, asset-3, exposes]
+  cross-4: [actor, entry-4, requests token]
+  reach-4: [boundary-4, asset-4, assumes role]
+  cross-5: [actor, entry-5, reads audit]
+  reach-5: [boundary-5, asset-5, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, gated by]
+  apply-3: [entry-3, boundary-3, scoped by]
+  apply-4: [entry-4, boundary-4, trusted by]
+  apply-5: [entry-5, boundary-5, governed by]
 threats:
   t1:
     title: Unapproved administrative access
     impact: An identity retains workspace permissions outside its approved duties.
+    description: A person keeps team membership or an owner sign-in outside SSO after their role changes, and can still read
+      or administer workspaces.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    ai_note: No AI assistant or MCP server sits on this path; it is about people and workspace settings.
+    pasta:
+      threat_analysis: Workspace access leads straight to infrastructure change rights and state secrets.
+      weakness: Owners outside SSO and broad team permissions inherited from projects and the organization.
+      attack_path: Sign in with a stale or phished account and use the workspace rights it still holds.
+      impact: Infrastructure changes and secrets reachable by an unapproved person.
+    incidents: []
   t2:
     title: Changes proceed outside review
     impact: Execution settings or policy overrides can admit changes without the intended approval.
+    description: A change pushed to a connected repository auto-applies, or a policy failure is overridden, so infrastructure
+      changes reach production without the intended review.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1072
+      tactic: Execution
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    ai_note: No AI assistant or MCP server sits on this path; it is about people and workspace settings.
+    pasta:
+      threat_analysis: Terraform runs hold the cloud permissions to change anything they manage.
+      weakness: Auto-apply on, and Sentinel policies that are advisory or easy to override.
+      attack_path: Push a change or trigger a run, then let it apply or override the failing policy.
+      impact: Unreviewed infrastructure changes, including ones that weaken security.
+    incidents: []
   t3:
     title: Workspace information crosses approved boundaries
     impact: State or variable metadata policy can expose sensitive material to unintended recipients.
+    description: State files or variable values that hold secrets are shared with other workspaces or shown in run output,
+      so people and runs outside the workspace can read them.
     target: asset-3
+    marker: entry-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    ai_note: State and variable exposure happens the same way with or without an AI client.
+    pasta:
+      threat_analysis: Terraform state often stores passwords, keys and resource details in plain text.
+      weakness: Global remote state sharing and secrets kept in non-sensitive variables.
+      attack_path: Read another workspace's state or a variable value shown in the UI or API.
+      impact: Cloud and database credentials disclosed outside the workspace.
+    incidents: []
   t4:
     title: Integration authority exceeds its intended scope
     impact: A run or client can receive authority outside the approved workspace or integration boundary.
+    description: A run, client or Terraform MCP server receives cloud or HCP Terraform credentials broader than its workspace
+      needs, or leaks them, so the holder can act outside the intended boundary.
     target: asset-4
+    marker: entry-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
-    atlas: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1078.004
+      tactic: Privilege Escalation
+    atlas:
+    - id: AML.T0098
+      tactic: Credential Access
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    phantom_b:
+    - letter: M
+      why: An unpatched or shared MCP server can hand one user's API token to another client.
+    - letter: P
+      why: An assistant steered by injected content can call MCP tools with the server's token.
+    - letter: O
+      why: Agents act on workspaces through the token without a human checking each call.
+    pasta:
+      threat_analysis: Cloud trust policies and API tokens held by integrations reach far beyond one workspace.
+      weakness: Trust policies that match any workspace, and MCP servers shared across users or left unpatched.
+      attack_path: Get a run or MCP client to present credentials, or exploit the server to redirect its token.
+      impact: Cloud roles and HCP Terraform access used outside their approved workspace.
+    incidents: []
   t5:
     title: Audit coverage or access diverges
     impact: An incomplete review or an overlong audit credential undermines the evidence boundary.
+    description: Audit trail review misses events, or an audit trail token with no expiry leaks, so changes go unreviewed
+      and the trail is readable by someone outside the review team.
     target: asset-5
+    marker: entry-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Repudiation, Information disclosure]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: Audit coverage and token expiry do not depend on an AI client.
+    pasta:
+      threat_analysis: Gaps in audit review let a malicious change go unnoticed until it is used.
+      weakness: Audit trail not exported within its vendor retention, and tokens that never expire.
+      attack_path: Act while nobody reviews the trail, or use a leaked audit token to watch the organization.
+      impact: Changes without accountability and a long-lived read path into the audit trail.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Non-owners sign in through the IdP and its MFA, so IdP offboarding ends their access.
     basis: SAML redirects non-owners to the organization IdP. Owners retain an alternative sign-in path. Team token governance
       is separate.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/terraform/cloud-docs/users-teams-organizations/single-sign-on
       configuration: Organization owner checks SAML setup, owner recovery approval, IdP factor coverage and nonhuman token
@@ -148,10 +266,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Team permissions give each person only the workspace actions their role needs.
     basis: Predefined workspace team permissions and custom permissions govern different actions. Parent project and organization
       grants can add access.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/terraform/cloud-docs/users-teams-organizations/permissions/workspace
       configuration: Workspace owner projects a single team’s predefined workspace access level. Review project assignments
@@ -168,8 +289,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Turning off auto-apply means a person must confirm each plan before it applies.
     basis: Execution mode, auto-apply and auto-apply for run triggers are separate workspace settings.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: a workspace policy decides whether a run applies without a person confirming it.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces
       configuration: Workspace owner projects execution-mode, auto-apply and auto-apply-run-trigger from existing workspace
@@ -186,9 +312,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Mandatory Sentinel policies stop non-compliant plans and limit who can override them.
     basis: Sentinel enforcement levels determine how policy failures affect runs. Overrides and policy-set assignment depend
       on the policy workflow.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: policy as code decides whether a plan may apply. D3FEND has no infrastructure-change policy technique.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement/manage-policy-sets
       configuration: Policy owner projects the enforcement level for a selected Sentinel policy on the documented evaluation
@@ -206,9 +337,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: State is shared only with named consumer workspaces instead of the whole organization.
     basis: global-remote-state controls broad workspace state sharing; a restricted workspace can still designate state consumers.
       https://developer.hashicorp.com/terraform/cloud-docs/workspaces/state
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces
       configuration: Workspace owner projects global-remote-state for the selected workspace. Retain approved consumer assignments
@@ -226,9 +361,14 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Sensitive variables are write-only and hidden in the UI and API.
     basis: The sensitive property affects presentation of workspace variables. Other state, run output and external sinks
       have separate protection requirements.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+      fit: 'Closest fit: secret values are kept out of what users and the API can read back.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspace-variables
       configuration: Workspace owner projects only sensitive from an already minimized workspace variable metadata record.
@@ -246,9 +386,14 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Runs get short-lived credentials from a trust policy scoped to the workspace instead of stored keys.
     basis: Dynamic credentials require a trust configuration at the provider and a workspace configuration specifying the
       provider and roles.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: runs authenticate with a short-lived signed workload identity token.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/terraform/cloud-docs/workspaces/dynamic-provider-credentials
       configuration: Cloud IAM owner reconciles approved issuer, audience, organization/project/workspace identity and plan/apply
@@ -263,8 +408,14 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A Vault role bound to the workspace claims limits which secrets a run can get.
     basis: Vault’s JWT auth method trusts HCP Terraform’s workload identity and assigns a Vault role and policy.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: Vault trusts the run''s signed workload identity token.'
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/terraform/cloud-docs/workspaces/dynamic-provider-credentials/vault-configuration
       configuration: Vault owner retains the workspace-to-role and policy binding plus allowed audiences and lifetime controls.
@@ -279,9 +430,14 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Patched, per-user MCP servers reachable only by intended clients stop token redirection and reuse.
     basis: HCSEC-2026-23 identifies Terraform MCP server 1.1.0 as the fix for the documented affected release interval. This
       is a separately deployed integration.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    - id: D3-NRAM
+    public_use: []
     monitoring:
       source: https://discuss.hashicorp.com/t/hcsec-2026-23-multiple-vulnerabilities-impacting-hashicorp-terraform-mcp-server/77606
       configuration: Integration owner compares the attested plain release number from the installed deployment inventory
@@ -299,8 +455,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Exported audit events let reviewers find organization changes beyond the vendor history.
     basis: The organization audit trail is distinct from Terraform run output and has a bounded vendor history.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: membership and permission changes are watched in the HCP Terraform audit trail rather than a directory.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/audit-trails
       configuration: Audit owner retains eligible organization, approved collection schedule, retrieval windows and downstream
@@ -315,9 +476,14 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Audit trail tokens get an expiry, so a leaked token stops working.
     basis: Audit trail tokens have an optional ISO timestamp expired-at. A documented null expiry means the token does not
       expire.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+      fit: 'Closest fit: an expiry forces the token to be replaced.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/audit-trails-tokens
       configuration: Organization owner projects only expiry from existing approved audit-token lifecycle metadata; preserve

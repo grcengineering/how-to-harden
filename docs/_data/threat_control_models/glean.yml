@@ -1,95 +1,167 @@
+ai_components: true
+sources: {}
 scope: A provisioned Glean workspace, its configured identity provider, assigned administrators, custom datasource and administrative
   audit log.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Glean, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why. The AI part drawn is search and the Assistant
+  answering from indexed permissions; threats with no search or Assistant step on their path say so instead.
 - CWS identity-provider verification precedes deployment activation. Source permissions, indexed identities and administrator
   permissions can change at different times.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: User or administrator beyond the approved workspace boundary
+    label: Out-of-scope principal
+    sub: User or administrator
     kind: actor
     zone: Caller
   boundary-1:
-    label: Active SSO and administrative roles
+    label: SSO and admin roles
+    sub: IdP, Super Admin, Admin
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Glean administration
+    sub: Settings, tokens, roles
     kind: asset
     zone: Product
   boundary-2:
-    label: Indexed document permissions
+    label: Indexed permissions
+    sub: ACLs and identities
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Custom datasource item
+    label: Datasource documents
+    sub: Indexed custom items
     kind: asset
     zone: Product
   boundary-3:
     label: Workspace audit log
+    sub: Admin events
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Restricted evidence store
+    label: Evidence store
+    sub: Restricted audit export
     kind: asset
     zone: Product
   entry-1:
-    label: Workspace principal
+    label: Workspace sign-in
+    sub: User or admin login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Search user
+    label: Search and Assistant
+    sub: User queries
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Administrative change
+    label: Admin change
+    sub: Settings, roles, tokens
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, searches or asks]
+  reach-2: [boundary-2, asset-2, returns]
+  cross-3: [actor, entry-3, changes settings]
+  reach-3: [boundary-3, asset-3, exports to]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, filtered by]
+  apply-3: [entry-3, boundary-3, recorded in]
 threats:
   t1:
     title: A principal acquires unintended workspace authority
     impact: Provider activation and application role assignment govern separate parts of access.
+    description: An administrator keeps Super Admin after a task ends, or people still sign in by a route other than enforced
+      SSO. They can change connectors, tokens and roles across the workspace.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    ai_note: Workspace sign-in and admin roles govern the console, not search or the Assistant.
+    pasta:
+      threat_analysis: Glean admins control the connectors and API tokens that reach every indexed source.
+      weakness: Broad Super Admin assignments, and SSO that is set up but not yet switched on.
+      attack_path: Use a leftover admin role or a non-SSO sign-in to change connectors, tokens or roles.
+      impact: Workspace-wide access to indexed content and the power to weaken its controls.
+    incidents: []
   t2:
     title: A document is visible outside its source audience
     impact: Identity synchronization and the indexed ACL jointly affect a permission decision.
+    description: A connector indexes a document with the wrong ACL or an incomplete user and group graph, so search results
+      and Assistant answers show it to people outside its source audience.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0036
+      tactic: Collection
+    - id: AML.T0085.000
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Answers rely on synced ACLs that can lag behind or miss the source.
+    - letter: O
+      why: Users trust that search and the Assistant only show what they may see.
+    pasta:
+      threat_analysis: Enterprise search makes overshared content easy to find for insiders or anyone holding a session.
+      weakness: Indexed permissions can differ from the source after sync errors or identity mapping gaps.
+      attack_path: Search or ask the Assistant about a topic and read documents the source ACL should hide.
+      impact: Confidential documents disclosed to the wrong employees.
+    incidents: []
   t3:
     title: An expected administrative change goes unreviewed
     impact: Workspace audit events can be reconciled against independently approved changes.
+    description: An admin changes SSO, roles or API tokens and nobody compares the audit log with approved changes, so an
+      unauthorized change goes unnoticed.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098.001
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    ai_note: Admin audit review works the same whether or not the change touches AI features.
+    pasta:
+      threat_analysis: An attacker with admin access adds tokens or connectors to keep access.
+      weakness: Admin audit logs exist but are not exported or reconciled with approved changes.
+      attack_path: Make an admin change and rely on nobody reviewing the log.
+      impact: Persistent, unexplained access that is found late or never.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enforced SSO puts every sign-in under the IdP's policy and offboarding.
     basis: A verified setup can precede the actual switch to SSO.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.glean.com/get-started/setup/configure-sso
       configuration: From the provisioned workspace SSO configuration indicating whether its connected IdP is Active for sign-in,
@@ -106,9 +178,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Fewer Super Admins and narrower roles cap what one admin account can change.
     basis: Role choice changes the administrator's available operations.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.glean.com/administration/identity/roles/admin-roles
       configuration: From the workspace user role selected for the named administrator, retain only admin_role. Replace identities
@@ -126,8 +201,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Testing allowed and denied user pairs catches a wrong ACL before users can search it.
     basis: The diagnostic reports the indexed permission decision for that pair.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+      fit: 'Closest fit: it checks the indexed access decision for chosen user and document pairs.'
+    public_use: []
     monitoring:
       source: https://developers.glean.com/libraries/indexing-sdk/status-and-debugging
       configuration: From the recorded affirmative or negative document access diagnostic for one approved custom datasource
@@ -144,8 +224,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Filtered exports of admin events let reviewers spot changes with no approval.
     basis: An exported count can reveal a gap relative to a known change register.
     d3fend: []
+    d3fend_note: D3FEND has no technique for reconciling a SaaS admin audit log with approved changes.
+    public_use: []
     monitoring:
       source: https://docs.glean.com/administration/management/audit-logs/admin-audit-logs
       configuration: From the complete deduplicated administrative audit count for the approved actor class, change category

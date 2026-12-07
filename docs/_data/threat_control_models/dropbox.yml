@@ -1,94 +1,177 @@
+ai_components: false
+sources:
+  dropbox-sign-2024:
+    title: A recent security incident involving Dropbox Sign
+    date: May 2024, updated Jun 2024
+    by: Dropbox
+    url: https://sign.dropbox.com/blog/a-recent-security-incident-involving-dropbox-sign
 scope: Dropbox team sign-in, administrative access, file sharing and security monitoring.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Dropbox, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - SSO and granular roles depend on plan. Network control requires Enterprise and a participating corporate proxy or CASB.
   Device approvals and web sessions are separate controls.
 - For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome
   supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable.
 zones: [People and integrations, Team boundary, Team resources]
+zone_styles:
+  People and integrations: external
+  Team boundary: boundary
+  Team resources: tenant
 nodes:
   actor:
     label: Outside approval
+    sub: Attacker or stray user
     kind: actor
     zone: People and integrations
   login:
     label: Team sign-in
+    sub: SSO, devices, network
     kind: entry
     zone: Team boundary
   member:
     label: Team account
+    sub: Member identity, invites
     kind: identity
     zone: Team boundary
   share:
     label: Sharing boundary
+    sub: Links, folder invites
     kind: boundary
     zone: Team boundary
   app:
     label: Connected app
+    sub: OAuth grants to files
     kind: service
     zone: Team boundary
   files:
     label: Team files
+    sub: Folders, shared links
     kind: asset
     zone: Team resources
   admin:
     label: Team administration
+    sub: Admin roles, settings
     kind: asset
     zone: Team resources
 edges:
-  actor-login: [actor, login]
-  login-member: [login, member]
-  member-files: [member, files]
-  actor-member: [actor, member]
-  member-admin: [member, admin]
-  actor-share: [actor, share]
-  share-files: [share, files]
-  actor-app: [actor, app]
-  app-files: [app, files]
+  actor-login: [actor, login, signs in]
+  login-member: [login, member, opens session]
+  member-files: [member, files, reads files]
+  actor-member: [actor, member, misuses account]
+  member-admin: [member, admin, administers]
+  actor-share: [actor, share, opens shared link]
+  share-files: [share, files, exposes]
+  actor-app: [actor, app, calls via app]
+  app-files: [app, files, reads via OAuth]
 threats:
   t1:
     title: Unmanaged team session
     impact: A retained or unmanaged session can expose files assigned to a team member.
+    description: A stolen password, a lost linked laptop or a forgotten browser session keeps signing in to a member's account.
+      That session reads every file the member can reach.
     target: files
+    marker: login
     path: [actor-login, login-member, member-files]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1550.004
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A Dropbox session opens every folder the member belongs to, so passwords and linked devices are worth
+        stealing.
+      weakness: Optional SSO, unlimited linked devices and personal accounts allowed on corporate networks.
+      attack_path: Reuse a stolen password or keep a lost device linked, then browse or sync team files.
+      impact: Team files read or synced to a device the company no longer controls.
+    incidents: []
   t2:
     title: Excess administrative authority
     impact: An overly privileged team administrator can change team controls outside the assigned role.
+    description: A member holds a team admin role broader than the job needs, or an admin account is taken over. That account
+      can change sharing, sign-in and device settings for the whole team.
     target: admin
+    marker: member
     path: [actor-member, member-admin]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Team admins can relax sharing, sign-in and app policies for every member.
+      weakness: A global Team admin role assigned where a narrower granular role would do.
+      attack_path: Take over or misuse an over-privileged admin, then loosen team settings or grant more roles.
+      impact: Team-wide controls switched off and files opened to outsiders.
+    incidents:
+    - source: dropbox-sign-2024
+      summary: At Dropbox Sign, a back-end service account with broad production privileges was compromised and used to reach
+        the customer database.
   t3:
     title: File disclosure outside its audience
     impact: An overbroad folder or external share exposes content to unintended recipients.
+    description: A public shared link, an external folder invite or an over-wide team folder lets people outside the intended
+      audience open files. Links created before a policy change keep working.
     target: files
+    marker: share
     path: [actor-share, share-files]
+    stride: [Information disclosure]
     attack:
     - id: T1213
       tactic: Collection
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Shared links are easy to forward, and outsiders who hold one need no account.
+      weakness: Links open to anyone with the link, and external invites need no approval.
+      attack_path: Obtain a forwarded or leaked link, or an external invite, and open the files.
+      impact: Confidential files read or downloaded by unintended recipients.
+    incidents: []
   t4:
     title: Unapproved connected application
     impact: A previously authorized application can retain access to team content outside its approved purpose.
+    description: A third-party app a member once authorized keeps an OAuth token to team files. If the app's vendor is breached
+      or the app is abandoned, the token can still read files.
     target: files
+    marker: app
     path: [actor-app, app-files]
+    stride: [Spoofing, Information disclosure]
     attack:
     - id: T1550.001
       tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: App tokens give standing file access without a fresh sign-in, so a vendor breach exposes them.
+      weakness: Members can connect any app, and earlier grants survive blocking.
+      attack_path: Steal or reuse an app's OAuth token and call the Dropbox API for team files.
+      impact: Files read through an integration nobody still approves.
+    incidents:
+    - source: dropbox-sign-2024
+      summary: Customer API keys and OAuth tokens held by Dropbox Sign were exposed in the breach, and Dropbox had to rotate
+        them.
 controls:
   '1.1':
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Required SSO puts member sign-in behind the IdP's MFA, so a password alone no longer opens a session.
     basis: Required SSO can apply the IdP's MFA policy to covered team members.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.dropbox.com/security/sso-admin
       configuration: The Dropbox team administrator records required versus optional SSO, covered identities and the IdP factor
@@ -102,9 +185,12 @@ controls:
     at: [share]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Folder membership and permissions bound which members can reach the folder's files.
     basis: Folder membership and permissions bound which team users can reach the content.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.dropbox.com/organize/team-folder-manager
       configuration: The Dropbox team administrator reviews membership and inherited access for the selected team folder against
@@ -118,9 +204,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Device limits stop extra computers and phones from linking and syncing files.
     basis: Device approvals limit linked computers and mobile devices. Web session limits address browser access separately.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.dropbox.com/account-access/device-approvals
       configuration: The Dropbox team administrator compares device limits and exceptions with the device inventory and separately
@@ -135,9 +224,12 @@ controls:
     at: [admin]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Granular roles give each operator only the admin functions their job needs.
     basis: Granular roles constrain the administrative functions available to delegated operators on eligible plans.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.dropbox.com/security/change-admin-rights
       configuration: The Dropbox team administrator compares each assigned admin role with the approved function and plan-supported
@@ -151,9 +243,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Personal and other unapproved Dropbox accounts are refused on the corporate network.
     basis: Network control on an Enterprise corporate proxy can restrict which Dropbox accounts are usable on that network.
     d3fend:
     - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://help.dropbox.com/security/network-control
       configuration: The Dropbox team administrator reviews the organization's approved accounts and enforcement configuration
@@ -167,9 +262,12 @@ controls:
     at: [share]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Restricting external invites and link audiences narrows who new shares can reach.
     basis: Restricting new invitations and link audiences limits new external exposure under the applicable sharing setting.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.dropbox.com/share/manage-team-sharing
       configuration: The Dropbox team administrator checks invitation restrictions, allowed recipients and link audience separately
@@ -183,9 +281,12 @@ controls:
     at: [member]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Invited corporate users join the managed team and fall under its sign-in policy.
     basis: Verified-domain invite enforcement helps bring invited corporate identities into the managed team.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.dropbox.com/account-access/domain-verification-invite-enforcement
       configuration: The Dropbox team administrator records verified domains and invite enforcement separately from optional
@@ -199,9 +300,12 @@ controls:
     at: [app]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Blocked apps can't be newly connected; existing grants still need removal.
     basis: Blocking connections limits new app grants. Pre-existing member connections require separate removal.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.dropbox.com/integrations/app-integrations
       configuration: The Dropbox team administrator checks allowed or blocked apps and existing connections with the integration
@@ -215,8 +319,13 @@ controls:
     at: [member]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: Activity history records sign-ins and account changes for review.
     basis: Team activity history can identify recorded sign-in and account changes.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: the review looks for unusual sign-ins and account changes in recorded member activity.'
+    public_use: []
     monitoring:
       source: https://help.dropbox.com/account-access/view-activity
       configuration: The Dropbox team administrator records reviewer permissions, selected event categories and the team/time
@@ -230,8 +339,14 @@ controls:
     at: [share]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Alerts flag sensitive content shared outside the team and other supported events for follow-up.
     basis: Eligible teams receive security alerts for supported suspicious events and can assign follow-up.
-    d3fend: []
+    d3fend:
+    - id: D3-UDTA
+      fit: 'Closest fit: the alerts flag unusual activity on team files, such as sensitive content shared externally or a
+        mass data move.'
+    public_use: []
     monitoring:
       source: https://help.dropbox.com/security/security-alerts
       configuration: The Dropbox team administrator reviews entitled alert types, notification recipients and review ownership.
@@ -244,8 +359,12 @@ controls:
     at: [files]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Labels mark files that may hold personal information so their sharing can be reviewed.
     basis: Classification labels flag supported content that may contain personal information for sharing review.
-    d3fend: []
+    d3fend:
+    - id: D3-FCOA
+    public_use: []
     monitoring:
       source: https://help.dropbox.com/security/data-classification
       configuration: The Dropbox team administrator records entitlement and whether team content or member and team content

@@ -1,3 +1,10 @@
+ai_components: true
+sources:
+  sysdig-llmjacking:
+    title: 'LLMjacking: Stolen Cloud Credentials Used in New AI Attack'
+    date: May 2024
+    by: Sysdig Threat Research Team
+    url: https://www.sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack
 scope: Claude Console API workspaces, workload federation and Managed Agents, with separate AWS administration.
 caveats:
 - Organization keys, workspace keys and AWS IAM principals have different authority. Enterprise chat settings cannot establish
@@ -5,134 +12,261 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK campaigns C0062 and
+  C0064 used Claude as the attacker's own tool rather than targeting a customer's organization, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workload outside its approved assignment
+    label: Out-of-scope workload
+    sub: Outside its assignment
     kind: actor
     zone: Caller
   boundary-1:
-    label: Credential scope and lifetime
+    label: Credential scope
+    sub: Key scope, expiry, WIF
     kind: boundary
     zone: Control boundary
   asset-1:
     label: API authority
+    sub: Calls as the workspace
     kind: asset
     zone: Product
   boundary-2:
-    label: Environment and provider roles
+    label: Environment roles
+    sub: Workspaces, AWS IAM
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Production resources
+    sub: Prod files, batches
     kind: asset
     zone: Product
   boundary-3:
-    label: Regional and key policies
+    label: Region and key policy
+    sub: Geo, retention, CMEK
     kind: boundary
     zone: Control boundary
   asset-3:
     label: API feature data
+    sub: Files, batches, caches
     kind: asset
     zone: Product
   boundary-4:
-    label: Agent environment networking
+    label: Agent networking
+    sub: Tools, vaults, egress
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Connected services
+    sub: Repos, MCP, web hosts
     kind: asset
     zone: Product
   boundary-5:
-    label: Metering and limit scope
+    label: Metering and limits
+    sub: Spend and rate limits
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Workspace budget
+    sub: Monthly spend
     kind: asset
     zone: Product
   entry-1:
     label: Service identity
+    sub: API key or OIDC token
     kind: entry
     zone: Control boundary
   entry-2:
     label: Workspace assignment
+    sub: Membership, IAM role
     kind: entry
     zone: Control boundary
   entry-3:
     label: Processing request
+    sub: Messages, Files, Batches
     kind: entry
     zone: Control boundary
   entry-4:
     label: Agent session
+    sub: Managed Agents run
     kind: entry
     zone: Control boundary
   entry-5:
     label: Billable workload
+    sub: Tokens consumed
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
+  cross-1: [actor, entry-1, authenticates]
+  reach-1: [boundary-1, asset-1, grants calls]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, reaches]
+  cross-3: [actor, entry-3, sends data]
+  reach-3: [boundary-3, asset-3, stores]
+  cross-4: [actor, entry-4, starts agent]
+  reach-4: [boundary-4, asset-4, calls tools]
+  cross-5: [actor, entry-5, consumes tokens]
+  reach-5: [boundary-5, asset-5, spends]
+  apply-1: [entry-1, boundary-1, checks scope]
+  apply-2: [entry-2, boundary-2, applies role]
+  apply-3: [entry-3, boundary-3, 'applies geo, key']
+  apply-4: [entry-4, boundary-4, allows egress]
+  apply-5: [entry-5, boundary-5, meters]
 threats:
   t1:
     title: A standing grant outlives its owner
     impact: An integration retains authority beyond the approved duty.
+    description: An organization-scoped or non-expiring API key stays active after its owner leaves or its project ends. Anyone
+      who finds it in code, logs or a CI secret can call the API as that workspace.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
-    atlas: []
+      tactic: Persistence
+    - id: T1552.001
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0055
+      tactic: Credential Access
+    - id: AML.T0040
+      tactic: AI Model Access
+    phantom_b:
+    - letter: M
+      why: Keys can be created with no expiry and survive the removal of the person who made them.
+    pasta:
+      threat_analysis: Sysdig's 2024 LLMjacking report showed attackers testing stolen keys against several LLM services,
+        Anthropic among them.
+      weakness: Static keys with organization scope and no expiry.
+      attack_path: Find a key in a repo, image or log and call the API from anywhere.
+      impact: Model use, data access and spend under the victim's workspace.
+    incidents:
+    - source: sysdig-llmjacking
+      summary: Attackers ran a script that checked stolen credentials against ten AI services, including Anthropic, and resold
+        working access through a reverse proxy.
   t2:
     title: Access crosses environments
     impact: A nonproduction principal gains production authority.
+    description: A development key or member also works in production, because environments share a workspace or a role spans
+      them. A mistake or a leaked dev key then reaches production files, batches and limits.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    ai_note: Workspace and IAM boundaries are account controls; no model behavior is involved in crossing them.
+    pasta:
+      threat_analysis: Development credentials are handled loosely and leak more often than production ones.
+      weakness: Shared workspaces across environments and roles granted broadly.
+      attack_path: Use a development key or member account against production resources.
+      impact: Production data and quota exposed through a lower-trust credential.
+    incidents: []
   t3:
     title: Processing falls outside the approved data boundary
     impact: Storage, inference or retention differs from the data owner's approval.
+    description: Requests are processed in a geography the data owner did not approve, a feature keeps data longer than the
+      arrangement covers, or stored data sits outside the expected key. Retained files and state are then exposed to a later
+      breach or a legal request.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    ai_note: This is a data-handling choice about where and how long requests are stored; no model behavior is involved.
+    pasta:
+      threat_analysis: Stored files, batches and cached state are copies of sensitive inputs that outlive the request.
+      weakness: Default geography, retention and encryption left unreviewed per feature and workspace.
+      attack_path: Reach retained data through a compromised key or account, or a later disclosure.
+      impact: Data held or processed outside the approved boundary.
+    incidents: []
   t4:
     title: Delegation widens access
     impact: An environment reaches services outside the agent's intended authority.
+    description: A Managed Agents session runs with broad built-in tools, vaulted credentials and open egress. Injected instructions
+      in content it reads can make it write to repos, call services or send data to outside hosts.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
-    atlas: []
+    stride: [Elevation of privilege, Information disclosure, Tampering]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    - id: AML.T0098
+      tactic: Credential Access
+    phantom_b:
+    - letter: P
+      why: Content the agent reads can carry instructions it acts on.
+    - letter: M
+      why: Built-in tools and egress are broad unless narrowed, and a shared session shares credentials.
+    - letter: O
+      why: An auto approval policy is a server decision, not a human checkpoint.
+    pasta:
+      threat_analysis: Autonomous agents act with whatever tools and credentials they were given.
+      weakness: Default toolsets, auto approval and unrestricted environment networking.
+      attack_path: Plant instructions in a file or page the agent reads, then let it use its tools and egress.
+      impact: Unauthorized writes, credential misuse and data sent outside.
+    incidents: []
   t5:
     title: Use exceeds allocation
     impact: Incomplete accounting or limits can conceal spend beyond budget.
+    description: A stolen key or a runaway job consumes tokens far beyond the workspace's budget, and usage reports that miss
+      pages or misread units hide it.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
-    atlas: []
+    stride: [Denial of service, Repudiation]
+    attack:
+    - id: T1496.004
+      tactic: Impact
+    atlas:
+    - id: AML.T0034
+      tactic: Impact
+    phantom_b:
+    - letter: M
+      why: No spend cap or rate limit is set on the workspace.
+    pasta:
+      threat_analysis: Sysdig estimated in 2024 that hijacked Claude access could cost a victim over $46,000 a day.
+      weakness: Workspaces with no spend limits and cost reports that drop data.
+      attack_path: Run high-volume inference with a stolen key until someone notices the bill.
+      impact: Unbudgeted spend and exhausted quota for real workloads.
+    incidents:
+    - source: sysdig-llmjacking
+      summary: Sysdig estimated that abuse of hijacked Claude model access could cost a victim over $46,000 a day and use
+        up quota for legitimate work.
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Workspace-scoped keys reach only their own workspace, and principal metadata shows who owns each key.
     basis: Key metadata distinguishes principal and scope.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/api/http/beta/organization/api_keys/list
       configuration: From a complete, authorized record of Admin API Console key scope type, retain only type. Resolve identifiers
@@ -148,8 +282,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Keys get an expiry at creation and an organization maximum, so a forgotten key stops working.
     basis: An active key can have an explicit expiry or none.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/api-keys#key-expiration
       configuration: From a complete, authorized record of Admin API expiry presence on one active key, retain only has_expiration.
@@ -166,9 +304,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Workloads trade static keys for short-lived tokens tied to a trusted issuer and subject.
     basis: Federation rules bind trusted issuers to workload identities.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/workload-identity-federation
       configuration: From a complete, authorized record of Console federation rule issuer and service account aliases, retain
@@ -186,9 +327,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Separate workspaces keep development keys away from production resources.
     basis: Workspaces partition API resources and direct membership.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/workspaces
       configuration: From a complete, authorized record of Admin API complete list of nonarchived organization workspace aliases,
@@ -206,9 +350,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Members get only the workspaces and workspace roles they need.
     basis: Workspace roles are separate from organization-level access.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/workspaces
       configuration: From a complete, authorized record of Admin API named workspace member role, retain only role_alias.
@@ -224,8 +371,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: On Claude Platform on AWS, IAM policies on workspace ARNs set who reaches each workspace.
     basis: Claude Platform on AWS has a separate regional organization and IAM authority.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: Applied through AWS IAM policies on workspace ARNs.
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws
       configuration: AWS IAM grant, account and region review for the intended workspace
@@ -239,8 +391,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Allowed inference geographies stop requests from being processed outside approved regions.
     basis: Permitted inference geographies and workspace storage geography are distinct.
     d3fend: []
+    d3fend_note: D3FEND has no technique for restricting where data is processed or stored.
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/api/http/organization/workspaces
       configuration: From one authorized read of the named workspace, retain only the allowed_inference_geos decision. Project
@@ -258,8 +414,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Each feature's retention is checked against the arrangement that actually covers it.
     basis: Retention eligibility varies by feature and commercial arrangement.
     d3fend: []
+    d3fend_note: D3FEND has no data retention technique.
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/api-and-data-retention
       configuration: Retention coverage matrix for the workspace, endpoint, model and agreement
@@ -273,8 +433,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Persisted workspace data is encrypted under a key the customer controls.
     basis: Eligible API workspaces can bind a customer-managed key.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: 'Closest fit: customer-managed keys encrypt stored workspace data. D3FEND has no SaaS key-management technique.'
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/cmek
       configuration: From a complete, authorized record of Console workspace customer-managed key binding, retain only policy_alias.
@@ -291,8 +456,14 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Fewer tools, vaulted credentials and limited egress cap what a steered agent can reach.
     basis: Managed Agents networking distinguishes package-manager access from other egress.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+    - id: D3-UAP
+      fit: Applied to the agent's tool list and vaulted credentials.
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/managed-agents/environments
       configuration: From a complete, authorized record of Managed Agents environment allow_package_managers setting, retain
@@ -310,8 +481,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Complete usage and cost pulls show unexpected spend by workspace or key.
     basis: Analytics cost buckets depend on attribution filters, time boundary and monetary units.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: usage buckets reveal unusual consumption by a key or workspace.'
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api
       configuration: Complete settled workspace cost report and attribution filters
@@ -325,8 +501,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Spend caps and rate limits stop a stolen key from running up unbounded cost.
     basis: Workspace rate limits can differ by model group and limiter.
     d3fend: []
+    d3fend_note: D3FEND has no technique for spend or rate quotas.
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/manage-claude/rate-limits-api
       configuration: From a complete, authorized record of Admin API workspace request-rate limit for one model group, retain

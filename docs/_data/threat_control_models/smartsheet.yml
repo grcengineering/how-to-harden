@@ -1,93 +1,180 @@
+ai_components: true
+sources: {}
 scope: Smartsheet plan membership, external collaboration and sheet-level publication. Distinguish plan security settings,
   item activity history and the separately entitled Event Reporting API.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Smartsheet, so no campaign badge shows.
+- Smartsheet AI capabilities are drawn inside the authorized connector part. Only the threat on that part carries ATLAS and
+  PHANTOM-B rows; PHANTOM-B has no ids, so it lists letters with a line on why.
 - Examples use the US commercial API. Get User requires System Admin visibility for admin and status. Sheet publication has
   item-level scope. Event Reporting requires the premium add-on for Enterprise or Advanced Work Management.
 - The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration
   and independent outcome. A pack verdict covers only its named capture.
 zones: [Caller, Plan and sheet boundaries, Work resources]
+zone_styles:
+  Caller: external
+  Plan and sheet boundaries: boundary
+  Work resources: tenant
 nodes:
   actor:
     label: Outside approval
+    sub: Users, guests, apps
     kind: actor
     zone: Caller
   login:
     label: Plan sign-in
+    sub: SSO, MFA, session
     kind: entry
     zone: Plan and sheet boundaries
   user:
     label: Plan identity
+    sub: Licensed user or admin
     kind: identity
     zone: Plan and sheet boundaries
   share:
     label: Sheet sharing
+    sub: Publish, forms, egress
     kind: boundary
     zone: Plan and sheet boundaries
   app:
     label: Authorized connector
+    sub: Apps, tokens, AI
     kind: identity
     zone: Plan and sheet boundaries
   sheet:
     label: Sheet data
+    sub: Rows and attachments
     kind: asset
     zone: Work resources
   admin:
     label: Plan administration
+    sub: Settings and users
     kind: asset
     zone: Work resources
 edges:
-  actor-login: [actor, login]
-  login-user: [login, user]
-  user-sheet: [user, sheet]
-  actor-user: [actor, user]
-  user-admin: [user, admin]
-  actor-share: [actor, share]
-  share-sheet: [share, sheet]
-  actor-app: [actor, app]
-  app-sheet: [app, sheet]
+  actor-login: [actor, login, signs in]
+  login-user: [login, user, authenticates]
+  user-sheet: [user, sheet, opens]
+  actor-user: [actor, user, uses account]
+  user-admin: [user, admin, administers]
+  actor-share: [actor, share, publishes]
+  share-sheet: [share, sheet, exposes]
+  actor-app: [actor, app, connects]
+  app-sheet: [app, sheet, processes]
 threats:
   t1:
     title: Unmanaged access to sheets
     impact: A retained identity or unmanaged login route can reach assigned sheet content.
+    description: A login outside SSO, an external collaborator without MFA, a long session or a departed user never deprovisioned
+      gives someone the sheets that account can open.
     target: sheet
+    marker: login
     path: [actor-login, login-user, user-sheet]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    ai_note: This threat is about who can sign in; no AI feature or model is on its path.
+    pasta:
+      threat_analysis: Sheets often hold project plans, customer lists and finance data.
+      weakness: Password logins beside SSO, collaborators without MFA and manual offboarding.
+      attack_path: Sign in with a reused password or a departed user's account.
+      impact: Every sheet the account can open.
+    incidents: []
   t2:
     title: Excess plan administration
     impact: A member with unintended system-admin authority can alter plan settings.
+    description: A member who still holds system admin after a role change can alter plan security settings, add users or
+      switch off controls.
     target: admin
+    marker: user
     path: [actor-user, user-admin]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    ai_note: Admin authority does not depend on an AI feature or model.
+    pasta:
+      threat_analysis: System admins can change every plan security setting.
+      weakness: Admin rights granted for convenience and never reviewed.
+      attack_path: Take over an admin account and relax plan settings.
+      impact: Plan-wide loss of the controls in this guide.
+    incidents: []
   t3:
     title: Unapproved publication or release
     impact: Sheet publication, forms or egress settings can expand access beyond the approved audience.
+    description: A sheet published to anyone with the link, a form open to the public or unrestricted export lets sheet data
+      leave the approved audience.
     target: sheet
+    marker: share
     path: [actor-share, share-sheet]
+    stride: [Information disclosure]
     attack:
     - id: T1213
       tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    ai_note: Publication and export release data the same way with or without AI.
+    pasta:
+      threat_analysis: Published links and exports travel far beyond the team that made them.
+      weakness: Publishing allowed by default and no egress policy.
+      attack_path: Find a published sheet link or export data to a personal location.
+      impact: Sheet data disclosed outside the company.
+    incidents: []
   t4:
     title: Unapproved processing
     impact: A connector or enabled AI capability can process sheet information beyond its approved use.
+    description: A connector or plan AI capability reads sheet data and acts on it beyond its approved use, through a long-lived
+      token or text in a cell that steers the AI.
     target: sheet
+    marker: app
     path: [actor-app, app-sheet]
-    attack: []
-    atlas: []
+    stride: [Information disclosure, Elevation of privilege, Tampering]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1671
+      tactic: Persistence
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Cell text the AI reads can carry instructions it follows.
+    - letter: M
+      why: AI capabilities and connector tokens are available until an admin restricts them.
+    - letter: O
+      why: AI output and connector actions are trusted without a human check.
+    pasta:
+      threat_analysis: Connectors and AI features reach many sheets at once with standing access.
+      weakness: Tokens that never expire, unowned connectors and AI on for every user.
+      attack_path: Abuse a connector token, or plant instructions in a cell the AI later reads.
+      impact: Sheet data sent or changed without review.
+    incidents: []
 controls:
   '1.1':
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users sign in with a work account through SSO, so IdP MFA applies.
     basis: Requiring a work account with SSO can bring covered users under an IdP factor policy.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.smartsheet.com/articles/2483524-admin-center-configure-require-work-accounts-sso
       configuration: Record the required work-account policy, applicable domains, exceptions and IdP MFA rules.
@@ -100,9 +187,12 @@ controls:
     at: [user]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: System admin is held only by the people who administer the plan.
     basis: System-admin authority is distinct from seat type and sheet-sharing permissions.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.smartsheet.com/api/smartsheet/openapi/users/get-user
       configuration: Check the identified plan user's admin flag against an approved non-admin assignment.
@@ -116,9 +206,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: External collaborators must pass MFA before opening shared sheets.
     basis: An external-collaborator MFA requirement and its exceptions define the authentication floor for covered collaborators.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.smartsheet.com/articles/2483523-admin-center-configure-require-mfa
       configuration: Review plan enforcement and the separate external collaborator exemption list.
@@ -131,9 +224,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sessions end at the plan limit, so a stolen session stops working.
     basis: Session expiration bounds covered user sessions according to the plan policy.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.smartsheet.com/articles/2483618-admin-center-configure-user-session-expiration
       configuration: Record configured expiration and any supported alternatives for the plan.
@@ -146,9 +242,12 @@ controls:
     at: [user]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: IdP-driven lifecycle removes departed users and keeps auto-provisioning in check.
     basis: IdP-managed lifecycle and auto-provisioning address different stages of plan access.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.smartsheet.com/api/smartsheet/openapi/users/get-user
       configuration: Reconcile the selected user's returned plan status with the independently expected lifecycle state.
@@ -162,9 +261,12 @@ controls:
     at: [share]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Publishing defaults keep sheets from being visible to anyone with a link.
     basis: Sheet publishing exposes content separately from direct sharing or safe-sharing lists.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.smartsheet.com/api/smartsheet/openapi/sheets/get-sheetpublish
       configuration: Compare the selected sheet's four publication flags with a no-publication baseline; inspect direct shares
@@ -179,9 +281,12 @@ controls:
     at: [share]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Forms require sign-in where the data collected warrants it.
     basis: Plan form security and a particular form's access requirements determine who can submit.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.smartsheet.com/articles/2483290-apply-security-settings-forms
       configuration: Review the required plan floor and the sensitive form's configured submission audience.
@@ -194,9 +299,12 @@ controls:
     at: [share]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: The egress policy blocks export and transfer actions outside policy.
     basis: The entitled data egress policy limits specific export and transfer actions.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.smartsheet.com/articles/2482620-data-egress-policy
       configuration: Review covered actions, affected user classes and named exception groups.
@@ -209,9 +317,12 @@ controls:
     at: [sheet]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Old sheets and attachments are deleted after the retention period.
     basis: Retention rules reduce the period for which eligible sheets and attachments remain available.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.smartsheet.com/articles/2482386-configure-data-retention
       configuration: Review the rule's time basis, covered assets and exclusions with the records owner.
@@ -224,9 +335,12 @@ controls:
     at: [app]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: AI capabilities are on only for approved users and features.
     basis: Plan AI controls govern which supported capabilities users can access.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.smartsheet.com/articles/2483723-manage-ai-capabilities-admin-center
       configuration: Review plan entitlement and approved enabled capabilities with the plan administrator.
@@ -239,9 +353,12 @@ controls:
     at: [app]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Expiring tokens and owned connectors limit standing access to sheets.
     basis: Plan token expiration and connector ownership limit standing data access.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.smartsheet.com/api/smartsheet/openapi/events/list-events
       configuration: Review plan expiry and the intended lifetime for the selected access-token authorization without storing
@@ -258,9 +375,12 @@ controls:
     at: [app]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Premium apps are limited to the users assigned to them.
     basis: Premium applications have separate entitlements and access assignments.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.smartsheet.com/articles/2476731-access-smartsheet-control-center
       configuration: Review approved Control Center program managers and applicable Dynamic View or Data Shuttle audiences
@@ -274,8 +394,13 @@ controls:
     at: [admin]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Activity history and Event Reporting show admin changes for review.
     basis: Item activity histories and plan Event Reporting provide distinct observations of supported changes.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: administrative changes are reviewed against expected behavior.'
+    public_use: []
     monitoring:
       source: https://developers.smartsheet.com/api/smartsheet/openapi/events/list-events
       configuration: Record the entitled plan, event category and review interval. Confirm the current item activity UI separately.

@@ -1,92 +1,158 @@
+ai_components: false
+sources: {}
 scope: Alteryx One workspace federation, personal token lifecycle and account audit evidence.
 caveats:
 - Workspace SSO and account audit administration have different owners. Personal token views do not inventory other users.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Alteryx Designer Cloud, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workspace identity or integration outside its approval
+    label: Unapproved identity
+    sub: User or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: Workspace IdP assignment
+    label: IdP assignment
+    sub: SSO, MFA, app assignment
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Designer Cloud workspace
+    label: Designer workspace
+    sub: Workflows, connections
     kind: asset
     zone: Product
   boundary-2:
-    label: Workspace token lifetime
+    label: Token lifetime
+    sub: Refresh-token expiry
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Workflow authority
+    sub: API access as the user
     kind: asset
     zone: Product
   boundary-3:
-    label: Account log and archive
+    label: Audit log, archive
+    sub: 90 days, then your copy
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Reviewable history
+    sub: Who changed what, when
     kind: asset
     zone: Product
   entry-1:
     label: Workspace sign-in
+    sub: Browser login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Integration grant
+    sub: Personal API token
     kind: entry
     zone: Control boundary
   entry-3:
     label: Account change
+    sub: Admin and user actions
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, uses a token]
+  reach-2: [boundary-2, asset-2, calls the API]
+  cross-3: [actor, entry-3, changes settings]
+  reach-3: [boundary-3, asset-3, keeps record]
+  apply-1: [entry-1, boundary-1, checks IdP]
+  apply-2: [entry-2, boundary-2, refreshes]
+  apply-3: [entry-3, boundary-3, is logged]
 threats:
   t1:
     title: A workspace identity signs in outside policy
     impact: Unapproved access to analytics workflows.
+    description: A user signs in with a local password or a stale assignment instead of through the IdP, so MFA and offboarding
+      never apply. The session reaches the workspace's workflows and data connections.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Analytics workspaces hold data connections and results, so a reusable login is worth stealing.
+      weakness: Sign-in that does not depend on the IdP's MFA and assignment.
+      attack_path: Use a phished or reused password, or a departed user's account, on the workspace login.
+      impact: Access to workflows and the data sources they connect to.
+    incidents: []
   t2:
     title: An integration outlives approval
     impact: A former dependency retains authority.
+    description: A personal API token issued for an old project keeps refreshing with its owner's permissions. Whoever holds
+      it can run or change workflows without an interactive sign-in.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Long-lived API tokens skip MFA and often sit in scripts and pipelines.
+      weakness: Refresh tokens with long lifetimes that nobody retires.
+      attack_path: Find a token in code or a config file and call the API with it from anywhere.
+      impact: Workflow and data access as the token's owner for as long as it refreshes.
+    incidents: []
   t3:
     title: An account change loses its evidence
     impact: A reviewer cannot reconcile an older decision.
+    description: An account change is made and nobody reviews it before the 90-day audit window rolls past it, and no copy
+      was kept. The change can no longer be traced to a person or a ticket.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Account changes are a common way to keep access, and short retention erases the trail.
+      weakness: Audit events kept only in the native 90-day window.
+      attack_path: Make a quiet account change and wait for the native window to roll past it.
+      impact: An investigation cannot show who changed what, or when.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Workspace sign-in goes through the IdP, so its MFA and offboarding apply to every federated user.
     basis: SSO binds a workspace to an OIDC or SAML identity provider.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+    - id: D3-APA
+      fit: Closest fit for routing sign-in through one IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://help.alteryx.com/platform/en/admin/admin-reference/admin-console/single-sign-on.html
       configuration: The workspace administrator records the configured protocol for one workspace and reviews its IdP assignment.
@@ -102,8 +168,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Retiring stale tokens and capping refresh lifetime shortens how long a leaked token works.
     basis: The refresh-token lifetime limits a personal integration within its workspace.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://help.alteryx.com/platform/de/profile/preferences-page/oauth-2-0-api-tokens-page-for-users.html
       configuration: The token owner records the original approved issuance lifetime in days and binds it to the workspace
@@ -120,8 +190,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: An archived copy keeps account changes reviewable after the native 90-day window.
     basis: Account Admins can filter and download 90 days of audit evidence.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining audit records; its detection techniques analyze events rather than
+      keep them.
+    public_use: []
     monitoring:
       source: https://help.alteryx.com/aac/en/platform/admin/admin-reference/account-management/audit-logs-page.html
       configuration: An Account Admin selects one independently known account change from a complete organization export.

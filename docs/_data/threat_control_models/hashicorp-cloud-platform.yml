@@ -1,93 +1,157 @@
+ai_components: false
+sources: {}
 scope: HCP platform organization, project IAM and platform audit streaming.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against HashiCorp Cloud Platform, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - HCP platform IAM, HCP Terraform workspace permissions and Vault data-plane policies govern different resources.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or policy outside approved HCP scope
+    label: Out-of-scope identity
+    sub: User, group or principal
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation configuration
+    label: Federation
+    sub: SAML or OIDC, IdP MFA
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: HCP administrative session
+    label: HCP admin session
+    sub: Org and project consoles
     kind: asset
     zone: Product
   boundary-2:
     label: Inherited platform IAM
+    sub: Org and project roles
     kind: boundary
     zone: Control boundary
   asset-2:
     label: HCP project resources
+    sub: Vault, Terraform, Packer
     kind: asset
     zone: Product
   boundary-3:
-    label: Audit stream and receiver
+    label: Audit stream
+    sub: Streaming destination
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Central accountability
+    sub: Platform audit events
     kind: asset
     zone: Product
   entry-1:
     label: Organization identity
+    sub: Email, GitHub or SSO
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Project or organization grant
+    label: Role grant
+    sub: Project or organization
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Platform administrative change
+    label: Admin change
+    sub: Platform audit event
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, gets role]
+  reach-2: [boundary-2, asset-2, acts on]
+  cross-3: [actor, entry-3, makes change]
+  reach-3: [boundary-3, asset-3, stored in]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, inherited by]
+  apply-3: [entry-3, boundary-3, streamed by]
 threats:
   t1:
     title: Unintended organization access
     impact: A sign-in route outside the approved IdP can retain administrative access.
+    description: A user keeps signing in with an email password or GitHub login after SSO is set up, or a weak IdP mapping
+      admits the wrong people, so administration escapes IdP MFA and offboarding.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One HCP organization administers Vault, Terraform and other HashiCorp services, so its sign-in is a
+        high-value target.
+      weakness: Existing email or GitHub sign-in paths left open beside federation.
+      attack_path: Reuse a password or a compromised GitHub account on the non-SSO path and sign in.
+      impact: Administrative access across HCP services outside IdP control.
+    incidents: []
   t2:
     title: Excess inherited permissions
     impact: An organization assignment can confer authority beyond an intended project.
+    description: An organization-level role gives a user, group or service principal rights in every project, even where the
+      project policy looks narrow.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1078.004
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers holding any HCP identity look for inherited organization roles to reach more projects.
+      weakness: Broad organization roles that silently apply to every project.
+      attack_path: Use an identity with an inherited organization role to act on a project it was never meant to reach.
+      impact: Changes to clusters and workspaces outside the owning team.
+    incidents: []
   t3:
     title: Audit evidence fails to reach review
     impact: Source-side configuration can persist while the receiver lacks the evidence.
+    description: The audit stream is pointed at an unapproved sink, loses its service-principal credentials or stops delivering,
+      so administrative changes go unrecorded.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers who gain admin access try to blind logging before acting.
+      weakness: Streaming checked at the source only, with no proof the receiver gets events.
+      attack_path: Change or break the stream configuration, then make changes that never reach review.
+      impact: Administrative actions that cannot be investigated or attributed.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Federation routes sign-in through the approved IdP and its MFA; other existing paths still need review.
     basis: HCP organizations support federation using SAML or OIDC. SSO setup does not settle every existing identity path.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/hcp/docs/hcp/iam/sso
       configuration: Organization owner projects the configured SSO protocol, then separately records domain verification,
@@ -105,9 +169,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reviewing project and organization policy together finds inherited roles to remove.
     basis: A project policy read describes the selected project. Organization-level roles may also confer access. https://developer.hashicorp.com/hcp/docs/hcp/iam/access-management
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/hcp/docs/cli/commands/projects/iam/read-policy
       configuration: IAM owner projects the selected principal’s complete direct role assignments on one project to approved
@@ -125,9 +192,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Checking reception at the receiver shows when platform events stop arriving.
     basis: HCP platform streaming uses an organization-level service principal. Invalid credentials can leave events unstored;
       asynchronous retries also depend on the receiver.
     d3fend: []
+    d3fend_note: None mapped. We found no D3FEND technique for verifying log delivery to a receiver.
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/hcp/docs/hcp/audit-log
       configuration: Audit owner retains stream scope, approved routing class and receiver-side review window. No destination

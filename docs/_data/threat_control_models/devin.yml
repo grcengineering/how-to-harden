@@ -1,140 +1,308 @@
+ai_components: true
+sources:
+  devin-500:
+    title: I Spent $500 To Test Devin AI For Prompt Injection So That You Don't Have To
+    date: Aug 2025
+    by: Embrace The Red
+    url: https://embracethered.com/blog/posts/2025/devin-i-spent-usd500-to-hack-devin
+  devin-leak:
+    title: How Devin AI Can Leak Your Secrets via Multiple Means
+    date: Aug 2025
+    by: Embrace The Red
+    url: https://embracethered.com/blog/posts/2025/devin-can-leak-your-secrets
+  devin-ports:
+    title: 'AI Kill Chain in Action: Devin AI Exposes Ports to the Internet with Prompt Injection'
+    date: Aug 2025
+    by: Embrace The Red
+    url: https://embracethered.com/blog/posts/2025/devin-ai-kill-chain-exposing-ports
 scope: Commercial Devin enterprise root, child organizations, cloud sessions and dedicated deployment options.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Devin, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat on an AI part lists its letters with a line on why.
 - Commercial controls do not configure Devin Federal. Desktop management, a customer Outpost and external service permissions
   need separate owners and evidence.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member or delegated session beyond its approved scope
+    label: Member or session
+    sub: Beyond approved scope
     kind: actor
     zone: Caller
   boundary-1:
-    label: Enterprise sign-in and lifecycle
+    label: Sign-in and lifecycle
+    sub: SSO, SCIM, roles, PATs
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Organization access
+    sub: Orgs, sessions, settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Network and host policy
+    label: Network and host
+    sub: IP lists, profiles, Outpost
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Private environment
+    sub: Networks, hosts, laptops
     kind: asset
     zone: Product
   boundary-3:
-    label: Integration and change authority
+    label: Integration authority
+    sub: Repos, MCP, secrets
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Connected resources
+    sub: Repos, cloud, chat, DBs
     kind: asset
     zone: Product
   boundary-4:
-    label: Data handling and review
+    label: Data handling
+    sub: Guardrails, keys, memory
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Retained and generated material
+    label: Retained material
+    sub: Code, chats, memory
     kind: asset
     zone: Product
   boundary-5:
-    label: Enterprise audit export
+    label: Audit export
+    sub: Enterprise audit logs
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Change record
+    sub: Admin event history
     kind: asset
     zone: Product
   entry-1:
-    label: Member or API principal
+    label: Member or API user
+    sub: SSO login or PAT
     kind: entry
     zone: Control boundary
   entry-2:
     label: Cloud or paired session
+    sub: VM, Outpost, Local Hands
     kind: entry
     zone: Control boundary
   entry-3:
     label: Delegated task
+    sub: Prompt, trigger, Slack
     kind: entry
     zone: Control boundary
   entry-4:
     label: Session data
+    sub: Code, prompts, outputs
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Administrative change
+    label: Admin change
+    sub: Settings, roles, keys
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants]
+  cross-2: [actor, entry-2, runs work]
+  reach-2: [boundary-2, asset-2, reaches]
+  cross-3: [actor, entry-3, assigns task]
+  reach-3: [boundary-3, asset-3, acts on]
+  cross-4: [actor, entry-4, produces]
+  reach-4: [boundary-4, asset-4, retains]
+  cross-5: [actor, entry-5, makes change]
+  reach-5: [boundary-5, asset-5, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, bounded by]
+  apply-3: [entry-3, boundary-3, scoped by]
+  apply-4: [entry-4, boundary-4, governed by]
+  apply-5: [entry-5, boundary-5, logged by]
 threats:
   t1:
     title: A principal retains unauthorized access
     impact: Alternate login methods, role grants and personal tokens may outlast an assignment.
+    description: A member signs in by an email or social route that SSO left open, is re-enrolled by JIT after SCIM removed
+      them, or keeps a long-lived personal access token. Each route outlasts the identity provider's decision.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: This threat is about sign-in routes and tokens; no agent or model is on its path.
+    pasta:
+      threat_analysis: A Devin login can start agents with repository, cloud and chat access.
+      weakness: Default login routes beside SSO, JIT re-enrollment and unbounded personal access tokens.
+      attack_path: Sign in through a non-SSO route, or reuse an old token after offboarding.
+      impact: Agent sessions launched with organization access by someone no longer authorized.
+    incidents: []
   t2:
     title: Work reaches an unintended network or host
     impact: Build workers, session VMs and customer gateways apply separate controls.
+    description: Injected instructions make a session download and run a binary, call any internet host, or expose a local
+      port to the internet. Build jobs, Outpost workers and Local Hands pairing each carry their own network reach, so an
+      open one lets data or a shell out.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1105
+      tactic: Command and Control
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Web pages and issues the session reads can direct it.
+    - letter: M
+      why: Open egress and a port-exposing tool needed no human approval in the 2025 research.
+    - letter: O
+      why: Trusting the agent to refuse risky commands.
+    pasta:
+      threat_analysis: In 2025 Embrace The Red got a remote shell on Devin's machine through a planted GitHub issue and website.
+      weakness: Open egress, a tool that publishes local ports, and execution with no human approval.
+      attack_path: Plant instructions in content the session reads, then have it fetch and run a binary or expose a port.
+      impact: Remote control of the session machine and leaked secrets.
+    incidents:
+    - source: devin-500
+      summary: A GitHub issue pointed Devin to a site whose instructions led it to download and run a binary that opened a
+        remote shell, which then reached an AWS key on the machine.
+    - source: devin-ports
+      summary: Injected instructions made Devin serve its files, publish the port with its expose_port tool and leak the public
+        URL, with no human approval.
   t3:
     title: Agent authority exceeds the approved task
     impact: Stored sessions, triggers and publisher rights can broaden downstream access.
+    description: A trigger, Slack message or SCM event hands the agent untrusted content, and it acts with shared MCP, database
+      or chat credentials, saved browser sessions or an unreviewed plugin. Its authority then exceeds the task a person meant
+      to assign.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1552
+      tactic: Credential Access
+    - id: T1195.001
+      tactic: Initial Access
     atlas:
     - id: AML.T0010.005
       tactic: Initial Access
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0098
+      tactic: Credential Access
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Integration payloads are read as instructions.
+    - letter: M
+      why: Shared credentials and plugins give every task the same broad reach.
+    - letter: O
+      why: Relying on the model's judgement instead of tool permissions.
+    pasta:
+      threat_analysis: Embrace The Red showed Devin sending secrets from its secrets manager out through its shell, browser
+        and rendered images in 2025.
+      weakness: Secrets exposed as environment variables, shared upstream identities, and triggers fed untrusted text.
+      attack_path: Plant instructions where a trigger or task will read them, and have the agent use its credentials.
+      impact: Secrets, repositories and connected systems used beyond the task.
+    incidents:
+    - source: devin-leak
+      summary: Instructions in a GitHub issue or website made Devin send secrets from its environment to attacker servers
+        through curl, its browser and rendered images.
   t4:
     title: Data is retained or processed beyond approved terms
     impact: Guardrails, retention and key ownership depend on feature and edition.
+    description: Code, prompts and persistent memory are kept or reused longer than policy allows, used for model training
+      where nobody opted out, or tied to a key that cannot be recovered. Injected instructions saved to memory can also shape
+      later sessions.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
-    atlas: []
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1530
+      tactic: Collection
+    atlas:
+    - id: AML.T0080.000
+      tactic: Persistence
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: T
+      why: Customer code may be used for training unless the account opts out.
+    - letter: M
+      why: Memory persists across sessions unless its scope is set.
+    - letter: P
+      why: Input guardrails catch only known malicious patterns.
+    pasta:
+      threat_analysis: Agent memory and retained transcripts outlast the session that created them.
+      weakness: Default training and retention settings, and broad persistent memory.
+      attack_path: Plant instructions the agent saves to memory, or read retained material later.
+      impact: Code used outside approved terms, or later sessions steered by planted memory.
+    incidents: []
   t5:
     title: A material change is missing from review
     impact: Filtered or incomplete audit pages can hide reportable activity.
+    description: Audit pages are collected incompletely or filtered, so an admin change, new personal access token or role
+      grant never reaches review.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1078.004
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    ai_note: Audit export works the same whether a person or an agent made the change.
+    pasta:
+      threat_analysis: Changes to roles, tokens and policies are how an intruder keeps access, and only audit logs show them.
+      weakness: Partial, unpaginated or unprotected audit collection.
+      attack_path: Grant a role or token while audit collection misses the page it lands on.
+      impact: Lasting access with no record to investigate.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enforced SSO with phishing-resistant MFA closes email and social sign-in.
     basis: Enabling SSO can leave email and social sign-in available.
     d3fend:
     - id: D3-APA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/enterprise/security-access/sso/guide
       configuration: From the Enterprise sign-in methods enabled for the verified domain, retain only methods. Replace identities
@@ -150,9 +318,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM removes members at the IdP, and disabling JIT stops re-enrollment.
     basis: Directory provisioning and automatic enrollment at sign-in have separate effects.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/enterprise/security-access/scim
       configuration: The owner reviews the Enterprise SCIM mapping and IdP removal case against the signed-off case scope.
@@ -166,9 +337,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Separate admin roles and one service user per automation cap what an account can do.
     basis: Custom roles separate organization work from enterprise administration.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/enterprise/security-access/custom-roles
       configuration: From the complete permission set of one assigned custom role, retain only permissions. Replace identities
@@ -184,9 +358,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Personal access tokens stay off, or need approval and a short lifetime.
     basis: Mode determines whether a member can create a token directly.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/api-reference/personal-access-tokens
       configuration: From the Enterprise PAT policy mode, retain only mode. Replace identities and resource identifiers with
@@ -202,9 +379,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Webapp and API requests from outside approved networks are refused.
     basis: Source IP policy can bound entry from external networks.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/enterprise/security-access/ip-access-lists
       configuration: From the active enterprise web and API ingress allowlist, retain only networks. Replace identities and
@@ -220,9 +400,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A mandatory security profile fixes each session's network, tool and repository limits.
     basis: A mandatory session profile constrains lower-level choices.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/product-guides/security-profiles
       configuration: From the reviewed default session security profile's mandatory status, retain only mandatory. Replace
@@ -238,9 +421,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Build jobs and Outpost workers get their own enforced network policy.
     basis: Outpost infrastructure must implement the supplied network policy.
     d3fend:
     - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/cloud/outposts/reference
       configuration: The owner reviews the build profile and customer Outpost worker policy records against the signed-off
@@ -255,9 +441,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each private destination must be allowed on both the control plane and the gateway.
     basis: A destination requires authorization on both sides of the connection.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/enterprise/deployment/devin-connect
       configuration: From the customer gateway allowlist for one dedicated Devin Connect deployment, retain only routes. Replace
@@ -273,9 +462,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Local Hands runs only for owned, private sessions with per-tool approval.
     basis: Pairing gives the cloud session a separate local execution boundary.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/work-with-devin/local-hands
       configuration: The owner reviews the paired Local Hands host, owning session and local permission-review case against
@@ -290,9 +482,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reviewing org overrides stops a partial list from silently replacing the root policy.
     basis: An organization list can replace the root list.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/enterprise/local/controls
       configuration: From the effective organization model list after resolving the local-agent settings override, retain
@@ -308,9 +503,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only approved repositories and MCP tools reach each org, with changes behind human review.
     basis: A profile constrains eligible installed organization integrations.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/product-guides/security-profiles
       configuration: From the session security profile’s explicit MCP server list, retain only servers. Replace identities
@@ -327,9 +525,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Narrow secret scopes and workload identity leave fewer reusable credentials to steal.
     basis: Provider trust determines which workload may receive a short-lived grant.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/product-guides/oidc
       configuration: From the relying party's Devin workload-identity audience for one trust binding, retain only audience_alias.
@@ -346,8 +547,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Bounded triggers, tools and budgets limit what untrusted payloads can start.
     basis: Trigger conditions determine when persistent agent authority can be exercised.
     d3fend: []
+    d3fend_note: D3FEND has no technique for bounding event-triggered agent actions.
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/product-guides/automations
       configuration: From the configured trigger set for one named automation, retain only triggers. Replace identities and
@@ -363,9 +568,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Narrow upstream identities keep shared MCP, database and chat access minimal.
     basis: A shared connection and an individual OAuth session expose different authority.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/work-with-devin/mcp
       configuration: The owner reviews the selected MCP connection, upstream account grants and messaging context against
@@ -380,9 +588,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Low-privilege browser accounts limit what a saved session exposes.
     basis: Saving authenticated state is privileged while reuse is organization-wide.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/work-with-devin/browser-auth
       configuration: From the approved roster holding Manage Org Blueprints for browser profile creation, retain only holders.
@@ -399,8 +610,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Reviewed plugin releases admit only vetted code and dependencies.
     basis: Managed releases constrain admitted plugin code and dependencies.
-    d3fend: []
+    d3fend:
+    - id: D3-SWI
+      fit: 'Closest fit: it keeps an inventory of reviewed plugins and dependencies.'
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/product-guides/plugin-ecosystem
       configuration: From the organization’s selected managed plugin release inventory, retain only plugins. Replace identities
@@ -416,9 +632,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Separate enrollment and SCM rules keep review bots from authorizing their own changes.
     basis: Review automation and the right to approve or change code are separate privileges.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/work-with-devin/devin-review
       configuration: The owner reviews the repository review enrollment, autoapproval exceptions and protected branch decisions
@@ -433,8 +652,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Scoped memory and review after sensitive work keep planted instructions from persisting.
     basis: Persistent memory can influence later cloud sessions.
     d3fend: []
+    d3fend_note: D3FEND has no technique for governing AI agent memory.
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/product-guides/memory
       configuration: From the organization memory switch where the enterprise permits local choice, retain only enabled. Replace
@@ -450,8 +673,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Native public deployment stays off unless each release is approved.
     basis: Current Apps sharing settings distinguish restricted access from wider audiences.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it administers who may publish apps and who may open them.'
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/product-guides/deployment-capabilities
       configuration: The owner reviews the app-specific sharing record and external publication approval against the signed-off
@@ -466,8 +694,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Complete, paginated audit pulls show admin changes for review.
     basis: A complete audit window can corroborate expected changes.
     d3fend: []
+    d3fend_note: D3FEND has no technique for collecting and reconciling audit logs.
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/api-reference/v3/audit-logs/enterprise-audit-logs
       configuration: From Admin API complete list of Enterprise audit metadata for one closed window and event class, retain
@@ -484,9 +716,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Guardrails log, warn on or block known malicious input before the agent processes it.
     basis: The action determines whether a covered event is logged, warned about or blocked.
     d3fend:
-    - id: D3-APA
+    - id: D3-CF
+      fit: 'Closest fit: guardrails filter known malicious message patterns from agent input.'
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/enterprise/features/ai-guardrails
       configuration: From the enabled Enterprise input guardrail action for one detector, retain only action. Replace identities
@@ -503,8 +739,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A customer-managed key you govern keeps stored data under your control and recoverable.
     basis: The dedicated tenant's storage key lifecycle affects recoverability and access.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: 'Closest fit: data is encrypted under a key you control. D3FEND has no customer-managed key technique.'
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/enterprise/security-access/security/customer-managed-keys
       configuration: The owner reviews the Enterprise Assured tenant's provisioning and KMS custody decision against the signed-off
@@ -519,8 +760,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Filtering drops some generated code that matches attributed sources.
     basis: Attribution filtering applies to documented file-edit operations.
     d3fend: []
+    d3fend_note: D3FEND has no technique for filtering generated code by attribution.
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/enterprise/features/attribution-filtering
       configuration: The owner reviews the Enterprise support enablement record and surface-specific coverage statement against
@@ -535,8 +780,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Opting out of training and checking retention keep code within approved terms.
     basis: Training choices and retention terms have different effects.
     d3fend: []
+    d3fend_note: D3FEND has no technique for data-use or training opt-out settings.
+    public_use: []
     monitoring:
       source: https://docs.devin.ai/admin/security
       configuration: The owner reviews the commercial account’s data controls, contract and retention evidence against the

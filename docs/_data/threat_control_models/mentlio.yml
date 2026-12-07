@@ -1,73 +1,130 @@
+ai_components: true
+sources: {}
 scope: Mentlio dashboard membership, desktop processing, provider integrations and managed usage limits.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Mentlio, so no campaign badge shows.
+- The desktop agent and its model routing are drawn as the local processing part. Only the threat on that part carries ATLAS
+  and PHANTOM-B rows; PHANTOM-B has no ids, so it lists letters with a line on why.
 - Factory organization policy does not demonstrate Mentlio grants. Team assignment does not establish row-level visibility.
   Direct client connections are outside managed-hook limits.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Dashboard member or enrolled desktop client
+    label: Member or agent
+    sub: Dashboard user or client
     kind: actor
     zone: Caller
   boundary-1:
-    label: Team assignments and external destinations
+    label: Teams and destinations
+    sub: Managers, integrations
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Employee-derived dashboard information
+    label: Dashboard metrics
+    sub: Per-employee AI usage
     kind: asset
     zone: Product
   boundary-2:
-    label: Local processing and managed hooks
+    label: Agent and routing
+    sub: Model routing, hooks
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Provider usage and derived telemetry
+    label: AI usage telemetry
+    sub: Model, tokens, cost
     kind: asset
     zone: Product
   entry-1:
     label: Member or integration
+    sub: Login, GitHub, Slack
     kind: entry
     zone: Control boundary
   entry-2:
     label: Desktop client
+    sub: Cursor, Claude Code
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, views or connects]
+  reach-1: [boundary-1, asset-1, shows metrics]
+  cross-2: [actor, entry-2, sends prompts]
+  reach-2: [boundary-2, asset-2, reports usage]
+  apply-1: [entry-1, boundary-1, scoped by]
+  apply-2: [entry-2, boundary-2, routed by]
 threats:
   t1:
     title: Derived metrics reach an unintended audience
     impact: A stale manager assignment or external integration can expose workforce information outside the approved audience.
+    description: A manager keeps a team after a reorganization, or a Slack, Teams or GitHub integration posts digests to a
+      wider audience, so per-employee AI usage and delivery metrics reach people who should not see them.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Information disclosure]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1213.005
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    ai_note: This threat is about who sees derived metrics; no model or agent decision is on its path.
+    pasta:
+      threat_analysis: Per-person usage and quality scores are sensitive employee information.
+      weakness: Team and manager assignments not kept current, and notification grants broader than reporting needs.
+      attack_path: Keep a stale manager view or read digests in a channel outside the approved audience.
+      impact: Employee performance signals disclosed to the wrong people.
+    incidents: []
   t2:
     title: Desktop processing differs from approved handling
     impact: Unexpected routing, unmanaged clients or a stale activation can leave usage outside the organization's approved
       boundaries.
+    description: Routing sends prompt context to a model or provider the company did not approve, context savers change what
+      later agent steps read, or clients bypass the managed hooks so usage limits never apply.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Information disclosure, Tampering, Denial of service]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1496.004
+      tactic: Impact
+    atlas:
+    - id: AML.T0034.002
+      tactic: Impact
+    phantom_b:
+    - letter: M
+      why: Routing and hooks change where context goes without a separate approval step.
+    - letter: O
+      why: Usage caps are trusted to hold for clients that never pass through them.
+    - letter: N
+      why: Transformed context makes it hard to tell why an agent produced its answer.
+    pasta:
+      threat_analysis: Code and tickets in prompts are sensitive, and agent spend can grow quickly when uncapped.
+      weakness: Routing enabled without matching model approvals, and unmanaged clients outside the hooks.
+      attack_path: Run agents through a direct client, or let routing pick an unapproved model.
+      impact: Source code sent to unapproved providers and unbounded agent cost.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Reviewing team and manager assignments keeps employee metrics to the approved managers.
     basis: Mentlio documents maintaining employees and team assignments and reviewing teams and employee profiles.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.mentlio.com/docs
       configuration: From the complete employee aliases in the selected team's membership view as recorded by the authorized
@@ -85,8 +142,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Approving the agent's reuse of client sign-ins and its uploads keeps telemetry within reviewed handling.
     basis: Desktop enrollment and provider client authentication are distinct from organization dashboard membership.
-    d3fend: []
+    d3fend:
+    - id: D3-AA
+      fit: 'Closest fit: it reviews how the desktop agent authenticates with existing client identities.'
+    public_use: []
     monitoring:
       source: https://www.mentlio.com/docs
       configuration: The owner reviews the device owner's existing activation and organization association plus the approved
@@ -101,8 +163,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Approving routing and context savers keeps prompts on approved models and handling.
     basis: Token Savers can change model selection and the context sent to providers.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: it restricts which model destinations prompt context may go to.'
+    public_use: []
     monitoring:
       source: https://www.mentlio.com/docs
       configuration: The owner reviews the approved desktop routing and local context transformation choices for one client
@@ -117,9 +184,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Connecting only needed systems and channels limits where metrics and digests travel.
     basis: Repository, work tracking and notification integrations can cross the dashboard's audience boundary.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.mentlio.com/docs
       configuration: The owner reviews the integration owner's provider-side grant and approved notification destination membership
@@ -135,8 +205,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Inventorying which clients pass through managed hooks shows where usage limits actually apply.
     basis: Mentlio documents enforcement only for new prompts through its managed hooks or proxies.
-    d3fend: []
+    d3fend:
+    - id: D3-SWI
+      fit: 'Closest fit: it inventories which AI clients are installed and routed through the hooks.'
+    public_use: []
     monitoring:
       source: https://www.mentlio.com/docs
       configuration: The owner reviews the manager's monthly usage limit and the approved inventory of clients routed through

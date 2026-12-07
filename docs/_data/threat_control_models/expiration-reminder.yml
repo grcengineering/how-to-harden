@@ -1,96 +1,157 @@
+ai_components: false
+sources: {}
 scope: Expiration Reminder user roles and owned records, native authentication, personal API keys and account audit evidence.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Expiration Reminder, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Contacts can receive notifications without a login. Owned items, account roles and the identity provider each have a distinct
   administrator. Nothing in the fixture contains a contact, item description or key.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Account user or integration outside its approved duties
+    label: Outside approved duties
+    sub: User or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: Account role and record ownership
+    label: Roles and ownership
+    sub: Role, item owner
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Expiration records
+    sub: Items, contacts, files
     kind: asset
     zone: Product
   boundary-2:
-    label: Key ownership and revocation
+    label: Key ownership
+    sub: Named keys, revocation
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Account integration access
+    label: Integration access
+    sub: Account API reach
     kind: asset
     zone: Product
   boundary-3:
     label: Account audit log
+    sub: Sign-ins, record changes
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Security review evidence
+    label: Review evidence
+    sub: Reconciled event counts
     kind: asset
     zone: Product
   entry-1:
     label: User authentication
+    sub: SSO or 2FA sign-in
     kind: entry
     zone: Control boundary
   entry-2:
     label: Personal API key
+    sub: Per-user key
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Administrative record change
+    label: Admin record change
+    sub: Edits and deletions
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, reads records]
+  cross-2: [actor, entry-2, presents key]
+  reach-2: [boundary-2, asset-2, authorizes]
+  cross-3: [actor, entry-3, changes record]
+  reach-3: [boundary-3, asset-3, feeds review]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, logged in]
 threats:
   t1:
     title: An account reaches records outside its assigned responsibility
     impact: Broad assignments or a weak sign-in route can expose records to an unintended account.
+    description: A broad role reaches every expiration item and contact when the job covers only owned items, or a password-only
+      sign-in is taken over. That account then reads licences, certificates and contact details it should not.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Information disclosure]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The account holds personnel, licence and compliance records along with contact details.
+      weakness: Read-all roles for users who own few items, and sign-in with no second factor.
+      attack_path: Take over or reuse a broad account and browse every record.
+      impact: Personnel and compliance records exposed beyond the owner's team.
+    incidents: []
   t2:
     title: An obsolete integration retains account access
     impact: A personal key may continue to authorize access after the intended integration ends.
+    description: A personal API key made for an integration that has ended stays active. Anyone holding the key keeps its
+      creator's account access.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing]
     attack:
     - id: T1550.001
       tactic: Lateral Movement
+    - id: T1552
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys work without a sign-in, so a forgotten one is quiet standing access.
+      weakness: No inventory of named keys and no revocation when an integration ends.
+      attack_path: Find a leaked or orphaned key and call the API with it.
+      impact: Account data read or changed through access nobody still owns.
+    incidents: []
   t3:
     title: A known change is missing from the reviewed audit period
     impact: An incomplete event view can prevent the owner from detecting an unexpected change.
+    description: A known record change or sign-in does not appear in the audit period under review, so the reviewer can't
+      confirm it or catch a change that should not have happened.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Misuse of a valid account only stands out if its events are reviewed.
+      weakness: Audit events not reconciled against known approved changes.
+      attack_path: Change records with a valid account during a period nobody reconciles.
+      impact: Unexpected changes go unnoticed and lack evidence later.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Owner-scoped roles limit each user to the items and contacts they own.
     basis: An ownership-dependent role uses the item owner assignment to restrict record access.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.expirationreminder.com/managing-permissions
       configuration: From the Owner field on one selected expiration item, with owners resolved to local aliases, retain only
@@ -107,9 +168,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A second factor stops a stolen password alone from opening the account.
     basis: Requiring a second verification step protects the native sign-in route.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.expirationreminder.com/two-factor-authentication
       configuration: From the two-factor option under Customize Features for an account confirmed to use native sign-in, retain
@@ -126,8 +190,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reconciling named keys finds and revokes keys whose integration has ended.
     basis: Reconciliation identifies keys that should no longer remain authorized.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://help.expirationreminder.com/api-and-expiration-reminder
       configuration: From the complete Manage API Keys inventory for one owner, projecting distinct key labels to case-local
@@ -145,8 +213,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Matching event counts against known changes shows when audit evidence is missing.
     basis: Comparing event counts to known approved changes can expose missing audit evidence.
     d3fend: []
+    d3fend_note: D3FEND has no technique for checking that audit events are complete against known changes.
+    public_use: []
     monitoring:
       source: https://help.expirationreminder.com/audit-log
       configuration: From a complete Audit Log review for a closed window and agreed event type with all relevant users included,

@@ -1,3 +1,10 @@
+ai_components: false
+sources:
+  cloudsek-postman:
+    title: 'Postman Data Leaks: The Hidden Risks Lurking in Your Workspaces'
+    date: Dec 2024
+    by: CloudSEK TRIAD
+    url: https://www.cloudsek.com/blog/postman-data-leaks-the-hidden-risks-lurking-in-your-workspaces
 scope: Postman team identity, workspaces, API keys, vault, audit and governance.
 caveats:
 - Role names and organization features vary by subscription. Domain Capture concerns identity ownership. The guide flags Allowed
@@ -5,112 +12,206 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Postman, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member or integration outside approved team scope
+    label: Member or integration
+    sub: Outside approved scope
     kind: actor
     zone: Caller
   boundary-1:
-    label: Authentication and membership lifecycle
+    label: Sign-in and lifecycle
+    sub: SSO, SCIM, MFA, roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Team administration
+    sub: Members, team settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Publication and invitation permissions
+    label: Sharing permissions
+    sub: Workspace roles, invites
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Workspace assets
+    sub: Collections, envs
     kind: asset
     zone: Product
   boundary-3:
-    label: Credential lifecycle and storage
+    label: Credential lifecycle
+    sub: Key expiry, vault, BYOK
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Team configuration and integrations
+    label: Keys and integrations
+    sub: API keys, stored secrets
     kind: asset
     zone: Product
   boundary-4:
-    label: Governance and audit review
+    label: Governance and audit
+    sub: Audit logs, policies
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Organization evidence
+    label: Org evidence
+    sub: Audit records
     kind: asset
     zone: Product
   entry-1:
     label: Team identity
+    sub: Member sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Workspace collaboration
+    label: Workspace sharing
+    sub: Invites, visibility
     kind: entry
     zone: Control boundary
   entry-3:
-    label: API credential or secret reference
+    label: API key or secret
+    sub: Key or vault reference
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Client action or administrative change
+    label: Client or admin action
+    sub: Requests, setting edits
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, shares]
+  reach-2: [boundary-2, asset-2, exposes]
+  cross-3: [actor, entry-3, uses key]
+  reach-3: [boundary-3, asset-3, authorizes]
+  cross-4: [actor, entry-4, acts]
+  reach-4: [boundary-4, asset-4, keeps record]
+  apply-1: [entry-1, boundary-1, 'checks SSO, role']
+  apply-2: [entry-2, boundary-2, checks permission]
+  apply-3: [entry-3, boundary-3, checks expiry]
+  apply-4: [entry-4, boundary-4, is logged]
 threats:
   t1:
     title: Access retained outside approved membership
     impact: An account can retain access after its approved role or membership ends.
+    description: A departed employee or contractor keeps a Postman account because SCIM never removed it, or signs in with
+      a local password that skips SSO and MFA. They keep reaching team workspaces and settings.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Postman teams hold API collections and environments for production systems.
+      weakness: Accounts not deprovisioned through SCIM and local logins beside SSO.
+      attack_path: Use a leftover account or a phished local password to open team workspaces.
+      impact: Access to collections, environments and team settings after it should have ended.
+    incidents: []
   t2:
     title: Unintended collaboration or publication
     impact: A workspace or its resources can be made available outside its approved audience.
+    description: A collection or environment is placed in a public workspace or shared with an outside invitee. Hardcoded
+      tokens and environment values in it become readable to anyone who finds it.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1593
+      tactic: Reconnaissance
+    - id: T1213
+      tactic: Collection
+    - id: T1552.001
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: CloudSEK found over 30,000 public Postman workspaces leaking tokens and keys in 2024.
+      weakness: Anyone can publish a workspace or invite outsiders, and existing public workspaces go unreviewed.
+      attack_path: Search public workspaces and read the secrets in their environments.
+      impact: Third-party API keys and customer data exposed to anyone.
+    incidents:
+    - source: cloudsek-postman
+      summary: More than 30,000 public workspaces exposed access tokens and API keys for services such as GitHub, Slack and
+        Salesforce.
   t3:
     title: Unintended credential authority
     impact: An integration or stored secret can retain authority beyond the intended use.
+    description: A Postman API key never expires, or a third-party token sits in a synced environment value instead of the
+      vault. Whoever finds it can call Postman or the third-party API long after its owner stopped using it.
     target: asset-3
+    marker: entry-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Long-lived keys in shared API tooling are a common source of leaked credentials.
+      weakness: Keys with no expiry, no owner review and secrets stored as synced variables.
+      attack_path: Take a key from a shared environment or export and replay it.
+      impact: API access as the key owner or the integrated service.
+    incidents:
+    - source: cloudsek-postman
+      summary: Exposed environments held long-lived access and refresh tokens, including live Zendesk admin credentials at
+        a healthcare firm.
   t4:
     title: Data handling outside policy goes unnoticed
     impact: A handling deviation can escape review when evidence is partial or an expected enforcement surface is unavailable.
+    description: Collections send data to hosts outside policy, or a sensitive workspace is mishandled, and no audit log review
+      or governance check notices. The deviation surfaces only after data has left.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation, Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API clients can send any data to any host, so misuse looks like normal testing.
+      weakness: Audit logs not exported or reviewed and no enforced egress or classification policy.
+      attack_path: Use collections to move data out and rely on nobody reviewing the evidence.
+      impact: Data loss with no timely detection.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through the IdP, so its MFA, conditional access and offboarding apply.
     basis: Team SAML SSO connects Postman sign-in to an IdP. Enforcement and exception handling need separate review.
     d3fend:
     - id: D3-APA
+      fit: Closest fit for routing sign-in through one IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/administration/sso/admin-sso/
       configuration: Compare whether the approved team SAML identity provider is configured. Exclude metadata, identifiers
@@ -127,9 +228,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Removing a user in the IdP removes their Postman membership too.
     basis: SCIM provisioning synchronizes supported team membership operations through an IdP.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/administration/scim-provisioning/scim-provisioning-overview/
       configuration: Review the provisioned membership aliases for the assigned SCIM population against the owner's approved
@@ -148,9 +252,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A stolen password alone no longer opens the account on either login path.
     basis: Account two-factor settings and federated IdP factor requirements apply to different login paths.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/getting-started/installation/account/settings/
       configuration: Review the native account factor enrollment or the IdP policy for the applicable SSO route against the
@@ -165,9 +272,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Workspace roles keep editing and sharing with the people who need them.
     basis: Workspace roles define administrative and collaboration permissions for a workspace.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/collaborating-in-postman/roles-and-permissions/
       configuration: Review the workspace-specific role assignments with principal and role represented by aliases against
@@ -185,9 +295,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Few members hold Admin, so a leftover account is less likely to control the team.
     basis: Team roles confer administrative capabilities separate from workspace roles.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/collaborating-in-postman/roles-and-permissions/
       configuration: Review the team administrator assignments and approved owners against the owner's approved record. Compare
@@ -203,9 +316,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only admins can invite, and only to approved domains.
     basis: Team invitation settings and roles determine who may introduce new collaborators.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/administration/managing-your-team/team-settings/
       configuration: Review the authorized invitation roles for the team's subscription against the owner's approved record.
@@ -218,9 +334,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Members cannot publish workspaces publicly without approval, and existing public ones are reviewed.
     basis: Public workspace governance affects which users can publish. Existing public assets need separate inventory.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/administration/security/team-security/
       configuration: Review the published workspace aliases from the complete in-scope public workspace inventory against
@@ -238,10 +357,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Keys expire on a set schedule, so a leaked key stops working.
     basis: Postman documents an organization-wide expiry selection and a separate key generation control. Its current documentation
       includes existing keys as well as future keys.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/administration/managing-your-team/managing-api-keys/
       configuration: Normalize the organization expiry selection to one of 30-days, 60-days, 180-days, never or individual.
@@ -260,8 +382,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Each key has a known owner and unused keys are revoked.
     basis: The administrative key inventory supports independent owner and lifecycle review.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/administration/managing-your-team/managing-api-keys/
       configuration: Review the active Postman API key inventory represented by local record aliases, without values against
@@ -279,8 +405,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Secrets stay in the local vault and are not synced into shared environments.
     basis: Postman Local Vault stores secrets locally. References and ordinary synced environment values have different handling.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+      fit: 'Closest fit: it keeps secrets out of synced workspace data.'
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/sending-requests/postman-vault/postman-vault-secrets/
       configuration: Review the approved Local Vault use and vault reference policy for the reviewed client against the owner's
@@ -296,8 +427,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Exposed secrets in covered workspaces are flagged so they can be rotated.
     basis: Secret Scanner can identify supported exposures within covered workspace types.
-    d3fend: []
+    d3fend:
+    - id: D3-FCOA
+      fit: 'Closest fit: it scans stored content for credential patterns.'
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/administration/managing-your-team/secret-scanner/overview/
       configuration: Review the scanner entitlement, workspace coverage and alert owners against the owner's approved record.
@@ -311,8 +447,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Revoking the customer key cuts off Postman's ability to decrypt the covered stored data.
     basis: Enterprise BYOK covers documented data classes using customer-controlled AWS KMS keys.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: Closest fit. D3FEND has no customer-managed key technique for SaaS data.
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/administration/managing-your-team/byok-encryption/
       configuration: Review the BYOK enrollment, approved KMS key alias and lifecycle responsibilities without key material
@@ -327,8 +468,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Membership, workspace and key events are reviewed, so unusual handling can be found.
     basis: Enterprise audit logs expose supported administrative events to authorized reviewers.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/administration/audit-logs/
       configuration: Review the team scope, eligible event classes and retention window against the owner's approved record.
@@ -345,9 +491,14 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: If the feature works as the guide says, requests to unapproved domains are blocked. The guide leaves this unverified.
     basis: The guide explicitly leaves the outbound Allowed Domains feature unverified. Team-security documentation establishes
       no general egress restriction.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: Closest fit for a request domain allowlist, which the guide has not verified.
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/administration/security/team-security/
       configuration: Review the product and edition evidence for an actual outbound enforcement surface, if available against
@@ -363,10 +514,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Workspaces are grouped by classification, so sensitive ones get tighter handling.
     basis: Team governance is distributed across workspace permissions and organizational policies. A team setting alone cannot
       enforce classification.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learning.postman.com/docs/administration/managing-your-team/team-settings/
       configuration: Review the approved governance rules, covered workspace types and exception ownership against the owner's

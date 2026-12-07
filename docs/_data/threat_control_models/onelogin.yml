@@ -1,116 +1,204 @@
+ai_components: false
+sources: {}
 scope: OneLogin tenant user policies, delegated administrators, device trust and event review.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against OneLogin, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - OneLogin-managed and federated directories differ. Captures of visible policy controls are custodian projections. The API
   event catalog does not establish a tenant notification rule.
 - Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of the
   path require separate review.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside the approved OneLogin policy assignment
+    label: Out-of-policy identity
+    sub: User, admin or device
     kind: actor
     zone: Caller
   boundary-1:
-    label: Effective user policy and recovery controls
+    label: User policy
+    sub: Password, MFA, recovery
     kind: boundary
     zone: Control boundary
   asset-1:
     label: OneLogin session
+    sub: Portal and app SSO
     kind: asset
     zone: Product
   boundary-2:
-    label: Delegation, privileged identity and network scope
+    label: Admin scope
+    sub: Delegation, IP, step-up
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Tenant administration
+    sub: Policies, users, apps
     kind: asset
     zone: Product
   boundary-3:
-    label: Transport and device assurance
+    label: Transport and device
+    sub: TLS, Device Trust cert
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Application access
+    sub: Apps behind OneLogin
     kind: asset
     zone: Product
   boundary-4:
-    label: Event collection and notification review
+    label: Event review
+    sub: Events, alert rules
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Incident evidence
+    sub: Event history, alerts
     kind: asset
     zone: Product
   entry-1:
-    label: Account sign-in or recovery
+    label: Sign-in or recovery
+    sub: Password, MFA, reset
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Administrative assignment
+    label: Admin assignment
+    sub: Role or privilege grant
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Device or network connection
+    label: Device or network
+    sub: Browser, IP, client cert
     kind: entry
     zone: Control boundary
   entry-4:
     label: Security event
+    sub: Login, policy change
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, gets assigned]
+  reach-2: [boundary-2, asset-2, administers]
+  cross-3: [actor, entry-3, connects]
+  reach-3: [boundary-3, asset-3, reaches apps]
+  cross-4: [actor, entry-4, raises event]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, reviewed by]
 threats:
   t1:
     title: Account access fails to meet the intended policy
     impact: A session could be granted outside the approved identity boundary.
+    description: Password spraying, credential stuffing, MFA push fatigue or a weak self-service reset gets an attacker into
+      a user's OneLogin session, and with it every app assigned to that user.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
+    - id: T1110.003
+      tactic: Credential Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1621
+      tactic: Credential Access
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One OneLogin account opens every SaaS app assigned to it.
+      weakness: Short or breached passwords, optional MFA, open recovery and a password-first login flow.
+      attack_path: Guess or replay a password, fatigue the MFA prompt or abuse the reset flow, then sign in.
+      impact: Access to the user's whole application portfolio.
+    incidents: []
   t2:
     title: An identity retains excessive administrative authority
     impact: Tenant policies or protected users could be changed outside assigned duties.
+    description: An admin or delegated role holder keeps more privilege than their duties need, or a taken-over admin account
+      changes user policies, MFA requirements and protected users.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1556.006
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: OneLogin admins control sign-in policy for every connected app.
+      weakness: Broad super-user grants, phishable admin factors and no network or step-up limits.
+      attack_path: Take over or misuse an admin, grant more roles and loosen MFA to keep access.
+      impact: Tenant-wide control of identity, apps and policy.
+    incidents: []
   t3:
     title: An untrusted client receives access intended for trusted devices
     impact: Identity data or a protected session may reach an unintended client.
+    description: An unmanaged device or a client on an untrusted network gets a session meant for managed devices, or weak
+      transport exposes credentials and tokens in transit.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1557
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Stolen credentials are usually replayed from the attacker's own hardware.
+      weakness: Logins accepted without a trusted device certificate, and older TLS clients still in use.
+      attack_path: Sign in with stolen credentials from an unmanaged device, or intercept a downgraded connection.
+      impact: App access from devices and networks the organization does not control.
+    incidents: []
   t4:
     title: A policy exception goes uninvestigated
     impact: Reviewers may miss an account or access-policy change.
+    description: A risky login, factor change or policy edit is written to the event stream, but no alert rule or reviewer
+      picks it up before the attacker acts.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
+    - id: T1556.006
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers using valid accounts look like normal users unless someone watches the events.
+      weakness: Events kept only in the console, with no exported copy or alert rules.
+      attack_path: Sign in and weaken MFA or policy while the change sits unreviewed.
+      impact: Delayed containment and no trail for investigation.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Longer passwords make guessing and spraying slower.
     basis: User policy sets minimum length for passwords governed by OneLogin.
-    d3fend: []
+    d3fend:
+    - id: D3-SPP
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/kb/4271392/user-policies
       configuration: Directory owner compares minimum length and separately reviews assignment, history and external directory
@@ -125,8 +213,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Idle and fixed timeouts end abandoned or hijacked sessions.
     basis: Idle and fixed timeouts each have a value and unit.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/kb/4271392/user-policies
       configuration: IAM owner compares the selected inactivity value and unit, then reviews the separate fixed bound.
@@ -140,8 +232,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Reset needs approved factors, so a known password or email alone cannot take over recovery.
     basis: Self-service reset depends on the assigned policy and approved recovery methods.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+      fit: 'Closest fit: recovery is gated by an approved second factor. D3FEND has no account recovery technique.'
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/kb/4271392/user-policies
       configuration: Recovery owner reviews directory password update permission, available recovery factors and locked-account
@@ -156,8 +253,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Passwords found in breach data are refused when set or reset.
     basis: Full compromised-credential checking and password-only checking are separate choices.
-    d3fend: []
+    d3fend:
+    - id: D3-SPP
+      fit: 'Closest fit: it rejects passwords that appear in breach corpora.'
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/kb/4271392/user-policies
       configuration: Policy owner compares full credential checking for the selected policy and reviews the password-only
@@ -172,8 +274,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Social sign-in and long-lived invitation links stop offering a side door into accounts.
     basis: A manually assigned user policy takes precedence over automatic group assignment.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/kb/4271392/user-policies
       configuration: IAM owner reviews exceptions to the approved sign-in and terms settings on the effective user policy.
@@ -186,9 +292,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A stolen password alone no longer opens a session.
     basis: MFA requires allowed factors and a policy applying the requirement to the intended users.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/kb/4266569/add-multi-factor-authentication
       configuration: Authentication owner reviews factor selections, covered policies and enrollment exceptions.
@@ -201,8 +310,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: High-risk logins are denied or stepped up instead of trusted.
     basis: Smart Access denial and Smart MFA suppression have separate risk thresholds.
-    d3fend: []
+    d3fend:
+    - id: D3-UGLPA
+      fit: 'Closest fit: the risk score weighs location and device against the user''s usual logins.'
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/kb/4271392/user-policies
       configuration: Identity owner compares the risk-based suppression setting, approved threshold and entitlement.
@@ -215,9 +330,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Admins must use origin-bound FIDO2 keys, so relayed codes and push fatigue fail.
     basis: Secure Areas can apply additional assurance to privileged operations.
     d3fend:
     - id: D3-MFA
+    - id: D3-CBAN
+    public_use: []
     monitoring:
       source: https://www.onelogin.com/blog/protecting-the-identity-platform-itself-onelogin-secure-areas-and-bring-your-own-mfa/
       configuration: Admin owner reviews privileged factor policy, security-key eligibility and alternate recovery paths.
@@ -230,8 +349,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: MFA-first or passwordless flows stop password guessing from reaching evaluation.
     basis: Smart Flows select a login sequence on the effective user policy.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+      fit: 'Closest fit: the flow puts the second factor before the password. D3FEND has no technique for authentication step
+        order.'
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/kb/4271392/user-policies
       configuration: IAM owner compares selected flow and supported primary and secondary methods with the assigned population.
@@ -245,9 +370,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Scoped custom roles replace broad super-user grants.
     basis: A delegated privilege describes actions on resources and takes effect through assignment.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.onelogin.com/api-docs/1/privileges/get-privilege/
       configuration: Delegation owner reconciles privilege statements, resources and assigned roles or users.
@@ -260,8 +388,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Logins from outside approved IP ranges are denied.
     basis: Policy IP restrictions can deny logins originating outside the allowed range.
-    d3fend: []
+    d3fend:
+    - id: D3-NAM
+      fit: 'Closest fit: it limits which source networks may reach the service.'
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/kb/4271392/user-policies
       configuration: Network owner records complete approved ranges and the effective user policy, retaining aliases only.
@@ -274,9 +407,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Separate admin accounts with step-up verification limit what a stolen session can change.
     basis: Additional verification can protect sensitive administrative areas beyond the initial login.
     d3fend:
     - id: D3-UAP
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.onelogin.com/blog/protecting-the-identity-platform-itself-onelogin-secure-areas-and-bring-your-own-mfa/
       configuration: Tenant owner inventories privileged assignments, additional verification and emergency exceptions.
@@ -289,8 +426,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Dormant accounts are suspended, so they stop carrying roles nobody watches.
     basis: OneLogin documents automatic suspension after 90 days without sign-in under the applicable policy.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: it disables accounts automatically after inactivity rather than on detection.'
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/kb/4271392/user-policies
       configuration: Lifecycle owner reviews auto-suspension and effective policy for the eligible population.
@@ -304,8 +446,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Clients that cannot negotiate current TLS cannot connect, which removes downgrade paths.
     basis: The vendor deprecated TLS 1.0 and 1.1 for its browser extension; this does not document a tenant-wide TLS selection.
-    d3fend: []
+    d3fend:
+    - id: D3-ET
+      fit: 'Closest fit: it requires encrypted transport for identity traffic.'
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/ja-jp/kb/4266486/onelogin-browser-extensions
       configuration: Endpoint owner checks supported browser extension, gateway policy and target interface.
@@ -318,8 +465,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Accounts lock after repeated failures, which slows guessing tools.
     basis: Maximum invalid login attempts controls when an eligible account becomes locked.
-    d3fend: []
+    d3fend:
+    - id: D3-ANET
+    - id: D3-AL
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/kb/4271392/user-policies
       configuration: Identity owner compares allowed attempt count and separately reviews unlock and reset behavior.
@@ -333,8 +485,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Without a trusted device certificate, logins are denied or stepped up.
     basis: Device Trust Required and Device Trust Check have different effects on logins without a trusted certificate.
-    d3fend: []
+    d3fend:
+    - id: D3-CBAN
+      fit: 'Closest fit: a device certificate is checked before access is granted.'
+    public_use: []
     monitoring:
       source: https://support.onelogin.com/kb/4271392/user-policies
       configuration: Endpoint owner reviews both settings and the effective policy and certificate authority.
@@ -348,8 +505,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Exported events keep a trail of logins, factor changes and admin actions.
     basis: OneLogin events distinguish an event instance from its event type.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: the exported events feed user behavior analysis downstream.'
+    public_use: []
     monitoring:
       source: https://developers.onelogin.com/api-docs/2/events/event-resource/
       configuration: SOC owner records collection scope, interval and pagination for the authorized event export.
@@ -364,8 +526,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Alerts on failed logins, privilege and policy changes reach responders quickly.
     basis: Event types provide input for alerting; downstream delivery and notification rules require separate evidence.
-    d3fend: []
+    d3fend:
+    - id: D3-ANET
+    - id: D3-AZET
+    public_use: []
     monitoring:
       source: https://developers.onelogin.com/api-docs/2/events/event-resource/
       configuration: SOC owner reviews selected event types, routing, recipients and alert deadlines.

@@ -1,94 +1,155 @@
+ai_components: false
+sources: {}
 scope: Google Analytics 360 account access bindings, property retention and client-side web stream redaction.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Google Analytics 360, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Access can be inherited. Property retention differs by data class. Web stream redaction applies only to its documented client-side
   surface.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Analytics principal or collection stream outside policy
+    label: Out-of-scope principal
+    sub: User or web stream
     kind: actor
     zone: Caller
   boundary-1:
-    label: Account and property bindings
+    label: Access bindings
+    sub: Account, property roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Analytics administration
+    label: Analytics admin
+    sub: Settings, users, links
     kind: asset
     zone: Product
   boundary-2:
-    label: Retention policy and reset
+    label: Data retention
+    sub: Event and user windows
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: User and event history
+    label: Event history
+    sub: User and event data
     kind: asset
     zone: Product
   boundary-3:
-    label: Web stream redaction
+    label: Stream redaction
+    sub: Email, query params
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Analytics event parameters
+    label: Event parameters
+    sub: Collected page data
     kind: asset
     zone: Product
   entry-1:
-    label: Principal grant
+    label: Role grant
+    sub: Direct or inherited
     kind: entry
     zone: Control boundary
   entry-2:
     label: Property activity
+    sub: Users generating events
     kind: entry
     zone: Control boundary
   entry-3:
     label: Web collection
+    sub: Tag on your site
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, is granted]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, generates data]
+  reach-2: [boundary-2, asset-2, stores]
+  cross-3: [actor, entry-3, sends hits]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, bound by]
+  apply-2: [entry-2, boundary-2, kept per]
+  apply-3: [entry-3, boundary-3, redacted by]
 threats:
   t1:
     title: An inherited role exceeds approval
     impact: A broader parent grant confers administrative authority.
+    description: An account-level Administrator binding gives someone admin on every property under it, more than the property
+      role they were approved for.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Analytics admins can add users, change retention and link data to other products.
+      weakness: Account bindings are inherited by every property below them.
+      attack_path: Use an inherited admin grant to change settings or export data.
+      impact: Unapproved data sharing and settings changes.
+    incidents: []
   t2:
     title: A retention window exceeds policy
     impact: Event or user data persists longer than approved.
+    description: Event and user data are kept for the longest window, or the timer resets on new activity, so personal data
+      stays far past policy.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Long histories enlarge what any later account compromise exposes.
+      weakness: Retention set to the maximum, with reset on new activity on.
+      attack_path: Reach stored history that policy says should be gone.
+      impact: Privacy violations and a larger exposure.
+    incidents: []
   t3:
     title: A stream keeps a prohibited field
     impact: Sensitive parameters enter the analytics dataset.
+    description: Page URLs or form fields send email addresses or other personal data into Analytics as event parameters,
+      where many users and exports can read them.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Personal data in analytics breaks vendor terms and privacy law.
+      weakness: Redaction off, and query parameters collected as-is.
+      attack_path: Collect URLs that carry emails or tokens and read them in reports or exports.
+      impact: Personal data spread across reports, exports and linked products.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Granting roles at the narrowest scope removes inherited admin.
     basis: A direct account access binding grants roles at a parent scope.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1alpha/accounts.accessBindings
       configuration: A permitted Analytics Admin API reader selects one account-level binding and retains the complete roles
@@ -105,8 +166,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Shorter retention without reset deletes old event and user data on time.
     basis: The property singleton distinguishes event retention, user retention and reset on new activity.
     d3fend: []
+    d3fend_note: None mapped. We found no D3FEND technique for data retention or deletion.
+    public_use: []
     monitoring:
       source: https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1beta/DataRetentionSettings
       configuration: A reader with Analytics readonly access compares both enums and the reset flag from one 360 property.
@@ -122,8 +187,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Redaction strips email-like values and listed query keys before collection.
     basis: A web stream can redact email-like values and a configured set of query keys.
-    d3fend: []
+    d3fend:
+    - id: D3-CNE
+    public_use: []
     monitoring:
       source: https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1alpha/DataRedactionSettings
       configuration: The stream owner compares both flags and the full approved set of parameter names from the selected web

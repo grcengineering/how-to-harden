@@ -1,72 +1,116 @@
+ai_components: false
+sources: {}
 scope: CaptivateIQ Incentives payee provisioning and payout release review.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against CaptivateIQ, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Planning roles and payroll disbursement are separate surfaces. The public descriptions establish capabilities but do not
   document a tenant evidence-export contract.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside its approved incentive workflow
+    label: Out-of-workflow user
+    sub: Moved staff, plan editor
     kind: actor
     zone: Caller
   boundary-1:
-    label: SCIM provisioning scope
+    label: SCIM scope
+    sub: Groups sent to the app
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Payee account
+    sub: Payouts, statements
     kind: asset
     zone: Product
   boundary-2:
-    label: Independent release approval
+    label: Release approval
+    sub: Separate approvers
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Payout authorization
+    sub: Released commissions
     kind: asset
     zone: Product
   entry-1:
     label: Identity assignment
+    sub: IdP group membership
     kind: entry
     zone: Control boundary
   entry-2:
     label: Plan revision
+    sub: Plan edit or exception
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, is assigned]
+  reach-1: [boundary-1, asset-1, creates]
+  cross-2: [actor, entry-2, edits a plan]
+  reach-2: [boundary-2, asset-2, releases]
+  apply-1: [entry-1, boundary-1, provisioned by]
+  apply-2: [entry-2, boundary-2, reviewed by]
 threats:
   t1:
     title: Payee access survives reassignment
     impact: An outdated assignment can retain access after a role change.
+    description: After a transfer or exit the IdP still sends the person to CaptivateIQ, or an elevated product role stays
+      in place. They keep seeing payouts or keep admin rights they no longer need.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Compensation data is confidential, and admin roles can change what people are paid.
+      weakness: Broad SCIM group scope and elevated roles granted outside provisioning.
+      attack_path: Keep an assignment or role that the lifecycle change should have removed.
+      impact: Payout data exposure and unapproved admin actions.
+    incidents: []
   t2:
     title: Insufficient separation in payout review
     impact: A release can be authorized without independent review of the applicable plan.
+    description: The same person edits a commission plan or exception and also approves its release, or an override skips
+      the second approver. An unauthorized change is then paid out.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1565
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Incentive payouts move money, which makes them a target for insider fraud.
+      weakness: Plan authors, exception handlers and approvers are not separate people.
+      attack_path: Edit a plan or exception, then approve or override the release yourself.
+      impact: Unauthorized payouts and a disputed record of who approved them.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: IdP-driven provisioning removes the payee when the assignment ends, and reviewing elevated roles catches what SCIM
+        doesn't.
     basis: CaptivateIQ supports provisioning and deprovisioning through an identity provider using SCIM.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.captivateiq.com/blog/software-for-payee-lifecycle-management
       configuration: The identity custodian projects whether one pseudonymous subject is assigned to the intended CaptivateIQ
@@ -84,9 +128,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Separate authors and approvers mean one person can't make and release a payout change alone.
     basis: CaptivateIQ describes routed payout approvals. Independence depends on the assigned people and the applicable workflow.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.captivateiq.com/blog/more-money-more-approvals
       configuration: Review the plan editor, exception handler and required approvers for the selected organizational slice
@@ -100,8 +147,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Tracing a release to its plan version and approvals exposes self-approval or a missing approver.
     basis: A payout review needs change history and independent approval tied to the relevant plan version.
     d3fend: []
+    d3fend_note: D3FEND has no technique for reviewing a business approval chain.
+    public_use: []
     monitoring:
       source: https://www.captivateiq.com/blog/compliance-and-risk-management
       configuration: The reviewer inspects the retained plan revision, change record and approval chain. Keep financial amounts

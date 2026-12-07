@@ -1,114 +1,202 @@
+ai_components: false
+sources: {}
 scope: Splunk Cloud Platform authentication, search authorization, protected transport and auditing.
 caveats:
 - Cloud subscription, stack, region and entitlements determine which settings a customer can inspect.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Splunk, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: User, automation or data path outside the intended scope
+    label: Out-of-scope principal
+    sub: User, script, data path
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation and token policy
+    label: Federation and tokens
+    sub: SAML, local admin, JWT
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Cloud stack session
+    sub: Splunk Web and REST API
     kind: asset
     zone: Product
   boundary-2:
-    label: Capabilities, indexes and field restrictions
+    label: Roles and restrictions
+    sub: Capabilities, indexes
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Search results
+    sub: Events, fields, PII
     kind: asset
     zone: Product
   boundary-3:
-    label: Transport and storage protection
+    label: Transport and storage
+    sub: TLS, keys, private link
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Cloud data boundary
+    sub: Ingested, stored data
     kind: asset
     zone: Product
   boundary-4:
     label: Stack audit index
+    sub: _audit events
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Access review
+    sub: Who changed what
     kind: asset
     zone: Product
   entry-1:
     label: User or token
+    sub: SAML, native or JWT
     kind: entry
     zone: Control boundary
   entry-2:
     label: Search role
+    sub: Assigned role set
     kind: entry
     zone: Control boundary
   entry-3:
     label: Stack connection
+    sub: Forwarders, HEC, APIs
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Cloud administrative change
+    label: Admin change
+    sub: Roles, apps, settings
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, runs search]
+  reach-2: [boundary-2, asset-2, returns events]
+  cross-3: [actor, entry-3, sends data]
+  reach-3: [boundary-3, asset-3, stores data]
+  cross-4: [actor, entry-4, changes stack]
+  reach-4: [boundary-4, asset-4, keeps record]
+  apply-1: [entry-1, boundary-1, checks method]
+  apply-2: [entry-2, boundary-2, applies role]
+  apply-3: [entry-3, boundary-3, checks route]
+  apply-4: [entry-4, boundary-4, is logged]
 threats:
   t1:
     title: Account access exceeds its intended lifetime
     impact: A user or automation retains access beyond the authorized method or duration.
+    description: A native account kept outside SAML, or an authentication token with no expiry, keeps working after the person
+      or script it was made for has gone. It can still search and call the REST API.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1110
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Splunk holds an organization's security and application logs, which often contain credentials and personal
+        data.
+      weakness: Native accounts that bypass the IdP and static tokens created without an expiry.
+      attack_path: Guess or reuse a native password, or replay a leaked token against the REST API.
+      impact: Search access to the whole stack under a trusted identity.
+    incidents: []
   t2:
     title: Search authority exposes excess data
     impact: A role can see fields or indexes outside the approved search boundary.
+    description: A role inherits capabilities or wildcard index grants it was never meant to have, or lacks a field filter.
+      Its users can search events and sensitive fields beyond their job.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1078.004
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Log data gathers secrets, tokens and personal data from every system that sends to Splunk.
+      weakness: Inherited roles, wildcard index grants and no search-time redaction.
+      attack_path: Use an over-granted role to search indexes and fields outside the approved scope.
+      impact: Disclosure of sensitive log content and the secrets inside it.
+    incidents: []
   t3:
     title: A data path lacks required protection
     impact: An unapproved route or storage configuration loses a required protection.
+    description: Data reaches the stack over an unapproved public route, or sits under storage protection weaker than the
+      subscription requires. Logs in transit or at rest are exposed to interception or storage-level access.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1557
+      tactic: Collection
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Log streams carry a copy of activity across the whole estate in one place.
+      weakness: Forwarding over public paths without verified TLS, and unreviewed key-management terms.
+      attack_path: Intercept or reach log data on an unprotected route or storage layer.
+      impact: Bulk exposure or alteration of security telemetry.
+    incidents: []
   t4:
     title: Administrative changes escape accountability
     impact: Missing audit evidence reduces confidence in change review.
+    description: An admin changes roles, apps or settings and the change is never reviewed, or audit events are deleted by
+      a role that can delete data.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    - id: T1070
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An attacker inside the SIEM can blind detection by changing what it searches and keeps.
+      weakness: No regular review of the audit index and delete rights held too widely.
+      attack_path: Change roles or searches, then remove or outlast the audit record.
+      impact: Detection gaps that nobody can explain or attribute.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users sign in through the IdP, so its MFA and offboarding apply to Splunk access.
     basis: SAML authentication relies on IdP configuration and role mappings.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: Closest fit for moving sign-in to the managed IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.5.2605/use-saml-as-an-authentication-scheme-for-single-sign-on/configure-single-sign-on-with-saml
       configuration: Stack identity owner retains the configured authentication scheme, IdP trust and role mapping.
@@ -121,8 +209,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Native admin access is kept to a few named recovery accounts, so local logins are not an everyday bypass of SAML.
     basis: Native authentication takes precedence over external schemes for native identities.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: Applied to the few native accounts kept for emergency recovery.
+    public_use: []
     monitoring:
       source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.2.2510/use-the-native-splunk-platform-authentication-scheme/set-up-native-splunk-authentication
       configuration: Access owner records the approved native fallback population and recovery custody outside the model.
@@ -135,8 +228,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only approved roles can create tokens, and tokens expire instead of living forever.
     basis: Token authentication and authority to manage tokens are separate from interactive SAML.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.5.2605/authenticate-into-the-splunk-platform-with-tokens/set-up-authentication-with-tokens
       configuration: Stack owner retains token authentication state, issuer capabilities and expiry of each selected token.
@@ -153,9 +251,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each role holds only the capabilities its job needs, including inherited ones.
     basis: Roles can inherit capabilities as well as receive direct assignments.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.6/manage-splunk-platform-users-and-roles/create-and-manage-roles-with-splunk-web
       configuration: Role owner compares a complete set of directly assigned capability names on one role with its authorization.
@@ -172,9 +273,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Roles can search only the indexes assigned to them, without broad wildcards.
     basis: Selected and default indexes serve different purposes; indexes can be inherited and wildcard grants can expand.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.6/manage-splunk-platform-users-and-roles/create-and-manage-roles-with-splunk-web
       configuration: Role owner projects selected and default selections for one identified literal index from the role editor.
@@ -190,9 +294,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Search restrictions narrow which events a role's searches can return.
     basis: The Restrictions tab can narrow searches for a role. Additional roles and search capabilities can change effective
       scope.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: role search filters limit which events an account can read.'
+    public_use: []
     monitoring:
       source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.6/manage-splunk-platform-users-and-roles/create-and-manage-roles-with-splunk-web
       configuration: Role owner retains the approved search restriction, role inheritance and approved index scope without
@@ -206,8 +315,14 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Data stays encrypted in transit and at rest under the subscription's key terms.
     basis: Service details distinguish subscriptions and their encryption and key-management terms.
-    d3fend: []
+    d3fend:
+    - id: D3-MENCR
+      fit: Closest fit for TLS on forwarding and API traffic.
+    - id: D3-DENCR
+    public_use: []
     monitoring:
       source: https://help.splunk.com/en/splunk-cloud-platform/get-started/service-terms-and-policies/10.6/information-about-the-service/splunk-cloud-platform-service-details
       configuration: Platform owner retains stack-specific service terms, applicable at-rest key-management mode and transport
@@ -221,8 +336,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Field filters null, replace or hash sensitive values in search results for covered roles.
     basis: Field filters redact search-time values. Indexed source data and exempt roles remain separate boundaries.
     d3fend: []
+    d3fend_note: D3FEND has no technique for redacting fields in search results.
+    public_use: []
     monitoring:
       source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.5.2605/use-field-filters-to-protect-sensitive-data/protect-pii-phi-and-other-sensitive-data-with-field-filters
       configuration: Data owner records filter action, field scope and role exemptions, projecting only the approved action
@@ -239,8 +358,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Data reaches the stack over the cloud provider's private network instead of the public internet.
     basis: Private connectivity depends on stack enablement and customer endpoint and DNS configuration.
-    d3fend: []
+    d3fend:
+    - id: D3-NI
+      fit: 'Closest fit: traffic stays on a private provider network to the stack endpoint.'
+    public_use: []
     monitoring:
       source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.6/private-connectivity/about-private-connectivity
       configuration: Network owner retains stack, provider, region, endpoint acceptance and routing approvals. Omit endpoint
@@ -254,8 +378,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: The audit index records configuration changes and capability checks for review.
     basis: The audit index records supported configuration changes and capability checks.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.7/audit-activity-in-the-splunk-platform/auditing-activities-in-a-splunk-platform-instance
       configuration: Stack audit owner identifies approved change class, closed window, visibility and expected change count.

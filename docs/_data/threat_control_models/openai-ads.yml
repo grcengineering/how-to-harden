@@ -1,95 +1,159 @@
+ai_components: false
+sources: {}
 scope: OpenAI Ads tenant identity, individual advertising accounts, measurement integrations and account-specific audit evidence.
   ChatGPT workspace and API Platform administration have separate grants.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against OpenAI Ads, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. The model treats AI-assisted plugin proposals (2.2) as a delegated application
+  and draws no AI part, so both show as not applicable.
 - Use only redacted settings or counts. Never retain leads, audience identifiers, payment information, signing material or
   event payloads.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal or integration outside the approved advertising account
+    label: Principal or app
+    sub: User, partner, sender
     kind: actor
     zone: Caller
   boundary-1:
-    label: Tenant and ad account grants
+    label: Account grants
+    sub: Roles, keys, OAuth scope
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Advertising account changes and spend
+    label: Campaigns and spend
+    sub: Budgets, account changes
     kind: asset
     zone: Product
   boundary-2:
-    label: Consent, destination and data-source binding
+    label: Data-source binding
+    sub: Consent, Pixel, property
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Measurement and audience data
+    label: Measurement data
+    sub: Conversions, audiences
     kind: asset
     zone: Product
   boundary-3:
-    label: Audit export and receiver binding
+    label: Audit and receiver
+    sub: Export, signed delivery
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Administrative history and lead routing
+    label: History and leads
+    sub: Audit log, lead routing
     kind: asset
     zone: Product
   entry-1:
-    label: Ads principal or integrated application
+    label: Ads principal or app
+    sub: Member, key, OAuth app
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Browser or partner integration
+    label: Browser or partner
+    sub: Pixel, CAPI, partners
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Account event or subscription
+    label: Event or subscription
+    sub: Audit page, lead webhook
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in or calls]
+  reach-1: [boundary-1, asset-1, changes]
+  cross-2: [actor, entry-2, sends events]
+  reach-2: [boundary-2, asset-2, feeds]
+  cross-3: [actor, entry-3, delivers events]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, verified by]
 threats:
   t1:
     title: An unintended principal can change a campaign or account
     impact: A valid cloud account with an excessive grant could authorize unwanted spend.
+    description: A contractor with leftover group access, a key for the wrong advertiser or an over-scoped OAuth app edits
+      campaigns, budgets or account access. Unwanted spend and brand changes follow.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An ads account turns access straight into spend and public brand content.
+      weakness: Group and direct roles combine to the highest grant, and keys or OAuth apps can outlive their task.
+      attack_path: Use a leftover membership, a misbound key or a broad OAuth grant to change campaigns or budgets.
+      impact: Unauthorized spend, wrong-client changes and brand damage.
+    incidents: []
   t2:
     title: Signals flow to an unintended destination or audience
     impact: Misbound measurement can disclose data or apply the wrong audience.
+    description: Pixel or server events fire before consent or go to the wrong Pixel or property, and a leaked conversion
+      key lets someone send forged events. Customer audiences can also keep people who were meant to be removed.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1552
+      tactic: Credential Access
+    - id: T1565.001
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Measurement feeds carry customer identifiers and purchase activity off the site.
+      weakness: Consent defaults to granted, keys can land in browser code and partner bindings are not reconciled.
+      attack_path: Read a key from client code or logs, or rely on a misbound Pixel or stale audience.
+      impact: Customer data disclosed without consent and poisoned conversion data.
+    incidents: []
   t3:
     title: An event is lost or routed across accounts
     impact: Accountability and confidential delivery depend on distinct evidence chains.
+    description: An audit export skips pages or advances its checkpoint early, so a campaign change leaves no record. A forged,
+      replayed or misrouted lead webhook lands in the wrong advertiser's CRM.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation, Spoofing, Tampering]
+    attack:
+    - id: T1565.002
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Lead webhooks and audit exports are unattended pipelines that nobody reviews by hand.
+      weakness: Receivers trust an unsigned routing header, and exporters checkpoint before a complete write.
+      attack_path: Send or replay a webhook body, or rely on a gap in the exported change history.
+      impact: Fake or misrouted leads, and campaign changes that cannot be traced.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Minimum roles and reviewed group paths remove access that should have ended.
     basis: The highest account grant determines what the member may do.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/20001273-managing-identity-and-access-for-ads-manager
       configuration: From the account member’s effective Ads role after reconciling all direct and group grants, retain only
@@ -106,9 +170,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each key and OAuth grant is checked against the approved advertiser before use.
     basis: A matching account binding limits accidental cross-advertiser use.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.openai.com/ads/api-reference/authentication
       configuration: From the account identity from an existing account-bound Ads credential verification matched to the approved
@@ -125,8 +192,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A reviewed account spending limit caps what a misused account can spend.
     basis: Matching a separately approved amount for the specific window can reveal drift in the account spending ceiling.
     d3fend: []
+    d3fend_note: D3FEND has no technique for spend or budget limits on a SaaS account.
+    public_use: []
     monitoring:
       source: https://developers.openai.com/ads/openapi.json
       configuration: From one dated window from the authorized invoice account’s spend-limit readback, using amount_micros
@@ -144,9 +215,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only admin-approved apps reach Ads data, and plugin changes need a reviewed confirmation.
     basis: Tenant approval limits whether this partner may connect.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/20001522-setting-up-chatgpt-ads-in-hubspot
       configuration: From the Business or Enterprise global admin setting for HubSpot Ads access, retain only hubspot_ads_access.
@@ -163,8 +237,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Events wait for consent and go only to the intended Pixel.
     basis: An explicit denial before initialization constrains early measurement in consent-required deployments.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: consent gating and the site CSP limit which browser events leave the site and where they go.'
+    public_use: []
     monitoring:
       source: https://developers.openai.com/ads/measurement-pixel#control-measurement-consent
       configuration: From the ordered explicit consent and initialization calls in the released official Pixel integration
@@ -182,8 +261,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Conversion keys stay on the server and events carry the intended Pixel ID.
     basis: Binding the sender to the intended Pixel reduces misattribution.
-    d3fend: []
+    d3fend:
+    - id: D3-CTS
+      fit: 'Closest fit: it keeps the conversion key on the server instead of in browser code.'
+    public_use: []
     monitoring:
       source: https://developers.openai.com/ads/conversions-api
       configuration: From the intended server-side Pixel ID in a released Conversions integration config, projected as one
@@ -201,8 +285,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only approved first-party lists are uploaded, and removals are tracked to completion.
     basis: A documented first-party source and reconciliation limit unintended audience membership.
-    d3fend: []
+    d3fend:
+    - id: D3-DI
+      fit: 'Closest fit: each audience is recorded with its source, purpose and removal path.'
+    public_use: []
     monitoring:
       source: https://developers.openai.com/ads/custom-audiences
       configuration: The owner reviews the approved audience purpose, source and removal case for the selected account against
@@ -217,8 +306,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Feed upload credentials are restricted, and full-refresh deletions are reviewed.
     basis: Reviewing replacement semantics limits unintended removal or retention of catalog entries.
-    d3fend: []
+    d3fend:
+    - id: D3-CH
+      fit: 'Closest fit: it moves feed upload to key-based credentials held off the platform.'
+    public_use: []
     monitoring:
       source: https://developers.openai.com/ads/product-feeds
       configuration: From the explicit is_full_refresh value of a reviewed product-feed submission definition for the selected
@@ -235,8 +329,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each partner connection is checked for the right property and the minimum events.
     basis: Explicit property binding limits data sharing to the intended integration source.
-    d3fend: []
+    d3fend:
+    - id: D3-DEM
+      fit: 'Closest fit: it records which partner receives which events.'
+    public_use: []
     monitoring:
       source: https://help.openai.com/en/articles/20001562-connecting-google-analytics-4-to-openai-ads-manager
       configuration: From the selected property from the approved GA4 connection to this Ads account, retain only ga4_property_alias.
@@ -253,8 +352,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: A gap-free cursor export makes missing campaign-change records visible.
     basis: Comparing a closed account window with independently known changes helps detect missing export evidence.
     d3fend: []
+    d3fend_note: D3FEND has no technique for complete audit-log export. Its analysis techniques apply only once the records
+      arrive.
+    public_use: []
     monitoring:
       source: https://developers.openai.com/ads/api-reference/audit-logs
       configuration: From a fully paginated account-key Ads audit export for an approved audit_log_type and closed interval,
@@ -271,8 +375,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Signature, timestamp and subscription checks reject forged, replayed or misrouted leads.
     basis: A subscription binding narrows which receiver context may accept a delivery.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://developers.openai.com/ads/openapi.json
       configuration: From a retained authorized lead delivery subscription binding projected from OpenAI-Subscription-Id to

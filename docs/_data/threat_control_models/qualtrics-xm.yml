@@ -1,73 +1,118 @@
+ai_components: false
+sources: {}
 scope: Qualtrics XM brand authentication, proxy login settings and account-specific division and expiration review.
 caveats:
 - Brand configuration, federated policy, respondent identity and per-user permissions have different owners and populations.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Qualtrics XM, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Brand user or delegated administrator
+    label: Brand user or admin
+    sub: Incl. delegated admins
     kind: actor
     zone: Caller
   boundary-1:
-    label: Authentication and impersonation policy
+    label: Sign-in, proxy policy
+    sub: 2FA, SSO, proxy logins
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Administrative session
+    label: Admin session
+    sub: Brand administration
     kind: asset
     zone: Product
   boundary-2:
-    label: Division and time-bound access
+    label: Division and expiry
+    sub: Time-bound assignment
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Brand resources
+    sub: Surveys, responses
     kind: asset
     zone: Product
   entry-1:
     label: Brand identity
+    sub: Native or SSO login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Provisioned user
+    sub: User type, division
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, reads data]
+  apply-1: [entry-1, boundary-1, checks factor]
+  apply-2: [entry-2, boundary-2, checks division]
 threats:
   t1:
     title: Brand access bypasses an intended identity boundary
     impact: A user or administrator may obtain session authority beyond the intended sign-in policy.
+    description: A native user signs in without 2FA, or an administrator uses proxy login to enter another user's account.
+      The session reaches surveys, dashboards and respondent data the intended sign-in policy would not allow.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Survey platforms hold respondent personal data and employee feedback that is sensitive to disclose.
+      weakness: A weaker native login path beside SSO, and proxy logins left on by default.
+      attack_path: Sign in on the weaker path, or proxy into a user with wider project access.
+      impact: Respondent and employee data read under another identity.
+    incidents: []
   t2:
     title: A stale account assignment persists
     impact: Resources remain available under a division assignment that is no longer authorized.
+    description: A contractor or former team member keeps a user account in a division past the end of their work. They can
+      still open projects and responses for that division.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Stale accounts are an easy way back in after a person leaves or changes role.
+      weakness: Accounts with no expiration date and division assignments nobody reconciles.
+      attack_path: Keep using an account that was never expired or moved.
+      impact: Continued access to survey data for a division.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Native users need a second factor and SSO users get the IdP factor, so neither path is the weak one.
     basis: Qualtrics distinguishes native accounts from SSO users whose authentication is controlled by the IdP.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.qualtrics.com/support/survey-platform/sp-administration/organization-settings/
       configuration: From the brand administrator's two-factor requirement for native users in Organization Settings, retain
@@ -84,8 +129,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Administrators can no longer act as another user without an approved exception.
     basis: Brand administrators and other privileged accounts can proxy within documented limits when allowed.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it removes the proxy-login permission from administrators. D3FEND has no impersonation control technique.'
+    public_use: []
     monitoring:
       source: https://www.qualtrics.com/support/survey-platform/sp-administration/security-tab/
       configuration: From the brand's Allow Proxy Logins setting on the Security tab, retain only allow_proxy_logins. Replace
@@ -102,9 +152,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each reviewed account carries a division and an expiry date, so a stale assignment shows up.
     basis: An account's division is a narrower observation than its full permissions or expiration lifecycle.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer-docs.qualtrics.com/docs/public-api/guides/common-tasks/managing-users/
       configuration: From the authorized custodian's single user-read response bound to the expected brand and user, projecting

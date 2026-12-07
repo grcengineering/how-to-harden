@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Pendo organization authentication, subscription and app roles, integration keys, replay and Agent Analytics.
 caveats:
 - Subscription rights, app roles and independent permissions combine. Current replay documentation permits changing the starting
@@ -5,133 +7,227 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Pendo, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. Agent Analytics stores conversations from your own AI agents, but no model runs
+  in the parts drawn, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Subscription member, integration or analytics client outside approval
+    label: Out-of-scope party
+    sub: Member, key or client
     kind: actor
     zone: Caller
   boundary-1:
-    label: SAML, IdP and provisioning
+    label: Sign-in and SCIM
+    sub: SAML, IdP, provisioning
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Subscription session
+    sub: Analytics workspace
     kind: asset
     zone: Product
   boundary-2:
-    label: Scoped roles and app permissions
+    label: Roles and permissions
+    sub: Subscription, app roles
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Administrative capabilities
+    label: Admin capabilities
+    sub: Settings, users, apps
     kind: asset
     zone: Product
   boundary-3:
-    label: Subscription key custody
+    label: Key custody
+    sub: Integration keys
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Integration authority
+    label: Integration access
+    sub: Subscription-wide API
     kind: asset
     zone: Product
   boundary-4:
-    label: Capture, privacy and viewer controls
+    label: Capture and privacy
+    sub: Replay, text, viewers
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Collected analytics
+    sub: Replays, agent chats
     kind: asset
     zone: Product
   boundary-5:
-    label: Signed metadata verification
+    label: Signed metadata
+    sub: RS256, JWKS check
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Visitor attribution
+    sub: Who a visitor is
     kind: asset
     zone: Product
   entry-1:
     label: Organization login
+    sub: Pendo sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Subscription membership
+    label: Subscription member
+    sub: User and its roles
     kind: entry
     zone: Control boundary
   entry-3:
     label: Integration consumer
+    sub: Script or service
     kind: entry
     zone: Control boundary
   entry-4:
     label: Client telemetry
+    sub: Snippet, SDK events
     kind: entry
     zone: Control boundary
   entry-5:
     label: Application identity
+    sub: Visitor metadata
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, administers]
+  cross-3: [actor, entry-3, uses key]
+  reach-3: [boundary-3, asset-3, calls API]
+  cross-4: [actor, entry-4, sends events]
+  reach-4: [boundary-4, asset-4, stores]
+  cross-5: [actor, entry-5, sends metadata]
+  reach-5: [boundary-5, asset-5, attributes]
+  apply-1: [entry-1, boundary-1, checks IdP]
+  apply-2: [entry-2, boundary-2, applies roles]
+  apply-3: [entry-3, boundary-3, checks key]
+  apply-4: [entry-4, boundary-4, 'masks, filters']
+  apply-5: [entry-5, boundary-5, verifies signature]
 threats:
   t1:
     title: A former or unintended member obtains a session
     impact: Product analytics remain accessible beyond the identity approval.
+    description: A former employee or unapproved user signs in with a local Pendo password or a membership that SCIM never
+      removed. They keep reading product analytics and visitor data.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Analytics workspaces hold product usage, customer accounts and visitor metadata.
+      weakness: Optional SAML with a local password route and memberships managed by hand.
+      attack_path: Sign in with a retained or stolen local login.
+      impact: Ongoing access to analytics and visitor data after approval ended.
+    incidents: []
   t2:
     title: An assignment crosses an application boundary
     impact: A member receives unauthorized administration or analytics access.
+    description: A member gets Subscription Admin or App Admin, or additive roles in other apps, beyond their job. They can
+      change settings, users and data collection across applications.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Admin roles control what data Pendo collects and who can see it.
+      weakness: Additive roles per app and many subscription admins.
+      attack_path: Use an over-privileged membership to change collection or grant access.
+      impact: Unauthorized administration and wider data exposure.
+    incidents: []
   t3:
     title: A key survives its workload
     impact: The holder retains subscription-wide programmatic access.
+    description: An integration key stays valid after its script or service is retired, or is copied into code. Whoever holds
+      it can call the subscription-wide API.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration keys reach the whole subscription and are shown only once.
+      weakness: Keys never rotated or retired and stored outside a secrets manager.
+      attack_path: Find a key in code or config and call the API with it.
+      impact: Subscription-wide data access through a forgotten key.
+    incidents: []
   t4:
     title: An unapproved surface is captured or visible
     impact: Replay or agent data is accessible beyond its intended audience.
+    description: Session replay or text capture records pages and fields that hold personal data, or Agent Analytics conversation
+      text is visible to too many roles. Recorded data then reaches viewers who should not see it.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Replays and captured text can include whatever a user typed or saw.
+      weakness: Lenient starting privacy level, text capture on and broad viewer roles.
+      attack_path: Open a replay or conversation view with a role that can see raw content.
+      impact: Personal data and conversation text exposed to unintended viewers.
+    incidents: []
   t5:
     title: Unverified metadata is attributed to a visitor
     impact: Analytics or targeting reflects the wrong identity.
+    description: Visitor and account metadata sent from the browser is not signed, so anyone can send other values. Analytics
+      and in-app targeting then trust the wrong identity.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Spoofing, Tampering]
+    attack:
+    - id: T1565.002
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Client-side metadata is under the control of whoever runs the browser.
+      weakness: Unsigned metadata accepted as is.
+      attack_path: Send forged visitor or account values from a browser.
+      impact: Wrong attribution and guides shown to the wrong audience.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enforced SAML closes the local password route.
     basis: Optional SAML allows a local password route. Organization enforcement changes the accepted sign-in route.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: SAML sign-in replaces local passwords with IdP-issued assertions.'
+    public_use: []
     monitoring:
       source: https://support.pendo.io/hc/en-us/articles/360032953392
       configuration: An organization administrator records the SAML requirement for the covered login population and compares
@@ -147,9 +243,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: The IdP requires a second factor, so a password alone fails.
     basis: Pendo documents two-factor authentication through the selected SAML or Google identity provider.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://support.pendo.io/hc/en-us/articles/360031862372-Security-and-privacy-in-Pendo
       configuration: The identity owner reviews factor policy and exemptions for the Pendo relying party.
@@ -162,8 +261,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users removed in the IdP lose their Pendo membership.
     basis: The organization SCIM connection and each subscription’s provisioning setting have distinct effects.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: SCIM keeps memberships in sync with the IdP.'
+    public_use: []
     monitoring:
       source: https://support.pendo.io/hc/en-us/articles/4412768395803
       configuration: An organization and subscription admin reconcile both toggles for the selected subscription and review
@@ -180,9 +284,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Subscription permissions are delegated only to those who need them.
     basis: Subscription-level permissions can be delegated independently of application roles.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.pendo.io/hc/en-us/articles/360058639932-Roles-and-permissions
       configuration: A subscription Admin records the selected user’s Configure Data Sync permission and compares its approval.
@@ -198,9 +305,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each app grants only the roles a user needs there.
     basis: Each application can grant multiple additive roles to a user.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.pendo.io/hc/en-us/articles/360058639932-Roles-and-permissions
       configuration: Compare the complete built-in role set for the selected application/member pair to an independent assignment
@@ -217,9 +327,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Few members hold Subscription Admin or App Admin.
     basis: The Subscription Admin and App Admin grants apply at different boundaries.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.pendo.io/hc/en-us/articles/360058639932-Roles-and-permissions
       configuration: Record the subscription grant and selected app’s Admin assignment for one reviewed member. Compare the
@@ -234,8 +347,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Keys are stored securely, scoped to a workload and retired with it.
     basis: Integration keys grant access across the subscription and are displayed at creation.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+      fit: 'Closest fit: keys are replaced and retired on a schedule.'
+    public_use: []
     monitoring:
       source: https://support.pendo.io/hc/en-us/articles/9491198203547-Pendo-integration-keys
       configuration: The integration owner reconciles out-of-band custody, approved purpose, replacement and retirement records
@@ -250,9 +368,14 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: IP, geolocation and page text are not collected where not needed.
     basis: Pendo documents an IP and geolocation collection switch at subscription scope and excludeAllText at web application
       scope.
-    d3fend: []
+    d3fend:
+    - id: D3-CNE
+      fit: 'Closest fit: it removes text and location data before it is stored.'
+    public_use: []
     monitoring:
       source: https://support.pendo.io/hc/en-us/articles/17541315915035
       configuration: The subscription admin records the IP address and geolocation switch, and the web release owner supplies
@@ -270,8 +393,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Replays start at a strict privacy level, so fields are masked before capture.
     basis: The starting level and selector overrides jointly govern web replay privacy.
-    d3fend: []
+    d3fend:
+    - id: D3-CNE
+      fit: 'Closest fit: masking removes field content from recordings.'
+    public_use: []
     monitoring:
       source: https://support.pendo.io/hc/en-us/articles/18049064847515-Session-Replay-privacy
       configuration: An app admin records the selected web replay privacy level and reviews selector exceptions separately.
@@ -287,8 +415,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Metadata without a valid RS256 signature is rejected.
     basis: RS256 signed metadata requires the application setting and a configured JWKS endpoint.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://support.pendo.io/hc/en-us/articles/52224691240859-Send-signed-metadata-with-public-keys-RS256
       configuration: For an entitled app the owner checks Use signed metadata with public keys and separately confirms the
@@ -305,9 +437,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Only approved admin roles see raw agent conversation text.
     basis: Subscription admins and app AI Agent Admins can see raw conversation text. Other roles can see aggregated activity.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.pendo.io/hc/en-us/articles/41103184012315-Data-collection-and-security-for-Agent-Analytics
       configuration: Compare these two role assignments for a selected principal under a case alias. Review SDK version and

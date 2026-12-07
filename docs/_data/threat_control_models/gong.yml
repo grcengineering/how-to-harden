@@ -1,140 +1,238 @@
+ai_components: false
+sources: {}
 scope: Gong company authentication, workspace permissions, integrations, conversation privacy and audit evidence.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Gong, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. Gong's own AI features are outside this guide's scope, and the model treats
+  MCP client connections (3.2) as an integration, so both show as not applicable.
 - A permission profile can vary by workspace. Local passwords, common identity providers and SAML have different session semantics.
   Source statements about local session duration conflict.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside its approved Gong assignment
+    label: Out-of-scope identity
+    sub: User, admin, integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: Gong login and lifecycle policy
+    label: Login policy
+    sub: SSO, MFA, sessions
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Gong session
+    sub: Signed-in user
     kind: asset
     zone: Product
   boundary-2:
-    label: Permission profile and administrator grants
+    label: Permission profiles
+    sub: Call access, admin roles
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Conversation access and administration
+    label: Conversation access
+    sub: Calls and settings
     kind: asset
     zone: Product
   boundary-3:
-    label: Retention and privacy settings
+    label: Retention and privacy
+    sub: Retention, redaction
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Stored conversations
+    sub: Recordings, transcripts
     kind: asset
     zone: Product
   boundary-4:
-    label: Connection and credential restrictions
+    label: Integration limits
+    sub: API keys, MCP clients
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Gong integration authority
+    label: Integration access
+    sub: API and connector reach
     kind: asset
     zone: Product
   boundary-5:
-    label: Log type and time window
+    label: Audit log review
+    sub: Log type, time window
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Review evidence
+    sub: Exported log pages
     kind: asset
     zone: Product
   entry-1:
     label: Workforce sign-in
+    sub: SSO or password
     kind: entry
     zone: Control boundary
   entry-2:
     label: Workspace assignment
+    sub: Profile per workspace
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Conversation lifecycle
+    label: Call lifecycle
+    sub: Record, keep, delete
     kind: entry
     zone: Control boundary
   entry-4:
     label: External integration
+    sub: API key, MCP, connector
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Administrative activity
+    label: Admin activity
+    sub: Settings, user changes
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, grants]
+  cross-3: [actor, entry-3, records calls]
+  reach-3: [boundary-3, asset-3, stores]
+  cross-4: [actor, entry-4, connects]
+  reach-4: [boundary-4, asset-4, authorizes]
+  cross-5: [actor, entry-5, changes settings]
+  reach-5: [boundary-5, asset-5, feeds]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, governed by]
+  apply-4: [entry-4, boundary-4, restricted by]
+  apply-5: [entry-5, boundary-5, logged by]
 threats:
   t1:
     title: Account remains usable outside policy
     impact: A valid cloud account can retain an alternate login route or stale session.
+    description: A user who should sign in only through SSO still has a password route, or a session outlives the IdP's policy,
+      so a stolen password or old session keeps working.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
+    - id: T1539
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Gong holds recorded sales calls and customer details, a rich target for phishing and password reuse.
+      weakness: Password sign-in left on beside SSO, and long sessions on non-SSO routes.
+      attack_path: Sign in with a reused or sprayed password, or replay a stolen session, outside SSO.
+      impact: Read access to recorded customer calls as that user.
+    incidents: []
   t2:
     title: Excess conversation or administrative authority
     impact: A user can see calls or administer settings outside their approved duties.
+    description: A permission profile gives a rep calls across teams, or too many people hold technical admin. They can read
+      conversations or change settings outside their duties.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Recorded calls hold deal terms, pricing and personal data.
+      weakness: Profiles differ per workspace and call access can be broad.
+      attack_path: Use a broad profile or admin grant to browse calls or change privacy settings.
+      impact: Confidential conversations seen by the wrong people.
+    incidents: []
   t3:
     title: Conversation retained or exposed beyond policy
     impact: An exempt storage location or missing privacy control can expose conversation data beyond the approved boundary.
+    description: Calls in the company library are exempt from retention, or redaction is off, so recordings with card numbers
+      or health details stay readable for years.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Old recordings add breach exposure and privacy risk with little business value.
+      weakness: Library exemptions, and redaction settings that only cover new calls.
+      attack_path: Reach stored recordings that policy says should already be deleted or redacted.
+      impact: A larger breach and privacy violations.
+    incidents: []
   t4:
     title: Unapproved integration access
     impact: An integration can retain a connection or credential outside its approved purpose.
+    description: An API key with no IP restriction, or a forgotten MCP client or connector, keeps pulling Gong data after
+      its owner or purpose is gone.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration credentials give bulk API access to every call.
+      weakness: Keys without trusted IPs or expiry, and connections nobody reviews.
+      attack_path: Use a leaked key or a stale connection from anywhere to call the API.
+      impact: Bulk export of conversation data outside Gong.
+    incidents: []
   t5:
     title: Required activity missing from review
     impact: A supported activity can be overlooked if the wrong type or incomplete pages are reviewed.
+    description: Reviewers pull the wrong log type or miss pages, so an access or admin change never appears in review. Some
+      log types are kept only for a short window.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers count on admin and access changes going unreviewed.
+      weakness: Log types and page limits make a partial export look complete.
+      attack_path: Act during a window, or in a log type, that nobody exports.
+      impact: Changes and access that cannot be investigated.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Moving everyone to SAML and removing other sign-in methods puts login under IdP policy.
     basis: Gong permits a combination of sign-in methods. Enabling SAML alone does not remove other routes.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.gong.io/docs/set-sign-in-method
       configuration: Retain aliases for every enabled method on the company's Authentication page. Do not retain metadata
@@ -151,10 +249,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: IdP-enforced MFA stops a stolen password from signing in alone.
     basis: For a Gong tenant federated to Entra, an applicable Conditional Access grant can require MFA. Gong documents SAML
       separately at https://help.gong.io/docs/set-sign-in-method.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-mfa-strength
       configuration: For an approved Gong enterprise application and workforce group, retain whether an enforced applicable
@@ -172,10 +273,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Shorter inactivity timeouts end stale sessions sooner.
     basis: Gong documents a configurable inactivity timeout on the SAML route. Common identity providers control their own
       session policy.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.gong.io/docs/set-sign-in-method
       configuration: Record the configured idle timeout in minutes specifically for the selected Gong SAML route. Compare
@@ -192,9 +296,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Password rules and lockout slow guessing on accounts that still use passwords.
     basis: Non-SSO passwords use Gong's native rules. The sign-in reference documents a service lockout after failed attempts.
     d3fend:
     - id: D3-APA
+    - id: D3-SPP
+    - id: D3-AL
+    public_use: []
     monitoring:
       source: https://help.gong.io/docs/summary-of-security-features
       configuration: Review whether local password sign-in is available and reconcile each justified exception. Vendor-managed
@@ -209,9 +318,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM disables Gong users when the IdP does.
     basis: Automatic provisioning synchronizes from a selected source. Some permission settings can remain manually maintained.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.gong.io/docs/faqs-provisioning
       configuration: Record the chosen provisioning source for the organization using a single approved alias. Verify the
@@ -229,9 +341,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Least-privilege profiles per workspace limit what each person can see and change.
     basis: Gong can assign different permission profiles to a person in different workspaces.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.gong.io/docs/about-permission-profiles
       configuration: Retain the assigned profile alias for one user and workspace; review the underlying editable profile
@@ -248,9 +363,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Call access scoped to team or hierarchy keeps reps out of unrelated conversations.
     basis: A profile's call-access settings can include calls of selected teams, reporting hierarchies or accessible accounts.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.gong.io/docs/available-permission-settings
       configuration: For one profile retain the account-based call-access option. Do not include call details or CRM accounts.
@@ -266,9 +384,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A short admin list limits who can change privacy, retention and integrations.
     basis: Gong distinguishes technical and business administrators and exposes the corresponding administrator lists.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.gong.io/docs/find-your-technical-or-business-admin
       configuration: Capture complete separate alias lists from Show All for both administrator types; exclude names and contact
@@ -285,8 +406,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Including library calls in retention deletes them when policy says so.
     basis: The company library has an explicit option to include its calls in the retention policy.
     d3fend: []
+    d3fend_note: None mapped. We found no D3FEND technique for data retention or deletion.
+    public_use: []
     monitoring:
       source: https://help.gong.io/docs/data-retention-policy
       configuration: Record whether company-library calls are included. Review the authorized company and workspace periods
@@ -303,9 +428,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Reviewing and removing MCP and connector links ends access nobody still needs.
     basis: Technical administrators manage existing MCP client connections separately from other connectors.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.gong.io/docs/manage-mcp-client-connections
       configuration: For one existing identified MCP client, retain its settled connection state. Exclude tool content and
@@ -322,9 +450,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Trusted IPs on each key make a leaked key unusable from elsewhere.
     basis: Per-key trusted IP settings limit where a Gong API key can be used. The secret is unnecessary for review.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://help.gong.io/docs/receive-access-to-the-api
       configuration: Capture the complete set of trusted source networks as stable aliases for one key without reading or
@@ -342,8 +473,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Redaction removes card numbers and health details from new recordings.
     basis: Gong supports separate numeric and PHI redaction settings. They concern new calls and have different coverage limitations.
-    d3fend: []
+    d3fend:
+    - id: D3-CNE
+      fit: 'Closest fit: it removes sensitive values from transcripts and recordings.'
+    public_use: []
     monitoring:
       source: https://help.gong.io/docs/security-compliance
       configuration: Record both redaction options for the intended configuration without processing conversation content.
@@ -360,8 +496,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Pulling every needed log type and page shows changes a partial review would miss.
     basis: Gong exposes distinct log types using api:logs:read. Pages can contain up to 300 entries.
     d3fend: []
+    d3fend_note: D3FEND has no technique for complete audit-log export. Its analysis techniques apply only once the records
+      arrive.
+    public_use: []
     monitoring:
       source: https://help.gong.io/apidocs/list-log-entries
       configuration: From a complete existing read retain a count for one supported log type and closed time range. Resolve

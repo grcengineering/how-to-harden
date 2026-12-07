@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Businessmap tenant SAML options, role-level API access and the tenant-specific OpenAPI description. Authentication,
   role assignment and advertised API capability require separate evidence.
 caveats:
@@ -7,66 +9,108 @@ caveats:
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved member or integration identity
+    label: Unapproved identity
+    sub: Member or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: SAML exception and API role policy
+    label: SSO and API roles
+    sub: SSO-only, API access
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Boards and tenant records
+    label: Boards and records
+    sub: Cards, users, workflows
     kind: asset
     zone: Product
   boundary-2:
-    label: Tenant and version binding
+    label: Tenant version check
+    sub: Expected API contract
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Authorized inventory evidence
+    label: Inventory evidence
+    sub: Assessor user list
     kind: asset
     zone: Product
   entry-1:
     label: Tenant identity
+    sub: Login or API key
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Assessor's retained specification
+    label: Retained API spec
+    sub: Tenant OpenAPI document
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants access]
+  cross-2: [actor, entry-2, feeds assessment]
+  reach-2: [boundary-2, asset-2, shapes inventory]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: A member obtains access outside the approved sign-in or integration scope
     impact: A valid account may retain local login or broader API access than the organization intended.
+    description: A member keeps a local password login or an API key from the default role, so access continues outside the
+      IdP and the approved integration list.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1098.001
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Board data holds plans and customer work, and a fallback login or stray API key is an easy way in.
+      weakness: Local login stays allowed next to SAML, and the default role carries API access.
+      attack_path: Use a valid account through the password route or its API key instead of the IdP.
+      impact: Board and tenant records reachable without IdP policy or offboarding.
+    incidents: []
   t2:
     title: An assessment relies on another tenant's or version's capability
     impact: An apparent assessment can omit users when its contract does not apply to the intended tenant.
+    description: An assessor reads users through an API contract from another tenant or version, so some accounts never appear
+      in the inventory and go unreviewed.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Accounts missing from an inventory are the ones nobody reviews or removes.
+      weakness: The assessor trusts a generic or stale API description instead of the tenant's own.
+      attack_path: A valid account sits outside the users the assessor can list, so it stays unnoticed.
+      impact: A clean-looking access review that silently omits users.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SSO-only login removes the password route, so sign-in follows IdP policy and offboarding.
     basis: Removing alternate sign-in routes narrows access outside the approved IdP.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: SAML sign-in replaces local passwords with IdP-issued assertions.'
+    public_use: []
     monitoring:
       source: https://knowledgebase.businessmap.io/hc/en-us/articles/115004165745-Configuring-SAML-Single-Sign-On-in-Businessmap
       configuration: From the saved Businessmap login mode, normalized to whether only SSO login is applied for all users,
@@ -84,9 +128,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Ordinary members lose API access, so only named integration identities hold keys.
     basis: Withholding API access from the default role limits exposure for ordinary members.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://knowledgebase.businessmap.io/hc/en-us/articles/4401915504402-Good-Practices-and-Recommendations-for-Your-Businessmap-Implementation
       configuration: From the API access checkbox on the tenant's actual default role, retain only default_role_api_access.
@@ -103,8 +150,15 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: A mismatch between the tenant contract and the assessor's expected Users method is flagged before the inventory
+        is trusted.
     basis: Comparing the declared method with the assessor's expected contract detects incompatible schema changes.
-    d3fend: []
+    d3fend:
+    - id: D3-AI
+      fit: 'Closest fit: it checks that the source of the user inventory matches the intended tenant. D3FEND has no API contract
+        check.'
+    public_use: []
     monitoring:
       source: https://knowledgebase.businessmap.io/hc/en-us/articles/360012393692-Businessmap-REST-API
       configuration: From the tenant-specific retained OpenAPI document's paths map, projecting the candidate Users paths

@@ -1,109 +1,212 @@
+ai_components: true
+sources: {}
 scope: Business and Enterprise Scale identity, base collaboration and enterprise administration. IP restrictions require vendor
   enablement; enterprise audit access and retention features are edition dependent.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Airtable, so no campaign badge shows.
+- Airtable AI and Omni are drawn inside the integration authority part. Only the threat on that part carries ATLAS and PHANTOM-B
+  rows; PHANTOM-B has no ids, so it lists letters with a line on why.
 - Enterprise user captures require enterprise.user:read and the corresponding admin access. Include collaborations for grant
   checks. The super-admin flag requires Enterprise Hub. Audit observations require enterprise.auditLogs:read. Keep only scoped
   IDs and the reviewed fields.
 - The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration
   and independent outcome. A pack verdict covers only its named capture.
 zones: [Caller, Airtable, Company data]
+zone_styles:
+  Caller: external
+  Airtable: boundary
+  Company data: tenant
 nodes:
   actor:
     label: Outside approval
+    sub: Users, guests, apps
     kind: actor
     zone: Caller
   login:
     label: Workforce login
+    sub: SSO, 2FA, session
     kind: entry
     zone: Airtable
   member:
     label: Managed identity
+    sub: Enterprise user, admin
     kind: identity
     zone: Airtable
   grant:
     label: Collaboration grant
+    sub: Workspace, base, view
     kind: boundary
     zone: Airtable
   api:
     label: Integration authority
+    sub: API, extensions, AI
     kind: identity
     zone: Airtable
   share:
     label: Release boundary
+    sub: Share links, exports
     kind: boundary
     zone: Airtable
   base:
     label: Base records
+    sub: Tables, fields, files
     kind: asset
     zone: Company data
   admin:
     label: Enterprise settings
+    sub: Admin Panel policies
     kind: asset
     zone: Company data
 edges:
-  actor-login: [actor, login]
-  login-member: [login, member]
-  member-grant: [member, grant]
-  grant-base: [grant, base]
-  actor-grant: [actor, grant]
-  actor-share: [actor, share]
-  share-base: [share, base]
-  actor-api: [actor, api]
-  api-base: [api, base]
-  actor-member: [actor, member]
-  member-admin: [member, admin]
+  actor-login: [actor, login, signs in]
+  login-member: [login, member, opens session]
+  member-grant: [member, grant, collaborates]
+  grant-base: [grant, base, 'reads, edits']
+  actor-grant: [actor, grant, is invited]
+  actor-share: [actor, share, opens link]
+  share-base: [share, base, releases]
+  actor-api: [actor, api, connects]
+  api-base: [api, base, processes]
+  actor-member: [actor, member, acts as admin]
+  member-admin: [member, admin, administers]
 threats:
   t1:
     title: Unmanaged workforce access
     impact: An unmanaged identity or session retains access to company bases.
+    description: A user signs in with a password outside SSO, from an unmanaged device or network, or on a session that never
+      expires, and reaches every base they collaborate on.
     target: base
+    marker: login
     path: [actor-login, login-member, member-grant, grant-base]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1539
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    ai_note: This threat is about who holds access to bases; no AI feature or model is on its path.
+    pasta:
+      threat_analysis: Bases often hold customer lists, HR data and operations records in one place.
+      weakness: Password login left open beside SSO, and long web sessions.
+      attack_path: Reuse a password or steal a session cookie, then open bases.
+      impact: Read and edit access to company bases.
+    incidents: []
   t2:
     title: Excess collaboration
     impact: A member or guest can see records beyond the approved workspace or interface audience.
+    description: A member or outside guest is added to a workspace, base or interface and sees records beyond the audience
+      the owner intended.
     target: base
+    marker: grant
     path: [actor-grant, grant-base]
+    stride: [Information disclosure, Elevation of privilege]
     attack:
     - id: T1213
       tactic: Collection
     atlas: []
+    phantom_b: []
+    ai_note: This threat is about who holds access to bases; no AI feature or model is on its path.
+    pasta:
+      threat_analysis: Over-sharing is the most common way SaaS data reaches the wrong people.
+      weakness: Anyone can invite collaborators, and workspace grants are broad.
+      attack_path: Get invited, or keep an old invitation, and browse the records.
+      impact: Exposure of records to people outside the approved audience.
+    incidents: []
   t3:
     title: Unapproved release
     impact: Public links and export features can move base records beyond their intended audience.
+    description: A public share link or interface, or a CSV export, moves base records outside the company where anyone holding
+      the link or file can read them.
     target: base
+    marker: share
     path: [actor-share, share-base]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    ai_note: Share links and exports release data the same way with or without AI.
+    pasta:
+      threat_analysis: Public share links are indexed and passed around, often long after they were made.
+      weakness: Public links and exports allowed for every user, with no expiry.
+      attack_path: Find a public link or take an export, then copy the data out.
+      impact: Base records disclosed outside the company.
+    incidents: []
   t4:
     title: Unapproved processing
     impact: An integration or AI feature can process base data beyond its approved remit.
+    description: An integration, extension or AI feature such as Omni reads base data and acts on it beyond its approved remit.
+      Text in a record can steer the AI, or data can go to an unapproved model developer or the internet.
     target: base
+    marker: api
     path: [actor-api, api-base]
+    stride: [Information disclosure, Elevation of privilege, Tampering]
     attack:
     - id: T1550.001
       tactic: Lateral Movement
-    atlas: []
+    - id: T1671
+      tactic: Persistence
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Record text the AI reads can carry instructions it follows.
+    - letter: M
+      why: AI, internet access and model developers are on by default until restricted.
+    - letter: O
+      why: AI output and actions are trusted without a human check.
+    pasta:
+      threat_analysis: AI features and integrations reach many bases at once with standing access.
+      weakness: AI enabled in every workspace, broad API tokens and unreviewed extensions.
+      attack_path: Plant instructions in a record or abuse a broad token, then let the feature act on the data.
+      impact: Base data sent to unapproved models or sites, or changed without review.
+    incidents: []
   t5:
     title: Excess enterprise authority
     impact: An administrator can change organization settings outside their delegated remit.
+    description: An enterprise admin, or a super admin with Enterprise Hub reach, changes organization settings such as SSO,
+      sharing or keys outside their delegated remit.
     target: admin
+    marker: member
     path: [actor-member, member-admin]
+    stride: [Elevation of privilege, Tampering]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    ai_note: Admin authority does not depend on an AI feature or model.
+    pasta:
+      threat_analysis: Admin settings switch off the controls that protect every base.
+      weakness: Many direct and super admins, rarely reviewed.
+      attack_path: Use or take over an admin account and relax enterprise settings.
+      impact: Organization-wide loss of sharing, SSO and key controls.
+    incidents: []
 controls:
   '1.1':
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Managed users must sign in through the enterprise IdP, closing the password route.
     basis: Required SSO binds a managed user's sign-in to the enterprise identity provider.
     d3fend:
     - id: D3-APA
+      fit: 'Closest fit: it moves sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://airtable.com/developers/web/api/get-user-by-id
       configuration: For one approved human on a claimed domain, compare isSsoRequired with the required setting.
@@ -117,9 +220,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users who still log in with a password need a second factor.
     basis: Native 2FA enrollment is visible per user for password-based login.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://airtable.com/developers/web/api/get-user-by-id
       configuration: Review isTwoFactorAuthEnabled for a human approved for native password login. Independently check the
@@ -134,9 +240,12 @@ controls:
     at: [member]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM deactivates leavers and keeps groups in step with the IdP.
     basis: Provisioning synchronizes the workforce lifecycle with managed Airtable users.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://airtable.com/developers/web/api/get-user-by-id
       configuration: Compare the state of a selected managed leaver with an approved deactivation decision.
@@ -150,9 +259,13 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Verified domains bring every company email account under enterprise management.
     basis: DNS verification and federation establish which email domains the enterprise can manage.
     d3fend:
     - id: D3-APA
+      fit: 'Closest fit: verified domains decide which accounts fall under enterprise policy.'
+    public_use: []
     monitoring:
       source: https://support.airtable.com/docs/airtable-domain-federation-and-verification
       configuration: Record verified domain ownership and the federation mode for each approved domain.
@@ -165,9 +278,13 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A fixed session length forces sign-in again, limiting a stolen session.
     basis: Fixed web session length bounds the time before a browser must reauthenticate.
     d3fend:
-    - id: D3-APA
+    - id: D3-ST
+      fit: 'Closest fit: web sessions end after a set time.'
+    public_use: []
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
       configuration: Review the fixed web-session duration against the organization's approved maximum.
@@ -180,9 +297,13 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Access from outside approved egress addresses is refused.
     basis: An enabled IP restriction can constrain access to approved egress addresses.
     d3fend:
     - id: D3-ITF
+      fit: 'Closest fit: requests are filtered by source address.'
+    public_use: []
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
       configuration: Review vendor-enabled scope, allowed ranges and recovery exceptions.
@@ -195,9 +316,12 @@ controls:
     at: [member]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Reviewing direct and super-admin flags keeps enterprise authority to a named few.
     basis: Direct and super-admin flags reveal distinct forms of enterprise authority.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://airtable.com/developers/web/api/get-user-by-id
       configuration: For a claimed-domain managed user approved as non-admin, inspect both administrative flags.
@@ -211,10 +335,14 @@ controls:
     at: [admin]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Customer-managed keys keep key authority with the company, apart from day-to-day admins.
     basis: Enterprise key management separates customer key authority for covered data. Terms and HIPAA settings have separate
       applicability.
     d3fend:
     - id: D3-APA
+      fit: 'Closest fit: key management separates who controls encryption keys. D3FEND has no customer-managed key technique.'
+    public_use: []
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
       configuration: Review key ownership, service state, accepted terms policy and the documented regulated-data decision.
@@ -228,9 +356,12 @@ controls:
     at: [grant]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only approved users can invite collaborators, and outside invites can be blocked.
     basis: Invitation restrictions narrow who can add collaborators to enterprise content.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
       configuration: Compare org-unit, domain and exception rules with approved invitation audiences.
@@ -243,9 +374,12 @@ controls:
     at: [grant]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Workspace grants give each user only the access their role needs.
     basis: Workspace collaboration grants determine what the named user can manage there.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://airtable.com/developers/web/api/get-user-by-id
       configuration: Review the selected user's workspace collaboration and its permission level with the workspace owner.
@@ -259,9 +393,12 @@ controls:
     at: [grant]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Interface audiences and sensitivity labels narrow who sees which records.
     basis: Interface audience and sensitivity labels govern different aspects of access and handling.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://airtable.com/developers/web/api/get-user-by-id
       configuration: Compare interface collaborators and visible content with the approved audience and assigned sensitivity
@@ -278,9 +415,12 @@ controls:
     at: [api]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: AI is limited to approved workspaces and model developers, with Omni and internet access set by policy.
     basis: Workspace AI availability and approved model developers constrain where AI can operate.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
       configuration: Record enabled workspaces, model-provider allowlist and Omni availability for the user class.
@@ -293,9 +433,13 @@ controls:
     at: [share]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: CSV download, printing and copying are restricted for covered users.
     basis: Export controls constrain specified CSV, printing and clipboard actions for covered users.
     d3fend:
     - id: D3-APA
+      fit: 'Closest fit: a policy limits export actions rather than watching transfers.'
+    public_use: []
     monitoring:
       source: https://support.airtable.com/docs/collaboration-export-controls-in-admin-panel
       configuration: Record covered collaborator classes, export actions and trusted-domain exceptions.
@@ -308,9 +452,12 @@ controls:
     at: [share]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Public share links and interfaces are restricted, so new public audiences cannot be created.
     basis: Share-link and public-interface restrictions limit new audiences for published data.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
       configuration: Review link audience, public interface policy and synced-view destinations independently.
@@ -323,8 +470,13 @@ controls:
     at: [admin]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Audit events show enterprise setting changes and who made them.
     basis: Enterprise audit events support reconstruction of administrative changes.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: administrative account activity is reviewed from the audit log.'
+    public_use: []
     monitoring:
       source: https://airtable.com/developers/web/api/audit-log-events
       configuration: Record report interval, enterprise scope and export limits before evaluating completeness.
@@ -338,9 +490,12 @@ controls:
     at: [api]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: API and extension restrictions limit which callers and add-ons can act on company bases.
     basis: API and integration restrictions can narrow which callers and extensions can act on company bases.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
       configuration: Reconcile approved caller exceptions, extension installation and custom-code privileges with the integration
@@ -354,9 +509,13 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: The IdP can refuse sign-in from risky or unmanaged devices.
     basis: The upstream IdP can condition the SAML sign-in decision on its own device and risk policy.
     d3fend:
     - id: D3-APA
+      fit: 'Closest fit: the IdP applies device and risk conditions to the sign-in.'
+    public_use: []
     monitoring:
       source: https://support.airtable.com/docs/configuring-sso-in-the-admin-panel
       configuration: Review the policy assignment and exceptions for the Airtable enterprise application at the IdP.
@@ -369,9 +528,13 @@ controls:
     at: [base]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Inactive or old content is removed on schedule, shrinking what a stale link can reveal.
     basis: Inactivity and retention rules govern how long selected content remains available.
     d3fend:
     - id: D3-APA
+      fit: 'Closest fit: retention rules decide how long content stays reachable.'
+    public_use: []
     monitoring:
       source: https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel
       configuration: Review approved inactivity periods, trash handling and relevant hold exceptions.

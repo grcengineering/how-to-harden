@@ -1,75 +1,120 @@
+ai_components: false
+sources: {}
 scope: Vault domain authentication policies, per-Vault profiles and User object assignment metadata.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Veeva Vault, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Authentication policy applies across a multi-Vault domain. Permission sets and one User object describe narrower boundaries;
   record-level sharing remains separate.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Account outside approved Vault responsibilities
+    label: Outside approved role
+    sub: Vault user account
     kind: actor
     zone: Caller
   boundary-1:
-    label: Domain authentication policy
+    label: Domain auth policy
+    sub: Password or SSO policy
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Vault sign-in
+    sub: Every Vault in domain
     kind: asset
     zone: Product
   boundary-2:
-    label: Security profile and permission sets
+    label: Profiles and perm sets
+    sub: Security profile rights
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Vault application authority
+    label: Vault app authority
+    sub: Records, admin actions
     kind: asset
     zone: Product
   entry-1:
     label: Vault identity
+    sub: User and its policy
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Vault user assignment
+    label: User assignment
+    sub: Security profile
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens Vaults]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, grants rights]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
 threats:
   t1:
     title: Identity uses an unintended authentication policy
     impact: A valid account can sign in under a different policy from the one approved for its responsibilities.
+    description: A user is assigned a password policy instead of the approved SSO policy, so a guessed or reused password
+      signs in to every Vault in the domain.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Vault holds regulated quality, clinical and commercial records, which makes accounts valuable.
+      weakness: Users left on local password policies outside the IdP.
+      attack_path: Guess or reuse a password against a user on the wrong policy.
+      impact: Access to the records that user can reach across the domain.
+    incidents: []
   t2:
     title: Privilege exceeds the approved Vault role
     impact: A profile or permission-set assignment may allow activities beyond the user’s authorized scope.
+    description: A security profile or permission set grants admin or record rights beyond the user's role, so misuse or takeover
+      of that account reaches far more.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Broad profiles turn any compromised account into an administrator.
+      weakness: Permission sets shared by many profiles and reviewed rarely.
+      attack_path: Use or obtain a profile with broad permissions, then act across the Vault.
+      impact: Regulated records changed or exposed beyond the user's duties.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each user gets the intended SSO policy, with a recovery owner kept on a separate policy.
     basis: The assigned security policy determines whether the user signs in with a password or SSO across the multi-Vault
       domain.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://platform.veevavault.help/en/lr/1985/
       configuration: For one domain user, resolve the assigned policy and record its alias and authentication type. Review
@@ -87,9 +132,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Profiles and permission sets are cut to the rights each role needs.
     basis: A security profile includes permission sets. Broad permissions in a set can affect all users assigned the profile.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://platform.veevavault.help/en/lr/23647/
       configuration: Review the complete set of permission-set aliases on the selected Vault profile. Check domain administrator
@@ -107,8 +155,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Reading a user's profile and status shows an assignment that differs from the approved role.
     basis: A scoped User query can show one profile assignment and record status. It does not report effective permissions.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+      fit: 'Closest fit: a user''s profile assignment is read to model and compare their access.'
+    public_use: []
     monitoring:
       source: https://general.veevavault.dev/commercial/vault-api/api-reference/26.2/vault-query-language-vql/submitting-a-query/
       configuration: From one successful complete query with exactly one matching user__sys record, alias security_profile__sys

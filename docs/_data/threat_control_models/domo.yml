@@ -1,115 +1,196 @@
+ai_components: false
+sources: {}
 scope: Domo instance roles, transformed DataSet row policies, OAuth clients and Activity Log.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Domo, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Input PDP does not automatically become output PDP. The viewer role and any All Rows membership require separate review.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member or workload outside its approved scope
+    label: Out-of-scope principal
+    sub: Member or workload
     kind: actor
     zone: Caller
   boundary-1:
     label: Role grants
+    sub: Admin and custom roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Administrative capabilities
+    label: Admin capabilities
+    sub: Settings, people
     kind: asset
     zone: Product
   boundary-2:
     label: Output DataSet PDP
+    sub: Row policies on outputs
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Governed rows
+    sub: Rows each user may see
     kind: asset
     zone: Product
   boundary-3:
-    label: Assigned scopes
+    label: API client scopes
+    sub: OAuth client grants
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Workload permissions
+    sub: What a client can do
     kind: asset
     zone: Product
   boundary-4:
     label: Activity Log export
+    sub: Filters, export, review
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Audit archive
+    sub: Exported admin events
     kind: asset
     zone: Product
   entry-1:
     label: Instance identity
+    sub: Signed-in user
     kind: entry
     zone: Control boundary
   entry-2:
     label: DataFlow output
+    sub: Transformed DataSet
     kind: entry
     zone: Control boundary
   entry-3:
     label: API client
+    sub: OAuth client token
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Administrative event
+    label: Admin event
+    sub: Role, policy, client
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, runs DataFlow]
+  reach-2: [boundary-2, asset-2, shows rows]
+  cross-3: [actor, entry-3, calls API]
+  reach-3: [boundary-3, asset-3, acts with]
+  cross-4: [actor, entry-4, changes]
+  reach-4: [boundary-4, asset-4, exports]
+  apply-1: [entry-1, boundary-1, granted by]
+  apply-2: [entry-2, boundary-2, filtered by]
+  apply-3: [entry-3, boundary-3, scoped by]
+  apply-4: [entry-4, boundary-4, logged by]
 threats:
   t1:
     title: An elevated role persists
     impact: Unapproved instance settings can be changed.
+    description: An Admin or broad custom role stays with a user who no longer needs it, and that account can change governance
+      settings, people and access.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Domo admins control who sees every business dataset.
+      weakness: Admin roles assigned widely and custom grants never reviewed.
+      attack_path: Take over or misuse an admin account, then widen access or grant new roles.
+      impact: Instance-wide access to data and governance.
+    incidents: []
   t2:
     title: A transformed DataSet loses row restrictions
     impact: An audience sees a broader result.
+    description: A DataFlow output DataSet has no PDP policy, so users see rows the source DataSet would have hidden from
+      them.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213.006
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Row-level data such as pay, pipeline or customer records is the point of a BI breach.
+      weakness: PDP does not carry from input to output, and all-row exceptions pile up.
+      attack_path: Open a dashboard or export built on an unprotected output.
+      impact: Restricted rows exposed to a broader audience.
+    incidents: []
   t3:
     title: A client retains excess authority
     impact: Data or administration extends beyond the workload.
+    description: An OAuth client keeps data and admin scopes its workload doesn't use, and its credentials work outside SAML
+      sign-in controls.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Elevation of privilege, Spoofing]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration credentials are stored in scripts and pipelines where they leak.
+      weakness: Clients with broad scopes and no owner or expiry review.
+      attack_path: Steal a client secret or token and call the API with its scopes.
+      impact: Data export or admin changes with no interactive sign-in.
+    incidents: []
   t4:
     title: A review misses a privileged change
     impact: Later reconciliation lacks the expected event.
+    description: A privileged role, policy or client change happens, but the activity log export is filtered too narrowly
+      or nobody reviews it.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
+    - id: T1685.002
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Changes made with valid accounts look normal unless someone reviews them.
+      weakness: Narrow log exports and broad rights to view or manage logs.
+      attack_path: Make a privileged change that no review picks up.
+      impact: Delayed detection and weak evidence.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Admin is held by few users and delegated tasks get narrow custom grants.
     basis: System Admin and custom roles grant different administrative capabilities.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://domo-support.domo.com/minasan/s/article/360043438933?language=en_US
       configuration: An instance administrator reviews the system role of a selected principal and separately enumerates custom
@@ -125,8 +206,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Output DataSets get their own row policies, so transformed data stays filtered.
     basis: A DataFlow output requires its own PDP policies.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets the access policy on each output DataSet. D3FEND has no row-level security technique.'
+    public_use: []
     monitoring:
       source: https://domo-support.domo.com/minasan/s/article/360055259234?language=en_US
       configuration: The DataSet owner inspects output-level PDP, All Rows membership and assigned filters for each intended
@@ -142,8 +228,14 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Each client holds only its workload's scopes, and obsolete clients are revoked.
     basis: Client scopes bound the API capabilities available to its integration.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    - id: D3-CR
+      fit: 'Closest fit: revoking obsolete clients removes their credentials.'
+    public_use: []
     monitoring:
       source: https://domo-support.domo.com/minasan/s/article/000005240?language=en_US
       configuration: 'A custodian with Manage All Access Tokens and API Clients selects one active client and confirms its
@@ -162,8 +254,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Scoped activity log review surfaces privileged changes for an owner to explain.
     basis: Viewing the activity log requires Admin or the View Activity Logs grant.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: reviewing recorded admin activity for unexpected changes.'
+    public_use: []
     monitoring:
       source: https://domo-support.domo.com/minasan/s/article/360042934574?language=en_US
       configuration: The governance owner checks the View Activity Logs grant on the selected custom role and retains the

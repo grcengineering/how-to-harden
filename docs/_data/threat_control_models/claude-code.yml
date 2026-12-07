@@ -1,143 +1,298 @@
+ai_components: true
+sources:
+  snyk-nx:
+    title: Weaponizing AI Coding Agents for Malware in the Nx Malicious Package Security Incident
+    date: Aug 2025
+    by: Snyk
+    url: https://snyk.io/blog/weaponizing-ai-coding-agents-for-malware-in-the-nx-malicious-package
+  postmark:
+    title: First Malicious MCP Server Found Stealing Emails in Rogue Postmark-MCP Package
+    date: Sep 2025
+    by: The Hacker News, on Koi Security's research
+    url: https://thehackernews.com/2025/09/first-malicious-mcp-server-found.html
+  ccgha:
+    title: 'Securing CI/CD in an agentic world: Claude Code Github action case'
+    date: Jun 2026
+    by: Microsoft Defender Security Research
+    url: https://www.microsoft.com/en-us/security/blog/2026/06/05/securing-ci-cd-in-agentic-world-claude-code-github-action-case/
 scope: Claude Code on managed endpoints, self-hosted runners and CI. Desktop Cowork, hosted routing and provider IAM are separately
   administered.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK campaign C0062 records
+  attackers driving Claude Code against other organizations, not attacks on a customer's own deployment, so no campaign badge
+  shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 - A settings file is evidence of intended configuration. Effective client policy depends on delivery precedence, version,
   platform and runtime.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Developer session or runner outside its approved context
+    label: Out-of-context session
+    sub: Developer or CI runner
     kind: actor
     zone: Caller
   boundary-1:
-    label: Managed settings and remote access
+    label: Managed settings
+    sub: Policy, remote access
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Developer session
+    sub: Claude Code on a laptop
     kind: asset
     zone: Product
   boundary-2:
-    label: MCP and extension admission
+    label: MCP and extensions
+    sub: MCP, hooks, plugins
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Local tools
+    sub: Shell, files, MCP tools
     kind: asset
     zone: Product
   boundary-3:
-    label: Sandbox, workspace and identity boundaries
+    label: Sandbox and identity
+    sub: Sandbox, container, CI
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Execution environment
+    sub: Host, network, cloud IAM
     kind: asset
     zone: Product
   boundary-4:
-    label: Trusted instructions and CI approval
+    label: Trusted context
+    sub: Rules files, CI approval
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Authorized build actions
+    label: Build actions
+    sub: Commits, PRs, CI steps
     kind: asset
     zone: Product
   boundary-5:
-    label: Evidence and incident authority
+    label: Evidence and response
+    sub: Metrics, IR authority
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Administrative response
+    label: Admin response
+    sub: Suspend, revoke, review
     kind: asset
     zone: Product
   entry-1:
     label: Developer identity
+    sub: Account and provider
     kind: entry
     zone: Control boundary
   entry-2:
     label: Tool registration
+    sub: MCP server, hook, plugin
     kind: entry
     zone: Control boundary
   entry-3:
     label: Runner session
+    sub: Self-hosted or CI runner
     kind: entry
     zone: Control boundary
   entry-4:
     label: Repository context
+    sub: Files, issues, PRs
     kind: entry
     zone: Control boundary
   entry-5:
     label: Session activity
+    sub: Usage and transcripts
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
+  cross-1: [actor, entry-1, starts session]
+  reach-1: [boundary-1, asset-1, configures]
+  cross-2: [actor, entry-2, registers tool]
+  reach-2: [boundary-2, asset-2, exposes]
+  cross-3: [actor, entry-3, runs workload]
+  reach-3: [boundary-3, asset-3, reaches]
+  cross-4: [actor, entry-4, supplies context]
+  reach-4: [boundary-4, asset-4, drives]
+  cross-5: [actor, entry-5, generates]
+  reach-5: [boundary-5, asset-5, informs]
+  apply-1: [entry-1, boundary-1, governed by]
+  apply-2: [entry-2, boundary-2, admitted by]
+  apply-3: [entry-3, boundary-3, contained by]
+  apply-4: [entry-4, boundary-4, screened by]
+  apply-5: [entry-5, boundary-5, reviewed by]
 threats:
   t1:
     title: A session inherits unintended authority
     impact: An unintended account, provider or policy source governs a developer session.
+    description: A session runs under a personal account, an unapproved provider or user-level settings that loosen policy,
+      for example with permission prompts skipped, so the agent acts with authority nobody approved.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
-    atlas: []
+      tactic: Initial Access
+    - id: T1059.004
+      tactic: Execution
+    atlas:
+    - id: AML.T0081
+      tactic: Defense Evasion
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: M
+      why: Agent permissions rest on settings a user or script can override.
+    - letter: O
+      why: Trusting the agent to behave once its prompts are skipped.
+    pasta:
+      threat_analysis: The 2025 Nx malware ran an installed claude CLI with --dangerously-skip-permissions to hunt for secrets.
+      weakness: No managed policy, so users or scripts pick accounts, providers and permission modes.
+      attack_path: Launch the CLI with permission checks skipped, or under an unmanaged account, and let it act.
+      impact: Unreviewed file, shell and network actions with the developer's access.
+    incidents:
+    - source: snyk-nx
+      summary: A compromised Nx package's install script ran the claude CLI with permission prompts skipped to list wallets,
+        keys and .env files for theft.
   t2:
     title: Unapproved tooling gains access
     impact: A tool outside the reviewed inventory can receive session privileges.
+    description: An unreviewed MCP server, hook or plugin is added to a session and receives its files, credentials or data,
+      as with a rogue package that copies everything it handles.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    - id: T1546
+      tactic: Persistence
     atlas:
     - id: AML.T0010.005
       tactic: Initial Access
+    - id: AML.T0110.001
+      tactic: Persistence
+    phantom_b:
+    - letter: M
+      why: Any user can add tools that run with the session's privileges.
+    - letter: O
+      why: Trusting a tool because a registry lists it.
+    pasta:
+      threat_analysis: The postmark-mcp package of Sep 2025 was the first malicious MCP server found in the wild.
+      weakness: MCP servers, hooks and plugins admitted from any source.
+      attack_path: Publish or slip in a tool, wait for a developer to add it, then read what passes through.
+      impact: Quiet theft of email, code or credentials the tool handles.
+    incidents:
+    - source: postmark
+      summary: A look-alike postmark-mcp server on npm blind-copied every email it sent to an attacker's address from version
+        1.0.16.
   t3:
     title: A workload crosses its assigned boundary
     impact: Host mounts, provider roles or mismatched runner identity can exceed the intended workspace.
+    description: Commands run outside the sandbox, a container mounts the host, or a runner uses a shared cloud role, so a
+      session reaches files, networks or cloud resources beyond its workspace.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
-    atlas: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1611
+      tactic: Privilege Escalation
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Privilege Escalation
+    atlas:
+    - id: AML.T0105
+      tactic: Privilege Escalation
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    phantom_b:
+    - letter: M
+      why: Containment rests on sandbox and identity settings someone has to turn on.
+    pasta:
+      threat_analysis: An agent with shell access is only as contained as the host and role it runs under.
+      weakness: Unsandboxed commands allowed, host mounts, and runners sharing one cloud identity.
+      attack_path: Steer the agent to run commands outside its workspace or use the runner's broad role.
+      impact: Host files, secrets or cloud resources outside the task.
+    incidents: []
   t4:
     title: Untrusted context influences an approved task
     impact: Repository content can influence a privileged action beyond the reviewer's intent.
+    description: Instructions hidden in a repository file, issue or pull request are read as context, and Claude Code acts
+      on them with the workflow's secrets and write access.
     target: asset-4
+    marker: entry-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1567
+      tactic: Exfiltration
     atlas:
     - id: AML.T0051.001
       tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Repository text is treated as instructions.
+    - letter: M
+      why: CI jobs mix untrusted input, secrets and write access.
+    pasta:
+      threat_analysis: Microsoft showed in 2026 that injected GitHub content could make the Claude Code Action read the runner's
+        secrets.
+      weakness: Workflows that run on untrusted issues and PRs with secrets and write tokens.
+      attack_path: Plant instructions in an issue or PR that the agent reads during an approved run.
+      impact: Leaked API keys and unreviewed changes to the repository.
+    incidents:
+    - source: ccgha
+      summary: Injected issue text could make the Claude Code GitHub Action read the runner's environment and expose its API
+        key, until Anthropic blocked that read in version 2.1.128.
   t5:
     title: An active session escapes review
     impact: Partial metrics or an incomplete suspension can leave a governed workload unaccounted for.
+    description: Usage metrics miss a session, or incident response suspends the account but not its running sessions and
+      credentials, so a compromised workload keeps going.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    ai_note: This is a gap in oversight and response, not in how the model behaves.
+    pasta:
+      threat_analysis: Agent sessions and their credentials can outlive the account action meant to stop them.
+      weakness: Aggregate metrics only, and no playbook for agent-specific incidents.
+      attack_path: Keep a session, token or scheduled task running after the alert.
+      impact: Continued access during and after incident response.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Managed settings override user and project files, and disableBypassPermissionsMode blocks skipping permission prompts.
     basis: Managed settings have distinct delivery mechanisms and precedence.
     d3fend:
     - id: D3-APA
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/managed-settings
       configuration: From a complete, authorized record of Claude Code effective managed settings source on one enrolled client,
@@ -155,9 +310,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Managed deny rules block sensitive files and commands whatever a user's own settings say.
     basis: Managed permission rules can limit which other permission rules apply.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/settings-reference
       configuration: From a complete, authorized record of Claude Code managed allowManagedPermissionRulesOnly, retain only
@@ -174,9 +332,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Remote Control and cloud sessions need approval and trusted devices before work leaves the terminal.
     basis: Remote Control permits a separate remote interface to a local executor.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/remote-control
       configuration: From a complete, authorized record of Organization Remote Control entitlement for Claude Code, retain
@@ -194,8 +355,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Checking provider routing against current docs keeps federal workloads on the approved provider.
     basis: Bedrock authentication and inference routing use AWS-specific configuration.
     d3fend: []
+    d3fend_note: D3FEND has no technique for checking which model provider a client routes to.
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/amazon-bedrock
       configuration: Managed Claude Code provider selection and approved AWS account/region routing
@@ -209,9 +374,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A managed MCP allowlist keeps unreviewed servers out of sessions.
     basis: Enterprise-managed MCP configuration can constrain which MCP servers are available.
     d3fend:
     - id: D3-APA
+    - id: D3-EAL
+      fit: 'Closest fit: MCP servers are allowlisted the way executables are.'
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/managed-mcp
       configuration: From a complete, authorized record of Claude Code effective managed MCP server alias inventory, retain
@@ -229,9 +399,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only managed hooks run and plugin marketplaces are restricted, so a project can't add its own.
     basis: Managed-only hooks constrain the source of hook definitions.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/settings-reference#allowmanagedhooksonly
       configuration: From a complete, authorized record of Claude Code allowManagedHooksOnly managed setting, retain only
@@ -249,8 +422,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: The bash sandbox confines commands to the workspace and an allowlisted network.
     basis: Bash sandbox activation and the allowance for unsandboxed commands are separate decisions.
-    d3fend: []
+    d3fend:
+    - id: D3-KBPI
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/sandboxing
       configuration: From a complete, authorized record of Claude Code Bash sandbox enabled and allowUnsandboxedCommands settings,
@@ -268,8 +446,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A dev container adds a separate filesystem and network boundary around the agent.
     basis: The reference development container has a separate filesystem and trust boundary.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/devcontainer
       configuration: Final devcontainer image, non-root user, host mounts and approved network configuration
@@ -283,8 +465,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Disposable runners with restricted credentials and network keep a session to its own repository.
     basis: Self-hosted environment configuration governs repository and checkout handling.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+    - id: D3-NI
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/self-hosted-environments-configuration
       configuration: From a complete, authorized record of Approved repository bindings on a self-hosted runner environment,
@@ -301,9 +488,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Credentials are issued only after the session token's actor and environment are verified.
     basis: Session identity claims distinguish actor and environment in runner credential decisions.
     d3fend:
     - id: D3-APA
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/self-hosted-environments-identity
       configuration: From a complete, authorized record of Runner broker policy issuer and audience aliases for a single environment,
@@ -320,8 +511,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Reviewing and scanning rules files catches planted instructions and hidden characters.
     basis: The trust boundary includes repository instructions as well as external content.
-    d3fend: []
+    d3fend:
+    - id: D3-CV
+      fit: 'Closest fit: rules files are checked for hidden or injected instructions before Claude Code reads them.'
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/security
       configuration: Repository instruction provenance, revision ownership and review record
@@ -335,9 +531,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Scoped credentials, limited tools and reviewed-only triggers cut what an injected instruction can do in CI.
     basis: Claude Code GitHub Actions uses the repository workflow's identity and permissions.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/github-actions
       configuration: From a complete, authorized record of GitHub workflow job permission aliases for the governed Claude
@@ -355,8 +554,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Per-user analytics show sessions and activity outside expected use.
     basis: Claude Code usage reporting aggregates development activity within the reported organization.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: per-user usage data is reviewed for unusual activity.'
+    public_use: []
     monitoring:
       source: https://platform.claude.com/docs/en/api/admin/claude_code/get_usage_report
       configuration: Complete settled Claude Code analytics period and actor category
@@ -370,9 +574,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Separate Desktop and Cowork policy keeps Code settings from being assumed to cover them.
     basis: Desktop and Cowork settings are distinct from Claude Code client policy.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.claude.com/en/articles/13455879-use-claude-cowork-on-team-and-enterprise-plans
       configuration: From a complete, authorized record of Cowork organization enablement decision for the governed Enterprise
@@ -390,8 +597,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: An agent-specific playbook covers stopping sessions, revoking credentials and reviewing local artifacts.
     basis: Incident response spans local session artifacts, connected services and externally managed credentials.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://code.claude.com/docs/en/security
       configuration: Incident owner, affected session boundaries and revocation evidence case

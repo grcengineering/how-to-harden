@@ -1,93 +1,160 @@
+ai_components: false
+sources: {}
 scope: Google Workspace Drive and Docs settings for the selected organizational unit or configuration group, shared drive
   and managed desktop cohort.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Google Drive, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Group overrides, trust rules, item permissions, client policy and edition entitlements change what users can actually do.
   New-item defaults do not remove existing grants.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Collaborator, application or device outside the approved Drive audience
+    label: Outside collaborator
+    sub: Person, app or device
     kind: actor
     zone: Caller
   boundary-1:
-    label: Drive audience and sharing rules
+    label: Sharing rules
+    sub: External, defaults, DLP
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Files and shared drives
+    label: Files, shared drives
+    sub: Docs, Sheets, uploads
     kind: asset
     zone: Product
   boundary-2:
-    label: Drive client and API policy
+    label: Client and API policy
+    sub: SDK, desktop, offline
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Offline or application copy
+    label: Copies off Drive
+    sub: Offline, synced, in apps
     kind: asset
     zone: Product
   boundary-3:
-    label: Desktop detection and activity reporting
+    label: Detection and logs
+    sub: Ransomware, Drive logs
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Recovery and review evidence
+    label: Review evidence
+    sub: Events, restore points
     kind: asset
     zone: Product
   entry-1:
     label: Collaborator
+    sub: Shared user or link
     kind: entry
     zone: Control boundary
   entry-2:
     label: Device or app
+    sub: Sync client, API app
     kind: entry
     zone: Control boundary
   entry-3:
     label: Drive activity
+    sub: Edits, shares, deletes
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, requests access]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, copies]
+  cross-3: [actor, entry-3, changes files]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, admitted by]
+  apply-3: [entry-3, boundary-3, watched by]
 threats:
   t1:
     title: A file is available outside the intended audience
     impact: Initial defaults, actual grants and owner-specific policies govern different stages of sharing.
+    description: A file is shared to anyone with the link, to a personal account or to a visitor, and stays reachable after
+      the work ends.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1567.002
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Drive holds most of a company's documents, and one shared link can expose them.
+      weakness: Permissive defaults, open external sharing and unreviewed link access.
+      attack_path: Find or receive a link, or share a file out, then read it from outside.
+      impact: Confidential documents exposed or copied outside the company.
+    incidents: []
   t2:
     title: A copy is available through an unapproved client
     impact: Client admission determines which applications or devices can interact with Drive data.
+    description: A third-party app with Drive scopes, or an unmanaged laptop running Drive for desktop, copies files off Drive
+      and outside company controls.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Synced and app-held copies escape sharing rules and revocation.
+      weakness: Drive API open to any app, and sync allowed on unmanaged devices.
+      attack_path: Get a user to authorize an app or sync on a personal device, then take the copies.
+      impact: Files that can't be revoked or wiped.
+    incidents: []
   t3:
     title: A damaging change misses detection or investigation
     impact: Client support and event export coverage determine which observations reach reviewers.
+    description: Ransomware on a synced device encrypts files or a user mass-deletes them, and missing detection or log export
+      slows the response.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Tampering, Repudiation, Denial of service]
+    attack:
+    - id: T1486
+      tactic: Impact
+    - id: T1485
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Sync spreads local encryption to the cloud copies.
+      weakness: Detection off, unsupported clients and logs not exported.
+      attack_path: Encrypt or delete files from a synced device or account.
+      impact: Lost work and slow, incomplete recovery.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: External sharing is limited to allowed domains or blocked, with warnings.
     basis: The setting bounds ordinary external sharing for owners in scope.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/drive/manage-external-sharing-for-your-organization
       configuration: From the effective Sharing outside of your organization selection for the owner scope normalized to off,
@@ -104,9 +171,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: New files start private to the owner, so nothing is shared by default.
     basis: The setting governs the starting audience for newly created files.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/drive/set-general-access-sharing-options-for-your-organization
       configuration: From the effective General access default selection projected to whether it is Private to the owner,
@@ -122,9 +192,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Trust rules set which groups and domains can share with whom.
     basis: The selected action regulates the specific trust boundary expressed by its conditions.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/security/create-and-manage-trust-rules-for-drive-sharing
       configuration: From the named Drive trust rule's active status and action for the identified source and recipient scope,
@@ -141,9 +214,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Access checker suggests only the named recipients, not wider groups or public links.
     basis: This setting narrows the grants suggested when a recipient lacks access.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/drive/restrict-the-access-users-can-give-to-files
       configuration: From the effective Access Checker selection indicating whether only Recipients are offered, retain only
@@ -160,9 +236,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: With visitor sharing off, files cannot go to accounts with no Google identity.
     basis: Disabling visitor sharing restricts new access through the visitor identity mechanism.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/drive/allow-sharing-to-non-google-users-with-visitor-sharing
       configuration: From the resolved option allowing sharing with visitors without a Google account for the approved owner
@@ -179,8 +258,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Offline access is on only where approved, limiting local copies.
     basis: Managed-device policy can limit which browsers may enable local editing.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets policy on which users and browsers can keep local copies.'
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/drive/set-up-offline-access-to-docs-sheets-and-slides
       configuration: From the selected offline-access admin option projected to whether managed device policies are required,
@@ -197,9 +281,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Shared drive settings keep outside members out and limit download and copy.
     basis: The two restrictions bound different audiences for items on this drive.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.google.com/workspace/drive/api/reference/rest/v3/drives
       configuration: From the named shared drive's restrictions.domainUsersOnly and driveMembersOnly values, retain only domain_only,
@@ -216,8 +303,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: DLP rules block sharing of files that hold sensitive content.
     basis: A blocking action can constrain sharing when a covered file matches the rule.
-    d3fend: []
+    d3fend:
+    - id: D3-FCR
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/security/create-dlp-for-drive-rules-and-custom-content-detectors
       configuration: From the scoped Drive data protection rule showing whether Block external sharing is selected, retain
@@ -234,9 +325,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Third-party apps cannot use the Drive API unless allowed.
     basis: The switch governs third-party Drive API applications with documented exceptions.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/drive/allow-third-party-apps-for-drive-files
       configuration: From the effective Allow users to access Google Drive with the Drive SDK API selection, retain only sdk_allowed.
@@ -253,9 +347,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Drive for desktop runs only on authorized company devices.
     basis: Requiring authorized devices narrows admission to the sync client.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/drive/set-up-drive-for-desktop-for-your-organization
       configuration: From the effective Drive for desktop state normalized from the allow switch and, when enabled, its authorized-device-only
@@ -272,8 +369,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Detection pauses sync when it sees mass encryption, so damage stays local.
     basis: Enabled detection can pause syncing on supported clients when unusual changes are recognized.
-    d3fend: []
+    d3fend:
+    - id: D3-FAPA
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/drive/detect-ransomware-and-recover-files-in-drive-for-desktop
       configuration: From the Drive for desktop ransomware detection setting for the eligible user cohort, retain only detection_enabled.
@@ -290,8 +391,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Exported Drive log events let reviewers investigate shares, downloads and deletes.
     basis: Comparing destination counts with an independent known-event count can reveal missing delivery.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: exported events support analysis of file access patterns.'
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/reports/set-up-service-log-exports-to-bigquery
       configuration: From the deduplicated count at the approved BigQuery destination for one supported Drive activity class

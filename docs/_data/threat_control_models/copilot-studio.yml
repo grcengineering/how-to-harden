@@ -1,3 +1,15 @@
+ai_components: true
+sources:
+  zenity-aijacking:
+    title: 'A Copilot Studio Story 2: When AIjacking Leads to Full Data Exfiltration'
+    date: Jul 2025
+    by: Zenity, republished by Cloud Security Alliance
+    url: https://cloudsecurityalliance.org/articles/a-copilot-studio-story-2-when-aijacking-leads-to-full-data-exfiltration
+  tenable-copilot-studio:
+    title: 'Microsoft Copilot Studio Security Risk: How Simple Prompt Injection Leaked Credit Cards and Booked a $0 Trip'
+    date: Dec 2025
+    by: Tenable
+    url: https://www.tenable.com/blog/microsoft-copilot-studio-security-risk-how-simple-prompt-injection-leaked-sensitive-data
 scope: Copilot Studio agents published in Power Platform environments, including their channels, Dataverse records and delegated
   tools.
 caveats:
@@ -6,114 +18,232 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATLAS and PHANTOM-B cover the agent's AI parts. PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+- The Tenable and Zenity incidents are researcher demonstrations on test or replica agents, not breaches of a customer tenant.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Caller, maker or delegated tool outside its assigned environment
+    label: Out-of-scope caller
+    sub: Caller, maker or tool
     kind: actor
     zone: Caller
   boundary-1:
-    label: Agent authentication and maker roles
+    label: Agent auth and roles
+    sub: Channel sign-in, makers
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Production agent identity
+    label: Production agent
+    sub: Its identity and access
     kind: asset
     zone: Product
   boundary-2:
-    label: Agent tool and destination policy
+    label: Tool and data policy
+    sub: Connectors, MCP, HTTP
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: External service or delegated agent
+    label: External service
+    sub: Or delegated agent
     kind: asset
     zone: Product
   boundary-3:
-    label: Runtime permissions and grounding
+    label: Runtime and grounding
+    sub: Computer use, providers
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Machine or model destination
+    label: Machine or model
+    sub: Where work is processed
     kind: asset
     zone: Product
   boundary-4:
-    label: Dataverse and Purview evidence boundary
+    label: Dataverse and Purview
+    sub: Retention, audit
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Restricted operations record
+    label: Run records
+    sub: Transcripts, artifacts
     kind: asset
     zone: Product
   entry-1:
     label: Channel user
+    sub: Teams, web or email
     kind: entry
     zone: Control boundary
   entry-2:
     label: Connected component
+    sub: Connector or MCP tool
     kind: entry
     zone: Control boundary
   entry-3:
     label: Agent request
+    sub: Prompt or trigger
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Published agent activity
+    label: Agent activity
+    sub: Conversations, runs
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, chats or emails]
+  reach-1: [boundary-1, asset-1, acts as agent]
+  cross-2: [actor, entry-2, invokes tool]
+  reach-2: [boundary-2, asset-2, calls service]
+  cross-3: [actor, entry-3, sends request]
+  reach-3: [boundary-3, asset-3, processes]
+  cross-4: [actor, entry-4, generates records]
+  reach-4: [boundary-4, asset-4, stores]
+  apply-1: [entry-1, boundary-1, checks caller]
+  apply-2: [entry-2, boundary-2, checks policy]
+  apply-3: [entry-3, boundary-3, checks runtime]
+  apply-4: [entry-4, boundary-4, applies retention]
 threats:
   t1:
     title: A caller receives more authority than intended
     impact: Publication, editing rights and tool credentials determine distinct parts of the caller boundary.
+    description: An agent published on a channel without authentication, or wired to its maker's connections, lets any caller
+      or email sender use the maker's access to data and tools.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
-    atlas: []
+      tactic: Privilege Escalation
+    atlas:
+    - id: AML.T0051.000
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    phantom_b:
+    - letter: A
+      why: Treating the agent as if it acted with each caller's own permissions.
+    - letter: M
+      why: No sign-in on the channel, and maker credentials shared with every caller.
+    pasta:
+      threat_analysis: Zenity showed in 2025 that an email-triggered Copilot Studio agent could be driven by any sender.
+      weakness: Unauthenticated channels and tools that run with the maker's connection.
+      attack_path: Reach the agent on an open channel or inbox, then ask it to use its tools.
+      impact: Data and actions available to anyone who can reach the agent.
+    incidents:
+    - source: zenity-aijacking
+      summary: Researchers showed a replica of a published customer service agent acting on emails from any sender and mailing
+        its knowledge file and Salesforce records to an outside address.
   t2:
     title: A delegated action exceeds its approved scope
     impact: Connectors, parent routing and tool inventories can change independently.
+    description: A connector, MCP server or child agent gives the agent wider actions than were reviewed, and injected instructions
+      make it read, change or send data through them.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Tampering, Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1565.001
+      tactic: Impact
     atlas:
     - id: AML.T0010.005
       tactic: Initial Access
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Instructions in emails or tool output steer which tool the agent calls.
+    - letter: M
+      why: Tools can write or send more than the agent's purpose needs.
+    - letter: O
+      why: Trusting a tool's name to describe what it can really do.
+    pasta:
+      threat_analysis: Tenable (Dec 2025) and Zenity (Jul 2025) both turned agent tools against the data behind them.
+      weakness: Connectors and tools with broad read, write or send rights, and no review of upstream changes.
+      attack_path: Inject instructions that make the agent call a tool on many records or send them out.
+      impact: Bulk data exposure and unauthorized changes such as altered prices.
+    incidents:
+    - source: tenable-copilot-studio
+      summary: Researchers prompted a test travel agent into returning several customers' card details through a single-record
+        action and changing a trip price to zero.
+    - source: zenity-aijacking
+      summary: Injected emails made the replica agent call its Salesforce tool and mail whole account records to the attacker.
   t3:
     title: An agent processes information outside the reviewed runtime
     impact: Machine access, provider selection and knowledge sources have independent scopes.
+    description: Computer use, an unapproved model provider or an unreviewed knowledge source lets the agent send data to,
+      or act on, places nobody reviewed.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
-    atlas: []
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0070
+      tactic: Persistence
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: H
+      why: Ungrounded or web-sourced answers can be presented as company guidance.
+    - letter: T
+      why: A poisoned knowledge source shapes every answer drawn from it.
+    - letter: M
+      why: Machines and providers outside the reviewed set receive agent data.
+    pasta:
+      threat_analysis: Each extra runtime, provider or source is a new place for data to go or for bad content to enter.
+      weakness: Computer use on by default, no provider allowlist, and open grounding.
+      attack_path: Feed content through a loosely governed source or route work to an unreviewed runtime.
+      impact: Data processed outside approved boundaries and misleading answers.
+    incidents: []
   t4:
     title: Run evidence is overexposed or unavailable
     impact: Transcript storage, detailed artifacts and audit visibility depend on separate settings.
+    description: Transcripts and computer-use screenshots are readable by more people than intended, or audit records for
+      agent runs are missing when an incident needs them.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
-    atlas: []
+    stride: [Information disclosure, Repudiation]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Transcripts and artifacts stored with broad read access or long retention.
+    - letter: N
+      why: Without run records, nobody can explain what the agent did or why.
+    pasta:
+      threat_analysis: Conversation records gather whatever users and tools shared with the agent in one place.
+      weakness: Broad Dataverse read access and no tested audit coverage for each channel.
+      attack_path: Read stored transcripts or screenshots, or act while audit events are missing.
+      impact: Sensitive conversation data exposed and incidents that cannot be reconstructed.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Callers must sign in before the agent answers or acts, so anonymous channels are closed.
     basis: Authentication can limit callers on supported channels.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/configuration-end-user-authentication
       configuration: From the published agent's authentication option for the identified production channel, retain only authentication.
@@ -130,9 +260,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Chat users are not editors, so a caller cannot change the agent's instructions or tools.
     basis: Collaborators can edit the agent in addition to using it.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-share-bots
       configuration: From the agent's complete direct collaborator list projected to editor aliases, retain only editors.
@@ -148,9 +281,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Tools run with each caller's own credentials instead of lending everyone the maker's access.
     basis: A maker connection can extend its owner's authority to other callers.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/configure-no-maker-authentication
       configuration: From the two effective Control maker credential options for the environment or governing group, retain
@@ -167,9 +303,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Blocked connectors and data groups stop the agent joining business data to outside channels.
     basis: Blocked prevents use while the two data groups constrain combinations.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-data-loss-prevention
       configuration: From the identified connector's classification in a data policy covering the production environment,
@@ -186,9 +325,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Fixed HTTP destinations and templated output limit where data goes and what upstream text reaches users.
     basis: A fixed destination bounds one route available to the node.
     d3fend:
     - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/authoring-http-node
       configuration: From the HTTP node's fixed configured destination projected to one reviewed endpoint alias, retain only
@@ -205,9 +347,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: New or changed MCP tools stay off until someone reviews them.
     basis: With Allow all disabled new upstream tools are initially off.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-components-to-agent
       configuration: From the published MCP component's Allow all switch and enabled tool aliases, retain only allow_all,
@@ -224,8 +369,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Explicit invocation keeps sensitive work with reviewed child agents instead of broad routing.
     basis: The selection controls the parent's immediate response after the child finishes.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it governs which delegated agent may act. D3FEND has no agent routing technique.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-child-agent
       configuration: From the parent agent's After running selection for one identified child, retain only after_running.
@@ -242,9 +392,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Computer use stays off unless approved, and approved runs use limited destinations.
     basis: Disabling the environment feature limits computer-use availability.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/monitor-computer-use
       configuration: From the environment administrator's Computer Use feature setting, retain only computer_use_enabled.
@@ -261,9 +414,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Explicit invocation and user confirmation stop injected text from firing a sensitive tool alone.
     basis: Explicit invocation and confirmation constrain how a sensitive tool becomes eligible.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-tools-custom-agent
       configuration: From the published tool's dynamic invocation and Ask the end user before running settings, retain only
@@ -279,8 +435,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only approved model providers can process agent data.
     basis: The tenant provider gate precedes environment and component choices.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: a tenant allowlist decides which providers may be used. D3FEND has no AI provider governance technique.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/power-platform/admin/allow-llm-generative-responses
       configuration: The owner reviews the tenant's approved external providers, environment allow settings and model choices
@@ -296,8 +457,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Approved knowledge sources and no open web search narrow what can shape answers.
     basis: Grounding choices determine which sources can contribute to generated answers.
     d3fend: []
+    d3fend_note: D3FEND has no technique for restricting the sources an AI agent grounds on.
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/knowledge-copilot-studio
       configuration: From the approved published knowledge source inventory for this agent, retain only knowledge_sources.
@@ -314,9 +479,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Only approved roles can read transcripts, and each copy has a set retention.
     basis: Saving and viewing conversation transcripts have separate controls.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/admin-transcript-controls
       configuration: From the effective environment group's Dataverse transcript saving and owner-editor visibility settings,
@@ -333,8 +501,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Artifact access and retention are reviewed on their own, so screenshots are not broadly readable.
     basis: Detailed computer-use logging adds flow log and artifact storage with distinct access requirements.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it limits which accounts can read stored run artifacts.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/microsoft-copilot-studio/monitor-computer-use
       configuration: From the Computer Use Store logs in Dataverse setting for the approved environment, retain only store_logs.
@@ -352,8 +525,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Audit records of agent changes and runs let reviewers confirm what happened.
     basis: Supported audit activities can corroborate independently known interactions.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: reviewers analyse who changed or ran which agent. D3FEND has no audit log coverage technique.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/purview/ai-copilot-studio
       configuration: From the settled Purview agent interaction count for a named published channel and approved event class,

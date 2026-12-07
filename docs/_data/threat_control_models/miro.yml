@@ -1,3 +1,5 @@
+ai_components: true
+sources: {}
 scope: Miro Enterprise company, team and board policies. Team settings and audit observations require the documented Enterprise
   administrator access. Intelligent Guardrails additionally requires Enterprise Guard.
 caveats:
@@ -6,74 +8,141 @@ caveats:
   Discard all interaction content before capture.
 - The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration
   and independent outcome. A pack verdict covers only its named capture.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Miro, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 zones: [People, Miro boundary, Board content]
+zone_styles:
+  People: external
+  Miro boundary: boundary
+  Board content: tenant
 nodes:
   actor:
     label: Outside approval
+    sub: Person, app or AI use
     kind: actor
     zone: People
   sso:
     label: Company sign-in
+    sub: SSO, MFA, timeouts
     kind: entry
     zone: Miro boundary
   member:
     label: Team identity
+    sub: SCIM-managed members
     kind: identity
     zone: Miro boundary
   share:
     label: Board audience
+    sub: Links, copy, labels
     kind: boundary
     zone: Miro boundary
   app:
-    label: OAuth application
+    label: Apps and Miro AI
+    sub: OAuth apps, AI features
     kind: identity
     zone: Miro boundary
   board:
     label: Board content
+    sub: Diagrams, roadmaps
     kind: asset
     zone: Board content
 edges:
-  actor-sso: [actor, sso]
-  sso-member: [sso, member]
-  member-board: [member, board]
-  actor-share: [actor, share]
-  share-board: [share, board]
-  actor-app: [actor, app]
-  app-board: [app, board]
+  actor-sso: [actor, sso, signs in]
+  sso-member: [sso, member, maps member]
+  member-board: [member, board, opens]
+  actor-share: [actor, share, gets link]
+  share-board: [share, board, exposes]
+  actor-app: [actor, app, authorizes app]
+  app-board: [app, board, 'reads, writes']
 threats:
   t1:
     title: Unmanaged team identity
     impact: An unapproved or retained identity can reach boards available to its teams.
+    description: A user signs in without SSO and MFA, invites people from outside, or stays a member after leaving because
+      SCIM did not remove them. The account keeps opening team boards.
     target: board
+    marker: sso
     path: [actor-sso, sso-member, member-board]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    ai_note: This is sign-in and membership; no AI part sits on this path.
+    pasta:
+      threat_analysis: Boards hold product plans, architecture diagrams and customer notes in one place.
+      weakness: Password sign-in, open invitations and deprovisioning that is never verified.
+      attack_path: Use a phished password or a departed member's account to open boards.
+      impact: Access to every board the account's teams can see.
+    incidents: []
   t2:
     title: Board disclosed outside its audience
     impact: A sharing or copy permission can make board information available beyond its approved audience.
+    description: A public link, a broad sharing default or an open copy permission puts a board in front of people outside
+      its audience, who can then copy or export it.
     target: board
+    marker: share
     path: [actor-share, share-board]
+    stride: [Information disclosure]
     attack:
     - id: T1213
       tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    ai_note: This is board sharing; no AI part sits on this path.
+    pasta:
+      threat_analysis: Public board links are easy to forward and find.
+      weakness: Public links allowed, and copying open to anyone with access.
+      attack_path: Find or receive a public link, then copy the board.
+      impact: Board content outside the company.
+    incidents: []
   t3:
     title: Unapproved processor
     impact: An app or AI feature can handle board content beyond the owner's approved use.
+    description: An installed app with broad scopes, or an AI feature turned on for everyone, reads board content beyond what
+      its owner approved. Text placed on a board can also steer an AI feature that reads it.
     target: board
+    marker: app
     path: [actor-app, app-board]
-    attack: []
-    atlas: []
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0085
+      tactic: Collection
+    phantom_b:
+    - letter: P
+      why: Text placed on a board can steer an AI feature that reads it.
+    - letter: M
+      why: AI features enabled for every team reach boards nobody reviewed.
+    pasta:
+      threat_analysis: Third-party apps and AI features both read board content with a member's access.
+      weakness: Any member can install apps, and AI is on for every team.
+      attack_path: Get an app installed, or use an AI feature, to read boards outside its purpose.
+      impact: Board content handled by processors the owner did not approve.
+    incidents: []
 controls:
   '1.1':
     at: [sso]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Covered sign-ins go through the IdP and its MFA.
     basis: Enterprise SSO can delegate covered sign-ins to an IdP that requires MFA.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.miro.com/hc/en-us/articles/360017571414-Single-sign-on-SSO
       configuration: Review verified domains, subscription membership, JIT and upstream factor policy.
@@ -86,9 +155,12 @@ controls:
     at: [member]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only chosen roles can invite, so outsiders are not added to teams casually.
     basis: Team invitation settings limit which people may bring new members into a team.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/enterprise-get-team-settings
       configuration: Compare whoCanInvite for one identified team with its approved inviter class.
@@ -102,9 +174,12 @@ controls:
     at: [sso]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Idle sessions end, so an unattended or stolen session stops working.
     basis: Idle session timeout requires reauthorization after the applicable inactivity interval.
     d3fend:
-    - id: D3-APA
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://help.miro.com/hc/en-us/articles/360017571454-Idle-Session-Timeout
       configuration: Record company idle timeout and the user classes covered.
@@ -117,9 +192,12 @@ controls:
     at: [member]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM removes leavers and updates team membership from the directory.
     basis: Enterprise SCIM synchronizes managed users and team assignments from the directory.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/getuser
       configuration: Review the target organization, directory assignments and the selected person's product membership.
@@ -133,9 +211,12 @@ controls:
     at: [share]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Turning off public links keeps boards to signed-in, invited people.
     basis: Team sharing policy restricts whether public links can be used for boards.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/enterprise-get-team-settings
       configuration: For a team requiring private sharing, compare sharingViaPublicLink with not_allowed; review company restrictions
@@ -150,9 +231,12 @@ controls:
     at: [share]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Copying limited to chosen audiences stops easy duplication of boards.
     basis: The team copy limitation bounds which audience may be allowed to copy board content.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/enterprise-get-team-settings
       configuration: Compare copyAccessLevelLimitation with the approved ceiling for this team, separate from the new-board
@@ -167,9 +251,12 @@ controls:
     at: [share]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Labels let Enterprise Guard flag or restrict sensitive boards that are shared too widely.
     basis: Classification can supply the label used by an applicable Enterprise Guard guardrail.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/enterprise-dataclassification-team-settings-get
       configuration: Compare the selected team's classification enabled flag with approval. Review label choice and bound
@@ -184,9 +271,12 @@ controls:
     at: [app]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Apps need admin approval before members can install them.
     basis: Company app management and approval decisions limit which apps team members can install.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.miro.com/hc/en-us/articles/4404659741458-App-management
       configuration: Reconcile installed apps, request flow and company approvals with the app register.
@@ -199,9 +289,12 @@ controls:
     at: [app]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Tokens with only the scopes an integration needs limit what a leaked token can read.
     basis: An OAuth token's returned scopes bound what that authorization may request.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/get-access-token-context
       configuration: Compare the captured token context for the approved team and user with its independently approved nonempty
@@ -216,9 +309,12 @@ controls:
     at: [app]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: AI features limited to reviewed teams keep AI away from sensitive boards.
     basis: Enterprise AI controls can restrict capabilities for specific teams or groups.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/enterprise-get-ai-interaction-logs
       configuration: Record capability and eligible population in the admin console. The Enterprise Guard beta log needs collection
@@ -235,8 +331,13 @@ controls:
     at: [share]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Audit logs show sharing changes and board exports for review.
     basis: Enterprise audit logs provide evidence of supported board or sharing actions.
-    d3fend: []
+    d3fend:
+    - id: D3-UDTA
+      fit: 'Closest fit: exports and sharing changes are reviewed from the audit log.'
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/enterprise-get-audit-logs
       configuration: Record the company, auditlogs:read access, event interval and supported event class.

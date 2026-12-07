@@ -1,92 +1,158 @@
+ai_components: false
+sources: {}
 scope: WorkDrive team sharing, membership and delegated administration, and Business-plan team activity reports.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Zoho WorkDrive, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - External sharing can expose multiple methods. My Folders, Team Folder administration, existing grants and item-level links
   require separate review. The team-members API does not establish all custom Admin Console privileges.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member or recipient outside the approved team boundary
+    label: Member or recipient
+    sub: Outside the team boundary
     kind: actor
     zone: Caller
   boundary-1:
-    label: Team gate and enabled methods
+    label: Team sharing gate
+    sub: Allowed external methods
     kind: boundary
     zone: Control boundary
   asset-1:
     label: External audience
+    sub: Who can get team files
     kind: asset
     zone: Product
   boundary-2:
-    label: Membership and delegated privileges
+    label: Admin privileges
+    sub: Team and custom roles
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Team administration
+    sub: Sharing, security settings
     kind: asset
     zone: Product
   boundary-3:
-    label: Filtered team report and reviewer reconciliation
+    label: Activity report
+    sub: Filtered, reconciled
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Team activity history
+    sub: Sharing and file events
     kind: asset
     zone: Product
   entry-1:
     label: Team sharing policy
+    sub: Team-wide setting
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Administrative assignment
+    label: Admin assignment
+    sub: Role grant to a member
     kind: entry
     zone: Control boundary
   entry-3:
     label: Sharing decision
+    sub: Share or link action
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, requests share]
+  reach-1: [boundary-1, asset-1, exposes]
+  cross-2: [actor, entry-2, gains role]
+  reach-2: [boundary-2, asset-2, changes]
+  cross-3: [actor, entry-3, shares file]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, logged by]
 threats:
   t1:
     title: A sharing route exceeds the approved team boundary
     impact: Information can reach recipients outside the intended collaboration scope.
+    description: Team files leave through an external link, download link, embed or direct share that no approved workflow
+      needs, and reach people outside the organization.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Shared drives hold contracts, finance and HR files that outsiders value.
+      weakness: External sharing left on team-wide with every method enabled.
+      attack_path: Create or reuse an external link and pass files outside the team.
+      impact: Disclosure of team files to unapproved recipients.
+    incidents: []
   t2:
     title: A member acquires excessive administrative authority
     impact: Team security or sharing settings can change outside approved duties.
+    description: A member holds a global Team Admin grant for a single task and uses it to loosen sharing or security settings
+      outside their duties.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1078.004
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A team admin account controls the sharing rules for every file in the team.
+      weakness: Broad Team Admin grants instead of narrow roles such as Security Admin.
+      attack_path: Take over or misuse an over-privileged member and change team policy.
+      impact: Weakened sharing controls across the team.
+    incidents: []
   t3:
     title: An expected activity is missing from review
     impact: Reviewers cannot account for a known change in a team or folder.
+    description: A sharing change or file action is never matched to an approved request before the activity report is lost
+      or truncated, so it goes unexplained.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1070
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Unreviewed sharing lets data leave without anyone noticing.
+      weakness: Activity reports not filtered, exported and reconciled on a schedule.
+      attack_path: Share files out and rely on the record never being reviewed.
+      impact: Data loss that cannot be traced later.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Turning off unneeded external methods stops new outside links and shares from being made.
     basis: The team-wide gate governs external sharing. When enabled, the administrator can separately restrict direct sharing,
       external links, downloads and embeds.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.zoho.com/portal/en/kb/workdrive/admin-console/settings/articles/share
       configuration: 'Team administrator records the master gate and, when enabled, all four available sharing methods against
@@ -106,9 +172,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Narrow roles such as Security Admin or Content Admin replace global Team Admin grants.
     basis: WorkDrive supports named, narrower Admin Console privileges alongside team membership roles.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.zoho.com/workdrive/developer/docs/api/v1/get-team-members.html
       configuration: 'A reader with WorkDrive.team.READ selects one known member row from the correct team and compares its
@@ -127,8 +196,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Filtered, retained reports let reviewers match sharing and file actions to approved work.
     basis: Business-plan activity reports are filtered by view, actor, period and activity and export at most 100,000 records.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: file and sharing activity is reviewed for access that does not match approved work.'
+    public_use: []
     monitoring:
       source: https://help.zoho.com/portal/en/kb/workdrive/admin-console/activity-report/articles/activity-report
       configuration: 'Report owner verifies the required filters, closed interval, export completion and total row count,

@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Fusion Financials job roles, data assignments, application audit policies and Payments instrument protection.
 caveats:
 - ERP roles, ledger or business-unit data access, and Payments storage settings describe separate controls. No financial transaction
@@ -5,91 +7,154 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Oracle Fusion Cloud ERP, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or process outside the authorized finance scope
+    label: Out-of-scope identity
+    sub: User or process
     kind: actor
     zone: Caller
   boundary-1:
-    label: Functional and data security
+    label: Role and data security
+    sub: Job roles, data access
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Scoped finance operations
+    label: Finance operations
+    sub: Ledgers, BUs, entities
     kind: asset
     zone: Product
   boundary-2:
-    label: Application audit selection
+    label: Audit policy
+    sub: Objects and attributes
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Financials audit trail
+    sub: Who changed what
     kind: asset
     zone: Product
   boundary-3:
-    label: Payments protection options
+    label: Payments protection
+    sub: Encryption, tokens
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Stored payment instruments
+    label: Payment instruments
+    sub: Bank accounts, cards
     kind: asset
     zone: Product
   entry-1:
     label: Financials identity
+    sub: User and its roles
     kind: entry
     zone: Control boundary
   entry-2:
     label: Financials change
+    sub: Record or setup edit
     kind: entry
     zone: Control boundary
   entry-3:
     label: Instrument processing
+    sub: Payments flows
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants scope]
+  cross-2: [actor, entry-2, changes records]
+  reach-2: [boundary-2, asset-2, records]
+  cross-3: [actor, entry-3, stores instrument]
+  reach-3: [boundary-3, asset-3, protects]
+  apply-1: [entry-1, boundary-1, 'checks role, data']
+  apply-2: [entry-2, boundary-2, selects for audit]
+  apply-3: [entry-3, boundary-3, 'encrypts, tokenizes']
 threats:
   t1:
     title: Conflicting duties or excess data access
     impact: A valid identity can hold authority beyond its approved finance role or business unit.
+    description: A user keeps an implementation or security role next to a finance job role, or holds data access to more
+      ledgers and business units than approved. That one account can then both create and approve transactions, or read other
+      entities.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1657
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: ERP access is a direct path to payments and financial records, so excess roles attract insiders and
+        intruders.
+      weakness: Inherited setup duties on operators and broad data access sets.
+      attack_path: Use a valid account with extra roles or contexts to act outside its approved duty.
+      impact: Fraudulent transactions and disclosure across ledgers and entities.
+    incidents: []
   t2:
     title: Missing change history
     impact: Changes to an omitted object or attribute can escape the approved audit trail.
+    description: A change to a Financials object or attribute that is not selected in audit policy leaves no actor or timestamp.
+      A fraudulent or mistaken edit then cannot be traced.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1565.001
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Untraced edits to supplier, bank or ledger data hide fraud and errors.
+      weakness: Auditing off for the application, or key objects and attributes left unselected.
+      attack_path: Change a record that is outside the audit selection.
+      impact: No reliable record of who changed financial data.
+    incidents: []
   t3:
     title: Incomplete instrument protection
     impact: Data can remain outside the required encryption or tokenization coverage.
+    description: Bank account or card numbers are stored without the encryption or tokenization the flow requires. Anyone
+      who reaches the stored data or an extract reads them in clear.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Stored payment instruments are valuable for fraud and are regulated data.
+      weakness: Payments protection options left at defaults or applied to only some instrument types.
+      attack_path: Reach stored instrument data through storage, a report or an extract.
+      impact: Disclosure of bank and card details and the fraud that follows.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Setup and security roles sit on separate admin identities, so operators lack them.
     basis: Job and duty roles package functional access. Separation of duties requires review of combinations and inherited
       rights.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/financials/26d/facsf/other-financials-security-considerations.html
       configuration: Record the complete set of assigned job-role aliases for one finance identity and independently review
@@ -106,9 +171,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each role is bound only to the approved ledger, business unit or entity.
     basis: Financials binds the role and user to a data context. A single business unit assignment describes only that grant.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/op-datasecurities-userroledataassignmentid-get.html
       configuration: For one complete single-part Business unit assignment, retain a role alias and a unit alias from the
@@ -126,8 +194,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Selected objects and attributes record actor, time and value for each change.
     basis: Fusion Applications auditing and product-specific object and attribute selections are both required for coverage.
     d3fend: []
+    d3fend_note: D3FEND has no technique for configuring which application changes are audited; its detection techniques analyze
+      events rather than select them.
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/applications-common/26d/facia/set-up-auditing-for-oracle-fusion-applications.html
       configuration: Capture the application auditing switch and full set of audited attribute aliases for one selected Financials
@@ -144,9 +217,14 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Stored bank and card numbers are encrypted or tokenized, so raw data is unreadable.
     basis: Payments distinguishes encryption, tokenization and display masking. A bank account setting does not determine
       how historical cards were protected.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: Closest fit. D3FEND has no database or field-level encryption technique.
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/applications-common/26b/faser/options-for-system-security.html
       configuration: For an applicable release, retain only whether bank-account encryption is enabled in Manage System Security

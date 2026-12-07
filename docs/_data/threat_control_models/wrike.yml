@@ -1,91 +1,157 @@
+ai_components: false
+sources: {}
 scope: Wrike Enterprise sign-in, invitation authority and the current US API caller’s profile in one account.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Wrike, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Audit evidence requires an Enterprise administrator with the user activity reporting right and amReadOnlyAuditLog. Keep
   the trusted account provenance with the minimized record.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Caller outside the approved assignment
+    label: Outside caller
+    sub: Beyond approved access
     kind: actor
     zone: Caller
   boundary-1:
     label: SAML policy
+    sub: Enforced federation
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Account workspace
+    sub: Projects, tasks, files
     kind: asset
     zone: Product
   boundary-2:
-    label: Invitation and license policy
+    label: Invitation policy
+    sub: Domains and licenses
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Workspace membership
+    sub: Users and collaborators
     kind: asset
     zone: Product
   boundary-3:
-    label: Current contact profile
+    label: Caller profile
+    sub: Admin and owner flags
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Account data
+    sub: Data the API collects
     kind: asset
     zone: Product
   entry-1:
     label: Member sign-in
+    sub: Web and app login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Invitation request
+    sub: Add a new user
     kind: entry
     zone: Control boundary
   entry-3:
     label: OAuth session
+    sub: API token's caller
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, entry-2, invites user]
+  reach-2: [boundary-2, asset-2, adds member]
+  cross-3: [actor, entry-3, calls API]
+  reach-3: [boundary-3, asset-3, reads]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, resolves to]
 threats:
   t1:
     title: A member bypasses managed sign-in
     impact: Optional or domain-limited federation can leave an unapproved local route into an assigned workspace.
+    description: A member whose domain or group sits outside SAML enforcement signs in with a local Wrike password, skipping
+      the identity provider's MFA and offboarding.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Project workspaces hold plans, files and client work, and a password is the cheapest way in.
+      weakness: Optional or domain-scoped SAML leaves a local password login open.
+      attack_path: Reuse or guess a password for an uncovered member and sign in directly.
+      impact: Access to every folder and project shared with that member.
+    incidents: []
   t2:
     title: An invitation exceeds the approved audience
     impact: A permitted inviter can extend membership or grant a license outside the intended population.
+    description: An inviter adds someone from an unapproved email domain or assigns a full license beyond their authority,
+      and the new account can open shared folders.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1136.003
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An invitation is a quiet way to add a lasting account that no identity provider tracks.
+      weakness: Any user can invite anyone and grant any license type.
+      attack_path: Use a compromised or careless member to invite an outside address with a broad license.
+      impact: Unapproved outsiders keep access to shared work.
+    incidents: []
   t3:
     title: A collector uses the wrong account or excess authority
     impact: A credential associated with several profiles may collect information under an unintended identity.
+    description: The OAuth token used for evidence collection belongs to an admin or owner, or to a different account, so
+      it reads more than approved or attributes data to the wrong tenant.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration tokens work without MFA, so a stolen admin token is worth more than a password.
+      weakness: The collector runs under a person's admin or owner identity instead of a scoped account.
+      attack_path: Steal or misuse the collector's token and call the API with its full authority.
+      impact: Account-wide reads, and evidence that cannot be trusted.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enforced SAML sends covered members through the identity provider, so a local password alone no longer signs them
+        in.
     basis: Account SAML enforcement constrains login for its configured population.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.wrike.com/reference/getaudit_logempty
       configuration: 'The account owner records enforcement, covered domains and approved exceptions. Vendor configuration
@@ -101,9 +167,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only named inviters can add users, from allowed domains, with capped license types.
     basis: Wrike limits invitation authority by inviter, domain and license rules.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.wrike.com/reference/getaudit_logempty
       configuration: 'Compare the configured invitation permissions and license-assignment rights with the owner’s delegation
@@ -119,9 +188,15 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Reading the caller's own profile flags an admin, owner or wrong-account token before its evidence is used.
     basis: Checking the caller’s own profile can detect the wrong account or excessive privileges before its evidence enters
       a review.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+      fit: 'Closest fit: it models what one credential can reach. D3FEND has no technique for checking an API caller''s own
+        profile.'
+    public_use: []
     monitoring:
       source: https://developers.wrike.com/reference/getcontactsempty
       configuration: The integration owner identifies the authorized contact, account and intended admin, owner and external

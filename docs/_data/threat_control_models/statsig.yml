@@ -1,3 +1,5 @@
+ai_components: true
+sources: {}
 scope: Statsig organization identity, project configuration and change review, client capture, external integrations and data
   lifecycle.
 caveats:
@@ -6,155 +8,289 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Statsig, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why. Only the MCP and coding-agent paths carry ATLAS
+  rows.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Project member, workload or SDK outside approved scope
+    label: Out-of-scope principal
+    sub: Member, workload or SDK
     kind: actor
     zone: Caller
   boundary-1:
-    label: OIDC, visibility and SCIM
+    label: OIDC, visibility, SCIM
+    sub: Strict SSO, join rules
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Project authority
+    sub: Members and roles
     kind: asset
     zone: Product
   boundary-2:
     label: Key and personal scope
+    sub: SDK, Console, MCP keys
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Configuration authority
+    label: Config authority
+    sub: Gates, experiments, keys
     kind: asset
     zone: Product
   boundary-3:
-    label: Reviews, webhook and dependencies
+    label: Reviews and webhooks
+    sub: Approvals, pre-commit
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Published behavior
+    sub: Live gates and configs
     kind: asset
     zone: Product
   boundary-4:
-    label: SDK privacy and replay controls
+    label: SDK privacy, replay
+    sub: Masking, private attrs
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Captured telemetry
+    sub: Events, session replays
     kind: asset
     zone: Product
   boundary-5:
-    label: External grants and audiences
+    label: External grants
+    sub: Warehouse, notifications
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Integrated data
+    sub: Warehouse, Slack, repos
     kind: asset
     zone: Product
   boundary-6:
-    label: History and completion evidence
+    label: History, completion
+    sub: Audit log, deletions
     kind: boundary
     zone: Control boundary
   asset-6:
     label: Reviewable lifecycle
+    sub: Change and removal proof
     kind: asset
     zone: Product
   entry-1:
     label: Project membership
+    sub: Join, invite, SCIM
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Workload or agent grant
+    label: Workload or agent
+    sub: SDK key, MCP client
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Configuration publication
+    label: Config publication
+    sub: Commit to environment
     kind: entry
     zone: Control boundary
   entry-4:
     label: Client release
+    sub: SDK in app or site
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Warehouse or notification connector
+    label: Warehouse or notifier
+    sub: Connector credentials
     kind: entry
     zone: Control boundary
   entry-6:
-    label: Config change or deletion case
+    label: Change or deletion
+    sub: Edit or user removal
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  cross-6: [actor, entry-6]
-  reach-6: [boundary-6, asset-6]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
-  apply-6: [entry-6, boundary-6]
+  cross-1: [actor, entry-1, joins project]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, uses key]
+  reach-2: [boundary-2, asset-2, edits config]
+  cross-3: [actor, entry-3, commits change]
+  reach-3: [boundary-3, asset-3, goes live]
+  cross-4: [actor, entry-4, ships SDK]
+  reach-4: [boundary-4, asset-4, captures events]
+  cross-5: [actor, entry-5, connects]
+  reach-5: [boundary-5, asset-5, shares data]
+  cross-6: [actor, entry-6, changes or deletes]
+  reach-6: [boundary-6, asset-6, proves outcome]
+  apply-1: [entry-1, boundary-1, 'checks SSO, role']
+  apply-2: [entry-2, boundary-2, checks scope]
+  apply-3: [entry-3, boundary-3, requires review]
+  apply-4: [entry-4, boundary-4, masks fields]
+  apply-5: [entry-5, boundary-5, scopes access]
+  apply-6: [entry-6, boundary-6, is recorded]
 threats:
   t1:
     title: An unintended member retains project access
     impact: A former or unapproved principal can administer configuration.
+    description: A former employee, a user who joined an open project by email domain, or an account outside Strict SSO keeps
+      a project role. They can still change gates, experiments and keys.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    ai_note: This is identity and access administration; no model behavior is involved.
+    pasta:
+      threat_analysis: Project roles decide who can change live product behavior for every user of the app.
+      weakness: Open projects, the Owner recovery exception and incomplete deprovisioning.
+      attack_path: Join by domain or keep an old account, then administer the project.
+      impact: Unauthorized feature changes and access to experiment data.
+    incidents: []
   t2:
     title: A workload receives excess capability
     impact: An SDK or assistant gains authority beyond its approved use.
+    description: A server or Console key, a personal key or an MCP-connected coding agent holds write scopes it does not need.
+      A leaked key, or an agent steered by injected text, can change configuration directly.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1552.001
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    - id: AML.T0051.001
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Injected text in a ticket or page can steer an agent into calling write tools.
+    - letter: O
+      why: A tool's confirmation field is treated as human approval of the change.
+    - letter: M
+      why: Shared keys and broad MCP scopes give the agent more authority than its task.
+    pasta:
+      threat_analysis: Keys and agent grants change production behavior without anyone signing in to the Console.
+      weakness: Shared Console keys, write scopes by default and no separation of Docs and project MCP.
+      attack_path: Use a leaked server key, or lead an agent into a write call through its context.
+      impact: Silent configuration changes across environments.
+    incidents: []
   t3:
     title: An unreviewed change reaches an environment
     impact: A feature behaves outside its approved release decision.
+    description: A gate or config change reaches production without an independent approver, because a role can self-approve,
+      the pre-commit webhook is off, or Terraform or an AI agent writes around the review.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
-    atlas: []
+    stride: [Tampering]
+    attack:
+    - id: T1565.001
+      tactic: Impact
+    atlas:
+    - id: AML.T0053
+      tactic: Execution
+    phantom_b:
+    - letter: H
+      why: An assistant can draft a rule that looks right but targets the wrong audience.
+    - letter: O
+      why: Agent-written changes are trusted without the review a person's change would get.
+    pasta:
+      threat_analysis: One flag change can expose an unfinished feature or switch off a safeguard for every user.
+      weakness: Self-approval, bypass roles and writers that skip the review path.
+      attack_path: Publish a change through a role, pipeline or agent that is not reviewed.
+      impact: Unapproved product behavior in production.
+    incidents: []
   t4:
     title: Client collection exceeds approval
     impact: Personal attributes or session detail reach unauthorized destinations.
+    description: The SDK logs sensitive targeting attributes, or session replay records pages and inputs that were never approved.
+      Personal data lands in Statsig where more people can read it.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1056
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    ai_note: This is client data collection; no model behavior is involved.
+    pasta:
+      threat_analysis: Replays and event logs can hold the same personal data the app protects elsewhere.
+      weakness: Broad autocapture, unmasked replay and full user objects sent with every event.
+      attack_path: Read recorded inputs and attributes through any account with project access.
+      impact: Personal data exposure and privacy breaches.
+    incidents: []
   t5:
     title: An integration exposes a broader audience
     impact: Telemetry or operational metadata reaches unintended recipients.
+    description: A warehouse service account, repository connection or notification channel reaches more data or people than
+      the reviewed use needs. Telemetry or experiment details reach the wrong audience.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    ai_note: This is integration scoping; no model behavior is involved.
+    pasta:
+      threat_analysis: Integrations carry data out of Statsig and into systems with their own audiences.
+      weakness: Broad warehouse grants and notifications sent to wide channels.
+      attack_path: Use an over-scoped connector or channel to read data outside the approved scope.
+      impact: Experiment, user and business data seen by the wrong people.
+    incidents: []
   t6:
     title: A record of change or removal is incomplete
     impact: The reviewer cannot substantiate the outcome.
+    description: A config change or a user deletion request has no complete record, so a reviewer cannot show who changed
+      what or whether data was really removed.
     target: asset-6
+    marker: boundary-6
     path: [cross-6, apply-6, reach-6]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    ai_note: This is evidence retention; no model behavior is involved.
+    pasta:
+      threat_analysis: Without history, a malicious change or a failed deletion looks the same as normal work.
+      weakness: Audit logs not retained and deletion requests treated as done when submitted.
+      attack_path: Make a change and rely on gaps in the record to avoid review.
+      impact: Unprovable changes and privacy obligations not met.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members sign in through the IdP with MFA on Strict SSO projects, and Owner recovery is guarded separately.
     basis: Enterprise OIDC connects the organization. Strict SSO is project-specific and excludes the Owner.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: Closest fit for moving sign-in to the managed IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/access-management/sso/overview
       configuration: Record the project Strict SSO setting and review the documented Owner recovery path with the identity
@@ -170,9 +306,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Closed projects stop domain-wide joining, and members get only reviewed roles.
     basis: Project visibility limits joining. Closing a project does not revoke its existing assignments.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/api-reference/settings/get-project-settings
       configuration: A permitted Console reader records data.visibility from the selected project settings and reviews existing
@@ -189,9 +328,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM removes members and roles when they leave the directory group.
     basis: SCIM aliases map a directory group onto a specific project and role.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/access-management/scim/concepts
       configuration: The identity owner reconciles the selected group alias, target role and project, followed by the actual
@@ -206,8 +348,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Client keys stay in public clients, and server, Console and personal keys get only the environments and scopes they
+        need.
     basis: Key type, environments and scopes bound different classes of Statsig credentials.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: Applied to API key permissions rather than a human user.
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/api-reference/keys/list-keys
       configuration: A project key custodian selects a known key row and strips key values before review. Compare type, complete
@@ -225,9 +373,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Private attributes and a minimal user object keep sensitive targeting data out of logged events.
     basis: Browser logging and storage options limit different portions of SDK behavior. Disabled logging can still buffer
       events.
     d3fend: []
+    d3fend_note: D3FEND has no technique for minimizing the personal data a client SDK collects.
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/client/javascript-sdk
       configuration: The application owner reviews explicit disableStorage and loggingEnabled values for the approved pre-consent
@@ -245,8 +397,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Sensitive changes need an independent approver before they reach production.
     basis: A project can require reviews while allowing specified roles to self-approve or bypass them.
     d3fend: []
+    d3fend_note: D3FEND has no technique for staged release or approval of configuration changes.
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/guides/setting-up-reviews
       configuration: The project admin records the project-wide review requirement and checks designated reviewers and environment-specific
@@ -262,8 +418,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: An authenticated pre-commit webhook checks both new and edited entities before they commit.
     basis: The webhook master switch, creation validation and edit validation are independently configured.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+      fit: 'Closest fit: the webhook call is authenticated before its verdict is trusted.'
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/guides/pre-commit-webhooks
       configuration: The project owner reviews all three switches for an entitled project and verifies receiver identity separately.
@@ -279,8 +440,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Reviewing dependencies and every writer, including IaC and agents, shows what really changes an entity.
     basis: Entity history shows changes to that entity. References and independent writers can change its effective behavior.
-    d3fend: []
+    d3fend:
+    - id: D3-SVCDM
+      fit: 'Closest fit: maps the gates and segments a config depends on.'
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/guides/config-history
       configuration: A release reviewer reconstructs the gate and segment dependencies, writer ownership and versions for
@@ -295,8 +461,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Replay records only approved pages and audiences, with inputs masked.
     basis: Replay baseline masking and selector overrides govern different parts of recorded pages.
     d3fend: []
+    d3fend_note: D3FEND has no technique for minimizing what session replay records.
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/session-replay/privacy
       configuration: The project admin compares the selected replay baseline with approval and reviews targeting gates, sampling
@@ -313,8 +483,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Project MCP uses individual, read-only identity unless a reviewed workflow needs writes.
     basis: Enterprise managed authentication bounds project MCP access through a configured maximum and client and IdP scopes.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: Applied to the agent's MCP identity rather than a human user.
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/integrations/mcp/tool-reference
       configuration: The project owner records the Statsig maximum for the selected enterprise-managed connection and reviews
@@ -331,9 +506,14 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Warehouse accounts, repositories and notification channels are scoped to the reviewed use.
     basis: Warehouse Native reads and staging writes cross the warehouse boundary. Notification and repository integrations
       have separate destinations.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: Applied to the integration's service identity.
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/statsig-warehouse-native/analysis-tools/data-privacy
       configuration: The warehouse owner checks dataset-specific read and staging permissions. Review repository installation
@@ -348,8 +528,13 @@ controls:
     at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: Project audit records show who changed each entity, for review and export.
     basis: Project audit logs show entity changes with filters across the project.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/api-reference/audit-logs/list-audit-logs
       configuration: The project audit reader selects a uniquely identified known change in the complete filtered results.
@@ -368,8 +553,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: Checking request status separates completed deletions from pending or invalid ones.
     basis: The existing deletion request status distinguishes completed, pending and invalid requests.
     d3fend: []
+    d3fend_note: D3FEND has no data retention or scheduled deletion technique.
+    public_use: []
     monitoring:
       source: https://docs.statsig.com/compliance/user_data_deletion_requests
       configuration: For an existing Enterprise request whose authorized completion deadline has passed, the lifecycle owner

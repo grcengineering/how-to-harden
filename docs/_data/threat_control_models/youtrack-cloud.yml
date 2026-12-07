@@ -1,73 +1,116 @@
+ai_components: false
+sources: {}
 scope: YouTrack Cloud Hub authentication policies and account-level offboarding.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against YouTrack, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Group 2FA applies to Hub accounts. External providers, service credentials and existing sessions require separate review.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: User or service identity
+    label: User or service
+    sub: Person or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: Hub group or provider policy
+    label: Hub login policy
+    sub: 2FA groups, auth modules
     kind: boundary
     zone: Control boundary
   asset-1:
     label: YouTrack access
+    sub: Issues, boards, articles
     kind: asset
     zone: Product
   boundary-2:
     label: Hub account status
+    sub: Banned flag
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Project resources
+    sub: Projects and issues
     kind: asset
     zone: Product
   entry-1:
     label: User sign-in
+    sub: Hub login page
     kind: entry
     zone: Control boundary
   entry-2:
     label: Departed user
+    sub: Former staff account
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, entry-2, returns]
+  reach-2: [boundary-2, asset-2, reaches]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: A login route falls outside approved authentication policy
     impact: An unintended population or unused provider retains access.
+    description: A user signs in through an unused authentication module, or without 2FA because their group is not covered,
+      so a stolen or guessed password is enough.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Issue trackers hold product plans, bugs and sometimes secrets pasted into tickets.
+      weakness: 2FA scoped to some groups only, and old sign-in modules left enabled.
+      attack_path: Use a reused password on an uncovered account or a forgotten login route.
+      impact: Read and change access to that user's projects.
+    incidents: []
   t2:
     title: A departed user retains an active account
     impact: Offboarding leaves project resources within reach of a former user.
+    description: A former employee's Hub account is never banned, so their password, session or permanent token still opens
+      project resources.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Departed staff and their reused passwords are a common way back into SaaS tools.
+      weakness: Offboarding that disables the identity provider account but not the Hub account.
+      attack_path: Sign in with the old account or token after leaving.
+      impact: Continued access to projects and issues after departure.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members of covered groups must enroll in 2FA at their next login, so a password alone stops working.
     basis: The group setting prompts members who have not enabled 2FA at the next login.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.jetbrains.com/help/youtrack/cloud/require-two-factor-authentication.html
       configuration: From the Hub group's require-two-factor setting from its Cloud administration page, retain only require_2fa.
@@ -84,8 +127,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Removing unused modules closes login routes that nobody reviews.
     basis: Disabling an unused module removes that configured sign-in route.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: disabling a sign-in module hardens the application''s configuration. D3FEND has no technique for
+        removing an authentication route.'
+    public_use: []
     monitoring:
       source: https://www.jetbrains.com/help/youtrack/cloud/managing-auth-modules.html
       configuration: From the enabled state of one identified authentication module, retain only module_enabled. Replace identities
@@ -101,9 +150,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reading back the banned flag confirms the departed user's account can no longer sign in.
     basis: The returned flag describes the selected YouTrack account.
     d3fend:
+    - id: D3-AL
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.jetbrains.com/help/youtrack/devportal/operations-api-users.html
       configuration: From one successful user read with the requested id matched before projecting its boolean banned field,

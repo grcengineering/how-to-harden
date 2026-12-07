@@ -1,49 +1,78 @@
+ai_components: false
+sources: {}
 scope: Lokalise team SAML, project contributor permissions and a selected team user.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Lokalise, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Team and project roles apply at different boundaries. A single user's team record cannot establish permissions inherited
   through groups.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
     label: Team member
+    sub: Translators and staff
     kind: actor
     zone: Caller
   boundary-1:
-    label: Team authentication and project assignments
+    label: SAML and project roles
+    sub: SSO, contributor rights
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Translation workspace
+    sub: Strings, keys, languages
     kind: asset
     zone: Product
   entry-1:
     label: User identity
+    sub: Team user sign-in
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  apply-1: [entry-1, boundary-1]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants projects]
+  apply-1: [entry-1, boundary-1, checked by]
 threats:
   t1:
     title: An unintended contributor retains project access
     impact: A stale identity or grant can expose project material beyond the authorized languages and team.
+    description: A translator, contractor or former employee keeps a team account or a project grant after their work ends,
+      and can still read or edit strings, screenshots and keys in projects they no longer need.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Localization teams rotate contractors often, so stale accounts build up.
+      weakness: Local sign-in alongside SAML, and admin or all-language rights given to every contributor.
+      attack_path: Keep signing in with a retained account or grant after the engagement ends.
+      impact: Unreleased product text and screenshots exposed or altered.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Signed SAML ties team sign-in to the IdP, so disabling a person there closes this route.
     basis: Lokalise requires signed SAML responses and configures SSO per team.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it moves team sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://docs.lokalise.com/en/articles/3339495-saml-based-single-sign-on-sso
       configuration: From the SAML SSO enablement setting for the identified team and its verified IdP configuration, excluding
@@ -59,9 +88,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Contributor rights scoped by project and language cap what a stale grant can reach.
     basis: Contributor rights can vary by project and language.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.lokalise.com/en/articles/1400623-contributors
       configuration: From the complete set of explicitly assigned language aliases for one project contributor with language-specific
@@ -78,8 +110,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: Comparing one user's team role with the approved record shows a retained or wrong role.
     basis: The retrieval describes one user's role within one team.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it reviews one account''s role against the approved state.'
+    public_use: []
     monitoring:
       source: https://developers.lokalise.com/reference/retrieve-a-team-user
       configuration: From one successful selected team-user read, bound by the custodian to the numeric team and returned

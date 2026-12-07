@@ -1,73 +1,129 @@
+ai_components: false
+sources:
+  techtarget-h1-insider:
+    title: HackerOne incident raises concerns for insider threats
+    date: Jul 2022
+    by: TechTarget
+    url: https://www.techtarget.com/cybersecurity/news/252522427/HackerOne-incident-raises-concerns-for-insider-threats
 scope: HackerOne customer organization authentication, program membership, API authorization and administrative audit visibility.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against HackerOne, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Verified domains, program permissions and organization credentials have different administrators. A program roster omits
   group permissions and audit visibility depends on the selected log.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Program member or organization integration
+    label: Member or integration
+    sub: Person or API client
     kind: actor
     zone: Caller
   boundary-1:
-    label: Domain and program authorization
+    label: Domain and program access
+    sub: SAML, groups, roster
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Program resources
+    sub: Reports and triage
     kind: asset
     zone: Product
   boundary-2:
     label: API authorization
+    sub: Token groups, audit logs
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Program administration
+    sub: Settings and workflow
     kind: asset
     zone: Product
   entry-1:
     label: Organization identity
+    sub: Verified-domain SAML
     kind: entry
     zone: Control boundary
   entry-2:
     label: Integration identity
+    sub: Organization API token
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens program]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, administers]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
 threats:
   t1:
     title: Program access outlives its intended authorization
     impact: A retained identity or program membership can expose restricted program resources.
+    description: A departed employee, a contractor or a member of a broad group keeps sign-in or program membership and can
+      still read confidential vulnerability reports.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Information disclosure]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Unfixed vulnerability reports are valuable to attackers and to insiders who can resell or re-submit
+        them.
+      weakness: Members kept after offboarding, or added through broad groups, with sign-in outside the IdP.
+      attack_path: Sign in with a retained identity, open the program and read report data.
+      impact: Disclosure of unpatched vulnerabilities in your own systems.
+    incidents:
+    - source: techtarget-h1-insider
+      summary: A HackerOne triage employee used access to customer reports to re-submit other researchers' findings to seven
+        customers for bounties.
   t2:
     title: Integration permissions exceed their intended use
     impact: Overbroad token grants permit changes outside an integration's approved program scope.
+    description: An organization API token whose groups reach several programs is leaked or misused, and changes report states,
+      settings or memberships outside its integration.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Tampering]
     attack:
     - id: T1550.001
       tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration tokens are long-lived bearer credentials kept in CI and ticketing tools.
+      weakness: Tokens assigned to broad groups that span programs and allow write actions.
+      attack_path: Take a token from an integration host and call the API across every program its groups reach.
+      impact: Altered report workflow and exposed findings across programs.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members from the verified domain sign in through the IdP, so IdP offboarding and MFA apply to them.
     basis: HackerOne uses a verified domain for SAML configuration.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets which authentication path the organization accepts. D3FEND has no federation technique.'
+    public_use: []
     monitoring:
       source: https://docs.hackerone.com/en/articles/8490190-domain-verification
       configuration: From the set of domains with Verified status in the full organization domain list, mapped to distinct
@@ -84,9 +140,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Comparing the roster with an approved list finds stale or group-inherited members to remove.
     basis: The program roster identifies members available to that program.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://api.hackerone.com/customer-resources/#programs-get-program-members
       configuration: From the complete membership list from an existing successful Program Members response for one authorized
@@ -104,9 +163,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Narrow token groups and one token per integration shrink what a leaked token can change.
     basis: Program and organization permissions determine what the assigned groups authorize.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.hackerone.com/en/articles/9095492-permissions
       configuration: The owner reviews the organization's token-to-group assignments and each referenced group's permissions
@@ -121,8 +183,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Organization and program audit logs show group and token changes for review.
     basis: HackerOne exposes separate organization and program audit logs.
-    d3fend: []
+    d3fend:
+    - id: D3-AZET
+      fit: 'Closest fit: audit review looks for unexpected authorization changes rather than counting events.'
+    public_use: []
     monitoring:
       source: https://docs.hackerone.com/en/articles/8524901-audit-logs
       configuration: From the count of independently reconciled changes in one complete filtered organization or program audit

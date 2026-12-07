@@ -1,6 +1,12 @@
+ai_components: true
+sources: {}
 scope: Zip buyer SSO, procurement administration, approvals, supplier identities and AI governance. Microsoft Entra evidence
   covers the assigned Zip enterprise application only.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Zip, so no campaign badge shows.
+- ATLAS and PHANTOM-B apply only to the Zip agent features (AI Agents, Superagents and Inbox AI). PHANTOM-B has no ids, so
+  each threat lists its letters with a line on why; threats with no AI angle say so.
 - The buyer workspace, Vendor App, identity provider, sandbox and external destinations have separate administrators. Current
   public Entra documentation was available. Most Zip Help Center and developer article bodies required access or returned
   an empty reader. Zip-native guidance below follows the checkout's November 8 first-party source review and needs current
@@ -9,156 +15,287 @@ caveats:
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workforce user, supplier or delegated application
+    label: User, supplier or app
+    sub: Outside approved scope
     kind: actor
     zone: Caller
   boundary-1:
-    label: Buyer and IdP admission policy
+    label: Buyer admission
+    sub: SSO, MFA, sessions, IPs
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Procurement workspace
+    sub: Requests, vendors, admin
     kind: asset
     zone: Product
   boundary-2:
-    label: Scoped grants and sharing destinations
+    label: Grants and destinations
+    sub: Keys, webhooks, exports
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Procurement information
+    sub: Requests, POs, invoices
     kind: asset
     zone: Product
   boundary-3:
-    label: Vendor App admission and sharing
+    label: Vendor App gate
+    sub: Supplier MFA, sharing
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Supplier profile
+    sub: Docs, bank, contacts
     kind: asset
     zone: Product
   boundary-4:
-    label: Directory and native audit coverage
+    label: Audit coverage
+    sub: Entra jobs, Zip events
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Review evidence
+    sub: Matched access changes
     kind: asset
     zone: Product
   boundary-5:
-    label: Workflow publication and independent approvals
+    label: Approval workflows
+    sub: Sequential, independent
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Payment, contract or vendor decision
+    label: Consequential decision
+    sub: Pay, contract, vendor
     kind: asset
     zone: Product
   boundary-6:
-    label: Agent authority, human approval and data audience
+    label: Agent guardrails
+    sub: Scope, approval, context
     kind: boundary
     zone: Control boundary
   asset-6:
-    label: Procurement actions and information
+    label: Agent-reachable work
+    sub: Actions, data, emails
     kind: asset
     zone: Product
   entry-1:
     label: Buyer identity
+    sub: Employee sign-in
     kind: entry
     zone: Control boundary
   entry-2:
     label: Integration or delegate
+    sub: API key, webhook, proxy
     kind: entry
     zone: Control boundary
   entry-3:
     label: Supplier identity
+    sub: Vendor App user
     kind: entry
     zone: Control boundary
   entry-4:
     label: Administrative change
+    sub: Role or config edit
     kind: entry
     zone: Control boundary
   entry-5:
     label: Procurement participant
+    sub: Requester or approver
     kind: entry
     zone: Control boundary
   entry-6:
-    label: Agent user or integration
+    label: Agent request
+    sub: Superagent, Inbox AI
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  cross-6: [actor, entry-6]
-  reach-6: [boundary-6, asset-6]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
-  apply-6: [entry-6, boundary-6]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, receives]
+  cross-3: [actor, entry-3, joins org]
+  reach-3: [boundary-3, asset-3, shares]
+  cross-4: [actor, entry-4, changes access]
+  reach-4: [boundary-4, asset-4, records]
+  cross-5: [actor, entry-5, submits request]
+  reach-5: [boundary-5, asset-5, approves]
+  cross-6: [actor, entry-6, asks agent]
+  reach-6: [boundary-6, asset-6, acts on]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, logged by]
+  apply-5: [entry-5, boundary-5, routed by]
+  apply-6: [entry-6, boundary-6, bounded by]
 threats:
   t1:
     title: A buyer account exceeds its approved access
     impact: An identity can retain administrative access after its authorization changes.
+    description: A buyer keeps admin permission groups after a role change, or signs in by a native password or support route
+      outside SSO, and reaches procurement administration.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    ai_note: This is buyer identity and access administration; no model behavior is involved.
+    pasta:
+      threat_analysis: Procurement admins can change vendors, approvals and payment settings.
+      weakness: Native login routes, standing support access and permission groups that only grow.
+      attack_path: Use a stale or non-SSO account to sign in and act as an admin.
+      impact: Unauthorized changes to procurement setup and data.
+    incidents: []
   t2:
     title: Procurement data or approvals cross an unauthorized boundary
     impact: Delegated authority or a destination exposes more than its approved scope.
+    description: A standard API key, broad webhook, export recipient or approval delegation carries procurement data or approval
+      authority beyond its approved scope.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure, Elevation of privilege]
     attack:
+    - id: T1528
+      tactic: Credential Access
     - id: T1550.001
       tactic: Lateral Movement
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    ai_note: Keys, webhooks, exports and delegations are configuration; no model behavior is involved.
+    pasta:
+      threat_analysis: Keys and exports bypass SSO and carry whole procurement records.
+      weakness: Standard keys with full API access, open webhook destinations and unreviewed delegations.
+      attack_path: Steal a key or redirect a feed and pull procurement data, or approve as a stale delegate.
+      impact: Supplier, contract and spend data exposed, or approvals made by the wrong person.
+    incidents: []
   t3:
     title: Supplier information reaches an unintended audience
     impact: A supplier user can join or share beyond its approved organization.
+    description: A colleague at a supplier joins its organization by email domain alone, or a supplier admin shares the profile
+      and private documents too broadly or for too long.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure, Spoofing]
+    attack:
+    - id: T1199
+      tactic: Initial Access
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    ai_note: Supplier identity and sharing are access settings; no model behavior is involved.
+    pasta:
+      threat_analysis: Supplier profiles hold bank details and compliance documents that fraudsters want.
+      weakness: Automatic domain joining and open-ended profile sharing.
+      attack_path: Join a supplier organization by domain, or reuse an old share, to read its profile.
+      impact: Supplier data disclosed or misused for payment fraud.
+    incidents: []
   t4:
     title: A privileged change escapes reconciliation
     impact: Unobserved provisioning failures or missing native audit pages undermine review.
+    description: A provisioning failure or access change goes unnoticed because Entra job errors and Zip's event log are not
+      reviewed, leaving it unexplained.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    ai_note: Audit coverage concerns identity and event logs; no model behavior is involved.
+    pasta:
+      threat_analysis: Missed deprovisioning and quiet role changes let access outlast its approval.
+      weakness: Provisioning errors and native events not reviewed on a schedule.
+      attack_path: Keep an account that failed to deprovision, or grant access and wait for logs to age.
+      impact: Access that nobody can explain at review time.
+    incidents: []
   t5:
     title: A consequential decision lacks the approved independent review
     impact: Approval, payment or document authority can accumulate beyond organizational policy.
+    description: A requester approves their own request, a delegate skips separation of duties, or a vendor's bank details
+      change without an independent check, and money or contracts move without review.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1657
+      tactic: Impact
+    - id: T1565.001
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    ai_note: Approval routing is workflow configuration; no model behavior is involved.
+    pasta:
+      threat_analysis: Payment redirection and self-approval are common routes to procurement fraud.
+      weakness: Approval steps that can be skipped, warnings instead of gates, and unverified bank changes.
+      attack_path: Change a vendor bank account or route a request around independent approval.
+      impact: Funds paid to the wrong account or contracts signed without review.
+    incidents: []
   t6:
     title: An agent operates outside the approved audience or action scope
     impact: Tools or generated communications may expose information or affect a consequential decision.
+    description: An agent follows instructions planted in an invoice, email or connector data, or runs with broad tools, and
+      takes a consequential action or sends procurement details to an unapproved recipient.
     target: asset-6
+    marker: boundary-6
     path: [cross-6, apply-6, reach-6]
-    attack: []
-    atlas: []
+    stride: [Tampering, Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1566
+      tactic: Initial Access
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Text in invoices, emails or connector data can steer what the agent does.
+    - letter: O
+      why: Users accept agent drafts unchecked, or automation replaces required review.
+    - letter: M
+      why: Broad agent permissions, connector tools and recipient lists widen the damage.
+    pasta:
+      threat_analysis: Procurement agents read supplier-written text and can act on approvals and payments.
+      weakness: Wide agent access, no human approval on consequential actions, and open Inbox AI recipients.
+      attack_path: Plant instructions in a document the agent reads, then let it act or reply.
+      impact: Wrong approvals or payment changes, and procurement data disclosed.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Buyers sign in through the identity provider, so native Zip passwords stop being the normal route.
     basis: Microsoft documents configuring the Zip SAML enterprise application.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: sign-in relies on the identity provider''s signed SAML assertion. D3FEND has no federation technique.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/zip-tutorial
       configuration: From the selected Zip enterprise application's preferred sign-on mode in an approved Entra service-principal
@@ -174,9 +311,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only assigned users and groups can reach Zip through Entra.
     basis: Entra can restrict access through this route to assigned users and groups.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/application-properties
       configuration: From the Zip enterprise application's assignment-required property for its expected Entra service principal,
@@ -192,9 +332,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Phishing-resistant MFA makes relayed passwords and codes fail at the identity provider.
     basis: Authentication strengths can require phishing-resistant MFA for applicable workforce sign-ins.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-mfa-strength
       configuration: From the approved authentication-strength identifier in one enabled Conditional Access policy targeting
@@ -211,8 +354,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Deprovisioning in the directory deactivates departed users in Zip on the next sync.
     basis: Assigned-user provisioning limits the population submitted to the synchronization job.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: deprovisioning deactivates the Zip account.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/zip-provisioning-tutorial
       configuration: From the Entra provisioning scope on the selected Zip provisioning application, retain only provisioning_scope.
@@ -229,8 +377,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Native users outside SSO enforcement are found and moved to SSO or approved as exceptions.
     basis: The prior source review distinguishes account flags from enforcement across login routes.
-    d3fend: []
+    d3fend:
+    - id: D3-LAM
+      fit: 'Closest fit: native accounts that bypass SSO are found and reviewed.'
+    public_use: []
     monitoring:
       source: https://developers.ziphq.com/zipapidocs/reference/searchusers
       configuration: The owner reviews the native user's active and SSO-enforcement flags from a currently authorized schema
@@ -245,9 +398,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Group memberships that grant more than the access matrix are removed.
     basis: The prior review distinguished native groups from hierarchical approval roles.
     d3fend:
     - id: D3-UAP
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17459160359195-Permission-Groups
       configuration: The owner reviews the user's complete additive permission-group membership and approved access matrix
@@ -262,8 +419,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Idle and absolute timeouts end a lost browser session sooner.
     basis: The guide describes distinct session bounds.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/25604138623899-Security-Page
       configuration: The owner reviews the buyer environment's absolute lifetime and idle session settings separately from
@@ -278,9 +439,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-ins and API calls from outside approved egress are refused.
     basis: The guide distinguishes interactive network policy from key-specific restrictions.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/46225974720795-IP-Allowlists
       configuration: The owner reviews the buyer browser allowlist and each separately authorized API key's network restrictions
@@ -295,8 +459,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Zip Support holds no standing admin access outside approved support windows.
     basis: The guide describes a separate decision for standing support access.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: standing vendor admin rights are removed between support windows.'
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/25604138623899-Security-Page
       configuration: The owner reviews the organization's current support-administrator access setting and approved support
@@ -311,8 +480,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each sandbox gets its own sign-in policy and connection checks instead of assuming production's.
     basis: Environment copies can introduce separate authority and data boundaries.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: each environment''s configuration is hardened separately.'
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/27197993336859-Setting-Up-an-Environment
       configuration: The owner reviews the sandbox owner's identity, copied configuration and connection inventory with production
@@ -327,8 +501,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Out-of-band checks stop a caller from resetting MFA on a native account they do not own.
     basis: Native recovery is separate from federated authentication.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+      fit: 'Closest fit: native MFA protects approved non-SSO accounts, and reset requests are verified before it is removed.'
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/42249526512923-Signing-In-to-Zip
       configuration: The owner reviews the approved native-account exceptions, enrolled factor categories and authorized recovery
@@ -343,8 +522,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Notifications reach only intended channels and leave out sensitive fields.
     basis: The guide distinguishes notification destination selection from the channel's actual membership.
     d3fend: []
+    d3fend_note: Choosing notification channels and fields is data-sharing configuration. D3FEND has no matching technique.
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17459091797531-Notifications-Settings
       configuration: The owner reviews the approved Slack notification audience and selected fields including workflow-specific
@@ -359,8 +542,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each integration gets a restricted, expiring key with only the record types it needs.
     basis: The guide distinguishes restricted integration keys from standard keys.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: restricted keys limit what each integration identity may do.'
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/20210802709275-API-Page
       configuration: The owner reviews the restricted key's scope, owner, expiry and network policy metadata without key values
@@ -375,8 +564,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Payloads go only to approved HTTPS endpoints and only for needed events.
     basis: A subscription selects events and their destination.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: outbound event delivery is limited to approved destinations.'
+    public_use: []
     monitoring:
       source: https://developers.ziphq.com/zipapidocs/docs/webhooks
       configuration: The owner reviews the approved webhook destination aliases and subscribed event categories for each reviewed
@@ -391,8 +585,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Delegations that do not match approved leave and substitutes are removed.
     basis: The prior review distinguishes upcoming, active and expired delegations.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: delegated approval authority is reviewed like any account permission.'
+    public_use: []
     monitoring:
       source: https://developers.ziphq.com/zipapidocs/docs/ooo-delegation-api-developer-guide
       configuration: The owner reviews one approval delegation's principal, delegate, scope and effective dates reduced to
@@ -407,8 +606,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Queue access and notifications are limited to people who need approval visibility.
     basis: The guide limits each queue review to explicitly identified queues.
-    d3fend: []
+    d3fend:
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://developers.ziphq.com/zipapidocs/reference/getqueuebyid
       configuration: The owner reviews the selected queue's approval visibility setting and the authorization of its members
@@ -423,8 +626,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Export recipients and SFTP servers are approved separately, and transfers are encrypted.
     basis: Scheduled export and warehouse sharing require separate access decisions.
-    d3fend: []
+    d3fend:
+    - id: D3-ET
+      fit: 'Closest fit: flat-file transfers go over encrypted connections to a verified server.'
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/49955438054299-Imports-and-Exports-Page
       configuration: The owner reviews the approved report export schedules, destination owners and access classifications
@@ -439,8 +647,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Customer-held keys let the organization cut off decryption of covered data.
     basis: The guide describes an enterprise onboarding dependency.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: 'Closest fit: covered data is encrypted under customer-managed keys. D3FEND has no key-custody technique.'
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/53342372030491-Enterprise-Key-Management-Onboarding
       configuration: The owner reviews the organization's EKM enrollment and customer key access metadata without key material
@@ -455,9 +668,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Named supplier accounts with authenticator MFA tie each login to one person.
     basis: Supplier accounts and buyer SSO have distinct identity boundaries.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17459154258715-Signing-In-to-the-Zip-Vendor-App
       configuration: The owner reviews the supplier owner's named-account roster and applicable authenticator enrollment status
@@ -472,8 +688,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Direct invitations replace automatic joining by email domain.
     basis: The prior review distinguishes domain eligibility from organization membership approval.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/22551265529883-How-Do-I-Control-Who-Can-Sign-Up-to-My-Vendor-Organization
       configuration: The owner reviews the supplier organization's approved domain joining settings against the signed-off
@@ -488,8 +708,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Supplier admins limit who sees the profile and private documents, and for how long.
     basis: The guide identifies a separate supplier-controlled disclosure decision.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: the profile owner sets who may see which documents and until when.'
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/22448769849883-How-Do-I-Share-a-Vendor-Profile
       configuration: The owner reviews the supplier owner's approved profile-sharing options and recipient scope against the
@@ -504,8 +729,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Provisioning errors and quarantine are watched, so missed deprovisioning is caught.
     basis: Microsoft documents job status, errors and quarantine for the Zip provisioning integration.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: provisioning results and assigned accounts are monitored for drift.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/zip-provisioning-tutorial
       configuration: From the quarantine notification email enablement recorded for this Zip Entra provisioning job, without
@@ -523,8 +753,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Event-log counts show authentication, access and payment-setting changes for review.
     basis: The prior review notes that the total may be only a lower bound.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: access and configuration changes are reviewed from Zip''s event log.'
+    public_use: []
     monitoring:
       source: https://developers.ziphq.com/zipapidocs/reference/queryauditlogs
       configuration: The owner reviews a complete approved audit window with source, class and cursor completion established
@@ -539,8 +774,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Approvals are independent of the requester and run in order, so one person cannot push a request through.
     basis: The guide distinguishes sequential independent decisions from notification-only actions.
     d3fend: []
+    d3fend_note: Separation of duties in a business workflow has no D3FEND technique.
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17459136581019-Approval-Groups
       configuration: The owner reviews the published workflow's required approval groups, ordering and authorized exceptions
@@ -555,8 +794,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: New payment methods need an independent review and a contact check before use.
     basis: The guide describes an independent review boundary for payment-method changes.
     d3fend: []
+    d3fend_note: Verifying a bank change before use is a business process control. D3FEND has no matching technique.
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17459152993179-Payment-Method-Settings-Page
       configuration: The owner reviews the payment-method change approval design, scope and approved reviewer separation without
@@ -571,8 +814,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Bill and payout approvals are separate, and exceptions block payment instead of warning.
     basis: The guide distinguishes warnings from gates and separates bill coding from payment release.
     d3fend: []
+    d3fend_note: Segregating bill and payout approvals is a business process control. D3FEND has no matching technique.
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17442001430171-Setting-Up-a-Payments-Workflow
       configuration: The owner reviews the bill and payout role matrix, blocking conditions and exception workflow without
@@ -587,8 +834,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Only named people can view, edit, email or export contracts.
     basis: Zip request access and external editing permissions have distinct scopes.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: document view, edit and export rights are limited per user.'
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/47943247989403-Contract-Orchestration-How-to-Email-Vendors-from-Zip
       configuration: The owner reviews the contract-sharing audience, allowed actions and independently administered external
@@ -603,8 +855,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Workflow edits are reviewed before publication, so an approval step cannot be quietly removed.
     basis: Draft and published workflow decisions and vendor portal rights are distinct.
     d3fend: []
+    d3fend_note: Reviewing a workflow before it is published is change control. D3FEND has no matching technique.
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/17459136745243-Workflow-Settings
       configuration: The owner reviews the effective published workflow version, editing permissions and supplier portal invitation
@@ -619,8 +875,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Only approved people can use or configure agents, or read their transcripts.
     basis: The guide distinguishes administrative permissions, workflow assignment and agent access.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/46519428893595-Zip-AI-Permissions
       configuration: The owner reviews the agent's approved builder, operator and user populations plus assigned activities
@@ -635,8 +895,13 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Consequential agent actions wait for a person to approve them, and denied actions cannot run.
     basis: The guide distinguishes human approval of consequential actions from general agent availability.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: policy decides which agent actions may run and which need a person.'
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/56539139834139-Superagent-Configuration-Guide
       configuration: The owner reviews the specific agent action's approval policy and downstream tool restriction against
@@ -651,8 +916,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Only approved, published context reaches the agent, and sharing for model improvement is a deliberate choice.
     basis: Draft context, published context and external processor preferences are separate boundaries.
     d3fend: []
+    d3fend_note: D3FEND has no technique for governing AI context or training data use.
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/43700687283099-Context-Library
       configuration: The owner reviews the approved published context metadata, editing permissions and organization AI data-use
@@ -667,8 +936,13 @@ controls:
     at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Inbox AI sends invoice details only to approved forwarding inboxes.
     basis: The guide treats Inbox AI recipient selection as a disclosure permission.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: outbound messages are limited to an approved recipient list.'
+    public_use: []
     monitoring:
       source: https://docs.ziphq.com/hc/en-us/articles/53717456493467-Inbox-AI-Agent
       configuration: The owner reviews the approved organizational inbox recipient list and the independently reviewed membership

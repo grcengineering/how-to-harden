@@ -1,120 +1,201 @@
+ai_components: false
+sources: {}
 scope: Shopify merchant organization, store staff, app installation and storefront security. Shopify Plus organization features
   and personal account options have different scopes.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Shopify, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Each store and organization has one owner. StaffMember.isShopOwner is store-specific. Checkout TLS is platform-managed.
   Theme hCaptcha and order fraud analysis have separate scope and eligibility.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Merchant staff member or app principal
+    label: Staff or app principal
+    sub: Outside approved role
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization sign-in and provisioning
+    label: Sign-in and SCIM
+    sub: SAML, 2FA, provisioning
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Merchant admin access
+    sub: Organization and stores
     kind: asset
     zone: Product
   boundary-2:
-    label: Organization and store permissions
+    label: Store permissions
+    sub: Roles, groups, stores
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Merchant resources
+    sub: Orders, products, staff
     kind: asset
     zone: Product
   boundary-3:
-    label: Granted Admin API scopes
+    label: Granted API scopes
+    sub: Per app installation
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Store data
+    sub: Customers and orders
     kind: asset
     zone: Product
   boundary-4:
-    label: Platform transport and checkout protections
+    label: Checkout protections
+    sub: TLS, hCaptcha, fraud
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Customer checkout
+    sub: Storefront and payment
     kind: asset
     zone: Product
   entry-1:
     label: Merchant identity
+    sub: Shopify account login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Staff or group assignment
+    label: Staff assignment
+    sub: User, role or group
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Installed application
+    label: Installed app
+    sub: App access token
     kind: entry
     zone: Control boundary
   entry-4:
     label: Storefront request
+    sub: Shopper or bot traffic
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens admin]
+  cross-2: [actor, entry-2, gets role]
+  reach-2: [boundary-2, asset-2, reaches stores]
+  cross-3: [actor, entry-3, installs app]
+  reach-3: [boundary-3, asset-3, reads data]
+  cross-4: [actor, entry-4, visits store]
+  reach-4: [boundary-4, asset-4, checks out]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, scoped by]
+  apply-4: [entry-4, boundary-4, protected by]
 threats:
   t1:
     title: An unintended identity retains merchant access
     impact: An identity outside the intended sign-in or departure policy can retain access.
+    description: A staff member who left but was never removed, or who signs in without SAML or two-factor, keeps working
+      merchant admin access.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Merchant admin access reaches customer data, orders and store settings.
+      weakness: Optional two-factor, linked login services beside SAML and manual offboarding.
+      attack_path: Reuse a leaked password or a departed account that still works.
+      impact: Store administration by someone outside the business.
+    incidents: []
   t2:
     title: Staff authority crosses its store boundary
     impact: Excess permissions expose operations beyond the approved store or role.
+    description: A staff member with broad direct roles, or roles inherited through groups across every store, can view orders,
+      change settings or manage staff beyond their own role and store.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One over-permitted account turns a single compromise into an organization-wide one.
+      weakness: Direct roles left after migration, group roles nobody reviews and all-store access.
+      attack_path: Take over a staff account, then use permissions it should never have held.
+      impact: Data and settings changed across stores.
+    incidents: []
   t3:
     title: An app retains excessive store authority
     impact: An installation grant can expose merchant data beyond the app's approved function.
+    description: An installed app holds more Admin API scopes than its function needs, so a breach of the app developer or
+      its token exposes customer and order data.
     target: asset-3
+    marker: entry-3
     path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure, Elevation of privilege]
     attack:
     - id: T1550.001
       tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
+    - id: T1671
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Third-party apps hold standing tokens that work without staff sign-in or MFA.
+      weakness: Scopes approved at install and never compared with what the app uses.
+      attack_path: Breach the app or steal its token, then read store data through the Admin API.
+      impact: Customer and order data taken through a trusted integration.
+    incidents: []
   t4:
     title: Checkout protection is assessed against the wrong surface
     impact: A merchant may overlook a transport or fraud protection gap when unrelated protections are treated as equivalent.
+    description: Storefront forms without bot protection, or fraud analysis that the store is not eligible for, can be mistaken
+      for covered by unrelated protections, leaving credential stuffing against customer accounts unchecked.
     target: asset-4
+    marker: entry-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Spoofing]
+    attack:
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Storefronts are public, so automated abuse costs attackers almost nothing.
+      weakness: Assuming platform TLS also covers bots and fraud on every form.
+      attack_path: Run automated logins or submissions against storefront forms.
+      impact: Customer account takeover and fraudulent orders.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML puts merchant sign-in under the IdP's MFA and offboarding.
     basis: Shopify lets an administrator require SAML for a scoped population.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: SSO puts sign-in under the IdP''s central access policy. D3FEND has no federation technique.'
+    public_use: []
     monitoring:
       source: https://help.shopify.com/en/manual/your-account/users/security/advanced-security-features/saml
       configuration: From the selected user or verified domain's required SAML setting in one Plus organization, retain only
@@ -131,9 +212,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Required two-factor means a reused password alone does not open the admin.
     basis: A user requirement is distinct from enrollment and authentication by an external identity service.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.shopify.com/en/manual/your-account/users/security/advanced-security-features
       configuration: From the Plus administrator's two-step requirement for one eligible staff account, retain only two_step_required.
@@ -149,9 +233,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Reviewing linked login services removes sign-in routes that bypass SSO.
     basis: Account holders can link login services. The reviewed docs did not establish the guide's proposed organization-wide
       provider allowlist.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it limits which sign-in routes an account accepts.'
+    public_use: []
     monitoring:
       source: https://help.shopify.com/en/manual/your-account/logging-in
       configuration: The owner reviews the reviewed user's linked login services and any separately scoped organization SAML
@@ -166,8 +255,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM deactivates staff when the IdP removes them, apart from owners awaiting transfer.
     basis: SCIM management requires both Shopify and IdP setup. Owners have a separate transfer requirement.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: provisioning ties each staff member''s access to an IdP assignment.'
+    public_use: []
     monitoring:
       source: https://help.shopify.com/en/manual/your-account/users/security/advanced-security-features/scim
       configuration: The owner reviews the Plus verified-domain inventory and IdP-side provisioning configuration without
@@ -183,9 +277,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Roles grant only the permissions a job needs.
     basis: Direct role assignments are one source of effective permissions following migration.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.shopify.com/en/manual/your-account/users/roles/migrate-to-roles
       configuration: From the complete direct merchant-role assignments of one admin user in the current role system, retain
@@ -202,9 +299,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Staff reach only the stores assigned to them.
     basis: The merchant admin associates users, roles and applicable stores.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.shopify.com/en/manual/your-account/users/manage-users
       configuration: From the store assignments attached to one selected staff role assignment, retain only assigned_stores.
@@ -221,8 +321,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Few owners and full-permission users limits who holds complete authority.
     basis: This field reports ownership of the selected store only.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://shopify.dev/docs/api/admin-graphql/latest/objects/StaffMember
       configuration: From one complete StaffMember.isShopOwner observation bound to its store and selected staff member, retain
@@ -239,9 +343,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Groups make inherited roles visible so they can be reviewed and trimmed.
     basis: Group membership can confer additional roles alongside direct user assignments.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.shopify.com/en/manual/your-account/users/groups
       configuration: From the complete role list assigned to one eligible merchant user group, retain only group_roles. Replace
@@ -257,9 +364,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Reviewing granted scopes removes app access the app's function does not need.
     basis: Granted scopes identify permissions for one installation independently of requested app configuration.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://shopify.dev/docs/api/admin-graphql/latest/objects/AppInstallation
       configuration: From the complete accessScopes handles for one authorized AppInstallation, projected to case-local scope
@@ -277,9 +387,14 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: TLS, hCaptcha on named forms and fraud analysis are each checked for the part of checkout they cover.
     basis: Shopify supplies TLS for admin and store connections. Its online-store hCaptcha settings cover named forms; fraud
       analysis has separate eligibility.
-    d3fend: []
+    d3fend:
+    - id: D3-MENCR
+      fit: Closest fit for the TLS part. D3FEND has no bot challenge or payment fraud technique.
+    public_use: []
     monitoring:
       source: https://help.shopify.com/en/manual/privacy-and-security/account-security/tls
       configuration: The owner reviews the merchant's documented storefront domain TLS status and existing checkout risk review

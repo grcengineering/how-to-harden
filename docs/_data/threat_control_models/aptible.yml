@@ -1,93 +1,156 @@
+ai_components: false
+sources: {}
 scope: Aptible organization authentication, application endpoints and Activity.
 caveats:
 - Organization SAML does not determine endpoint exposure; Aptible Account Owners retain a recovery path.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Aptible, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or connection outside the approved scope
+    label: Unapproved identity
+    sub: Person or connection
     kind: actor
     zone: Caller
   boundary-1:
-    label: SAML enforcement and owner exception
+    label: SAML enforcement
+    sub: Owner exception
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Account session
+    sub: Dashboard and CLI
     kind: asset
     zone: Product
   boundary-2:
-    label: Endpoint source filter
+    label: Endpoint IP filter
+    sub: Allowed source ranges
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Application endpoint
+    label: App endpoint
+    sub: HTTPS or TCP service
     kind: asset
     zone: Product
   boundary-3:
-    label: Activity review scope
+    label: Activity review
+    sub: Operations, changes
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Administrative accountability
+    label: Accountability
+    sub: Who deployed what
     kind: asset
     zone: Product
   entry-1:
     label: Organization sign-in
+    sub: SSO or password
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Application connection
+    label: App connection
+    sub: Inbound request
     kind: entry
     zone: Control boundary
   entry-3:
     label: Operational change
+    sub: Deploys, config edits
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, reaches app]
+  cross-3: [actor, entry-3, runs operation]
+  reach-3: [boundary-3, asset-3, attributes]
+  apply-1: [entry-1, boundary-1, checks SSO]
+  apply-2: [entry-2, boundary-2, filters source]
+  apply-3: [entry-3, boundary-3, is recorded]
 threats:
   t1:
     title: Unapproved organization access
     impact: An exempt or unmanaged identity can reach the administrative plane.
+    description: An Account Owner exemption, a non-human login or an unmanaged account signs in with a password instead of
+      the SAML provider. It can deploy apps, read configuration and change databases.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A hosting account controls production apps, databases and their secrets.
+      weakness: Password sign-in kept for owners and service users outside the IdP lifecycle.
+      attack_path: Phish or guess an exempt account's password and sign in directly.
+      impact: Control of deploys, configuration and data for the organization.
+    incidents: []
   t2:
     title: Access from unapproved networks
     impact: A restricted application is reachable from sources outside its intended perimeter.
+    description: An internal tool or database endpoint is reachable from the internet, so anyone who finds it can try its
+      login or exploit its software.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1190
+      tactic: Initial Access
+    - id: T1133
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Internet-facing admin tools and databases are found quickly by scanning.
+      weakness: Endpoints exposed to all sources when only a few networks need them.
+      attack_path: Find the endpoint, then try credentials or a known flaw against it.
+      impact: Access to an internal app or its data.
+    incidents: []
   t3:
     title: Sensitive changes escape review
     impact: Incomplete activity evidence can leave changes unexplained.
+    description: A deploy, environment change or security setting edit happens without anyone tying it to an approved change,
+      so misuse stays unexplained.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1098
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Changes made with a valid account blend in unless someone reviews them.
+      weakness: Activity that is recorded but never compared with approved changes.
+      attack_path: Use a valid account to change configuration and rely on nobody reviewing it.
+      impact: Unauthorized changes to production that cannot be attributed.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members sign in through the SAML provider and its MFA, and the remaining owner exceptions are tightly held.
     basis: SSO enforcement is distinct from provider configuration. Account Owners retain credential-based access.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.aptible.com/docs/how-to-guides/platform-guides/setup-sso
       configuration: Identity owner projects the organization’s SSO enforcement switch and separately records owner custody
@@ -104,10 +167,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only the allowed source ranges can reach a filtered endpoint.
     basis: IP filtering is per endpoint and requires an allowed source. Filtering can also affect callers inside the same
       stack.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://www.aptible.com/docs/core-concepts/apps/connecting-to-apps/app-endpoints/ip-filtering
       configuration: Application owner projects the selected endpoint switch and the complete approved IPv4 list normalized
@@ -124,8 +190,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Activity review ties deploys and security changes to the person and time that made them.
     basis: Activity identifies supported operations and resource changes. Operation details may contain sensitive material.
-    d3fend: []
+    d3fend:
+    - id: D3-JFAPA
+      fit: 'Closest fit: it compares who ran an operation with their duties. D3FEND has no change-review technique.'
+    public_use: []
     monitoring:
       source: https://www.aptible.com/docs/core-concepts/observability/activity/activity-details
       configuration: Operations reviewer records supported activity class, organization, resource boundary and review interval

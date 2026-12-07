@@ -1,3 +1,5 @@
+ai_components: true
+sources: {}
 scope: Assembled AI agents and Copilot. A customer chat agent, a staff Copilot session, a workflow's email activation and
   its destination service each have distinct authorization boundaries. Availability depends on channel and entitlement.
 caveats:
@@ -6,88 +8,177 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATLAS and PHANTOM-B apply because the AI agents and Copilot are the product. PHANTOM-B has no ids, so each threat lists
+  its letters with a line on why.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved workflow author, customer session or tool caller
+    label: Unapproved caller
+    sub: Author, customer or tool
     kind: actor
     zone: Caller
   boundary-1:
-    label: AI permissions and release approval
+    label: AI release controls
+    sub: Permissions, approval
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Published customer responses
+    label: Customer responses
+    sub: Published AI answers
     kind: asset
     zone: Product
   boundary-2:
-    label: Identity, session isolation and data lifecycle
+    label: Session data controls
+    sub: Identity, retention, PII
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Customer context and retained conversations
+    label: Customer context
+    sub: Chats, memories, PII
     kind: asset
     zone: Product
   boundary-3:
-    label: Connector authorization and destination permissions
+    label: Connector permissions
+    sub: Tool scope, egress
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: External records and actions
+    label: External records
+    sub: Tickets, CRM, databases
     kind: asset
     zone: Product
   entry-1:
-    label: Reviewer or workflow editor
+    label: Workflow editor
+    sub: Workflows, knowledge
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Customer conversation
+    label: Customer chat
+    sub: Widget conversation
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Workflow or Copilot action
+    label: Workflow or Copilot
+    sub: Tool and action calls
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, edits workflow]
+  reach-1: [boundary-1, asset-1, publishes]
+  cross-2: [actor, entry-2, chats]
+  reach-2: [boundary-2, asset-2, loads context]
+  cross-3: [actor, entry-3, invokes tool]
+  reach-3: [boundary-3, asset-3, 'reads, writes']
+  apply-1: [entry-1, boundary-1, needs approval]
+  apply-2: [entry-2, boundary-2, verifies identity]
+  apply-3: [entry-3, boundary-3, authorizes]
 threats:
   t1:
     title: An unreviewed change affects customer-facing behavior
     impact: Excess author privileges or an unreviewed activation can expose internal knowledge or send unsuitable responses.
+    description: An author with broad AI permissions, or a workflow switched on before testing, changes how the agent answers
+      customers, for example by exposing internal articles or sending unsuitable replies.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
-    attack: []
-    atlas: []
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1565.001
+      tactic: Impact
+    atlas:
+    - id: AML.T0081
+      tactic: Persistence
+    - id: AML.T0085.000
+      tactic: Collection
+    phantom_b:
+    - letter: H
+      why: An untested workflow can give confident but wrong answers to customers.
+    - letter: O
+      why: Unattended activation trusts the agent's replies without a human check.
+    pasta:
+      threat_analysis: Customer-facing agents speak for the company, so one bad change reaches every customer who chats.
+      weakness: Broad default roles and workflows that go live without review.
+      attack_path: Change a workflow or knowledge source, then activate it without approval.
+      impact: Internal knowledge disclosed or harmful replies sent to customers.
+    incidents: []
   t2:
     title: Customer context crosses a session or retention boundary
     impact: Unverified identity, retained sessions or an overly long lifecycle can disclose another customer's information.
+    description: A customer whose identity is not verified, or a new user on a shared browser, is shown another person's chat
+      history, saved memories or account details that the agent pulls into the conversation.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1185
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    - id: AML.T0051.000
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: A customer can simply ask the agent for another account's details; without verified identity only the prompt decides.
+    - letter: M
+      why: Identity copied from browser fields and sessions not cleared on logout are engineering gaps, not model faults.
+    pasta:
+      threat_analysis: Support conversations hold personal and account data, so session mix-ups are privacy incidents.
+      weakness: Unsigned user attributes, sessions kept across users, and long retention or memories.
+      attack_path: Tamper with chat identity data or reuse a shared browser session, then ask the agent.
+      impact: Another customer's personal or account information disclosed.
+    incidents: []
   t3:
     title: A tool acts beyond the authorized task
     impact: Broad tool credentials or ineffective downstream restrictions can expose or change external records.
+    description: The agent, steered by injected text or a broad workflow, calls a connector, Copilot action or database query
+      that reads or changes records beyond the ticket in front of it, using a shared credential.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
-    atlas: []
+    stride: [Elevation of privilege, Tampering, Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1565.001
+      tactic: Impact
+    atlas:
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Text in a ticket or tool result can steer which tool the agent calls and with what arguments.
+    - letter: M
+      why: Shared broad credentials and write tools not marked Write let any call do more than the task needs.
+    - letter: O
+      why: Automated workflows act on tool results without a person confirming the change.
+    pasta:
+      threat_analysis: Agents with tools turn a wrong answer into a wrong action in a real system.
+      weakness: Connector credentials with more rights than the task, and no destination-side limits.
+      attack_path: Get the agent to call a broad tool, which acts with the connector's full rights.
+      impact: Records in the CRM, ticketing or database exposed or changed.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Separate author, knowledge and QA rights so no single editor can change and approve agent behavior.
     basis: Separating configuration editors from reviewers narrows who can change tool authority.
     d3fend:
     - id: D3-UAP
+    - id: D3-SCP
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/43989515767565-AI-agent-permissions
       configuration: From the Tools and connectors permission on one named role in AI agent configuration, retain only connector_permission.
@@ -104,8 +195,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Customer agents stop retrieving internal articles, so a misconfigured workflow cannot quote them.
     basis: Excluding internal articles at the agent narrows its default retrieval audience.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: sets which knowledge audience the agent may retrieve. D3FEND has no retrieval-scope technique.'
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/27380002716045-Knowledge-access-levels
       configuration: From the specific public chat agent's Knowledge access choice, normalized to whether internal articles
@@ -124,8 +220,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Identity comes from a token signed by your backend, so tampered browser fields are rejected.
     basis: Requiring verified attributes limits reliance on browser-supplied identity data.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/33739474023693-Chat-widget-installation
       configuration: From the selected chat agent's saved requirement for signed user data, retain only signed_data_only.
@@ -142,8 +243,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Clearing the session on logout or account switch stops the next user seeing the last chat.
     basis: Clearing the previous chat before initialization reduces reuse of another person's session.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/33739515754637-Chat-widget-advanced-setup
       configuration: From the reviewed application release's logout or switch-account handler, projecting the teardown clearSession
@@ -161,8 +266,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Least-privilege connector credentials and Write-marked tools cap what any tool call can do.
     basis: Marking a mutating tool Write keeps it from executing as an ordinary read tool during workflow testing.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: Applied to the service identity behind each connector rather than a human user.
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/42078579457549-MCP-connectors
       configuration: From the declared tool type on a specific reviewed MCP connector operation known independently to change
@@ -179,8 +289,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: The destination accepts connector traffic only from Assembled's static egress, so a leaked credential fails elsewhere.
     basis: A stable source permits the destination owner to restrict ingress to the approved route.
-    d3fend: []
+    d3fend:
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/42078579457549-MCP-connectors
       configuration: From the organization's static egress choice for a supported MCP connector deployment, retain only static_egress.
@@ -198,8 +312,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Actions appear only on matching tickets and bind to one approved tool, narrowing what Copilot can trigger.
     basis: Binding an action to the approved tool limits which operation the action exposes.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: action visibility and tool binding are access policy. D3FEND has no agent action-scoping technique.'
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/42747029750669-Custom-actions-in-Copilot
       configuration: From one Copilot custom action's saved Connected tools selection for the approved ticket context, retain
@@ -216,8 +335,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Row and time limits on saved queries cap how much data one lookup can return.
     basis: Bounding returned rows and execution time limits the exposure of this saved query.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: a dedicated, narrow database identity. D3FEND has no result-size limit technique.'
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/46918836914957-Database-connectors
       configuration: From the saved database query's Max rows and Timeout fields on one supported connector, retain only max_rows,
@@ -234,8 +358,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Identified personal data is removed from supported conversation text before the model sees it.
     basis: Redaction can reduce identified personal data passed to the model for supported customer text.
-    d3fend: []
+    d3fend:
+    - id: D3-CNE
+      fit: 'Closest fit: removes specific parts of content. Here the parts are personal data, not malicious content.'
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/21987166296589-AI-data-security
       configuration: The owner reviews the support confirmation for pre-model redaction tied to the approved Intercom, Salesforce
@@ -252,8 +381,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Stored conversations are cleaned up after the approved period, shrinking what a later exposure can reveal.
     basis: The selected cleanup limits how long covered message data remains in its original form.
     d3fend: []
+    d3fend_note: D3FEND has no data retention or scheduled deletion technique.
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/21987166296589-AI-data-security
       configuration: From the approved AI conversation retention settings showing cleanup enabled, days and redaction type,
@@ -271,8 +404,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: With memories off, the agent no longer carries customer details from one conversation into the next.
     basis: Disabling new memories limits cross-conversation reuse for that agent.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/41212723066125-User-memories
       configuration: From one chat agent's saved Enable user memories choice, retain only chat_memories_enabled. Replace identities
@@ -289,8 +426,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Workflows stay inactive or in Agent review until tested, so an unreviewed change cannot act unattended.
     basis: Holding a workflow inactive or in review limits unattended action before approval.
     d3fend: []
+    d3fend_note: D3FEND has no technique for staged release or approval of automation changes.
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/35787875078669-Workflow-activation
       configuration: From the email channel activation level for the approved workflow revision, retain only email_activation.
@@ -307,8 +448,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: QA review of real replies and tool use surfaces unexpected agent behavior after release.
     basis: Reviewing outcomes can identify unexpected workflow selection, response behavior or tool use.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: reviews which tools and records the agent touched. D3FEND has no AI output review technique.'
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/21869938807437-Quality-review
       configuration: The owner reviews the QA owner's existing scoped review and workflow tool-usage evidence reconciled with

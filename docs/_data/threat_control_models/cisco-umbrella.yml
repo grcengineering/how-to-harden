@@ -1,71 +1,118 @@
+ai_components: false
+sources: {}
 scope: Cisco Umbrella dashboard identity, organization API credentials, network identities and reporting.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Cisco Umbrella, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Umbrella and Secure Access are distinct products. A network registration or source-side activity record cannot establish
   resolver use, policy enforcement or destination receipt.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal or network outside the approved organization boundary
+    label: Out-of-scope principal
+    sub: Admin, key or network
     kind: actor
     zone: Caller
   boundary-1:
-    label: SAML route and OAuth grants
+    label: SAML and API scopes
+    sub: Admin SSO, OAuth grants
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Umbrella organization settings
+    label: Org settings
+    sub: Policies, identities
     kind: asset
     zone: Product
   boundary-2:
-    label: Network mapping and reporting boundary
+    label: Network mapping
+    sub: Egress IPs, reporting
     kind: boundary
     zone: Control boundary
   asset-2:
     label: DNS policy attribution
+    sub: Which policy applies
     kind: asset
     zone: Product
   entry-1:
-    label: Administrative or integration identity
+    label: Admin or API identity
+    sub: Dashboard or OAuth app
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Registered egress identity
+    label: Egress identity
+    sub: Registered public IP
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, sends DNS from]
+  reach-2: [boundary-2, asset-2, selects policy]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, mapped by]
 threats:
   t1:
     title: An identity retains unintended administrative reach
     impact: A dashboard or API principal can exceed its delegated task.
+    description: A standalone dashboard password or an API key with write scope is used to change Umbrella policy, for example
+      to allow blocked destinations, beyond what that person or integration was approved for.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Whoever controls Umbrella policy decides which domains every protected network can resolve.
+      weakness: Admins outside SAML, and API keys holding write scopes they don't need.
+      attack_path: Use a stolen admin password or over-scoped key to edit policies or destination lists.
+      impact: Malicious domains allowed across the organization and protection quietly weakened.
+    incidents: []
   t2:
     title: Network activity is attributed to the wrong policy
     impact: An organization may interpret incomplete reporting as effective protection.
+    description: Traffic from a site whose public IP changed or was never registered reaches Umbrella with no matching network
+      identity, so it gets the wrong policy or no attribution and reports still look clean.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1071.004
+      tactic: Command and Control
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers gain whenever DNS from a site escapes its filtering policy unnoticed.
+      weakness: Dynamic IPs and unregistered egress leave sites without a network identity.
+      attack_path: Malware at an unmapped site resolves its infrastructure without that site's policy.
+      impact: Missed blocks, and false assurance from empty reports.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Dashboard admins sign in through the IdP and its MFA, so a standalone password stops working.
     basis: Cisco’s migration guide treats Umbrella SAML configuration as a distinct administrative prerequisite.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+      fit: MFA is enforced by the identity provider that SAML hands sign-in to.
+    public_use: []
     monitoring:
       source: https://www.cisco.com/c/en/us/support/docs/security/secure-access/225388-configure-umbrella-for-migration-to.pdf
       configuration: Review the approved Umbrella organization and IdP assignment, including emergency access and migration
@@ -79,8 +126,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Separate read-only OAuth clients mean a leaked reporting key can't change policy.
     basis: Umbrella API permissions distinguish resource families and read or write authority.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: API key scopes act as the permissions of a non-human account.'
+    public_use: []
     monitoring:
       source: https://developer.cisco.com/docs/cloud-security/umbrella-api-oauth-scopes/
       configuration: Compare the exact scope set for a single approved API integration with the organization register. Compare
@@ -95,8 +147,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Registered egress IPs match each site to its intended DNS policy.
     basis: Network identity records distinguish dynamic registration and network prefixes.
-    d3fend: []
+    d3fend:
+    - id: D3-NNI
+      fit: 'Closest fit: it keeps an inventory of the public networks that map to policy.'
+    public_use: []
     monitoring:
       source: https://developer.cisco.com/docs/cloud-security/umbrella-api-api-reference-deployments-networks-api-networks-list-networks/
       configuration: Capture isDynamic for one registered network; compare the independently approved egress prefix via the
@@ -113,8 +170,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Activity samples from each expected site show whether its traffic actually reaches Umbrella.
     basis: Reporting Activity supports time- and traffic-type-bounded source review.
-    d3fend: []
+    d3fend:
+    - id: D3-DNSTA
+      fit: 'Closest fit: it reviews DNS activity records, here for coverage rather than for malice.'
+    public_use: []
     monitoring:
       source: https://developer.cisco.com/docs/cloud-security/umbrella-api-api-reference-reports-reporting-api-activity-get-activities-all/
       configuration: Retain a count only for a complete approved nonempty interval and one organization and traffic type.

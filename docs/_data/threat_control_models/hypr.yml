@@ -1,94 +1,155 @@
+ai_components: false
+sources: {}
 scope: HYPR Control Center administration, Control Center Admin relying-party trust, reporting tokens and audit events.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against HYPR, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - The relying party, Control Center mode and permission-assignment authority determine applicability. Use metadata only.
 - Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of the
   path require separate review.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside its approved HYPR assignment
+    label: Out-of-scope identity
+    sub: Admin or collector
     kind: actor
     zone: Caller
   boundary-1:
-    label: Control Center role and relying-party trust
+    label: Admin roles and trust
+    sub: Roles, FIDO2 policy
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Administration session
+    label: Admin session
+    sub: Control Center console
     kind: asset
     zone: Product
   boundary-2:
-    label: Application token permissions
+    label: Token permissions
+    sub: Per-app API token
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Relying-party data
+    sub: Policy, users, recovery
     kind: asset
     zone: Product
   boundary-3:
-    label: Audit collection and review
+    label: Audit collection
+    sub: Audit Trail, sample
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Investigation record
+    sub: Auth and admin events
     kind: asset
     zone: Product
   entry-1:
-    label: Administrator sign-in
+    label: Admin sign-in
+    sub: FIDO2 to CC Admin
     kind: entry
     zone: Control boundary
   entry-2:
     label: Reporting integration
+    sub: Log collector token
     kind: entry
     zone: Control boundary
   entry-3:
     label: Relying-party event
+    sub: Login or admin change
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens console]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, reads]
+  cross-3: [actor, entry-3, generates]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, collected by]
 threats:
   t1:
     title: An identity acquires unintended Control Center authority
     impact: Configuration or user administration may be available outside the approved role.
+    description: An App Manager or Viewer holds Admin, or a FIDO2 policy accepts unattested authenticators, so someone can
+      change authentication policy for relying parties outside their job.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1556
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Whoever controls the passwordless platform can change how everyone else authenticates.
+      weakness: Admin given for convenience and a broad authenticator policy on the admin relying party.
+      attack_path: Use an over-privileged or weakly registered admin to change relying-party policy.
+      impact: Weakened sign-in for every application behind HYPR.
+    incidents: []
   t2:
     title: A reporting token is used beyond its approved application purpose
     impact: A reporting identity could reach higher-impact operations.
+    description: A reporting collector's API token also carries configuration or recovery permissions, so a stolen token can
+      change FIDO2 policy or issue recoveries.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
     attack:
     - id: T1550.001
       tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Collector tokens sit on log servers and SIEM connectors, which are easier to reach than admin consoles.
+      weakness: Tokens granted every permission instead of Reporting only.
+      attack_path: Take the token from the collector host and call configuration or recovery endpoints.
+      impact: Account recovery or policy changes made by a non-human identity.
+    incidents: []
   t3:
     title: An expected identity event is lost in collection
     impact: Reviewers cannot account for activity in the selected application.
+    description: The collector misses authentication or administrative events for a relying party, or exports them incompletely,
+      so an investigation cannot account for what happened.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers count on gaps in identity logs to hide sign-ins and admin changes.
+      weakness: Collection never checked against the Control Center Audit Trail.
+      attack_path: Act during a collection gap or on a relying party that is not collected.
+      impact: Identity activity that cannot be investigated.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Task-based roles keep application and user operators from changing other relying parties.
     basis: Control Center roles separate user, application and read-only administration.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.hypr.com/docs/cc/ccInstallCfg/ccInstallCfgUserMgmt/cc-install-cfg-user-mgmt-user-roles/
       configuration: IAM owner compares Role for one Control Center user with the assignment approval and checks whether the
@@ -103,10 +164,15 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only approved, attested authenticators can register for Control Center Admin.
     basis: FIDO2 verification and attestation settings constrain which registrations are acceptable to the chosen relying
       party.
     d3fend:
     - id: D3-APA
+      fit: 'Closest fit: it sets which authenticator types the admin relying party accepts.'
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.hypr.com/docs/auth/authInstallCfg/authInstallCfgAppMgmt/auth-install-cfg-app-mgmt-fido2-settings/
       configuration: Authentication owner compares User Verification Mode for Control Center Admin with approval and separately
@@ -122,9 +188,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A Reporting-only token cannot change policy or issue recoveries if stolen.
     basis: Permissions on an application token limit the operations available to a collector.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.hypr.com/docs/auth/authInstallCfg/authInstallCfgAppMgmt/auth-install-cfg-app-mgmt-access-tokens/
       configuration: Application owner compares the complete Permission Type selection for one reporting token with its approved
@@ -139,8 +208,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Comparing a bounded sample with the Audit Trail shows events the collector misses.
     basis: HYPR event names distinguish the activity returned in a relying-party audit sample.
     d3fend: []
+    d3fend_note: None mapped. We found no D3FEND technique for verifying log collection completeness.
+    public_use: []
     monitoring:
       source: https://docs.hypr.com/docs/cc/ccAnalytics/ccAnalyticsAuditTrail/cc-analytics-audit-trail-events-descriptions/
       configuration: Audit owner scopes the existing query by relying party, period and return limit, and records the matching

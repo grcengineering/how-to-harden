@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Bitwarden organization sign-in, assigned collections and Teams or Enterprise event history.
 caveats:
 - Enterprise policies and SSO require Enterprise entitlement. Organization vault access, client decryption and individual
@@ -5,60 +7,100 @@ caveats:
 - For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome
   supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable.
 zones: [People, Organization, Vault]
+zone_styles:
+  People: external
+  Organization: tenant
+  Vault: tenant
 nodes:
   actor:
     label: Unapproved user
+    sub: Stolen or stale login
     kind: actor
     zone: People
   login:
     label: Organization sign-in
+    sub: Password, 2FA or SSO
     kind: entry
     zone: Organization
   member:
     label: Member session
+    sub: Org member identity
     kind: identity
     zone: Organization
   collection:
     label: Collection grants
+    sub: Groups, direct grants
     kind: boundary
     zone: Vault
   items:
     label: Shared items
+    sub: Passwords, keys, notes
     kind: asset
     zone: Vault
 edges:
-  actor-login: [actor, login]
-  login-member: [login, member]
-  member-collection: [member, collection]
-  collection-items: [collection, items]
-  actor-member: [actor, member]
+  actor-login: [actor, login, signs in]
+  login-member: [login, member, opens session]
+  member-collection: [member, collection, is granted]
+  collection-items: [collection, items, unlocks]
+  actor-member: [actor, member, uses member]
 threats:
   t1:
     title: Unmanaged organization sign-in
     impact: A member identity can reach shared items outside the required authentication policy.
+    description: A stolen master password works on a sign-in path without a second factor or the IdP's MFA, and opens every
+      collection the member can reach.
     target: items
+    marker: login
     path: [actor-login, login-member, member-collection, collection-items]
+    stride: [Spoofing]
     attack:
+    - id: T1110.004
+      tactic: Credential Access
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1555.005
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A shared vault holds credentials for many other systems, so one login unlocks a lot.
+      weakness: Sign-in paths that accept a password alone, or SSO without verified IdP MFA.
+      attack_path: Sign in with a phished or reused password and open the member's collections.
+      impact: Shared credentials exposed and reused against other services.
+    incidents: []
   t2:
     title: Excess collection access
     impact: An otherwise approved member can use items outside the collections needed for the assignment.
+    description: A member or group keeps grants to collections outside their duties, so one compromised or careless member
+      reaches unrelated credentials.
     target: items
+    marker: collection
     path: [actor-member, member-collection, collection-items]
+    stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1213
       tactic: Collection
+    - id: T1555.005
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers inside a vault collect every credential a member can see.
+      weakness: Broad group grants and forgotten direct grants to collections.
+      attack_path: Use one member session to open collections the member never needed.
+      impact: Credentials for unrelated systems exposed.
+    incidents: []
 controls:
   '1.1':
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Every sign-in path needs a second factor, so a password alone no longer opens the vault.
     basis: Required two-step login or an enforced SSO route with IdP MFA constrains password-only access.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://bitwarden.com/help/policies/
       configuration: The organization administrator records the selected Enterprise policy, enrollment and exception population.
@@ -72,9 +114,12 @@ controls:
     at: [collection]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Purpose-based collections and narrow groups keep each member to the credentials they need.
     basis: Collection grants limit which shared items a member can use or manage.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://bitwarden.com/help/collection-management/
       configuration: The organization administrator compares direct and group collection permissions with the approved assignment.
@@ -88,9 +133,12 @@ controls:
     at: [login]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A tested IdP route is in place before SSO is required, so sign-in follows IdP policy without lockouts.
     basis: Binding the correct IdP before requiring SSO narrows the supported member sign-in route.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://bitwarden.com/help/about-sso/
       configuration: The organization administrator records organization identifier, federation configuration and the require-SSO
@@ -105,8 +153,12 @@ controls:
     at: [member]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Event logs show membership, grant and item access changes for review against approved changes.
     basis: Organization event logs support review of recorded member and collection activity.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+    public_use: []
     monitoring:
       source: https://bitwarden.com/help/event-logs/
       configuration: The organization administrator records the organization, accessible event categories and review interval.

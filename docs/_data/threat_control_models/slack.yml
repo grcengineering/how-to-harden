@@ -1,94 +1,216 @@
+ai_components: true
+sources:
+  vice-ea-2021:
+    title: How Hackers Used Slack to Break into EA Games
+    date: Jun 2021
+    by: Vice
+    url: https://www.vice.com/en/article/how-ea-games-was-hacked-slack
+  register-slack-ai-2024:
+    title: Slack AI can be tricked into leaking data from private channels via prompt injection
+    date: Aug 2024
+    by: The Register, on PromptArmor research
+    url: https://www.theregister.com/2024/08/21/slack_ai_prompt_injection/
 scope: Slack workspace and Enterprise organization identity, app approvals, communications, retained content and audit evidence.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Slack, so no campaign badge shows.
+- Slack AI and agents connected through MCP are drawn inside the app and AI approval part and reach content through content
+  governance. Only the threats on those parts carry ATLAS and PHANTOM-B rows; PHANTOM-B has no ids, so it lists letters with
+  a line on why.
+- PromptArmor's Slack AI finding is shown as reported. Salesforce said it deployed a patch and saw no unauthorized access
+  to customer data.
 - Enterprise admin and Audit Logs surfaces require eligible plans and authorized readers. Each method fixture is bound to
   its independently identified request subject, including POST form arguments for read methods. Remove message content and
   app secrets.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
     label: Outside approved scope
+    sub: Member, partner, app
     kind: actor
     zone: Caller
   boundary-1:
-    label: Member sign-in and session
+    label: Sign-in and session
+    sub: SSO, SCIM, IP, sessions
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Workspace membership
+    sub: Accounts and admin roles
     kind: asset
     zone: Product
   boundary-2:
-    label: Conversation governance
+    label: Content governance
+    sub: Connect, DLP, retention
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Messages and files
+    sub: Channels, DMs, canvases
     kind: asset
     zone: Product
   boundary-3:
-    label: App and AI authorization
+    label: App and AI approval
+    sub: Apps, MCP, AI features
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Delegated workspace data
+    label: Delegated data
+    sub: Read by apps and AI
     kind: asset
     zone: Product
   boundary-4:
-    label: Organization audit reader
+    label: Audit log reader
+    sub: Organization audit log
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Administrative history
+    label: Admin history
+    sub: Who changed what
     kind: asset
     zone: Product
 edges:
-  cross-1: [actor, boundary-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, boundary-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, boundary-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, boundary-4]
-  reach-4: [boundary-4, asset-4]
+  cross-1: [actor, boundary-1, signs in]
+  reach-1: [boundary-1, asset-1, admits]
+  cross-2: [actor, boundary-2, shares content]
+  reach-2: [boundary-2, asset-2, governs]
+  cross-3: [actor, boundary-3, requests access]
+  reach-3: [boundary-3, asset-3, delegates]
+  cross-4: [actor, boundary-4, changes settings]
+  reach-4: [boundary-4, asset-4, records]
 threats:
   t1:
     title: An unmanaged member retains access
     impact: A stale or overprivileged account can read or administer its assigned workspaces.
+    description: A stolen session cookie, a departed member never deprovisioned or an extra workspace admin lets someone read
+      channels and pose as a trusted colleague.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
+    - id: T1539
+      tactic: Credential Access
+    - id: T1550.004
+      tactic: Lateral Movement
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    ai_note: Sign-in, sessions and membership work the same with or without AI features.
+    pasta:
+      threat_analysis: In 2021 attackers bought a stolen Slack cookie for EA and then asked IT for an MFA token.
+      weakness: Long sessions, manual offboarding and access from any network.
+      attack_path: Replay a stolen cookie, then message IT or colleagues as an employee.
+      impact: Internal conversations exposed and a foothold for social engineering.
+    incidents:
+    - source: vice-ea-2021
+      summary: Hackers entered EA's Slack with a stolen cookie bought for $10, then convinced IT support to issue an MFA token
+        and went on to steal source code.
   t2:
     title: Content outlives its approved audience or duration
     impact: Partner access, retention or content-processing permissions can expose protected communications.
+    description: 'Messages and files outlive their audience: a Slack Connect partner keeps access, retention keeps old secrets,
+      or Slack AI answers from channels it should not draw on.'
     target: asset-2
+    marker: boundary-2
     path: [cross-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213.005
+      tactic: Collection
+    - id: T1552.008
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0077
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Text posted in a public channel can steer what Slack AI answers.
+    - letter: M
+      why: AI search reaches public channels a user never joined unless restricted.
+    pasta:
+      threat_analysis: PromptArmor showed in 2024 that a public channel message could make Slack AI leak a private channel
+        secret.
+      weakness: Unreviewed partners, unlimited retention and AI access to every channel.
+      attack_path: Plant instructions in a public channel, or keep reading a shared channel after the partnership ends.
+      impact: Secrets and confidential messages exposed outside their audience.
+    incidents:
+    - source: register-slack-ai-2024
+      summary: PromptArmor showed a hidden instruction in a public channel could make Slack AI render a link that sent an
+        API key from a private channel to an attacker. Salesforce patched it.
   t3:
     title: An integration receives unapproved access
     impact: An app or agent can receive workspace data outside its intended grant.
+    description: A member installs an unapproved app, or an AI agent connects through an unlisted MCP server, and its long-lived
+      token reads workspace data beyond what was approved.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, reach-3]
-    attack: []
-    atlas: []
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1671
+      tactic: Persistence
+    atlas:
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: M
+      why: Apps and MCP servers can be connected before anyone reviews them.
+    - letter: O
+      why: Trusting an agent to use only part of what its token allows.
+    pasta:
+      threat_analysis: App and agent tokens read many channels at once and need no further sign-in.
+      weakness: Open app installation, no MCP allowlist and tokens that never rotate.
+      attack_path: Get an app approved or steal its token, then read data through the API.
+      impact: Workspace messages and files pulled out through a trusted integration.
+    incidents: []
   t4:
     title: A privileged change lacks evidence
     impact: Incomplete audit delivery can obscure a changed integration.
+    description: An app approval, a setting change or a new admin happens while audit events are not collected or reviewed,
+      so the change is never tied to a person.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, reach-4]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1671
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    ai_note: Audit collection works the same for every change; no AI behavior is involved.
+    pasta:
+      threat_analysis: Quiet changes to apps and admins are how intruders keep access.
+      weakness: No reader collecting the organization audit log, or nobody reviewing it.
+      attack_path: Approve an app or add an admin while no one watches the audit trail.
+      impact: Persistence that nobody can attribute or reverse in time.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members sign in through the IdP, so its MFA and session policy apply.
     basis: Required SSO channels workforce sign-in through the approved provider.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/
       configuration: 'The responsible administrator reviews SSO mode, domain and owner recovery exceptions. Vendor configuration
@@ -103,8 +225,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Departed members are deactivated as soon as the IdP removes them.
     basis: SCIM deactivation limits continued access for departed members.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: provisioning ties each Slack account to an IdP assignment.'
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/scim-api/
       configuration: The responsible administrator reviews the selected SCIM user active flag against the directory assignment.
@@ -118,9 +245,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Few owners and admins limits who can change workspace settings.
     basis: Restricting workspace administration limits changes outside a member’s duties.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/methods/users.info/
       configuration: The responsible administrator reviews the selected member’s is_admin flag, owner status and assigned
@@ -135,8 +265,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Shorter sessions shorten how long a stolen cookie keeps working.
     basis: Per-user session settings bound continued use of Slack clients.
-    d3fend: []
+    d3fend:
+    - id: D3-WSAM
+      fit: 'Closest fit: session settings bound how long a client session is accepted.'
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/methods/admin.users.session.getSettings/
       configuration: The responsible administrator reviews the selected user’s session duration and desktop quit policy.
@@ -150,9 +285,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Barriers stop designated groups exchanging messages or seeing each other's content.
     basis: Enterprise barriers can restrict communication between designated groups.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/methods/admin.barriers.list/
       configuration: The responsible administrator reviews the named barrier, restricted communication subjects and both group
@@ -167,9 +305,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Connections from outside approved IP ranges are refused, even with a stolen cookie.
     basis: The Enterprise access allowlist restricts covered connections by network origin.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://slack.com/help/articles/55052468755347-Manage-access-to-Slack-with-IP-allowlists
       configuration: The responsible administrator reviews the organization list, enforcement scope and approved network exceptions.
@@ -182,9 +323,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Members cannot install apps an admin has not approved.
     basis: App approval constrains which integrations members may install.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/
       configuration: The responsible administrator reviews the approval requirement and approved apps in the workspace.
@@ -198,8 +342,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Slack Connect is limited to reviewed partner organizations.
     basis: Partner review bounds which organizations share Slack Connect conversations.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: partner policy sets which outside organizations may share channels.'
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/methods/team.externalTeams.list/
       configuration: The responsible administrator reviews the selected external organization’s connection status against
@@ -214,8 +363,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only allowlisted MCP servers can connect agents to the workspace.
     basis: An organization allowlist limits which third-party app MCP servers are approved.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: the allowlist is an access policy for agent connections.'
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/methods/admin.apps.mcp.servers.list/
       configuration: The responsible administrator reviews the approved servers and separately granted tools for each app.
@@ -229,8 +383,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Rotating tokens expire, so a stolen app token stops working.
     basis: Token rotation bounds continued use of access tokens on installations that actually rotate.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/methods/apps.manifest.export/
       configuration: The responsible administrator reviews the selected app’s manifest token_rotation_enabled and the inventory
@@ -245,8 +403,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: DLP rules act on messages that match sensitive patterns, such as secrets.
     basis: A DLP action records a decision about content matching an applicable rule.
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+      fit: 'Closest fit: DLP filters message content against rules.'
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/
       configuration: The responsible administrator reviews the enabled DLP rules and covered conversation types.
@@ -260,8 +423,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Messages past the retention window are deleted and no longer exposed.
     basis: Channel retention limits how long ordinary messages remain available.
     d3fend: []
+    d3fend_note: D3FEND has no data retention or deletion technique for application content.
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/methods/admin.conversations.getCustomRetention/
       configuration: The responsible administrator reviews the selected channel’s custom policy and approved duration.
@@ -275,8 +442,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Customer-held keys let the company revoke Slack's ability to decrypt content.
     basis: Customer-controlled key decisions can restrict decryption of protected content.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: 'Closest fit: EKM encrypts stored messages and files under a customer key.'
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/
       configuration: The responsible administrator reviews the EKM entitlement and KMS key policy for the applicable workspace.
@@ -290,8 +462,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only approved members can use each AI feature.
     basis: AI feature permissions limit which members may use a specific capability.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/
       configuration: 'The responsible administrator reviews each feature’s organization permission and exceptions. Vendor
@@ -306,8 +482,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Sensitive channels, canvases and lists are left out of Slack AI answers.
     basis: Conversation and object exclusions restrict AI use of designated sensitive resources.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: an access policy keeps AI away from named resources.'
+    public_use: []
     monitoring:
       source: https://slack.com/help/articles/47421816860947-Restrict-AI-access-to-certain-channels-canvases-and-lists
       configuration: The responsible administrator reviews the actual exclusion for each selected channel, canvas and list.
@@ -320,8 +501,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Audit events tie app approvals and admin changes to a person.
     basis: The organization audit log supports reconciliation of privileged changes.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: administrative changes are reviewed against expected behavior.'
+    public_use: []
     monitoring:
       source: https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/
       configuration: The responsible administrator reviews the authorized audit reader and collection coverage.

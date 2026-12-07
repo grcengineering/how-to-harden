@@ -1,3 +1,5 @@
+ai_components: true
+sources: {}
 scope: Outreach organization, SAML sign-in, SCIM workforce provisioning, governance profiles, installed apps, AI settings
   and communications-retention configuration.
 caveats:
@@ -6,89 +8,169 @@ caveats:
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Outreach, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+- Outreach GenAI and agentic features are drawn inside the application, AI and retention policy part. Only the threat on that
+  part carries ATLAS and PHANTOM-B rows.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or app outside approved Outreach responsibilities
+    label: Out-of-scope identity
+    sub: User, operator or app
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation, provisioning and session duration
+    label: Sign-in and sessions
+    sub: SAML, SCIM, timeout
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Workforce access
+    sub: User sessions
     kind: asset
     zone: Product
   boundary-2:
-    label: Governance profile and administrative permissions
+    label: Profiles and admin
+    sub: Governance, permissions
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Organization operations
+    label: Org operations
+    sub: Settings, safeguards
     kind: asset
     zone: Product
   boundary-3:
-    label: Application, AI and retention policy
+    label: Apps, AI, retention
+    sub: App, GenAI, data policy
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Communications processing boundary
+    label: Communications data
+    sub: Emails, calls, prospects
     kind: asset
     zone: Product
   entry-1:
-    label: Workforce sign-in or existing session
+    label: Sign-in or session
+    sub: IdP or open session
     kind: entry
     zone: Control boundary
   entry-2:
     label: Assigned operator
+    sub: Profile and admin role
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Connected application or enabled feature
+    label: App or AI feature
+    sub: Installed or enabled
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, keeps session]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, changes settings]
+  cross-3: [actor, entry-3, 'connects, enables']
+  reach-3: [boundary-3, asset-3, processes data]
+  apply-1: [entry-1, boundary-1, 'checks IdP, timer']
+  apply-2: [entry-2, boundary-2, applies profile]
+  apply-3: [entry-3, boundary-3, checks policy]
 threats:
   t1:
     title: An identity retains an unintended session
     impact: Access may outlast the approved assignment or session lifetime.
+    description: A user signs in around SSO, keeps a session open long after leaving the desk, or stays active after leaving
+      the company. A stolen or abandoned session then reaches prospect data and sequences.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1550.004
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: Who holds a session is an identity question; no AI feature or model is on its path.
+    pasta:
+      threat_analysis: Sales engagement accounts hold contact data and can send mail at scale in the company name.
+      weakness: Password sign-in left open, long session timers and manual offboarding.
+      attack_path: Reuse a stolen password or session, or an account that was never removed.
+      impact: Prospect data exposure and mail sent as the user.
+    incidents: []
   t2:
     title: An operator gains privileges beyond their duty
     impact: Organization settings or messaging safeguards could be changed.
+    description: An operator holds an admin or broad profile beyond their duty. They can change governance settings or lift
+      email limits and safeguards for the whole organization.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1078.004
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    ai_note: Admin assignment does not depend on an AI feature or model.
+    pasta:
+      threat_analysis: Admin rights in a sending platform control what mail goes out and to whom.
+      weakness: Too many admins and profiles granted broader rights than the job needs.
+      attack_path: Use an over-privileged account to change settings or lift sending safeguards.
+      impact: Org-wide setting changes and mass sending outside policy.
+    incidents: []
   t3:
     title: An integration or feature exceeds its approved handling scope
     impact: Unapproved processing or retention may continue.
+    description: A custom app keeps API access after its owner leaves, or a GenAI or agentic feature processes emails and
+      calls the organization did not approve. Text in a prospect's email can also steer an AI feature that reads it, and retained
+      data outlives the approved period.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
-    atlas: []
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1671
+      tactic: Persistence
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0047
+      tactic: AI Model Access
+    - id: AML.T0051.001
+      tactic: Execution
+    phantom_b:
+    - letter: M
+      why: GenAI features are on across the organization until an admin limits them.
+    - letter: P
+      why: Inbound emails the AI reads are written by people outside the company.
+    - letter: O
+      why: AI drafts and summaries are trusted without a human check.
+    pasta:
+      threat_analysis: Integrations and AI features see every email and call the platform stores.
+      weakness: Unreviewed custom apps, AI on by default and long retention.
+      attack_path: Use a standing app grant or an enabled AI feature to process data beyond its remit.
+      impact: Customer communications processed or kept outside the approved boundary.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through the IdP, so its policy and offboarding apply.
     basis: Outreach provides an organization SSO setting and separately controls identity-provider options.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: it sets SSO as the required sign-in path. D3FEND has no federation technique.'
+    public_use: []
     monitoring:
       source: https://support.outreach.io/support/solutions/articles/159000425308-how-to-turn-on-off-sso
       configuration: 'Identity owner checks the organization SSO switch, provider binding, JIT mode and alternate sign-in
@@ -104,9 +186,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: The IdP requires a second factor, so a password alone cannot open a session.
     basis: Outreach documents that MFA is unavailable directly in the platform; the covered factor policy belongs to the IdP.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://support.outreach.io/support/solutions/articles/159000426279-how-to-configure-password-policies
       configuration: IdP owner reviews factor requirements, exceptions and the application assignment for Outreach.
@@ -119,9 +204,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users removed in the IdP are deactivated in Outreach.
     basis: SCIM manages supported users and Outreach Teams from the assigned identity provider.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.outreach.io/support/solutions/articles/159000426344-outreach-scim-protocol
       configuration: 'Identity operations checks the configured provisioning scope and active state of an independently selected
@@ -137,8 +225,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sessions end after the set duration and the user must sign in again.
     basis: The organization session duration governs when users must reauthenticate.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+      fit: 'Closest fit: the timer ends sessions after the set duration.'
+    public_use: []
     monitoring:
       source: https://support.outreach.io/support/solutions/articles/159000425314-managing-outreach-user-session-logout-timer-duration
       configuration: 'Security owner transcribes the duration into hours for the selected organization and records the applicable
@@ -154,9 +247,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Profiles grant each user only the admin rights their job needs.
     basis: Outreach profiles grant different levels of administrative access.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.outreach.io/support/solutions/articles/159000425461-how-to-add-new-outreach-users-and-assign-user-admin-permissions
       configuration: Governance owner reviews the selected operator's assigned profile against their approved job.
@@ -169,8 +265,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Email limits and safeguards cap what one operator can send or change.
     basis: Outreach documents organization and user email limits and safeguards.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it sets safe organization defaults for sending. D3FEND has no messaging-limit technique.'
+    public_use: []
     monitoring:
       source: https://support.outreach.io/support/solutions/articles/159000426349-how-to-configure-outreach-user-email-limits-and-safeguards
       configuration: Messaging admin reviews configured limits and exceptions for the covered role without message content.
@@ -183,9 +284,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Few users hold Admin, so one takeover reaches less.
     basis: Admin assignment enables broad organization management.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.outreach.io/support/solutions/articles/159000425461-how-to-add-new-outreach-users-and-assign-user-admin-permissions
       configuration: Organization owner reconciles the administrator roster and temporary assignments with approved administrative
@@ -199,8 +303,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Installed apps, their authors and users are reviewed and stale ones removed.
     basis: Outreach lists installed custom applications, their status, authors and authorized users.
-    d3fend: []
+    d3fend:
+    - id: D3-SWI
+      fit: 'Closest fit: reviewing installed apps keeps an inventory of what holds access.'
+    public_use: []
     monitoring:
       source: https://support.outreach.io/support/solutions/articles/159000426055-how-to-manage-user-created-apps-in-outreach
       configuration: Integration owner reviews only metadata for each approved app, its owner, access population and retirement
@@ -214,9 +323,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Unneeded GenAI and agentic features are off, or limited to approved profiles.
     basis: Organization-wide AI access can be turned off and profiles can further limit covered features.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.outreach.io/support/solutions/articles/159000431978-disabling-genai-features
       configuration: 'Feature owner reviews AI features access at the organization, then the applicable profile and MCP settings.
@@ -232,8 +344,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Emails and recordings are deleted after the approved period.
     basis: Outreach provides separate retention settings for email and recordings, with processing delays.
     d3fend: []
+    d3fend_note: D3FEND has no technique for data retention or deletion schedules.
+    public_use: []
     monitoring:
       source: https://support.outreach.io/support/solutions/articles/159000425912-data-retention-at-outreach
       configuration: Privacy owner reviews approved retention periods per medium and the scope of prospect-removal responsibilities.

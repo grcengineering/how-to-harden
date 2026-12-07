@@ -1,116 +1,202 @@
+ai_components: false
+sources: {}
 scope: Netskope tenant administration, inline and API data protection, Client steering and Private Access.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Netskope, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Private Access, inline protection and API data protection have different prerequisites. Policy assignment and successful
   device enrollment each require independent evidence; neither establishes inspection of the entire eligible population.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal or traffic outside an approved policy boundary
+    label: Outside principal
+    sub: User, admin or traffic
     kind: actor
     zone: Caller
   boundary-1:
-    label: Tenant sign-in and privileged settings
+    label: Admin sign-in
+    sub: SSO, lockout, hardening
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Policy administration
+    label: Policy admin
+    sub: Settings and policies
     kind: asset
     zone: Product
   boundary-2:
-    label: Inline or API policy assignment
+    label: Policy assignment
+    sub: Inline and API policy
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Governed cloud data
+    sub: SaaS apps and files
     kind: asset
     zone: Product
   boundary-3:
-    label: Deployment, enrollment and steering scope
+    label: Client steering
+    sub: Deploy, enroll, tamper
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Inspected user traffic
+    label: Inspected traffic
+    sub: Managed users' web use
     kind: asset
     zone: Product
   boundary-4:
-    label: Client re-authentication and Publisher boundary
+    label: Private Access
+    sub: Re-auth, Publishers
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Private application access
+    label: Private apps
+    sub: Internal app segments
     kind: asset
     zone: Product
   entry-1:
-    label: Administrator session
+    label: Admin session
+    sub: Console sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Cloud application activity
+    label: Cloud app activity
+    sub: Uploads, shares, posts
     kind: entry
     zone: Control boundary
   entry-3:
     label: Managed client
+    sub: Endpoint agent
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Private application session
+    label: Private app session
+    sub: ZTNA connection
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, changes]
+  cross-2: [actor, entry-2, uses app]
+  reach-2: [boundary-2, asset-2, moves data]
+  cross-3: [actor, entry-3, runs on device]
+  reach-3: [boundary-3, asset-3, steers]
+  cross-4: [actor, entry-4, connects]
+  reach-4: [boundary-4, asset-4, reaches]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, matched by]
+  apply-3: [entry-3, boundary-3, enrolled by]
+  apply-4: [entry-4, boundary-4, checked by]
 threats:
   t1:
     title: An account reaches administrative settings outside its authority
     impact: Tenant protection settings can change outside the approved process.
+    description: An attacker with a stolen admin password, or an admin acting outside their role, signs in to the console
+      and weakens policies or steering.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Tampering, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110
+      tactic: Credential Access
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One change in a security-service console can switch off protection for every user.
+      weakness: Local admin accounts outside SSO, concurrent sessions and unlimited login attempts.
+      attack_path: Spray or reuse an admin password, sign in and edit policies.
+      impact: Protection silently disabled across the tenant.
+    incidents: []
   t2:
     title: An app or instance falls outside the applicable policy
     impact: Oversight of data movement or malware policy may miss an eligible application.
+    description: A sanctioned or personal app instance, or a file type, falls outside the matching real-time or API policy,
+      so sensitive data or malware moves without inspection.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1567.002
+      tactic: Exfiltration
+    - id: T1105
+      tactic: Command and Control
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Personal instances of approved apps look like normal business traffic.
+      weakness: Policies that miss app instances, run in the wrong order or lack DLP and threat profiles.
+      attack_path: Upload data to a personal instance, or pull a malicious file, through an unmatched app.
+      impact: Data loss or malware infection with no alert.
+    incidents: []
   t3:
     title: An eligible client falls outside steering
     impact: Cloud events can underrepresent the managed population.
+    description: A user disables or uninstalls the Netskope Client, a device never enrolls, or a steering exception sends
+      traffic around the proxy, so activity is neither inspected nor logged.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Turning off the agent is the simplest way around inline inspection.
+      weakness: No tamper protection, broad steering exceptions and incomplete deployment.
+      attack_path: Disable the client or use a bypassed destination, then move data freely.
+      impact: Blind spots in both policy and logs.
+    incidents: []
   t4:
     title: A private segment retains unintended access
     impact: Session or Publisher assumptions can outlast the authorized boundary.
+    description: A Private Access session stays valid long after the user's status changes, or a Publisher with weak SSH settings
+      gives a foothold inside the private segment.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1133
+      tactic: Persistence
+    - id: T1021.004
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Zero-trust access paths lead straight to internal applications.
+      weakness: Long-lived sessions and Publishers on old images with weak SSH defaults.
+      attack_path: Reuse a still-valid session, or reach a Publisher over SSH, then move to private apps.
+      impact: Access to internal applications after it should have ended.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Admin sign-in goes through SSO with MFA, and local admin accounts are kept to break-glass use.
     basis: The hardening guide distinguishes SSO administration and local administrator controls.
     d3fend:
     - id: D3-UAP
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/secure-tenant-configuration-and-hardening/
       configuration: Review privileged role assignments, the SSO route and approved local recovery accounts.
@@ -123,8 +209,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Tenant hardening, such as encrypting client configuration, closes settings an attacker could abuse.
     basis: Initial Client configuration encryption is a specific item in the tenant hardening guidance.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: tenant settings are hardened against the vendor''s baseline.'
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/secure-tenant-configuration-and-hardening/
       configuration: Record the tenant setting for encryption of initial configuration separately from other recommendations.
@@ -140,8 +231,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Concurrent admin logins are refused and repeated failed attempts lock the account.
     basis: Disallowing concurrent admin logins and limiting failed attempts constrain different local sign-in conditions.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/secure-tenant-configuration-and-hardening/
       configuration: Record the setting that disallows concurrent logins. Independently review the failed-attempt limit and
@@ -157,8 +252,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: App visibility shows which apps and instances carry the organization's data.
     basis: Application events can support visibility for mapped activity.
-    d3fend: []
+    d3fend:
+    - id: D3-NTA
+      fit: 'Closest fit: app and instance visibility comes from analysis of steered traffic.'
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/visibility-on-data-movements-to-and-from-cloud-services
       configuration: Review covered traffic sources, eligible subscriptions and approved application reporting scope.
@@ -171,8 +271,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Ordered real-time policies block or coach risky activity on matched apps and instances.
     basis: Real-time policy ordering and match scope affect which action applies.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: inline policies filter user traffic to cloud apps by app, instance and activity.'
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/best-practices-for-real-time-protection-policies
       configuration: Compare the complete ordered list of redacted rule aliases for the approved inline policy boundary. This
@@ -189,9 +294,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: API protection scans data at rest in sanctioned app instances and fixes exposed shares.
     basis: An ongoing API protection policy applies to a defined instance and matching activity. Retroactive coverage has
       different prerequisites.
-    d3fend: []
+    d3fend:
+    - id: D3-FCOA
+      fit: 'Closest fit: the API connection scans files stored in the app.'
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/api-protection-scans
       configuration: Compare the approved, redacted instance aliases assigned to one ongoing policy. Compare the minimized
@@ -208,8 +318,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: DLP profiles define the sensitive content and file types that policies match.
     basis: A DLP profile can use a selected file profile as a match criterion.
-    d3fend: []
+    d3fend:
+    - id: D3-FCR
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/alert-block-upon-detection-of-password-protected-files
       configuration: Review the file profile aliases referenced by a DLP profile using this documented construction. Retain
@@ -226,8 +340,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: DLP profiles attached to inline and API policies block or flag sensitive data.
     basis: Inline policies can use the DLP profile; API-enabled protection has separate assignment and app support. https://docs.netskope.com/en/next-generation-api-data-protection-feature-matrix-per-cloud-app
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/alert-block-upon-detection-of-password-protected-files
       configuration: Compare the profile attachment on one real-time rule. Reconcile API policy scope separately. Compare
@@ -243,8 +361,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Malware scanning blocks or quarantines malicious files moving through matched apps.
     basis: Next Generation API data protection uses a threat protection profile; Classic settings are not interchangeable.
-    d3fend: []
+    d3fend:
+    - id: D3-FA
+    - id: D3-CQ
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/policy-matching-evaluation
       configuration: Review edition, policy channel, target and configured threat profile for each approved app.
@@ -257,8 +380,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Threat protection policies block known malicious and risky destinations for steered traffic.
     basis: Policy evaluation depends on approved traffic scope and ordering.
-    d3fend: []
+    d3fend:
+    - id: D3-URA
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/best-practices-for-real-time-protection-policies
       configuration: Review the disposition, exceptions and precedence for each in-scope threat policy against the change
@@ -272,8 +399,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Steering sends cloud and web traffic through Netskope, with bypass exceptions kept narrow.
     basis: Steering configurations include exceptions that bypass Netskope.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: steering forces outbound traffic through the inspection proxy.'
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/steering-configuration
       configuration: Compare complete approved exception aliases for one assigned steering configuration, omitting destinations.
@@ -289,8 +421,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Deploying the client to every managed device closes gaps in steering.
     basis: Deployment methods depend on identity integration, device platform and management mode.
-    d3fend: []
+    d3fend:
+    - id: D3-AI
+      fit: 'Closest fit: client coverage is reconciled with the managed device inventory.'
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/deploy-the-netskope-client
       configuration: Review the approved deployment method and target cohort in the selected management system.
@@ -303,8 +440,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Tamper protection stops users from disabling or uninstalling the client.
     basis: The Client configuration has separate options for disabling the Client and protecting uninstall.
-    d3fend: []
+    d3fend:
+    - id: D3-SCP
+      fit: 'Closest fit: only admins may disable or uninstall the client.'
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/configure-netskope-client-settings/
       configuration: Compare both selections for the assigned Client profile without reading its password. Compare the minimized
@@ -320,8 +462,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Enrollment tied to IdP identity and device checks keeps the managed population accurate.
     basis: Enrollment modes have different identity and device prerequisites.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: enrollment tokens or IdP sign-in authenticate each client before it is managed.'
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/netskope-client-enrollment-methods
       configuration: Record the documented enrollment method selected for one OS cohort, using the local labels IdP, UPN,
@@ -338,8 +485,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Skope IT events and alerts show activity and client status for review.
     basis: Skope IT records distinct event and alert classes with product-specific coverage and retention.
-    d3fend: []
+    d3fend:
+    - id: D3-NTA
+      fit: 'Closest fit: alerts come from analysis of steered traffic and client events.'
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/about-events
       configuration: Select one licensed event class and organization with a known nonempty interval; retain only a count.
@@ -355,8 +507,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Periodic re-authentication ends Private Access sessions that would otherwise stay valid.
     basis: Private Access Client re-authentication supports a timed interval and an optional shorter grace period.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/use-client-re-authentication
       configuration: Record the Periodic re-authentication for Private App Segments and Grace Period selections on one scoped
@@ -373,8 +529,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Publishers run current images with hardened SSH settings.
     basis: Publisher hardening depends on image revision. Newer prebuilt images changed SSH algorithm defaults.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://docs.netskope.com/en/publisher-configuration-and-hardening
       configuration: Review image revision and approved authentication configuration against the Publisher owner’s baseline.

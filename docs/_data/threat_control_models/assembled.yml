@@ -1,3 +1,5 @@
+ai_components: true
+sources: {}
 scope: Assembled company-wide administration. Support manages mandatory SSO, WorkOS supports directory sync, and external
   client access through the Assembled MCP server is separate from AI-agent MCP connectors.
 caveats:
@@ -6,67 +8,131 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Assembled, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Former workforce user or unapproved integration
+    label: Former user or app
+    sub: Workforce or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: SSO, directory lifecycle and role assignment
+    label: SSO, SCIM, roles
+    sub: IdP, WorkOS sync, roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Company administration
+    label: Company admin
+    sub: Settings, roles, people
     kind: asset
     zone: Product
   boundary-2:
-    label: Company credentials and connection permissions
+    label: Keys and connections
+    sub: API keys, MCP role
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Workforce data and external systems
+    label: Workforce data
+    sub: Schedules, external apps
     kind: asset
     zone: Product
   entry-1:
     label: Workforce account
+    sub: SSO sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Integration or assistant client
+    label: Integration or AI
+    sub: Connector, MCP client
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, 'reads, changes']
+  apply-1: [entry-1, boundary-1, 'checks SSO, role']
+  apply-2: [entry-2, boundary-2, 'checks key, role']
 threats:
   t1:
     title: A workforce account remains usable outside its approved role
     impact: A valid cloud account can retain access or privileged permissions after a role change or departure.
+    description: A user who left or changed roles keeps an active account because suspending them in the IdP did not deactivate
+      Assembled, or keeps a role that can edit roles. They can still change company settings and access.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1098
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    ai_note: This is workforce identity lifecycle; no AI part sits on this path.
+    pasta:
+      threat_analysis: Workforce tools hold staff schedules and personal details and connect to support platforms.
+      weakness: Deprovisioning that depends on a sync nobody verifies, and broad role editors.
+      attack_path: Sign in with a departed user's still-active account or a leftover admin role.
+      impact: Changed company settings and exposure of workforce data.
+    incidents: []
   t2:
     title: A connection retains excessive company or destination access
     impact: An authorized connector or external assistant can retain a broader data or action scope than its owner approved.
+    description: An API key, a stored integration credential or an external AI assistant's MCP access reaches more company
+      data or external systems than approved. MCP access reads all company data available through MCP, whatever other role
+      restrictions say.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1552
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0085.001
+      tactic: Collection
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: An assistant that reads other connected content can be steered into reading or changing Assembled data.
+    - letter: M
+      why: MCP access ignores the role data restrictions that apply in the app.
+    - letter: O
+      why: Read and write MCP access lets an assistant make operational changes without review.
+    pasta:
+      threat_analysis: Integrations and AI assistants carry standing access that works without an interactive sign-in.
+      weakness: Shared or unowned keys, broad stored credentials and MCP access given to wide roles.
+      attack_path: Use a leaked key, a connector's stored credential or a steered assistant to pull or change data.
+      impact: Workforce data leaves Assembled, or connected systems are changed.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: New sign-ins go through the IdP and its phishing-resistant MFA.
     basis: Support-enforced SSO centralizes new authentication for the covered population.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+    - id: D3-APA
+      fit: Closest fit for routing sign-in through one IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/14654026012173-SAML-single-sign-on
       configuration: The owner reviews the company-specific support confirmation of the mandatory SSO cutover alongside IdP
@@ -83,9 +149,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each person holds the least powerful role, and few can change roles.
     basis: Reconciling membership can identify a grant outside approved duties.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/4414692774285-Roles-and-permissions
       configuration: From the complete People management roster assigned the specific privileged role, with people mapped
@@ -103,8 +172,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Verified SCIM deactivation removes accounts the IdP has removed.
     basis: A failed or unfinished sync can delay application of the intended lifecycle changes.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: the synced deactivation disables the Assembled account when the IdP removes the person.'
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/45775797385613-SCIM-provisioning
       configuration: From the Directory sync panel's status and the last completion time derived from its displayed age at
@@ -122,8 +196,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only approved owners create and hold keys, and unapproved keys found in the inventory are removed.
     basis: A key inventory comparison can identify unapproved integration credentials.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+      fit: 'Closest fit: revoking keys that the inventory shows are unapproved.'
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/47949671516813-Custom-integrations
       configuration: From the full Configure Assembled API key list, with each purpose-specific key entry aliased without
@@ -140,8 +219,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each outbound connection has an owner, approved data and minimal external permissions.
     basis: Unexpected integrations expand the external data paths requiring review.
-    d3fend: []
+    d3fend:
+    - id: D3-DEM
+      fit: 'Closest fit: it maps each outbound connection and the data it exchanges.'
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/4414692932109-Third-party-integrations
       configuration: From the company's complete connected third-party integration cards, aliased per connection, retain only
@@ -158,10 +242,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only approved roles can let an external AI assistant read or change Assembled data.
     basis: Constraining the role restricts which external clients can receive company-wide workforce data or make supported
       changes.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/45407559982221-Assembled-MCP-server
       configuration: From the reviewed role's Assembled MCP permission normalized to no access, company-wide read or company-wide
@@ -178,8 +265,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Sync errors and destination access records show an integration behaving unexpectedly.
     basis: A row in error signals failed synchronization that merits owner review.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: sync health and destination access records show unexpected use of an integration credential.'
+    public_use: []
     monitoring:
       source: https://support.assembled.com/hc/en-us/articles/4414692932109-Third-party-integrations
       configuration: From one identified data sync row on its connected integration card, normalized from green or red, retain

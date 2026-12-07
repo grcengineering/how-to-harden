@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Fusion HCM workforce access, integration authorization, retention and audit evidence. Only administrative metadata
   is in scope.
 caveats:
@@ -6,113 +8,192 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Oracle Fusion Cloud HCM, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or integration outside approved workforce-data scope
+    label: Out-of-scope identity
+    sub: User or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation, roles and security profiles
+    label: Sign-in and roles
+    sub: SSO, roles, profiles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: HCM workforce access
+    label: Workforce access
+    sub: People and admin pages
     kind: asset
     zone: Product
   boundary-2:
-    label: OAuth grants and loader authorization
+    label: Integration grants
+    sub: OAuth scope, HDL roles
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: HCM integration operations
+    label: HCM integrations
+    sub: REST, SOAP, HDL loads
     kind: asset
     zone: Product
   boundary-3:
-    label: Storage and removal policy
+    label: Storage and removal
+    sub: Masking, purge policy
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Retained workforce information
+    label: Retained HR data
+    sub: National IDs, records
     kind: asset
     zone: Product
   boundary-4:
-    label: Audit policy and operational review
+    label: Audit and review
+    sub: Audit policy, extracts
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: HCM monitoring history
+    label: Monitoring history
+    sub: Changes, extract runs
     kind: asset
     zone: Product
   entry-1:
     label: Workforce identity
+    sub: Employee or admin
     kind: entry
     zone: Control boundary
   entry-2:
     label: Integration client
+    sub: OAuth client, loader
     kind: entry
     zone: Control boundary
   entry-3:
-    label: HCM data lifecycle
+    label: HR data lifecycle
+    sub: Hire to termination
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Integration or configuration change
+    label: Change or extract run
+    sub: Config, integration
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants people]
+  cross-2: [actor, entry-2, 'calls API, loads']
+  reach-2: [boundary-2, asset-2, runs operations]
+  cross-3: [actor, entry-3, stores records]
+  reach-3: [boundary-3, asset-3, retains]
+  cross-4: [actor, entry-4, 'changes, extracts']
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, checks role]
+  apply-2: [entry-2, boundary-2, checks scope]
+  apply-3: [entry-3, boundary-3, 'masks, purges']
+  apply-4: [entry-4, boundary-4, audits]
 threats:
   t1:
     title: Excess workforce access
     impact: A valid account can reach administrative functions or a wider person population than authorized.
+    description: A user signs in with a password outside the corporate MFA policy, or holds a data role or security profile
+      wider than the job needs. The account then reaches admin pages or records for people it should not see.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: HR systems hold identity, pay and health data for every employee, so any valid login is worth stealing.
+      weakness: Local sign-in outside the IdP, broad data roles and View All People profiles.
+      attack_path: Sign in with a stolen or over-privileged account and browse the person population.
+      impact: Disclosure of workforce personal data and unauthorized HR changes.
+    incidents: []
   t2:
     title: Excess integration authority
     impact: A client or loader role may be authorized for operations outside its intended workload.
+    description: An OAuth client or HCM Data Loader role is granted more resources or business objects than its workload needs.
+      A leaked client credential can then read or bulk-load data far beyond that integration.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1565.001
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration credentials run unattended and often carry broad access.
+      weakness: Wide OAuth scopes and loader roles that can load security-related objects.
+      attack_path: Use a leaked client or loader identity to read or bulk-change HR records.
+      impact: Mass disclosure or tampering of workforce data.
+    incidents: []
   t3:
     title: Information remains exposed or retained
     impact: Sensitive records can remain outside intended storage protection or disposal scope.
+    description: National identifiers stay visible to roles that do not need them, or records of terminated workers stay past
+      the approved retention. A later account compromise or extract exposes them.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Retained personal data increases what any later breach can expose.
+      weakness: Broad reveal privileges and no scheduled removal of eligible records.
+      attack_path: Read retained or unmasked records through a page, report or extract.
+      impact: Disclosure of national identifiers and former employee data.
+    incidents: []
   t4:
     title: Incomplete integration or change visibility
     impact: A supported change or integration run can be omitted from the review population.
+    description: Auditing is off for an HCM object, or an extract or integration run is never reviewed. A data pull or configuration
+      change then happens with no one looking.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1119
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Bulk extracts and integration changes move large amounts of HR data at once.
+      weakness: Audit policy not set for key objects and extract results not reviewed.
+      attack_path: Run an extract or change a setting that is outside the audit and review scope.
+      impact: Undetected data pulls and changes.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through the corporate IdP with MFA, so a password alone is not enough.
     basis: Oracle MFA enforcement for eligible upgraded environments excludes SSO users. Federated sign-ins depend on the
       corporate identity provider.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en-us/iaas/Content/fusion-applications/mfa-enforcement.htm
       configuration: Identify the actual login path, applicable sign-on policy and factor requirement at the responsible IdP.
@@ -126,10 +207,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Data roles pair each job role with only the approved security profiles.
     basis: HCM data roles link a job role to security profiles. An assignment can convey broader functional access than the
       person’s job requires.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/human-resources/faqbs/best-practices-for-data-roles-and-security-profiles.html
       configuration: Capture the HCM data-role aliases assigned to a single approved application identity. Compare the minimized
@@ -145,9 +229,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Person security profiles limit each user to the people they are responsible for.
     basis: Person security profiles can restrict access by responsibility. View All People broadens the person population.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/human-resources/faqbs/best-practices-for-data-roles-and-security-profiles.html
       configuration: Record the person security profile bound to one HCM data role. Record only the profile alias. Compare
@@ -164,10 +251,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: OAuth clients get only the resource scopes their target needs.
     basis: The correct OAuth resource scope depends on the target Fusion or Spectra resource. Application roles still govern
       authorization.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/human-resources/farws/configure_oauth.html
       configuration: Capture assigned resource scope aliases from the authorized confidential client for one intended HCM
@@ -185,9 +275,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Loader roles can load only approved business objects, with security objects kept apart.
     basis: HDL can restrict loadable business objects by role and separately protect security-related objects. HSDL is distinct.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/tutorial-hdl-configure-access/
       configuration: Review the two HDL security parameters for the target environment. Retain their Yes or No values as booleans.
@@ -204,9 +297,14 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only roles with the national identifier privilege can reveal the full value.
     basis: On supported Redwood pages, access to national identifiers depends on View or Manage Person National Identifier.
       This checks one masking-related privilege boundary within the broader encryption requirement.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it limits which roles can reveal national identifiers. D3FEND has no field masking technique.'
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/readiness/hcm/25a/hure-25a/25A-hr-wn-f35916.htm
       configuration: For one job role, project the presence of the documented View and Manage national identifier aggregate
@@ -224,9 +322,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Eligible records of terminated workers are removed under the approved policy.
     basis: Remove Person Information uses a selected policy and population for eligible terminated or cancelled relationships.
       Template selection alone cannot prove removal.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retention or purge of application records.
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/human-resources/fahdl/removing-person-information-explained.html
       configuration: Review the approved template and eligible scope after holds are cleared. From an existing completed process
@@ -245,8 +347,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Selected HCM objects and attributes record who changed what and when.
     basis: Oracle requires application auditing and selected business objects and attributes. Coverage varies by product.
     d3fend: []
+    d3fend_note: D3FEND has no technique for configuring which application changes are audited; its detection techniques analyze
+      events rather than select them.
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/applications-common/26d/facia/set-up-auditing-for-oracle-fusion-applications.html
       configuration: Record whether application auditing is enabled and the selected attribute aliases of one supported HCM
@@ -264,9 +371,14 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Reviewing extract and integration runs surfaces unexpected data pulls.
     basis: An HCM Extracts run has instance-specific results. Those results are one source for operational review; they do
       not enumerate REST, SOAP and HDL activity.
-    d3fend: []
+    d3fend:
+    - id: D3-UDTA
+      fit: 'Closest fit: reviewing extract runs looks for unusual transfers of HR data.'
+    public_use: []
     monitoring:
       source: https://docs.oracle.com/en/cloud/saas/human-resources/faqah/how-do-i-run-extracts-to-view-results.html
       configuration: Review the selected HCM Extracts definition, instance list, interval and approved schedule. Retain only

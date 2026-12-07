@@ -1,162 +1,315 @@
+ai_components: true
+sources: {}
 scope: Ona organization identity, agent policy, environment lifecycle, provider integrations, runner infrastructure and audit.
   Enterprise controls, user settings and external-provider controls are scoped separately.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Ona or Gitpod, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why. Threats with no agent or model on their path
+  say so instead.
 - A policy record does not attest all runner versions, effective session behavior, cloud trust, third-party grants or an operating
   security sensor. The model does not inherit controls from other OpenAI products.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Organization member or delegated automation identity
+    label: Member or automation
+    sub: Person, token or trigger
     kind: actor
     zone: Caller
   boundary-1:
-    label: Membership and delegated authority
+    label: Membership and roles
+    sub: SSO, SCIM, org roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Organization administration
+    label: Org administration
+    sub: Policies, members, roles
     kind: asset
     zone: Product
   boundary-2:
-    label: Agent capability and execution policy
+    label: Agent policy
+    sub: Veto, deny list, MCP
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Authorized work environment
+    label: Agent work
+    sub: Commands, PRs, runs
     kind: asset
     zone: Product
   boundary-3:
-    label: Admission, configuration and lifecycle policy
+    label: Environment policy
+    sub: Ports, lifetime, browser
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Development environment
+    label: Dev environment
+    sub: Container, ports, disks
     kind: asset
     zone: Product
   boundary-4:
-    label: Resource grant and workload trust
+    label: Grants and trust
+    sub: Secrets, OIDC, SCM scope
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Cloud and source resources
+    label: Cloud and source
+    sub: Repos, cloud accounts
     kind: asset
     zone: Product
   boundary-5:
-    label: Deployment and state custody
+    label: State custody
+    sub: Runners, state, clients
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Source code and infrastructure state
+    label: Code and infra state
+    sub: Source, Terraform state
     kind: asset
     zone: Product
   boundary-6:
-    label: Event acquisition and verification
+    label: Event verification
+    sub: Audit stream, HMAC
     kind: boundary
     zone: Control boundary
   asset-6:
     label: Operational evidence
+    sub: Audit log, triggers
     kind: asset
     zone: Product
   entry-1:
-    label: Organization identity
+    label: Org identity
+    sub: OIDC, token, invite
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Agent session or scheduled automation
+    label: Agent session
+    sub: Chat run or automation
     kind: entry
     zone: Control boundary
   entry-3:
     label: Environment request
+    sub: Project or from scratch
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Project identity or integration
+    label: Project integration
+    sub: Secret, SCM, Slack app
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Runner or local client
+    label: Runner or client
+    sub: Runner, Desktop, CLI
     kind: entry
     zone: Control boundary
   entry-6:
-    label: Administrative change or webhook
+    label: Change or webhook
+    sub: Admin edit, Git payload
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  cross-6: [actor, entry-6]
-  reach-6: [boundary-6, asset-6]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
-  apply-6: [entry-6, boundary-6]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, starts agent]
+  reach-2: [boundary-2, asset-2, acts in]
+  cross-3: [actor, entry-3, requests env]
+  reach-3: [boundary-3, asset-3, runs]
+  cross-4: [actor, entry-4, connects]
+  reach-4: [boundary-4, asset-4, reaches]
+  cross-5: [actor, entry-5, hosts work]
+  reach-5: [boundary-5, asset-5, holds]
+  cross-6: [actor, entry-6, sends change]
+  reach-6: [boundary-6, asset-6, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, gated by]
+  apply-3: [entry-3, boundary-3, admitted by]
+  apply-4: [entry-4, boundary-4, scoped by]
+  apply-5: [entry-5, boundary-5, placed by]
+  apply-6: [entry-6, boundary-6, verified by]
 threats:
   t1:
     title: Identity remains authorized beyond its assignment
     impact: An account retains organization or administrative access outside the approved population.
+    description: A departed engineer, an SSO user who was never provisioned or a holder of a leaked invite link or token keeps
+      or gains org membership, sometimes with an admin role. That membership carries agent, environment and source access.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
-    atlas: []
-  t2:
-    title: Agent capabilities exceed their approved remit
-    impact: An automation can exercise resources outside its intended task boundary.
-    target: asset-2
-    path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
-  t3:
-    title: An environment remains exposed beyond its authorized scope
-    impact: Network access, initialization or persistence can outlast the owner's approval.
-    target: asset-3
-    path: [cross-3, apply-3, reach-3]
-    attack: []
-    atlas: []
-  t4:
-    title: A project identity receives excessive authority
-    impact: A provider credential or integration grants access outside its intended project.
-    target: asset-4
-    path: [cross-4, apply-4, reach-4]
-    attack:
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Privilege Escalation
     - id: T1550.001
       tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    ai_note: This threat is about who holds membership and tokens; no agent or model is on its path.
+    pasta:
+      threat_analysis: An Ona member can start agents with source and cloud access, so stale membership is valuable.
+      weakness: SSO is not mandatory, domain auto-admit and invite links stay open and tokens can be indefinite.
+      attack_path: Join through a matching domain or leaked link, or keep using a token or account after leaving.
+      impact: Agent and source access held by someone no longer authorized.
+    incidents: []
+  t2:
+    title: Agent capabilities exceed their approved remit
+    impact: An automation can exercise resources outside its intended task boundary.
+    description: Instructions hidden in a repository, web page, MCP server or automation trigger steer the agent to run shell
+      commands, call SCM APIs or send data out with the org's tools. Broad automations repeat the effect across projects.
+    target: asset-2
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1059.004
+      tactic: Execution
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Repository text, pages and tool output are read as instructions.
+    - letter: M
+      why: MCP, Goal mode and the browser are on unless an admin turns them off.
+    - letter: O
+      why: Automations act on triggers with no human reviewing each step.
+    pasta:
+      threat_analysis: An autonomous agent with a shell and SCM tools is a direct path from untrusted text to action.
+      weakness: Name-based command blocks, all-or-nothing MCP and uncapped automations.
+      attack_path: Plant instructions where the agent reads, then let it run tools or open PRs on its own.
+      impact: Source tampering, destructive commands and data sent out of the environment.
+    incidents: []
+  t3:
+    title: An environment remains exposed beyond its authorized scope
+    impact: Network access, initialization or persistence can outlast the owner's approval.
+    description: An environment publishes a port to the internet, runs a dotfiles bootstrap script from outside review, lets
+      the agent browse attacker pages, or stays restartable long after its task with credentials inside.
+    target: asset-3
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1190
+      tactic: Initial Access
+    - id: T1546.004
+      tactic: Persistence
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Pages the agent browses can carry instructions.
+    - letter: M
+      why: The browser is on by default and dotfiles have no admin off-switch.
+    pasta:
+      threat_analysis: Dev environments hold source, secrets and unfinished services in one place.
+      weakness: Public port levels, auto-run dotfiles, default-on browsing and lifetime limits that only warn.
+      attack_path: Reach a published dev service, poison a dotfiles repo or restart a stale environment.
+      impact: Code execution and credential exposure inside a trusted environment.
+    incidents: []
+  t4:
+    title: A project identity receives excessive authority
+    impact: A provider credential or integration grants access outside its intended project.
+    description: An org-wide secret, a stored long-lived cloud key or an all-repository SCM connection is reachable from every
+      environment and agent. One compromised run then reaches cloud and source far beyond its project.
+    target: asset-4
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1552
+      tactic: Credential Access
+    - id: T1213.003
+      tactic: Collection
+    atlas:
+    - id: AML.T0098
+      tactic: Credential Access
+    - id: AML.T0053
+      tactic: Lateral Movement
+    phantom_b:
+    - letter: M
+      why: Organization secrets are readable by every member's agents with no finer control.
+    pasta:
+      threat_analysis: Agents pull credentials from secrets, so secret scope sets what a hijacked agent can reach.
+      weakness: Org-scoped secrets, standing cloud keys and broad GitHub scopes on the SCM connection.
+      attack_path: Read a broadly scoped secret or token from one environment and use it elsewhere.
+      impact: Cloud account and organization-wide source exposure.
+    incidents: []
   t5:
     title: Sensitive execution state crosses its custody boundary
     impact: Source or configuration can persist on unapproved infrastructure.
+    description: Source and SCM credentials run on shared Ona Cloud infrastructure, runner tokens sit in Terraform state,
+      or stale desktop clients keep local credentials exposed.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    ai_note: Custody of source, state and client credentials does not depend on the agent or model.
+    pasta:
+      threat_analysis: State files and runner tokens are high-value secrets often stored with weak access control.
+      weakness: Sensitive attributes persist in state, and clients and runners are not kept current.
+      attack_path: Read a state file or a stale client's local credentials, then reuse the tokens.
+      impact: Runner and SCM credential disclosure and loss of data residency.
+    incidents: []
   t6:
     title: Operators rely on incomplete or unauthenticated evidence
     impact: A gap in the audit record obscures an administrative change.
+    description: Audit events are not exported or not readable by reviewers, or a webhook payload is trusted without a valid
+      signature, so an admin change or spoofed trigger leaves no reliable record.
     target: asset-6
+    marker: boundary-6
     path: [cross-6, apply-6, reach-6]
-    attack: []
+    stride: [Repudiation, Spoofing]
+    attack:
+    - id: T1565.002
+      tactic: Impact
+    - id: T1078.004
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    ai_note: Audit export and webhook signing work the same whether a person or an agent made the change.
+    pasta:
+      threat_analysis: Without exported events, agent and admin misuse looks like normal work.
+      weakness: No Audit Log Reader assigned, no SIEM stream and webhook secrets that are never rotated.
+      attack_path: Make changes with a valid account, or post a payload to the webhook URL.
+      impact: Undetected misuse and automations started by forged events.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through the IdP, so its MFA and offboarding apply to Ona.
     basis: Domain verification enables discovery of OIDC SSO. Other login providers may remain active.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: OIDC sign-in relies on IdP-issued tokens. D3FEND has no federated single sign-on technique.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/sso/overview.md
       configuration: From the Enterprise Login domains verification inventory for one organization, restricted to confirmed
@@ -172,8 +325,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only SCIM-provisioned users can join, and leavers drop out with the directory.
     basis: The setting restricts membership creation to provisioned users within its documented scope.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: membership follows the directory, so access ends when the account is removed.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/organizations/policies/scim-account-restriction.md
       configuration: From the Enterprise restriction on account creation for an organization with configured SCIM, retain
@@ -190,9 +348,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Delegated roles replace full org admin for most operators.
     basis: Organization roles delegate specific management capabilities to groups.
     d3fend:
     - id: D3-UAP
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/organizations/organization-roles.md
       configuration: From the delegated organization roles assigned to one selected group, retain only assigned_org_roles.
@@ -208,8 +370,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Short-lived, narrowly scoped tokens limit what a leaked token can do and for how long.
     basis: Service accounts and personal access tokens have distinct owners and lifecycles.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+      fit: 'Closest fit: short token lifetimes force regular replacement.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/organizations/service-accounts.md
       configuration: From one explicitly dated service account's recorded expiration date in the service-account list, normalized
@@ -227,8 +394,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Domain auto-admit is off and invite links are reset, so outsiders cannot join.
     basis: Domain-based admission and invitation links are separate entry points.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets the policy for who may join the organization.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/organizations/manage-members.md
       configuration: From the organization's domain-based joining list, excluding domains used only for SSO discovery, retain
@@ -245,8 +417,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Kernel-level policy blocks selected executables by content hash, even when renamed.
     basis: Veto can audit or block specific executable content based on resolved selectors.
-    d3fend: []
+    d3fend:
+    - id: D3-EDL
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/organizations/policies/executable-deny-list.md
       configuration: From the mode for one resolved Veto executable policy rule on one supported runner population, retain
@@ -263,8 +439,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Agent commands that match a deny pattern are refused.
     basis: The agent deny list applies to its documented command surface.
-    d3fend: []
+    d3fend:
+    - id: D3-EDL
+      fit: 'Closest fit: it blocks command patterns the agent issues rather than file hashes.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/command-deny-list.md
       configuration: From the approved command deny list for agent-issued commands with rule definitions mapped to case-local
@@ -281,8 +462,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: With MCP off, repository-defined servers are ignored and external MCP is blocked.
     basis: Organization access policy and the configuration of individual server integrations have distinct scope.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/mcp.md
       configuration: From the organization's agent MCP access policy as shown in agent settings, retain only mcp_access_enabled.
@@ -299,8 +484,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Agents lose PR and issue API tools where not needed, and the model backend is chosen deliberately.
     basis: SCM tool availability can be restricted by group or disabled.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/agents/scm-tools.md
       configuration: From the organization's SCM tool audience selection, retain only scm_tool_access. Replace identities
@@ -317,8 +506,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Caps on automations and concurrent actions bound how far one bad trigger spreads.
     basis: The limit excludes disabled automations and those pending deletion. Admins have separate limits.
     d3fend: []
+    d3fend_note: D3FEND has no technique for quantity or concurrency limits on autonomous jobs.
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/automations/guardrails.md
       configuration: From the Enterprise limit on active automations owned by a non-admin member, retain only per_member_max.
@@ -335,8 +528,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A runtime sensor in every environment can stop malicious processes the agent starts.
     basis: An enabled integration configures sensor deployment to supported environments.
-    d3fend: []
+    d3fend:
+    - id: D3-PA
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/organizations/policies/security-agents.md
       configuration: From the CrowdStrike Falcon integration enabled setting for a supported deployment, excluding tokens
@@ -353,8 +550,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: With Goal mode off, agents no longer run open-ended toward a goal.
     basis: Goal mode is separately configurable from agent availability and model identity.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/agents/codex
       configuration: From the Enterprise organization's Codex Goal mode switch, retain only goal_mode_enabled. Replace identities
@@ -371,8 +572,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Narrow roles on shared automations and a checked executor stop runs under the wrong identity.
     basis: General access grants execution authority across the organization alongside individually assigned roles.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/automations/sharing-automations
       configuration: From the General Access selection on one shared automation, retain only general_access_enabled. Replace
@@ -388,8 +593,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A port admission ceiling stops members publishing a dev service to everyone.
     basis: Effective port access depends on admission, runner capability, organization policy and network controls.
-    d3fend: []
+    d3fend:
+    - id: D3-NAM
+      fit: 'Closest fit: it limits who may reach an environment port.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/integrations/ports.md
       configuration: From the configured admission of one shared port on a runner supporting port authentication, retain only
@@ -406,8 +616,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: With the browser off, the agent cannot read web pages or reach local services through it.
     basis: Organization policy controls availability of the built-in browser.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/organizations/policies/web-browser.md
       configuration: From the Enterprise organization's managed environment web-browser policy, retain only browser_enabled.
@@ -424,8 +638,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Strict lifetime and retention stop stale environments being restarted with their credentials.
     basis: Strict enforcement prevents restarting a noncompliant environment; force-stop is separate.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+      fit: 'Closest fit: it ends environments at a set lifetime, as a timeout ends a session.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/organizations/policies/environment-lifetime.md
       configuration: From the strict-enforcement switch on an organization with a finite maximum environment lifetime, retain
@@ -442,8 +661,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Members start from reviewed project setups instead of blank environments.
     basis: The restriction affects non-admin creation from scratch while other configured creation routes remain available.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it limits environments to reviewed project configurations.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/organizations/policies/environment-creation.md
       configuration: From the organization's blank environment creation restriction, retain only blank_creation_admin_only.
@@ -459,8 +683,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Veto and the deny list can block what a dotfiles bootstrap script tries to run.
     basis: Dotfiles configuration controls which repository supplies personal initialization.
-    d3fend: []
+    d3fend:
+    - id: D3-EDL
+      fit: 'Closest fit: there is no admin switch for dotfiles, so executable blocking is the enforcement point.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/configuration/dotfiles/overview.md
       configuration: From the selected user's configured dotfiles repository, projected to an approved repository alias without
@@ -477,8 +706,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Reviewed prebuilds and retention keep setup-time secrets out of later environments.
     basis: Archived environments and retained storage have lifecycles distinct from a stopped process.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+      fit: 'Closest fit: setup-time credentials are kept out of snapshots later environments inherit.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/environments/archive-auto-delete
       configuration: The owner reviews the runner owner's existing archive, disk and prebuild retention records without disk
@@ -493,9 +727,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Project and user scopes keep a secret out of unrelated environments and agents.
     basis: Ona distinguishes project, personal and organization-scoped secrets.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/configuration/secrets/overview.md
       configuration: From one secret's declared scope from administrative metadata with all names and values removed, retain
@@ -512,8 +749,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Short-lived, claim-scoped cloud credentials replace stored long-lived keys.
     basis: Workload identity depends on the cloud provider accepting a specific issuer, audience and scoped claims.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: the cloud accepts a short-lived token scoped by claims instead of a stored key.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/configuration/oidc.md
       configuration: The owner reviews the cloud owner's reviewed OIDC trust conditions and intended environment identity,
@@ -528,8 +770,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A least-privilege SCM identity caps how many repositories a runner can reach.
     basis: Repository access depends on the runner configuration and provider-side authorization.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/runners/configuring-repository-access.md
       configuration: The owner reviews the runner's configured SCM connection type and the provider owner's independently
@@ -544,8 +790,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Each integration needs org approval and reviewed scopes, and stale grants are removed.
     basis: An installation identifies the provider-side grant associated with an integration.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/integrations/github-pr-mentions
       configuration: From the selected repositories for the GitHub App installation linked to one Ona organization, retain
@@ -562,9 +812,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Fewer people can change project config, so repository-supplied tools and instructions are reviewed.
     basis: Project sharing controls collaboration independently of executable configuration.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/projects/project-sharing
       configuration: From the explicit sharing grants of one project with each principal and role pair represented by a single
@@ -581,8 +834,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Self-hosted runners keep source and SCM credentials in your own VPC.
     basis: Runner placement determines whether environment resources run on customer-managed or Ona Cloud infrastructure.
-    d3fend: []
+    d3fend:
+    - id: D3-NI
+      fit: 'Closest fit: source and credentials stay on infrastructure separated from the shared plane.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/runners/overview.md
       configuration: From one project's approved runner selection classified by its documented deployment type, retain only
@@ -599,8 +857,14 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Encrypted, restricted state and planned rotation limit exposure of runner tokens.
     basis: The provider documentation identifies sensitive state and destructive changes for managed resources.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: 'Closest fit: it encrypts the stored state file.'
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/integrations/terraform-provider
       configuration: The owner reviews the infrastructure owner's records of state storage protections, provider version and
@@ -615,8 +879,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Current clients close known flaws, and local credentials are governed.
     basis: Ona publishes product changes; the operator also owns local client currency and account custody.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://ona.com/docs/changelog
       configuration: The owner reviews the endpoint owner's dated inventory of Ona clients and approved releases with local
@@ -631,8 +899,13 @@ controls:
     at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: Streamed audit events give reviewers a record of admin, agent and Veto activity.
     basis: A scoped audit list supports a retrospective count for the selected class.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: the streamed events feed behavior analysis in the SIEM.'
+    public_use: []
     monitoring:
       source: https://ona.com/docs/api-reference/generated/event/list-audit-logs.md
       configuration: From the complete sanitized audit-log count for one approved event class, organization and closed window
@@ -649,8 +922,12 @@ controls:
     at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: Payloads without a valid HMAC signature are rejected and show as failed deliveries.
     basis: Webhook integrity depends on the receiver verifying the signature for the received event.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://ona.com/docs/ona/automations/webhooks.md
       configuration: The owner reviews the receiver owner's signature-verification configuration, key rotation evidence and

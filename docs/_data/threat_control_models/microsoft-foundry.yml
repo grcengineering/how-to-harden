@@ -1,3 +1,10 @@
+ai_components: true
+sources:
+  ms-storm2139:
+    title: Disrupting a global cybercrime network abusing generative AI
+    date: Feb 2025
+    by: Microsoft On the Issues
+    url: https://blogs.microsoft.com/on-the-issues/2025/02/27/disrupting-cybercrime-abusing-gen-ai/
 scope: Microsoft Foundry account and project resources in an Azure subscription, including the selected agent network deployment.
 caveats:
 - Account-level authentication flags, per-project identity, provisioning roles, inbound private endpoints and agent outbound
@@ -5,68 +12,132 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Microsoft Foundry, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Client or workload outside its authorized project boundary
+    label: Out-of-scope client
+    sub: App, agent or developer
     kind: actor
     zone: Caller
   boundary-1:
-    label: Account identity and project role grants
+    label: Auth and project RBAC
+    sub: Entra auth, local keys
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Foundry service or connected resource
+    label: Models and projects
+    sub: Deployments, connections
     kind: asset
     zone: Product
   boundary-2:
-    label: Managed outbound isolation
+    label: Managed egress
+    sub: Approved outbound rules
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Dependent Azure service
+    sub: Storage, Search, Cosmos
     kind: asset
     zone: Product
   entry-1:
     label: Application client
+    sub: Calls model endpoints
     kind: entry
     zone: Control boundary
   entry-2:
     label: Agent workload
+    sub: Foundry agent runtime
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, calls API]
+  reach-1: [boundary-1, asset-1, invokes model]
+  cross-2: [actor, entry-2, runs agent]
+  reach-2: [boundary-2, asset-2, connects to]
+  apply-1: [entry-1, boundary-1, authenticates]
+  apply-2: [entry-2, boundary-2, checks egress]
 threats:
   t1:
     title: A client keeps an unintended authentication route
     impact: Account authentication and downstream project role assignments have separate enforcement points.
+    description: A client keeps using an API key after the move to Entra ID, or a leaked key is used from outside. Separately,
+      broad project roles let a developer or workload identity manage resources it should only use.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
-    atlas: []
+      tactic: Initial Access
+    - id: T1552.001
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0055
+      tactic: Credential Access
+    - id: AML.T0040
+      tactic: AI Model Access
+    - id: AML.T0034
+      tactic: Impact
+    phantom_b:
+    - letter: M
+      why: Local keys stay valid until disabled and carry no user identity.
+    pasta:
+      threat_analysis: Storm-2139 used exposed customer credentials to reach Azure OpenAI and other AI services, then resold
+        the access, per Microsoft in 2025.
+      weakness: Local key authentication left on after clients move to Entra ID.
+      attack_path: Find a key in code or a public source and call the model endpoint.
+      impact: Model use billed to you, abuse of your deployments, and any data they reach.
+    incidents:
+    - source: ms-storm2139
+      summary: Storm-2139 used customer credentials exposed in public sources to get into generative AI services including
+        Azure OpenAI, change what they could do and resell the access.
   t2:
     title: A workload reaches an unapproved destination
     impact: Inbound private access does not select the managed agent egress mode.
+    description: An agent, steered by injected text or its own tool logic, connects to a host outside the approved list and
+      sends project data there. Public network settings on the account do not limit this outbound traffic.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Text an agent reads can direct it to call an outside host.
+    - letter: M
+      why: Inbound private access is easy to mistake for outbound control.
+    pasta:
+      threat_analysis: Agents that read untrusted content and can reach the internet give injected instructions a way out.
+      weakness: Agent egress left open because only inbound access was restricted.
+      attack_path: Plant instructions in content the agent reads, then have it send data to an outside host.
+      impact: Project and connected-service data leave your environment.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: With local auth off, leaked keys stop working and every call needs an Entra identity.
     basis: Disabling local auth directs integrations toward Entra-based authentication.
     d3fend:
     - id: D3-APA
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth
       configuration: From the Foundry account's explicit DisableLocalAuth control-plane property, retain only disable_local_auth.
@@ -83,9 +154,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Scoped project roles keep developers and agent identities from managing resources they only need to use.
     basis: Project grants can limit which developers or workload identities can manage resources.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry
       configuration: From one Azure RBAC assignment's role and principal aliases at the independently identified project scope,
@@ -102,9 +176,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Approved-only egress blocks agent connections to hosts outside the allowed list.
     basis: Approved-only mode narrows eligible agent egress destinations.
     d3fend:
     - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/azure/foundry/how-to/managed-virtual-network
       configuration: From the account managed network child resource's configured outbound isolation mode, retain only outbound_mode.

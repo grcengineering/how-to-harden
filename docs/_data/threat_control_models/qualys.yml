@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Qualys platform identity and VM/VMDR administration, Cloud Agent, Policy Audit or SCA and separately licensed connector
   and job approval surfaces.
 caveats:
@@ -6,111 +8,197 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Qualys, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Account or asset beyond the approved subscription boundary
+    label: Account or asset
+    sub: Beyond the subscription
     kind: actor
     zone: Caller
   boundary-1:
-    label: Sign-in, access restriction and role boundaries
+    label: Sign-in and roles
+    sub: SAML, MFA, IP, roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Subscription administration
+    label: Subscription admin
+    sub: Users, settings, data
     kind: asset
     zone: Product
   boundary-2:
-    label: Credential reference, option and agent assignment
+    label: Scan configuration
+    sub: Credentials, options
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Assessment coverage
+    sub: Scans, agent results
     kind: asset
     zone: Product
   boundary-3:
-    label: Technology and edition eligibility
+    label: Benchmark eligibility
+    sub: Technology, edition
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Configuration assurance
+    label: Config assurance
+    sub: CIS, STIG results
     kind: asset
     zone: Product
   boundary-4:
-    label: Discovery, cloud grant and job approval scope
+    label: Discovery and jobs
+    sub: Connectors, approvals
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Asset and remediation governance
+    label: Asset governance
+    sub: Inventory, remediation
     kind: asset
     zone: Product
   entry-1:
-    label: Interactive or API identity
+    label: User or API identity
+    sub: Console or JWT login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Assessment configuration
+    label: Assessment setup
+    sub: Profiles, credentials
     kind: entry
     zone: Control boundary
   entry-3:
     label: Benchmark assignment
+    sub: Policy to targets
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Asset or change registration
+    label: Asset or change
+    sub: Connector, job, host
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, configures]
+  reach-2: [boundary-2, asset-2, assesses]
+  cross-3: [actor, entry-3, assigns policy]
+  reach-3: [boundary-3, asset-3, reports]
+  cross-4: [actor, entry-4, registers]
+  reach-4: [boundary-4, asset-4, governs]
+  apply-1: [entry-1, boundary-1, 'checks SSO, role']
+  apply-2: [entry-2, boundary-2, applies profile]
+  apply-3: [entry-3, boundary-3, checks fit]
+  apply-4: [entry-4, boundary-4, checks scope]
 threats:
   t1:
     title: A principal obtains unintended administrative reach
     impact: Subscription records or settings can be exposed outside the approved role.
+    description: An attacker with a stolen password, an unbound API External ID or an over-broad role reaches the Qualys subscription.
+      They can read every vulnerability finding, change scans or manage users.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A vulnerability platform holds a ranked list of every weakness in the estate.
+      weakness: Local logins, roles broader than duties and API identities nobody owns.
+      attack_path: Sign in or call the API as a user with admin reach and pull findings or change settings.
+      impact: An attacker's map of exploitable hosts, and tampered scanning.
+    incidents: []
   t2:
     title: A configured assessment misses part of its scope
     impact: Administrators can mistake an incomplete population for complete coverage.
+    description: Scan credentials, option profiles or Cloud Agent assignments leave part of the intended population unassessed,
+      so a scan reports success on fewer hosts or checks than planned. Stored scan credentials can also be misused if handled
+      outside the vault.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
+    - id: T1555
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Gaps in scanning hide the hosts an attacker would pick first.
+      weakness: Unauthenticated scans, narrow option profiles and agents left pending.
+      attack_path: Change or exploit scan settings so vulnerable hosts are skipped.
+      impact: Unseen vulnerabilities on hosts believed covered.
+    incidents: []
   t3:
     title: A compliance report uses an inapplicable baseline
     impact: Exceptions or unassessed technologies can be concealed by a favorable summary.
+    description: A CIS or STIG report is built from a policy that does not match the technology, version or licensed module
+      of the targets. Exceptions and unassessed controls disappear behind a passing score.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Compliance scores drive audit sign-off, so a wrong baseline hides real gaps.
+      weakness: Policies assigned without checking technology and edition fit.
+      attack_path: Assess hosts against an inapplicable or edited baseline and report the score.
+      impact: Misconfigured hosts reported as compliant.
+    incidents: []
   t4:
     title: An asset or change is attributed to the wrong scope
     impact: Owners can overlook uncovered assets or unapproved changes.
+    description: A cloud connector, discovery map or remediation job is scoped wrongly. Hosts are missed or attributed to
+      the wrong owner, or a patch job runs on systems without approval.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1072
+      tactic: Execution
+    - id: T1199
+      tactic: Initial Access
+    - id: T1580
+      tactic: Discovery
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Connectors and remediation jobs give the platform reach into cloud accounts and hosts.
+      weakness: Broad connector roles, unreviewed discovery and jobs with no approval step.
+      attack_path: Use a broad connector role or an unapproved job to reach or change systems.
+      impact: Unmanaged assets, or changes pushed outside change control.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users sign in through the IdP, so its MFA and offboarding apply.
     basis: Qualys distinguishes subscription SAML enablement and user-level SAML selection.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: Closest fit for routing sign-in through one IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/vm/latest/knowledgebase/saml_2.htm
       configuration: Review SAML selection for an eligible administrative user, separately identifying local or API routes.
@@ -126,9 +214,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A stolen password alone no longer opens an enrolled account.
     basis: VM documents subscription-wide Symantec VIP and individual user enrollment.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/vm/latest/user_accounts/vip/about_vip.htm
       configuration: Review the subscription requirement for this supported native factor; classify federated users separately.
@@ -144,9 +235,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each user holds only the role and extended permissions their duties need.
     basis: Built-in roles and extended per-user permissions govern VM, PA and SCA functions.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/vm/latest/user_accounts/setting_user_permissions.htm
       configuration: Compare the role and approved extended-permission aliases for one user within this role model. Compare
@@ -162,9 +256,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Logins from outside the approved address ranges are refused.
     basis: Restricted Access can limit connections to specified source addresses.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/vm/latest/setup/win_security.htm
       configuration: Review whether restricted access is selected and reconcile allowed ranges independently without retaining
@@ -181,8 +278,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each API External ID has an owner and is revoked when no longer needed.
     basis: API External ID is a case-sensitive user-to-external-identity binding distinct from the interactive External ID.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: the External ID enables JWT-based API sign-in for one user.'
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/vmdr/latest/user_accounts/win_user.htm
       configuration: Compare one API External ID binding with an independently approved case-sensitive alias map; do not retain
@@ -199,8 +301,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: Account actions are logged and exported, so misuse of a login can be spotted.
     basis: The user Activity Log records account actions. Detection-content changes are recorded on a different surface. https://docs.qualys.com/en/vm/latest/knowledgebase/win_vulnerability_information.htm
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/vm/latest/activity_log/activity_log.htm
       configuration: Select one administrative event class and complete window; retain only its count. Compare the minimized
@@ -216,8 +323,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Scan credentials sit in a vault and are referenced, not stored in Qualys.
     basis: Vault-backed authentication records reference a separate secret-management boundary.
-    d3fend: []
+    d3fend:
+    - id: D3-CH
+      fit: 'Closest fit: it moves scan secrets into a managed vault.'
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/vm/latest/authentication/vaults/how_to_use_vaults.htm
       configuration: Review the approved vault reference for one authentication record using a stable alias; never collect
@@ -234,8 +346,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Option profiles cover the intended ports and checks.
     basis: An option profile selects assessment coverage and performance parameters.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/vmdr/latest/option_profiles/op_scan_tab.htm
       configuration: Capture the option to close findings for hosts not found alive, where the subscription exposes this setting.
@@ -253,8 +369,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Agents get the intended profile, and pending assignments are followed up.
     basis: An agent profile assignment can remain pending until downloaded.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+      fit: 'Closest fit: agents enumerate host vulnerabilities once their profile applies.'
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/ca/2.8.0/profiles/assign_profiles.htm
       configuration: Review the assigned profile alias for the approved agent cohort. Compare the minimized capture with a
@@ -270,8 +391,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: CIS policies match each target's technology and revision.
     basis: Library policies identify technologies and revisions. A CIS selection also depends on the licensed module. https://docs.qualys.com/en/vmdr/latest/module_sca/csa_cis_policies.htm
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: it collects host configuration for comparison with a baseline.'
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/pa/latest/policies/import_policy_library.htm
       configuration: Compare approved benchmark and technology-revision pair aliases with the selected CIS policy. Compare
@@ -287,8 +413,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: STIG reports use the STIG that applies to each target.
     basis: STIG reports depend on the applicable STIG policy and targeted technology.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: it collects host configuration for comparison with a baseline.'
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/pa/latest/report/stig_based_reports.htm
       configuration: Compare the complete set of DISA STIG policy aliases selected for this report definition, retaining benchmark
@@ -306,8 +437,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: SCA assessments run only where their scope and technology prerequisites hold.
     basis: SCA supports selected CIS policies with scope and technology prerequisites.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: it collects host configuration for comparison with a baseline.'
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/vmdr/latest/module_sca/csa_cis_policies.htm
       configuration: Capture whether one required SCA policy control is active in this technology and revision. Track any
@@ -324,8 +460,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Map results are compared with approved hosts, so unknown assets show up.
     basis: Approved hosts in a domain can be compared to saved map results; approved lists are user-specific.
-    d3fend: []
+    d3fend:
+    - id: D3-NNI
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/vm/latest/domain_assets/win_approved_hosts.htm
       configuration: Review the approved host aliases for one domain and one reviewer identity, without addresses. Compare
@@ -341,9 +481,14 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Connector roles stay read-only and scoped to the approved accounts.
     basis: AWS connector access depends on base and member-account roles. Organization connectors have additional discovery
       reach.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it limits the cloud role the connector assumes.'
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/cloudview/latest/mergedProjects/Connectors/aws/connector_aws.htm
       configuration: Review one connector type, its trusted account pair and approved read authority without storing cloud
@@ -357,8 +502,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Supported remediation jobs wait for an approver before they run.
     basis: Qualys TruRisk Eliminate documents an optional job approval workflow for supported job types.
     d3fend: []
+    d3fend_note: D3FEND has no technique for approving changes before they run.
+    public_use: []
     monitoring:
       source: https://docs.qualys.com/en/pm/latest/job_approval/job_approval_overview.htm
       configuration: Capture the workflow setting for the licensed module and review approver roles separately. Compare the

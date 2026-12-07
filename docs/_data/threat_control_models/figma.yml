@@ -1,110 +1,207 @@
+ai_components: false
+sources: {}
 scope: Figma organization sign-in, roles, managed networks, design-file sharing and Enterprise activity records.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Figma, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. Figma AI appears here only as a content-training setting on design material;
+  no AI part sits on a threat path, so both show as not applicable.
 - Activity fixtures compare a separately identified change or decision with a single Enterprise organization event. They establish
   the observed action only. File content, event actor details and client IPs are excluded.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
     label: Outside approved scope
+    sub: User, token or network
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization identity policy
+    label: Org identity policy
+    sub: SAML, 2FA, SCIM, timeout
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Design workspace
+    sub: Org files and teams
     kind: asset
     zone: Product
   boundary-2:
-    label: Project and administrative grants
+    label: Project and admin grants
+    sub: Roles, personal tokens
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Design permissions
+    sub: Who edits, administers
     kind: asset
     zone: Product
   boundary-3:
     label: Network boundary
+    sub: Inbound and egress rules
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Organization session
+    sub: Access by origin
     kind: asset
     zone: Product
   boundary-4:
     label: File and AI governance
+    sub: Links, export, training
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Design material
+    sub: Files, exports, assets
     kind: asset
     zone: Product
   boundary-5:
-    label: Organization activity log
+    label: Org activity log
+    sub: Enterprise events
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Export evidence
+    sub: Reconciled exports
     kind: asset
     zone: Product
 edges:
-  cross-1: [actor, boundary-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, boundary-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, boundary-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, boundary-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, boundary-5]
-  reach-5: [boundary-5, asset-5]
+  cross-1: [actor, boundary-1, signs in]
+  reach-1: [boundary-1, asset-1, opens workspace]
+  cross-2: [actor, boundary-2, uses role]
+  reach-2: [boundary-2, asset-2, changes grants]
+  cross-3: [actor, boundary-3, connects from]
+  reach-3: [boundary-3, asset-3, allows session]
+  cross-4: [actor, boundary-4, 'shares, exports']
+  reach-4: [boundary-4, asset-4, releases]
+  cross-5: [actor, boundary-5, exports file]
+  reach-5: [boundary-5, asset-5, records]
 threats:
   t1:
     title: Workforce access outlives identity approval
     impact: A user session or unmanaged domain can retain access to organization designs.
+    description: A former employee's session stays open, a user signs in on an unmanaged domain, or a password-only login
+      is taken over. That session keeps reaching organization designs.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1550.004
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Design files show unreleased products, often before anything else about a launch.
+      weakness: SAML not required, 2FA optional, and no deprovisioning or idle timeout.
+      attack_path: Keep using a session or login that the IdP no longer approves.
+      impact: Unreleased designs read or copied after access should have ended.
+    incidents: []
   t2:
     title: A role or token exceeds the approved assignment
     impact: A delegated identity can change projects or policies outside its assigned duties.
+    description: A member holds an org admin or broad project role beyond their duties, or a personal access token keeps working
+      after its purpose ends. That identity can change project permissions or organization policies.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Org admins can loosen sharing, export and sign-in policy for every file.
+      weakness: Too many org admins, broad project edit rights and personal tokens nobody revokes.
+      attack_path: Use an over-privileged role or a forgotten token to change grants or policies.
+      impact: Organization policy weakened and design access widened.
+    incidents: []
   t3:
     title: Network policy admits the wrong origin or organization
     impact: A network exception can expose internal designs or allow external workspaces from a managed network.
+    description: An allowlist admits the wrong network, or the corporate network lets staff use personal or outside Figma
+      accounts. Internal designs can then leave through an unmanaged account or be opened from an unapproved origin.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, reach-3]
-    attack: []
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Personal accounts on the corporate network are an easy path to copy designs out.
+      weakness: No network access restriction, or an inbound allowlist with broad ranges.
+      attack_path: Sign in from an unapproved network, or copy files into a personal workspace.
+      impact: Designs leave organization control without a policy check.
+    incidents: []
   t4:
     title: Design material crosses its approved audience
     impact: File links, exports or training choices can extend use of design assets beyond their intended recipients.
+    description: A link open to anyone, an export by a viewer, a lingering external team member or a training opt-in puts
+      design material in front of people, or into uses, that were never approved.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, reach-4]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A forwarded link or an exported file escapes every later permission change.
+      weakness: Open link audiences, exports allowed for viewers and stale external team members.
+      attack_path: Open a forwarded link or export the file, then keep the copy.
+      impact: Designs disclosed or reused outside the intended audience.
+    incidents: []
   t5:
     title: An export cannot be reconstructed
     impact: A missing event can prevent investigation of a known file export.
+    description: A file export happens but no matching event is found in the organization activity log, so reviewers can't
+      tell who exported what.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, reach-5]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Exports are how designs leave, so an investigation starts from the export record.
+      weakness: Activity log not collected or not reconciled with known exports.
+      attack_path: Export files while nobody reconciles the activity log.
+      impact: A leak that can't be traced to an account.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Required SAML routes workforce sign-in through the IdP.
     basis: Required organization SAML makes the IdP a boundary for workforce sign-in.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles the required SSO mode and recovery exceptions with the approved scope.
@@ -121,9 +218,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A required second factor stops a stolen password alone from signing in.
     basis: Requiring a second factor reduces dependence on the local account password.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles the required-factor setting and local-account exceptions with the approved
@@ -140,8 +240,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Deprovisioning removes users from the organization when the IdP does.
     basis: Deprovisioning removes a directory-managed user’s organization assignment.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: deprovisioning takes a departed user''s organization access out of service.'
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles the IdP assignment and Figma lifecycle mapping with the approved scope.
@@ -157,8 +262,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: An idle timeout ends unattended sessions.
     basis: An idle timeout bounds how long an unattended covered session persists.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+      fit: 'Closest fit: the timeout ends sessions after a set idle period.'
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles the organization idle period and its applicable client scope with the
@@ -175,9 +285,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Project permissions keep edit rights with the people who need them.
     basis: Project permissions restrict who may edit designs in that project.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles the assigned project role and inherited team membership with the approved
@@ -194,9 +307,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Fewer org admins means fewer accounts that can change organization settings.
     basis: Org roles determine who may change organization settings.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles administrative roles and the authorities delegated to each assignee
@@ -213,8 +329,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Personal and outside Figma accounts are blocked on the corporate network.
     basis: Network access restrictions constrain access to personal Figma accounts from corporate networks.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: the restriction applies on corporate egress to Figma traffic for accounts outside the organization.'
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles corporate egress ranges and the approved Figma organizations reachable
@@ -231,9 +352,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Organization access is admitted only from approved IP ranges.
     basis: The inbound allowlist constrains where users can access the organization.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles inbound ranges, exceptions and applicable organization settings with
@@ -250,8 +374,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Turning off content training keeps organization designs out of model training.
     basis: Disabling content training limits the approved use of organizational designs for training.
     d3fend: []
+    d3fend_note: D3FEND has no technique for a vendor's data-use or model-training setting.
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles the training preference separately from availability of AI features
@@ -268,8 +396,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Revoking a personal token ends that token's delegated access.
     basis: Revoking a personal token ends that grant’s continued delegated access.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles permitted token lifetime, owner, expiry and revocation approvals without
@@ -286,9 +418,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Restricting the link audience keeps file links to the people chosen.
     basis: The explicit link audience limits who can follow the design file link.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/file-endpoints/
       configuration: The organization owner reconciles one file’s linkAccess and its parent project when inherited with the
@@ -304,8 +439,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Removing external team members ends access they inherited from the team.
     basis: Removing an external team member reduces access inherited from that team.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: removing the member takes away permissions inherited from the team.'
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles the external collaborator roster and the teams each guest may enter
@@ -322,8 +462,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Export controls stop covered audiences from downloading copies.
     basis: File export controls constrain copying by the audiences to which the policy applies.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: export is restricted by access policy for the covered audiences. D3FEND has no copy-prevention technique.'
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles the export setting for the affected file audience with the approved
@@ -340,8 +485,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: A recorded export event can be matched to the approved file activity.
     basis: A recorded export gives reviewers an event to reconcile with the approved file activity.
-    d3fend: []
+    d3fend:
+    - id: D3-UDTA
+      fit: 'Closest fit: reviewing export events examines data users moved out of the workspace.'
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles organization log entitlement, reader scope and collector window with
@@ -358,9 +508,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Mapping each managed domain to its IdP keeps sensitive users on the right sign-in route.
     basis: Governance+ can assign different identity providers to managed domains. A domain-to-provider mapping helps constrain
       the login route for a sensitive population.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: the domain-to-IdP mapping is an access policy on the login route.'
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization admin reviews Governance+ entitlement and domain mappings for each approved IdP. Review
@@ -377,8 +532,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Domain verification proves the ownership that identity and capture policies rely on.
     basis: Domain verification establishes ownership used by organization identity and capture policies.
     d3fend: []
+    d3fend_note: D3FEND has no technique for proving ownership of an email domain.
+    public_use: []
     monitoring:
       source: https://developers.figma.com/docs/rest-api/activity-logs-action-types/
       configuration: The organization owner reconciles verified domains, capture policy and IdP mapping with the approved

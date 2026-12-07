@@ -1,91 +1,156 @@
+ai_components: false
+sources: {}
 scope: Google Workspace Chat app permissions, space boundaries, retention and moderation.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Google Chat, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - A Cloud Identity policy observation needs an authorized policy reader and an explicit customer and OU. Confirm inherited
   policies and edition separately. Current native setting names take precedence over older examples in the guide.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member or integration beyond its approved sharing boundary
+    label: Member or Chat app
+    sub: Outside sharing boundary
     kind: actor
     zone: Caller
   boundary-1:
-    label: Installation and sharing restrictions
+    label: Apps and sharing rules
+    sub: Allowlist, external, DLP
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Conversation boundary
+    label: Conversations
+    sub: Spaces, DMs, files
     kind: asset
     zone: Product
   boundary-2:
-    label: History, deletion and archiving rules
+    label: Retention rules
+    sub: History, Vault, archive
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Retained conversation records
+    label: Retained records
+    sub: Messages and files
     kind: asset
     zone: Product
   boundary-3:
-    label: Detection, reporting and moderator authority
+    label: Reports and moderators
+    sub: Reporting, audit, roles
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Response queue
+    sub: Reports for review
     kind: asset
     zone: Product
   entry-1:
-    label: Chat app or external participant
+    label: App or outsider
+    sub: Chat app, external user
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Conversation lifecycle
+    label: Message lifecycle
+    sub: History, deletion
     kind: entry
     zone: Control boundary
   entry-3:
     label: Content incident
+    sub: Abuse or leak report
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, joins or installs]
+  reach-1: [boundary-1, asset-1, reads]
+  cross-2: [actor, entry-2, posts and deletes]
+  reach-2: [boundary-2, asset-2, keeps]
+  cross-3: [actor, entry-3, reports]
+  reach-3: [boundary-3, asset-3, queues]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, governed by]
+  apply-3: [entry-3, boundary-3, routed by]
 threats:
   t1:
     title: An unintended participant or app receives access
     impact: Workspace information can reach an unapproved audience.
+    description: An unapproved Chat app, a webhook or an external user is added to a space and reads messages and files meant
+      for staff.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
-    attack: []
+    stride: [Information disclosure, Spoofing]
+    attack:
+    - id: T1213.005
+      tactic: Collection
+    - id: T1671
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Chat carries quick decisions, links and secrets people would never email.
+      weakness: Open app installs, external spaces and open default space access.
+      attack_path: Get an app installed or join an external space, then read what's posted.
+      impact: Internal discussions and files exposed outside the company.
+    incidents: []
   t2:
     title: Conversation retention exceeds or falls short of approval
     impact: Records may disappear early or remain accessible past their intended lifetime.
+    description: Users turn history off or delete messages, or auto-deletion removes them before holds apply, so records needed
+      for legal or incident review are gone. Elsewhere data is kept far past policy.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Repudiation, Information disclosure]
+    attack:
+    - id: T1070
+      tactic: Stealth
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Insiders and attackers delete chats to hide what they said or shared.
+      weakness: History, deletion and Vault settings that conflict or differ by conversation type.
+      attack_path: Delete messages, or let them expire, before review or legal hold.
+      impact: Lost evidence, or data kept past what policy allows.
+    incidents: []
   t3:
     title: An incident falls outside review
     impact: Reports may lack an authorized reviewer or a covered detection signal.
+    description: Phishing or a data leak is reported in a conversation type that doesn't support reporting, or no moderator
+      is assigned, so nobody acts on it.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1566.003
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Phishing and abuse in chat spread fast when nobody triages reports.
+      weakness: Reporting gaps by conversation type, and no delegated moderators.
+      attack_path: Post phishing or abusive content where reports are missed.
+      impact: Harm and leaks continue without a response.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only allowlisted Chat apps and approved webhooks can join conversations.
     basis: Chat app installation and incoming webhooks have separate controls.
-    d3fend: []
+    d3fend:
+    - id: D3-EAL
+      fit: 'Closest fit: an allowlist decides which Chat apps can run in the domain.'
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
       configuration: 'Workspace owner reviews the webhook switch, app installation policy and approved Marketplace apps. Vendor
@@ -104,8 +169,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Turning off or limiting external chat keeps outsiders out of new conversations.
     basis: External chat and external spaces have distinct trust boundaries.
-    d3fend: []
+    d3fend:
+    - id: D3-DTP
+      fit: 'Closest fit: it sets which outside domains users may chat with.'
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
       configuration: 'Chat owner reviews external chat permission, trusted-domain exceptions and separate space restrictions.
@@ -124,8 +194,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: File sharing limits stop files going to external chats.
     basis: External and internal file sharing have separate options.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets policy on who can receive files in Chat.'
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
       configuration: 'Chat owner records the external file-sharing enum and the internal policy separately. Vendor configuration
@@ -143,8 +218,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Locked history settings keep messages available for review and legal hold.
     basis: User modification, default history, space history and Vault retention operate independently.
     d3fend: []
+    d3fend_note: None mapped. We found no D3FEND technique for data retention or deletion.
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
       configuration: 'Records owner checks history default, user override, space history and Vault scope. Vendor configuration
@@ -163,8 +242,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Auto-deletion removes messages after the approved period, and no sooner.
     basis: Chat auto-deletion scope differs by conversation type. Only the direct-message interval supports OU-specific configuration.
     d3fend: []
+    d3fend_note: None mapped. We found no D3FEND technique for data retention or deletion.
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/chat/automatically-delete-chat-messages-for-your-organization
       configuration: Records owner checks direct-message auto-deletion by OU and the organization-wide periods for group and
@@ -178,8 +261,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: DLP rules warn on or block sensitive content before it posts.
     basis: Chat DLP rules can audit, warn or block covered content classes.
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/security/prevent-data-leaks-from-chat-messages-and-attachments
       configuration: DLP owner checks licensed rule scope, supported attachments and selected action without storing content.
@@ -192,8 +279,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: New spaces start restricted, so only invited members can find and join them.
     basis: New spaces inherit a default access type.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
       configuration: 'Chat owner checks the configured default and scoped exceptions. Vendor configuration reference: https://knowledge.workspace.google.com/admin/chat/set-up-space-access-for-chat
@@ -211,8 +302,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Archiving runs only to an approved destination, so copies don't reach unknown vendors.
     basis: Third-party archiving has an enable flag and a separately configured destination.
-    d3fend: []
+    d3fend:
+    - id: D3-DEM
+      fit: 'Closest fit: it records which archive vendor receives Chat content.'
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
       configuration: 'Records owner compares the switch and authorized destination out of band, without storing addresses.
@@ -231,8 +327,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Audit logs and content reports surface abuse and data movement for review.
     basis: Content reporting options vary by conversation type and edition.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: Chat audit events feed review of user activity.'
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
       configuration: 'Moderation owner checks direct-message reporting separately from group, space and audit settings. Vendor
@@ -251,8 +352,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Knowing where protection doesn't reach shows which conversations need other monitoring.
     basis: Google documents different protection coverage for internal conversations, external exchanges and files.
     d3fend: []
+    d3fend_note: D3FEND has no technique for mapping where a vendor's content protection applies.
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/chat/chat-content-protection
       configuration: Security owner records which traffic classes have native scanning and where additional review is required.
@@ -265,9 +370,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A scoped moderator role gives named people the right to act on reports.
     basis: Moderation privileges can be delegated to designated administrators.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://knowledge.workspace.google.com/admin/chat/set-up-content-moderation-for-chat
       configuration: Workspace owner reconciles the moderator privilege, assignment scope and approved reviewer roster.
@@ -280,8 +388,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Reading settings through the Policy API catches drift from the approved baseline.
     basis: The Policy API documents named configuration fields that can be reconciled individually.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
       configuration: 'Policy owner records explicit OU policy rows, reviewed settings and uncovered or inherited scope. Offline

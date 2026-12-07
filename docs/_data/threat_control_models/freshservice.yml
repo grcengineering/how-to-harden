@@ -1,135 +1,234 @@
+ai_components: false
+sources: {}
 scope: Freshservice agent and integration identities, service desk boundaries, asset-related tickets, changes and audit evidence.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Freshservice, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Verify plan, workspace and service-desk edition. The examples use Freshservice agent records and scoped change data, with
   reviewer-supplied duties and workspace provenance.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Operator outside approved duties
+    label: Out-of-duty operator
+    sub: Agent, app or attacker
     kind: actor
     zone: Caller
   boundary-1:
-    label: Service desk login policy
+    label: Login policy
+    sub: SSO, MFA, IP, session
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Agent workspace
+    sub: Service desk console
     kind: asset
     zone: Product
   boundary-2:
     label: Grant scope
+    sub: Roles, API keys, scopes
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Service desk records
+    sub: Tickets, users, config
     kind: asset
     zone: Product
   boundary-3:
     label: Ticket assignment
+    sub: Group routing
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Asset-related information
+    label: Asset information
+    sub: Hosts, owners, details
     kind: asset
     zone: Product
   boundary-4:
     label: Approval workflow
+    sub: CAB approval
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Change record
+    sub: Planned service change
     kind: asset
     zone: Product
   boundary-5:
     label: Audit coverage
+    sub: Audit log review
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Administrative history
+    label: Admin history
+    sub: Settings and roles
     kind: asset
     zone: Product
   entry-1:
     label: Agent sign-in
+    sub: SSO or password
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Delegated agent or application
+    label: Delegated identity
+    sub: API key or OAuth app
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Asset-related ticket
+    label: Asset ticket
+    sub: Ticket with asset data
     kind: entry
     zone: Control boundary
   entry-4:
     label: Change workflow
+    sub: Submitted change
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Administrative activity
+    label: Admin activity
+    sub: Settings edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens workspace]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, processes]
+  cross-3: [actor, entry-3, raises ticket]
+  reach-3: [boundary-3, asset-3, exposes]
+  cross-4: [actor, entry-4, submits change]
+  reach-4: [boundary-4, asset-4, approves]
+  cross-5: [actor, entry-5, changes config]
+  reach-5: [boundary-5, asset-5, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, routed by]
+  apply-4: [entry-4, boundary-4, gated by]
+  apply-5: [entry-5, boundary-5, logged by]
 threats:
   t1:
     title: An unintended session remains usable
     impact: A session outside the approved authentication or network policy can expose the service desk.
+    description: An attacker signs in as an agent with a phished password, or replays a stolen session from an unapproved
+      network, because SSO, MFA, IP or session limits are not enforced.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1539
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: IT service desk agents can reset access and see asset data, so their sessions are valuable.
+      weakness: Password sign-in, open source networks and long idle sessions.
+      attack_path: Phish an agent or replay a stolen session, then use the service desk.
+      impact: Service desk records read or changed as a trusted agent.
+    incidents: []
   t2:
     title: A delegated identity has excess permissions
     impact: An agent or integration can process records beyond its assigned duties.
+    description: An agent's API key, which carries all of that agent's permissions, or an OAuth app granted broad scopes leaks,
+      and the holder reads or changes records beyond what the integration needs.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys and app tokens sit in scripts and integrations and rarely expire.
+      weakness: Keys tied to broad agent roles, no named owner, and apps with wide scopes.
+      attack_path: Find a stored key or token and call the API with its full authority.
+      impact: Bulk access to tickets, users and configuration.
+    incidents: []
   t3:
     title: A sensitive ticket is routed to an unintended group
     impact: Asset information in the ticket can reach agents beyond its authorized group.
+    description: A ticket carrying asset details, such as hostnames, owners or configuration, lands in a broad group, so agents
+      outside the asset team can read it.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Asset tickets map the environment, which helps an attacker plan the next step.
+      weakness: Routing that sends sensitive asset tickets to wide groups.
+      attack_path: Use any agent account in the broad group to browse asset tickets.
+      impact: Infrastructure details exposed to people without a need to know.
+    incidents: []
   t4:
     title: A change advances without the required decision
     impact: An unapproved change can affect managed services.
+    description: A change to a managed service moves to implementation without an identifiable CAB approval, so an unapproved
+      or malicious change reaches production.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Tampering]
+    attack:
+    - id: T1565.001
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Change records authorize work on production services, so skipping approval removes a check.
+      weakness: Change workflows that can advance without a recorded CAB decision.
+      attack_path: Submit or push a change through the workflow without approval.
+      impact: Unapproved changes to services, with no accountable decision.
+    incidents: []
   t5:
     title: A settings change escapes review
     impact: A missing or misattributed event can delay discovery of an unauthorized change.
+    description: An admin settings change is missing from, or misattributed in, the audit log review, so an unauthorized change
+      stays unnoticed.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers who reach admin rights change roles and settings to keep access.
+      weakness: Audit evidence not matched against the approved change list.
+      attack_path: Change a role or setting and rely on no reconciliation.
+      impact: Unauthorized changes found late or not at all.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SSO with MFA means a phished password alone no longer opens the agent workspace.
     basis: Agent SSO and the applicable factor policy narrow access to the workspace.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://support.freshservice.com/support/solutions/articles/224085-security-settings-for-multi-portal-set-up
       configuration: The identity owner records the assigned agent login policy, IdP MFA and exceptions for each affected
@@ -144,9 +243,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Minimum roles and assignment scope cap what an agent, or its API key, can process.
     basis: Assigned agent roles and assignment_scope constrain which duties an agent can exercise.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://api.freshservice.com/#view_an_agent
       configuration: The access owner compares one agent’s full role list, assignment scopes and specified groups with approved
@@ -162,9 +264,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: IP limits refuse off-network logins and session timeouts end idle or stolen sessions sooner.
     basis: Service Desk Security controls define session, network and portal boundaries.
     d3fend:
     - id: D3-ITF
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://support.freshservice.com/support/solutions/articles/224085-security-settings-for-multi-portal-set-up
       configuration: The administrator records the applicable global timeout, network restriction, local password policy and
@@ -179,8 +285,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Owning and retiring agent API keys stops a departed agent's key from staying valid.
     basis: An agent’s API access inherits its authority, making account ownership and retirement material.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://api.freshservice.com/#authentication
       configuration: The integration owner records purpose, owner, authorized operations and retirement date of each key-backed
@@ -195,9 +306,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Approving only the OAuth scopes an app needs narrows what its token reaches.
     basis: OAuth scopes bound the permissions requested by an installed integration.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.freshworks.com/docs/app-sdk/v3.0/common/advanced-interfaces/oauth/
       configuration: The app owner records the installed authorization, grant scopes and authorized workspaces from the integration
@@ -212,8 +326,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Routing asset tickets to the owning group keeps them from agents outside it where visibility is group-scoped.
     basis: Ticket group assignment helps limit access to asset-related ticket data where agent visibility is group-scoped.
-    d3fend: []
+    d3fend:
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://api.freshservice.com/#view_a_ticket
       configuration: The asset owner identifies an asset-related ticket and approves its handling group. Retain only the ticket
@@ -230,8 +348,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A change cannot proceed without an identifiable CAB approval on record.
     basis: An identifiable CAB approval records a decision for one change.
     d3fend: []
+    d3fend_note: D3FEND has no technique for change approval workflows.
+    public_use: []
     monitoring:
       source: https://api.freshservice.com/#list_all_change_approvals
       configuration: The change owner records the required workflow, approver group and precise approval ID; retain the scoped
@@ -247,8 +369,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Matching changes to audit rows reveals missing or conflicting entries for review.
     basis: Matching a change to a known audit row can detect conflicting or incomplete case evidence.
     d3fend: []
+    d3fend_note: D3FEND models detection of attacker activity, not checks that audit records are complete.
+    public_use: []
     monitoring:
       source: https://api.freshservice.com/#list_audit_logs
       configuration: The audit custodian verifies the role, freshservice.audit_log.view permission, tenant, workspace and

@@ -1,95 +1,154 @@
+ai_components: false
+sources: {}
 scope: Default tenant login policy, model roles and tenant audit review.
 caveats:
 - Visiting users fall outside the tenant IP allowlist. Model roles and selective access are separate decisions.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Anaplan, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside approved planning scope
+    label: Out-of-scope identity
+    sub: User outside planning
     kind: actor
     zone: Caller
   boundary-1:
-    label: Default tenant IP policy
+    label: Tenant IP allowlist
+    sub: Approved networks only
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Planning session
+    sub: Signed-in planner
     kind: asset
     zone: Product
   boundary-2:
-    label: Role and selective access
+    label: Model roles
+    sub: Roles, selective access
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Planning model
+    sub: Budgets, forecasts
     kind: asset
     zone: Product
   boundary-3:
     label: Audit review window
+    sub: Edition-based history
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Change evidence
+    sub: Tenant audit events
     kind: asset
     zone: Product
   entry-1:
     label: Login request
+    sub: Browser and API clients
     kind: entry
     zone: Control boundary
   entry-2:
     label: Model membership
+    sub: Role assignment
     kind: entry
     zone: Control boundary
   entry-3:
     label: Tenant change
+    sub: Admin and user actions
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, logs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, 'reads, edits']
+  cross-3: [actor, entry-3, changes tenant]
+  reach-3: [boundary-3, asset-3, keeps record]
+  apply-1: [entry-1, boundary-1, checks source IP]
+  apply-2: [entry-2, boundary-2, applies role]
+  apply-3: [entry-3, boundary-3, is logged]
 threats:
   t1:
     title: Login from an unapproved network
     impact: An account can reach planning tools from outside the intended network.
+    description: A valid account signs in from a network the organization never approved, such as a home connection or attacker
+      infrastructure. Planning data opens with nothing tying the session to a managed path.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Planning models hold budgets, forecasts and headcount plans that are valuable before they are public.
+      weakness: Login accepted from any network once the password and factor pass.
+      attack_path: Sign in with a stolen or shared credential from outside the corporate network.
+      impact: Read or change planning data from an unmanaged location.
+    incidents: []
   t2:
     title: Excess model access
     impact: A model user may see or change planning data beyond their assignment.
+    description: A user keeps workspace administrator or Full Access rights, or broad list and cell access, after their duties
+      narrow. They can read or change budgets and forecasts they no longer own.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Broad model access gives one account reach across finance plans and sensitive assumptions.
+      weakness: Workspace administration and Full Access granted for convenience and never reviewed.
+      attack_path: Use an over-privileged account to open models and lists outside the assigned scope.
+      impact: Disclosure or quiet change of financial plans.
+    incidents: []
   t3:
     title: Missing administrative evidence
     impact: A change can escape review when the tenant export is incomplete.
+    description: An administrative change lands and is not reviewed before it ages out of the edition's audit history, and
+      no export was kept. The change can no longer be tied to a person.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Account and role changes are a common way to keep access, and short retention erases the trail.
+      weakness: Audit history kept only for the edition's window with no retained sample.
+      attack_path: Make a role or user change and rely on the history window to expire.
+      impact: An investigation cannot reconstruct who changed the tenant.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Logins from outside the approved ranges are refused for the users and clients the rule covers.
     basis: The default tenant can enable an IP allowlist for supported login routes.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://help.anaplan.com/ip-allowlist-90adad3e-aa57-44c1-8ec4-71ca1a25a563
       configuration: The tenant security administrator records the enabled flag and aliases for every current allowlist entry
@@ -106,9 +165,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Separating model roles, workspace administration and selective access keeps each user to the models and items they
+        need.
     basis: Model roles establish access to model elements. Selective access can narrow list items further.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.anaplan.com/control-user-access-within-models-8c495688-216e-49c4-aa56-a4b70487e5d7
       configuration: Retain one model user's assigned role as an opaque alias, tied to its model and workspace. Compare the
@@ -123,8 +186,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: A dedicated auditor collects tenant events before the history window drops them.
     basis: Tenant audit events provide evidence for supported classes of change.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://help.anaplan.com/audit-034cf52f-8ccf-49e0-a545-96861b12a645
       configuration: An audit custodian reconciles one complete tenant export and event class in a closed window, retaining

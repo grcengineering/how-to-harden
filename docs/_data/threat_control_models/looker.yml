@@ -1,113 +1,196 @@
+ai_components: false
+sources: {}
 scope: Interactive and API access, content delivery and database connections on a Looker instance.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Looker, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Confirm Looker edition and authentication architecture. Settings and System Activity visibility depend on deployment and
   requester permissions. Projected settings objects must come from the unique approved instance and operation.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside approved analytics scope
+    label: User or API client
+    sub: Outside approved scope
     kind: actor
     zone: Caller
   boundary-1:
     label: Login and role grants
+    sub: SSO, MFA, roles, keys
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Looker instance
+    sub: Models, explores, admin
     kind: asset
     zone: Product
   boundary-2:
     label: Content access policy
+    sub: Folders, embeds, public
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Looks and exported results
+    label: Looks and exports
+    sub: Dashboards, schedules
     kind: asset
     zone: Product
   boundary-3:
-    label: Connection and query policy
+    label: Connection policy
+    sub: TLS, row and cost limits
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Warehouse data and compute
+    label: Warehouse data
+    sub: Tables and compute
     kind: asset
     zone: Product
   boundary-4:
-    label: System Activity visibility
+    label: System Activity
+    sub: Query and login history
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Investigation evidence
+    sub: Who ran which query
     kind: asset
     zone: Product
   entry-1:
-    label: Interactive or API identity
+    label: UI or API identity
+    sub: Login or API3 key
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Shared content or delivery
+    label: Shared content
+    sub: Link, embed, delivery
     kind: entry
     zone: Control boundary
   entry-3:
     label: Warehouse query
+    sub: SQL Looker generates
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Recorded query activity
+    label: Query activity
+    sub: Recorded events
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants models]
+  cross-2: [actor, entry-2, opens content]
+  reach-2: [boundary-2, asset-2, shows results]
+  cross-3: [actor, entry-3, runs query]
+  reach-3: [boundary-3, asset-3, reads tables]
+  cross-4: [actor, entry-4, acts]
+  reach-4: [boundary-4, asset-4, keeps record]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, bounded by]
+  apply-4: [entry-4, boundary-4, logged by]
 threats:
   t1:
     title: An identity receives unintended authority
     impact: A principal with excessive login or API privileges can query restricted models.
+    description: A user, embed user or API client holds a role or model set wider than its job, or a forgotten API key stays
+      active. Whoever controls it can query restricted models or change instance settings.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Looker sits on top of the warehouse, so one account can read data from many source systems.
+      weakness: Native password login without MFA, broad Admin or developer roles and stale API3 credentials.
+      attack_path: Phish a user or find an API key in a script, then query explores the role allows.
+      impact: Restricted business and customer data read through the semantic layer.
+    incidents: []
   t2:
     title: A result reaches an unintended audience
     impact: A broad folder grant, public Look or delivery setting can expose reports beyond their approved audience.
+    description: A report reaches people outside its approved audience through an open folder, a public Look URL, an embed
+      or a scheduled delivery to an outside email address.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Sharing features are built to move data out of Looker, which makes them easy to misuse.
+      weakness: Folders open to All Users, public URLs left on and no recipient domain allowlist.
+      attack_path: Schedule a delivery to an outside address or share a public link to a sensitive Look.
+      impact: Report data leaves the organization with no sign-in required.
+    incidents: []
   t3:
     title: A query crosses the approved warehouse boundary
     impact: A weak connection or an excessive query can expose data or consume unapproved resources.
+    description: A connection to the warehouse skips certificate checks, or a user runs an unbounded query that returns huge
+      result sets or burns warehouse compute.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure, Denial of service]
+    attack:
+    - id: T1557
+      tactic: Collection
+    - id: T1496.004
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Warehouse connections carry query results and credentials, and warehouse compute is billed by use.
+      weakness: TLS without certificate verification and no row or cost limits on queries.
+      attack_path: Intercept an unverified connection, or run queries that pull whole tables.
+      impact: Exposed query results, bulk data pulls and unplanned warehouse cost.
+    incidents: []
   t4:
     title: An access event escapes review
     impact: Missing query history can prevent attribution of a content access.
+    description: Query and content access is not kept or reviewed, so a bulk download or misuse of a sensitive explore cannot
+      be traced to a user later.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Without query history, investigators cannot tell who saw which data after an incident.
+      weakness: System Activity not exported or retained past its window and nobody watching it.
+      attack_path: Run sensitive queries and rely on the history ageing out unreviewed.
+      impact: Unattributed data access and a weak incident record.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML sends logins through the IdP and its MFA instead of a local password.
     basis: SAML enablement makes federated sign-in available.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Auth/saml_config
       configuration: The identity owner records the instance’s SAML configuration and alternate login exceptions.
@@ -121,9 +204,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Roles pair a permission set with a model set, so each user reaches only approved models.
     basis: A Looker role associates a permission set with a model set.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Role/role
       configuration: The role owner compares the named role’s permission-set binding with delegated duties and reviews its
@@ -138,9 +224,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Native logins that remain must pass Looker's own MFA.
     basis: Automatic MFA enrollment can limit exposure of native login.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Config/get_setting
       configuration: The identity owner records the automated MFA setting for the approved instance and covered login classes.
@@ -154,9 +243,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Least-privilege service accounts, and disabling obsolete keys, limit what a leaked API key can do.
     basis: Disabling an obsolete API credential limits its continued use.
     d3fend:
     - id: D3-UAP
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/User/user_credentials_api3
       configuration: The integration owner compares the identified credential’s disabled flag with the service-account register.
@@ -171,9 +264,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Folder grants decide which groups can see and manage each folder's content.
     basis: Content metadata grants determine which users or groups may manage a folder.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Content/all_content_metadata_accesses
       configuration: The folder owner binds the identified grant and folder metadata ID to the approved permission.
@@ -187,8 +283,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Allowlisted domains, signed URLs and short sessions keep embeds to approved viewers and data.
     basis: The embedding switch controls whether the instance exposes embedded content.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it turns off an instance feature that exposes content outside the login.'
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Config/get_setting
       configuration: The embed owner compares instance embed enablement with the approved deployment and reviews allowed domains
@@ -203,9 +304,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Public URLs are off or reviewed, so no Look is readable without signing in.
     basis: A public Look can expose results outside the authenticated audience.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Look/look
       configuration: The content owner compares the selected Look’s public flag with publication approval. Exclude its URL
@@ -220,8 +324,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Egress controls such as a recipient domain allowlist stop deliveries to outside addresses.
     basis: The scheduled-content email domain list can restrict recipients.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: it restricts where outbound deliveries may go. D3FEND has no recipient allowlist technique.'
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Config/get_setting
       configuration: The delivery owner reconciles the instance email-domain allowlist with independently authorized domains.
@@ -235,8 +344,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Verifying the warehouse certificate stops a connection to an impostor endpoint.
     basis: Certificate verification helps authenticate the warehouse endpoint.
-    d3fend: []
+    d3fend:
+    - id: D3-CA
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Connection/connection
       configuration: The database owner compares verify_ssl on the named connection with its required TLS configuration.
@@ -250,8 +363,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Timeouts and row limits cap how much one query can return or consume.
     basis: A row limit bounds results for an individual query.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: a configured query limit bounds what the application returns. D3FEND has no query quota technique.'
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/reference/looker-api/latest/methods/Query/query
       configuration: The analytics owner captures the identified query’s limit and separately reviews warehouse execution
@@ -266,8 +384,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: System Activity shows who ran which query and when, so access can be attributed.
     basis: System Activity history can expose queries that require investigation.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+    public_use: []
     monitoring:
       source: https://docs.cloud.google.com/looker/docs/usage-reports-with-system-activity-explores
       configuration: The audit owner records access to the History Explore, retention and deployment-specific coverage.

@@ -1,3 +1,10 @@
+ai_components: true
+sources:
+  sysdig-llmjacking:
+    title: 'LLMjacking: Stolen Cloud Credentials Used in New AI Attack'
+    date: May 2024
+    by: Sysdig Threat Research Team
+    url: https://www.sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack
 scope: Amazon Bedrock account-level guardrail enforcement, interface VPC endpoints and invocation logging in one AWS account
   and Region.
 caveats:
@@ -6,88 +13,177 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Amazon Bedrock, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Inference workload or observer outside the approved scope
+    label: Out-of-scope caller
+    sub: Workload or log reader
     kind: actor
     zone: Caller
   boundary-1:
-    label: Regional account enforcement
+    label: Account guardrail
+    sub: Enforced per Region
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Model interaction
+    sub: Prompts and responses
     kind: asset
     zone: Product
   boundary-2:
-    label: Runtime interface endpoint
+    label: Runtime endpoint
+    sub: PrivateLink, private DNS
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Regional inference service
+    label: Bedrock Runtime
+    sub: Regional inference API
     kind: asset
     zone: Product
   boundary-3:
-    label: Regional logging configuration
+    label: Logging config
+    sub: Modalities, destination
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Authorized logging destination
+    label: Log destination
+    sub: S3 or CloudWatch Logs
     kind: asset
     zone: Product
   entry-1:
     label: Inference request
+    sub: InvokeModel, Converse
     kind: entry
     zone: Control boundary
   entry-2:
     label: Private workload
+    sub: In-VPC caller
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Invocation metadata and content
+    label: Invocation records
+    sub: Metadata and content
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, invokes]
+  reach-1: [boundary-1, asset-1, reaches model]
+  cross-2: [actor, entry-2, runs as]
+  reach-2: [boundary-2, asset-2, calls]
+  cross-3: [actor, entry-3, generates]
+  reach-3: [boundary-3, asset-3, delivers to]
+  apply-1: [entry-1, boundary-1, evaluates]
+  apply-2: [entry-2, boundary-2, resolves]
+  apply-3: [entry-3, boundary-3, is collected]
 threats:
   t1:
     title: An invocation misses the reviewed guardrail
     impact: A configured version and its evaluation scope determine which content is eligible for the account guardrail.
+    description: A workload calls a model that the account guardrail excludes, or an application sends prompts without its
+      own guardrail. Jailbreak and injection attempts then reach the model with no reviewed filter in between.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
-    attack: []
-    atlas: []
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0054
+      tactic: Defense Evasion
+    - id: AML.T0051.000
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Crafted prompts try to steer the model past its intended use.
+    - letter: M
+      why: Guardrails left to each application are missing or differ across workloads.
+    pasta:
+      threat_analysis: Models reachable without a reviewed guardrail can be pushed into producing content the organization
+        forbids.
+      weakness: Account-level enforcement not configured in every in-scope Region, or with broad model exclusions.
+      attack_path: Invoke an excluded model, or one in an unconfigured Region, with crafted prompts.
+      impact: Harmful or policy-breaking output under the organization's account.
+    incidents: []
   t2:
     title: A workload uses an unintended network route
     impact: The DNS decision and reachable endpoint determine the actual route.
+    description: Inference meant to stay on private routes goes over a public endpoint, or the same role's stolen keys are
+      used from outside the VPC. The endpoint alone does not stop public use by that role.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
-    atlas: []
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1496.004
+      tactic: Impact
+    atlas:
+    - id: AML.T0040
+      tactic: AI Model Access
+    - id: AML.T0034
+      tactic: Impact
+    phantom_b:
+    - letter: M
+      why: A private endpoint without an IAM condition still leaves the public route open to the same role.
+    pasta:
+      threat_analysis: Sysdig's 2024 LLMjacking report showed stolen cloud keys used to call Bedrock models and resell the
+        access.
+      weakness: Inference roles that work from any network, not only through the private endpoint.
+      attack_path: Steal a role's keys and invoke models from attacker infrastructure over the public endpoint.
+      impact: Model use billed to the victim and prompts sent outside approved routes.
+    incidents:
+    - source: sysdig-llmjacking
+      summary: Attackers used cloud keys stolen from a vulnerable Laravel server to test and use Claude models on Bedrock,
+        and checked whether invocation logging was on.
   t3:
     title: Invocation material enters a destination beyond its approved scope
     impact: Modality controls and destination permissions govern different parts of collection.
+    description: Invocation logging collects full prompts and responses into a bucket or log group that more people can read
+      than the data owner approved. The logs become a new store of sensitive content.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
-    atlas: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Logging every modality creates a sensitive store without matching access limits.
+    pasta:
+      threat_analysis: Prompt logs gather customer data and internal context in one readable place, and attackers check logging
+        before acting.
+      weakness: Content collection turned on for all modalities with a broadly readable destination.
+      attack_path: Read the log destination with any role that has access, or turn logging off before abuse.
+      impact: Disclosure of prompts and outputs, or loss of evidence.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Every in-scope invocation in the Region passes the reviewed guardrail, even when the application sets none.
     basis: A stable published version and content scope bound the configured guardrail.
     d3fend:
     - id: D3-APA
+      fit: 'Closest fit: the account-level enforcement is an administered policy applied to every invocation. D3FEND has no
+        model input or output filtering technique.'
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-enforcements.html
       configuration: From the regional account enforcement record with guardrail alias, numeric version and resolved system
@@ -106,8 +202,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Private workloads reach Runtime over the endpoint; blocking public use by the same role still needs an IAM condition.
     basis: An available endpoint with private DNS can serve workloads resolving the standard Runtime name inside the VPC.
-    d3fend: []
+    d3fend:
+    - id: D3-NI
+      fit: 'Closest fit: it keeps inference traffic on private network routes.'
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_VpcEndpoint.html
       configuration: From the identified regional bedrock-runtime interface endpoint's private DNS flag and whether its lifecycle
@@ -126,8 +227,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only approved modalities are collected, and they go to a restricted destination in the same account and Region.
     basis: Explicit modality selection limits the kinds of inputs and outputs eligible for collection.
     d3fend: []
+    d3fend_note: D3FEND has no technique for scoping what a log collects or where it is delivered.
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/bedrock/latest/APIReference/API_LoggingConfig.html
       configuration: From the selected Region's LoggingConfig textDataDeliveryEnabled, imageDataDeliveryEnabled, embeddingDataDeliveryEnabled,

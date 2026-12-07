@@ -1,94 +1,157 @@
+ai_components: false
+sources: {}
 scope: LaunchDarkly account administration and project/environment flag governance.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against LaunchDarkly, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Server SDK credentials, client identifiers and management API tokens have different authority. Environment configuration
   is distinct from flag evaluation by an application.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or integration outside its approved environment
+    label: Member or integration
+    sub: Outside approved scope
     kind: actor
     zone: Caller
   boundary-1:
-    label: SSO, role and credential scope
+    label: SSO, roles, key scope
+    sub: Who may administer what
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Project administration
+    sub: Projects, members, keys
     kind: asset
     zone: Product
   boundary-2:
-    label: Environment review and resource policy
+    label: Environment review
+    sub: Approval and tag policy
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Production behavior
+    sub: Live flag targeting
     kind: asset
     zone: Product
   boundary-3:
     label: Change history export
+    sub: Audit log event hook
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Retained evidence
+    sub: Audit records in SIEM
     kind: asset
     zone: Product
   entry-1:
-    label: Account identity or credential
+    label: Identity or credential
+    sub: Login, token, SDK key
     kind: entry
     zone: Control boundary
   entry-2:
     label: Flag change
+    sub: Targeting or rollout
     kind: entry
     zone: Control boundary
   entry-3:
     label: Administrative change
+    sub: Role, project, settings
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants admin]
+  cross-2: [actor, entry-2, edits flag]
+  reach-2: [boundary-2, asset-2, changes live app]
+  cross-3: [actor, entry-3, changes config]
+  reach-3: [boundary-3, asset-3, exports history]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, reviewed by]
+  apply-3: [entry-3, boundary-3, recorded by]
 threats:
   t1:
     title: Excessive administrative access
     impact: An overbroad identity or integration can administer unintended environments.
+    description: A member, API access token or server SDK key holds more authority than its job needs, such as an admin role
+      or a token that can write to every environment. Whoever steals that login or credential inherits it.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Feature flag admin rights change live production code paths, so they are worth stealing.
+      weakness: Broad built-in roles, tokens without expiry and SDK keys committed to code or shared across environments.
+      attack_path: Phish a member or find a leaked token, then administer projects and environments with it.
+      impact: Unapproved changes to projects, members and keys across environments.
+    incidents: []
   t2:
     title: Unapproved production flag change
     impact: An unapproved change can alter application behavior for a production audience.
+    description: Someone with production write access, or a stolen API token, turns a flag on or changes its targeting in
+      production without review, changing what live users see or which code runs.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering]
+    attack:
+    - id: T1565.001
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A single flag edit can switch on unfinished or unsafe code for every production user.
+      weakness: Production environments that accept changes with no comment, approval or flag-specific policy.
+      attack_path: Edit a sensitive flag in production directly through the UI or API.
+      impact: Outages, exposed features or altered application behavior for live users.
+    incidents: []
   t3:
     title: Unreconciled change history
     impact: An unrecorded or filtered change may escape review.
+    description: A change made through the UI or API never reaches the security team's log store, because the audit event
+      hook filters it out, fails or was edited, so nobody reviews it.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Changes that are never forwarded cannot be reconciled with approvals or investigated later.
+      weakness: An event hook with a narrow filter, a broken receiver or no check that counts match.
+      attack_path: Make a change the forwarding filter skips, or alter the hook so events stop arriving.
+      impact: Unreviewed production or administrative changes and a weak incident record.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Required SSO sends every member login through the IdP and its MFA, so a password alone does not open the account.
     basis: Eligible plans support SAML single sign-on. Factor policy and provisioning have separate evidence sources.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://launchdarkly.com/docs/home/account/sso
       configuration: Review the account SSO enforcement setting and approved exceptions against the owner's approved record.
@@ -104,9 +167,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Custom roles scoped to projects and actions keep each member to the environments their job needs.
     basis: Custom roles use policies scoped to resources and actions.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://launchdarkly.com/docs/home/account/role-create
       configuration: Review the complete role assignment aliases for the selected member with the plan and project identified
@@ -124,8 +190,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Server SDK keys kept per environment and rotated on exposure stop a leaked key from working for long.
     basis: Server-side SDK keys belong to an environment and must be handled independently of client-side identifiers.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://launchdarkly.com/docs/home/account/environment/keys
       configuration: Review the environment credential class, owner and rotation record without any key material against the
@@ -140,9 +210,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Scoped tokens with expiry limit what a leaked API token can change and for how long.
     basis: Access tokens carry roles or policy scope and may have expiration dates.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://launchdarkly.com/docs/home/account/api
       configuration: For a custom-role token, compare the selected custom role aliases with the independent authorization.
@@ -160,9 +233,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Production needs a comment and, where enabled, an approval before a change goes live.
     basis: Environments separate flag configurations. Environment review settings govern changes where enabled.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://launchdarkly.com/docs/home/account/environment
       configuration: Review the production environment change-comment requirement; review approval requirements separately
@@ -179,9 +255,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Tags let custom roles single out sensitive flags so fewer people can change them.
     basis: Tags categorize flags and can identify resources for custom role policies.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://launchdarkly.com/docs/home/account/tags
       configuration: Review the tag aliases on one independently designated sensitive flag against the owner's approved record.
@@ -198,8 +277,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Forwarded change history lets reviewers compare what changed with what was approved.
     basis: Change history event hooks can forward selected administrative changes.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: reviewers analyse who changed which resource. D3FEND has no audit log export technique.'
+    public_use: []
     monitoring:
       source: https://launchdarkly.com/docs/guides/integrations/build-audit-log-event-hook
       configuration: Review the subscription filter, approved receiver and event classes against the owner's approved record.

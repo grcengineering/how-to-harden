@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Capella Operational cluster public access, Capella UI federation and Enterprise Service Plan cluster audit settings.
 caveats:
 - UI federation requires a paid Support Plan. Database credentials have a separate authentication boundary. Cluster auditing
@@ -5,64 +7,117 @@ caveats:
 - For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome
   supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable.
 zones: [Caller, Capella boundaries, Protected resources]
+zone_styles:
+  Caller: external
+  Capella boundaries: boundary
+  Protected resources: tenant
 nodes:
   actor:
     label: Outside approval
+    sub: Unlisted IP or identity
     kind: actor
     zone: Caller
   network:
     label: Public IP boundary
+    sub: Cluster allowlist
     kind: boundary
     zone: Capella boundaries
   realm:
     label: UI identity realm
+    sub: SAML or OIDC, team map
     kind: identity
     zone: Capella boundaries
   cluster:
     label: Operational cluster
+    sub: Buckets, data, audit
     kind: asset
     zone: Protected resources
   console:
     label: Organization console
+    sub: Projects, clusters, keys
     kind: asset
     zone: Protected resources
 edges:
-  actor-network: [actor, network]
-  network-cluster: [network, cluster]
-  actor-realm: [actor, realm]
-  realm-console: [realm, console]
+  actor-network: [actor, network, connects]
+  network-cluster: [network, cluster, admits]
+  actor-realm: [actor, realm, signs in]
+  realm-console: [realm, console, maps to role]
 threats:
   t1:
     title: Unexpected public cluster reachability
     impact: An overly broad active entry exposes the public cluster endpoint beyond approved client egress.
+    description: An allowlist entry such as 0.0.0.0/0 or a stale temporary range lets clients from any network reach the cluster
+      endpoint and try database credentials.
     target: cluster
+    marker: network
     path: [actor-network, network-cluster]
-    attack: []
+    stride: [Information disclosure, Spoofing]
+    attack:
+    - id: T1110
+      tactic: Credential Access
+    - id: T1213.006
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Internet-reachable databases are found quickly by scanners and tried with weak or leaked credentials.
+      weakness: Allow Access from Anywhere, or temporary entries that never expire.
+      attack_path: Reach the public endpoint, guess or replay database credentials, then read data.
+      impact: Database contents exposed to anyone holding a working credential.
+    incidents: []
   t2:
     title: Unmanaged console access
     impact: An unintended realm or team mapping can grant a workforce identity access to the Capella console.
+    description: A broad IdP group or stale team mapping gives a workforce identity a Capella organization role it was never
+      approved for.
     target: console
+    marker: realm
     path: [actor-realm, realm-console]
+    stride: [Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Console roles can create clusters, database users and API keys.
+      weakness: Team mappings tied to broad IdP groups, and local accounts outside the realm.
+      attack_path: Sign in through the realm as a member of an over-mapped group.
+      impact: Unapproved changes to clusters, credentials and network settings.
+    incidents: []
   t3:
     title: Unobserved database activity
     impact: Cluster activity can escape later review when auditing is disabled or a relevant filterable event is omitted.
+    description: With auditing off or a filterable event left out, reads and changes on the cluster leave no record for later
+      review.
     target: cluster
+    marker: cluster
     path: [actor-network, network-cluster]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1213.006
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Data theft from a database is hard to scope without a record of who queried what.
+      weakness: Cluster audit disabled, or required events and users excluded from it.
+      attack_path: Use a database credential to read or change data while no audit event is written.
+      impact: No evidence to scope a breach or attribute a change.
+    incidents: []
 controls:
   '1.1':
     at: [network]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only active allowlisted addresses can reach the public cluster endpoint.
     basis: Active cluster allowlist entries restrict which public source addresses may reach the endpoint.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://docs.couchbase.com/cloud/clusters/allow-ip-address.html
       configuration: The Capella administrator checks active CIDRs, expiry, owner and expected egress for one organization,
@@ -77,9 +132,12 @@ controls:
     at: [realm]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Console access follows IdP assignment and explicit team-to-role mappings.
     basis: The federation realm and team mappings govern console sign-in and the roles assigned to IdP groups.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.couchbase.com/cloud/organizations/ui-auth/capella-ui-auth.html
       configuration: The Capella administrator reviews the IdP realm, group claims and Capella team-to-role mapping with the
@@ -93,9 +151,14 @@ controls:
     at: [cluster]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Enabled auditing records cluster activity so it can be reviewed later.
     basis: Cluster auditing records non-filterable events when enabled. Filterable categories and user exemptions need separate
       review.
-    d3fend: []
+    d3fend:
+    - id: D3-DQSA
+      fit: 'Closest fit: audit records of database operations are what query analysis reads. D3FEND has no audit logging technique.'
+    public_use: []
     monitoring:
       source: https://docs.couchbase.com/cloud/security/audit-management.html
       configuration: The Capella administrator records the auditEnabled flag for one cluster, then separately reviews enabled

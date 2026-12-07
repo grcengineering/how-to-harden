@@ -1,90 +1,151 @@
+ai_components: false
+sources: {}
 scope: Controlled domains, workspace expense approvals and Integration Server policy access.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Expensify, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Separate domain and workspace scopes. Integration credentials identify the caller independently of domain administration.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside approved expense scope
+    label: Outside expense scope
+    sub: Member or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: Verified domain and SAML requirement
+    label: Domain SAML
+    sub: Required for login
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Workspace identity
+    sub: Member accounts
     kind: asset
     zone: Product
   boundary-2:
-    label: Workspace approval policy
+    label: Approval policy
+    sub: Independent approver
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Reviewed expense report
+    label: Reviewed report
+    sub: Approved for payment
     kind: asset
     zone: Product
   boundary-3:
     label: Policy list and role
+    sub: Workspaces per caller
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Workspace data
+    sub: Reports, members, payers
     kind: asset
     zone: Product
   entry-1:
     label: Domain login
+    sub: SAML or other login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Expense report
+    sub: Submitted for approval
     kind: entry
     zone: Control boundary
   entry-3:
     label: Integration identity
+    sub: Integration Server user
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens account]
+  cross-2: [actor, entry-2, submits]
+  reach-2: [boundary-2, asset-2, approves]
+  cross-3: [actor, entry-3, calls API]
+  reach-3: [boundary-3, asset-3, reads]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, routed by]
+  apply-3: [entry-3, boundary-3, scoped by]
 threats:
   t1:
     title: A domain member uses an unintended sign-in route
     impact: Access may continue outside corporate sign-in policy.
+    description: A domain member keeps signing in without SAML, so the login skips IdP MFA. The account also survives offboarding
+      in the IdP.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Expense accounts hold card, receipt and reimbursement details worth taking over.
+      weakness: SAML configured but not required for login on the verified domain.
+      attack_path: Sign in with a stolen or stale login that never went through the IdP.
+      impact: Expense data and approvals reached outside corporate sign-in policy.
+    incidents: []
   t2:
     title: A submitter can approve their own report
     impact: Independent review of an expense may be lost.
+    description: A submitter approves their own report, or approval goes to someone who is not independent. A fraudulent or
+      mistaken expense then reaches payment unreviewed.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1657
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Self-approval is a common route for expense fraud by insiders or a hijacked account.
+      weakness: Workflows off, or self-approval allowed on the workspace.
+      attack_path: Submit an inflated or fake report and approve it yourself.
+      impact: Unauthorized reimbursement paid out.
+    incidents: []
   t3:
     title: An integration can reach a workspace beyond its approved duties
     impact: Expense data may be exposed to a broader integration role.
+    description: An integration credential holds an admin role on more workspaces than its duties need. A leaked credential
+      then reads or changes expense data across all of them.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1552
+      tactic: Credential Access
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration credentials sit in scripts and connectors, outside sign-in controls.
+      weakness: One integration identity with admin roles on many workspaces.
+      attack_path: Use a leaked integration credential to list and read workspace data.
+      impact: Expense, member and payer data exposed across workspaces.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Requiring SAML for login sends matching domain accounts through the IdP.
     basis: Required for login applies SAML to accounts matching a verified domain.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.expensify.com/articles/new-expensify/domains/Set-Up-SAML-SSO
       configuration: Domain Admin compares Required for login on the verified domain with approval and separately checks SAML
@@ -99,9 +160,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A separate approver must sign off, so submitters can't approve their own reports.
     basis: Prevent self-approvals separates the submitter from the approver on the applicable workspace.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.expensify.com/articles/new-expensify/workspaces/Workspace-Workflows
       configuration: Workspace owner records the Advanced workflow switch and reviews over-limit, automatic approval and payment
@@ -116,9 +180,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Checking the caller's role per workspace exposes integrations with more access than needed.
     basis: The policy list associates accessible workspaces with the calling identity's role.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://integrations.expensify.com/Integration-Server/doc/index.html
       configuration: Integration owner reconciles the returned role for one independently approved workspace and caller with

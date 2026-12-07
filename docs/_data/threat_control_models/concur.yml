@@ -1,115 +1,194 @@
+ai_components: false
+sources: {}
 scope: SAP Concur sign-in, Expense administration, expense workflow evidence and application grants.
 caveats:
 - Professional workflow and Standard delegate or receipt evidence are explicitly scoped. Confirm region, product and tenant
   applicability. Do not carry dated certificate schedules forward.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside approved travel and expense duties
+    label: Out-of-duty principal
+    sub: User, delegate or app
     kind: actor
     zone: Caller
   boundary-1:
-    label: Tenant and identity-provider policy
+    label: Sign-in policy
+    sub: SSO, 2FA, session rules
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Expense session
+    sub: Signed-in user
     kind: asset
     zone: Product
   boundary-2:
-    label: Role and employee scope
+    label: Roles and scope
+    sub: Roles, delegates, groups
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Expense administration
+    label: Expense admin
+    sub: Config, users, approvals
     kind: asset
     zone: Product
   boundary-3:
-    label: Policy, receipt and workflow rules
+    label: Expense rules
+    sub: Audit, receipt, workflow
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Reviewed report
+    sub: Approved for payment
     kind: asset
     zone: Product
   boundary-4:
-    label: OAuth application and scope boundary
+    label: App grant and scopes
+    sub: OAuth client, grant type
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Travel or expense data
+    label: Expense data
+    sub: Trips, reports, receipts
     kind: asset
     zone: Product
   entry-1:
     label: Web or mobile sign-in
+    sub: Browser, app, QR code
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Administrative or delegate assignment
+    label: Role or delegate grant
+    sub: Admin, delegate roles
     kind: entry
     zone: Control boundary
   entry-3:
     label: Expense report
+    sub: Submitted claim
     kind: entry
     zone: Control boundary
   entry-4:
     label: Application grant
+    sub: Integration consent
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, administers]
+  cross-3: [actor, entry-3, submits report]
+  reach-3: [boundary-3, asset-3, approves]
+  cross-4: [actor, entry-4, authorizes app]
+  reach-4: [boundary-4, asset-4, reads data]
+  apply-1: [entry-1, boundary-1, checks policy]
+  apply-2: [entry-2, boundary-2, checks scope]
+  apply-3: [entry-3, boundary-3, audits and routes]
+  apply-4: [entry-4, boundary-4, checks scopes]
 threats:
   t1:
     title: An account uses an unintended authentication route
     impact: Expense access can persist outside corporate sign-in controls.
+    description: A user signs in with a native Concur password that SSO never retired, or through a route outside corporate
+      controls, so a phished or reused password opens expense and travel data.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Expense portals are common phishing lures and hold card, banking and travel details.
+      weakness: SSO Optional, native passwords without 2FA, and long idle sessions.
+      attack_path: Phish or spray a native password, then sign in outside the IdP.
+      impact: Exposure of expense data and a foothold to submit or approve claims.
+    incidents: []
   t2:
     title: An excessive assignment survives a personnel change
     impact: A delegate or administrator can act outside approved duties.
+    description: A delegate, approver or admin role stays in place after a transfer or departure, letting that person prepare,
+      approve or change expenses outside their duties.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Approval and admin rights let one person move money, so leftover grants are valuable to insiders and
+        attackers.
+      weakness: Roles and delegations not removed when duties change.
+      attack_path: Use a stale delegate or admin grant to prepare or approve reports.
+      impact: Unauthorized approvals and expense configuration changes.
+    incidents: []
   t3:
     title: An expense advances without required evidence
     impact: Exceptions or missing review may escape detection.
+    description: A report missing receipts or breaking policy is routed past review, or approved by the wrong person, and
+      the claim is paid.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1657
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Expense fraud pays out in small amounts that weak review rarely catches.
+      weakness: Audit rules set to warn only, loose receipt rules and short approval chains.
+      attack_path: Submit inflated or unsupported claims that pass the configured rules.
+      impact: Fraudulent reimbursements and an approval record that does not hold up.
+    incidents: []
   t4:
     title: An application retains broader data access than approved
     impact: An integration can reach additional resources or operations.
+    description: An integration's OAuth grant keeps scopes or refresh tokens beyond its purpose, so whoever holds its token
+      can read or change travel and expense data.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
+    stride: [Elevation of privilege, Information disclosure]
     attack:
     - id: T1550.001
       tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration tokens work without a user sign-in, so a stolen token is quiet access.
+      weakness: Broad scopes and long-lived refresh tokens on app grants.
+      attack_path: Take a token from the integration, then call Concur APIs with it.
+      impact: Bulk read or change of expense and travel records.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: With SSO Required, native passwords stop working and sign-in follows the IdP's controls.
     basis: Required and optional SSO have different consequences for native logins.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/sap-concur/single-sign-on-setup-guide/faq?locale=en-US&state=PRODUCTION&version=2026_05
       configuration: Identity owner compares the tenant SSO Setting with the approved mode and separately records exceptions.
@@ -123,9 +202,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Native sign-ins need a second factor, so a stolen password alone fails.
     basis: SAP requires its own second factor on native username/password sign-in. Federated users rely on their IdP.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/SAP_CONCUR/4215d4303173498f9d3d0e5a46385976/1b8cf3f86caf101489c4fc8cefb38ee1.html
       configuration: Identity owner documents which populations can use native login and the applicable IdP factor policy.
@@ -138,9 +220,14 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Idle sessions end, so an unattended session cannot be reused.
     basis: The documented Complete edition Session Idle Time applies to its covered population. Confirm applicability before
       comparing another edition.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+      fit: 'Closest fit: an idle timeout ends the session. D3FEND has no session lifetime policy technique.'
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/COMPLETE/3483c8abdb4a4176950eee0d672a7198/1b90d2346caf10149ab6dab15e5b7004.html?locale=en-US&state=PRODUCTION&version=2026_03
       configuration: Platform owner compares the explicit idle interval in minutes with its approved value, distinguishing
@@ -156,8 +243,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Lockout and longer passwords slow guessing against native logins.
     basis: Lockout and password policy apply to accounts that can still authenticate natively.
-    d3fend: []
+    d3fend:
+    - id: D3-SPP
+    - id: D3-AL
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/concur-travel/concur-travel-professional-edition-administration-guides/password-administration
       configuration: Platform owner records approved password and lockout settings for native users, including threshold and
@@ -172,8 +264,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Turning QR sign-in off where unneeded removes a route that carries a web session to a phone.
     basis: Mobile QR sign-in transfers an authenticated web context into the mobile route; an administrator may opt out.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it turns off an unneeded sign-in feature. D3FEND has no cross-device sign-in technique.'
+    public_use: []
     monitoring:
       source: https://community.concur.com/t5/What-s-New-in-Product/Release-Highlights-and-Product-Tips-Your-Quarterly-Digest/ba-p/80243
       configuration: Mobile administrator compares the company QR sign-in choice with the documented business decision.
@@ -187,8 +284,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Current signing material keeps SSO working, so nobody is moved back to native passwords.
     basis: Current signing material keeps the selected SSO trust viable during rotation.
-    d3fend: []
+    d3fend:
+    - id: D3-CERO
+    public_use: []
     monitoring:
       source: https://community.concur.com/t5/Support-and-FAQs/How-Do-I-Renew-Update-My-SSO-Certificate/ba-p/18711
       configuration: Identity owner inventories the selected IdP certificate, validity window, testing responsibility and
@@ -202,9 +303,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Roles match duties, so users cannot reach Expense admin functions they do not need.
     basis: Expense roles and other Concur permission frameworks govern different functions.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/SAP_CONCUR/3211218d85314e1787f12994be30c457/5ff8f22119144e09967586991ef3fbc8.html
       configuration: Permissions administrator compares the complete Expense-tab role set for an approved holder with their
@@ -219,9 +323,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Privileged permissions trace to approved assignments, so leftover grants are found and removed.
     basis: Privileged permissions should be traceable to approved assignments across relevant permission frameworks.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/SAP_CONCUR/3211218d85314e1787f12994be30c457/5ff8f22119144e09967586991ef3fbc8.html
       configuration: Security reviewer reconciles applicable administration roles, users and permitted groups against the
@@ -235,9 +342,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Delegates get only Prepare or Approve as needed, limiting what they can do for others.
     basis: Can Approve and Can Prepare authorize different actions on behalf of a principal.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/concur-expense/concur-expense-standard-edition-end-user-help/add-expense-delegate
       configuration: Expense owner compares Can Approve for one Standard-edition delegate assignment to the specific delegation
@@ -252,8 +362,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Provisioning deactivates leavers, which ends their roles and delegations.
     basis: The target Identity v4 active flag describes one Concur user's current activation state.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: deprovisioning disables the leaver''s account. D3FEND has no identity lifecycle technique.'
+    public_use: []
     monitoring:
       source: https://developer.concur.com/api-reference/profile/v4.identity.html
       configuration: Provisioning owner compares active on a selected target identity with the authoritative departure or
@@ -268,8 +383,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Audit rules flag policy breaches and can stop a report from being submitted.
     basis: Exception levels on audit rules determine how the applicable Expense policy handles a rule match.
-    d3fend: []
+    d3fend:
+    - id: D3-DLV
+      fit: 'Closest fit: it checks each report against business rules. D3FEND has no expense audit technique.'
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/concur-expense/concur-expense-professional-edition-administration-guides/exceptions-3c338ff09fb64cdaa671801f72ad8255
       configuration: Expense administrator compares one Professional-edition rule's exception level with its approved policy;
@@ -284,8 +404,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Each report passes the required approval steps before payment.
     basis: An Expense Professional workflow routes a report through a defined series of steps.
     d3fend: []
+    d3fend_note: D3FEND has no technique for business approval workflows or expense review.
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/CONCUR_EXPENSE/bb83754b1c5541808d50c09901e11475/8a3abd4a33104a2687920bbf509516a8.html
       configuration: Workflow owner compares the ordered step aliases for one approved Expense Professional workflow with
@@ -300,8 +424,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Receipts are required where policy demands, so unsupported items are caught.
     basis: Receipt handling distinguishes line-item from report-level requirements and permits configured exceptions.
-    d3fend: []
+    d3fend:
+    - id: D3-DLV
+      fit: 'Closest fit: it checks that each expense carries the evidence the rules require. D3FEND has no expense audit technique.'
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/concur-expense/concur-expense-standard-edition-administration-guides/configure-receipt-handling-options
       configuration: Expense owner compares the Standard-edition line-item receipt requirement for one type, amount band and
@@ -316,8 +445,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: The workflow trail shows who approved each step and when, exposing skipped or wrong approvals.
     basis: The Expense workflow trail records assigned approvers and step action times.
     d3fend: []
+    d3fend_note: D3FEND has no technique for business approval workflows or expense review.
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/sap-concur/analysis-intelligence-folder-expense-processing/report-workflow-cycle-times-details
       configuration: Audit owner records the covered report and workflow step, authorized report access and retention.
@@ -332,8 +465,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Exception reporting shows clusters of audit exceptions that point to abuse.
     basis: Audit Service Exception Categories reports the distribution of audit exceptions for a timeframe.
     d3fend: []
+    d3fend_note: D3FEND has no technique for business approval workflows or expense review.
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/sap-concur/analysis-intelligence-folder-audit/report-audit-service-exception-categories?locale=en-US&state=PRODUCTION&version=2026_05
       configuration: Reporting owner confirms service entitlement, reporting period, filters and reviewer responsibility.
@@ -346,8 +483,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Bounded grants and client binding make app tokens expire and stay revocable.
     basis: OAuth grant types and the binding between client and identity determine the access lifecycle.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+      fit: 'Closest fit: bounded grants force tokens to be renewed. D3FEND has no OAuth grant lifecycle technique.'
+    public_use: []
     monitoring:
       source: https://developer.concur.com/api-reference/authentication/getting-started.html
       configuration: Integration owner records app, grant type, owner, expiry and retirement decision without retaining token
@@ -361,9 +503,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Apps get only the read or write scopes they need, so a stolen token reaches less.
     basis: API scopes distinguish read, write and other actions on named Concur resources.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developer.concur.com/api-reference/authentication/scopes.html
       configuration: App owner compares the complete assigned scope names for one registration to approved purpose and records

@@ -1,3 +1,10 @@
+ai_components: false
+sources:
+  buildkite-stuffing-2019:
+    title: Credential stuffing attack
+    date: May 2019
+    by: Buildkite status page
+    url: https://www.buildkitestatus.com/incidents/z4dn9qzvzt93
 scope: Buildkite organization, teams, pipelines, clusters, self-hosted agents and Package Registries.
 caveats:
 - Rules and reporting depend on organization features. Pipeline records describe assignment, and independent agent or provider
@@ -6,132 +13,233 @@ caveats:
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or build outside its intended Buildkite scope
+    label: Out-of-scope identity
+    sub: User, build or agent
     kind: actor
     zone: Caller
   boundary-1:
-    label: SSO, token and role assignment
+    label: SSO, tokens and roles
+    sub: 2FA, teams, API tokens
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Organization administration
+    label: Organization admin
+    sub: Settings and teams
     kind: asset
     zone: Product
   boundary-2:
-    label: Pipeline permissions and trusted source
+    label: Pipeline trust
+    sub: Perms, rules, forks
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Pipeline definition and outputs
+    label: Pipeline and outputs
+    sub: Steps and artifacts
     kind: asset
     zone: Product
   boundary-3:
-    label: Cluster, queue and agent trust
+    label: Cluster and agents
+    sub: Queues, agent tokens
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Build execution environment
+    label: Build environment
+    sub: Agent hosts and jobs
     kind: asset
     zone: Product
   boundary-4:
-    label: Cluster policy or OIDC trust
+    label: Secrets and OIDC
+    sub: Cluster policy, claims
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Secret and package access
+    label: Secrets and packages
+    sub: Cloud roles, registries
     kind: asset
     zone: Product
   boundary-5:
-    label: Attestation, audit and response review
+    label: Attest and audit
+    sub: Provenance, audit log
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Release assurance record
+    label: Release assurance
+    sub: What was built, by whom
     kind: asset
     zone: Product
   entry-1:
-    label: Organization identity
+    label: Org identity
+    sub: Login or API token
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Proposed build definition
+    label: Build definition
+    sub: pipeline.yml, plugins
     kind: entry
     zone: Control boundary
   entry-3:
     label: Job assignment
+    sub: Queue to agent
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Workload credential request
+    label: Credential request
+    sub: Secret or OIDC token
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Build artifact or organization change
+    label: Artifact or change
+    sub: Output or org change
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants admin]
+  cross-2: [actor, entry-2, proposes build]
+  reach-2: [boundary-2, asset-2, controls]
+  cross-3: [actor, entry-3, runs job]
+  reach-3: [boundary-3, asset-3, executes on]
+  cross-4: [actor, entry-4, requests secret]
+  reach-4: [boundary-4, asset-4, releases]
+  cross-5: [actor, entry-5, publishes]
+  reach-5: [boundary-5, asset-5, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, checked by]
+  apply-5: [entry-5, boundary-5, reviewed by]
 threats:
   t1:
     title: A cloud account retains unintended Buildkite authority
     impact: Organization settings or team assignments could change without approval.
+    description: A reused password, a dormant member, a leaked API access token or an extra admin gives someone organization
+      authority they should not hold.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Buildkite saw a credential stuffing attack in 2019 aimed at secrets in pipeline settings.
+      weakness: Password logins without SSO or 2FA, long-lived API tokens and dormant members.
+      attack_path: Sign in or call the API with stolen credentials and read or change pipelines and settings.
+      impact: Pipeline secrets exposed and organization settings changed.
+    incidents:
+    - source: buildkite-stuffing-2019
+      summary: Leaked passwords reused against the Buildkite API opened about 300 accounts in 19 organizations, and the attacker
+        read pipeline environment variables.
   t2:
     title: A change outside the approved pipeline boundary influences a release
     impact: An unauthorized revision or build may affect release artifacts.
+    description: A fork, an untrusted plugin or an edited pipeline.yml changes the steps a build runs, or triggers another
+      pipeline, and the result reaches a release.
     target: asset-2
+    marker: entry-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1677
+      tactic: Execution
+    - id: T1195.002
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: CI pipelines run with release and cloud credentials, so controlling a build is worth a lot.
+      weakness: Fork builds and editable pipeline definitions run with full pipeline trust.
+      attack_path: Change the build definition through a fork or contributor edit so it runs attacker steps.
+      impact: Malicious steps in trusted builds and tampered release artifacts.
+    incidents: []
   t3:
     title: A job runs on infrastructure with unintended trust
     impact: One workload may gain access to resources intended for another.
+    description: A job from a low-trust pipeline lands on an agent in a sensitive cluster, or a rogue agent registers with
+      a leaked token, and reaches resources meant for other workloads.
     target: asset-3
+    marker: entry-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1072
+      tactic: Execution
+    - id: T1552.005
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Self-hosted agents sit inside customer networks with cloud roles attached.
+      weakness: Shared clusters and queues, unrotated agent tokens and job-controlled checkout settings.
+      attack_path: Run a job on a privileged agent and use its host credentials or network position.
+      impact: Access to production networks and cloud roles from a build.
+    incidents: []
   t4:
     title: A workload identity receives authority beyond its purpose
     impact: Secrets or package operations may be available to an unauthorized workload.
+    description: A build gets secrets, cloud roles or package publish rights meant for other pipelines because secret policy
+      or OIDC claims are too broad.
     target: asset-4
+    marker: entry-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1555.006
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Static cloud keys in CI are a top target, and loose OIDC trust recreates the same exposure.
+      weakness: Secrets not scoped to cluster or pipeline, and OIDC policies that accept any pipeline's claims.
+      attack_path: Request a secret or OIDC token from a pipeline that should not get it.
+      impact: Cloud accounts and package registries opened to the wrong workload.
+    incidents: []
   t5:
     title: A release or fleet change cannot be attributed
     impact: Operators may rely on an unverified artifact or miss a containment gap.
+    description: Consumers use an artifact with no provenance, or a change to the agent fleet or organization is not traced,
+      so a compromise is missed or cannot be contained.
     target: asset-5
+    marker: entry-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Supply chain attackers rely on artifacts being trusted without checking where they came from.
+      weakness: No artifact attestation, unreviewed audit events and no rehearsed fleet containment.
+      attack_path: Ship an artifact that looks legitimate, or change the fleet while nobody reviews the log.
+      impact: Tampered artifacts deployed and slow containment.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through the approved IdP instead of a Buildkite password.
     basis: Organization SAML settings connect sign-in to the approved identity provider.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: SAML sign-in relies on IdP-issued assertions instead of local passwords.'
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/apis/rest-api/organizations/members
       configuration: 'Organization owner reviews SSO provider assignment, required mode and emergency exceptions. Vendor configuration
@@ -148,9 +256,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A stolen or reused password alone no longer completes sign-in.
     basis: Buildkite can require two-factor enrollment for members.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/platform/team-management/enforce-2fa
       configuration: Organization owner reviews organization 2FA requirement and exempt or federated identities.
@@ -163,9 +274,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Teams carry only the access their members need.
     basis: Teams group users and carry resource-specific access.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/platform/team-management/permissions
       configuration: Organization owner reviews team roster, maintainer roles and associated pipeline grants.
@@ -178,9 +292,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only permitted teams can edit or build each pipeline.
     basis: A team's pipeline access level controls available operations.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/apis/rest-api/teams/pipelines
       configuration: 'Pipeline owner reviews access_level on the selected team-to-pipeline association. Offline input: Teams
@@ -196,9 +313,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Few, protected admins hold organization-wide authority.
     basis: Organization administrators have broader authority than team managers.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/apis/rest-api/organizations/members
       configuration: 'Organization owner reviews organization administrator roster and time-bound exception approvals. Vendor
@@ -215,8 +335,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Fork builds and untrusted plugins run with restricted permissions and cannot change trusted steps.
     basis: Separate handling of fork-origin changes and trusted build definitions limits what unreviewed input can affect.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+      fit: 'Closest fit: untrusted builds run apart from trusted pipelines and their credentials.'
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/apis/rest-api/pipelines
       configuration: 'Pipeline owner reviews fork build settings, trusted steps and destination queues. Vendor configuration
@@ -233,8 +358,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: API tokens are inventoried, scoped and revoked when unused, so a leaked one reaches less.
     basis: The API Access Audit page exposes organization-related user token inventory.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/apis/managing-api-tokens
       configuration: Organization owner reviews token owners, authorized scopes and rotation records using aliases.
@@ -247,8 +376,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Dormant members are removed before their accounts can be reused.
     basis: The inactive-user list is scoped to a selected period.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: dormant members lose access so their accounts can no longer sign in.'
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/platform/team-management/inactive-user-list
       configuration: Organization owner reviews the review window and exception owners for inactive organization members.
@@ -261,9 +395,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Rules state which pipelines may trigger others or read their artifacts.
     basis: Cluster rules specify which pipelines may trigger builds or access artifacts across boundaries.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/pipelines/security/clusters/rules
       configuration: Pipeline owner reviews rule actions, source and target pipeline selectors in the deployed rule document.
@@ -276,8 +413,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Rotated, cluster-scoped agent tokens stop unknown agents from joining sensitive clusters.
     basis: A cluster token authorizes registration of agents within its supported scope.
-    d3fend: []
+    d3fend:
+    - id: D3-AA
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/agent/self-hosted/tokens
       configuration: Agent platform owner reviews token ownership, cluster, queue restrictions and retirement metadata without
@@ -291,8 +433,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Clusters keep jobs of different sensitivity on separate agent pools.
     basis: A pipeline's cluster_id identifies its assigned execution boundary.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+      fit: 'Closest fit: clusters keep jobs of different trust on separate agents.'
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/apis/rest-api/pipelines
       configuration: 'Agent platform owner reviews cluster_id in a read-only pipeline record and queue membership for the
@@ -308,8 +455,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Hardened agent hosts limit what a job can reach on the host and network.
     basis: Self-hosted agent hosts and job environments are separate from the hosted control plane.
-    d3fend: []
+    d3fend:
+    - id: D3-PH
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/platform/security/checklist
       configuration: Agent platform owner reviews agent service permissions, workload isolation and host lifecycle records.
@@ -322,8 +473,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Agents refuse steps whose signatures do not verify, so injected steps do not run.
     basis: Signed pipelines require verification by agents configured to enforce the applicable signing policy.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+      fit: 'Closest fit: agents verify signatures on pipeline steps before running them.'
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/agent/self-hosted/security/signed-pipelines
       configuration: Pipeline owner reviews verification configuration, accepted signer references and failure behavior.
@@ -336,8 +492,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Secrets come from Buildkite Secrets under cluster policy, not from env vars on hosts or in settings.
     basis: Buildkite Secrets ties secret access to the relevant cluster and policies.
-    d3fend: []
+    d3fend:
+    - id: D3-CTS
+      fit: 'Closest fit: each secret is released only to the clusters and pipelines its policy names.'
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/pipelines/security/secrets/buildkite-secrets
       configuration: Workload identity owner reviews secret metadata, allowed pipelines and workload conditions without values.
@@ -350,8 +511,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Builds get short-lived cloud credentials bound to their claims instead of stored access keys.
     basis: OIDC federation binds a Buildkite job's claims to an external cloud role.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/pipelines/security/oidc/aws
       configuration: Workload identity owner reviews issuer, audience, subject restrictions and approved external role.
@@ -364,9 +529,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Cluster maintainers manage tokens and queues without organization-wide admin rights.
     basis: Cluster maintainers can manage designated cluster resources without broad organization administration.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/pipelines/security/clusters/manage
       configuration: Agent platform owner reviews maintainer assignments and fallback organization-level grants.
@@ -379,8 +547,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Provenance lets consumers check which build and builder produced an artifact.
     basis: Published provenance binds an artifact to a build and builder identity.
-    d3fend: []
+    d3fend:
+    - id: D3-FH
+      fit: 'Closest fit: provenance binds the artifact digest to the build that produced it.'
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/package-registries/security/slsa-provenance
       configuration: Release assurance owner reviews required provenance policy, artifact digest and trusted builder references.
@@ -393,8 +566,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Jobs cannot override checkout settings or leave workspaces behind for the next job.
     basis: Checkout override mode determines whether job-supplied settings can replace the agent's checkout choices.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/agent/self-hosted/configure
       configuration: 'Agent platform owner reviews effective checkout-override-mode in the self-hosted agent configuration
@@ -410,8 +587,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Assigned templates make step configuration read-only to pipeline editors.
     basis: Assigned pipeline templates centrally govern the steps available to a pipeline.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: a central template fixes the steps a pipeline may run.'
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/pipelines/governance/templates
       configuration: Pipeline owner reviews template assignment, approved version and permitted pipeline overrides.
@@ -424,9 +606,12 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Registries accept OIDC tokens only from the issuer and claims the policy names.
     basis: A registry OIDC policy limits accepted issuer and claim combinations.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/package-registries/security/oidc
       configuration: Workload identity owner reviews registry trust statement, issuer, audience and pipeline subject conditions.
@@ -439,8 +624,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Audit events show organization changes for review against approved work.
     basis: The audit log records supported organization changes within the plan's coverage.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: audit events show which user changed which organization resources.'
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/platform/audit-log
       configuration: Release assurance owner reviews log access, eligible change classes, interval and retention.
@@ -453,8 +643,12 @@ controls:
     at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Rehearsed queue pausing and token revocation shorten how long a compromised fleet keeps running.
     basis: Fleet containment depends on limiting dispatch and retiring affected identities.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://buildkite.com/docs/platform/security/incident-response
       configuration: Release assurance owner reviews queue pause ownership, agent token retirement and secret replacement

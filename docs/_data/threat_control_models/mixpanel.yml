@@ -1,3 +1,15 @@
+ai_components: false
+sources:
+  mixpanel-smishing:
+    title: Our response to a recent security incident
+    date: Nov 2025
+    by: Mixpanel
+    url: https://mixpanel.com/blog/sms-security-incident/
+  openai-mixpanel:
+    title: What to know about a recent Mixpanel security incident
+    date: Nov 2025
+    by: OpenAI
+    url: https://openai.com/index/mixpanel-incident/
 scope: Mixpanel organization identity, project authority, service accounts, classified data and audit evidence.
 caveats:
 - Organization and project roles can add permissions through teams. A matched direct role cannot establish the effective union.
@@ -5,133 +17,239 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Mixpanel, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Organization member or service account beyond approved duties
+    label: Out-of-scope principal
+    sub: Member or workload
     kind: actor
     zone: Caller
   boundary-1:
     label: SSO and 2FA policy
+    sub: SAML, required SSO
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Organization session
+    sub: Signed-in member
     kind: asset
     zone: Product
   boundary-2:
-    label: Organization and project roles
+    label: Org and project roles
+    sub: Owner, Admin, Analyst
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Project analysis
+    sub: Reports and exports
     kind: asset
     zone: Product
   boundary-3:
-    label: Service-account authorization
+    label: Service-account policy
+    sub: Roles and expiry
     kind: boundary
     zone: Control boundary
   asset-3:
     label: API authority
+    sub: Query and export API
     kind: asset
     zone: Product
   boundary-4:
-    label: Classification and data views
+    label: Classification, views
+    sub: Classified properties
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Sensitive analysis
+    sub: Restricted properties
     kind: asset
     zone: Product
   boundary-5:
-    label: Audit history and export
+    label: Audit history
+    sub: Org and project logs
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Review evidence
+    sub: Who changed what
     kind: asset
     zone: Product
   entry-1:
     label: Organization sign-in
+    sub: Browser login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Access request or assignment
+    label: Access assignment
+    sub: Request or role grant
     kind: entry
     zone: Control boundary
   entry-3:
     label: Workload identity
+    sub: Service account
     kind: entry
     zone: Control boundary
   entry-4:
     label: Classified property
+    sub: PII-marked field
     kind: entry
     zone: Control boundary
   entry-5:
     label: Organization change
+    sub: Settings, roles, keys
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  cross-5: [actor, entry-5]
-  reach-5: [boundary-5, asset-5]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
-  apply-5: [entry-5, boundary-5]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, requests access]
+  reach-2: [boundary-2, asset-2, 'reads, exports']
+  cross-3: [actor, entry-3, calls API]
+  reach-3: [boundary-3, asset-3, queries]
+  cross-4: [actor, entry-4, queries property]
+  reach-4: [boundary-4, asset-4, reveals]
+  cross-5: [actor, entry-5, changes org]
+  reach-5: [boundary-5, asset-5, keeps record]
+  apply-1: [entry-1, boundary-1, 'checks SSO, 2FA']
+  apply-2: [entry-2, boundary-2, resolves role]
+  apply-3: [entry-3, boundary-3, checks account]
+  apply-4: [entry-4, boundary-4, checks viewer]
+  apply-5: [entry-5, boundary-5, is logged]
 threats:
   t1:
     title: A session escapes intended authentication
     impact: Members enter without the required assurance.
+    description: A member signs in with a password while SSO is optional, without 2FA, or with credentials phished by text
+      message. The session can read and export the organization's analytics.
     target: asset-1
+    marker: entry-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A smishing campaign detected by Mixpanel in Nov 2025 led to a dataset export affecting some customers,
+        including OpenAI.
+      weakness: Optional SSO, 2FA not enforced, and long-lived sessions.
+      attack_path: Phish a password by SMS or email, or replay a reused one, and sign in.
+      impact: Reading and exporting analytics data under a trusted account.
+    incidents:
+    - source: mixpanel-smishing
+      summary: Mixpanel detected a smishing campaign on 8 Nov 2025, then revoked sessions, rotated credentials and blocked
+        attacker IPs for a limited number of affected customers.
+    - source: openai-mixpanel
+      summary: OpenAI said an attacker reached part of Mixpanel's systems and exported a dataset with names, emails and coarse
+        location of some API users.
   t2:
     title: An unapproved principal gains project rights
     impact: Analytics and administrative actions exceed the approved scope.
+    description: A member requests or is given Owner or Admin, or project access beyond their work, and nobody reconciles
+      it. They can export data or change settings across projects.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One over-privileged account opens every project and the export tools.
+      weakness: Owner and Admin handed out widely, and access requests approved by default.
+      attack_path: Request or keep elevated access, then export across projects.
+      impact: Analytics data disclosed across projects.
+    incidents: []
   t3:
     title: A service identity outlives its purpose
     impact: A retired integration retains project privileges.
+    description: A service account for a retired integration keeps its project roles and secret. Anyone holding the secret
+      can query and export data through the API.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1552.001
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Service account secrets sit in pipelines and scripts, so they leak.
+      weakness: Service accounts with no expiry and roles never reviewed.
+      attack_path: Use a leaked or forgotten service account secret to call the API.
+      impact: Bulk data access with no person attached.
+    incidents: []
   t4:
     title: A property remains broadly visible
     impact: Unapproved viewers can analyze restricted attributes.
+    description: A property holding personal data is not classified, or viewers who should not see it can, so analysts query
+      raw identifiers.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Analytics events often carry emails, IDs and other personal data.
+      weakness: Sensitive properties unmarked and visible to every project member.
+      attack_path: Query or export reports that include the unprotected property.
+      impact: Personal data disclosed beyond approved viewers.
+    incidents: []
   t5:
     title: A project change loses its audit trail
     impact: Investigation cannot reconstruct its authorization.
+    description: An admin promotion, service account change or bulk export happens while audit logs are not exported or reviewed,
+      so nobody can tie it to a person later.
     target: asset-5
+    marker: boundary-5
     path: [cross-5, apply-5, reach-5]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Quiet permission changes are a common way to keep access.
+      weakness: Audit logs left in the product, with short retention and no review.
+      attack_path: Grant an extra role or export data, and rely on nobody checking.
+      impact: Misuse goes undetected and investigations lack evidence.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members sign in through the IdP, so its MFA and offboarding apply.
     basis: Mixpanel supports SAML and distinguishes optional from required SSO.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: Closest fit for routing sign-in through one IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://docs.mixpanel.com/docs/access-security/single-sign-on
       configuration: An organization owner records Require Single Sign-On and the separate requirement for administrators.
@@ -148,9 +266,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: 2FA covers local and optional-SSO users, so a phished password alone fails.
     basis: Organization 2FA applies to local and optional SSO users. Required SSO users depend on the IdP.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.mixpanel.com/docs/access-security/two-factor-authentication
       configuration: Record the organization Two Factor Authentication switch and review the IdP factor policy separately.
@@ -165,8 +286,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Access requests need approval instead of members granting themselves access.
     basis: Mixpanel publishes a provider data source for organization request-access settings.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: access is granted only after an owner approves the request.'
+    public_use: []
     monitoring:
       source: https://registry.terraform.io/providers/mixpanel/mixpanel/latest/docs/data-sources/org_request_access_settings
       configuration: The organization owner reconciles the request settings with the approved reviewer route and eventual
@@ -181,9 +307,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Org roles limit who can change members and organization settings.
     basis: Organization privileges depend on the assigned organization role.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.mixpanel.com/docs/orgs-and-projects/roles-and-permissions
       configuration: The organization owner compares one direct organization role to its independent authorization. Compare
@@ -198,9 +327,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Project roles give each member only the rights their work needs.
     basis: Project Owner, Admin, Analyst and Consumer roles confer different project rights.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.mixpanel.com/docs/orgs-and-projects/roles-and-permissions
       configuration: A project owner records one direct project role and the parent project. Review team membership separately.
@@ -215,9 +347,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Few Owners, and limits on who can assign Owner, keep admin power narrow.
     basis: Org Owners and Admins have different assignment authority, including who may assign Owner.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.mixpanel.com/docs/orgs-and-projects/roles-and-permissions
       configuration: A reviewer checks the complete roster of organization and project privileged assignments against named
@@ -231,8 +366,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Expiry dates and role reviews retire service accounts that no longer have a purpose.
     basis: A listed service account can carry an expiration. Its organizational and project assignments need separate review.
-    d3fend: []
+    d3fend:
+    - id: D3-CE
+      fit: 'Closest fit: expired service accounts lose their credentials.'
+    public_use: []
     monitoring:
       source: https://docs.mixpanel.com/reference/list-service-accounts
       configuration: An authorized organization reader selects the service account under an alias and compares the explicit
@@ -249,8 +389,14 @@ controls:
     at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Classified properties are hidden from viewers without permission.
     basis: Classified-property visibility depends on marking and viewer permissions.
-    d3fend: []
+    d3fend:
+    - id: D3-DI
+      fit: 'Closest fit: personal data properties are identified and marked.'
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.mixpanel.com/docs/data-governance/data-views-and-classification
       configuration: A project steward records whether the selected governed property is marked classified, without retaining
@@ -266,8 +412,13 @@ controls:
     at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Exported and reviewed audit logs tie admin and data changes to a person.
     basis: Organization and project audit logs have different visibility and retention.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining audit records; its detection techniques analyze events rather than
+      keep them.
+    public_use: []
     monitoring:
       source: https://docs.mixpanel.com/docs/access-security/audit-log-reference
       configuration: The log reader selects one independently identified NDJSON audit entry for the approved organization

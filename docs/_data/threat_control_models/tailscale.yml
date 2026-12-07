@@ -1,3 +1,10 @@
+ai_components: false
+sources:
+  tailscale-bulletins:
+    title: Security Bulletins
+    date: Dec 2023 to Jun 2025
+    by: Tailscale
+    url: https://tailscale.com/security-bulletins
 scope: Tailscale tailnet. Upstream IdP, device enrollment, tailnet policy, managed client settings and entitled log streams.
 caveats:
 - Tailnet membership, device approval, node identity, policy reachability and an actual service decision are separate observations.
@@ -5,112 +12,206 @@ caveats:
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Tailscale, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: User or device beyond approved tailnet access
+    label: Unapproved user, device
+    sub: Or stale automation
     kind: actor
     zone: Caller
   boundary-1:
-    label: Membership and device identity
+    label: Membership, device ID
+    sub: Approval, keys, lock
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Tailnet node
+    sub: Device with node key
     kind: asset
     zone: Product
   boundary-2:
-    label: Network, SSH and routing authorization
+    label: Grants, SSH, routes
+    sub: Policy, tags, posture
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Private service
+    sub: Hosts, ports, subnets
     kind: asset
     zone: Product
   boundary-3:
-    label: Publishing and client policy
+    label: Publish, client policy
+    sub: Funnel, shares, MDM
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: External or local data boundary
+    label: External or local data
+    sub: Public URLs, files, DNS
     kind: asset
     zone: Product
   boundary-4:
-    label: Stream and retention oversight
+    label: Log streams, retention
+    sub: Audit and flow logs
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Audit evidence
+    sub: Config and flow history
     kind: asset
     zone: Product
   entry-1:
-    label: IdP identity or new device
+    label: IdP user or new device
+    sub: Sign-in, enrollment
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Tailnet traffic or automation grant
+    label: Traffic or automation
+    sub: Connections, auth keys
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Managed client or external share
+    label: Client or share
+    sub: Funnel, Taildrop, share
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Configuration or flow event
+    label: Config or flow event
+    sub: Policy edits, flows
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  cross-4: [actor, entry-4]
-  reach-4: [boundary-4, asset-4]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
-  apply-4: [entry-4, boundary-4]
+  cross-1: [actor, entry-1, enrolls]
+  reach-1: [boundary-1, asset-1, joins tailnet]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, reaches service]
+  cross-3: [actor, entry-3, publishes]
+  reach-3: [boundary-3, asset-3, exposes data]
+  cross-4: [actor, entry-4, changes tailnet]
+  reach-4: [boundary-4, asset-4, keeps record]
+  apply-1: [entry-1, boundary-1, approves device]
+  apply-2: [entry-2, boundary-2, checks grants]
+  apply-3: [entry-3, boundary-3, applies policy]
+  apply-4: [entry-4, boundary-4, is streamed]
 threats:
   t1:
     title: An unapproved identity remains enrolled
     impact: An unintended user or device can retain a tailnet identity.
+    description: A user who left, an account the IdP no longer controls, or an unreviewed device keeps a node key in the tailnet.
+      A copied node key can also let another machine act as an approved device.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1098.005
+      tactic: Persistence
+    - id: T1552.004
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A tailnet node sits inside the private network, past the controls that guard the internet edge.
+      weakness: Membership not reconciled with the IdP, no device approval and node keys exempt from expiry.
+      attack_path: Keep a former account or enroll a new device, then use its node identity.
+      impact: Private network access that outlives the person or device it was granted to.
+    incidents:
+    - source: tailscale-bulletins
+      summary: 'TS-2023-009: Google Workspace alias accounts could keep tailnet access after the original user was removed,
+        until Tailscale blocked them.'
+    - source: tailscale-bulletins
+      summary: 'TS-2025-004: users of shared public email domains could end up in the same tailnet as unrelated users; Tailscale
+        split those tailnets and turned on user approval by default.'
   t2:
     title: An approved identity receives excess network access
     impact: An overly broad grant, tag or route can extend reach beyond the intended service.
+    description: A broad allow rule, an over-powered tag, an approved route or a long-lived automation key lets an approved
+      identity reach services, subnets or SSH sessions it does not need.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1021
+      tactic: Lateral Movement
+    - id: T1021.004
+      tactic: Lateral Movement
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Once on the tailnet, broad policy lets one foothold reach everything behind it.
+      weakness: Legacy allow-all rules, loosely owned tags, reusable auth keys and auto-approved routes.
+      attack_path: Move from one node to other hosts and subnets that the policy never needed to allow.
+      impact: Lateral movement into production systems and private networks.
+    incidents: []
   t3:
     title: A client exposes a service or file outside its approved audience
     impact: Public, shared and local-client surfaces can diverge from private tailnet policy.
+    description: A node publishes a service to the internet with Funnel, shares a machine with another tailnet, or accepts
+      files and incoming connections it does not need. Data or services leave the private tailnet audience.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1190
+      tactic: Initial Access
+    - id: T1570
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A private service made public is exposed to scanning and exploitation from anywhere.
+      weakness: Funnel allowed on any node, open machine shares and file sharing left on by default.
+      attack_path: Reach a service through a public Funnel URL or a share, or push files to a device.
+      impact: Internal services and files exposed outside the approved audience.
+    incidents: []
   t4:
     title: An access change is missing from review
     impact: Absent source or destination coverage delays investigation.
+    description: A policy, key, tag or logging change, or an unusual connection, never reaches the review destination because
+      logs were not exported, streaming broke or retention expired.
     target: asset-4
+    marker: boundary-4
     path: [cross-4, apply-4, reach-4]
-    attack: []
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    - id: T1685.002
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Changing tailnet policy or log streaming is a quiet way to widen access and hide it.
+      weakness: Logs left in the console only, with no check that the destination receives them.
+      attack_path: Change policy or logging and rely on missing or expired records.
+      impact: Access changes and connections that no one can investigate.
+    incidents:
+    - source: tailscale-bulletins
+      summary: 'TS-2024-008: a bug in Tailscale''s log processing dropped some audit and network flow log entries between
+        June 7 and 14, 2024.'
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users need a phishing-resistant factor at the IdP before they can join or re-authenticate.
     basis: Tailscale delegates identity authentication to the sign-in provider.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/multifactor-auth
       configuration: Review the provider's phishing-resistant MFA rule and assignment to the Tailscale application.
@@ -125,9 +226,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members and roles match the approved list, and offboarding removes the user's tailnet access.
     basis: User roles and offboarding decisions determine who retains administrative or ordinary tailnet access.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/sharing/how-to/offboard
       configuration: Review the complete assigned role aliases for one approved tailnet member. Compare the minimized capture
@@ -143,8 +247,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: New devices wait for admin approval before they can exchange tailnet traffic.
     basis: Device approval adds an admission decision for new devices under the applicable enrollment model.
-    d3fend: []
+    d3fend:
+    - id: D3-NAM
+      fit: 'Closest fit: a new node is held off the network until approved.'
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/access-control/device-management/device-approval
       configuration: Record the tailnet device approval setting outside a Tailnet Lock deployment. Compare the minimized capture
@@ -160,8 +269,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Node keys expire on a reviewed schedule, and expiry exemptions are inventoried.
     basis: A device may be exempt from normal node-key expiry.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+      fit: 'Closest fit: expiry forces node keys to be re-authenticated and reissued.'
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/access-control/key-expiry
       configuration: Record whether key expiry is disabled for one approved device alias. Compare the minimized capture with
@@ -177,8 +291,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only node keys signed by trusted signing nodes are accepted into the tailnet.
     basis: Tailnet Lock makes signing authority a separate trust boundary for node keys.
-    d3fend: []
+    d3fend:
+    - id: D3-CBAN
+      fit: 'Closest fit: nodes must carry a signature from a trusted signing key.'
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/tailnet-lock
       configuration: Review trusted signing nodes and recovery custody without retaining recovery or signing keys.
@@ -192,8 +311,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Node identity is stored with hardware-backed protection, so it is harder to copy to another machine.
     basis: Supported clients can store node state using hardware-backed protection.
-    d3fend: []
+    d3fend:
+    - id: D3-CH
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/secure-node-state-storage
       configuration: Review the reported node-state encryption attribute for one eligible managed client and release. Compare
@@ -209,8 +332,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Grants allow only approved destinations, protocols and ports, replacing broad allows.
     basis: Grants are additive with other applicable access rules.
-    d3fend: []
+    d3fend:
+    - id: D3-NTF
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/reference/grants-vs-acls
       configuration: Review source, destination and protocol or port combinations across the complete versioned policy.
@@ -224,8 +351,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Positive and negative tests catch a policy change that would widen access before it applies.
     basis: Policy-file tests encode expected allow and deny cases for the candidate policy.
-    d3fend: []
+    d3fend:
+    - id: D3-NTPM
+      fit: 'Closest fit: tests map who should and should not reach each destination.'
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/reference/syntax/policy-file
       configuration: Review whether a reviewed policy version includes both classes for the approved service boundary.
@@ -239,8 +371,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only approved owners can assign each tag, so a workload cannot take on another's access.
     basis: Tag owners govern who may assign a particular workload identity.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: Applied to who may assign workload tags.
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/tags
       configuration: Complete redacted owner aliases declared for one tag in tagOwners. Compare the minimized capture with
@@ -256,8 +393,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: SSH needs both reachability and an SSH rule, with check-mode reauthentication for admins.
     basis: Tailscale SSH has an SSH authorization rule in addition to network reachability.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+      fit: 'Closest fit: check mode makes admins re-authenticate before an SSH session.'
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/tailscale-ssh
       configuration: Record the action of one independently identified human administration rule. Compare the minimized capture
@@ -273,8 +415,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Sensitive grants apply only from devices that report the required posture.
     basis: A posture condition on a matching grant limits access by source device attributes.
-    d3fend: []
+    d3fend:
+    - id: D3-NAM
+      fit: 'Closest fit: access depends on the source device''s reported attributes.'
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/device-posture/postures-and-attributes
       configuration: Record complete posture aliases referenced by one approved grant. Compare the minimized capture with
@@ -290,8 +437,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each automation gets its own narrowly scoped trust credential or federated identity.
     basis: Trust credentials have distinct scopes, authentication types and tag restrictions.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: Applied to automation credentials rather than a human user.
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/reference/trust-credentials
       configuration: Complete approved scope aliases for one scoped automation credential without its value. Compare the minimized
@@ -307,8 +459,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: CI and third-party workers enroll with short-lived, tagged, single-use keys.
     basis: An enrollment auth key can be marked reusable independently of tag and expiry settings.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+      fit: 'Closest fit: short-lived enrollment keys limit how long a leaked key works.'
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/access-control/auth-keys
       configuration: Record the reusable flag for one approved CI auth key alias. Compare the minimized capture with a separately
@@ -324,8 +481,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only intended routes and exit nodes are approved, and grants limit who can use them.
     basis: Subnet route advertisement, approval and access authorization are separate.
-    d3fend: []
+    d3fend:
+    - id: D3-NTF
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/subnet-routers
       configuration: Compare the approved route aliases for one designated router with the owner baseline. Compare the minimized
@@ -341,8 +502,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Outbound shares, invitations and external tailnet joins are reviewed and removed when unneeded.
     basis: Device sharing grants reach to a particular machine across a tailnet boundary.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: Applied to machine shares and invitations.
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/sharing
       configuration: Review outbound shares, accepted shares and invitation state separately from tailnet membership.
@@ -356,8 +522,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only approved nodes may use Funnel, and active public listeners are reviewed.
     basis: Policy permission for Funnel and actual public listeners describe different surfaces.
-    d3fend: []
+    d3fend:
+    - id: D3-NI
+      fit: 'Closest fit: keeps services on the private tailnet instead of the public internet.'
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/tailscale-funnel
       configuration: Review nodes or identities receiving the funnel capability and their assigned tags.
@@ -372,8 +543,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Clients stay on a supported release, and security notices reach a monitored team.
     basis: Client update settings do not establish the installed release or notification ownership.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/client/update
       configuration: Review the managed update policy and the expected release by supported platform.
@@ -387,8 +562,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Shields up blocks incoming tailnet connections on devices that only need outbound access.
     basis: Shields up restricts incoming tailnet connections on a specific client.
-    d3fend: []
+    d3fend:
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/client/manage-preferences
       configuration: Record shields-up state on one supported client. Compare the minimized capture with a separately approved
@@ -404,8 +583,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Managed device policy pins clients to approved tailnets and connection settings.
     basis: Managed client system policies apply according to platform, version and deployment scope.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/tailscale-system-policies
       configuration: Review enforced tenant selection, disconnection and posture preferences for the approved management profile.
@@ -419,8 +602,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Taildrop is off where not needed, and Taildrive folders are shared only with approved users.
     basis: Taildrop file transfer and Taildrive directory sharing have different authorization and configuration surfaces.
-    d3fend: []
+    d3fend:
+    - id: D3-LFP
+      fit: Closest fit for which tailnet users may read a shared Taildrive folder.
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/taildrop
       configuration: Review the tailnet file-sharing setting for Taildrop. Compare the minimized capture with a separately
@@ -436,8 +624,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Approved resolvers and split domains are set, and certificate names are reviewed before they become public.
     basis: Tailnet DNS settings select resolvers and split domains; certificate issuance has different disclosure effects.
     d3fend: []
+    d3fend_note: D3FEND has no technique for choosing DNS resolvers or reviewing public certificate name disclosure.
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/reference/dns-in-tailscale
       configuration: Review complete resolver aliases for one approved split-DNS domain. Compare the minimized capture with
@@ -453,8 +645,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Configuration audit events are exported and reviewed before vendor retention ends.
     basis: Configuration audit logs cover supported tailnet administrative changes over a defined retention window.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/logging/audit-logging
       configuration: Review retention, event coverage and external storage of configuration changes.
@@ -468,8 +665,13 @@ controls:
     at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Flow logs reach the SIEM, and delivery and freshness are checked at the destination.
     basis: Flow logs describe connection metadata with entitlement, source and delivery constraints.
-    d3fend: []
+    d3fend:
+    - id: D3-NTA
+      fit: 'Closest fit: exported flow logs feed analysis of tailnet connections.'
+    public_use: []
     monitoring:
       source: https://tailscale.com/docs/features/logging/network-flow-logs
       configuration: Review the approved flow stream, enabled sources and destination scope. Compare the minimized capture

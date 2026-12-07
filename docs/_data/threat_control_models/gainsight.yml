@@ -1,94 +1,172 @@
+ai_components: false
+sources:
+  helpnet-gainsight:
+    title: 'Gainsight breach: Salesforce details attack window, issues investigation guidance'
+    date: Nov 2025
+    by: Help Net Security
+    url: https://www.helpnetsecurity.com/2025/11/26/gainsight-breach-salesforce-details-attack-window/
 scope: Gainsight Customer Success NXT tenant, user records, application and connector boundaries. Gainsight PX has a separate
   guide.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Gainsight, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Application IP ranges can also admit a connector request. The activity log concerns changes to the selected user record.
   User Management fields cannot establish completeness of a tenant audit trail.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or connector outside its approved CS scope
+    label: Unapproved identity
+    sub: User, app, attacker
     kind: actor
     zone: Caller
   boundary-1:
-    label: SAML configuration and privileged role
+    label: SAML and admin role
+    sub: IdP login, super admin
     kind: boundary
     zone: Control boundary
   asset-1:
     label: NXT administration
+    sub: Permissions, settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Application and connector trust policy
+    label: App, connector trust
+    sub: IP ranges, OAuth scopes
     kind: boundary
     zone: Control boundary
   asset-2:
     label: CS API access
+    sub: Customer success data
     kind: asset
     zone: Product
   boundary-3:
     label: Activity log review
+    sub: User-record changes
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Identity change evidence
+    label: Identity evidence
+    sub: Provisioning, roles
     kind: asset
     zone: Product
   entry-1:
     label: Workforce login
+    sub: SAML or password
     kind: entry
     zone: Control boundary
   entry-2:
     label: Integration request
+    sub: API key or OAuth client
     kind: entry
     zone: Control boundary
   entry-3:
     label: User-record change
+    sub: Add user, set role
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, reaches data]
+  cross-3: [actor, entry-3, edits user]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, filtered by]
+  apply-3: [entry-3, boundary-3, logged by]
 threats:
   t1:
     title: An unapproved identity gains administrative access
     impact: Tenant permissions or settings could change.
+    description: An attacker signs in with a non-SSO password, or through a forgotten super admin account, and changes tenant
+      permissions, connectors or settings.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1098.003
+      tactic: Privilege Escalation
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Gainsight admins control connectors into CRM and support systems, so admin access reaches far.
+      weakness: Password logins left beside SAML and too many super admins.
+      attack_path: Stuff or phish a non-SSO password and sign in as an admin.
+      impact: Tenant settings and connectors changed by an outsider.
+    incidents: []
   t2:
     title: An integration operates beyond its approved boundary
     impact: A broad application allowance or credential may admit unintended access.
+    description: A leaked API token or OAuth client credential for a Gainsight integration is used from attacker infrastructure,
+      because IP ranges are broad and scopes wide, to pull customer data.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1199
+      tactic: Initial Access
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In Nov 2025 Salesforce cut off Gainsight-published apps after their OAuth access was abused.
+      weakness: Integration credentials usable from any network with broad scopes.
+      attack_path: Steal an integration token or secret, then call the API from attacker infrastructure.
+      impact: Customer data taken through a trusted integration across many tenants.
+    incidents:
+    - source: helpnet-gainsight
+      summary: Gainsight-published apps connected to Salesforce were abused from VPN, Tor and AWS addresses, and Gainsight
+        told customers to rotate keys and re-authorize credential-based integrations.
   t3:
     title: A privileged identity change goes unreviewed
     impact: Operators may miss an unexpected provisioning or role change.
+    description: A new user or super admin flag is added to the tenant and nobody reviews the user-record activity log, so
+      the change stays in place.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Repudiation, Elevation of privilege]
+    attack:
+    - id: T1136.003
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers add accounts or roles to keep access after the first entry is closed.
+      weakness: User-record activity logged but not reviewed.
+      attack_path: Create a user or grant super admin, then rely on no review.
+      impact: Persistent admin access that nobody notices.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML puts workforce login behind the IdP and its MFA, so a password alone stops working once enforced.
     basis: Gainsight supports SAML with an external identity provider.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.gainsight.com/gainsight_nxt/01Onboarding_and_Implementation/Onboarding_for_Gainsight_NXT/Login_and_Permissions/03Gainsight_Authentication
       configuration: Identity owner reviews the NXT login method, provider assignment, emergency routes and IdP MFA policy.
@@ -101,9 +179,12 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Reviewing IsSuperAdmin keeps the set of full administrators small and known.
     basis: The User Management read result exposes IsSuperAdmin on a selected user record.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.gainsight.com/docs/user-management-apis-1#fetch-user-details
       configuration: 'CS owner compares the selected active identity''s privileged flag with the approved roster using a stable
@@ -119,9 +200,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Application and connector IP ranges refuse API calls from outside approved networks.
     basis: Gainsight combines application and connector ranges with OR logic for supported API connections.
     d3fend:
     - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://support.gainsight.com/gainsight_nxt/01Onboarding_and_Implementation/Onboarding_for_Gainsight_NXT/Login_and_Permissions/Allow_List_Trusted_IP_Addresses
       configuration: Network owner reviews both lists for the named connector and separately reviews application access and
@@ -135,8 +219,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Narrow scopes and regular rotation cap what a leaked integration credential reaches and for how long.
     basis: Gainsight documents machine-to-machine OAuth and scoped API permissions.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://support.gainsight.com/v1/docs/oauth-for-gainsight-apis
       configuration: Integration owner reviews selected client type, authorized scopes, ownership, expiry and rotation record
@@ -150,8 +239,13 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Reviewing user-record activity surfaces unexpected provisioning and role changes.
     basis: Activity logs record changes to individual Gainsight user records.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: it compares recorded identity changes with expected, approved activity.'
+    public_use: []
     monitoring:
       source: https://support.gainsight.com/gainsight_nxt/01Onboarding_and_Implementation/Onboarding_for_Gainsight_NXT/Login_and_Permissions/Activity_Logs
       configuration: Identity operations reviews the activity window, user alias and event class for a known provisioning

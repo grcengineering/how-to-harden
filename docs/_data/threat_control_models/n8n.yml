@@ -1,96 +1,170 @@
+ai_components: false
+sources:
+  register-n8n-kev:
+    title: CISA warns max-severity n8n bug is being exploited in the wild
+    date: Mar 2026
+    by: The Register
+    url: https://www.theregister.com/2026/03/12/cisa_n8n_rce/
 scope: n8n instance authentication and project ownership, credential and node configuration, self-hosted network and execution
   retention, and instance review.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against n8n, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Instance configuration, workflow overrides, external secret stores and upstream access grants have separate owners. Hosted
   services do not expose all self-hosted environment controls.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workflow author or instance operator
+    label: Author or operator
+    sub: Beyond its projects
     kind: actor
     zone: Caller
   boundary-1:
-    label: Instance authentication and project assignment
+    label: Sign-in and projects
+    sub: MFA, SSO, project roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Workflow administration
+    label: Workflow admin
+    sub: Workflows and settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Runner capabilities and credential scope
+    label: Runtime limits
+    sub: Secrets, nodes, egress
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Protected services
+    sub: APIs, hosts, secrets
     kind: asset
     zone: Product
   boundary-3:
-    label: History retention and review
+    label: Retention and audit
+    sub: Pruning, security audit
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Operational evidence
+    label: Execution records
+    sub: Payloads, change logs
     kind: asset
     zone: Product
   entry-1:
     label: Workflow author
+    sub: Signs in to n8n
     kind: entry
     zone: Control boundary
   entry-2:
     label: Workflow definition
+    sub: Nodes, code, requests
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Execution or administrative event
+    label: Execution event
+    sub: Run or admin change
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  cross-3: [actor, entry-3]
-  reach-3: [boundary-3, asset-3]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
-  apply-3: [entry-3, boundary-3]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, manages]
+  cross-2: [actor, entry-2, edits workflow]
+  reach-2: [boundary-2, asset-2, calls]
+  cross-3: [actor, entry-3, triggers]
+  reach-3: [boundary-3, asset-3, stores]
+  apply-1: [entry-1, boundary-1, scoped by]
+  apply-2: [entry-2, boundary-2, limited by]
+  apply-3: [entry-3, boundary-3, kept by]
 threats:
   t1:
     title: Access exceeds project authorization
     impact: An unintended identity can manage workflows outside its approved projects.
+    description: A user signs in with a password alone, or keeps a project role they no longer need, and edits or runs workflows
+      outside their approved projects.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1110
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An n8n login opens workflows wired to many business systems.
+      weakness: Password-only sign-in and project roles never trimmed.
+      attack_path: Guess or reuse a password, sign in and edit workflows in other projects.
+      impact: Workflows and their connected systems changed by the wrong person.
+    incidents: []
   t2:
     title: A workflow reaches services outside its approved boundary
     impact: Overbroad credentials, nodes or network access can expose protected resources.
+    description: A workflow uses an over-broad credential, a code or command node, or an unrestricted HTTP request to reach
+      hosts, secrets or internal services it was never approved for.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1059
+      tactic: Execution
+    - id: T1068
+      tactic: Privilege Escalation
+    - id: T1555
+      tactic: Credential Access
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: CISA listed n8n flaw CVE-2025-68613 as exploited in Mar 2026; it turns a workflow edit into code on
+        the host.
+      weakness: Code nodes, shared credentials and open outbound requests on the instance.
+      attack_path: Edit a workflow to run code or call an internal address, then read stored secrets.
+      impact: Host takeover and every connected service exposed.
+    incidents:
+    - source: register-n8n-kev
+      summary: CISA flagged active exploitation of an n8n expression-engine flaw that lets a low-privilege user run code on
+        the instance and reach its stored secrets.
   t3:
     title: Sensitive records persist or relevant changes escape review
     impact: Execution payload retention and missing audit evidence can impair confidentiality and accountability.
+    description: Execution history keeps full payloads with personal data or tokens long after a run, and admin changes go
+      unaudited, so a database breach exposes old data and changes go unexplained.
     target: asset-3
+    marker: boundary-3
     path: [cross-3, apply-3, reach-3]
-    attack: []
+    stride: [Information disclosure, Repudiation]
+    attack:
+    - id: T1213.006
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Saved executions are a ready-made archive of the data that passed through every workflow.
+      weakness: Full payloads saved indefinitely and no regular audit of the instance.
+      attack_path: Reach the n8n database or UI and read old execution payloads.
+      impact: Bulk disclosure of past workflow data, with no trail of changes.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: MFA or SSO at sign-in, plus project roles, keeps workflow edits to approved people and projects.
     basis: Instance enforcement applies to local sign-in. Federated authentication and project ownership require separate
       controls.
     d3fend:
     - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/manage-security-policies
       configuration: From the effective Require two-factor authentication setting of one instance for password-based users,
@@ -107,9 +181,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Credentials are shared only with the projects that need them, and runtime secrets come from a vault.
     basis: Project-scoped vaults limit which projects' credentials may reference them.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.n8n.io/administer/manage-credentials/use-external-secret-stores.md
       configuration: From the documented scope of one external vault on an instance supporting project vaults, without secret
@@ -126,8 +203,14 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Risky nodes are disabled and code runs in isolated task runners, so a workflow cannot easily reach the host.
     basis: This setting controls which node types the instance loads.
-    d3fend: []
+    d3fend:
+    - id: D3-EDL
+      fit: 'Closest fit: listed high-risk node types are excluded from loading.'
+    - id: D3-EI
+    public_use: []
     monitoring:
       source: https://docs.n8n.io/deploy/host-n8n/configure-n8n/basic-configuration/use-environment-variables/nodes.md
       configuration: From the complete resolved NODES_EXCLUDE list on one self-hosted worker class, with node types mapped
@@ -144,8 +227,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Outbound requests are checked against allowed destinations, and webhook exposure is limited.
     basis: n8n supports application-level checks on outbound requests with separately configurable exceptions.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/enable-ssrf-protection.md
       configuration: From the resolved N8N_SSRF_PROTECTION_ENABLED flag for one self-hosted deployment, retain only ssrf_protection_enabled.
@@ -162,8 +249,12 @@ controls:
     at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Pruning deletes saved execution payloads after a set time, or they are not saved at all.
     basis: These settings influence persisted execution history.
     d3fend: []
+    d3fend_note: D3FEND has no technique for limiting how long application data is kept.
+    public_use: []
     monitoring:
       source: https://docs.n8n.io/deploy/host-n8n/configure-n8n/basic-configuration/use-environment-variables/executions.md
       configuration: From the effective save-on-success, save-on-error and pruning settings for the selected self-hosted deployment,
@@ -181,8 +272,14 @@ controls:
     at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Repeated security audits and change monitoring surface risky credentials, nodes and settings for review.
     basis: The native security audit reports identified risks within its documented categories.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: the audit inventories instance settings, credentials and nodes against known risks.'
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/run-security-audits.md
       configuration: The owner reviews the operator's most recent instance audit findings, deployed version inventory and

@@ -1,73 +1,117 @@
+ai_components: false
+sources: {}
 scope: IDrive managed backup subaccounts and reports. Enterprise federation, legacy dashboard controls and newer Business
   interfaces must be identified separately.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against IDrive, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Only backup administration metadata is in scope. No backup contents, device names, addresses or credentials belong in an
   observation.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Subaccount holder or backup operator
+    label: Backup user
+    sub: Subaccount or operator
     kind: actor
     zone: Caller
   boundary-1:
-    label: Subaccount sign-in and blocking
+    label: Sign-in and blocking
+    sub: SSO, block or delete
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Backup account access
+    label: Backup access
+    sub: Files, restores, devices
     kind: asset
     zone: Product
   boundary-2:
-    label: Backup activity reporting
+    label: Activity reporting
+    sub: Backup Activity report
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Recovery decisions
+    sub: Which devices are safe
     kind: asset
     zone: Product
   entry-1:
     label: Managed subaccount
+    sub: Workforce user login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Enrolled devices
+    sub: Computers backing up
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, restores from]
+  cross-2: [actor, entry-2, backs up]
+  reach-2: [boundary-2, asset-2, informs]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, reported by]
 threats:
   t1:
     title: A retained subaccount can access backups after departure
     impact: An identity retained beyond its authorization can continue to reach backup management.
+    description: A departed employee's subaccount stays active, or signs in with a password outside the IdP, and can still
+      browse and restore the company's backed-up files.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Information disclosure]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1530
+      tactic: Collection
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Backups hold complete copies of business files, so any live login is a data breach waiting to happen.
+      weakness: Subaccounts not tied to the IdP and not blocked when people leave.
+      attack_path: Sign in with a retained subaccount and restore or download backed-up data.
+      impact: Full copies of company files leave the organization.
+    incidents: []
   t2:
     title: Missing backup activity goes unnoticed
     impact: Recovery planning may rely on a device outside the reviewed backup population.
+    description: An enrolled computer stops backing up or fails silently, and nobody notices until a restore is needed.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Denial of service]
+    attack:
+    - id: T1490
+      tactic: Impact
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Ransomware crews look for organizations whose backups are stale or missing.
+      weakness: Nobody reviews backup outcomes across devices, only individual clients.
+      attack_path: Disable or break a device's backup client, then encrypt or destroy its data.
+      impact: No usable recovery point when one is needed.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Subaccounts sign in through the IdP, so IdP MFA and offboarding apply.
     basis: SSO is enabled for selected subaccounts after the account's provider is configured.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://status.idrive.com/idrive-sso-faq
       configuration: From the account administrator's existing Enterprise subaccount SSO selection for one mapped identity,
@@ -84,9 +128,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Blocking a departed user ends access at once while keeping their backups for retention.
     basis: The legacy dashboard distinguishes blocking a user from deleting that user and associated data.
     d3fend:
     - id: D3-UAP
+    - id: D3-AL
+    public_use: []
     monitoring:
       source: https://help.idrive.com/dashboard-faq-6series
       configuration: The owner reviews the legacy dashboard blocking status for the departing subaccount and a separate retention
@@ -101,8 +149,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Reviewing Backup Activity across devices shows missed or failed backups.
     basis: The dashboard can generate Backup Activity for an explicit time range.
     d3fend: []
+    d3fend_note: None mapped. We found no D3FEND technique for reviewing backup job outcomes.
+    public_use: []
     monitoring:
       source: https://help.idrive.com/dashboard-faq-6series
       configuration: From the complete set of device aliases represented in an existing Backup Activity Report for the approved

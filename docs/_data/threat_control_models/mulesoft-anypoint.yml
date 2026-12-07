@@ -1,74 +1,119 @@
+ai_components: false
+sources: {}
 scope: Anypoint Platform identity federation, connected application authorization and Access Management audit evidence.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against MuleSoft Anypoint, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Root organization, business group and environment grants must be distinguished. Audit observations cover the selected platform
   deployment and event class.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Federated user or connected application
+    label: Outside identity
+    sub: Ex-operator or app
     kind: actor
     zone: Caller
   boundary-1:
-    label: Anypoint organization and environment authorization
+    label: Org and env access
+    sub: Teams, business groups
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Environment administration
+    label: Environment admin
+    sub: Production and sandbox
     kind: asset
     zone: Product
   boundary-2:
-    label: Connected app scopes and target environment
+    label: App scopes
+    sub: Scopes per environment
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Platform resources
+    sub: Apps, APIs, runtimes
     kind: asset
     zone: Product
   entry-1:
     label: Federated identity
+    sub: IdP sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Application identity
+    label: Connected App
+    sub: Client credential
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, acts on]
+  apply-1: [entry-1, boundary-1, scoped by]
+  apply-2: [entry-2, boundary-2, scoped by]
 threats:
   t1:
     title: Identity federation outlives environment authorization
     impact: Incorrect membership or role assignments can leave a former operator with environment authority.
+    description: A person removed from the IdP keeps a local Anypoint user, team role or inherited business-group role, and
+      can still manage production environments.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration platforms hold credentials and routes into many back-end systems, so admin access is valuable.
+      weakness: Local users and inherited roles that outlive the IdP account.
+      attack_path: Sign in with a retained local or inherited role and change production environments.
+      impact: Unauthorized changes to production integrations.
+    incidents: []
   t2:
     title: An integration retains excessive scope
     impact: A grant in the wrong business group or environment can expose unintended platform resources.
+    description: A Connected App holds scopes in more business groups or environments than it needs, and its leaked client
+      secret is used to read or change platform resources.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Elevation of privilege]
     attack:
+    - id: T1528
+      tactic: Credential Access
     - id: T1550.001
       tactic: Lateral Movement
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Client credentials work without MFA and are often copied into pipelines and scripts.
+      weakness: Connected Apps with broad scopes, no owner and no expiry.
+      attack_path: Take a client secret from a pipeline or repo and call the platform API.
+      impact: Applications, APIs and runtimes read or changed across environments.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: IdP sign-in with team-scoped grants, plus offboarding local users, removes standing environment access.
     basis: Federation establishes identity while Access Management assignments determine authority.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.mulesoft.com/access-management/sso-prerequisites-about
       configuration: The owner reviews the authorized provider binding plus the matching team, business group and environment
@@ -84,9 +129,12 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each integration holds only the scopes and environments it needs, so a leaked secret reaches less.
     basis: Anypoint scopes carry permissions and can be assigned to specific business groups and environments.
     d3fend:
     - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.mulesoft.com/access-management/creating-connected-apps-dev
       configuration: From the complete scope aliases for one app acting on its own behalf in one explicitly identified business
@@ -103,8 +151,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: Audit logs show role, membership and sign-in events for review before retention expires.
     basis: Anypoint Audit Logging exposes activity according to product, scope and retention.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: Access Management changes are reviewed from the audit log.'
+    public_use: []
     monitoring:
       source: https://docs.mulesoft.com/access-management/audit-logging
       configuration: From the count of one documented Access Management action for one organization and business-group interval

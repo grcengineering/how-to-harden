@@ -1,72 +1,120 @@
+ai_components: false
+sources: {}
 scope: One AlertMedia subscription and its approved Entra application binding.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against AlertMedia, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - The Entra enterprise application and AlertMedia incident roles have separate owners. No recipient, incident or notification
   data is needed.
 - A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
   or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
   and effective operation require independent evidence.
 zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside the approved incident team
+    label: Outside identity
+    sub: Not on incident team
     kind: actor
     zone: Caller
   boundary-1:
-    label: SAML binding and team assignment
+    label: SAML and assignment
+    sub: Entra app, assignment
     kind: boundary
     zone: Control boundary
   asset-1:
     label: AlertMedia account
+    sub: Subscription sign-in
     kind: asset
     zone: Product
   boundary-2:
-    label: Incident role and directory authority
+    label: Roles and directory
+    sub: Incident roles, SCIM
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Emergency communication administration
+    label: Emergency comms admin
+    sub: Senders, groups, lists
     kind: asset
     zone: Product
   entry-1:
-    label: Enterprise application
+    label: Enterprise app
+    sub: Entra service principal
     kind: entry
     zone: Control boundary
   entry-2:
     label: Incident operator
+    sub: Dashboard user
     kind: entry
     zone: Control boundary
 edges:
-  cross-1: [actor, entry-1]
-  reach-1: [boundary-1, asset-1]
-  cross-2: [actor, entry-2]
-  reach-2: [boundary-2, asset-2]
-  apply-1: [entry-1, boundary-1]
-  apply-2: [entry-2, boundary-2]
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens account]
+  cross-2: [actor, entry-2, operates]
+  reach-2: [boundary-2, asset-2, administers]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
 threats:
   t1:
     title: Wrong application admits or strands a workforce identity
     impact: A changed directory binding can misdirect sign-in or leave the intended team without access.
+    description: The AlertMedia sign-in is bound to the wrong Entra app, or the app does not require assignment, so unassigned
+      users get in or the incident team is locked out during an emergency.
     target: asset-1
+    marker: boundary-1
     path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Denial of service]
     attack:
     - id: T1078.004
-      tactic: 'CHOOSE: Stealth | Persistence | Privilege Escalation | Initial Access'
+      tactic: Initial Access
+    - id: T1484.002
+      tactic: Defense Impairment
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An emergency notification system must work for the right people when it is needed.
+      weakness: Assignment not required, or SAML values that do not match the subscription.
+      attack_path: Sign in through an app that admits any tenant user, or change the binding.
+      impact: Unauthorized senders, or operators locked out mid-incident.
+    incidents: []
   t2:
     title: Operational access exceeds the approved duty
     impact: Directory changes made outside the approved owner group could affect whom the organization reaches.
+    description: Someone outside the approved owners changes recipients, groups or sender rights, so alerts go to the wrong
+      people or an unapproved person can send them.
     target: asset-2
+    marker: boundary-2
     path: [cross-2, apply-2, reach-2]
-    attack: []
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098
+      tactic: Persistence
     atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Mass notification tools can reach every employee by phone, text and email.
+      weakness: Incident rights and directory changes held by too many users, with two provisioning paths.
+      attack_path: Use broad operator rights to change who receives or sends alerts.
+      impact: False or missed emergency messages.
+    incidents: []
 controls:
   '1.1':
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A tested SAML setup with a recovery path keeps sign-in in the IdP without locking out operators.
     basis: Entra documents tenant-specific SAML values supplied by AlertMedia and just-in-time account creation.
     d3fend:
     - id: D3-APA
+      fit: 'Closest fit: it puts sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/alertmedia-tutorial
       configuration: Retain the verified issuer, reply binding and recovery owner in the SSO change record without assertion
@@ -80,10 +128,13 @@ controls:
     at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Sender and incident rights stay with named owners, apart from directory provisioning.
     basis: AlertMedia documents incident roles and ownership; public material does not establish a directory-write permissions
       matrix.
     d3fend:
     - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.alertmedia.com/products/incident-management/
       configuration: Keep the admin-reviewed assignment and vendor-confirmed permissions for the operator's edition in the
@@ -97,9 +148,13 @@ controls:
     at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Checking the exact app and its required assignment confirms only assigned users can sign in.
     basis: The Graph service-principal read exposes appId and appRoleAssignmentRequired on a specific directory object.
     d3fend:
     - id: D3-APA
+      fit: 'Closest fit: it verifies the access policy on the directory app.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/graph/api/serviceprincipal-get
       configuration: Use a retained successful Graph service-principal read bound to the approved object and independent application
