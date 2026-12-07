@@ -10,6 +10,7 @@ import yaml
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 KINDS = {"actor", "identity", "entry", "boundary", "service", "asset"}
 EFFECTS = {"blocks", "limits", "detects"}
+ZONE_STYLES = {"external", "tenant", "vendor", "boundary", "operations"}
 
 
 def require(condition, message):
@@ -17,9 +18,65 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def fields(record, keys, where):
-    require(isinstance(record, dict) and set(record) == set(keys.split()),
-            f"{where}: expected fields {keys}")
+def fields(record, keys, where, optional=""):
+    """Every required key, plus only the named optional diagram keys."""
+    require(isinstance(record, dict) and set(keys.split()) <= set(record) <= set(keys.split()) | set(optional.split()),
+            f"{where}: expected fields {keys}" + (f" (optional: {optional})" if optional else ""))
+
+
+def number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0
+
+
+def point(value):
+    return isinstance(value, list) and len(value) == 2 and all(map(number, value))
+
+
+def edge_ends(name, edge, nodes):
+    """An edge is [from, to], [from, to, label] or a mapping with drawing hints.
+    drawn: false marks a hop that only attack paths use; it is not drawn as a flow."""
+    if isinstance(edge, dict):
+        fields(edge, "from to", name, "label drawn points label_at")
+        ends = [edge["from"], edge["to"]]
+        require(edge.get("label") is None or string(edge["label"]), f"{name}: invalid edge label")
+        require(edge.get("drawn", True) in (True, False), f"{name}: drawn must be true or false")
+        points = edge.get("points")
+        require(points is None or (isinstance(points, list) and len(points) >= 2 and all(map(point, points))),
+                f"{name}: points must be a list of [x, y] pairs")
+        at = edge.get("label_at")
+        require(at is None or (isinstance(at, list) and len(at) == 3 and number(at[0]) and number(at[1])
+                               and at[2] in {"start", "middle", "end"}), f"{name}: label_at must be [x, y, anchor]")
+    else:
+        require(isinstance(edge, list) and len(edge) in (2, 3), f"{name}: expected directed pair of known nodes")
+        require(len(edge) == 2 or string(edge[2]), f"{name}: invalid edge label")
+        ends = edge[:2]
+    require(all(string(n) and n in nodes for n in ends) and ends[0] != ends[1],
+            f"{name}: expected directed pair of known nodes")
+    return tuple(ends)
+
+
+def validate_layout(model, nodes):
+    styles = model.get("zone_styles")
+    if styles is not None:
+        require(isinstance(styles, dict) and set(styles) <= set(model["zones"])
+                and all(v in ZONE_STYLES for v in styles.values()), "invalid zone_styles")
+    layout = model.get("layout")
+    if layout is None:
+        require(not any({"col", "row"} & set(n) for n in nodes.values()), "node col and row need a layout")
+        return
+    fields(layout, "columns rows", "layout", "node_height size")
+    columns, rows = layout["columns"], layout["rows"]
+    require(isinstance(columns, list) and columns and all(map(point, columns)), "layout: columns must be [x, width] pairs")
+    require(isinstance(rows, list) and rows and all(map(number, rows)), "layout: rows must be y values")
+    require(number(layout.get("node_height", 50)), "layout: invalid node_height")
+    require("size" not in layout or point(layout["size"]), "layout: size must be [width, height]")
+    taken = set()
+    for name, node in nodes.items():
+        require(isinstance(node.get("col"), int) and isinstance(node.get("row"), int)
+                and 0 <= node["col"] < len(columns) and 0 <= node["row"] < len(rows),
+                f"{name}: a layout needs a col and row inside it")
+        require((node["col"], node["row"]) not in taken, f"{name}: two nodes share one layout cell")
+        taken.add((node["col"], node["row"]))
 
 
 def string(value):
@@ -87,7 +144,7 @@ def taxonomy(docs):
 def validate(model, guide, catalogs=None):
     if catalogs is None:
         catalogs = taxonomy(DOCS)
-    fields(model, "scope caveats zones nodes edges threats controls guide_gaps", "model")
+    fields(model, "scope caveats zones nodes edges threats controls guide_gaps", "model", "zone_styles layout")
     require(string(model["scope"]), "missing scope")
     for key in ("zones", "caveats"):
         items = model[key]
@@ -96,14 +153,13 @@ def validate(model, guide, catalogs=None):
     require(isinstance(model["guide_gaps"], list) and all(map(string, model["guide_gaps"])), "invalid guide gaps")
     nodes = records(model, "nodes", r"[a-z][a-z0-9-]*")
     for name, node in nodes.items():
-        fields(node, "label kind zone", name)
-        require(string(node["label"]) and node["kind"] in KINDS and node["zone"] in model["zones"],
-                f"{name}: invalid node")
-    edges = records(model, "edges", r"[a-z][a-z0-9-]*")
+        fields(node, "label kind zone", name, "sub col row")
+        require(string(node["label"]) and node["kind"] in KINDS and node["zone"] in model["zones"]
+                and ("sub" not in node or string(node["sub"])), f"{name}: invalid node")
+    validate_layout(model, nodes)
+    edges = {name: edge_ends(name, edge, nodes)
+             for name, edge in records(model, "edges", r"[a-z][a-z0-9-]*").items()}
     reachable = {n for n in nodes if nodes[n]["kind"] == "actor"}
-    for name, edge in edges.items():
-        require(isinstance(edge, list) and len(edge) == 2 and all(string(n) and n in nodes for n in edge)
-                and edge[0] != edge[1], f"{name}: expected directed pair of known nodes")
     while True:
         more = {end for start, end in edges.values() if start in reachable} - reachable
         if not more:
@@ -111,12 +167,15 @@ def validate(model, guide, catalogs=None):
         reachable.update(more)
     threats = records(model, "threats", r"t[1-9][0-9]*")
     for name, threat in threats.items():
-        fields(threat, "title impact target path mappings", name)
+        fields(threat, "title impact target path mappings", name, "description marker")
         mappings(threat["mappings"], {"atlas", "attack"}, catalogs)
-        require(string(threat["title"]) and string(threat["impact"]) and threat["target"] in nodes,
-                f"{name}: invalid threat")
+        require(string(threat["title"]) and string(threat["impact"]) and threat["target"] in nodes
+                and ("description" not in threat or string(threat["description"])), f"{name}: invalid threat")
         try:
             validate_path(threat, edges, nodes)
+            if "marker" in threat:
+                on_path = {edges[threat["path"][0]][0], *(edges[e][1] for e in threat["path"])}
+                require(threat["marker"] in on_path, f"marker {threat['marker']!r} is not on the attack path")
         except ValueError as error:
             raise ValueError(f"{name}: {error}") from error
     require(reachable == nodes.keys(), f"disconnected model nodes: {sorted(nodes.keys() - reachable)}")
@@ -136,7 +195,7 @@ def validate(model, guide, catalogs=None):
     controls = records(model, "controls", r"[1-9]\d*\.[1-9]\d*")
     for number, control in controls.items():
         require(number in published, f"{number}: no published guide control")
-        fields(control, "at coverage basis d3fend monitoring", number)
+        fields(control, "at coverage basis d3fend monitoring", number, "coverage_notes")
         mappings(control["d3fend"], {"d3fend"}, catalogs)
         require(string(control["basis"]), f"{number}: missing coverage evidence")
         signal = control["monitoring"]
@@ -154,6 +213,9 @@ def validate(model, guide, catalogs=None):
         require(isinstance(coverage, dict) and coverage
                 and all(t in threats and effect in EFFECTS for t, effect in coverage.items()),
                 f"{number}: invalid coverage")
+        notes = control.get("coverage_notes", {})
+        require(isinstance(notes, dict) and set(notes) <= set(coverage) and all(map(string, notes.values())),
+                f"{number}: coverage_notes must explain threats in coverage")
     require(published == set(controls), f"published controls missing: {sorted(published - set(controls))}")
 
 
