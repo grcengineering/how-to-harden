@@ -214,7 +214,7 @@ A guide is listed here because it exists on disk — presence in this table is b
 | [JupiterOne](docs/_guides/jupiterone.md) | v0.1.0 | ai-drafted | 2026-11-27 |
 | [LangChain](docs/_guides/langchain.md) | v0.3.1 | ai-drafted · ai-validated | 2026-10-02 |
 | [Microsoft 365](docs/_guides/microsoft-365.md) | v0.3.5 | ai-drafted | 2026-11-27 |
-| [Microsoft 365 Copilot](docs/_guides/microsoft-365-copilot.md) | v0.1.0 | ai-drafted | 2026-11-27 |
+| [Microsoft 365 Copilot](docs/_guides/microsoft-365-copilot.md) | v0.2.0 | ai-drafted | 2026-12-07 |
 | [Microsoft Copilot Studio](docs/_guides/copilot-studio.md) | v0.1.0 | ai-drafted | 2026-11-12 |
 | [Microsoft Entra ID](docs/_guides/microsoft-entra-id.md) | v0.3.0 | ai-drafted | 2026-08-08 |
 | [Microsoft Intune](docs/_guides/microsoft-intune.md) | v0.4.0 | ai-drafted | 2026-11-12 |
