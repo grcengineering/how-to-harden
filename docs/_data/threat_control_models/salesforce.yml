@@ -47,6 +47,11 @@ sources:
     date: Sep 2025
     by: Salesforce
     url: https://admin.salesforce.com/blog/2025/get-ready-for-changes-to-connected-app-usage-restrictions
+parts_label: your Salesforce org
+diagram_description: Users, an attacker and an integration vendor on the internet reach the Salesforce org through UI login,
+  OAuth consent and the REST and Bulk API. Inside the org, users and profiles, Connected Apps, CRM records and encrypted sensitive
+  fields; event logs export to your SIEM. Nine numbered threat markers sit on the parts they attack. Selecting a threat draws
+  its attack path from the attacker to what it reaches.
 scope: Your Salesforce org (Sales and Service Cloud), the people who sign in to it, and the third-party integrations that
   call its API.
 campaign:

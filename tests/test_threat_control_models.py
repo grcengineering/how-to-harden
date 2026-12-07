@@ -133,6 +133,14 @@ class ModelValidation(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(self.model, self.guide)
 
+    def test_optional_labels_must_be_text(self):
+        for key in ("parts_label", "diagram_description"):
+            with self.subTest(key=key):
+                self.model[key] = ["not text"]
+                with self.assertRaisesRegex(ValueError, f"{key} must be text"):
+                    validate(self.model, self.guide)
+                del self.model[key]
+
     def test_flow_marker_on_path(self):
         self.assertEqual(self.model["threats"]["t5"]["marker"], "vendor-api")
         validate(self.model, self.guide)

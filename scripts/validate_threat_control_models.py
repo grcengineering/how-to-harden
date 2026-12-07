@@ -185,7 +185,10 @@ def validate(model, guide, catalogs=None):
     if catalogs is None:
         catalogs = taxonomy(DOCS)
     fields(model, "scope caveats ai_components sources zones zone_styles nodes edges threats controls guide_gaps",
-           "model", "layout campaign")
+           "model", "layout campaign parts_label diagram_description")
+    for key in ("parts_label", "diagram_description"):
+        if key in model:
+            require(string(model[key]), f"{key} must be text")
     require(string(model["scope"]), "missing scope")
     ai = model["ai_components"]
     require(ai in (True, False), "ai_components must be true or false")

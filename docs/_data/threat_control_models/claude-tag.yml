@@ -77,6 +77,13 @@ sources:
     date: Aug 2026
     by: Anthropic
     url: https://claude.com/blog/self-service-data-analytics-in-slack-how-anthropic-deploys-claude-tag-for-ad-hoc-questions
+parts_label: Claude Tag and what it reaches
+diagram_description: An attacker plants text in content Claude reads. Members and guests post in channels and shared channels,
+  which the Claude Slack app reads. Inside Anthropic's hosting, each thread runs in a session sandbox with memory, routines
+  and skills; the Agent Proxy injects credentials and filters egress, and a GitHub proxy grants repositories per channel.
+  These reach personal connectors, connected tools, GitHub repos and cloud accounts. An attacker can also run, or take over,
+  an MCP server a plugin names. Audit logs feed your SIEM. Thirteen numbered threat markers sit on the parts they attack.
+  Selecting a threat draws its attack path from the attacker to what it reaches.
 scope: 'Claude Tag in your Slack workspace: who can invoke it, the Anthropic-hosted sandbox each thread runs in, the credentials
   and egress its proxy allows, and the systems those reach.'
 caveats:
