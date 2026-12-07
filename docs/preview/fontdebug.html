@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>font debug</title>
+<link rel="stylesheet" href="faces.css">
+<style>body{font:13px monospace;margin:8px}</style></head>
+<body><pre id="out">running</pre>
+<p style="font:600 28px Archivo">Archivo 600 Hamburgefonstiv</p>
+<p style="font:400 28px 'Martian Mono'">Martian Mono 400 Hamburgefonstiv</p>
+<p style="font:500 28px 'General Sans'">General Sans 500 Hamburgefonstiv</p>
+<p style="font:600 28px sans-serif">fallback sans-serif 600 Hamburgefonstiv</p>
+<iframe id="f" src="claude-tag.html" style="width:600px;height:200px"></iframe>
+<script>
+const out = document.getElementById('out');
+function list(doc, tag) {
+  const rows = [];
+  doc.fonts.forEach(ff => rows.push(`${tag}: ${ff.family} ${ff.weight} ${ff.style} -> ${ff.status}`));
+  return rows;
+}
+(async () => {
+  const lines = [];
+  for (const spec of ['600 16px Archivo', '400 16px "Martian Mono"', '500 16px "General Sans"']) {
+    try { const r = await document.fonts.load(spec); lines.push(`load ${spec}: ${r.length} faces ${r.map(x => x.status).join(',')}`); }
+    catch (e) { lines.push(`load ${spec}: threw ${e.name} ${e.message}`); }
+  }
+  lines.push(...list(document, 'top'));
+  await new Promise(r => { const f = document.getElementById('f'); if (f.contentDocument && f.contentDocument.readyState === 'complete') r(); else f.onload = r; });
+  const d = document.getElementById('f').contentDocument;
+  for (const spec of ['600 16px Archivo', '400 16px "Martian Mono"']) {
+    try { const r = await d.fonts.load(spec); lines.push(`frame load ${spec}: ${r.length} faces ${r.map(x => x.status).join(',')}`); }
+    catch (e) { lines.push(`frame load ${spec}: threw ${e.name} ${e.message}`); }
+  }
+  lines.push(...list(d, 'frame'));
+  out.textContent = 'DONE\n' + lines.join('\n');
+})();
+</script></body></html>
