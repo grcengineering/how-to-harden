@@ -1,0 +1,121 @@
+{
+  "monitor-guidewire-cloud-1-1-service-star-systems": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Guidewire Access Management user star-system grants for one service",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "star_systems": [
+          "approvedA"
+        ]
+      },
+      "grant_authority": "Access-Management"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Guidewire Access Management user star-system grants for one service",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "star_systems": [
+          "approvedA"
+        ]
+      },
+      "grant_authority": "Access-Management"
+    },
+    "mismatches": {
+      "star_systems": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-guidewire-cloud-1-2-endpoint-methods": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Guidewire InsuranceSuite literal API role endpoint method set",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "methods": [
+          "GET"
+        ]
+      },
+      "entry_kind": "explicit-literal-endpoint"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Guidewire InsuranceSuite literal API role endpoint method set",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "methods": [
+          "GET"
+        ]
+      },
+      "entry_kind": "explicit-literal-endpoint"
+    },
+    "mismatches": {
+      "methods": [
+        "POST"
+      ]
+    }
+  },
+  "monitor-guidewire-cloud-1-3-repository-thresholds": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Guidewire effective repository minimum approvals and successful builds",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "approvals": 2,
+        "builds": 2,
+        "approval_origin": "PROJECT",
+        "build_origin": "PROJECT"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Guidewire effective repository minimum approvals and successful builds",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "approvals": 2,
+        "builds": 2,
+        "approval_origin": "PROJECT",
+        "build_origin": "PROJECT"
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "approvals": 1,
+      "builds": 1,
+      "approval_origin": "REPOSITORY",
+      "build_origin": "REPOSITORY"
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "monitor-files-com-1-1-user-factor-policy": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "always_require",
+      "other_settings": {"active_2fa": true},
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Users / active password user and explicit require_2fa value",
+      "parent": "parent-example",
+      "qualifiers": {
+        "disabled": false,
+        "authentication_method": "password"
+      },
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "disabled": false,
+            "authentication_method": "password",
+            "require_2fa": "always_require",
+            "active_2fa": true
+          }
+        ]
+      },
+      "artifact": "Users / active password user and explicit require_2fa value",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "require_2fa"
+    ],
+    "fail": "never_require"
+  },
+  "monitor-files-com-1-2-workload-protocols": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Users / selected active workload protocol grant fields",
+      "parent": "parent-example",
+      "qualifiers": {
+        "disabled": false
+      },
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example",
+      "other_settings": {
+        "sftp_permission": true
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "disabled": false,
+            "ftp_permission": false,
+            "sftp_permission": true
+          }
+        ]
+      },
+      "artifact": "Users / selected active workload protocol grant fields",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "ftp_permission"
+    ],
+    "fail": true
+  },
+  "monitor-files-com-2-1-recipient-enforcement": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Site Share Link settings / Enforce access control for all Share Links",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "enforced": true
+          }
+        ]
+      },
+      "artifact": "Site Share Link settings / Enforce access control for all Share Links",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "enforced"
+    ],
+    "fail": false
+  }
+}

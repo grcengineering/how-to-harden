@@ -1,0 +1,194 @@
+{
+  "monitor-fullstory-1-3-required-sso": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Account Require SSO for all teammates setting",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "required_sso": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Account Require SSO for all teammates setting",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "required_sso": true
+      }
+    },
+    "mismatches": {
+      "required_sso": false
+    }
+  },
+  "monitor-fullstory-2-1-teammate-role": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Account teammate role",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "role": "Guest"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Account teammate role",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "role": "Guest"
+      }
+    },
+    "mismatches": {
+      "role": "Admin"
+    }
+  },
+  "monitor-fullstory-2-3-saml-role-rule": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SAML mapping toggle and single configured fullstoryRole",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mapping_enabled": true,
+        "fullstoryRole": "guest"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SAML mapping toggle and single configured fullstoryRole",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mapping_enabled": true,
+        "fullstoryRole": "guest"
+      }
+    },
+    "mismatches": {
+      "mapping_enabled": false,
+      "fullstoryRole": "admin"
+    }
+  },
+  "monitor-fullstory-2-4-provisioning-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Account provisioning mode",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mode": "SCIM"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Account provisioning mode",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mode": "SCIM"
+      }
+    },
+    "mismatches": {
+      "mode": "None"
+    }
+  },
+  "monitor-fullstory-3-1-element-rule": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Element privacy rule action",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "action": "Exclude"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Element privacy rule action",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "action": "Exclude"
+      }
+    },
+    "mismatches": {
+      "action": "Mask"
+    }
+  },
+  "monitor-fullstory-3-2-plan-retention": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Subscription replay and analytics retention in exact days",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "replay_days": 30,
+        "analytics_days": 365
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Subscription replay and analytics retention in exact days",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "replay_days": 30,
+        "analytics_days": 365
+      }
+    },
+    "mismatches": {
+      "replay_days": 90,
+      "analytics_days": 730
+    }
+  }
+}

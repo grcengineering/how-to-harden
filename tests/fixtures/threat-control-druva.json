@@ -1,0 +1,102 @@
+{
+  "monitor-druva-1-1-sso-selection": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Druva administrator SSO and Failsafe selections",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "failsafe_enabled": false,
+        "enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Druva administrator SSO and Failsafe selections",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "failsafe_enabled": false,
+        "enabled": true
+      }
+    },
+    "mismatches": {
+      "failsafe_enabled": true,
+      "enabled": false
+    }
+  },
+  "monitor-druva-1-2-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Druva administration audit, single event class count",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-05T09:00:00Z",
+      "window_end": "2026-12-05T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Druva administration audit, single event class count",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-05T09:00:00Z",
+      "window_end": "2026-12-05T10:00:00Z"
+    },
+    "mismatches": {
+      "count": 1
+    }
+  },
+  "monitor-druva-1-3-rollback-days": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Druva rollback actions window, supported workload",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "days": 7
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Druva rollback actions window, supported workload",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "days": 7
+      }
+    },
+    "mismatches": {
+      "days": 1
+    }
+  }
+}

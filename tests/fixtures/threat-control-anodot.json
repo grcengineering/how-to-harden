@@ -1,0 +1,116 @@
+{
+  "monitor-anodot-1-1-saml-selected-admin-enforcement": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved SAML selection and enforce-for-administrators checkbox in this account's Authentication settings",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "saml_selected": true,
+        "admin_enforcement": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved SAML selection and enforce-for-administrators checkbox in this account's Authentication settings",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "saml_selected": true,
+        "admin_enforcement": true
+      }
+    },
+    "mismatches": {
+      "saml_selected": false,
+      "admin_enforcement": false
+    }
+  },
+  "monitor-anodot-1-2-admin-members": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete active Administrator roster from Users and Groups, with each person represented by a case-local alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "admin_members": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete active Administrator roster from Users and Groups, with each person represented by a case-local alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "admin_members": [
+          "scopeA"
+        ]
+      },
+      "roster_state": "all-active",
+      "groups_resolved": true
+    },
+    "mismatches": {
+      "admin_members": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-anodot-1-3-stream-open-to-all-stream-groups": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The sensitive stream's Access settings, including the all-users selection and complete assigned group roster",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "stream_open_to_all": false,
+        "stream_groups": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The sensitive stream's Access settings, including the all-users selection and complete assigned group roster",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "stream_open_to_all": false,
+        "stream_groups": [
+          "scopeA"
+        ]
+      },
+      "rbac_enabled": true
+    },
+    "mismatches": {
+      "stream_open_to_all": true,
+      "stream_groups": [
+        "scopeB"
+      ]
+    }
+  }
+}

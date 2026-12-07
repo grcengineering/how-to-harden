@@ -1,0 +1,126 @@
+{
+  "monitor-mimecast-1-1-mx-exchanges": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "primary.example",
+        "secondary.example"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "DNS custodian / all distinct MX exchange hostnames for one owner",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "exchanges": [
+              "primary.example",
+              "secondary.example"
+            ]
+          }
+        ]
+      },
+      "artifact": "DNS custodian / all distinct MX exchange hostnames for one owner",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "exchanges"
+    ],
+    "fail": [
+      "primary.example",
+      "alternative.example"
+    ]
+  },
+  "monitor-mimecast-3-3-bec-monitor-mode": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Advanced BEC / Monitor Mode toggle (custodian transcription)",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Monitor Mode": false,
+            "Advanced BEC": true
+          }
+        ]
+      },
+      "artifact": "Advanced BEC / Monitor Mode toggle (custodian transcription)",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Monitor Mode"
+    ],
+    "fail": true
+  },
+  "monitor-mimecast-4-4-console-origin-ranges": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "192.0.2.0/28"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Account Settings / complete Admin IP Ranges for this account",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Admin IP Ranges": [
+              "192.0.2.0/28"
+            ]
+          }
+        ]
+      },
+      "artifact": "Account Settings / complete Admin IP Ranges for this account",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Admin IP Ranges"
+    ],
+    "fail": [
+      "192.0.2.0/24"
+    ]
+  }
+}

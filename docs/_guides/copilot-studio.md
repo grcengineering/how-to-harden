@@ -9,9 +9,9 @@ product: "Microsoft Copilot Studio"
 tier: "1"
 category: "AI/ML Platform"
 description: "Harden Copilot Studio agent identity, connectors, MCP, delegated agents, computer use, model providers and retained artifacts."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-12"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -145,6 +145,10 @@ For user-driven internal agents, require end-user credentials rather than lendin
 
 **Automation:** Unverified for direct enforcement of this precise setting in this review. Use the documented console path; the surface census records known APIs and remaining schema gaps rather than asserting no automation exists.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="copilot-studio" section="1.3" %}
+
 #### Validation & Testing
 
 Try an action with a user who lacks permission at the target service. It must remain denied. Test autonomous workloads separately before rollout.
@@ -182,6 +186,10 @@ Establish a scoped Power Platform data policy for production. Use Blocked for di
 
 **Automation:** Unverified for direct enforcement of this precise setting in this review. Use the documented console path; the surface census records known APIs and remaining schema gaps rather than asserting no automation exists.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="copilot-studio" section="2.1" %}
+
 #### Validation & Testing
 
 Attempt a blocked connector in a test agent and in an already-published test deployment. Confirm a policy violation and preserve the approved exception list.
@@ -215,6 +223,10 @@ Do not echo an arbitrary upstream response as authoritative company guidance. Us
 3. Render approved fields, not the whole response body; reject unexpected URLs, values and errors. Keep external-source attribution outside upstream-controlled text.
 
 **Automation:** Unverified for direct enforcement of this precise setting in this review. Use the documented console path; the surface census records known APIs and remaining schema gaps rather than asserting no automation exists.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="copilot-studio" section="2.2" %}
 
 #### Validation & Testing
 
@@ -250,6 +262,10 @@ Treat MCP servers as changing dependencies. Approving a server is not approval o
 4. Remove unused servers; do not trust a catalog risk score as authorization.
 
 **Automation:** Unverified for direct enforcement of this precise setting in this review. Use the documented console path; the surface census records known APIs and remaining schema gaps rather than asserting no automation exists.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="copilot-studio" section="2.3" %}
 
 #### Validation & Testing
 
@@ -325,6 +341,10 @@ Treat computer use as a separate execution and credential boundary. Disable the 
 
 **Automation:** Unverified for direct enforcement of this precise setting in this review. Use the documented console path; the surface census records known APIs and remaining schema gaps rather than asserting no automation exists.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="copilot-studio" section="3.1" %}
+
 #### Validation & Testing
 
 Attempt a harmless action outside the allowlist. **Access control restricts interaction, not opening a site**; it is not a network firewall. Check screenshots, logs and target permissions using synthetic data.
@@ -358,6 +378,10 @@ For sensitive tools, use explicit topic invocation, fixed validated inputs and e
 3. Under **Inputs**, validate values and use **Custom value** for destinations or other parameters that users/model inference must not choose.
 
 **Automation:** Unverified for direct enforcement of this precise setting in this review. Use the documented console path; the surface census records known APIs and remaining schema gaps rather than asserting no automation exists.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="copilot-studio" section="3.2" %}
 
 #### Validation & Testing
 
@@ -427,6 +451,10 @@ Use approved knowledge sources for policy-sensitive answers. Disable unnecessary
 
 **Automation:** Unverified for direct enforcement of this precise setting in this review. Use the documented console path; the surface census records known APIs and remaining schema gaps rather than asserting no automation exists.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="copilot-studio" section="3.4" %}
+
 #### Validation & Testing
 
 Ask questions outside the approved corpus, including malicious instructions in test documents. Confirm fallback behavior. Turning off ungrounded responses does not prevent general knowledge being combined with retrieved material.
@@ -462,6 +490,10 @@ Approve who can read conversation records and how long each copy persists. Disti
 3. Account for temporary Copilot Studio storage (up to 28 days) and separate Purview retention. Turning Dataverse saving off can take up to 24 hours and affects reporting.
 
 **Automation:** Unverified for direct enforcement of this precise setting in this review. Use the documented console path; the surface census records known APIs and remaining schema gaps rather than asserting no automation exists.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="copilot-studio" section="4.1" %}
 
 #### Validation & Testing
 
@@ -533,6 +565,10 @@ Maintain evidence of approved configuration, deployment changes and runtime even
 
 **Automation:** Unverified for direct enforcement of this precise setting in this review. Use the documented console path; the surface census records known APIs and remaining schema gaps rather than asserting no automation exists.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="copilot-studio" section="4.3" %}
+
 #### Validation & Testing
 
 Make a harmless change in a test agent, run a test conversation, and find corresponding evidence. Record missing events and retention limits rather than claiming full prompt/tool visibility.
@@ -568,6 +604,7 @@ Power Platform CLI, Dataverse Web API, Terraform Power Platform provider and Dat
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.3, 2.1, 2.2, 2.3, 3.1, 3.2, 3.4, 4.1, 4.3. | Codex |
 | 2026-11-12 | 0.1.0 | ai-drafted | Initial Pluto-to-Microsoft reconciliation: identity, DLP, MCP, HTTP, child agents, computer use, model governance, retention and read-only audits; current primary-source corrections and evidence gaps documented | Jai |
 
 ## Contributing

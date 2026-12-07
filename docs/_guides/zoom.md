@@ -6,9 +6,9 @@ slug: "zoom"
 tier: "2"
 category: "Productivity"
 description: "Video conferencing security for meeting policies, recording controls, and app marketplace"
-version: "0.2.2"
+version: "0.2.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -83,6 +83,10 @@ Require SAML/OIDC SSO with MFA for all Zoom access.
 2. Enable: **Sign in with Two-Factor Authentication**
 3. Configure: **All users in your account**
 
+#### Code Implementation
+
+{% include pack-code.html vendor="zoom" section="1.1" %}
+
 ---
 
 ### 1.2 Configure User Management
@@ -123,6 +127,10 @@ Implement role-based access and user provisioning.
 1. Navigate to: **Admin → Advanced → Security**
 2. Enable: **Automatic provisioning for SSO users**
 3. Set default role and group
+
+#### Code Implementation
+
+{% include pack-code.html vendor="zoom" section="1.2" %}
 
 ---
 
@@ -168,6 +176,10 @@ Use Zoom's **System Updates** account setting to require a minimum client versio
 2. Raise the minimum version whenever a bulletin patches a High or Critical client vulnerability
 
 **Time to Complete:** ~20 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="zoom" section="1.3" %}
 
 #### Validation & Testing
 1. Sign in from a deliberately out-of-date client and confirm Zoom blocks the session and prompts for upgrade
@@ -263,6 +275,10 @@ Configure end-to-end encryption for sensitive meetings.
 - Green shield icon indicates E2EE
 - Verify security code with participants for high-sensitivity meetings
 
+#### Code Implementation
+
+{% include pack-code.html vendor="zoom" section="2.2" %}
+
 ---
 
 ### 2.3 Configure Zoom Phone Security (If Used)
@@ -289,6 +305,10 @@ Secure Zoom Phone configurations.
    - **Call recording:** Require consent
    - **Voicemail encryption:** Enable
    - **Emergency calling:** Configure E911
+
+#### Code Implementation
+
+{% include pack-code.html vendor="zoom" section="2.3" %}
 
 ---
 
@@ -337,6 +357,10 @@ Turn the in-meeting **Remote control** feature off for the entire account and lo
 2. Where possible, have high-risk users remove the Zoom client entirely and join sensitive external calls from the browser client, which does not implement remote control
 
 **Time to Complete:** ~15 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="zoom" section="2.4" %}
 
 #### Validation & Testing
 1. Start a test meeting with two accounts and confirm the **Request remote control** option is absent from the participant and screen-share menus
@@ -409,6 +433,10 @@ Control Zoom App Marketplace installations.
 
 > **Note:** JWT app credentials stopped working on **September 1, 2023** ([Zoom JWT app type deprecation](https://developers.zoom.us/changelog/platform/jwt-app-type-deprecation/)). They no longer grant API access, but leftover secrets are unmanaged credential material — they pollute secret scanning, obscure ownership, and signal integrations that were never properly migrated.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="zoom" section="3.1" %}
+
 ---
 
 ### 3.2 OAuth Token Management
@@ -442,6 +470,10 @@ Manage OAuth tokens for marketplace apps.
 #### User-Level Revocation
 1. Users: **Profile → Apps → Uninstall**
 2. Admins: **Admin → App Marketplace → Remove access**
+
+#### Code Implementation
+
+{% include pack-code.html vendor="zoom" section="3.2" %}
 
 ---
 
@@ -558,6 +590,10 @@ Use **External Permissions** in Zoom Team Chat to control whether external (non-
 
 **Time to Complete:** ~30 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="zoom" section="4.3" %}
+
 #### Validation & Testing
 1. As a standard user, attempt to add an external email address to an internal channel and confirm it is blocked or routed to admin approval
 2. Attempt to join an externally owned channel from an invitation and confirm the configured restriction applies
@@ -614,6 +650,10 @@ Configure Zoom audit logging.
 3. Forward to SIEM
 
 #### Detection Queries
+
+#### Code Implementation
+
+{% include pack-code.html vendor="zoom" section="5.1" %}
 
 ---
 
@@ -683,6 +723,7 @@ Configure Zoom audit logging.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.3 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 2.2, 2.3, 2.4, 3.1, 3.2, 4.3, 5.1. | Codex |
 | 2026-08-08 | 0.2.2 | ai-drafted | Cheat-sheet cell repair: added missing Attack Prevented line(s) to §3.1 (no content-facts changed) | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.1 | ai-drafted | Add first Code Packs via the Zoom REST API v2 with Server-to-Server OAuth (api/ type only — Zoom publishes no first-party CLI): 2.1 meeting-security posture verification (`GET /v2/accounts/me/settings` groups schedule_meeting/in_meeting/meeting_security plus `GET /v2/accounts/me/lock_settings` for account-level locks), 4.2 recording-security posture verification (settings `recording` group + locks). Both endpoints, scopes, and the S2S OAuth token flow fetch-verified this session against developers.zoom.us; packs are read-only verification by design since the accounts API documents no settings-update surface for these groups. Pack yml keys pending central sync | Claude Code (Fable 5) |
 | 2026-08-03 | 0.2.0 | ai-drafted | Correct OAuth token lifetimes (1h access, 90d rotating refresh, S2S has none); add JWT deprecation audit to 3.1; add 1.3 minimum client version, 2.4 remote control lock (ELUSIVE COMET), 4.3 Team Chat external permissions; add CVE-2026-53412 | Claude Code (Sonnet 5) |

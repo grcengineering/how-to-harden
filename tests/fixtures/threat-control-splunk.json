@@ -1,0 +1,171 @@
+{
+  "monitor-splunk-1-3-token-expiry": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Selected authentication token finite expiry",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "expires": "2027-01-01T00:00:00Z"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Selected authentication token finite expiry",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "expires": "2027-01-01T00:00:00Z"
+      }
+    },
+    "mismatches": {
+      "expires": "2027-02-01T00:00:00Z"
+    }
+  },
+  "monitor-splunk-2-1-direct-capabilities": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Splunk Web role directly assigned capabilities",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "capabilities": [
+          "search"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Splunk Web role directly assigned capabilities",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "capabilities": [
+          "search"
+        ]
+      }
+    },
+    "mismatches": {
+      "capabilities": [
+        "search",
+        "admin_all_objects"
+      ]
+    }
+  },
+  "monitor-splunk-2-2-index-selection": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Role editor selected literal index row",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "selected": true,
+        "default_index": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Role editor selected literal index row",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "selected": true,
+        "default_index": false
+      }
+    },
+    "mismatches": {
+      "selected": false,
+      "default_index": true
+    }
+  },
+  "monitor-splunk-3-3-field-action": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Field filter action normalized by custodian",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "action": "hash"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Field filter action normalized by custodian",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "action": "hash"
+      }
+    },
+    "mismatches": {
+      "action": "replace"
+    }
+  },
+  "monitor-splunk-4-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Stack audit index aggregate for approved change class",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-05T09:00:00Z",
+      "window_end": "2026-12-05T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Stack audit index aggregate for approved change class",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-05T09:00:00Z",
+      "window_end": "2026-12-05T10:00:00Z"
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "monitor-knowbe4-1-1-saml-enabled-disable-non-saml-admin-mfa-bypass": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The KSAT owner's Account Integrations SAML checkboxes from one account",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "saml_enabled": true,
+        "disable_non_saml": true,
+        "admin_mfa_bypass": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The KSAT owner's Account Integrations SAML checkboxes from one account",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "saml_enabled": true,
+        "disable_non_saml": true,
+        "admin_mfa_bypass": false
+      }
+    },
+    "mismatches": {
+      "saml_enabled": false,
+      "disable_non_saml": false,
+      "admin_mfa_bypass": true
+    }
+  },
+  "monitor-knowbe4-1-2-mfa-requirement": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The KSAT owner\u2019s MFA requirement for the applicable administrator and user populations",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mfa_requirement": "all_users"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The KSAT owner\u2019s MFA requirement for the applicable administrator and user populations",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mfa_requirement": "all_users"
+      }
+    },
+    "mismatches": {
+      "mfa_requirement": "admins_only"
+    }
+  },
+  "monitor-knowbe4-2-1-role-groups": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The assigned group aliases for one KSAT security role as captured by its administrator",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "role_groups": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The assigned group aliases for one KSAT security role as captured by its administrator",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "role_groups": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "role_groups": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-knowbe4-2-2-admin-users": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The account owner's complete list of users with the Admin function enabled",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "admin_users": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The account owner's complete list of users with the Admin function enabled",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "admin_users": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "admin_users": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-knowbe4-3-2-reporting-api-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Reporting API enablement setting from the KSAT account's Account Integrations page, without tokens",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "reporting_api_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Reporting API enablement setting from the KSAT account's Account Integrations page, without tokens",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "reporting_api_enabled": false
+      }
+    },
+    "mismatches": {
+      "reporting_api_enabled": true
+    }
+  },
+  "monitor-knowbe4-4-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The deduplicated count for one complete KSAT Audit Log interval independently reconciled to known administrative changes, below the export cap",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The deduplicated count for one complete KSAT Audit Log interval independently reconciled to known administrative changes, below the export cap",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "export_rows": 10,
+      "export_kind": "KSAT-CSV",
+      "within_retention": true
+    },
+    "mismatches": {
+      "count": 2
+    }
+  }
+}

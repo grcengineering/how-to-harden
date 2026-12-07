@@ -1,0 +1,100 @@
+{
+  "monitor-alteryx-designer-cloud-1-1-workspace-protocol": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Workspace SSO protocol",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "protocol": "SAML"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Workspace SSO protocol",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "protocol": "SAML"
+      }
+    },
+    "mismatches": {
+      "protocol": "OIDC"
+    }
+  },
+  "monitor-alteryx-designer-cloud-1-2-refresh-lifetime": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Personal token issuance lifetime in days",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "lifetime_days": 30
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Personal token issuance lifetime in days",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "lifetime_days": 30
+      }
+    },
+    "mismatches": {
+      "lifetime_days": 365
+    }
+  },
+  "monitor-alteryx-designer-cloud-1-3-known-audit-result": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Account audit export matched action and result",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "action": "Updated",
+        "succeeded": true
+      },
+      "event_after": "2026-12-05T10:30:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Account audit export matched action and result",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "action": "Updated",
+        "succeeded": true
+      },
+      "event_at": "2026-12-05T10:40:00Z"
+    },
+    "mismatches": {
+      "action": "Deleted",
+      "succeeded": false
+    }
+  }
+}

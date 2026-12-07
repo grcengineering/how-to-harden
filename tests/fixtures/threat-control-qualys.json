@@ -1,0 +1,491 @@
+{
+  "monitor-qualys-1-1-user-saml": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys interactive user SAML SSO selection",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "saml_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys interactive user SAML SSO selection",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "saml_enabled": true
+      }
+    },
+    "mismatches": {
+      "saml_enabled": false
+    }
+  },
+  "monitor-qualys-1-2-vip-requirement": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys VM subscription require Symantec VIP for all users",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys VM subscription require Symantec VIP for all users",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "required": true
+      }
+    },
+    "mismatches": {
+      "required": false
+    }
+  },
+  "monitor-qualys-1-3-vm-role-grants": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys VM user role and extended permission projection",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "role": [
+          "reader"
+        ],
+        "permissions": [
+          "permissionA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys VM user role and extended permission projection",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "role": [
+          "reader"
+        ],
+        "permissions": [
+          "permissionA"
+        ]
+      }
+    },
+    "mismatches": {
+      "role": [
+        "manager"
+      ],
+      "permissions": [
+        "permissionB"
+      ]
+    }
+  },
+  "monitor-qualys-1-4-restricted-access": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys subscription allow connections from specified IPs only",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "restricted": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys subscription allow connections from specified IPs only",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "restricted": true
+      }
+    },
+    "mismatches": {
+      "restricted": false
+    }
+  },
+  "monitor-qualys-1-5-api-identity-binding": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys user settings, case-sensitive API External ID alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "binding": [
+          "identityA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys user settings, case-sensitive API External ID alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "binding": [
+          "identityA"
+        ]
+      }
+    },
+    "mismatches": {
+      "binding": [
+        "identityB"
+      ]
+    }
+  },
+  "monitor-qualys-1-6-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys user Activity Log, scoped administrative event count",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys user Activity Log, scoped administrative event count",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "mismatches": {
+      "count": 1
+    }
+  },
+  "monitor-qualys-2-1-vault-reference": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys authentication record, selected vault alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "vault": [
+          "vaultA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys authentication record, selected vault alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "vault": [
+          "vaultA"
+        ]
+      }
+    },
+    "mismatches": {
+      "vault": [
+        "vaultB"
+      ]
+    }
+  },
+  "monitor-qualys-2-2-unreachable-host-closure": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys VM option profile, close findings for hosts not found alive",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "close_unreachable": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys VM option profile, close findings for hosts not found alive",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "close_unreachable": false
+      }
+    },
+    "mismatches": {
+      "close_unreachable": true
+    }
+  },
+  "monitor-qualys-2-3-agent-profile": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys Cloud Agent assigned configuration profile",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "profile": [
+          "baselineA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys Cloud Agent assigned configuration profile",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "profile": [
+          "baselineA"
+        ]
+      }
+    },
+    "mismatches": {
+      "profile": [
+        "baselineB"
+      ]
+    }
+  },
+  "monitor-qualys-3-1-cis-policy-edition": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys library CIS baseline and technology-revision pair",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "baseline": [
+          "benchmarkA.releaseA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys library CIS baseline and technology-revision pair",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "baseline": [
+          "benchmarkA.releaseA"
+        ]
+      }
+    },
+    "mismatches": {
+      "baseline": [
+        "benchmarkB.releaseB"
+      ]
+    }
+  },
+  "monitor-qualys-3-2-stig-report-policies": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys Policy Audit STIG report policy selection",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "policies": [
+          "stigA.revA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys Policy Audit STIG report policy selection",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "policies": [
+          "stigA.revA"
+        ]
+      }
+    },
+    "mismatches": {
+      "policies": [
+        "stigB.revB"
+      ]
+    }
+  },
+  "monitor-qualys-3-3-sca-control-active": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys SCA selected CIS policy control activation",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "active": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys SCA selected CIS policy control activation",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "active": true
+      }
+    },
+    "mismatches": {
+      "active": false
+    }
+  },
+  "monitor-qualys-4-1-domain-approved-hosts": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys VM domain and user scoped approved hosts",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "hosts": [
+          "hostA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys VM domain and user scoped approved hosts",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "hosts": [
+          "hostA"
+        ]
+      }
+    },
+    "mismatches": {
+      "hosts": [
+        "hostB"
+      ]
+    }
+  },
+  "monitor-qualys-4-3-job-approval": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys TruRisk Eliminate Job Approval Workflow setting",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Qualys TruRisk Eliminate Job Approval Workflow setting",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled": true
+      }
+    },
+    "mismatches": {
+      "enabled": false
+    }
+  }
+}

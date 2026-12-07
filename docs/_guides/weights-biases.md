@@ -6,9 +6,9 @@ slug: "weights-biases"
 tier: "3"
 category: "AI/ML Platform"
 description: "Weights & Biases, acquired by CoreWeave on May 5, 2025, is now part of CoreWeave Forge"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 **Product Editions Covered:** Enterprise Multi-tenant Cloud; Dedicated Cloud and Self-Managed where stated
@@ -69,6 +69,8 @@ Organization and team admins, approved external sharing exceptions, and classifi
 Source: [Vendor configuration reference](https://github.com/wandb/docs/blob/main/platform/hosting/privacy-settings.mdx).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="weights-biases" section="1.1" %}
 
 ClickOps. No stable API for the documented organization visibility toggles was verified; do not synthesize undocumented GraphQL mutations.
 
@@ -266,6 +268,7 @@ The W&B CLI/SDK primarily administer individual workload/run operations; its doc
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

@@ -1,0 +1,102 @@
+{
+  "monitor-domo-1-1-system-admin-assignment": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Domo selected user system Admin assignment",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "system_admin": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Domo selected user system Admin assignment",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "system_admin": false
+      }
+    },
+    "mismatches": {
+      "system_admin": true
+    }
+  },
+  "monitor-domo-1-3-client-scopes": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "API Clients selected active client scopes",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "scopes": [
+          "data"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "API Clients selected active client scopes",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "scopes": [
+          "data"
+        ]
+      }
+    },
+    "mismatches": {
+      "scopes": [
+        "data",
+        "user"
+      ]
+    }
+  },
+  "monitor-domo-1-4-activity-view-grant": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Custom role View Activity Logs grant",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "view_activity_logs": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Custom role View Activity Logs grant",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "view_activity_logs": true
+      }
+    },
+    "mismatches": {
+      "view_activity_logs": false
+    }
+  }
+}

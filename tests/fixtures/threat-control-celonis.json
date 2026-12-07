@@ -1,0 +1,121 @@
+{
+  "monitor-celonis-1-1-scim-enabled-group-role": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The team's Enable SCIM setting and the intended group's resolved Celonis role from a paired SCIM group observation",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "scim_enabled": true,
+        "group_role": "MEMBER"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The team's Enable SCIM setting and the intended group's resolved Celonis role from a paired SCIM group observation",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "scim_enabled": true,
+        "group_role": "MEMBER"
+      },
+      "realm_bound": true,
+      "group_role_resolved": true
+    },
+    "mismatches": {
+      "scim_enabled": false,
+      "group_role": "ANALYST"
+    }
+  },
+  "monitor-celonis-2-1-client-scopes-audit-use-api": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The dedicated team audit OAuth client's public scope names and its Audit logs Use API permission",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "client_scopes": [
+          "audit.log:read"
+        ],
+        "audit_use_api": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The dedicated team audit OAuth client's public scope names and its Audit logs Use API permission",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "client_scopes": [
+          "audit.log:read"
+        ],
+        "audit_use_api": true
+      },
+      "client_kind": "team-audit-oauth-client",
+      "permissions_view_complete": true
+    },
+    "mismatches": {
+      "client_scopes": [
+        "audit.log:read",
+        "team.login-history:read"
+      ],
+      "audit_use_api": false
+    }
+  },
+  "monitor-celonis-2-2-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The team's v2 audit result for an approved event population in a closed time window, with every cursor page accounted for",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The team's v2 audit result for an approved event population in a closed time window, with every cursor page accounted for",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "api_version": "v2",
+      "terminal_page": true,
+      "realm_bound": true
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

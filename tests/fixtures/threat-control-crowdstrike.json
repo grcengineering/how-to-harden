@@ -1,0 +1,319 @@
+{
+  "monitor-crowdstrike-1-2-user-role-grants": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon user management, selected CID role grants",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "roles": [
+          "approved-role"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon user management, selected CID role grants",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "roles": [
+          "approved-role"
+        ]
+      }
+    },
+    "mismatches": {
+      "roles": [
+        "other-role"
+      ]
+    }
+  },
+  "monitor-crowdstrike-2-1-client-scope-grants": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon API client, selected scope and access-level pairs",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "grants": [
+          "approved-role"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon API client, selected scope and access-level pairs",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "grants": [
+          "approved-role"
+        ]
+      }
+    },
+    "mismatches": {
+      "grants": [
+        "other-role"
+      ]
+    }
+  },
+  "monitor-crowdstrike-3-1-uninstall-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon Windows sensor update policy",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled": true,
+        "uninstall_protection": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon Windows sensor update policy",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled": true,
+        "uninstall_protection": true
+      }
+    },
+    "mismatches": {
+      "enabled": false,
+      "uninstall_protection": false
+    }
+  },
+  "monitor-crowdstrike-3-2-prevention-settings": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon Windows prevention policy",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "sensor_tampering_protection": true,
+        "quarantine_on_write": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon Windows prevention policy",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "sensor_tampering_protection": true,
+        "quarantine_on_write": true
+      }
+    },
+    "mismatches": {
+      "sensor_tampering_protection": false,
+      "quarantine_on_write": false
+    }
+  },
+  "monitor-crowdstrike-3-3-host-group-type": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon host group definition",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "type": "dynamic"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon host group definition",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "type": "dynamic"
+      }
+    },
+    "mismatches": {
+      "type": "static"
+    }
+  },
+  "monitor-crowdstrike-3-4-installation-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Falcon installation token customer settings, CID scope",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "tokens_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Falcon installation token customer settings, CID scope",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "tokens_required": true
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "tokens_required": false
+    }
+  },
+  "monitor-crowdstrike-3-5-rtr-policy-scope": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Falcon response policy, enabled and assigned groups",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled": true,
+        "groups": [
+          "pilot-group"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Falcon response policy, enabled and assigned groups",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled": true,
+        "groups": [
+          "pilot-group"
+        ]
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "enabled": false,
+      "groups": [
+        "other-group"
+      ]
+    }
+  },
+  "monitor-crowdstrike-4-1-sensor-stage": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon sensor update policy, rollout group assignment",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled": true,
+        "host_groups": [
+          "approved-role"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon sensor update policy, rollout group assignment",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled": true,
+        "host_groups": [
+          "approved-role"
+        ]
+      }
+    },
+    "mismatches": {
+      "enabled": false,
+      "host_groups": [
+        "other-role"
+      ]
+    }
+  },
+  "monitor-crowdstrike-4-3-content-ring": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon content update policy, rapid_response ring_assignment",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "ring_assignment": "ea"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Falcon content update policy, rapid_response ring_assignment",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "ring_assignment": "ea"
+      }
+    },
+    "mismatches": {
+      "ring_assignment": "ga"
+    }
+  }
+}

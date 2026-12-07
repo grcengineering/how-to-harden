@@ -1,0 +1,448 @@
+scope: Postman team identity, workspaces, API keys, vault, audit and governance.
+caveats:
+- Role names and organization features vary by subscription. Domain Capture concerns identity ownership. The guide
+  flags Allowed Domains outbound filtering as unconfirmed.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Member or integration outside approved team scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Authentication and membership lifecycle
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Team administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Publication and invitation permissions
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Workspace assets
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Credential lifecycle and storage
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Team configuration and integrations
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Governance and audit review
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Organization evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Team identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Workspace collaboration
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: API credential or secret reference
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Client action or administrative change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: Access retained outside approved membership
+    impact: An account can retain access after its approved role or membership ends.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Unintended collaboration or publication
+    impact: A workspace or its resources can be made available outside its approved audience.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Unintended credential authority
+    impact: An integration or stored secret can retain authority beyond the intended use.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: Data handling outside policy goes unnoticed
+    impact: A handling deviation can escape review when evidence is partial or an expected enforcement surface is
+      unavailable.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Team SAML SSO connects Postman sign-in to an IdP. Enforcement and exception handling need separate review.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://learning.postman.com/docs/administration/sso/admin-sso/
+      configuration: Compare whether the approved team SAML identity provider is configured. Exclude metadata, identifiers
+        and secrets. Review available alternate authentication routes separately. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Correlate an existing team login with IdP authentication and the intended membership.
+      trigger: After federation or exception changes and monthly.
+      failure: The approved identity provider is absent from a complete team SSO configuration or a reviewed session
+        uses an unapproved route.
+      unknown: Successful configuration alone cannot establish exclusive SSO or MFA. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-postman-1-1-team-sso
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SCIM provisioning synchronizes supported team membership operations through an IdP.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://learning.postman.com/docs/administration/scim-provisioning/scim-provisioning-overview/
+      configuration: Review the provisioned membership aliases for the assigned SCIM population against the owner's
+        approved record. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Reconcile an existing deprovisioning record to actual removal of account access and separate outstanding
+        team resources.
+      trigger: Daily after provisioning runs and after directory changes.
+      failure: A complete scoped review shows a deviation from the approved provisioned membership aliases for the
+        assigned SCIM population.
+      unknown: Partial provisioning scope or unmanaged identities prevent a team-wide lifecycle conclusion. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-postman-1-2-scim-members
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Account two-factor settings and federated IdP factor requirements apply to different login paths.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://learning.postman.com/docs/getting-started/installation/account/settings/
+      configuration: Review the native account factor enrollment or the IdP policy for the applicable SSO route against
+        the owner's approved record.
+      functional: Review an existing login assurance outcome and any recovery exception for the same account.
+      trigger: After enrollment exceptions and monthly.
+      failure: A complete scoped review shows a deviation from the approved native account factor enrollment or the
+        IdP policy for the applicable SSO route.
+      unknown: A personal two-factor setting cannot establish team-wide enforcement.
+      status: gap
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Workspace roles define administrative and collaboration permissions for a workspace.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://learning.postman.com/docs/collaborating-in-postman/roles-and-permissions/
+      configuration: Review the workspace-specific role assignments with principal and role represented by aliases
+        against the owner's approved record. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Review an existing workspace access decision with all team and group grants in scope.
+      trigger: After sharing changes and weekly.
+      failure: A complete scoped review shows a deviation from the approved workspace-specific role assignments with
+        principal and role represented by aliases.
+      unknown: A roster for one workspace cannot establish effective access through other sharing routes. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-postman-2-1-workspace-roles
+  '2.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Team roles confer administrative capabilities separate from workspace roles.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://learning.postman.com/docs/collaborating-in-postman/roles-and-permissions/
+      configuration: Review the team administrator assignments and approved owners against the owner's approved record.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile an existing privileged team action to its authorized administrator.
+      trigger: After admin changes and monthly.
+      failure: A complete scoped review shows a deviation from the approved team administrator assignments and approved
+        owners.
+      unknown: An incomplete team or organization roster leaves highest effective privilege unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-postman-2-2-team-admins
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Team invitation settings and roles determine who may introduce new collaborators.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://learning.postman.com/docs/administration/managing-your-team/team-settings/
+      configuration: Review the authorized invitation roles for the team's subscription against the owner's approved
+        record.
+      functional: Reconcile a completed invitation with the inviter, destination team and approval metadata.
+      trigger: After invitation policy changes and weekly.
+      failure: A complete scoped review shows a deviation from the approved authorized invitation roles for the team's
+        subscription.
+      unknown: A team invite record cannot establish external workspace sharing coverage.
+      status: gap
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Public workspace governance affects which users can publish. Existing public assets need separate inventory.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://learning.postman.com/docs/administration/security/team-security/
+      configuration: Review the published workspace aliases from the complete in-scope public workspace inventory
+        against the owner's approved record. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Review existing approval and actual visibility for each public workspace, without storing contents.
+      trigger: After publication requests and weekly.
+      failure: A complete scoped review shows a deviation from the approved published workspace aliases from the complete
+        in-scope public workspace inventory.
+      unknown: A publication setting cannot establish what was already public or shared elsewhere. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-postman-2-4-public-workspaces
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Postman documents an organization-wide expiry selection and a separate key generation control. Its current
+      documentation includes existing keys as well as future keys.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://learning.postman.com/docs/administration/managing-your-team/managing-api-keys/
+      configuration: Normalize the organization expiry selection to one of 30-days, 60-days, 180-days, never or individual.
+        Capture the separate unrestricted key-generation toggle. Omit all key values. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing inventory for the resulting expiry of old and new keys, including keys affected
+        by a shortened period.
+      trigger: After policy changes and weekly.
+      failure: A complete scoped review shows a deviation from the approved organization Set expiry for API keys setting
+        and separate allowed issuer roles.
+      unknown: Unknown expiry selection, missing key-generation state or unreviewed prior keys prevent a lifecycle
+        conclusion. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-postman-3-1-api-key-expiry-policy
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The administrative key inventory supports independent owner and lifecycle review.
+    d3fend: []
+    monitoring:
+      source: https://learning.postman.com/docs/administration/managing-your-team/managing-api-keys/
+      configuration: Review the active Postman API key inventory represented by local record aliases, without values
+        against the owner's approved record. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile offboarded owners and completed revocation records with subsequent inventory.
+      trigger: At departure or key revocation and weekly.
+      failure: A complete scoped review shows a deviation from the approved active Postman API key inventory represented
+        by local record aliases, without values.
+      unknown: Incomplete visibility or unidentified owner leaves continued access unknown. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-postman-3-2-key-inventory
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Postman Local Vault stores secrets locally. References and ordinary synced environment values have different
+      handling.
+    d3fend: []
+    monitoring:
+      source: https://learning.postman.com/docs/sending-requests/postman-vault/postman-vault-secrets/
+      configuration: Review the approved Local Vault use and vault reference policy for the reviewed client against
+        the owner's approved record.
+      functional: Review an existing attestation that eligible variables use vault references and shared artifacts
+        exclude values.
+      trigger: After client configuration changes and monthly.
+      failure: A complete scoped review shows a deviation from the approved approved Local Vault use and vault reference
+        policy for the reviewed client.
+      unknown: Public product behavior cannot prove the absence of secrets in other storage or exports.
+      status: gap
+  '3.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Secret Scanner can identify supported exposures within covered workspace types.
+    d3fend: []
+    monitoring:
+      source: https://learning.postman.com/docs/administration/managing-your-team/secret-scanner/overview/
+      configuration: Review the scanner entitlement, workspace coverage and alert owners against the owner's approved
+        record.
+      functional: Reconcile existing redacted alert dispositions and remediation records for covered workspaces.
+      trigger: After workspace visibility changes and weekly.
+      failure: A complete scoped review shows a deviation from the approved scanner entitlement, workspace coverage
+        and alert owners.
+      unknown: Silence, excluded workspace types or unknown detector coverage cannot establish absence of exposed
+        secrets.
+      status: gap
+  '3.5':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Enterprise BYOK covers documented data classes using customer-controlled AWS KMS keys.
+    d3fend: []
+    monitoring:
+      source: https://learning.postman.com/docs/administration/managing-your-team/byok-encryption/
+      configuration: Review the BYOK enrollment, approved KMS key alias and lifecycle responsibilities without key
+        material against the owner's approved record.
+      functional: Review current vendor status and existing KMS usage metadata for an eligible operation.
+      trigger: After KMS policy or key lifecycle changes and monthly.
+      failure: A complete scoped review shows a deviation from the approved bYOK enrollment, approved KMS key alias
+        and lifecycle responsibilities without key material.
+      unknown: An approved key alone cannot prove all asset types are covered or recoverable.
+      status: gap
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Enterprise audit logs expose supported administrative events to authorized reviewers.
+    d3fend: []
+    monitoring:
+      source: https://learning.postman.com/docs/administration/audit-logs/
+      configuration: Review the team scope, eligible event classes and retention window against the owner's approved
+        record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Compare an independently recorded positive change total with the complete retained destination count
+        for the same class and interval.
+      trigger: Daily and after audit pipeline changes.
+      failure: The complete, filtered destination count differs from the independent positive source count for the
+        same interval.
+      unknown: Unknown plan, incomplete pages or mismatched filters prevent delivery assurance. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-postman-4-1-audit-window-count
+  '4.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: The guide explicitly leaves the outbound Allowed Domains feature unverified. Team-security documentation
+      establishes no general egress restriction.
+    d3fend: []
+    monitoring:
+      source: https://learning.postman.com/docs/administration/security/team-security/
+      configuration: Review the product and edition evidence for an actual outbound enforcement surface, if available
+        against the owner's approved record.
+      functional: Require existing documented request-decision evidence from the enforcing component before crediting
+        coverage.
+      trigger: At product changes and quarterly.
+      failure: Record failure only if a specifically documented, applicable enforcement component has a retained decision
+        outside its approved destination scope.
+      unknown: Current first-party team documentation does not confirm this outbound enforcement surface. The proposed
+        limits relationship is conditional and earns no operational coverage.
+      status: gap
+  '4.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Team governance is distributed across workspace permissions and organizational policies. A team setting
+      alone cannot enforce classification.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://learning.postman.com/docs/administration/managing-your-team/team-settings/
+      configuration: Review the approved governance rules, covered workspace types and exception ownership against
+        the owner's approved record.
+      functional: Reconcile a completed collection or workspace handling review with its applicable policy, without
+        retaining contents.
+      trigger: After governance rule changes and monthly.
+      failure: A complete scoped review shows a deviation from the approved approved governance rules, covered workspace
+        types and exception ownership.
+      unknown: Missing classification, rule scope or review history precludes an organization-wide governance conclusion.
+      status: gap
+guide_gaps:
+- Source gap for the published outbound Allowed Domains control. Domain verification and Domain Capture govern identity
+  enrollment and do not demonstrate network egress filtering. https://learning.postman.com/docs/administration/security/team-security/
+- Currency review for 3.1. The numbered guide emphasizes future keys. Postman now explicitly documents the effect
+  on existing keys, including immediate expiry when shortening the period. https://learning.postman.com/docs/administration/managing-your-team/managing-api-keys/
+- Missing dedicated coverage for verifying organization domain ownership and the resulting identity-management scope.
+  This is separate from the guide’s unconfirmed request egress policy. https://learning.postman.com/docs/administration/domain-verification-and-capture/add-and-verify-a-domain

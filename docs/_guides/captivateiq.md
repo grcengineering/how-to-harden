@@ -6,9 +6,9 @@ slug: "captivateiq"
 tier: "2"
 category: "HR/Finance"
 description: "Harden CaptivateIQ administrative access and verify scoped control evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -56,6 +56,10 @@ Use CaptivateIQ and your identity provider to configure vendor-supported SCIM pr
 Source: [CaptivateIQ documentation](https://www.captivateiq.com/blog/software-for-payee-lifecycle-management) (checked 2026-11-27).
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="captivateiq" section="1.1" %}
 
 #### Validation & Testing
 
@@ -136,4 +140,5 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial source-backed control guide. |

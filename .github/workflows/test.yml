@@ -11,6 +11,12 @@
 name: Test
 
 on:
+  workflow_dispatch:
+    inputs:
+      full_model_coverage:
+        description: Require a Threat & Control Model for every guide
+        type: boolean
+        default: false
   push:
     branches: [main]
   pull_request:
@@ -42,6 +48,11 @@ jobs:
         with:
           bun-version: '1.4.4'
       - run: make lint-content
+      - name: Threat & Control Model (offline incremental)
+        run: make test-threat-control-models
+      - name: Require complete guide coverage
+        if: github.event_name == 'pull_request' || github.event_name == 'push' || inputs.full_model_coverage
+        run: python3 scripts/validate_threat_control_models.py --full
       - name: Source-discovery fixture integrity (offline)
         run: make test-source-discovery-fixtures
       - name: GitHub signature policy pack tests (offline)

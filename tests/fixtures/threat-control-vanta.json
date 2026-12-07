@@ -1,0 +1,360 @@
+{
+  "monitor-vanta-1-3-role-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The single role assigned to a selected member in the workspace, mapped to an approved role alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "role_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The single role assigned to a selected member in the workspace, mapped to an approved role alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "role_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "role_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-vanta-1-4-privileged-users": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete role-qualified privileged user roster reviewed by the workspace owner",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "privileged_users": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete role-qualified privileged user roster reviewed by the workspace owner",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "privileged_users": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "privileged_users": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-vanta-1-5-magic-link-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace's magic-link authentication setting for the eligible sign-in policy",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "magic_link_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace's magic-link authentication setting for the eligible sign-in policy",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "magic_link_enabled": false
+      },
+      "linked_idp": true,
+      "login_domain_resolved": true
+    },
+    "mismatches": {
+      "magic_link_enabled": true
+    }
+  },
+  "monitor-vanta-1-6-idle-period-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected Idle Session Timeout duration mapped to an approved duration alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "idle_period_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected Idle Session Timeout duration mapped to an approved duration alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "idle_period_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "idle_period_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-vanta-1-7-vanta-ai-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace owner's Vanta AI enablement selection",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "vanta_ai_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace owner's Vanta AI enablement selection",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "vanta_ai_enabled": false
+      }
+    },
+    "mismatches": {
+      "vanta_ai_enabled": true
+    }
+  },
+  "monitor-vanta-2-2-gcp-roles": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete role grants on the reviewed GCP integration principal in the selected project",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "gcp_roles": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete role grants on the reviewed GCP integration principal in the selected project",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "gcp_roles": [
+          "scopeA"
+        ]
+      },
+      "cloud": "GCP",
+      "project_grant_inventory_complete": true
+    },
+    "mismatches": {
+      "gcp_roles": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-vanta-3-1-test-owner-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One in-scope test's assigned owner from its Vanta test record",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "test_owner_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One in-scope test's assigned owner from its Vanta test record",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "test_owner_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "test_owner_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-vanta-3-2-notification-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One documented notification preference for the selected recipient and notification class",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "notification_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One documented notification preference for the selected recipient and notification class",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "notification_enabled": true
+      }
+    },
+    "mismatches": {
+      "notification_enabled": false
+    }
+  },
+  "monitor-vanta-3-5-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One complete, filtered Vanta Event Log window for an independently expected action class",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One complete, filtered Vanta Event Log window for an independently expected action class",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "query_complete": true,
+      "action_filter_bound": true
+    },
+    "mismatches": {
+      "count": 1
+    }
+  },
+  "monitor-vanta-4-2-document-access-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The published Trust Center access setting for one document, mapped to its approved audience tier",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "document_access_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The published Trust Center access setting for one document, mapped to its approved audience tier",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "document_access_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "document_access_alias": [
+        "scopeB"
+      ]
+    }
+  }
+}

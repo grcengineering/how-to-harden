@@ -4,6 +4,9 @@
   Usage: {% include pack-code.html vendor="okta" section="1.1" %}
 
   Reads from: site.data.packs.{vendor}["{section}"]
+  A native_section alone renders a historical pack at its original location.
+  Use section with monitoring_only=true when the published control and the
+  historical pack have different numbers.
   Renders: collapsible <details> blocks with syntax-highlighted code excerpts
            and "View source on GitHub" links.
 
@@ -41,8 +44,21 @@
 {% assign pack = site.data.packs[include.vendor] %}
 {% assign marked_types = include.validated_types | default: "" | split: "," %}
 {% if pack %}
-{% assign control = pack[include.section] %}
-{% if control %}
+{% assign native_key = include.native_section | default: include.section %}
+{% assign control = pack[native_key] %}
+{% if include.monitoring_only %}{% assign control = nil %}{% endif %}
+{% assign monitoring = pack[include.section].monitoring %}
+{% if control or monitoring %}
+
+{% if include.vendor == page.slug %}{% for entry in monitoring.excerpts %}
+<details class="pack-details" id="{{ entry[0] | escape }}" tabindex="-1">
+<summary class="pack-summary">Code Pack: Monitoring · {{ include.section | escape }}</summary>
+<div class="pack-details-content">
+<p><a href="#{{ page.slug | escape }}/tm-{{ include.section | replace: '.', '-' }}/{{ entry[0] | escape }}">View monitoring in Threat &amp; Control Model</a> · <a href="{{ monitoring.source_url | escape }}">Monitoring pack source</a></p>
+<pre><code class="language-{{ monitoring.lang }}">{{ entry[1].content | strip | xml_escape }}</code></pre>
+</div>
+</details>
+{% endfor %}{% endif %}
 
 {% if control.terraform %}
 <div class="pack-code-section">

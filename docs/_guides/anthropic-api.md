@@ -9,9 +9,9 @@ product: "Claude API & Console"
 tier: "1"
 category: "AI/ML Platform"
 description: "Harden Claude API credentials, workspaces, residency, retention, customer-managed keys, Managed Agents and usage governance."
-version: "1.2.1"
+version: "1.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-12"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -93,6 +93,8 @@ Prefer workspace-scoped API keys. Current authentication also supports personal/
 
 #### Code Implementation
 
+{% include pack-code.html vendor="anthropic-api" section="1.1" %}
+
 {% include pack-code.html vendor="anthropic-claude" section="2.1" %}
 
 #### Validation & Testing
@@ -160,6 +162,8 @@ Make key lifetime bounded by default: set an **expiration at key creation** and 
 **Time to Complete:** ~15 minutes per key (excluding application updates)
 
 #### Code Implementation
+
+{% include pack-code.html vendor="anthropic-api" section="1.2" %}
 
 {% include pack-code.html vendor="anthropic-claude" section="2.2" %}
 
@@ -259,6 +263,8 @@ WIF complements (rather than replaces) the workspace scoping in 1.1 and the rota
 **Time to Complete:** ~30–60 minutes for first issuer + rule; ~10 minutes per additional rule
 
 #### Code Implementation
+
+{% include pack-code.html vendor="anthropic-api" section="1.3" %}
 
 {% include pack-code.html vendor="anthropic-claude" section="2.3" %}
 
@@ -371,6 +377,8 @@ Create separate workspaces for development, staging, and production environments
 
 #### Code Implementation
 
+{% include pack-code.html vendor="anthropic-api" section="2.1" %}
+
 {% include pack-code.html vendor="anthropic-claude" section="3.1" %}
 
 #### Validation & Testing
@@ -429,6 +437,8 @@ Assign users to only the workspaces they need. Five workspace roles provide gran
 **Time to Complete:** ~10 minutes per workspace
 
 #### Code Implementation
+
+{% include pack-code.html vendor="anthropic-api" section="2.2" %}
 
 {% include pack-code.html vendor="anthropic-claude" section="3.2" %}
 
@@ -566,6 +576,8 @@ Configure data residency at the workspace level to control where Claude processe
 
 #### Code Implementation
 
+{% include pack-code.html vendor="anthropic-api" section="3.1" %}
+
 {% include pack-code.html vendor="anthropic-claude" section="4.1" %}
 
 #### Validation & Testing
@@ -651,6 +663,8 @@ For eligible API organizations, configure and audit workspace CMEK bindings only
 
 #### Code Implementation
 
+{% include pack-code.html vendor="anthropic-api" section="3.3" %}
+
 Workspace inventories include native key metadata; the new Terraform recipe deliberately creates no key or binding:
 
 {% include pack-code.html vendor="anthropic-claude" section="3.1" %}
@@ -703,6 +717,8 @@ Treat Claude Managed Agents as a separate beta API runtime. Limit tools and appr
 **Current evidence:** [Vaults](https://platform.claude.com/docs/en/managed-agents/vaults), [Environment configuration](https://platform.claude.com/docs/en/managed-agents/environments), [Session monitoring](https://platform.claude.com/docs/en/managed-agents/secure-deployment-monitoring) (checked 2026-11-12). These supersede dated third-party claims of missing hardening documentation or a blanket guarantee that vaulted secrets cannot be disclosed.
 
 #### Code Implementation
+
+{% include pack-code.html vendor="anthropic-api" section="3.4" %}
 
 {% include pack-code.html vendor="anthropic-claude" section="4.2" %}
 
@@ -815,6 +831,8 @@ Set per-workspace spend limits and rate limits to prevent cost overruns and abus
 
 #### Code Implementation
 
+{% include pack-code.html vendor="anthropic-api" section="4.2" %}
+
 {% include pack-code.html vendor="anthropic-claude" section="5.2" %}
 
 #### Validation & Testing
@@ -855,6 +873,7 @@ See the [Anthropic platform hub references](/guides/anthropic-claude/#appendix-b
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 1.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 2.1, 2.2, 3.1, 3.3, 3.4, 4.2. | Codex |
 | 2026-11-12 | 1.2.1 | ai-drafted | Reconciled Pluto Managed Agents research with current vault substitution, package-network prerequisites, session monitoring and retention boundaries; extended native request examples. | Codex |
 | 2026-11-05 | 1.2.0 | ai-drafted | Corrected principal/key scope, WIF preflight and secret handling, API retention and AWS analytics; added workspace CMEK and Managed Agents isolation; fixed complete usage/cost and rate-limit evidence. | Codex |
 | 2026-08-15 | 1.1.0 | ai-drafted | Admin API currency pass. §1.2 rewritten around native key expiration: creation-time presets/custom/Never, the organization maximum-expiration policy that removes Never entirely, `expires_at` auditing (null = finding), 401 at expiry, creator warning emails. §1.3 WIF updated: the Connect-workload wizard as the documented setup path (per-provider tiles, Verify-issuer JWKS dry-run, 15-minute exchange listener, 600s prefill vs the 3600s API default), the grown OAuth scope set (`workspace:inference`, `workspace:manage_tunnels`, Console-only `org:admin` rules targeting admin-role service accounts), the fork-PR wildcard-subject attack with the protected-branch pin, the 2×-remaining-IdP-JWT token-lifetime cap, implicit default-workspace service-account membership, and the OAuth-only WIF Admin API endpoints. §2.1 gains the special-workspace handling (Default Workspace cannot carry limits and reports null `workspace_id`; archiving the auto-created Claude Code workspace disables org-wide Claude Code sign-in) and the prompt-cache isolation platform split. §2.2 corrected: five workspace roles including Workspace Limited Developer, billing-role inheritance, and the offboarding fix — standard workspace keys survive member removal and demand a rotation pass. NEW §2.3: Claude Platform on AWS variant (workspace-endpoints-only Admin API, IAM policies on workspace ARNs, `CallWithBearerToken` denial forcing SigV4, 12-hour short-term keys, CloudTrail data-event logging gap, AWS region does not pin inference geography). §3.1: `inference_geo` model floor (Claude 4.6+; 400 on 4.5-generation). §4.1: expanded dimensions (context window, speed beta, `inference_geo` with the pre-Feb-2026 `not_available` caveat), bucket caps and pagination, cost-endpoint mechanics (daily-only, cents strings, Priority Tier excluded, code-execution only here), and the `anthropic-workspace-id` response header. §4.2: split Rate-limits/Spend-limits tabs and read-only Rate Limits API validation. All ClickOps hosts canonicalized to platform.claude.com. | Claude Code (Opus 5) |

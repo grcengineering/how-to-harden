@@ -6,9 +6,9 @@ slug: "bird-email"
 tier: "2"
 category: "Marketing"
 description: "Harden Bird Email authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -70,6 +70,10 @@ Authorized Bird workspace administrator, approved workloads and stable egress wh
 [Vendor instructions](https://bird.com/docs/guides/authentication)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="bird-email" section="1.1" %}
 
 #### Validation & Testing
 
@@ -168,6 +172,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

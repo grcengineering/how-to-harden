@@ -1,0 +1,524 @@
+{
+  "monitor-inspect-1-1-sign-in-methods": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete enabled sign-in methods in Security for one organization, represented by distinct method aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "sign_in_methods": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete enabled sign-in methods in Security for one organization, represented by distinct method aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "sign_in_methods": [
+          "scopeA"
+        ]
+      },
+      "surface": "organization-sign-in",
+      "list_complete": true
+    },
+    "mismatches": {
+      "sign_in_methods": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-inspect-1-2-application-keys": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The active named key inventory visible in Settings for the selected key owner, retaining only distinct case aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "application_keys": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The active named key inventory visible in Settings for the selected key owner, retaining only distinct case aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "application_keys": [
+          "scopeA"
+        ]
+      },
+      "unique_labels": true,
+      "owner_inventory_complete": true
+    },
+    "mismatches": {
+      "application_keys": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-inspect-1-3-email-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved Email integration enabled state for one organization",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "email_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved Email integration enabled state for one organization",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "email_enabled": false
+      },
+      "surface": "Email-integration",
+      "saved": true
+    },
+    "mismatches": {
+      "email_enabled": true
+    }
+  },
+  "monitor-inspect-2-1-installed-repositories": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete selected repositories list of the linked Inspect GitHub App installation for the organization",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "installed_repositories": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete selected repositories list of the linked Inspect GitHub App installation for the organization",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "installed_repositories": [
+          "scopeA"
+        ]
+      },
+      "selection": "selected-repositories",
+      "installation_bound": true
+    },
+    "mismatches": {
+      "installed_repositories": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-inspect-2-2-agent-skills": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The skills array in a successful Get agent response for the exact reviewed custom agent with skill identifiers aliased",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "agent_skills": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The skills array in a successful Get agent response for the exact reviewed custom agent with skill identifiers aliased",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "agent_skills": [
+          "scopeA"
+        ]
+      },
+      "http_status": 200,
+      "detail_response": true
+    },
+    "mismatches": {
+      "agent_skills": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-inspect-2-3-privacy-rule": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected connector's Any tool or Selected tools privacy mode for its credential configuration",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "privacy_rule": "any-tool"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected connector's Any tool or Selected tools privacy mode for its credential configuration",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "privacy_rule": "any-tool"
+      },
+      "custom_rules_absent": true,
+      "credential_scope_separate": true
+    },
+    "mismatches": {
+      "privacy_rule": "selected-tools"
+    }
+  },
+  "monitor-inspect-2-6-agent-repositories": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The exact repositories array of one custom agent from Get agent with each name bound to its repository alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "agent_repositories": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The exact repositories array of one custom agent from Get agent with each name bound to its repository alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "agent_repositories": [
+          "scopeA"
+        ]
+      },
+      "http_status": 200,
+      "detail_response": true,
+      "repository_names_resolved": true
+    },
+    "mismatches": {
+      "agent_repositories": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-inspect-3-1-variable-type-build-scope-runtime-scope": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved type and Build and Runtime scope of a single repository-resolved variable, omitting name and value",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "variable_type": "Secret",
+        "build_scope": true,
+        "runtime_scope": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved type and Build and Runtime scope of a single repository-resolved variable, omitting name and value",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "variable_type": "Secret",
+        "build_scope": true,
+        "runtime_scope": false
+      },
+      "saved": true,
+      "repository_override_resolved": true
+    },
+    "mismatches": {
+      "variable_type": "Plain text",
+      "build_scope": false,
+      "runtime_scope": true
+    }
+  },
+  "monitor-inspect-3-2-script-repositories": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected repositories for one saved shared build script, with all script contents discarded",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "script_repositories": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected repositories for one saved shared build script, with all script contents discarded",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "script_repositories": [
+          "scopeA"
+        ]
+      },
+      "assignment": "selected-repositories",
+      "script_revision_bound": true
+    },
+    "mismatches": {
+      "script_repositories": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-inspect-3-4-private-network-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization setting for private networking under Security",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "private_network_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization setting for private networking under Security",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "private_network_enabled": false
+      },
+      "surface": "organization-security",
+      "saved": true
+    },
+    "mismatches": {
+      "private_network_enabled": true
+    }
+  },
+  "monitor-inspect-4-3-trigger-repositories": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit repository selection of one enabled GitHub trigger in the selected automation",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "trigger_repositories": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit repository selection of one enabled GitHub trigger in the selected automation",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "trigger_repositories": [
+          "scopeA"
+        ]
+      },
+      "trigger_type": "GitHub",
+      "enabled": true,
+      "selection_explicit": true
+    },
+    "mismatches": {
+      "trigger_repositories": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-inspect-4-4-soft-usd-cents-hard-usd-cents": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved session soft and hard limit amounts converted exactly from USD to integer cents, with zero reserved for an explicitly disabled limit",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "soft_usd_cents": 1000,
+        "hard_usd_cents": 3000
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved session soft and hard limit amounts converted exactly from USD to integer cents, with zero reserved for an explicitly disabled limit",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "soft_usd_cents": 1000,
+        "hard_usd_cents": 3000
+      },
+      "currency": "USD",
+      "session_class": "ordinary",
+      "values_exact": true
+    },
+    "mismatches": {
+      "soft_usd_cents": 500,
+      "hard_usd_cents": 4000
+    }
+  },
+  "monitor-inspect-4-5-automation-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The enabled boolean from a successful Get automation response for one retired automation",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "automation_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The enabled boolean from a successful Get automation response for one retired automation",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "automation_enabled": false
+      },
+      "http_status": 200,
+      "definition_bound": true
+    },
+    "mismatches": {
+      "automation_enabled": true
+    }
+  },
+  "monitor-inspect-5-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A complete filtered audit export for one organization and event class in a closed interval, retaining a deduplicated count only",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A complete filtered audit export for one organization and event class in a closed interval, retaining a deduplicated count only",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "source_format": "CSV",
+      "filters_bound": true
+    },
+    "mismatches": {
+      "count": 2
+    }
+  }
+}

@@ -1,0 +1,121 @@
+scope: Bird workspace workload keys and email sending-domain authorization.
+caveats:
+- Bird domain ownership and sending capability are separate. Tracking capability and delivery outcomes need independent
+  evidence.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Workload outside approved sending scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Workspace access policy and origin restriction
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Authorized Bird operations
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: DNS verification and sending capability
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Workspace sending authority
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workload access
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Registered sender domain
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: A workload retains excessive access
+    impact: An integration can operate beyond its assignment.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings: []
+  t2:
+    title: An unapproved sending domain remains available
+    impact: Sender identity assurance no longer matches the authorized workspace.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A workspace key separates workload privileges and origin policy from human access.
+    d3fend: []
+    monitoring:
+      source: https://bird.com/docs/guides/authentication
+      configuration: 'Workload owner checks the key policy, region, allowed origins and workspace assignment without
+        retaining key material. Offline input: Bird API Keys listing / complete scope-level pairs of one workspace key.'
+      functional: Reconcile an existing access decision with approved workload and network scope.
+      trigger: Weekly and after key, workspace or egress changes.
+      failure: A key carries an unapproved privilege or origin exception.
+      unknown: The key scope listing omits effective origin enforcement and human access. Missing scope levels, incomplete
+        lists or unknown workspace are UNKNOWN. The reviewer needs a complete, successful capture with matching case
+        and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-bird-email-1-1-workload-scopes
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Bird distinguishes DKIM-backed ownership from permission to send.
+    d3fend: []
+    monitoring:
+      source: https://bird.com/docs/api/reference/get-domain
+      configuration: 'Domain owner checks the exact workspace, domain alias, ownership status and capabilities.sending.status.
+        Offline input: Get domain / capabilities.sending for one registered domain. Preserve the parent domain last_checked_at
+        timestamp with the selected capability. A fresh API read can return an old verification.'
+      functional: Reconcile existing domain verification history to the authorized DNS change and send capability without
+        sending mail.
+      trigger: Daily during onboarding and after DNS or workspace changes.
+      failure: The selected capability is pending despite a completed onboarding approval.
+      unknown: Ownership alone cannot prove sending authorization or recipient-side alignment. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-bird-email-2-1-sending-capability
+guide_gaps:
+- Bird documents signing of webhook notifications. Verification of notification provenance has no dedicated published
+  control. https://bird.com/docs/guides/webhooks

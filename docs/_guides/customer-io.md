@@ -6,9 +6,9 @@ slug: "customer-io"
 tier: "2"
 category: "Marketing"
 description: "Harden Customer.io administrative access and verify scoped control evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -57,6 +57,10 @@ Source: [Customer.io documentation](https://docs.customer.io/accounts/settings/l
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="customer-io" section="1.1" %}
+
 #### Validation & Testing
 
 Use sanctioned test identities to verify workforce MFA, removal and a guest exception check. Account Admins automatically receive all-workspace access; review grants separately.
@@ -84,6 +88,10 @@ Under Account Settings → API Credentials, inventory workspace-specific keys an
 Source: [Customer.io documentation](https://docs.customer.io/accounts/settings/managing-credentials/) (checked 2026-11-27).
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="customer-io" section="1.2" %}
 
 #### Validation & Testing
 
@@ -140,4 +148,5 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

@@ -6,9 +6,9 @@ slug: "syncplicity"
 tier: "3"
 category: "Productivity"
 description: "Harden Syncplicity Enterprise user access, application credentials, external folders, and evidence collection."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -62,6 +62,10 @@ Use organization authentication for managed users and enforce MFA at the approve
 2. Review the authentication mode for each approved user population. Pilot IdP login and document guest and recovery account exceptions before enforcement.
 
 **Automation:** Federation is a tenant and IdP change; no write automation is asserted.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="syncplicity" section="1.1" %}
 
 #### Validation & Testing
 
@@ -139,6 +143,10 @@ Review external members on company-managed folders and extent of access.
 
 **Automation:** No bulk folder changes are included.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="syncplicity" section="2.1" %}
+
 #### Validation & Testing
 
 Use a test folder to verify viewing and sharing independently for a named guest and an uninvited identity.
@@ -174,6 +182,10 @@ Capture the vendor user report and reconcile active accounts and privileged acce
 
 **Automation:** This is a documented admin evidence export, not a security event streaming integration.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="syncplicity" section="2.2" %}
+
 #### Validation & Testing
 
 Check that known joiner and leaver examples are accounted for and record report scope and time.
@@ -196,5 +208,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.2 | Reconcile identity evidence | AU-6, AC-2 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-05):** Link offline monitoring checks for 1.1, 2.1, 2.2.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

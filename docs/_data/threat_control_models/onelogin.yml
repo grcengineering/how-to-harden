@@ -1,0 +1,432 @@
+scope: OneLogin tenant user policies, delegated administrators, device trust and event review.
+caveats:
+- OneLogin-managed and federated directories differ. Captures of visible policy controls are custodian projections. The
+  API event catalog does not establish a tenant notification rule.
+- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of
+  the path require separate review.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside the approved OneLogin policy assignment
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Effective user policy and recovery controls
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: OneLogin session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Delegation, privileged identity and network scope
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Tenant administration
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Transport and device assurance
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Application access
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Event collection and notification review
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Incident evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Account sign-in or recovery
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Administrative assignment
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Device or network connection
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Security event
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: Account access fails to meet the intended policy
+    impact: A session could be granted outside the approved identity boundary.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An identity retains excessive administrative authority
+    impact: Tenant policies or protected users could be changed outside assigned duties.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1078.004
+  t3:
+    title: An untrusted client receives access intended for trusted devices
+    impact: Identity data or a protected session may reach an unintended client.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: A policy exception goes uninvestigated
+    impact: Reviewers may miss an account or access-policy change.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: User policy sets minimum length for passwords governed by OneLogin.
+    d3fend: []
+    monitoring:
+      source: https://support.onelogin.com/kb/4271392/user-policies
+      configuration: Directory owner compares minimum length and separately reviews assignment, history and external
+        directory authority.
+      functional: Reconcile a retained password-change disposition with the actual governing directory.
+      trigger: On password policy changes and quarterly.
+      failure: The minimum differs or a covered change violated the approved policy.
+      unknown: OneLogin length alone cannot establish an external directory's enforcement.
+      status: pack
+      technique: monitor-onelogin-1-1-minimum-length
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Idle and fixed timeouts each have a value and unit.
+    d3fend: []
+    monitoring:
+      source: https://support.onelogin.com/kb/4271392/user-policies
+      configuration: IAM owner compares the selected inactivity value and unit, then reviews the separate fixed bound.
+      functional: Review a retained session ending against the relevant idle or absolute deadline.
+      trigger: On session policy edits and monthly.
+      failure: The configured bound differs or a confirmed session exceeded it.
+      unknown: Session activity or missing unit prevents a timing conclusion.
+      status: pack
+      technique: monitor-onelogin-1-2-idle-value
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Self-service reset depends on the assigned policy and approved recovery methods.
+    d3fend: []
+    monitoring:
+      source: https://support.onelogin.com/kb/4271392/user-policies
+      configuration: Recovery owner reviews directory password update permission, available recovery factors and locked-account
+        behavior.
+      functional: Reconcile an earlier reset with its approved identity verification and directory outcome.
+      trigger: After recovery changes and monthly.
+      failure: An unapproved method completed a reset or a locked account bypassed its restriction.
+      unknown: An enabled reset link does not establish verified recovery.
+      status: pack
+      technique: monitor-onelogin-1-3-directory-reset
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Full compromised-credential checking and password-only checking are separate choices.
+    d3fend: []
+    monitoring:
+      source: https://support.onelogin.com/kb/4271392/user-policies
+      configuration: Policy owner compares full credential checking for the selected policy and reviews the password-only
+        option separately.
+      functional: Review a historical eligible credential-policy disposition without retaining credential values.
+      trigger: On entitlement or policy edits and monthly.
+      failure: The full-check flag differs or a documented match lacked the approved response.
+      unknown: No matching record leaves functional detection unknown.
+      status: pack
+      technique: monitor-onelogin-1-4-credential-check
+  '1.5':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A manually assigned user policy takes precedence over automatic group assignment.
+    d3fend: []
+    monitoring:
+      source: https://support.onelogin.com/kb/4271392/user-policies
+      configuration: IAM owner reviews exceptions to the approved sign-in and terms settings on the effective user policy.
+      functional: Reconcile a prior user sign-in and required terms acknowledgement to that assignment.
+      trigger: After assignment or terms changes and quarterly.
+      failure: An unapproved social login or missing required acknowledgement is confirmed.
+      unknown: A group policy alone omits manual assignments and separate application terms.
+      status: gap
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: MFA requires allowed factors and a policy applying the requirement to the intended users.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://support.onelogin.com/kb/4266569/add-multi-factor-authentication
+      configuration: Authentication owner reviews factor selections, covered policies and enrollment exceptions.
+      functional: Review a retained login and its actual verification under the effective policy.
+      trigger: On factor or population changes and monthly.
+      failure: An eligible sign-in completed without required verification.
+      unknown: Configured or enrolled factors alone cannot establish use.
+      status: gap
+  '2.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Smart Access denial and Smart MFA suppression have separate risk thresholds.
+    d3fend: []
+    monitoring:
+      source: https://support.onelogin.com/kb/4271392/user-policies
+      configuration: Identity owner compares the risk-based suppression setting, approved threshold and entitlement.
+      functional: Reconcile a prior scored login with the challenge or denial it received.
+      trigger: On entitlement or threshold changes and monthly.
+      failure: An observed risk disposition contradicted the approved decision.
+      unknown: A threshold alone cannot establish score availability or actual policy evaluation.
+      status: gap
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Secure Areas can apply additional assurance to privileged operations.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://www.onelogin.com/blog/protecting-the-identity-platform-itself-onelogin-secure-areas-and-bring-your-own-mfa/
+      configuration: Admin owner reviews privileged factor policy, security-key eligibility and alternate recovery paths.
+      functional: Review a retained sensitive operation with evidence of the actual factor challenge.
+      trigger: On administrator or factor changes and monthly.
+      failure: A covered administrator used an unapproved weaker method.
+      unknown: A Secure Areas entitlement alone does not establish phishing-resistant authentication.
+      status: gap
+  '2.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Smart Flows select a login sequence on the effective user policy.
+    d3fend: []
+    monitoring:
+      source: https://support.onelogin.com/kb/4271392/user-policies
+      configuration: IAM owner compares selected flow and supported primary and secondary methods with the assigned population.
+      functional: Reconcile a retained login with the actual flow and factor sequence.
+      trigger: After flow edits and monthly.
+      failure: The selected flow or recorded sequence differs from approval.
+      unknown: An application-initiated or alternate flow may have a different policy.
+      status: pack
+      technique: monitor-onelogin-2-4-selected-login-flow
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A delegated privilege describes actions on resources and takes effect through assignment.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developers.onelogin.com/api-docs/1/privileges/get-privilege/
+      configuration: Delegation owner reconciles privilege statements, resources and assigned roles or users.
+      functional: Match a prior delegated action to the applicable privilege and resource scope.
+      trigger: On assignment changes and quarterly.
+      failure: An effective assignment permits work beyond approved duties.
+      unknown: A privilege definition alone cannot establish who holds it.
+      status: gap
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Policy IP restrictions can deny logins originating outside the allowed range.
+    d3fend: []
+    monitoring:
+      source: https://support.onelogin.com/kb/4271392/user-policies
+      configuration: Network owner records complete approved ranges and the effective user policy, retaining aliases
+        only.
+      functional: Compare an existing login decision with its independently classified source network.
+      trigger: On network or assignment changes and monthly.
+      failure: An out-of-scope login received an unapproved exception.
+      unknown: Unknown proxy egress prevents reliable source classification.
+      status: gap
+  '3.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Additional verification can protect sensitive administrative areas beyond the initial login.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://www.onelogin.com/blog/protecting-the-identity-platform-itself-onelogin-secure-areas-and-bring-your-own-mfa/
+      configuration: Tenant owner inventories privileged assignments, additional verification and emergency exceptions.
+      functional: Review a previous privileged operation against its authorization and step-up evidence.
+      trigger: After delegation changes and monthly.
+      failure: An unapproved administrator performed a sensitive action.
+      unknown: One area policy does not cover every administration route.
+      status: gap
+  '3.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: OneLogin documents automatic suspension after 90 days without sign-in under the applicable policy.
+    d3fend: []
+    monitoring:
+      source: https://support.onelogin.com/kb/4271392/user-policies
+      configuration: Lifecycle owner reviews auto-suspension and effective policy for the eligible population.
+      functional: Reconcile an earlier eligible inactive account with its logged suspension or exception.
+      trigger: After policy edits and monthly.
+      failure: A confirmed eligible user remained active past the applicable threshold.
+      unknown: Missing activity history prevents determining eligibility.
+      status: pack
+      technique: monitor-onelogin-3-4-inactive-suspension
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The vendor deprecated TLS 1.0 and 1.1 for its browser extension; this does not document a tenant-wide TLS
+      selection.
+    d3fend: []
+    monitoring:
+      source: https://support.onelogin.com/ja-jp/kb/4266486/onelogin-browser-extensions
+      configuration: Endpoint owner checks supported browser extension, gateway policy and target interface.
+      functional: Review an existing negotiated-protocol record for that interface without collecting session traffic.
+      trigger: After client or proxy changes and quarterly.
+      failure: A retained connection used a disallowed TLS version.
+      unknown: An extension compatibility statement cannot establish TLS across all OneLogin clients.
+      status: gap
+  '4.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Maximum invalid login attempts controls when an eligible account becomes locked.
+    d3fend: []
+    monitoring:
+      source: https://support.onelogin.com/kb/4271392/user-policies
+      configuration: Identity owner compares allowed attempt count and separately reviews unlock and reset behavior.
+      functional: Trace an existing lockout to the effective threshold and a legitimate unlock record.
+      trigger: After lockout changes and monthly.
+      failure: Threshold differs or a documented eligible sequence lacked its expected lockout.
+      unknown: A count setting alone omits upstream authentication and resets.
+      status: pack
+      technique: monitor-onelogin-4-2-attempt-limit
+  '4.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Device Trust Required and Device Trust Check have different effects on logins without a trusted certificate.
+    d3fend: []
+    monitoring:
+      source: https://support.onelogin.com/kb/4271392/user-policies
+      configuration: Endpoint owner reviews both settings and the effective policy and certificate authority.
+      functional: Reconcile a retained sign-in's certificate decision with the enrolled-device inventory.
+      trigger: On PKI or user policy changes and monthly.
+      failure: The required flag differs or an unauthorized endpoint received trusted access.
+      unknown: A checked flag cannot attest to certificate custody or exclusion scope.
+      status: pack
+      technique: monitor-onelogin-4-3-device-required
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: OneLogin events distinguish an event instance from its event type.
+    d3fend: []
+    monitoring:
+      source: https://developers.onelogin.com/api-docs/2/events/event-resource/
+      configuration: SOC owner records collection scope, interval and pagination for the authorized event export.
+      functional: Reconcile one known event type and occurrence time with the independently retained event and destination
+        receipt.
+      trigger: On collector changes and daily.
+      failure: A known event has a different type or missed its delivery window.
+      unknown: One event cannot establish continuous logging or all event types.
+      status: pack
+      technique: monitor-onelogin-5-1-selected-event-type
+  '5.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Event types provide input for alerting; downstream delivery and notification rules require separate evidence.
+    d3fend: []
+    monitoring:
+      source: https://developers.onelogin.com/api-docs/2/events/event-resource/
+      configuration: SOC owner reviews selected event types, routing, recipients and alert deadlines.
+      functional: Trace a previously eligible event to its notification, receipt and review.
+      trigger: On routing changes and weekly.
+      failure: A documented eligible event missed the notification deadline.
+      unknown: An event API response cannot establish a configured notification or an operator response.
+      status: gap
+guide_gaps:
+- Manual policy assignments can override group assignments; periodic reconciliation of those overrides lacks a dedicated
+  heading. https://support.onelogin.com/kb/4271392/user-policies

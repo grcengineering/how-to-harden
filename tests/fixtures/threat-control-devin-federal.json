@@ -1,0 +1,220 @@
+{
+  "monitor-devin-federal-1-2-cascade-models-command-models": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API read of one connected federal group's cascade_model_uids and command_model_uids as aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "cascade_models": [
+          "scopeA"
+        ],
+        "command_models": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API read of one connected federal group's cascade_model_uids and command_model_uids as aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "cascade_models": [
+          "scopeA"
+        ],
+        "command_models": [
+          "scopeA"
+        ]
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "cascade_models": [
+        "scopeB"
+      ],
+      "command_models": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-devin-federal-2-1-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved air-gapped auth file's mode",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mode": "sso"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved air-gapped auth file's mode",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mode": "sso"
+      }
+    },
+    "mismatches": {
+      "mode": "license"
+    }
+  },
+  "monitor-devin-federal-2-2-version": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The numeric version component from the federal CLI's installed release record",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "version": "1.66.101"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The numeric version component from the federal CLI's installed release record",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "version": "1.66.101"
+      }
+    },
+    "mismatches": {
+      "version": "1.66.100"
+    }
+  },
+  "monitor-devin-federal-3-1-endpoints": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved models file's complete set of base_url destination aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "endpoints": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved models file's complete set of base_url destination aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "endpoints": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "endpoints": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-devin-federal-3-2-bundle-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The approved private-CA deployment's DEVIN_CA_BUNDLE reference alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "bundle_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The approved private-CA deployment's DEVIN_CA_BUNDLE reference alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "bundle_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "bundle_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-devin-federal-4-2-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The federal CLI's complete retained schema-version-1 audit metadata count for one approved event class and closed window",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The federal CLI's complete retained schema-version-1 audit metadata count for one approved event class and closed window",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

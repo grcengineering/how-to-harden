@@ -6,9 +6,9 @@ slug: "glean"
 tier: "3"
 category: "AI/ML Platform"
 description: "Glean indexes enterprise content and exposes it through search and AI features"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 **Product Editions Covered:** Glean enterprise deployments with the documented Admin console and supported connectors
@@ -70,6 +70,8 @@ Source: [Vendor configuration reference](https://docs.glean.com/get-started/setu
 
 #### Code Implementation
 
+{% include pack-code.html vendor="glean" section="1.1" %}
+
 ClickOps. No public API for activating the workspace identity-provider configuration was verified.
 
 #### Validation & Testing
@@ -113,6 +115,8 @@ Authorized Glean role administrator, approved owner and actor list, and role mat
 Source: [Vendor configuration reference](https://docs.glean.com/administration/identity/roles/admin-roles).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="glean" section="1.2" %}
 
 ClickOps. Do not infer role mutation capabilities from search/client API access.
 
@@ -212,6 +216,8 @@ Source: [Vendor configuration reference](https://docs.glean.com/administration/m
 
 #### Code Implementation
 
+{% include pack-code.html vendor="glean" section="3.1" %}
+
 The vendor documents on-demand console export. No public admin-audit-export endpoint was verified. Client Activity APIs and customer event logs are separate.
 
 #### Validation & Testing
@@ -259,6 +265,7 @@ Glean’s official Indexing API and SDK/CLI cover diagnostics and content integr
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 3.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

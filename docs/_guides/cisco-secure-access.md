@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "1"
 category: "Security"
 description: "Harden the current Cisco Secure Access Security Service Edge tenant."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -115,6 +115,10 @@ Approved staged cohort, certificate deployment if decrypting, explicit exception
 2. Review security and acceptable use controls and any decryption bypass exceptions with security and privacy owners.
 3. Assign the approved profile to a pilot Internet access rule and expand only after compatibility and reporting checks.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="cisco-secure-access" section="1.2" %}
+
 #### Validation & Testing
 
 Check approved ordinary Internet test traffic from the pilot and verify the matching rule and allowed or blocked outcomes in Activity Search.
@@ -201,6 +205,10 @@ At least a Read-only reporting role and access to approved evidence storage.
 2. Compare changes to approved change records; follow up on unexplained edits and verify policy effects in Monitor > Reports > Activity Search.
 3. If exporting to S3, validate the approved bucket boundary and access before making the change.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="cisco-secure-access" section="2.2" %}
+
 #### Validation & Testing
 
 A known change appears in Admin Audit Log with timing and actor, and expected traffic appears in Activity Search. Investigate partial results instead of treating them as complete evidence.
@@ -234,6 +242,7 @@ Use Secure Access API scopes and the Secure Access OAuth endpoint, not Umbrella 
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

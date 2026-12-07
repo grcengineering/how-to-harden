@@ -6,9 +6,9 @@ slug: "grafana-cloud"
 tier: "2"
 category: "DevOps"
 description: "Harden portal authentication, scoped Cloud Access Policies and workload service accounts in Grafana Cloud."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -144,7 +144,11 @@ Within the stack, open **Administration → Users and access → Service account
 
 **Source:** [Vendor administration documentation](https://grafana.com/docs/grafana/latest/administration/service-accounts/).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+#### Code Implementation
+
+The monitoring pack checks an existing record for one stack service account approved as an active Viewer. Review workload ownership and additional RBAC grants separately.
+
+{% include pack-code.html vendor="grafana-cloud" section="1.3" %}
 
 #### Validation & Testing
 
@@ -223,4 +227,5 @@ Use the repository contribution guide. Include the tested edition, source and va
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-05 | Added a local service-account role and status check for control 1.3 |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

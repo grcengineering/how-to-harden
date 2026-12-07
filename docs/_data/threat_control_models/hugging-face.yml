@@ -1,0 +1,165 @@
+scope: Paid Hugging Face Hub organization namespace, token admission, individual repository visibility and organization
+  audit events.
+caveats:
+- SSO method, external collaborator exceptions and plan entitlement determine scope. Account tokens and SSH keys have
+  their own authorization lifecycle.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside the approved organization
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Namespace sign-in and token policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Organization resources
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Visibility and organization audit trail
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Model, dataset or Space repository
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Hub identity or access token
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Repository configuration change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: An unapproved identity can exercise namespace permissions
+    impact: An existing cloud account may retain access outside the approved sign-in boundary.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Sensitive repository material is exposed without timely detection
+    impact: A reader outside the intended audience could obtain information from an exposed repository.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1213
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Enforcement narrows which sign-in paths can reach the protected namespace.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://huggingface.co/docs/hub/security-sso-basic
+      configuration: From the organization’s enforced Basic SSO setting on a Basic SSO deployment, retain only basic_sso_enforced.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review IdP decisions and account exceptions including external collaborators and authorized SSH
+        credentials.
+      trigger: Review after SSO, membership or token policy changes and monthly.
+      failure: The complete observation differs from the approved basic_sso_enforced for this subject.
+      unknown: Managed SSO and IdP MFA require separate evidence. Unknown if the SSO mode is unconfirmed. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-hugging-face-1-1-basic-sso-enforced
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Token admission restricts access by otherwise eligible member tokens.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://huggingface.co/docs/hub/enterprise-tokens-management
+      configuration: From the organization’s Require administrator approval token policy selection, retain only require_token_approval.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile token details, repository scope, prior denials and admin-created exemptions with the owner.
+      trigger: Review after SSO, membership or token policy changes and monthly.
+      failure: The complete observation differs from the approved require_token_approval for this subject.
+      unknown: This policy alone cannot establish that every active token was manually approved. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-hugging-face-1-2-require-token-approval
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Private visibility limits public discovery and access to the repository.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://huggingface.co/docs/hub/repositories-settings
+      configuration: From the individual repository’s visibility setting for its declared Hub namespace and repository
+        type, retain only repository_private. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review collaborators, team rights and authorized token scope separately.
+      trigger: Review each visibility change and reconcile audit intake daily.
+      failure: The complete observation differs from the approved repository_private for this subject.
+      unknown: Private status gives no assurance about copies, member downloads or related repositories. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-hugging-face-2-1-repository-private
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Retained audit events can identify unexpected repository or token changes.
+    d3fend: []
+    monitoring:
+      source: https://huggingface.co/docs/hub/en/audit-logs
+      configuration: From a complete filtered organization audit export for a known security event class within a
+        closed interval, retain only count. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile the approved change ledger to the protected destination and review event coverage.
+      trigger: Review each visibility change and reconcile audit intake daily.
+      failure: The complete observation differs from the approved count for this subject.
+      unknown: Default views can omit event types. A filtered or truncated export without the expected class is unknown.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-hugging-face-3-1-audit-window-count
+guide_gaps:
+- Managed SSO session timeout has no separate numbered lifecycle control here. https://huggingface.co/docs/hub/security-sso-basic

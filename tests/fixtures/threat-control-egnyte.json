@@ -1,0 +1,140 @@
+{
+  "monitor-egnyte-1-1-privileged-authentication": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "sso",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "User Management v2 / selected active privileged user",
+      "parent": "parent-example",
+      "qualifiers": {
+        "active": true
+      },
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example",
+      "other_settings": {
+        "userType": "admin"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "active": true,
+            "authType": "sso",
+            "userType": "admin"
+          }
+        ]
+      },
+      "artifact": "User Management v2 / selected active privileged user",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "authType"
+    ],
+    "fail": "egnyte"
+  },
+  "monitor-egnyte-1-2-folder-public-links": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Folder sharing options / Allow sharing public links for selected folder",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "public_links_allowed": false
+          }
+        ]
+      },
+      "artifact": "Folder sharing options / Allow sharing public links for selected folder",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "public_links_allowed"
+    ],
+    "fail": true
+  },
+  "monitor-egnyte-2-1-audit-cursor-continuity": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Audit Reporting v2 / closed poll cycle and saved checkpoint",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example",
+      "start_cursor": "checkpoint-a",
+      "checkpoint_at": "2026-12-05T10:55:00Z"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "saved_cursor": "checkpoint-b",
+            "pages": [
+              {
+                "request_cursor": "checkpoint-a",
+                "nextCursor": "checkpoint-mid",
+                "moreEvents": true,
+                "http_status": 200
+              },
+              {
+                "request_cursor": "checkpoint-mid",
+                "nextCursor": "checkpoint-b",
+                "moreEvents": false,
+                "http_status": 200
+              }
+            ]
+          }
+        ]
+      },
+      "artifact": "Audit Reporting v2 / closed poll cycle and saved checkpoint",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "saved_cursor"
+    ],
+    "fail": "checkpoint-other"
+  }
+}

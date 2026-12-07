@@ -6,9 +6,9 @@ slug: "heap"
 tier: "3"
 category: "Data"
 description: "Digital insights platform hardening for Heap including SAML SSO, environment access, and data governance"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -94,6 +94,10 @@ Configure SAML SSO to centralize authentication for Heap users.
 
 **Time to Complete:** ~1-2 hours
 
+#### Code Implementation
+
+{% include pack-code.html vendor="heap" section="1.1" %}
+
 ---
 
 ### 1.2 Enforce Two-Factor Authentication
@@ -123,6 +127,10 @@ Require 2FA for all Heap users.
 1. Enable MFA in identity provider
 2. All SSO users subject to IdP MFA
 3. Use phishing-resistant methods for admins
+
+#### Code Implementation
+
+{% include pack-code.html vendor="heap" section="1.2" %}
 
 ---
 
@@ -160,6 +168,10 @@ Implement least privilege using Heap roles.
 1. Use Read-only for most users
 2. Limit Architect/Admin access
 3. Regular access reviews
+
+#### Code Implementation
+
+{% include pack-code.html vendor="heap" section="2.1" %}
 
 ---
 
@@ -272,6 +284,10 @@ Implement data governance controls.
 1. Verify redaction empirically: exercise the sensitive flows and inspect the captured events to confirm the values are absent, rather than assuming an attribute took effect
 2. Heap documents a user-deletion API in its developer documentation — use it as the mechanism for GDPR/CCPA erasure requests, and confirm the current endpoint, authentication, and scope against that documentation before building the workflow
 
+#### Code Implementation
+
+{% include pack-code.html vendor="heap" section="3.1" %}
+
 ---
 
 ### 3.2 Restrict Autocapture in Mobile and Native SDKs
@@ -315,6 +331,10 @@ Disable interaction-text, accessibility-label, and pageview-title capture in Hea
 **Step 3: Verify Per Release**
 1. Treat redaction coverage as a release checklist item — a new screen ships with autocapture on by default
 2. Inspect captured events from a test build after each significant UI change
+
+#### Code Implementation
+
+{% include pack-code.html vendor="heap" section="3.2" %}
 
 #### Validation & Testing
 - Exercise each sensitive screen in a test build and confirm the captured events contain no interaction text, accessibility labels, or titles carrying sensitive values
@@ -362,6 +382,10 @@ Configure HeapJS to send data through a reverse proxy on your own domain using t
 1. Enable inline logging at the proxy so ingest payloads are recorded
 2. Sample the payloads against your redaction rules from 3.1 and 3.2 and fix any field that appears where it should not
 3. Set retention on these proxy logs deliberately — they contain exactly the analytics payloads you are trying to govern, so an over-long retention here reintroduces the exposure you removed elsewhere
+
+#### Code Implementation
+
+{% include pack-code.html vendor="heap" section="3.3" %}
 
 #### Validation & Testing
 - Confirm ingest requests resolve to your first-party hostname in browser network traces
@@ -412,6 +436,7 @@ Configure HeapJS to send data through a reverse proxy on your own domain using t
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1, 3.1, 3.2, 3.3. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Heap's help center migrated behind Contentsquare authentication (help.heap.io redirects to login.contentsquare.com; support.contentsquare.com refuses anonymous requests), so every ClickOps path sourced from it is no longer publicly verifiable — added an Overview callout stating this, removed the two dead help-center references, and softened 2.1's role list and 2.2's environment-permission claims as pre-migration state. developers.heap.io is now the sole public Tier 1 anchor. Rewrote 3.1 around the real admin surface (Account > Manage > Privacy & Security and the Target Text Autocapture global toggle) plus the client-side redaction primitives data-heap-redact-text, data-heap-redact-attributes (the `id` attribute cannot be redacted), heap-ignore, and the disableTextCapture flag (which does not cover page titles); added 3.2 mobile/native autocapture restriction (disableInteractionTextCapture, disableInteractionAccessibilityLabelCapture, disablePageviewTitleCapture (iOS only), per-view redaction across UIKit/SwiftUI/Android Views/Compose/React Native/Flutter, and the ancestor-element text default) and 3.3 first-party ingest proxy via the HeapJS 5 `ingestServer` property. Removed heap.io/trust-center (now redirects to Contentsquare) and the /platform/security marketing page. Tier 2 survey found no CIS Benchmark, DISA STIG, or CISA SCuBA baseline for Heap; Tier 3/4 not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO and access controls | Claude Code (Opus 4.5) |
 

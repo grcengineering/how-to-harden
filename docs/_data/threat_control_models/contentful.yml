@@ -1,0 +1,149 @@
+scope: Contentful organization membership, SAML and organization audit delivery.
+caveats:
+- Organization role and space permissions have distinct scopes. Audit coverage depends on entitlement and documented
+  event classes.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside approved editorial administration
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Organization role and sign-in policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Content administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Audit export and retention
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Organization audit history
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Management activity
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: Unapproved editorial authority
+    impact: Administrative access can extend beyond the approved organization role or space.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Missing management audit evidence
+    impact: An administrative change can remain outside the retained audit history.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Organization owners and admins can administer organization-wide resources. Space privileges need separate
+      review.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://www.contentful.com/help/roles/organization-roles/
+      configuration: Review the organization owner and administrator roster with role-qualified aliases against the
+        owner's approved record. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile an existing privileged action with the actor’s approved organization and space role.
+      trigger: Weekly and after role changes.
+      failure: A complete scoped review shows a deviation from the approved organization owner and administrator roster
+        with role-qualified aliases.
+      unknown: Incomplete membership pages or unresolved space roles leave effective access unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-contentful-1-1-privileged-roster
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Enterprise SAML enforcement routes covered members through the configured identity provider.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://www.contentful.com/help/faq/sso/
+      configuration: Review the organization SSO enforcement selection; review exception identities separately against
+        the owner's approved record. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Use existing identity-provider and Contentful login records to establish routing and MFA for a covered
+        member.
+      trigger: After SAML or exception changes and monthly.
+      failure: A complete scoped review shows a deviation from the approved organization SSO enforcement selection.
+      unknown: Enablement without enforcement, an unknown recovery route or absent IdP outcome leaves actual assurance
+        unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-contentful-1-2-sso-enforcement
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Near-real-time audit logs describe supported management activity. Delivery needs independent evidence.
+    d3fend: []
+    monitoring:
+      source: https://www.contentful.com/developers/docs/concepts/near-real-time-audit-logs/
+      configuration: Review the audit delivery subscription, destination and covered event classes against the owner's
+        approved record. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Compare the positive count of independently recorded in-scope events with a complete, deduplicated
+        destination window after the delivery allowance.
+      trigger: Daily and after destination changes.
+      failure: The complete, filtered destination count differs from the independent positive source count for the
+        same interval.
+      unknown: Unknown filtering, retry duplicates or unbounded delivery delay makes the comparison inconclusive.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-contentful-2-1-audit-window-count
+guide_gaps:
+- Coverage gap for event classes outside the documented management audit stream. A delivery match cannot establish
+  visibility into content delivery reads. https://www.contentful.com/developers/docs/concepts/near-real-time-audit-logs/
+- Missing numbered coverage for SCIM deprovisioning and reconciliation of organization users managed outside the identity-provider
+  assignment. https://www.contentful.com/help/admin/access-tools/scim-faq/

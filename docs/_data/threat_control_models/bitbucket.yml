@@ -1,0 +1,346 @@
+scope: Bitbucket Cloud workspace, private repositories, pull requests, deployment environments and Pipelines.
+caveats:
+- Cloud Premium features and advisory merge checks require explicit entitlement and enforcement evidence. Workspace logs
+  and organization logs cover different operations.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Workspace principal outside approved repository duties
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Project and repository grants
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Private repository
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Branch restrictions and merge checks
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Protected branch
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Variable and environment controls
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Deployment workload
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Workspace event collection and review
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Investigation record
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workspace identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Submitted revision
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Build or deployment input
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Workspace change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: A cloud identity receives unauthorized repository access
+    impact: Source or administration rights can reach an unapproved principal.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A change enters the protected branch without the approved review
+    impact: Release source may lack expected authorization.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A workload receives unintended deployment access
+    impact: Sensitive configuration or release privileges may reach the wrong job.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: Workspace activity goes unaccounted for
+    impact: Repository access drift may remain unnoticed.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Repository and group grants determine who can access private source.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.atlassian.com/bitbucket-cloud/docs/grant-repository-access-to-users-and-groups/
+      configuration: Workspace owner reviews workspace membership, direct grants and inherited group access against approved
+        duties.
+      functional: Reconcile one prior repository action with the actor's effective role and current lifecycle record.
+      trigger: On membership, fork or application changes and monthly.
+      failure: An offboarded or unapproved identity retains repository access.
+      unknown: A repository roster omits workspace and project inheritance.
+      status: gap
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Project-level grants apply across repositories in that project.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.atlassian.com/bitbucket-cloud/docs/configure-project-permissions-for-users-and-groups/
+      configuration: Workspace owner reviews the project permission for each approved group and any repository-level
+        additions.
+      functional: Compare effective access on a project repository with the project authorization.
+      trigger: On membership, fork or application changes and monthly.
+      failure: An effective grant exceeds the approved project boundary.
+      unknown: A project grant alone cannot identify broader direct grants.
+      status: gap
+  '2.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Installed apps introduce workspace authority distinct from individual authorizations.
+    d3fend: []
+    monitoring:
+      source: https://support.atlassian.com/bitbucket-cloud/docs/bitbucket-cloud-apps-overview/
+      configuration: Workspace owner reviews installed apps, authorized scopes and accountable owners.
+      functional: Trace a prior app operation to the approved installation and business purpose.
+      trigger: On membership, fork or application changes and monthly.
+      failure: A retired app or excessive scope remains authorized.
+      unknown: A personal authorization list omits workspace installations.
+      status: gap
+  '2.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A private repository's fork policy governs whether new forks are permitted.
+    d3fend: []
+    monitoring:
+      source: https://developer.atlassian.com/cloud/bitbucket/rest/api-group-repositories/
+      configuration: 'Workspace owner reviews fork_policy from a selected private repository response and approved fork
+        disposition. Offline input: Cloud repository GET / selected private repository.'
+      functional: Compare retained fork events and current fork inventory with the policy in effect at creation.
+      trigger: On membership, fork or application changes and monthly.
+      failure: The fork policy differs or a new unauthorized fork was confirmed.
+      unknown: Current policy cannot account for previously created copies. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-bitbucket-2-3-fork-policy
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Branch restrictions identify the operation and branch selector to which a rule applies.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://developer.atlassian.com/cloud/bitbucket/rest/api-group-branch-restrictions/
+      configuration: 'Repository maintainer reviews kind and pattern on the selected push restriction plus exempt users
+        and groups. Offline input: Branch restrictions / selected rule.'
+      functional: Reconcile a previous change on the protected ref with the applicable permissions.
+      trigger: After branch settings change and weekly.
+      failure: A protected ref was changed outside its approved exemption.
+      unknown: A restriction pattern alone omits other matching rules and exemptions. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-bitbucket-3-1-push-pattern
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A minimum-approvals restriction specifies a numerical threshold for matching branches.
+    d3fend: []
+    monitoring:
+      source: https://developer.atlassian.com/cloud/bitbucket/rest/api-group-branch-restrictions/
+      configuration: 'Repository maintainer reviews value and kind for the protected branch pattern and Premium enforcement
+        setting. Offline input: Branch restrictions / selected protected branch.'
+      functional: Compare a completed PR's independent approvals and last revision with the actual merge decision.
+      trigger: After branch settings change and weekly.
+      failure: The threshold differs or an unapproved merge completed.
+      unknown: A configured threshold cannot distinguish advisory checks from enforced checks. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-bitbucket-3-2-approval-threshold
+  '3.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Premium signed-commit enforcement constrains acceptance of pushed commits.
+    d3fend: []
+    monitoring:
+      source: https://developer.atlassian.com/cloud/bitbucket/rest/api-group-repositories/
+      configuration: 'Repository maintainer reviews enforced_signed_commits for the selected repository plus inherited
+        project signing settings. Offline input: Cloud repository GET / selected repository.'
+      functional: Reconcile signature-verification metadata on a retained accepted commit with the approved signer.
+      trigger: After branch settings change and weekly.
+      failure: The flag differs or an eligible unsigned commit was accepted.
+      unknown: A signed commit does not establish independent code review. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-bitbucket-3-3-signed-commits
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A secured pipeline variable conceals its value in supported displays.
+    d3fend: []
+    monitoring:
+      source: https://developer.atlassian.com/cloud/bitbucket/rest/api-group-pipelines/
+      configuration: 'Deployment owner reviews secured flag for one variable at its specified repository or deployment
+        scope, excluding its value. Offline input: Pipelines repository variables / selected variable metadata.'
+      functional: Review a previous run's access boundary and redaction disposition without log content.
+      trigger: On pipeline or environment changes and weekly.
+      failure: The flag differs or the variable reached an unapproved scope.
+      unknown: Masking alone cannot establish downstream confidentiality. The reviewer needs a complete, successful capture
+        with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-bitbucket-4-1-secured-variable
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Premium environment permissions can restrict deployments by branches or administrators.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://support.atlassian.com/bitbucket-cloud/docs/set-custom-deployment-permissions-for-your-environments
+      configuration: Deployment owner reviews deployment environment permissions, branch selection and authorized operators.
+      functional: Correlate a prior production deployment with branch and initiator approval.
+      trigger: On pipeline or environment changes and weekly.
+      failure: A completed deployment originated outside the approved environment rules.
+      unknown: Deployment history without source and initiator cannot establish authorization.
+      status: gap
+  '4.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: A configured scanning pipe can inspect a defined commit range.
+    d3fend: []
+    monitoring:
+      source: https://support.atlassian.com/bitbucket-cloud/kb/how-to-scan-only-the-latest-commits-for-secrets-using-the-git-secrets-scan-pipe/
+      configuration: Deployment owner reviews the approved scanner configuration, covered range and pipeline trigger.
+      functional: Match an existing scan receipt to the intended commit interval and findings disposition.
+      trigger: On pipeline or environment changes and weekly.
+      failure: A required revision was omitted or a confirmed finding missed remediation.
+      unknown: A latest-commits scan cannot establish a clean full history.
+      status: gap
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: The workspace audit log records supported Bitbucket changes; its coverage differs from organization-level
+      identity logs.
+    d3fend: []
+    monitoring:
+      source: https://support.atlassian.com/bitbucket-cloud/kb/bitbucket-cloud-audit-log-events
+      configuration: Workspace audit owner reviews workspace audit access, event types and independent destination retention.
+      functional: Compare a known permission change with its workspace event and destination receipt.
+      trigger: After collection changes and daily.
+      failure: A covered change missed its delivery deadline.
+      unknown: A workspace event cannot establish Atlassian organization-wide identity coverage.
+      status: gap
+  '5.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Periodic reconciliation can identify stale or excessive repository grants.
+    d3fend: []
+    monitoring:
+      source: https://support.atlassian.com/bitbucket-cloud/docs/grant-repository-access-to-users-and-groups/
+      configuration: Workspace audit owner reviews approved workspace, project and direct access inventories for the
+        review period.
+      functional: Trace one access-review finding to completed removal and subsequent effective access evidence.
+      trigger: After collection changes and daily.
+      failure: An identified unauthorized grant persisted past remediation.
+      unknown: A dated inventory without follow-up cannot establish closure.
+      status: gap
+guide_gaps:
+- Separate reconciliation of pre-existing forks after a repository changes its forking policy lacks a dedicated control.
+  https://support.atlassian.com/bitbucket-cloud/docs/set-repository-privacy-and-forking-options/

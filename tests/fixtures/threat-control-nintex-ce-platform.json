@@ -1,0 +1,87 @@
+{
+  "monitor-nintex-ce-platform-1-1-publisher-groups-reviewer-groups": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete selected production publisher and reviewer groups under Groups mode for one tenant, represented as aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "publisher_groups": [
+          "scopeA"
+        ],
+        "reviewer_groups": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete selected production publisher and reviewer groups under Groups mode for one tenant, represented as aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "publisher_groups": [
+          "scopeA"
+        ],
+        "reviewer_groups": [
+          "scopeA"
+        ]
+      },
+      "environment": "production",
+      "assignment_list_complete": true
+    },
+    "mismatches": {
+      "publisher_groups": [
+        "scopeB"
+      ],
+      "reviewer_groups": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-nintex-ce-platform-1-2-connection-creator-roles": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The permitted creator roles for one connection type in tenant Connection settings",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "connection_creator_roles": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The permitted creator roles for one connection type in tenant Connection settings",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "connection_creator_roles": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "connection_creator_roles": [
+        "scopeB"
+      ]
+    }
+  }
+}

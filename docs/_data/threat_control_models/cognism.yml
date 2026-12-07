@@ -1,0 +1,135 @@
+scope: Cognism workforce workspace and current Connect API account compliance settings.
+caveats:
+- Workspace managers can administer compliance settings. CRM authentication and security settings remain separate. Checks
+  use account policy metadata only.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside the approved workspace assignment
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: IdP assignment and workspace role
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Workspace administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Account masking and geographic rules
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Restriction policy
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workforce sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Compliance-policy change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: An identity retains unintended administrative access
+    impact: An unapproved principal could change workspace settings.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An approved account restriction drifts
+    impact: The effective policy could cover fewer jurisdictions than intended.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The Cognism SAML connection lets the IdP govern assigned workforce accounts.
+    d3fend: []
+    monitoring:
+      source: https://help.cognism.com/hc/en-gb/articles/40038595894034-Setting-up-Single-Sign-On-guide
+      configuration: Identity owner checks the connection status for the selected provider and upstream workforce assignment.
+      functional: Match an earlier Cognism sign-in to its IdP decision and factor policy.
+      trigger: After IdP or role changes and monthly.
+      failure: A covered sign-in succeeded outside the assigned provider or its approved exceptions.
+      unknown: A connected provider alone does not establish enforcement or recovery coverage.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The Workspace Manager role delegates configuration while reserving CRM and security authentication for admins.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.cognism.com/hc/en-gb/articles/38961280654738-Using-the-Workspace-Manager-role
+      configuration: 'Workspace owner compares one selected operator''s role with the approved duty and reviews who can
+        delegate that role. Offline input: User management / assigned role of selected delegate.'
+      functional: Review the authorization record for a previous sensitive configuration change.
+      trigger: After IdP or role changes and monthly.
+      failure: An operator holds Admin where only Workspace Manager was approved.
+      unknown: One assignment leaves other administrative identities and service integrations unexamined. The reviewer
+        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-cognism-1-2-workspace-role
+  '1.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: The Connect API returns account DNC-masking countries and geographic restrictions as separate lists.
+    d3fend: []
+    monitoring:
+      source: https://docs.cognism.com/reference/getcompliancesettings
+      configuration: 'Compliance owner reviews both account settings with independent jurisdiction approval. Collect
+        configuration only. Offline input: Connect compliance settings / complete account configuration.'
+      functional: Reconcile a previous policy change with its approved restriction revision and subsequent configuration
+        receipt.
+      trigger: After restriction changes and weekly.
+      failure: The observed account list differs from its independently approved baseline.
+      unknown: Matching settings cannot establish past masking, exported records or regulatory compliance. The reviewer
+        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-cognism-1-3-restriction-lists
+guide_gaps:
+- Cognism documents user credit limits. Review of those allowances has no dedicated numbered control. https://help.cognism.com/hc/en-gb/articles/37605873561234-Assign-Credit-Limit-for-Users

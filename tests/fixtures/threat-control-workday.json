@@ -1,0 +1,342 @@
+{
+  "monitor-workday-1-1-saml-provider-reauth": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "SAML Identity Providers grid / SP-initiated",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Always Require IdP Authentication": true,
+            "provider alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "SAML Identity Providers grid / SP-initiated",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Always Require IdP Authentication"
+    ],
+    "fail": false
+  },
+  "monitor-workday-1-3-non-pci-default-timeout": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 15,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Maintain Password Rules / non-PCI default",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "session timeout minutes": 15
+          }
+        ]
+      },
+      "artifact": "Maintain Password Rules / non-PCI default",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "session timeout minutes"
+    ],
+    "fail": 60
+  },
+  "monitor-workday-1-4-tenant-device-trust": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Edit Tenant Setup - Security",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Disable Trusted Devices": true
+          }
+        ]
+      },
+      "artifact": "Edit Tenant Setup - Security",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Disable Trusted Devices"
+    ],
+    "fail": false
+  },
+  "monitor-workday-1-5-web-authentication": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Edit Tenant Setup - Security",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Enable Web Authentication": true
+          }
+        ]
+      },
+      "artifact": "Edit Tenant Setup - Security",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Enable Web Authentication"
+    ],
+    "fail": false
+  },
+  "monitor-workday-1-6-native-mfa-grace": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 0,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Edit Tenant Setup - Security",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Maximum Grace Signin Count": 0
+          }
+        ]
+      },
+      "artifact": "Edit Tenant Setup - Security",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Maximum Grace Signin Count"
+    ],
+    "fail": 5
+  },
+  "monitor-workday-2-1-isu-ui-sessions": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Data Lake integration system user",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Do Not Allow UI Sessions": true,
+            "ISU alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Data Lake integration system user",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Do Not Allow UI Sessions"
+    ],
+    "fail": false
+  },
+  "monitor-workday-2-2-refresh-expiry-exception": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Peakon integration / registered API client",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Non-Expiring Refresh Tokens": true,
+            "client alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Peakon integration / registered API client",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Non-Expiring Refresh Tokens"
+    ],
+    "fail": false
+  },
+  "monitor-workday-3-3-enumeration-opt-out": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Edit Tenant Setup - Security",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Disable Sensitive Data Enumeration Feature": false
+          }
+        ]
+      },
+      "artifact": "Edit Tenant Setup - Security",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Disable Sensitive Data Enumeration Feature"
+    ],
+    "fail": true
+  },
+  "monitor-workday-4-1-client-functional-areas": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "Contact Information",
+        "Implementation",
+        "Personal Data",
+        "Public Data",
+        "Staffing",
+        "System"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Peakon integration / registered API client",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Scope (Functional Areas)": [
+              "Contact Information",
+              "Implementation",
+              "Personal Data",
+              "Public Data",
+              "Staffing",
+              "System"
+            ],
+            "client alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Peakon integration / registered API client",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Scope (Functional Areas)"
+    ],
+    "fail": [
+      "System"
+    ]
+  },
+  "monitor-workday-5-2-security-email-enablement": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Edit Tenant Setup - Security",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Enable Security Emails": true
+          }
+        ]
+      },
+      "artifact": "Edit Tenant Setup - Security",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Enable Security Emails"
+    ],
+    "fail": false
+  }
+}

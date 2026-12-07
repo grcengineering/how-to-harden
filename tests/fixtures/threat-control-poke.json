@@ -1,0 +1,103 @@
+{
+  "monitor-poke-1-1-connections": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The account holder's complete Connected Integrations list mapped to approved provider and account aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "connections": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The account holder's complete Connected Integrations list mapped to approved provider and account aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "connections": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "connections": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-poke-2-2-shares-credentials": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The publisher's credential-sharing selection for one integration on one published recipe version",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "shares_credentials": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The publisher's credential-sharing selection for one integration on one published recipe version",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "shares_credentials": false
+      },
+      "credential_sharing_supported": true,
+      "published_version_bound": true
+    },
+    "mismatches": {
+      "shares_credentials": true
+    }
+  },
+  "monitor-poke-3-1-auth-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The approved custom server's configured authentication method recorded by its owner",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "auth_mode": "oauth"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The approved custom server's configured authentication method recorded by its owner",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "auth_mode": "oauth"
+      }
+    },
+    "mismatches": {
+      "auth_mode": "api_key"
+    }
+  }
+}

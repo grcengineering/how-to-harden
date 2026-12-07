@@ -1,0 +1,107 @@
+{
+  "monitor-bito-1-1-repository-selection-granted-repositories": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Bito GitHub App installation\u2019s repository selection and complete selected repository roster, mapped to aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "repository_selection": "selected",
+        "granted_repositories": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Bito GitHub App installation\u2019s repository selection and complete selected repository roster, mapped to aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "repository_selection": "selected",
+        "granted_repositories": [
+          "scopeA"
+        ]
+      },
+      "grant_surface": "GitHub-App-installation"
+    },
+    "mismatches": {
+      "repository_selection": "all",
+      "granted_repositories": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-bito-2-1-allow-repo-config": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Bito Cloud agent instance\u2019s Allow config file settings selection",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "allow_repo_config": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Bito Cloud agent instance\u2019s Allow config file settings selection",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "allow_repo_config": false
+      },
+      "deployment_surface": "Bito-Cloud-agent"
+    },
+    "mismatches": {
+      "allow_repo_config": true
+    }
+  },
+  "monitor-bito-2-2-secret-scanner-feedback": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit secret_scanner_feedback property in the deployed self-hosted agent configuration, normalized to a boolean",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "secret_scanner_feedback": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit secret_scanner_feedback property in the deployed self-hosted agent configuration, normalized to a boolean",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "secret_scanner_feedback": true
+      },
+      "deployment_surface": "self-hosted-Bito-CRA"
+    },
+    "mismatches": {
+      "secret_scanner_feedback": false
+    }
+  }
+}

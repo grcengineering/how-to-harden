@@ -1,0 +1,120 @@
+{
+  "monitor-bitdefender-gravityzone-1-2-assigned-rights": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Control Center account, selected rights and targets",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "rights": [
+          "approved-role"
+        ],
+        "targets": [
+          "approved-role"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Control Center account, selected rights and targets",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "rights": [
+          "approved-role"
+        ],
+        "targets": [
+          "approved-role"
+        ]
+      }
+    },
+    "mismatches": {
+      "rights": [
+        "other-role"
+      ],
+      "targets": [
+        "other-role"
+      ]
+    }
+  },
+  "monitor-bitdefender-gravityzone-2-1-service-api-permissions": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "GravityZone service API key, selected API permissions",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "permissions": [
+          "approved-role"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "GravityZone service API key, selected API permissions",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "permissions": [
+          "approved-role"
+        ]
+      }
+    },
+    "mismatches": {
+      "permissions": [
+        "other-role"
+      ]
+    }
+  },
+  "monitor-bitdefender-gravityzone-2-2-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "GravityZone User activity, service API key action count",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-05T09:00:00Z",
+      "window_end": "2026-12-05T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "GravityZone User activity, service API key action count",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-05T09:00:00Z",
+      "window_end": "2026-12-05T10:00:00Z"
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

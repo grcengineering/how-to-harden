@@ -1,0 +1,162 @@
+scope: Enterprise account login, email sharing and SCIM lifecycle for Lucidchart.
+caveats:
+- Enterprise Shield change events describe a point in time. Retain account attribution from the trusted collector and
+  redact actor and target details.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Unapproved collaborator
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Allowed login methods
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Enterprise documents
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Invitation domain restrictions
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Shared diagram
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: SCIM account state
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Account access
+    kind: asset
+    zone: Product
+  entry-1:
+    label: User sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Document invitation
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Provisioned identity
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: Local access persists
+    impact: A method outside the approved set permits account access beyond the intended identity boundary.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An external address receives an invitation
+    impact: A permissive sharing mode can expose a diagram beyond its approved audience.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A former member remains active
+    impact: A delayed deactivation can leave diagrams accessible after a member departs.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Limiting allowed authentication methods narrows entry to the account.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://developer.lucid.co/reference/administration
+      configuration: The Enterprise admin records allowed methods and exceptions. Compare the Enterprise Shield method-change
+        event with an independent approved set for that account and event time.
+      functional: Inspect an existing sign-in and IdP record for a covered member after the change.
+      trigger: At identity changes and monthly.
+      failure: The observed method set differs from the approved set.
+      unknown: The preferred method, an older event or an unknown method cannot establish the current allowed set.
+      status: pack
+      technique: monitor-lucidchart-1-1-allowed-methods
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An enforced email domain restriction limits external invitations.
+    d3fend: []
+    monitoring:
+      source: https://developer.lucid.co/reference/administration
+      configuration: The sharing owner records approved domains and compares the account sharingViaEmail change to the
+        intended mode.
+      functional: Inspect an existing invitation decision for an external domain under that policy.
+      trigger: On domain edits and quarterly.
+      failure: The observed sharing mode differs from the approved restriction.
+      unknown: The event omits the domain list and cannot establish the fate of existing shared links.
+      status: pack
+      technique: monitor-lucidchart-2-1-email-sharing-mode
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Reconciling SCIM state can surface missed offboarding.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developer.lucid.co/reference/getuser-1
+      configuration: The provisioning owner retains one minimized user read by SCIM ID and the expected active flag from
+        the lifecycle decision.
+      functional: Review existing session and document-access records after the offboarding deadline.
+      trigger: On deprovisioning and daily during reconciliation.
+      failure: The identified user has a different active state from the lifecycle record.
+      unknown: A missing user, absent state or unknown tenant association leaves access unconfirmed.
+      status: pack
+      technique: monitor-lucidchart-3-1-scim-state
+guide_gaps:
+- Lucid documents account and group changes to MCP access separately. The published guide has no numbered review of this setting.

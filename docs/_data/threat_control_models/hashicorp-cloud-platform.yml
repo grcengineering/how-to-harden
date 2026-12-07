@@ -1,0 +1,175 @@
+scope: HCP platform organization, project IAM and platform audit streaming.
+caveats:
+- HCP platform IAM, HCP Terraform workspace permissions and Vault data-plane policies govern different resources.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or policy outside approved HCP scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Federation configuration
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: HCP administrative session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Inherited platform IAM
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: HCP project resources
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Audit stream and receiver
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Central accountability
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Project or organization grant
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Platform administrative change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: Unintended organization access
+    impact: A sign-in route outside the approved IdP can retain administrative access.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Excess inherited permissions
+    impact: An organization assignment can confer authority beyond an intended project.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Audit evidence fails to reach review
+    impact: Source-side configuration can persist while the receiver lacks the evidence.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: HCP organizations support federation using SAML or OIDC. SSO setup does not settle every existing identity
+      path.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://developer.hashicorp.com/hcp/docs/hcp/iam/sso
+      configuration: Organization owner projects the configured SSO protocol, then separately records domain verification,
+        IdP MFA and permitted recovery paths. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile independently retained access reviews for federated and pre-existing identities against
+        current recovery approval.
+      trigger: Monthly and after federation or identity changes.
+      failure: A different protocol is configured, an unapproved exception exists or the required IdP factor policy
+        is absent.
+      unknown: A protocol field cannot establish sign-in enforcement, domain scope or MFA. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-hashicorp-cloud-platform-1-1-federation-protocol
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A project policy read describes the selected project. Organization-level roles may also confer access.
+      https://developer.hashicorp.com/hcp/docs/hcp/iam/access-management
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developer.hashicorp.com/hcp/docs/cli/commands/projects/iam/read-policy
+      configuration: IAM owner projects the selected principal’s complete direct role assignments on one project to
+        approved role aliases. Retain the organization policy and memberships separately. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile organization-wide, project and service-specific grants for the principal before judging
+        effective resource access.
+      trigger: After IAM changes and monthly.
+      failure: A direct or inherited grant exceeds approved scope.
+      unknown: Incomplete project policy or unresolved principal leaves the observation unknown. Missing parent policy
+        prevents effective review. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-hashicorp-cloud-platform-1-2-direct-project-roles
+  '1.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: HCP platform streaming uses an organization-level service principal. Invalid credentials can leave events
+      unstored; asynchronous retries also depend on the receiver.
+    d3fend: []
+    monitoring:
+      source: https://developer.hashicorp.com/hcp/docs/hcp/audit-log
+      configuration: Audit owner retains stream scope, approved routing class and receiver-side review window. No
+        destination or credential values are captured.
+      functional: Reconcile independently known changes with settled receiver evidence for supported event classes.
+        A saved stream alone cannot establish receipt.
+      trigger: After streaming changes and daily within receiver retention.
+      failure: Expected supported evidence is absent after the applicable delivery window and both sides are known
+        complete.
+      unknown: Unknown entitlement, reader scope, receiver retention or pending retry makes absence inconclusive.
+      status: gap
+guide_gaps:
+- Review platform service-principal credential rotation and ownership as a separate lifecycle. https://developer.hashicorp.com/hcp/docs/hcp/iam/service-principal

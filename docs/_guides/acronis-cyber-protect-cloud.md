@@ -6,9 +6,9 @@ slug: "acronis-cyber-protect-cloud"
 tier: "1"
 category: "Security"
 description: "Acronis Cyber Protect Cloud exposes a multi-tenant Management Portal for managed service providers and customers."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -67,6 +67,10 @@ An authorized administrator for the selected tenant and a tested account recover
 
 **Automation:** Exact current tenant MFA response and mutation contract for all covered editions was not verified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="acronis-cyber-protect-cloud" section="1.1" %}
+
 #### Validation & Testing
 
 Verify a fresh direct test sign-in requests the second factor and document any federation or service-account paths separately.
@@ -110,6 +114,10 @@ Company Administrator with a roster of expected service and child-tenant grants.
 3. Restrict role assignment to approved tenant boundaries and record any reason for inheritance.
 
 **Automation:** Account Management APIs exist; exact portable custom-role pack was not verified.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="acronis-cyber-protect-cloud" section="1.2" %}
 
 #### Validation & Testing
 
@@ -203,6 +211,10 @@ Approved audit access and baseline tenant/client inventory.
 
 **Automation:** A current portable API export contract was not verified; use the documented console.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="acronis-cyber-protect-cloud" section="2.2" %}
+
 #### Validation & Testing
 
 Identify an approved benign administration event and compare its action, tenant, time and actor to the change record. A quiet or incomplete window does not prove no changes.
@@ -236,6 +248,7 @@ The Account Management REST pack verifies API-client identity and tenant binding
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

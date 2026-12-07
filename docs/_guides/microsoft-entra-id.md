@@ -9,9 +9,9 @@ product: "Microsoft Entra ID"
 tier: "1"
 category: "Identity"
 description: "Microsoft Entra ID hardening for the identity control plane — authentication methods and strengths, Conditional Access policy authoring, PIM role settings, access reviews, restricted management administrative units, and identity log export."
-version: "0.3.0"
+version: "0.3.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -430,6 +430,10 @@ Review the Conditional Access policies Microsoft now auto-creates in every eligi
 
 **Time to Complete:** ~30 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-entra-id" section="2.5" %}
+
 #### Validation & Testing
 1. Every "Created by: Microsoft" policy has emergency accounts excluded
 2. No users remain in per-user MFA "Enforced"/"Enabled" state
@@ -503,6 +507,10 @@ Block the OAuth device code flow tenant-wide via a Conditional Access authentica
 > **Protocol tracking — the non-obvious side effect.** Once a session uses device code flow, Microsoft Entra marks it *protocol tracked*, and that state **persists through subsequent token refreshes**. A later sign-in in the same session that used a completely different authentication flow can still be blocked by this policy. Expect error `AADSTS530036` on refresh tokens invalidated this way, and expect that possible impact includes full device sign-out. Microsoft documents this as expected behavior with no remediation while the policy is `enabled` — which is exactly why Step 2 runs report-only first.
 
 **Time to Complete:** ~30 minutes (plus report-only observation period)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-entra-id" section="2.6" %}
 
 #### Validation & Testing
 1. Attempt a device-code sign-in (`az login --use-device-code`) as a standard user — it should be blocked
@@ -677,6 +685,10 @@ Place executive, break-glass, and other high-value accounts (and sensitive group
 2. Assign the minimum roles (e.g., Privileged Authentication Administrator) scoped to this AU, to a small named set of admins
 
 **Time to Complete:** ~30 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-entra-id" section="3.3" %}
 
 #### Validation & Testing
 1. As a tenant-wide Helpdesk Administrator, attempt a password reset on a protected account — it must fail
@@ -1063,6 +1075,7 @@ The [CISA SCuBA baseline for Entra ID](https://github.com/cisagov/ScubaGear/blob
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.3.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.5, 2.6, 3.3. | Codex |
 | 2026-08-08 | 0.3.0 | ai-drafted | Platform breakout: reframed as a product guide under the Microsoft Common Controls hub (platform frontmatter, hub pointer, scope rewrite). Six duplicated controls slimmed to their Entra admin-surface residue with hub pointers — 1.1 retitled to authentication methods and strengths, 1.2 retitled to the emergency access exclusion group, 2.1, 2.2, 3.1, 4.1, 4.2, and 5.1 retitled to identity log export. Consolidated from the Intune guide: admin-plane Conditional Access including the Microsoft Graph out-of-scope warning (2.3, gained the migrated PowerShell pack) and device code flow report-only staging, Device Registration Service exclusion, and protocol-tracking side effect (2.6) | Claude Code (Opus 4.8) |
 | 2026-08-03 | 0.2.0 | ai-drafted | Currency update: mandatory-MFA enforcement floor, Microsoft-managed CA policies + per-user MFA retirement (2.5), block device code flow / Storm-2372 (2.6), Restricted Management AUs (3.3), app-registration restriction (4.1), retire Azure AD Graph + CVE-2025-55241 detection (4.3); remap compliance from CIS Azure to CIS M365 Foundations v7.0.0; add CISA SCuBA mapping | Claude Code (Sonnet 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

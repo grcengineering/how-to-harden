@@ -9,9 +9,9 @@ product: "Workfront"
 tier: "2"
 category: "Productivity"
 description: "Secure Adobe Workfront product profiles, access levels, technical accounts and audit events."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 For organization-wide identity and entitlements, start with the [Adobe Admin Console common controls](/guides/adobe-admin-console/). Workfront has additional product controls below.
@@ -94,6 +94,10 @@ Source: [Adobe Workfront documentation](https://experienceleague.adobe.com/en/do
 
 **Automation:** The Adobe Admin Console evidence pack does not verify the full set of Workfront object ACLs.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="adobe-workfront" section="1.2" %}
+
 #### Validation & Testing
 
 Verify a restricted test user can view an approved object but cannot edit or access a different object outside policy. Retest after changes to groups or templates.
@@ -121,6 +125,10 @@ In **Adobe Developer Console**, use an approved Workfront API project for the co
 Source: [Adobe Workfront documentation](https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/configure-integrations/migrate-oauth2-to-developer-console) (checked 2026-11-27).
 
 **Automation:** Adobe Developer Console credential issuance is documented; no Workfront tenant policy change is automated.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="adobe-workfront" section="1.3" %}
 
 #### Validation & Testing
 
@@ -150,6 +158,10 @@ Source: [Adobe Workfront documentation](https://experienceleague.adobe.com/en/do
 
 **Automation:** No public Workfront admin-audit export API matched to these exact UI fields was verified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="adobe-workfront" section="1.4" %}
+
 #### Validation & Testing
 
 Compare a benign change in a test instance to its actor, time and log type. Verify filters before treating an empty result as evidence.
@@ -177,4 +189,5 @@ These relationships support the named control objectives. They are not certifica
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.2, 1.3, 1.4. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer controls and a read-only evidence pack; no live tenant validation. |

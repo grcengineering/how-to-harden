@@ -1,0 +1,163 @@
+scope: JupiterOne workspace access, account and integration keys, and existing audit evidence.
+caveats:
+- An account-level permission policy and an integration-instance synchronization key are distinct. IdP sign-ins and
+  password sign-ins require separate evidence.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Workspace member or integration principal
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Account access policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Security graph
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Key permission boundary
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Workspace security inventory
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workspace sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Integration principal
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: Accounts reach the security graph outside approved access conditions
+    impact: An unexpected access route may expose workspace inventory.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A credential retains excessive workspace authority
+    impact: An account key may grant broader authority than an integration-scoped synchronization key.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1550.001
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: This setting applies to password sign-ins. SAML and default groups have their own policies.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://docs.jupiterone.io/features/admin/admin-settings
+      configuration: From the Security and Access setting Require MFA for non-SSO users in one account, retain only
+        local_mfa_required. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile local user enrollment and SAML group assignment separately.
+      trigger: Review monthly and after IdP, group or network changes.
+      failure: The complete observation differs from the approved local_mfa_required for this subject.
+      unknown: Missing route, different account or only IdP settings leaves local coverage unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-jupiterone-1-1-local-mfa-required
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The allowlist covers source addresses for both web and API traffic.
+    d3fend: []
+    monitoring:
+      source: https://docs.jupiterone.io/features/admin/admin-settings
+      configuration: From the complete IP allowlist in the selected workspace with each normalized network mapped
+        one-to-one to a case alias, retain only source_ranges. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review existing network decision records for each route and approved recovery source separately.
+      trigger: Review monthly and after IdP, group or network changes.
+      failure: The complete observation differs from the approved source_ranges for this subject.
+      unknown: An incomplete mapping or unknown effective egress range leaves the comparison unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-jupiterone-1-2-source-ranges
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An integration key is limited to synchronization within the selected integration.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.jupiterone.io/api/authentication
+      configuration: The owner reviews the admin's inventory of account key permission policies and integration-instance
+        key assignments, omitting key values against the signed-off case scope.
+      functional: Reconcile account policy and expiry against each integration owner's actual required scope.
+      trigger: Review monthly and after integration or key changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the admin's inventory of account
+        key permission policies and integration-instance key assignments, omitting key values.
+      unknown: A key name cannot establish its class, policy or successful retirement.
+      status: gap
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Data streaming can deliver workspace audit data to an authorized destination.
+    d3fend: []
+    monitoring:
+      source: https://docs.jupiterone.io/features/admin/data-streaming
+      configuration: From the deduplicated event count for the approved workspace audit stream and closed reporting
+        window in existing destination evidence, retain only count. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Compare received events to an independent ledger for the same selected change class and interval.
+      trigger: Review monthly and after integration or key changes.
+      failure: The complete observation differs from the approved count for this subject.
+      unknown: Other stream types, incomplete partitions or overlapping deliveries are insufficient. An incomplete
+        or stale capture is UNKNOWN. The local case allows at least ten minutes after the window closes for delivery.
+        This is a review assumption; the vendor does not guarantee this delay.
+      status: pack
+      technique: monitor-jupiterone-2-2-audit-window-count
+guide_gaps:
+- Administrators can set an inactivity timeout and an account-wide lifetime cap on newly created personal user tokens.
+  The cap does not shorten existing tokens. Neither setting has a numbered guide control. https://docs.jupiterone.io/features/admin/admin-settings

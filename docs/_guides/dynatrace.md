@@ -6,9 +6,9 @@ slug: "dynatrace"
 tier: "2"
 category: "Security"
 description: "Harden Dynatrace account SAML, IAM groups, OAuth clients and administrative evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -62,7 +62,11 @@ Access to Account Management IAM and the corporate DNS and IdP administration te
 
 **Source:** [Vendor administration documentation](https://docs.dynatrace.com/docs/manage/account-management).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Monitoring:** The Code Pack evaluates an existing, minimized capture offline. Evidence collection requires an authorized custodian.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="dynatrace" section="1.1" %}
 
 #### Validation & Testing
 
@@ -148,7 +152,11 @@ Account IAM administrator and dedicated service users; account-company-info to r
 
 **Sources:** [OAuth clients](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients) and [Account Management audit logs](https://docs.dynatrace.com/docs/manage/account-management/audit-logs).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Monitoring:** The Code Pack evaluates an existing, minimized capture offline. Evidence collection requires an authorized custodian.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="dynatrace" section="1.3" %}
 
 #### Validation & Testing
 
@@ -180,4 +188,5 @@ Rotation may interrupt integrations. Stage replacement credentials before deleti
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.1, 1.3. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

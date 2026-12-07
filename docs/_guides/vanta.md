@@ -6,9 +6,9 @@ slug: "vanta"
 tier: "2"
 category: "Security"
 description: "Compliance automation platform hardening for Vanta including access controls, integration security, and continuous monitoring"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -173,6 +173,10 @@ Assign Vanta's built-in and scoped roles to implement least privilege across the
 2. Remove inactive users
 3. Document access decisions
 
+#### Code Implementation
+
+{% include pack-code.html vendor="vanta" section="1.3" %}
+
 ---
 
 ### 1.4 Restrict Administrative Privileges
@@ -228,6 +232,10 @@ Follow Essential Eight recommendations for admin privilege restriction.
 2. Use dedicated admin sessions
 3. Review admin activity in the Event Log regularly (see [3.5](#35-review-the-vanta-event-log))
 
+#### Code Implementation
+
+{% include pack-code.html vendor="vanta" section="1.4" %}
+
 ---
 
 ### 1.5 Disable Magic-Link Login
@@ -270,6 +278,10 @@ Turn off Vanta's magic-link sign-in so that every interactive login is forced th
 2. Remove every other exemption, and document who remains and why
 3. Re-review the exemption list on the same cadence as your admin access review
 
+#### Code Implementation
+
+{% include pack-code.html vendor="vanta" section="1.5" %}
+
 #### Validation & Testing
 1. From a browser with no active session, request a login for a non-exempt user and confirm no magic link is issued
 2. Confirm the same user can still authenticate through the IdP
@@ -310,6 +322,10 @@ Set an idle session timeout so unattended Vanta sessions are terminated rather t
 1. Choose a value from the **Idle Session Timeout** dropdown
 2. Pick the shortest interval your administrators can work with, and document the choice as a deliberate decision
 3. Apply the same reasoning you use for other privileged consoles rather than accepting whatever is preselected
+
+#### Code Implementation
+
+{% include pack-code.html vendor="vanta" section="1.6" %}
 
 #### Validation & Testing
 1. Sign in, leave the session idle past the configured interval, and confirm re-authentication is required
@@ -352,6 +368,10 @@ Make an explicit, documented decision about whether Vanta AI is enabled, since e
 **Step 3: Keep It Under Review**
 1. Re-confirm the setting whenever your subprocessor list, DPA, or regulatory scope changes
 2. Include it in the vendor review you run for Vanta itself (see [4.1](#41-configure-vendor-security-reviews))
+
+#### Code Implementation
+
+{% include pack-code.html vendor="vanta" section="1.7" %}
 
 #### Validation & Testing
 1. Re-open the **AI** tab and confirm the recorded state matches the documented decision
@@ -440,6 +460,10 @@ Securely configure AWS, Azure, and GCP integrations.
 2. Grant minimum required roles
 3. Use workload identity federation
 
+#### Code Implementation
+
+{% include pack-code.html vendor="vanta" section="2.2" %}
+
 ---
 
 ### 2.3 Secure Identity Provider Integration
@@ -517,6 +541,10 @@ Configure Vanta's 1,200+ automated tests for continuous compliance visibility.
 2. Configure tolerance levels
 3. Define exception criteria
 
+#### Code Implementation
+
+{% include pack-code.html vendor="vanta" section="3.1" %}
+
 ---
 
 ### 3.2 Configure Alerts and Notifications
@@ -559,6 +587,10 @@ Configure continuous monitoring alerts for compliance issues.
 1. Set escalation timeframes
 2. Configure secondary recipients
 3. Define critical alert handling
+
+#### Code Implementation
+
+{% include pack-code.html vendor="vanta" section="3.2" %}
 
 ---
 
@@ -677,6 +709,10 @@ Use Vanta's Event Log as the audit trail for changes made inside the platform, a
 2. The log is not retroactive before **2022-10-28**; do not expect coverage of earlier activity
 3. Vanta does not document a SIEM export or event-streaming capability for the Event Log, so treat this as a console-reviewed control rather than something your SIEM will correlate automatically — plan the manual review rather than assuming coverage
 
+#### Code Implementation
+
+{% include pack-code.html vendor="vanta" section="3.5" %}
+
 #### Validation & Testing
 1. Make a benign change (for example, a role assignment in a test account) and confirm it appears in the Event Log with the expected actor
 2. Confirm your documented review cadence has produced dated evidence for the current audit period
@@ -758,6 +794,10 @@ Configure Trust Center for secure compliance documentation sharing.
 2. Configure digital signature
 3. Track document access
 
+#### Code Implementation
+
+{% include pack-code.html vendor="vanta" section="4.2" %}
+
 ---
 
 ## 5. Compliance Quick Reference
@@ -816,6 +856,7 @@ Configure Trust Center for secure compliance documentation sharing.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.3, 1.4, 1.5, 1.6, 1.7, 2.2, 3.1, 3.2, 3.5, 4.2. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against Vanta's Tier 1 help center. Corrected the role model in 1.3 to Vanta's actual built-in roles (Admin, View-only Admin, Editor, Collaborator, Employee) plus the scoped roles, and added a role-selection table to 1.4; corrected stale console paths in 1.1/1.2/1.3 (**Settings → Login and security** for authentication, **Settings → Access** for roles); added a changed-default callout to 1.1 covering magic-link login. New controls: 1.5 disable magic-link login, 1.6 idle session timeout, 1.7 govern Vanta AI, 3.5 review the Event Log. Added **Attack Prevented** to 1.2, 2.1, and 3.1, and folded Vanta's "Secure Implementation Guidelines" into the 1.4/2.1/3.1 rationales. Appendix A: removed the vanta.com/security marketing redirect, fixed the API reference URL, and added the product-updates currency surface. Tier 3/4 research out of scope for this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with access controls, monitoring, and VRM | Claude Code (Opus 4.5) |

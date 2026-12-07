@@ -1,0 +1,118 @@
+{
+  "monitor-salesforce-agentforce-1-1-principal-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The default_agent_user in the reviewed service agent version's Agent Script access block projected to one case-local alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "principal_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The default_agent_user in the reviewed service agent version's Agent Script access block projected to one case-local alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "principal_alias": [
+          "scopeA"
+        ]
+      },
+      "agent_type": "AgentforceServiceAgent",
+      "identity_source": "access-block"
+    },
+    "mismatches": {
+      "principal_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-salesforce-agentforce-1-2-action-aliases": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One versioned subagent's complete defined actions from its Agent Script actions block, reduced to scoped aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "action_aliases": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One versioned subagent's complete defined actions from its Agent Script actions block, reduced to scoped aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "action_aliases": [
+          "scopeA"
+        ]
+      },
+      "inventory_kind": "subagent-definitions"
+    },
+    "mismatches": {
+      "action_aliases": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-salesforce-agentforce-1-3-test-definitions": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The reviewed org's complete list of agent test definitions reduced to the names in the release scope as aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "test_definitions": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The reviewed org's complete list of agent test definitions reduced to the names in the release scope as aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "test_definitions": [
+          "scopeA"
+        ]
+      },
+      "inventory_kind": "test-definitions",
+      "release_scope_verified": true
+    },
+    "mismatches": {
+      "test_definitions": [
+        "scopeB"
+      ]
+    }
+  }
+}

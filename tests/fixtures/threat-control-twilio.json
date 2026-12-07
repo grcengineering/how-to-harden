@@ -1,0 +1,156 @@
+{
+  "monitor-twilio-2-2-subaccount-status": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "suspended",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Subaccount resource / selected child under approved owner",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "status": "suspended",
+            "owner_account_sid": "parent-example",
+            "sid": "object-example"
+          }
+        ]
+      },
+      "artifact": "Subaccount resource / selected child under approved owner",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "status"
+    ],
+    "fail": "active"
+  },
+  "monitor-twilio-3-5-media-authentication": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Programmable Messaging settings / stored media HTTP authentication (custodian transcription)",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "HTTP authentication required": true
+          }
+        ]
+      },
+      "artifact": "Programmable Messaging settings / stored media HTTP authentication (custodian transcription)",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "HTTP authentication required"
+    ],
+    "fail": false
+  },
+  "monitor-twilio-4-1-country-tollfraud-permission": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Country resource / high-risk toll-fraud number permission",
+      "parent": "parent-example",
+      "qualifiers": {
+        "iso_code": "US"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "iso_code": "US",
+            "high_risk_tollfraud_numbers_enabled": false
+          }
+        ]
+      },
+      "artifact": "Country resource / high-risk toll-fraud number permission",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "high_risk_tollfraud_numbers_enabled"
+    ],
+    "fail": true
+  },
+  "monitor-twilio-5-2-export-job-status": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Completed",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Bulk Export Job / details status group covering one expected day",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "report_day": "2026-12-04"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "status": "Completed",
+            "reviewed_day": "2026-12-04"
+          }
+        ]
+      },
+      "artifact": "Bulk Export Job / details status group covering one expected day",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "status"
+    ],
+    "fail": "Failed"
+  }
+}

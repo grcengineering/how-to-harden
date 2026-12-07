@@ -1,0 +1,138 @@
+{
+  "monitor-weights-biases-1-1-enforce-private-projects-disable-public-reports": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization Privacy settings for private projects and public sharing of reports from private projects",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enforce_private_projects": true,
+        "disable_public_reports": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization Privacy settings for private projects and public sharing of reports from private projects",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enforce_private_projects": true,
+        "disable_public_reports": true
+      },
+      "policy_scope": "organization"
+    },
+    "mismatches": {
+      "enforce_private_projects": false,
+      "disable_public_reports": false
+    }
+  },
+  "monitor-weights-biases-1-2-disable-default-code-saving": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization Privacy setting Disable default code saving",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "disable_default_code_saving": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization Privacy setting Disable default code saving",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "disable_default_code_saving": true
+      },
+      "policy_scope": "organization"
+    },
+    "mismatches": {
+      "disable_default_code_saving": false
+    }
+  },
+  "monitor-weights-biases-2-1-service-account-scope": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The service account\u2019s creation or management scope, confirmed for the approved team alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "service_account_scope": "team"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The service account\u2019s creation or management scope, confirmed for the approved team alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "service_account_scope": "team"
+      }
+    },
+    "mismatches": {
+      "service_account_scope": "organization"
+    }
+  },
+  "monitor-weights-biases-3-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete Multi-tenant Cloud organization audit result for an approved event class and closed interval",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete Multi-tenant Cloud organization audit result for an approved event class and closed interval",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "deployment": "Multi-tenant Cloud"
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

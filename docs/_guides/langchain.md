@@ -6,9 +6,9 @@ slug: "langchain"
 tier: "1"
 category: "AI/ML Platform"
 description: "Security hardening for the LangChain library, LangSmith observability platform, and LangGraph deployment platform — covering SSO/RBAC, SDK CVE patching, prompt injection defense (OWASP LLM Top 10), tracing redaction, audit logs, and self-hosted deployment"
-version: "0.3.1"
+version: "0.3.2"
 maturity: ["ai-drafted", "ai-validated"]
-last_updated: "2026-10-02"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -373,7 +373,9 @@ The LangChain ecosystem ships as a dozen related PyPI packages (`langchain`, `la
 
 #### Code Implementation
 
-{% include pack-code.html vendor="langchain" section="7.1" %}
+{% include pack-code.html vendor="langchain" section="3.1" %}
+
+For the hash-pinned installation example, see [section 7.1, Pin and Verify LangChain Package Integrity](#71-pin-and-verify-langchain-package-integrity).
 
 ---
 
@@ -996,6 +998,7 @@ A `bogware/langsmith` Terraform provider also exists on the Terraform Registry, 
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.3.2 | ai-drafted · ai-validated | Link offline monitoring Code Packs for sections 3.1. | Codex |
 | 2026-10-02 | 0.3.1 | ai-drafted · ai-validated | [SECURITY] validate-hth-guide live run against a LangSmith Cloud Developer/Free org: 1 of 46 surfaces VERIFIED-LIVE (1.2 ClickOps — the create-key dialog walked in the live console and cancelled before submit); 1.1, 1.3, 5.3, 6.1 and 6.2 are BLOCKED as Enterprise-gated on this tier, and every Code surface that needs a LangSmith key is BLOCKED pending a credential. 1.2 ClickOps steps rewritten to match the live dialog: the scope choice is **Scope for Service Key** → **Specific Workspaces** (not "Workspace-scoped"), Key Type defaults to Personal Access Token even from the Service tab, and **Create API Key** stays disabled until **Description** is filled | Claude Code (Opus 5.5) |
 | 2026-09-25 | 0.3.0 | ai-drafted | [SECURITY] validate-hth-guide run (Phases 4-6, no promotion): 0 of 46 surfaces VERIFIED-LIVE because the LangSmith console was signed out and no tenant was reachable, so `ai-validated` was not added; 26 FAILs fixed and re-run offline. 1.2's read-only audit no longer fails every org it runs against: the organization-scoped key it authenticates with is exempt from the scope check (never the expiry check) when named in `LANGSMITH_CALLER_KEY_ID`. 7.2 no longer installs the third-party PyPI `langsmith-cli` (official Go binary, checksum-verified); 3.2 and 3.6 CVE gates no longer fail open (PyPI floor 0.8.18, npm 0.6.0): they read versions through the environment's interpreter, not `pip`, which uv and `--without-pip` venvs lack, and exit 2 when they cannot inspect the environment or compare versions, and 3.6's inventory step no longer uses a bare `pip`, which can list a different environment; 2.1 Helm values use real chart keys (CORS and public LoadBalancer were silently left at defaults); 1.1/1.2/1.3 console paths corrected against the vendor docs; api packs moved to real endpoints with declared modes; new packs for 1.1, 3.6, 4.3, 5.2, 5.3, 6.3 plus official-provider Terraform for 1.2/1.3/5.3; 5.2 sampling variable corrected to `LANGSMITH_TRACING_SAMPLING_RATE`; 3.6 lists nine LangGraph advisories (adds GHSA-fvww-7h3r-vfhp); Automation verdicts for 2.2 and 4.4 | Claude Code (Opus 5.5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: corrected CVE-2026-25750 attribution (LangSmith Helm chart <0.12.71 Studio URL-param injection, not an SDK flaw) and the nonexistent `@langchain/langsmith` npm package (real package: `langsmith`); added missing langsmith SDK, langchain-core, and LangGraph CVE batches; new control 3.6 (LangGraph checkpoint-store hardening); CVE-2026-41182 redaction-bypass callout in 5.1; 6.1 self-hosted audit-log enablement step, 400-day retention, endpoint/role specifics, OCSF Class 6003; corrected 7.2's Terraform note (first-party modules at langchain-ai/terraform); 1.1/1.3 access-model updates (Applications tier, org roles, SCIM/SSO Groups Sync, OIDC self-hosted SSO); fixed 3.4 cheat-parser miss; flagged unresolvable Swagger reference | Claude Code (Fable 5) |

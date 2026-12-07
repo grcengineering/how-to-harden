@@ -6,9 +6,9 @@ slug: "cyera"
 tier: "1"
 category: "Security"
 description: "Harden the customer-operated Cyera DSPM deployment and connected data sources."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -108,6 +108,10 @@ Source inventory and scan cadence, plus access to the DSPM dashboard.
 1. Review Datastores Scan Status and compare visible scope and progress to the approved datastore inventory.
 2. Follow up with source owners on missing or stalled scans; confirm region and connector type before changing scope.
 3. Record exceptions and old scan results as gaps rather than interpreting silence as no risk.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="cyera" section="1.2" %}
 
 #### Validation & Testing
 
@@ -228,6 +232,7 @@ Public product evidence supports the customer workflows described. The REST refe
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and verification guidance | How to Harden Community |
 
 ## Contributing

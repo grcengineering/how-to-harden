@@ -6,9 +6,9 @@ slug: "square"
 tier: "2"
 category: "Productivity"
 description: "Commerce platform hardening for Square including SSO configuration, team permissions, and API security"
-version: "0.3.1"
+version: "0.3.2"
 maturity: ["ai-drafted", "ai-validated"]
-last_updated: "2026-09-30"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -88,9 +88,13 @@ Configure SSO for Square Dashboard access (Square for Enterprise).
 2. Configure exceptions
 3. Document fallback procedures
 
-**Automation:** ClickOps only — Square exposes no write interface for this setting ([OAuth permissions reference](https://developer.squareup.com/docs/oauth-api/square-permissions), 2026-09-24). None of the API's permission scopes covers Dashboard sign-in or SSO, the Terraform Registry carries no Square provider, and Square publishes no first-party CLI.
+**Configuration:** ClickOps only — Square exposes no write interface for this setting ([OAuth permissions reference](https://developer.squareup.com/docs/oauth-api/square-permissions), 2026-09-24). None of the API's permission scopes covers Dashboard sign-in or SSO, the Terraform Registry carries no Square provider, and Square publishes no first-party CLI.
 
 **Time to Complete:** ~1-2 hours
+
+#### Code Implementation
+
+{% include pack-code.html vendor="square" section="1.1" %}
 
 ---
 
@@ -128,7 +132,11 @@ Require 2FA for all Square accounts.
 3. Existing team members receive setup instructions by email and are required to enroll the next time they sign in; new team members enroll when they create their account ([Set up two-step verification](https://squareup.com/help/us/en/article/5593-2-step-verification))
 4. Verify enrollment and follow up with any team member who has not completed setup
 
-**Automation:** ClickOps only — Square exposes no write interface for this setting ([OAuth permissions reference](https://developer.squareup.com/docs/oauth-api/square-permissions), 2026-09-24). No API permission scope covers account sign-in security.
+**Configuration:** ClickOps only — Square exposes no write interface for this setting ([OAuth permissions reference](https://developer.squareup.com/docs/oauth-api/square-permissions), 2026-09-24). No API permission scope covers account sign-in security.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="square" section="1.2" %}
 
 ---
 
@@ -174,7 +182,11 @@ Implement least privilege using Square permissions.
 3. Reserve the **Full access** toggle for the few people who need it — it grants every permission except managing bank accounts and automatically makes the holder an authorized representative (see [2.3](#23-limit-admin-access))
 4. Regular access reviews
 
-**Automation:** ClickOps only — Square exposes no write interface for this setting ([Team API overview](https://developer.squareup.com/docs/team/overview), 2026-09-24). Square lists "get or set permissions for team members" among the operations its APIs cannot perform.
+**Configuration:** ClickOps only — Square exposes no write interface for this setting ([Team API overview](https://developer.squareup.com/docs/team/overview), 2026-09-24). Square lists "get or set permissions for team members" among the operations its APIs cannot perform.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="square" section="2.1" %}
 
 ---
 
@@ -250,7 +262,11 @@ Protect the account owner and minimize the team members who hold Full access.
 3. Require two-step verification for the owner and every Full-access holder ([1.2](#12-enforce-two-factor-authentication))
 4. Monitor activity
 
-**Automation:** ClickOps only — Square exposes no write interface for this setting ([Team API overview](https://developer.squareup.com/docs/team/overview), 2026-09-24). Permission sets cannot be read or set through the API, and the team member that represents the account owner cannot be updated through it; the API reports only which team member is the owner, which says nothing about Full-access reach.
+**Configuration:** ClickOps only — Square exposes no write interface for this setting ([Team API overview](https://developer.squareup.com/docs/team/overview), 2026-09-24). Permission sets cannot be read or set through the API, and the team member that represents the account owner cannot be updated through it; the API reports only which team member is the owner, which says nothing about Full-access reach.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="square" section="2.3" %}
 
 ---
 
@@ -476,6 +492,7 @@ Two surfaces. The API pack inventories the application's webhook subscriptions, 
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.3.2 | ai-drafted · ai-validated | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1, 2.3. | Codex |
 | 2026-09-30 | 0.3.1 | ai-drafted · ai-validated | Added **ai-validated** to this guide's status set, which now reads **ai-drafted** + **ai-validated**: an AI agent exercised this guidance against a live Square account and the guidance survived that contact. No human practitioner has reviewed or applied it, so the guide claims no **ni-** status. **What was exercised** (validate-hth-guide Phases 4–6): the ClickOps console paths of seven of the eight controls were walked read-only in the live Square Dashboard and Developer Console of a Square Free account (3.3 was not walkable, see below), and 4 of 16 surfaces came back verified live. Those are the ClickOps surfaces of 1.2, 2.2, 2.3 and 3.2, and each carries a mark. **Corrected:** 1.1's console path, which pointed at a **Security** page that no longer sits directly under **Account & Settings**, now reads **Settings** → **Account & Settings** → **My business** → **Security**. **Not exercised, so unmarked:** 1.1 ClickOps, because no Single Sign-On section appears on a Free account and SSO needs Square for Enterprise; 2.1 ClickOps, because only the permission-set list was observed and the Create permission set step that does the configuring was not opened; 3.1 ClickOps, because the account has no device or mode, so only the empty Devices and Modes pages were seen and the Timeout, passcode, filter and Forget steps were not; 3.3 ClickOps, because the account has no Developer Console application; and every Code surface. The four API audit packs and the SDK verifier were not run against a live account because no Sandbox access token exists yet, so no Code Pack in this guide has been proven against a live account. Nothing on the account was changed. | Claude Code (Opus 5.5) |
 | 2026-09-25 | 0.3.0 | ai-drafted | validate-hth-guide run (Phases 4–5, doc-level only): add four read-only API audit packs (2.2, 3.1, 3.2, 3.3) and an SDK webhook-verification pack (3.3), tested offline against fixtures and a fail-closed Sandbox run but not executed against a live Square account. An independent audit then corrected three packs: 3.1 now judges devices by their status category instead of `updated_at`, 2.2 treats zero active locations as a failed scan, and 3.2 treats a response that describes no token as a failed call. Also: add evidenced ClickOps-only Automation verdicts to 1.1, 1.2, 2.1 and 2.3; correct console paths in 1.2, 2.1, 3.1 and 3.3 and the Developer Console naming in 3.2/3.3 against current Square docs; add navigation to 2.2 and 2.3 and replace 2.3's multi-owner guidance with Full-access limits; list every subscription tier in 2.1's plan note; add the Full-access caveat to 2.1, the third-party App integrations review to 3.2, and Square's documented signature-key rotation call to 3.3. A second independent audit then made 2.2, 3.1 and 3.3 fail closed on an HTTP 200 that carries an error on any page, made 2.2 list broad non-owners for review on single-location accounts, and made the API packs time out stalled requests, fail closed at their page cap, and read RFC 3339 offsets in 3.1 and 3.2 timestamps. No console was walked live (Square sign-in wall), so 0 surfaces are verified live and maturity is unchanged. | Claude Code (Opus 5.5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: add 3.3 webhook signature verification; document OAuth/PAT token lifetimes and unrestricted-PAT scope in 3.2; annotate 1.1 SSO as externally unverifiable; prune marketing and rotted help-center references from Appendix A. Tier 3/4 sources not surveyed this pass. | Claude Code (Opus 5) |

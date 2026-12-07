@@ -1,0 +1,247 @@
+scope: Support agent access, delegated integrations and ticket or account evidence for a single Zendesk subdomain.
+caveats:
+- Account-level settings, Support installations, ticket audit events and administrative audit logs are different resources.
+  Retain identifiers and decision fields only.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Outside approved scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Agent authentication and role
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Support workspace
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: OAuth grants and installed apps
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Delegated ticket access
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Ticket privacy boundary
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Customer material
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Account audit trail
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Change history
+    kind: asset
+    zone: Product
+edges:
+  cross-1:
+  - actor
+  - boundary-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - boundary-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - boundary-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - boundary-4
+  reach-4:
+  - boundary-4
+  - asset-4
+threats:
+  t1:
+    title: A session exceeds its approved access
+    impact: An unmanaged or overprivileged agent session can expose customer tickets.
+    target: asset-1
+    path:
+    - cross-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An integration retains excessive access
+    impact: An app installation or token can expose ticket operations beyond its approved purpose.
+    target: asset-2
+    path:
+    - cross-2
+    - reach-2
+    mappings:
+    - T1550.001
+  t3:
+    title: Sensitive ticket content remains exposed
+    impact: A visible comment or an attachment can reach an unintended audience.
+    target: asset-3
+    path:
+    - cross-3
+    - reach-3
+    mappings: []
+  t4:
+    title: An administrative change cannot be traced
+    impact: Missing records weaken investigation of privileged activity.
+    target: asset-4
+    path:
+    - cross-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Agent SSO routes covered authentication through the identity provider.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://developer.zendesk.com/api-reference/ticketing/account-configuration/security_settings/
+      configuration: The responsible administrator reviews the agent enforce_sso flag, bypasses and separate IdP MFA
+        policy.
+      functional: Reconcile a completed agent login and its IdP factor decision.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the SSO requirement differs from approval.
+      unknown: Evidence is insufficient when agent policy does not cover end users or prove MFA.
+      status: pack
+      technique: monitor-zendesk-1-1-agent-sso
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Zendesk roles bound ticketing and administrative privileges.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developer.zendesk.com/api-reference/ticketing/users/users/
+      configuration: The responsible administrator reviews the named user’s base role and any assigned custom role.
+      functional: Reconcile a prior administrative change and the actor’s effective permissions.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the sampled user role differs from approval.
+      unknown: Evidence is insufficient when a base role cannot establish custom-role privileges.
+      status: pack
+      technique: monitor-zendesk-1-2-user-role
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: IP restrictions constrain covered agents by request origin.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://developer.zendesk.com/api-reference/ticketing/account-configuration/security_settings/
+      configuration: The responsible administrator reviews both the account IP restriction switch and the agent switch;
+        review ranges locally.
+      functional: Reconcile a previous agent session’s network classification and the policy in force.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the agent switch differs or an approved policy has a wider range than authorized.
+      unknown: Evidence is insufficient when the two flags cannot establish the contents of the allowed ranges.
+      status: pack
+      technique: monitor-zendesk-1-3-agent-network-restriction
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Narrow OAuth scopes reduce delegated ticket access.
+    d3fend: []
+    monitoring:
+      source: https://developer.zendesk.com/api-reference/ticketing/oauth/oauth_tokens/
+      configuration: The responsible administrator reviews the scoped token record ID and its approved scopes; discard
+        token and refresh values before capture.
+      functional: Reconcile a prior integration action and its approved purpose.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the selected token carries different scopes from its grant approval.
+      unknown: Evidence is insufficient when one token record cannot establish retirement of all legacy credentials.
+      status: pack
+      technique: monitor-zendesk-2-1-oauth-grant-scopes
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Disabling an unapproved installation limits its availability in Support.
+    d3fend: []
+    monitoring:
+      source: https://developer.zendesk.com/api-reference/ticketing/apps/apps/
+      configuration: The responsible administrator reviews the named app installation’s enabled state and business owner;
+        omit all app settings.
+      functional: Reconcile a past app action and the approved integration assignment.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the observed installation state differs from approval.
+      unknown: Evidence is insufficient when an enabled flag cannot prove app behavior, scopes or caller-specific servability.
+      status: pack
+      technique: monitor-zendesk-2-2-app-enabled
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Comment redaction removes selected sensitive text from a ticket comment.
+    d3fend: []
+    monitoring:
+      source: https://developer.zendesk.com/documentation/ticketing/reference-guides/ticket-audit-events-reference/
+      configuration: The responsible administrator reviews the ticket owner’s approved redaction record, comment and
+        audit IDs; omit all text.
+      functional: Reconcile a prior redaction decision and the corresponding comment-redaction event.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the approved audit event records another action.
+      unknown: Evidence is insufficient when one recorded redaction cannot establish removal from exports or all copies.
+      status: pack
+      technique: monitor-zendesk-3-1-comment-redaction
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Private attachments require authentication to access ticket attachments.
+    d3fend: []
+    monitoring:
+      source: https://developer.zendesk.com/api-reference/ticketing/account-configuration/account_settings/
+      configuration: The responsible administrator reviews the tickets.private_attachments flag for the relevant subdomain.
+      functional: Reconcile an existing attachment access decision and its authenticated audience.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the captured flag differs from the required sign-in policy.
+      unknown: Evidence is insufficient when authentication alone cannot establish ticket authorization or prior emailed
+        copies.
+      status: pack
+      technique: monitor-zendesk-3-2-private-attachments
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Account audit events expose administrative changes for investigation.
+    d3fend: []
+    monitoring:
+      source: https://developer.zendesk.com/api-reference/ticketing/account-configuration/audit_logs/
+      configuration: The responsible administrator reviews the account reader’s audit-log entitlement and collection
+        interval.
+      functional: Reconcile an independently identified change and its audit action.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the identified audit record reports a different action.
+      unknown: Evidence is insufficient when one record cannot establish completeness or delivery to a review system.
+      status: pack
+      technique: monitor-zendesk-4-1-audit-action
+guide_gaps:
+- Comment and attachment redaction have distinct audit types. A recorded comment redaction supplies no evidence that
+  a related attachment was removed.

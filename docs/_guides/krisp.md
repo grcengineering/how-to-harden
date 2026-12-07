@@ -6,9 +6,9 @@ slug: "krisp"
 tier: "3"
 category: "AI/ML Platform"
 description: "Krisp exposes distinct voice, Call Center AI and meeting administration planes"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Call Center AI Admin Portal and AI Meeting Assistant meeting-owner sharing
@@ -69,6 +69,8 @@ Source: [Vendor configuration reference](https://help.krisp.ai/hc/en-us/articles
 
 #### Code Implementation
 
+{% include pack-code.html vendor="krisp" section="1.1" %}
+
 No documented Portal API operation was verified for changing domain policy.
 
 #### Validation & Testing
@@ -116,6 +118,8 @@ Source: [Vendor configuration reference](https://help.krisp.ai/hc/en-us/articles
 
 #### Code Implementation
 
+{% include pack-code.html vendor="krisp" section="2.1" %}
+
 Call capture policy is verified in the Admin Portal; the separate developer and Meeting Assistant APIs are not substitutes.
 
 #### Validation & Testing
@@ -159,6 +163,8 @@ AI Meeting Assistant record owner and a synthetic meeting for testing.
 Source: [Vendor configuration reference](https://help.krisp.ai/hc/en-us/articles/30666838645660-Share-your-meetings).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="krisp" section="2.2" %}
 
 Console-based meeting-owner action; no workspace-wide share lock or policy writer is claimed.
 
@@ -254,6 +260,7 @@ Do not reuse Call Center AI Portal credentials in the other Krisp APIs. Call Con
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

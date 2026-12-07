@@ -1,0 +1,1004 @@
+{
+  "monitor-github-1-1-two-factor-requirement-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Organization two-factor requirement for the selected organization",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "two_factor_requirement_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Organization two-factor requirement for the selected organization",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "two_factor_requirement_enabled": true
+      },
+      "organization_policy_resolved": true
+    },
+    "mismatches": {
+      "two_factor_requirement_enabled": false
+    }
+  },
+  "monitor-github-1-2-org-member-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Organization members_can_delete_repositories boolean from an authorized organization response",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "members_can_delete_repositories": false,
+        "default_repository_permission": "read"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Organization members_can_delete_repositories boolean from an authorized organization response",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "members_can_delete_repositories": false,
+        "default_repository_permission": "read"
+      },
+      "authenticated_org_settings": true
+    },
+    "mismatches": {
+      "members_can_delete_repositories": true,
+      "default_repository_permission": "write"
+    }
+  },
+  "monitor-github-1-4-owner-aliases": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Complete organization-owner roster as returned to an authorized owner, represented by case-local aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "owner_aliases": [
+          "scope-A"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Complete organization-owner roster as returned to an authorized owner, represented by case-local aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "owner_aliases": [
+          "scope-A"
+        ]
+      },
+      "owner_filter_all_pages": true
+    },
+    "mismatches": {
+      "owner_aliases": [
+        "scope-B"
+      ]
+    }
+  },
+  "monitor-github-1-5-ip-allow-list-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Whether the Enterprise Cloud IP allow list is enabled at the applicable enterprise boundary",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "ip_allow_list_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Whether the Enterprise Cloud IP allow list is enabled at the applicable enterprise boundary",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "ip_allow_list_enabled": true
+      },
+      "enterprise_policy_resolved": true
+    },
+    "mismatches": {
+      "ip_allow_list_enabled": false
+    }
+  },
+  "monitor-github-1-7-fine-grained-approval-required": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Whether the organization requires owner approval for fine-grained personal access tokens",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "fine_grained_approval_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Whether the organization requires owner approval for fine-grained personal access tokens",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "fine_grained_approval_required": true
+      },
+      "fine_grained_policy_resolved": true
+    },
+    "mismatches": {
+      "fine_grained_approval_required": false
+    }
+  },
+  "monitor-github-2-2-secret-scanning-status": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Repository security_and_analysis.secret_scanning.status for an entitled repository",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "secret_scanning_status": "enabled"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Repository security_and_analysis.secret_scanning.status for an entitled repository",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "secret_scanning_status": "enabled"
+      },
+      "security_fields_visible": true
+    },
+    "mismatches": {
+      "secret_scanning_status": "disabled"
+    }
+  },
+  "monitor-github-2-3-enforcement": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Selected branch ruleset enforcement mode for its repository and target",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enforcement": "active"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Selected branch ruleset enforcement mode for its repository and target",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enforcement": "active"
+      },
+      "branch_target_resolved": true
+    },
+    "mismatches": {
+      "enforcement": "evaluate"
+    }
+  },
+  "monitor-github-2-4-default-branch-signatures": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Resolved repository default branch, its metadata, explicit classic required-signatures response and all pages of effective branch rules",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "signature_requirement": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Resolved repository default branch, its metadata, explicit classic required-signatures response and all pages of effective branch rules",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "default_branch": "subject-synthetic",
+        "branch_name": "subject-synthetic",
+        "protected": true,
+        "classic_source": "required-signatures-for-branch",
+        "classic_enabled": null,
+        "effective_source": "active-rules-for-branch",
+        "rules_complete": true,
+        "signature_rule_present": true
+      }
+    }
+  },
+  "monitor-github-2-5-enforcement": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Push ruleset enforcement for the selected repository or fork network",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enforcement": "active"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Push ruleset enforcement for the selected repository or fork network",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enforcement": "active"
+      },
+      "push_target_resolved": true
+    },
+    "mismatches": {
+      "enforcement": "disabled"
+    }
+  },
+  "monitor-github-2-7-immutable-releases-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Repository release immutability setting for future releases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "immutable_releases_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Repository release immutability setting for future releases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "immutable_releases_enabled": true
+      },
+      "future_releases_scope": true
+    },
+    "mismatches": {
+      "immutable_releases_enabled": false
+    }
+  },
+  "monitor-github-2-8-reporting-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Private vulnerability reporting enabled for the selected public repository",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "reporting_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Private vulnerability reporting enabled for the selected public repository",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "reporting_enabled": true
+      },
+      "public_repository": true
+    },
+    "mismatches": {
+      "reporting_enabled": false
+    }
+  },
+  "monitor-github-3-1-verified-allowed": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Organization selected-actions policy flag allowing Marketplace actions by verified creators",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "verified_allowed": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Organization selected-actions policy flag allowing Marketplace actions by verified creators",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "verified_allowed": true
+      },
+      "selected_actions_mode": true
+    },
+    "mismatches": {
+      "verified_allowed": false
+    }
+  },
+  "monitor-github-3-2-default-workflow-permissions": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Repository default workflow token permission mode",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "default_workflow_permissions": "read"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Repository default workflow token permission mode",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "default_workflow_permissions": "read"
+      },
+      "repository_default_scope": true
+    },
+    "mismatches": {
+      "default_workflow_permissions": "write"
+    }
+  },
+  "monitor-github-3-3-approval-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Selected repository approval policy for workflows from public fork pull requests",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "approval_policy": "all_external_contributors"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Selected repository approval policy for workflows from public fork pull requests",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "approval_policy": "all_external_contributors"
+      },
+      "public_fork_pull_request": true
+    },
+    "mismatches": {
+      "approval_policy": "first_time_contributors"
+    }
+  },
+  "monitor-github-3-4-visibility": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Selected self-hosted runner group's repository visibility",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "visibility": "selected"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Selected self-hosted runner group's repository visibility",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "visibility": "selected"
+      },
+      "runner_group_resolved": true
+    },
+    "mismatches": {
+      "visibility": "private"
+    }
+  },
+  "monitor-github-3-6-include-claim-keys": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Ordered claim keys in the organization OIDC subject customization template",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "include_claim_keys": [
+          "repo",
+          "context"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Ordered claim keys in the organization OIDC subject customization template",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "include_claim_keys": [
+          "repo",
+          "context"
+        ]
+      },
+      "org_template_scope": true
+    },
+    "mismatches": {
+      "include_claim_keys": [
+        "context",
+        "repo"
+      ]
+    }
+  },
+  "monitor-github-3-10-action-revision": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Full commit reference of a reviewed external action at a named workflow revision",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "action_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Full commit reference of a reviewed external action at a named workflow revision",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "action_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "workflow_revision_resolved": true
+    },
+    "mismatches": {
+      "action_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "monitor-github-3-11-require-code-owner-reviews": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Classic branch protection requires code owner reviews on the named critical branch",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "require_code_owner_reviews": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Classic branch protection requires code owner reviews on the named critical branch",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "require_code_owner_reviews": true
+      },
+      "classic_target_branch_resolved": true
+    },
+    "mismatches": {
+      "require_code_owner_reviews": false
+    }
+  },
+  "monitor-github-4-1-oauth-app-restrictions-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Organization policy restricting third-party OAuth app access",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "oauth_app_restrictions_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Organization policy restricting third-party OAuth app access",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "oauth_app_restrictions_enabled": true
+      },
+      "organization_oauth_policy": true
+    },
+    "mismatches": {
+      "oauth_app_restrictions_enabled": false
+    }
+  },
+  "monitor-github-4-2-repository-selection": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "GitHub App installation repository selection mode in the selected organization",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "repository_selection": "selected"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "GitHub App installation repository selection mode in the selected organization",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "repository_selection": "selected"
+      },
+      "installation_resolved": true
+    },
+    "mismatches": {
+      "repository_selection": "all"
+    }
+  },
+  "monitor-github-5-1-prevent-self-review": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Prevent-self-review setting for a required-reviewers rule on the selected deployment environment",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "prevent_self_review": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Prevent-self-review setting for a required-reviewers rule on the selected deployment environment",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "prevent_self_review": true
+      },
+      "required_reviewers_rule_present": true
+    },
+    "mismatches": {
+      "prevent_self_review": false
+    }
+  },
+  "monitor-github-5-3-secret-scanning-push-protection-status": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Repository push protection state and authorized bypass routes",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "secret_scanning_push_protection_status": "enabled"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Repository push protection state and authorized bypass routes",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "secret_scanning_push_protection_status": "enabled"
+      },
+      "security_fields_visible": true
+    },
+    "mismatches": {
+      "secret_scanning_push_protection_status": "disabled"
+    }
+  },
+  "monitor-github-5-4-pattern-published": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Custom pattern scope, published state and dry-run review",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "pattern_published": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Custom pattern scope, published state and dry-run review",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "pattern_published": true
+      },
+      "pattern_scope_resolved": true
+    },
+    "mismatches": {
+      "pattern_published": false
+    }
+  },
+  "monitor-github-5-5-inherits-secrets": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "For a named reusable workflow call, whether its secrets argument uses inheritance",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "inherits_secrets": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "For a named reusable workflow call, whether its secrets argument uses inheritance",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "inherits_secrets": false
+      },
+      "reusable_workflow_call": true
+    },
+    "mismatches": {
+      "inherits_secrets": true
+    }
+  },
+  "monitor-github-5-6-classification-aliases": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Complete effective multi-select classification value of one named custom property for the selected repository",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "classification_aliases": [
+          "scope-A"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Complete effective multi-select classification value of one named custom property for the selected repository",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "classification_aliases": [
+          "scope-A"
+        ]
+      },
+      "multi_select_schema_resolved": true
+    },
+    "mismatches": {
+      "classification_aliases": [
+        "scope-B"
+      ]
+    }
+  },
+  "monitor-github-5-8-collaborator-aliases": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Complete paginated outside-collaborator roster for the organization represented by local aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "collaborator_aliases": [
+          "scope-A"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Complete paginated outside-collaborator roster for the organization represented by local aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "collaborator_aliases": [
+          "scope-A"
+        ]
+      },
+      "unfiltered_all_pages": true
+    },
+    "mismatches": {
+      "collaborator_aliases": [
+        "scope-B"
+      ]
+    }
+  },
+  "monitor-github-6-3-applies-to": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Reviewed Dependabot group applies-to setting for the named package ecosystem and directory",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "applies_to": "security-updates"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Reviewed Dependabot group applies-to setting for the named package ecosystem and directory",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "applies_to": "security-updates"
+      },
+      "ecosystem_directory_resolved": true
+    },
+    "mismatches": {
+      "applies_to": "version-updates"
+    }
+  },
+  "monitor-github-6-7-default-days": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Dependabot cooldown default-days for the selected version-update ecosystem and directory",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "default_days": 7
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Dependabot cooldown default-days for the selected version-update ecosystem and directory",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "default_days": 7
+      },
+      "version_update_scope": true
+    },
+    "mismatches": {
+      "default_days": 1
+    }
+  },
+  "monitor-github-7-2-base-role": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Selected custom repository role base and additional permissions",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "base_role": "read",
+        "permission_aliases": [
+          "scope-A"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Selected custom repository role base and additional permissions",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "base_role": "read",
+        "permission_aliases": [
+          "scope-A"
+        ]
+      },
+      "custom_repository_role_resolved": true
+    },
+    "mismatches": {
+      "base_role": "maintain",
+      "permission_aliases": [
+        "scope-B"
+      ]
+    }
+  },
+  "monitor-github-8-3-status": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Security configuration attachment and applied status for a selected repository",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "status": "attached"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Security configuration attachment and applied status for a selected repository",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "status": "attached"
+      },
+      "config_and_repository_resolved": true
+    },
+    "mismatches": {
+      "status": "failed"
+    }
+  }
+}

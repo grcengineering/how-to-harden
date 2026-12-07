@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "2"
 category: "Data"
 description: "Harden Gainsight Product Experience login, publication access and analytics tracking boundaries."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -66,6 +66,10 @@ Select the SAML-only sign-in mode and require the identity provider to enforce M
 
 **Automation:** ClickOps. No documented customer API or first-party CLI to set the PX SAML mode was verified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gainsight-px" section="1.1" %}
+
 #### Validation & Testing
 
 Verify approved pilot sign-in and failure of direct password sign-in for an unexcepted account. Preserve a reviewed recovery procedure.
@@ -100,6 +104,10 @@ Grant production launch privileges only to approved release operators. Use produ
 2. Use **Editor** for authoring without release rights and **Manager** only for nonproduction launches. Restrict **Production Launcher** to named release operators. Export role assignments in the same screen and store evidence privately. [PX user management](https://support.gainsight.com/docs/user-management).
 
 **Automation:** Vendor-documented export, no supported API to set subscription operators verified. The tracked-user REST API is a different subject and must not be used as an operator inventory.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gainsight-px" section="1.2" %}
 
 #### Validation & Testing
 
@@ -206,4 +214,5 @@ The vendor also documents a [strict CSP path](https://support.gainsight.com/v1/d
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial PX-specific roles, SAML and tracking controls | Jai |

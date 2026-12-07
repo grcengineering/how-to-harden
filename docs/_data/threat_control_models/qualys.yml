@@ -1,0 +1,433 @@
+scope: Qualys platform identity and VM/VMDR administration, Cloud Agent, Policy Audit or SCA and separately licensed
+  connector and job approval surfaces.
+caveats:
+- A subscription setting, target assignment and covering assessment are different records. Policy-library availability,
+  connector permissions, subscription modules and workload eligibility must be established for the reviewed population.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Account or asset beyond the approved subscription boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Sign-in, access restriction and role boundaries
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Subscription administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Credential reference, option and agent assignment
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Assessment coverage
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Technology and edition eligibility
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Configuration assurance
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Discovery, cloud grant and job approval scope
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Asset and remediation governance
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Interactive or API identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Assessment configuration
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Benchmark assignment
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Asset or change registration
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: A principal obtains unintended administrative reach
+    impact: Subscription records or settings can be exposed outside the approved role.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A configured assessment misses part of its scope
+    impact: Administrators can mistake an incomplete population for complete coverage.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A compliance report uses an inapplicable baseline
+    impact: Exceptions or unassessed technologies can be concealed by a favorable summary.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: An asset or change is attributed to the wrong scope
+    impact: Owners can overlook uncovered assets or unapproved changes.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Qualys distinguishes subscription SAML enablement and user-level SAML selection.
+    d3fend: []
+    monitoring:
+      source: https://docs.qualys.com/en/vm/latest/knowledgebase/saml_2.htm
+      configuration: Review SAML selection for an eligible administrative user, separately identifying local or API
+        routes. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Confirm aggregate interactive outcomes through the authorized IdP and review exceptions separately.
+      trigger: When IdP or user assignments change and monthly.
+      failure: The user SAML flag differs from the approved identity policy.
+      unknown: An unknown subscription configuration or alternate route leaves effective enforcement unresolved. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-1-1-user-saml
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: VM documents subscription-wide Symantec VIP and individual user enrollment.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://docs.qualys.com/en/vm/latest/user_accounts/vip/about_vip.htm
+      configuration: Review the subscription requirement for this supported native factor; classify federated users
+        separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile factor outcomes by interactive route, independent of enrollment.
+      trigger: After MFA changes and monthly.
+      failure: The subscription requirement differs from its approved setting.
+      unknown: The VIP setting does not establish the IdP factor or coverage of programmatic access. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-1-2-vip-requirement
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Built-in roles and extended per-user permissions govern VM, PA and SCA functions.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.qualys.com/en/vm/latest/user_accounts/setting_user_permissions.htm
+      configuration: Compare the role and approved extended-permission aliases for one user within this role model.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile business-unit scope and access granted by other applications.
+      trigger: On role changes and quarterly.
+      failure: Role or extended permissions exceed or differ from approved duties.
+      unknown: Mixed role models or incomplete scope visibility prevent an effective grant decision. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-1-3-vm-role-grants
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Restricted Access can limit connections to specified source addresses.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://docs.qualys.com/en/vm/latest/setup/win_security.htm
+      configuration: Review whether restricted access is selected and reconcile allowed ranges independently without
+        retaining addresses. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Corroborate that approved entry points and address ownership still match the network boundary.
+      trigger: On network changes and monthly.
+      failure: The selected restriction differs from the approved subscription policy.
+      unknown: A flag alone cannot validate entries, per-user restrictions or effective routing. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-1-4-restricted-access
+  '1.5':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: API External ID is a case-sensitive user-to-external-identity binding distinct from the interactive External
+      ID.
+    d3fend: []
+    monitoring:
+      source: https://docs.qualys.com/en/vmdr/latest/user_accounts/win_user.htm
+      configuration: Compare one API External ID binding with an independently approved case-sensitive alias map;
+        do not retain the identifier. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Reconcile IdP authorization, issuer configuration, ownership and revocation independently.
+      trigger: At onboarding or offboarding and monthly.
+      failure: The reviewed account maps to a different external identity than approved.
+      unknown: Ambiguous redaction or confusing the two ID fields makes the binding unknown. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-1-5-api-identity-binding
+  '1.6':
+    at:
+    - boundary-1
+    coverage:
+      t1: detects
+    basis: The user Activity Log records account actions. Detection-content changes are recorded on a different surface.
+      https://docs.qualys.com/en/vm/latest/knowledgebase/win_vulnerability_information.htm
+    d3fend: []
+    monitoring:
+      source: https://docs.qualys.com/en/vm/latest/activity_log/activity_log.htm
+      configuration: Select one administrative event class and complete window; retain only its count. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare a known independent change count. SIEM receipt and QID revision history require distinct
+        evidence.
+      trigger: Daily and after logging changes.
+      failure: The scoped Activity Log count differs from the independently approved count.
+      unknown: Incomplete retention, filtering or source visibility makes the count unknown. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-1-6-audit-window-count
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Vault-backed authentication records reference a separate secret-management boundary.
+    d3fend: []
+    monitoring:
+      source: https://docs.qualys.com/en/vm/latest/authentication/vaults/how_to_use_vaults.htm
+      configuration: Review the approved vault reference for one authentication record using a stable alias; never
+        collect credentials. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile vault authorization and previously recorded aggregate assessment status separately.
+      trigger: After reference changes and monthly.
+      failure: A record references a different vault from the approved one.
+      unknown: A matching reference cannot establish secret usability or target authorization. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-2-1-vault-reference
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An option profile selects assessment coverage and performance parameters.
+    d3fend: []
+    monitoring:
+      source: https://docs.qualys.com/en/vmdr/latest/option_profiles/op_scan_tab.htm
+      configuration: Capture the option to close findings for hosts not found alive, where the subscription exposes
+        this setting. Review threshold, authorized scope and other performance choices separately. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Independently review counts of unreachable assets and approved closure decisions. Removing a recorded
+        finding does not establish remediation.
+      trigger: After profile revisions and weekly.
+      failure: The captured closure option differs from the approved profile.
+      unknown: A profile definition alone does not establish assignment, safety or completed coverage. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-2-2-unreachable-host-closure
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An agent profile assignment can remain pending until downloaded.
+    d3fend: []
+    monitoring:
+      source: https://docs.qualys.com/en/ca/2.8.0/profiles/assign_profiles.htm
+      configuration: Review the assigned profile alias for the approved agent cohort. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Independently reconcile pending assignments and recently reporting eligible agents.
+      trigger: When profiles change and weekly.
+      failure: The assigned profile differs from the approved one.
+      unknown: Pending or unreported assignments cannot establish effective agent settings. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-2-3-agent-profile
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Library policies identify technologies and revisions. A CIS selection also depends on the licensed module.
+      https://docs.qualys.com/en/vmdr/latest/module_sca/csa_cis_policies.htm
+    d3fend: []
+    monitoring:
+      source: https://docs.qualys.com/en/pa/latest/policies/import_policy_library.htm
+      configuration: Compare approved benchmark and technology-revision pair aliases with the selected CIS policy.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review eligible, assessed and exception counts independently across the target population.
+      trigger: At benchmark updates and after each reporting interval.
+      failure: The selected benchmark or technology revision differs from approval.
+      unknown: An unpinned revision or unknown technology prevents a comparable baseline. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-3-1-cis-policy-edition
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: STIG reports depend on the applicable STIG policy and targeted technology.
+    d3fend: []
+    monitoring:
+      source: https://docs.qualys.com/en/pa/latest/report/stig_based_reports.htm
+      configuration: Compare the complete set of DISA STIG policy aliases selected for this report definition, retaining
+        benchmark revisions in the independent alias register. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Require an independent assessment denominator and current results, excluding unassessed assets from
+        compliant counts.
+      trigger: At STIG changes and after each assessment period.
+      failure: A complete review identifies a policy or technology mismatch.
+      unknown: A report template alone cannot establish a completed applicable STIG assessment. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-3-2-stig-report-policies
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: SCA supports selected CIS policies with scope and technology prerequisites.
+    d3fend: []
+    monitoring:
+      source: https://docs.qualys.com/en/vmdr/latest/module_sca/csa_cis_policies.htm
+      configuration: Capture whether one required SCA policy control is active in this technology and revision. Track
+        any approved exception separately. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Reconcile the population reported by SCA with eligible assets and known unassessed cases.
+      trigger: On asset or policy changes and monthly.
+      failure: An applicable control differs from the approved activation state.
+      unknown: Unknown entitlement or an incomplete assigned population leaves assessment coverage unresolved. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-3-3-sca-control-active
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Approved hosts in a domain can be compared to saved map results; approved lists are user-specific.
+    d3fend: []
+    monitoring:
+      source: https://docs.qualys.com/en/vm/latest/domain_assets/win_approved_hosts.htm
+      configuration: Review the approved host aliases for one domain and one reviewer identity, without addresses.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Require independent asset inventory reconciliation for the same visible domain.
+      trigger: After domain changes and weekly.
+      failure: The complete approved list differs from the independent domain inventory.
+      unknown: Another user’s approved list or incomplete visibility invalidates comparison. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-4-1-domain-approved-hosts
+  '4.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: AWS connector access depends on base and member-account roles. Organization connectors have additional
+      discovery reach.
+    d3fend: []
+    monitoring:
+      source: https://docs.qualys.com/en/cloudview/latest/mergedProjects/Connectors/aws/connector_aws.htm
+      configuration: Review one connector type, its trusted account pair and approved read authority without storing
+        cloud identifiers.
+      functional: Reconcile cloud-side effective permissions and current authorized account coverage independently.
+      trigger: After trust or organization changes and monthly.
+      failure: The observed trust scope extends beyond the approved accounts.
+      unknown: CloudView AWS documentation does not establish equivalent behavior for other providers.
+      status: gap
+  '4.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Qualys TruRisk Eliminate documents an optional job approval workflow for supported job types.
+    d3fend: []
+    monitoring:
+      source: https://docs.qualys.com/en/pm/latest/job_approval/job_approval_overview.htm
+      configuration: Capture the workflow setting for the licensed module and review approver roles separately. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review independent scoped counts of eligible submitted, approved and pending jobs.
+      trigger: At approver changes and weekly.
+      failure: The workflow is off contrary to approved change policy.
+      unknown: The setting does not establish disposition of a particular job or retroactive coverage. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-qualys-4-3-job-approval
+guide_gaps:
+- The subscription also supports an absolute session timeout. This independent maximum lifetime has no numbered control
+  in the guide. https://docs.qualys.com/en/vm/latest/setup/win_security.htm

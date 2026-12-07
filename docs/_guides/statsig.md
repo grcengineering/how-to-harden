@@ -9,9 +9,9 @@ product: "Statsig"
 tier: "4"
 category: "DevOps"
 description: "Identity, SDK credentials, configuration reviews, analytics privacy, MCP and integration boundaries for Statsig Cloud and Warehouse Native"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -68,6 +68,10 @@ Use Enterprise organization OIDC SSO with IdP MFA and enforce Strict SSO on each
 1. As an organization Owner or Admin, open the organization’s **Info Settings** page and select **Enable** for **Single Sign-on** to configure the approved OIDC connection. Require MFA and relevant sign-in conditions at the IdP.
 2. Enable **Strict SSO** for each intended project. Record the Owner exception and protect that account's password and recovery channels with controlled access.
 3. Review the automatic Member provisioning and project-join behavior before rollout. Test sign-in with a non-Owner and maintain a separately controlled recovery procedure.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="statsig" section="1.1" %}
 
 #### Validation & Testing
 
@@ -301,6 +305,10 @@ Authenticate the native pre-commit webhook and verify both creation and edit cov
 2. Require secret verification, bounded processing and protected callback credentials in the receiver. Acknowledge delivery within two minutes, then use the documented change_validation callback with the correct review/creation-attempt identifier and verdict.
 3. Treat approval semantics separately: edits require a subsequent Commit; approved creations activate automatically. Document UI recovery and tightly control administrator bypass. Do not invent a polling, creation-initiation or recovery API.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="statsig" section="3.2" %}
+
 #### Validation & Testing
 
 Use approved synthetic changes to test wrong secrets, stale attempt IDs, timeout, rejection and bypass. Ensure a delivery 2xx cannot be interpreted as approval.
@@ -416,6 +424,10 @@ Separate public Docs MCP from authenticated project MCP. Use individual identity
 2. For Enterprise Managed Auth, have the organization Admin configure the exact verified issuer and project Tenant ID; this does not provision missing members. Verify the intersection of Statsig permissions, client scopes and IdP resource policy. Use personal_read_only for observation; do not widen scopes merely to clear an authorization error.
 3. Inspect the documented tool capabilities, including discovery, api_write and api_destructive. Keep Statsig review/commit controls and explicit human approval for consequential changes; do not treat a tool's confirmation field as that approval.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="statsig" section="4.2" %}
+
 #### Validation & Testing
 
 With an approved read-only test identity, verify context reports the intended project and that a prohibited write is denied. Audit shared project Console keys separately because they carry Admin authority.
@@ -485,6 +497,10 @@ Review project audit records and entity dependencies, and protect any exported e
 2. Correlate relevant entities' **History** and dependency changes. Authenticated MCP documents get_audit_logs through its log-read capability; review authorization and output before allowing agents to collect it.
 3. Before automation, verify the current export contract, pagination, timestamps and identifiers against an approved tenant. This research did not establish an exact complete audit REST/export schema; no speculative endpoint or Sigma field mapping is supplied.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="statsig" section="5.1" %}
+
 #### Validation & Testing
 
 Make an approved synthetic change and find the corresponding record and actor. Confirm a test export's completeness and SIEM field mapping before relying on alerts.
@@ -552,4 +568,5 @@ Framework mappings describe control intent; they do not assert a Statsig-specifi
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 3.2, 4.2, 5.1. | Codex |
 | 2026-11-05 | 0.1.0 | ai-drafted | Initial source-first coverage for organization/project identity, SDK and Console credentials, reviews, capture, MCP, integrations, audit and data lifecycle, with version-pinned code and explicit verification limits. Offline checks only; no live validation. | Codex |

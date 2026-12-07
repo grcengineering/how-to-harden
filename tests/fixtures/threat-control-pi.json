@@ -1,0 +1,222 @@
+{
+  "monitor-pi-1-1-version": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The installed @earendil-works/pi-coding-agent CLI\u2019s version for the approved installation",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "version": "1.5.2"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The installed @earendil-works/pi-coding-agent CLI\u2019s version for the approved installation",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "version": "1.5.2"
+      },
+      "package_identity": "@earendil-works/pi-coding-agent"
+    },
+    "mismatches": {
+      "version": "1.5.1"
+    }
+  },
+  "monitor-pi-1-2-project-trust-default": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The dedicated agent directory\u2019s explicit defaultProjectTrust setting",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "project_trust_default": "never"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The dedicated agent directory\u2019s explicit defaultProjectTrust setting",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "project_trust_default": "never"
+      },
+      "settings_scope": "agent-directory"
+    },
+    "mismatches": {
+      "project_trust_default": "always"
+    }
+  },
+  "monitor-pi-3-2-disable-extensions-disable-skills-disable-mcp": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Three explicit launch exclusions for automatic extension, skill and built-in MCP discovery from the approved invocation",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "disable_extensions": true,
+        "disable_skills": true,
+        "disable_mcp": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Three explicit launch exclusions for automatic extension, skill and built-in MCP discovery from the approved invocation",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "disable_extensions": true,
+        "disable_skills": true,
+        "disable_mcp": true
+      },
+      "argv_complete": true
+    },
+    "mismatches": {
+      "disable_extensions": false,
+      "disable_skills": false,
+      "disable_mcp": false
+    }
+  },
+  "monitor-pi-4-1-selected-tools-disable-mcp": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit tools selection and built-in MCP exclusion for the reviewed launch, with exact tool names mapped to aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "selected_tools": [
+          "scopeA"
+        ],
+        "disable_mcp": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit tools selection and built-in MCP exclusion for the reviewed launch, with exact tool names mapped to aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "selected_tools": [
+          "scopeA"
+        ],
+        "disable_mcp": true
+      },
+      "argv_complete": true,
+      "selector_form": "explicit-replacement"
+    },
+    "mismatches": {
+      "selected_tools": [
+        "scopeB"
+      ],
+      "disable_mcp": false
+    }
+  },
+  "monitor-pi-4-2-decline-trust-disable-context-no-session": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The invocation's explicit no-approve, no-context-files and no-session choices",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "decline_trust": true,
+        "disable_context": true,
+        "no_session": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The invocation's explicit no-approve, no-context-files and no-session choices",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "decline_trust": true,
+        "disable_context": true,
+        "no_session": true
+      },
+      "argv_complete": true
+    },
+    "mismatches": {
+      "decline_trust": false,
+      "disable_context": false,
+      "no_session": false
+    }
+  },
+  "monitor-pi-5-1-package-sources": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit packages setting for the approved agent directory, with each complete package source and revision mapped to an alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "package_sources": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit packages setting for the approved agent directory, with each complete package source and revision mapped to an alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "package_sources": [
+          "scopeA"
+        ]
+      },
+      "settings_scope": "agent-directory"
+    },
+    "mismatches": {
+      "package_sources": [
+        "scopeB"
+      ]
+    }
+  }
+}

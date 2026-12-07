@@ -1,0 +1,152 @@
+{
+  "monitor-marketo-2-2-webhook-transport": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "https",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Webhook configuration / URL scheme only",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "scheme": "https"
+          }
+        ]
+      },
+      "artifact": "Webhook configuration / URL scheme only",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "scheme"
+    ],
+    "fail": "http"
+  },
+  "monitor-marketo-2-3-credential-location": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "authorization-header",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Offline caller config review / authentication location only",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "location": "authorization-header"
+          }
+        ]
+      },
+      "artifact": "Offline caller config review / authentication location only",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "location"
+    ],
+    "fail": "query-parameter"
+  },
+  "monitor-marketo-3-2-dkim-validation": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Admin Email / SPF DKIM / selected custom domain validation",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "validated": true
+          }
+        ]
+      },
+      "artifact": "Admin Email / SPF DKIM / selected custom domain validation",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "validated"
+    ],
+    "fail": false
+  },
+  "monitor-marketo-4-2-daily-usage-limit": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 100,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Usage last seven days / one completed subscription reporting day",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "report_day": "2026-12-04",
+      "report_zone": "UTC"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "total": 100,
+            "date": "2026-12-04"
+          }
+        ],
+        "success": true
+      },
+      "artifact": "Usage last seven days / one completed subscription reporting day",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200,
+      "report_zone": "UTC"
+    },
+    "at": [
+      "rows",
+      0,
+      "total"
+    ],
+    "fail": 101
+  }
+}

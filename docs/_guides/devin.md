@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "1"
 category: "AI/ML Platform"
 description: "Cognition common controls and Devin Cloud hardening: SSO, SCIM, roles, API credentials, security profiles, repository access, secrets, and audit evidence."
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -92,6 +92,10 @@ Enterprise; self-service SAML/OIDC configuration and identity-provider administr
 4. Inspect **Edit connection → Add members automatically** (default on). Disable automatic membership if access must require provisioning; deprovisioning and existing sessions still need lifecycle controls.
 
 **Automation:** The current SSO guide documents self-service ClickOps. No connection/sign-in-policy writer was established in the fetched provider and API references; a complete current OpenAPI export remained unavailable, so unlisted interfaces are **unverified**. Membership APIs do not enforce SSO. [Current procedure](https://docs.devin.ai/enterprise/security-access/sso/guide), retrieved 2026-11-05.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="devin" section="1.1" %}
 
 #### Validation & Testing
 
@@ -238,6 +242,10 @@ Enterprise PAT policy: Manage enterprise settings. Inventory/revocation: Manage 
 3. Review **PAT inventory**. Before tightening policy, inspect the confirmation: affected tokens are revoked; disabling revokes every active PAT and cancels pending requests.
 
 **Automation:** ClickOps only for enterprise PAT policy — no policy write handle was found in the fetched public v3 OpenAPI/provider index. Service-user endpoints do not manage human PAT policy ([PAT documentation](https://docs.devin.ai/api-reference/personal-access-tokens), verified 2026-10-29).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="devin" section="1.4" %}
 
 #### Validation & Testing
 
@@ -522,6 +530,10 @@ The appropriate organization/enterprise settings permission; pilot and recovery 
 
 **Automation:** The documented root/override workflow is UI-managed. The model-access API is documented in the Desktop guide, but a generic writer for every override was not established in the fetched current references. Local user files cannot substitute for managed configuration.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="devin" section="2.6" %}
+
 #### Validation & Testing
 
 Compare root, override and actual client behavior for a harmless denied operation. Root changes reach only controls still inheriting them. Coordinate Desktop and CLI baselines; legacy Cascade settings have different applicability.
@@ -623,6 +635,10 @@ Secret administrator; cloud/IAM owner for OIDC. Use dedicated service accounts, 
 3. Revoke unused upstream credentials. Avoid secrets in prompts, repository files, logs or snapshots.
 
 **Automation:** Devin documents secrets APIs, the `devin_secret` Terraform resource and OIDC setup actions. No generic credential-writing pack is supplied: Terraform secret values enter state and cloud trust must be provider-specific. Follow the [OIDC action instructions](https://docs.devin.ai/product-guides/oidc) with a reviewed pinned action revision; do not copy unrestricted trust (verified 2026-10-29).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="devin" section="3.2" %}
 
 #### Validation & Testing
 
@@ -762,6 +778,10 @@ Manage Org Blueprints and ownership of the upstream application account. Default
 
 **Automation:** The documented workflow uploads credential-bearing archives and edits blueprint initialization. Terraform blueprint/blueprint_file resources and CLI blueprint tooling exist, but no safe generic credential archive is supplied. Their availability is recorded in the census; creating or reading sensitive archives is deliberately excluded from the pack, not asserted unsupported.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="devin" section="3.5" %}
+
 #### Validation & Testing
 
 Use a pilot application account to confirm its effective rights and absence of personal identities; then revoke upstream sessions and test rejection. Audit future-session initialization and retained archive copies without exposing cookie contents.
@@ -900,6 +920,10 @@ The appropriate organization/enterprise settings permission; pilot and recovery 
 3. Inspect changes/source links and request removal through a session where needed. Disabling personal or organization memory stops use/dreaming but does not delete notes.
 
 **Automation:** The fetched feature reference documents UI gates, not a verified policy API/provider writer. The open Git memory format is not an administrator enforcement API; no guessed deletion/retention endpoint is shipped.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="devin" section="3.8" %}
 
 #### Validation & Testing
 
@@ -1043,9 +1067,11 @@ Enterprise feature enablement may require the account team; Manage enterprise se
 
 #### Code Implementation
 
+{% include pack-code.html vendor="devin" section="4.2" %}
+
 Configuration is ClickOps; the documented API supports violation reads, not a guardrail-policy writer. Reuse the audit pack with `DEVIN_AUDIT_ACTION=ai_guardrail_violation` and its required time/output variables. It collects evidence without changing policy.
 
-{% include pack-code.html vendor="devin" section="4.1" %}
+[Open the enterprise audit pack in section 4.1](#41-collect-enterprise-audit-logs).
 
 #### Validation & Testing
 
@@ -1230,6 +1256,7 @@ The pack separates **verification** from **enforcement**. Hub API collectors are
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.4, 2.6, 3.2, 3.5, 3.8, 4.2. | Codex |
 | 2026-11-05 | 0.2.0 | ai-drafted | Source-first scope reconciliation; self-service SSO and additive roles corrected; Connect, Local Hands, automation/integration identities, plugin/skill permissions and migration, review, memory/dreaming, native deployment, root/override, Data Controls, CMK and attribution added; Poke/Federal boundaries. Offline checks only. | Codex (GPT-6) |
 | 2026-10-30 | 0.1.0 | ai-drafted | Initial Cognition hub and Devin Cloud controls with source-backed read-only audits and opt-in Terraform examples; no live tenant validation | Codex |
 

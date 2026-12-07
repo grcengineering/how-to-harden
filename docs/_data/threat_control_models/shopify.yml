@@ -1,0 +1,343 @@
+scope: Shopify merchant organization, store staff, app installation and storefront security. Shopify Plus organization
+  features and personal account options have different scopes.
+caveats:
+- Each store and organization has one owner. StaffMember.isShopOwner is store-specific. Checkout TLS is platform-managed.
+  Theme hCaptcha and order fraud analysis have separate scope and eligibility.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Merchant staff member or app principal
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Organization sign-in and provisioning
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Merchant admin access
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Organization and store permissions
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Merchant resources
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Granted Admin API scopes
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Store data
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Platform transport and checkout protections
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Customer checkout
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Merchant identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Staff or group assignment
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Installed application
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Storefront request
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: An unintended identity retains merchant access
+    impact: An identity outside the intended sign-in or departure policy can retain access.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Staff authority crosses its store boundary
+    impact: Excess permissions expose operations beyond the approved store or role.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1078.004
+  t3:
+    title: An app retains excessive store authority
+    impact: An installation grant can expose merchant data beyond the app's approved function.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings:
+    - T1550.001
+  t4:
+    title: Checkout protection is assessed against the wrong surface
+    impact: A merchant may overlook a transport or fraud protection gap when unrelated protections are treated as
+      equivalent.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Shopify lets an administrator require SAML for a scoped population.
+    d3fend: []
+    monitoring:
+      source: https://help.shopify.com/en/manual/your-account/users/security/advanced-security-features/saml
+      configuration: From the selected user or verified domain's required SAML setting in one Plus organization, retain
+        only saml_required. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile exempt users, domain coverage and existing sign-in evidence with the intended population.
+      trigger: Review monthly and after domain, provisioning or login policy changes.
+      failure: The complete observation differs from the approved saml_required for this subject.
+      unknown: An enabled integration alone cannot prove the selected audience must use it. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-shopify-1-1-saml-required
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A user requirement is distinct from enrollment and authentication by an external identity service.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://help.shopify.com/en/manual/your-account/users/security/advanced-security-features
+      configuration: From the Plus administrator's two-step requirement for one eligible staff account, retain only
+        two_step_required. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review enrollment and sign-in assurance for this account's actual sign-in route.
+      trigger: Review monthly and after domain, provisioning or login policy changes.
+      failure: The complete observation differs from the approved two_step_required for this subject.
+      unknown: Another staff member or a federated sign-in requires separate evidence. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-shopify-1-2-two-step-required
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Account holders can link login services. The reviewed docs did not establish the guide's proposed organization-wide
+      provider allowlist.
+    d3fend: []
+    monitoring:
+      source: https://help.shopify.com/en/manual/your-account/logging-in
+      configuration: The owner reviews the reviewed user's linked login services and any separately scoped organization
+        SAML requirement against the signed-off case scope.
+      functional: Review personal login-method metadata and applicable organization policies with their respective
+        owners.
+      trigger: Review monthly and after domain, provisioning or login policy changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the reviewed user's linked
+        login services and any separately scoped organization SAML requirement.
+      unknown: A user preference cannot prove universal fallback removal.
+      status: gap
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SCIM management requires both Shopify and IdP setup. Owners have a separate transfer requirement.
+    d3fend: []
+    monitoring:
+      source: https://help.shopify.com/en/manual/your-account/users/security/advanced-security-features/scim
+      configuration: The owner reviews the Plus verified-domain inventory and IdP-side provisioning configuration
+        without token material against the signed-off case scope.
+      functional: Reconcile approved lifecycle changes against already recorded provisioning outcomes including ownership
+        exceptions.
+      trigger: Review monthly and after domain, provisioning or login policy changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the Plus verified-domain inventory
+        and IdP-side provisioning configuration without token material.
+      unknown: Token issuance alone cannot establish that a departure was processed.
+      status: gap
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Direct role assignments are one source of effective permissions following migration.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.shopify.com/en/manual/your-account/users/roles/migrate-to-roles
+      configuration: From the complete direct merchant-role assignments of one admin user in the current role system,
+        retain only assigned_roles. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review role definitions and group-derived privileges separately.
+      trigger: Review monthly and after role, ownership or store changes.
+      failure: The complete observation differs from the approved assigned_roles for this subject.
+      unknown: Partial migration, legacy access or unknown role identity prevents a reliable comparison. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-shopify-2-1-assigned-roles
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The merchant admin associates users, roles and applicable stores.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://help.shopify.com/en/manual/your-account/users/manage-users
+      configuration: From the store assignments attached to one selected staff role assignment, retain only assigned_stores.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Combine overlapping roles and group assignments to review effective store access.
+      trigger: Review monthly and after role, ownership or store changes.
+      failure: The complete observation differs from the approved assigned_stores for this subject.
+      unknown: A single assignment cannot establish organization-wide effective permissions. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-shopify-2-2-assigned-stores
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: This field reports ownership of the selected store only.
+    d3fend: []
+    monitoring:
+      source: https://shopify.dev/docs/api/admin-graphql/latest/objects/StaffMember
+      configuration: From one complete StaffMember.isShopOwner observation bound to its store and selected staff member,
+        retain only is_shop_owner. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Inspect the one organization owner, each store owner and high-trust administrator roles independently.
+      trigger: Review monthly and after role, ownership or store changes.
+      failure: The complete observation differs from the approved is_shop_owner for this subject.
+      unknown: A false store-owner value does not rule out organization administration. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-shopify-2-3-is-shop-owner
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Group membership can confer additional roles alongside direct user assignments.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.shopify.com/en/manual/your-account/users/groups
+      configuration: From the complete role list assigned to one eligible merchant user group, retain only group_roles.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review both individual grants and effective group membership after transfer or removal.
+      trigger: Review monthly and after role, ownership or store changes.
+      failure: The complete observation differs from the approved group_roles for this subject.
+      unknown: A clean group record cannot establish the absence of direct privileges. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-shopify-2-4-group-roles
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Granted scopes identify permissions for one installation independently of requested app configuration.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://shopify.dev/docs/api/admin-graphql/latest/objects/AppInstallation
+      configuration: From the complete accessScopes handles for one authorized AppInstallation, projected to case-local
+        scope aliases, retain only granted_scopes. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile protected customer data approval, token class and approved purpose separately without
+        reading customer data.
+      trigger: Review after installation, authorization or scope change and monthly.
+      failure: The complete observation differs from the approved granted_scopes for this subject.
+      unknown: An installation grant cannot attest all delegated tokens or appropriate use of a permission. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-shopify-3-1-granted-scopes
+  '3.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Shopify supplies TLS for admin and store connections. Its online-store hCaptcha settings cover named forms;
+      fraud analysis has separate eligibility.
+    d3fend: []
+    monitoring:
+      source: https://help.shopify.com/en/manual/privacy-and-security/account-security/tls
+      configuration: The owner reviews the merchant's documented storefront domain TLS status and existing checkout
+        risk review metadata against the signed-off case scope.
+      functional: Review domain provisioning, applicable fraud features and actual scope of bot protection independently.
+      trigger: Review on storefront domain or checkout changes and quarterly.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the merchant's documented
+        storefront domain TLS status and existing checkout risk review metadata.
+      unknown: No merchant checkout-wide reCAPTCHA or fraud enablement signal was confirmed. Customer and order data
+        are excluded.
+      status: gap
+guide_gaps:
+- SCIM cannot remove organization or store owners before ownership transfers. No numbered control separately reconciles
+  this departure exception. https://help.shopify.com/en/manual/your-account/users/security/advanced-security-features/scim

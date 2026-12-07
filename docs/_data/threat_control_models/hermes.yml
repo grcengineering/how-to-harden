@@ -1,0 +1,303 @@
+scope: Nous Research Hermes Agent, scoped to the guide's v0.23.1 candidate and a single-tenant deployment. The CLI,
+  gateway, protected managed scope and host OS are separate evidence sources.
+caveats:
+- Pinned leaves constrain explicitly managed settings on a matching deployment. They cannot confine host code or establish
+  runtime isolation. Never collect environment values, session contents or credential files.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Unapproved operator or loaded component
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Managed policy and host identity
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Host filesystem and process authority
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Gateway admission and tool approval
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Local credentials and privileged work
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Redaction and local state handling
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Session and recovery material
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Installed agent
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Inbound request or installed extension
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Agent output or diagnostic
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: The agent inherits more host authority than intended
+    impact: An unreviewed release or a missing policy layer can expose host resources.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings: []
+  t2:
+    title: A request reaches tools with excessive authority
+    impact: An overly broad admission or tool grant may expose protected resources.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Sensitive records remain exposed
+    impact: Overbroad evidence retention can disclose workspace material.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A version comparison identifies a client outside the reviewed release.
+    d3fend: []
+    monitoring:
+      source: https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.1
+      configuration: From the installed NousResearch Hermes Agent CLI version for the approved package origin, retain
+        only version. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Independently reconcile the running gateway binary and its deployment identity.
+      trigger: Review on deployment and after each binary, launcher or policy change.
+      failure: The complete observation differs from the approved version for this subject.
+      unknown: An unverified origin or model-family label is unknown. A matching CLI does not identify a running gateway.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-hermes-1-1-version
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: An explicit pinned leaf takes precedence for that key.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://hermes-agent.nousresearch.com/docs/user-guide/managed-scope
+      configuration: From the managed source header and complete pinned key names from a retained Hermes configuration
+        inspection, aliased without values, retain only pinned_keys. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Check that the launch environment selects the intended protected directory and that the parsed values
+        match owner policy.
+      trigger: Review on deployment and after each binary, launcher or policy change.
+      failure: The complete observation differs from the approved pinned_keys for this subject.
+      unknown: A candidate file or unverified owner does not establish a loaded managed layer. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-hermes-1-2-pinned-keys
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The OS boundary constrains processes beyond terminal-tool execution.
+    d3fend: []
+    monitoring:
+      source: https://github.com/NousResearch/hermes-agent/blob/v0.23.1/SECURITY.md
+      configuration: The owner reviews the OS owner's whole-agent isolation definition and process placement for the
+        approved deployment against the signed-off case scope.
+      functional: Review independent host placement and mount evidence for the agent and its child components.
+      trigger: Review on deployment and after each binary, launcher or policy change.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the OS owner's whole-agent
+        isolation definition and process placement for the approved deployment.
+      unknown: A Docker terminal backend alone supplies no whole-agent isolation result.
+      status: gap
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Loopback binding limits direct network exposure of the API listener.
+    d3fend: []
+    monitoring:
+      source: https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server
+      configuration: From the deployed API server host setting classified as an explicit loopback or non-loopback
+        binding, retain only loopback_bind. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Verify retained listener, API authentication and gateway sender authorization evidence separately.
+      trigger: Review at gateway enrollment, extension changes and weekly.
+      failure: The complete observation differs from the approved loopback_bind for this subject.
+      unknown: Missing bind information or an unknown reverse proxy is unresolved. No key is read. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-hermes-2-2-loopback-bind
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Minimizing explicit forwarding reduces credential exposure in subprocesses.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://hermes-agent.nousresearch.com/docs/user-guide/security
+      configuration: From the explicit terminal.env_passthrough and terminal.credential_files lists with complete
+        entries mapped to case aliases, retain only passthrough_names, credential_file_grants. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review Docker forwarding, skill-declared requirements and effective child-process access separately.
+      trigger: Review at gateway enrollment, extension changes and weekly.
+      failure: The complete observation differs from the approved passthrough_names, credential_file_grants for this
+        subject.
+      unknown: Empty explicit lists cannot establish an empty effective environment. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-hermes-3-1-passthrough-names-credential-file-grants
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Reviewing executable inputs limits which components may inherit host authority.
+    d3fend: []
+    monitoring:
+      source: https://hermes-agent.nousresearch.com/docs/user-guide/features/plugins
+      configuration: The owner reviews the administrator's plugin manifest, reviewed code revisions, MCP definitions
+        and scheduled-job inventory against the signed-off case scope.
+      functional: Reconcile loaded components and job ownership with the reviewed revisions and triggers.
+      trigger: Review at gateway enrollment, extension changes and weekly.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the administrator's plugin
+        manifest, reviewed code revisions, MCP definitions and scheduled-job inventory.
+      unknown: A plugin name cannot attest to executed code, hook behavior or persistent jobs.
+      status: gap
+  '4.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Explicit headless denial limits execution when a flagged command needs approval.
+    d3fend: []
+    monitoring:
+      source: https://hermes-agent.nousresearch.com/docs/user-guide/security
+      configuration: From the effective approvals.cron_mode and approvals.unattended_mode for the approved Hermes
+        profile, retain only cron_mode, unattended_mode. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review interactive manual mode, single-query policy and the covered backend's retained decisions.
+      trigger: Review at gateway enrollment, extension changes and weekly.
+      failure: The complete observation differs from the approved cron_mode, unattended_mode for this subject.
+      unknown: An unsupported backend or missing setting is unknown. These modes do not cover every tool call. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-hermes-4-1-cron-mode-unattended-mode
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Enabling heuristic masking reduces accidental disclosure in covered output.
+    d3fend: []
+    monitoring:
+      source: https://hermes-agent.nousresearch.com/docs/guides/secure-hermes-on-a-work-machine
+      configuration: From the security.redact_secrets setting for one approved Hermes work profile, retain only redact_secrets.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: The owner reviews redaction coverage and checkpoint access/retention without submitting records
+        here.
+      trigger: Review on configuration change and during monthly recovery review.
+      failure: The complete observation differs from the approved redact_secrets for this subject.
+      unknown: The setting cannot show secrets were absent from past output or stored state. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-hermes-4-2-redact-secrets
+  '5.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: detects
+    basis: Checking both records can reveal a malformed managed file that was ignored.
+    d3fend: []
+    monitoring:
+      source: https://hermes-agent.nousresearch.com/docs/user-guide/managed-scope
+      configuration: The owner reviews the reconciled protected candidate and managed source reported after the intended
+        restart against the signed-off case scope.
+      functional: Review the pinned values and any startup warnings against the independently approved deployment.
+      trigger: Review on deployment and after each binary, launcher or policy change.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the reconciled protected candidate
+        and managed source reported after the intended restart.
+      unknown: The existing candidate-file check cannot establish the running agent loaded the complete intended policy.
+      status: gap
+  '5.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Restricting diagnostics and reconciling recovery evidence reduces residual disclosure.
+    d3fend: []
+    monitoring:
+      source: https://hermes-agent.nousresearch.com/docs/user-guide/cli
+      configuration: The owner reviews the deployment owner's bounded CLI diagnostic and separately approved recovery
+        record against the signed-off case scope.
+      functional: Verify prior incident closure and credential retirement against the responsible owners' evidence.
+      trigger: Review on configuration change and during monthly recovery review.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the deployment owner's bounded
+        CLI diagnostic and separately approved recovery record.
+      unknown: Exit status alone cannot establish containment and raw diagnostics are outside scope.
+      status: gap
+guide_gaps:
+- The private-URL access exception deserves separate review for individual URL-capable tools and browser overrides.
+  https://hermes-agent.nousresearch.com/docs/user-guide/security

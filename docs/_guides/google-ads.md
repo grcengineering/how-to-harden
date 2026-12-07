@@ -6,9 +6,9 @@ slug: "google-ads"
 tier: "3"
 category: "Marketing"
 description: "Harden Google Ads account access, manager ownership and sign-in mandates."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -62,6 +62,10 @@ Require approved authentication strength and restrict domains for new invitation
 2. In the manager account open Admin → Access and security → Security. Review Authentication, the effective date and account scope. Review Allowed domains and confirm the intended ownership population.
 
 **Automation:** No current public API setting read or write for the mandates is asserted.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="google-ads" section="1.1" %}
 
 #### Validation & Testing
 
@@ -139,6 +143,10 @@ Review unexpected account changes and govern the integrations that maintain Ads 
 
 **Automation:** No campaign, access or integration settings are modified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="google-ads" section="2.1" %}
+
 #### Validation & Testing
 
 Confirm an approved benign change appears with the expected identity and confirm integrations retain only necessary authorization.
@@ -160,5 +168,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Review account changes and limit integration authority | AU-6, IA-5 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.1, 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

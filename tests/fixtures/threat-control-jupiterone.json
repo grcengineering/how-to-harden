@@ -1,0 +1,111 @@
+{
+  "monitor-jupiterone-1-1-local-mfa-required": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Security and Access setting Require MFA for non-SSO users in one account",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "local_mfa_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Security and Access setting Require MFA for non-SSO users in one account",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "local_mfa_required": true
+      },
+      "sign_in_route": "non-SSO"
+    },
+    "mismatches": {
+      "local_mfa_required": false
+    }
+  },
+  "monitor-jupiterone-1-2-source-ranges": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete IP allowlist in the selected workspace with each normalized network mapped one-to-one to a case alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "source_ranges": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete IP allowlist in the selected workspace with each normalized network mapped one-to-one to a case alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "source_ranges": [
+          "scopeA"
+        ]
+      },
+      "network_aliases_resolved": true
+    },
+    "mismatches": {
+      "source_ranges": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-jupiterone-2-2-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The deduplicated event count for the approved workspace audit stream and closed reporting window in existing destination evidence",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The deduplicated event count for the approved workspace audit stream and closed reporting window in existing destination evidence",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "stream": "audit-events",
+      "destination_scope_bound": true
+    },
+    "mismatches": {
+      "count": 2
+    }
+  }
+}

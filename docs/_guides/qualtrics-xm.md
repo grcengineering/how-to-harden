@@ -6,9 +6,9 @@ slug: "qualtrics-xm"
 tier: "2"
 category: "Data"
 description: "Limit Qualtrics sign-in and proxy access, minimize brand administration and inspect user evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -57,6 +57,10 @@ Source: [Qualtrics XM documentation](https://www.qualtrics.com/support/survey-pl
 
 **Automation:** No public write operation for this exact brand login policy was verified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="qualtrics-xm" section="1.1" %}
+
 #### Validation & Testing
 
 Use fresh sessions for native and federated users. Verify the expected factor and recovery path separately. Qualtrics says participant user types are not covered by the native 2FA rule.
@@ -84,6 +88,10 @@ In **Admin → Security**, inspect **Allow Proxy Logins** and deselect it where 
 Source: [Qualtrics XM documentation](https://www.qualtrics.com/support/survey-platform/sp-administration/security-tab/) (checked 2026-11-27).
 
 **Automation:** No supported API setter for this proxy policy was verified.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="qualtrics-xm" section="1.2" %}
 
 #### Validation & Testing
 
@@ -142,4 +150,5 @@ These relationships support the named control objectives. They are not certifica
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-07 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer controls and a read-only evidence pack; no live tenant validation. |

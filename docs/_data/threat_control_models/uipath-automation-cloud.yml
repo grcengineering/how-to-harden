@@ -1,0 +1,142 @@
+scope: UiPath Automation Cloud organization identity, trusted network access and Unified Audit.
+caveats:
+- Organization federation governs human sign-in. Robot roles, external applications, service entitlements and audit-source
+  onboarding have separate evidence.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Workforce member or automation principal
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Organization federation and network boundary
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Automation administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Unified organization audit
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Review evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Human or application identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Administrative action
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: An identity outside the approved boundary reaches automation resources
+    impact: Automation resources can remain reachable from an unapproved principal or network.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An administrative change escapes review
+    impact: An incomplete source or collection window can hide a change.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Federation routes eligible human sign-ins to the configured provider.
+    d3fend: []
+    monitoring:
+      source: https://docs.uipath.com/automation-cloud/automation-cloud/latest/admin-guide/configuring-the-saml-integration
+      configuration: From the organization's configured SAML identity provider alias from the admin's federation settings,
+        retain only saml_provider_alias. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review provider sign-in decisions and the distinct roles of robot accounts and external applications.
+      trigger: Review monthly and on IdP, robot-role or network changes.
+      failure: The complete observation differs from the approved saml_provider_alias for this subject.
+      unknown: A provider match cannot establish effective human MFA or robot access. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-uipath-automation-cloud-1-1-saml-provider-alias
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A trusted-range policy limits the networks from which applicable organization services can be reached.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://docs.uipath.com/automation-cloud/automation-cloud/latest/admin-guide/restricting-access-by-ip
+      configuration: From the complete approved case-local CIDR aliases in one eligible organization's enabled IP
+        restriction, retain only trusted_ranges. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile exception types, robot and API coverage and existing access decisions independently.
+      trigger: Review monthly and on IdP, robot-role or network changes.
+      failure: The complete observation differs from the approved trusted_ranges for this subject.
+      unknown: An inactive restriction or unresolved proxy egress makes a configured range list insufficient. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-uipath-automation-cloud-1-2-trusted-ranges
+  '1.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: The API supports queries of events in the organization Unified Audit service.
+    d3fend: []
+    monitoring:
+      source: https://docs.uipath.com/automation-cloud/automation-cloud/latest/api-guide/audit-logs
+      configuration: From the complete count for one onboarded source and event type in an authorized closed organization-audit
+        window, retain only count. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile known changes and downstream retention against the original event source.
+      trigger: Review weekly and on audit-source onboarding or delivery changes.
+      failure: The complete observation differs from the approved count for this subject.
+      unknown: A capped sample or a non-onboarded service cannot support a complete count. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-uipath-automation-cloud-1-3-audit-window-count
+guide_gaps:
+- UiPath retains configured trusted ranges when Allow all IPs is selected. No separate numbered control reconciles
+  dormant entries before restrictions are re-enabled. https://docs.uipath.com/automation-cloud/automation-cloud/latest/admin-guide/restricting-access-by-ip

@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "1"
 category: "Productivity"
 description: "Platform-wide security hardening for Google Workspace — the Common Controls hub (authentication, OAuth, DLP engine, audit logging) shared by the Gmail, Google Drive, and Google Chat product guides."
-version: "0.5.0"
+version: "0.5.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-12"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -347,6 +347,10 @@ Multi-party approvals (MPA) require a second Super Admin to approve a sensitive 
 
 **Time to Complete:** ~30 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="google-workspace" section="1.4" %}
+
 #### Validation & Testing
 **How to verify the control is working:**
 1. As Super Admin A, attempt a gated change — for example, modifying 2SV enforcement on a test organizational unit
@@ -546,6 +550,10 @@ If you are working from an older checklist or a prior version of this guide that
 
 **Time to Complete:** ~45 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="google-workspace" section="3.2" %}
+
 #### Validation & Testing
 **How to verify the control is working:**
 1. Confirm the **Less secure apps** page returns no result in Admin Console search — this is the expected post-deprecation state
@@ -729,6 +737,10 @@ The AI control center is the single Admin Console surface for governing how Gemi
 2. Set a recurring review to catch newly enabled AI features and newly granted agents
 
 **Time to Complete:** ~1.5 hours
+
+#### Code Implementation
+
+{% include pack-code.html vendor="google-workspace" section="4.3" %}
 
 #### Validation & Testing
 **How to verify the control is working:**
@@ -993,6 +1005,7 @@ CISA publishes Secure Configuration Baselines for Google Workspace and ships [Sc
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.5.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.4, 3.2, 4.3. | Codex |
 | 2026-11-12 | 0.5.0 | ai-drafted | Added 3.3 browser-extension lifecycle controls after Pluto research reconciliation; separate installation, permissions, sensitive-host access and reporting. No live validation claimed. | Jai |
 | 2026-08-08 | 0.4.1 | ai-drafted | Cheat-sheet cell repair: added missing Attack Prevented line(s) to §1.3, §5.1 (no content-facts changed) | Claude Code (Fable 5) |
 | 2026-08-03 | 0.4.0 | ai-drafted | Currency pass. Rewrote §3.2 — Less Secure Apps was fully removed by Google on 2025-05-01 and the Admin Console page no longer exists, so the control is now "Retire Legacy App Access (Less Secure Apps & App Passwords)" covering residual app-password auditing and OAuth governance. Added §1.4 multi-party approvals for sensitive admin actions (2SV changes, account recovery, domain-wide delegation, Vault export creation) and §4.3 AI control center for Gemini and agent access governance (GA May 2026, Enterprise Standard/Plus). Migrated 9 `support.google.com/a` citations to `knowledge.workspace.google.com`. Labeled the CIS mapping as Foundations Benchmark v1.3.0 with a note that IDs shift between releases, and added a CISA SCuBA / ScubaGoggles baseline mapping table. | Claude Code (Sonnet 5) |

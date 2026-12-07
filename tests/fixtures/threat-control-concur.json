@@ -1,0 +1,420 @@
+{
+  "monitor-concur-1-1-sso-mode": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "SSO Required",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Concur SSO Setting / selected company",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "SSO Setting": "SSO Required"
+          }
+        ]
+      },
+      "artifact": "Concur SSO Setting / selected company",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "SSO Setting"
+    ],
+    "fail": "SSO Optional"
+  },
+  "monitor-concur-1-3-explicit-idle-minutes": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 15,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Company settings / explicit Session Idle Time",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Session Idle Time": 15
+          }
+        ]
+      },
+      "artifact": "Company settings / explicit Session Idle Time",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Session Idle Time"
+    ],
+    "fail": 60
+  },
+  "monitor-concur-1-5-qr-sign-in": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Company mobile sign-in / effective setting",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "QR sign-in enabled": false
+          }
+        ]
+      },
+      "artifact": "Company mobile sign-in / effective setting",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "QR sign-in enabled"
+    ],
+    "fail": true
+  },
+  "monitor-concur-2-1-expense-roles": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "Expense User"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "User Permissions / Expense tab",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "roles": [
+              "Expense User"
+            ],
+            "user alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "User Permissions / Expense tab",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "roles"
+    ],
+    "fail": [
+      "Expense Processor"
+    ]
+  },
+  "monitor-concur-2-3-delegate-approval": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Standard Expense Delegates / one assignment",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Can Approve": false,
+            "delegate alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Standard Expense Delegates / one assignment",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Can Approve"
+    ],
+    "fail": true
+  },
+  "monitor-concur-2-4-target-activation": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Identity v4 / selected target user",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "active": false,
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Identity v4 / selected target user",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "active"
+    ],
+    "fail": true
+  },
+  "monitor-concur-3-1-rule-exception-level": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 6,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Professional Expense / assigned rule exception",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "exception level": 6,
+            "rule alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Professional Expense / assigned rule exception",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "exception level"
+    ],
+    "fail": 1
+  },
+  "monitor-concur-3-2-workflow-step-order": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "submission",
+        "review",
+        "terminal"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Expense Professional / complete steps in the selected workflow",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "ordered step aliases": [
+              "submission",
+              "review",
+              "terminal"
+            ],
+            "workflow alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Expense Professional / complete steps in the selected workflow",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "ordered step aliases"
+    ],
+    "fail": [
+      "submission",
+      "terminal",
+      "review"
+    ]
+  },
+  "monitor-concur-3-3-line-item-requirement": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Standard Expense / selected type, amount band and method",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "line item receipt required": true
+          }
+        ]
+      },
+      "artifact": "Standard Expense / selected type, amount band and method",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "line item receipt required"
+    ],
+    "fail": false
+  },
+  "monitor-concur-4-1-workflow-step-assignee": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "approver-a",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Workflow Cycle Times Details / selected report and step",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Employee Assigned to Step": "approver-a",
+            "step alias": "object-example",
+            "Step Action Date/Time": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "Workflow Cycle Times Details / selected report and step",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Employee Assigned to Step"
+    ],
+    "fail": "approver-b"
+  },
+  "monitor-concur-5-2-app-scope-set": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "receipts.read"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Scoped registration / complete approved API scope names",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "scopes": [
+              "receipts.read"
+            ],
+            "app alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Scoped registration / complete approved API scope names",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "scopes"
+    ],
+    "fail": [
+      "receipts.read",
+      "receipts.writeonly"
+    ]
+  }
+}

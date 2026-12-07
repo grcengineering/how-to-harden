@@ -1,0 +1,43 @@
+{
+  "monitor-gainsight-1-2-super-admin": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "User Management fetch / selected active CS user",
+      "parent": "parent-example",
+      "qualifiers": {
+        "IsActiveUser": true
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "IsActiveUser": true,
+            "IsSuperAdmin": false,
+            "Gsid": "object-example"
+          }
+        ]
+      },
+      "artifact": "User Management fetch / selected active CS user",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "IsSuperAdmin"
+    ],
+    "fail": true
+  }
+}

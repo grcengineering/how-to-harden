@@ -1,0 +1,118 @@
+{
+  "monitor-salesforce-marketing-cloud-1-1-login-allowlist-mode": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Log Violations and Deny Access",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Engagement Security Settings / effective login IP allowlist mode",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "mode": "Log Violations and Deny Access"
+          }
+        ]
+      },
+      "artifact": "Engagement Security Settings / effective login IP allowlist mode",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "mode"
+    ],
+    "fail": "Log Allowlist Violations"
+  },
+  "monitor-salesforce-marketing-cloud-1-2-granted-scopes": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "tracking_events_read"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Engagement server-to-server / minimized granted scope names",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "scope": [
+              "tracking_events_read"
+            ]
+          }
+        ]
+      },
+      "artifact": "Engagement server-to-server / minimized granted scope names",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "scope"
+    ],
+    "fail": [
+      "tracking_events_read",
+      "email_read"
+    ]
+  },
+  "monitor-salesforce-marketing-cloud-1-3-audit-collection": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Engagement Security Settings / Audit Trail",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Enable Audit Trail Data Collection": true
+          }
+        ]
+      },
+      "artifact": "Engagement Security Settings / Audit Trail",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Enable Audit Trail Data Collection"
+    ],
+    "fail": false
+  }
+}

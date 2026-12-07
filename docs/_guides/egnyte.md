@@ -6,9 +6,9 @@ slug: "egnyte"
 tier: "3"
 category: "Productivity"
 description: "Harden Egnyte user authentication, external file sharing and audit streams."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -102,6 +102,10 @@ Use named recipients and bounded link expiration; restrict sensitive folders at 
 
 **Automation:** No domain-wide share-policy write pack is asserted. Link APIs and CLI commands are not proof of the site setting.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="egnyte" section="1.2" %}
+
 #### Validation & Testing
 
 With benign test content, confirm an intended recipient can access while an unrelated browser session cannot. Inventory active legacy links and record approved exceptions.
@@ -168,5 +172,7 @@ These mappings support control design; they are not evidence of certification or
 - [Links dashboard](https://helpdesk.egnyte.com/hc/en-us/articles/115000040772-Managing-Share-Links)
 
 ## Changelog
+
+- **0.1.1 (2026-12-05):** Link offline monitoring checks for 1.2.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

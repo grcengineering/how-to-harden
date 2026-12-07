@@ -1,0 +1,123 @@
+{
+  "monitor-google-ads-1-1-owned-mandate": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Google Ads effective security mandate for an administratively owned account",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "authentication": "2-Step Verification",
+        "domains": [
+          "approvedA"
+        ]
+      },
+      "account_relationship": "administratively-owned"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Google Ads effective security mandate for an administratively owned account",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "authentication": "2-Step Verification",
+        "domains": [
+          "approvedA"
+        ]
+      },
+      "account_relationship": "administratively-owned",
+      "effective_at": "2026-12-06T01:00:00Z"
+    },
+    "mismatches": {
+      "authentication": "Advanced Protection",
+      "domains": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-google-ads-1-2-confirmed-access": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Google Ads complete customer_user_access result",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "grants": [
+          "approvedA"
+        ]
+      },
+      "access_kind": "confirmed-direct-user"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Google Ads complete customer_user_access result",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "grants": [
+          "approvedA"
+        ]
+      },
+      "access_kind": "confirmed-direct-user",
+      "http_status": 200
+    },
+    "mismatches": {
+      "grants": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-google-ads-2-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Google Ads settled ChangeEvent count for one covered resource class",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Google Ads settled ChangeEvent count for one covered resource class",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "http_status": 200,
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "query_limit": 10000,
+      "returned_rows": 2
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

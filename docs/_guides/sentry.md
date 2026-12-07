@@ -6,9 +6,9 @@ slug: "sentry"
 tier: "2"
 category: "DevOps"
 description: "Application monitoring platform hardening for Sentry including SAML SSO, team access, data scrubbing, and integration security"
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -100,6 +100,10 @@ Configure SAML SSO to centralize authentication for Sentry users.
 
 **Time to Complete:** ~1-2 hours
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sentry" section="1.1" %}
+
 ---
 
 ### 1.2 Enforce Two-Factor Authentication
@@ -151,6 +155,10 @@ Source: [Two-Factor Authentication](https://docs.sentry.io/organization/authenti
 3. Enable **Require Two-Factor Authentication**
 4. Track removed members and reinstate them as they enroll — the reinstatement window is three months
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sentry" section="1.2" %}
+
 ---
 
 ## 2. Access Controls
@@ -192,6 +200,10 @@ Implement least privilege using Sentry teams.
 2. Assign minimum necessary role
 3. Regular access reviews
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sentry" section="2.1" %}
+
 ---
 
 ### 2.2 Configure Project Access
@@ -226,6 +238,10 @@ Control access to specific projects.
 1. Set team-level permissions
 2. Restrict sensitive projects
 3. Audit project access
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sentry" section="2.2" %}
 
 ---
 
@@ -375,6 +391,10 @@ Scrub sensitive data from error reports.
 
 **Scrubbing has sibling surfaces that are easy to forget:** event **attachments** (crash dumps, screenshots, logs) and **Session Replay** each have their own privacy configuration. Scrubbing event bodies while shipping unredacted attachments or replays leaves the same data exposed by a different path. ([Scrubbing sensitive data](https://docs.sentry.io/security-legal-pii/scrubbing/))
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sentry" section="3.1" %}
+
 ---
 
 ### 3.2 Configure DSN Security
@@ -448,6 +468,10 @@ Filter events by IP address.
 1. Configure IP filters for projects
 2. Filter internal networks
 3. Document filtering rules
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sentry" section="3.3" %}
 
 ---
 
@@ -536,6 +560,10 @@ Enable and monitor audit logs.
 3. DSN modifications
 4. Data access events
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sentry" section="4.1" %}
+
 ---
 
 ## 5. Compliance Quick Reference
@@ -591,6 +619,7 @@ Enable and monitor audit logs.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1, 2.2, 3.1, 3.3, 4.1. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Added api Code Packs for §2.3 (member-role inventory, owner-ceiling check, and stale-invite audit via the org members endpoint) and §3.2 (client-key rate-limit audit, rate-limit enforcement, and compromised-key deactivation via the project keys endpoints), verified against docs.sentry.io API references; no pack for §4.1 because the current Sentry API docs expose no audit-log endpoint | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: rewrote 1.2 as an either/or after confirming Require 2FA is unavailable with SSO, with the correct Organization Settings path, Owner requirement, and the member-removal blast radius; added 2.4 organization auth tokens and 3.4 Relay; added Advanced Data Scrubbing (methods, data types, source selectors, and its precedence over Safe Fields) plus attachment and Session Replay privacy pointers to 3.1; documented SAML2 provider list, Google/GitHub SSO on Trial/Team, and the member-on-all-teams and two-week-session defaults in 1.1; corrected two retired documentation paths and removed the Trust Center and security marketing links | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

@@ -1,0 +1,95 @@
+scope: "Local ClickUp sign-in, shared attachments, app authorization and Workspace audit history."
+caveats:
+  - "The OAuth workspace list describes the reviewed authorization. Business Plus and Enterprise have additional workspace security settings. The Enterprise audit endpoint documents filters but leaves the successful response schema unspecified. Review existing audit evidence manually."
+  - "The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration and independent outcome. A pack verdict covers only its named capture."
+zones: ["Caller","Workspace","Content"]
+nodes:
+  actor: {label: "Outside approval", kind: actor, zone: "Caller"}
+  login: {label: "Local sign-in", kind: entry, zone: "Workspace"}
+  member: {label: "Workspace member", kind: identity, zone: "Workspace"}
+  link: {label: "Public sharing", kind: boundary, zone: "Workspace"}
+  app: {label: "Authorized app", kind: service, zone: "Workspace"}
+  task: {label: "Task content", kind: asset, zone: "Content"}
+edges:
+  actor-login: ["actor","login"]
+  login-member: ["login","member"]
+  member-task: ["member","task"]
+  actor-link: ["actor","link"]
+  link-task: ["link","task"]
+  actor-app: ["actor","app"]
+  app-task: ["app","task"]
+threats:
+  t1:
+    title: "Local session outside factor policy"
+    impact: "A member identity can reach task data without the required second factor."
+    target: task
+    path: ["actor-login","login-member","member-task"]
+    mappings: ["T1078.004"]
+  t2:
+    title: "Unapproved public audience"
+    impact: "A public task or attachment can remain accessible beyond its approved audience."
+    target: task
+    path: ["actor-link","link-task"]
+    mappings: ["T1213"]
+  t3:
+    title: "Application sees unintended Workspaces"
+    impact: "A delegated application can reach tasks in a Workspace outside its approved assignment."
+    target: task
+    path: ["actor-app","app-task"]
+    mappings: ["T1550.001"]
+controls:
+  '1.1':
+    at: [login]
+    coverage: {t1: limits}
+    basis: "A Workspace requirement can constrain local member authentication on entitled plans."
+    d3fend: ["D3-MFA"]
+    monitoring:
+      source: https://help.clickup.com/hc/en-us/articles/6327741965591-Activate-and-manage-two-factor-authentication
+      configuration: "Review Workspace 2FA enforcement and which users sign in locally versus through an external IdP."
+      functional: "Match a prior local sign-in or enrollment to the factor requirement effective for that identity."
+      trigger: "On member, login-route or enforcement changes."
+      failure: "A local member covered by the requirement retains an unapproved single-factor route."
+      unknown: "SSO outcomes and a personal enrollment setting do not demonstrate Workspace enforcement."
+      status: gap
+  '2.1':
+    at: [link]
+    coverage: {t2: limits}
+    basis: "Disabling creation of new public links and requiring authenticated access to attachments govern separate disclosure paths."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://help.clickup.com/hc/en-us/articles/6309213140375-Configure-advanced-Workspace-security-permissions
+      configuration: "Record new-link and private attachment settings alongside the inventory of existing shares."
+      functional: "Match a dated share or attachment-access decision with its audience and the policy then in force."
+      trigger: "On sharing or attachment-setting changes and at release expiry."
+      failure: "A protected attachment or existing link remains public without current approval."
+      unknown: "Blocking new links cannot establish withdrawal of existing links or copies."
+      status: gap
+  '3.1':
+    at: [app]
+    coverage: {t3: detects}
+    basis: "The authorized Workspaces response identifies which Workspaces the selected authorization can see."
+    d3fend: []
+    monitoring:
+      source: https://developer.clickup.com/reference/getauthorizedteams
+      configuration: "Compare the complete authorized Workspace ID set with the app owner's independently approved IDs for this authorization."
+      functional: "Review an existing integration task outcome in its intended Workspace. The ID set does not establish item permissions."
+      trigger: "On OAuth grant, app ownership or Workspace membership changes."
+      failure: "The captured Workspace set differs from the approved nonempty set."
+      unknown: "Personal-token captures cannot attest an OAuth app's grant. Empty, incomplete or unbound responses are inconclusive."
+      status: pack
+      technique: monitor-clickup-3-1-authorized-workspaces
+  '3.2':
+    at: [member]
+    coverage: {t1: detects}
+    basis: "Workspace audit logs support investigation of recorded security events available on the Enterprise plan."
+    d3fend: []
+    monitoring:
+      source: https://help.clickup.com/hc/en-us/articles/21929900448535-Workspace-audit-logs
+      configuration: "Record Workspace, accessible event categories, reviewer permissions and retained interval."
+      functional: "Match a known member security change to its dated Workspace audit event and review disposition."
+      trigger: "On security policy or audit retention changes and each log review."
+      failure: "A known supported event is missing after a complete review of the retained interval."
+      unknown: "No qualifying activity, inaccessible categories or expired records prevent an absence finding."
+      status: gap
+guide_gaps:
+  - "Blocking new public links leaves existing shares to reconcile separately. The guide has no separately numbered link-expiry review."

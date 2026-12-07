@@ -1,0 +1,149 @@
+scope: Celonis Platform cloud team, SCIM identity provisioning, application OAuth grants and Platform Usage Audit
+  Log API v2. Team/realm, OAuth scopes and application permissions must be bound to the same review.
+caveats:
+- The OAuth access scope and the application's permission assignment govern different layers. A sample that returns
+  one page cannot establish all expected events, login history or continued collection.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Unapproved team identity or application client
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Team-specific SCIM mapping
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Celonis team roles
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Client scopes and team audit authorization
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Celonis Platform team evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Provisioned user or group
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Application credential
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: A provisioned identity receives unintended team authority
+    impact: A valid cloud account can retain or inherit privileges beyond its approved lifecycle.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A client has excess authority or loses expected audit visibility
+    impact: An application access token with unnecessary grants can expose team resources. Missing audit evidence
+      can delay discovery.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1550.001
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Reviewing both settings can reveal unintended privileged group provisioning.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developer.celonis.com/celonis-apis/scim-api/configuring-scim-api
+      configuration: From the team's Enable SCIM setting and the intended group's resolved Celonis role from a paired
+        SCIM group observation, retain only scim_enabled, group_role. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile actual IdP assignments, group membership and individual deactivation with retained results.
+      trigger: Review after IdP, SCIM or group-role changes and weekly.
+      failure: The complete observation differs from the approved scim_enabled, group_role for this subject.
+      unknown: A candidate IdP mapping alone is unknown. Missing group-role data cannot be treated as proof of a particular
+        effective role. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-celonis-1-1-scim-enabled-group-role
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Requiring both audit.log:read alone and the corresponding permission narrows this dedicated client's intended
+      authority.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://developer.celonis.com/celonis-apis/connecting-to-celonis-platform
+      configuration: From the dedicated team audit OAuth client's public scope names and its Audit logs Use API permission,
+        retain only client_scopes, audit_use_api. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review other service permissions, credential custody and existing authorization decisions independently.
+      trigger: Review on OAuth client or permission changes and daily for audit coverage.
+      failure: The complete observation differs from the approved client_scopes, audit_use_api for this subject.
+      unknown: A scope alone cannot establish application permissions. A baseline for a multipurpose client is outside
+        this audit-only check. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-celonis-2-1-client-scopes-audit-use-api
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Comparison with independently expected activity can identify missing audit events for this team.
+    d3fend: []
+    monitoring:
+      source: https://developer.celonis.com/celonis-apis/audit-log-api/overview
+      configuration: From the team's v2 audit result for an approved event population in a closed time window, with
+        every cursor page accounted for, retain only count. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Check durable ingestion, review and separate login evidence independently.
+      trigger: Review on OAuth client or permission changes and daily for audit coverage.
+      failure: The complete observation differs from the approved count for this subject.
+      unknown: A successful sample or a nonterminal nextPageToken is unknown. Do not include event bodies or raw cursor
+        values. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-celonis-2-2-audit-window-count
+guide_gaps:
+- Team Login History is a separate Platform Usage API with its own scope and permission. The numbered audit-event
+  control does not cover monitoring that sign-in history. https://developer.celonis.com/celonis-apis/platform-usage-apis

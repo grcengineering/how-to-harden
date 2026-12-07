@@ -6,9 +6,9 @@ slug: "orca"
 tier: "2"
 category: "Security"
 description: "Cloud security platform hardening for Orca Security including SAML SSO, role-based access, and cloud account integration"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -285,6 +285,8 @@ Restrict where the Orca console can be reached from using the platform's trusted
 
 #### Code Implementation
 
+{% include pack-code.html vendor="orca" section="2.4" %}
+
 Orca's Terraform provider is the verified automation path for both halves of this control. The `orcasecurity_dynamic_trusted_ip_range` resource manages the platform's trusted IP range enforcement (`enabled` plus `org_id`). For access review, the provider exposes the `orcasecurity_rbac_roles` and `orcasecurity_rbac_users` data sources for reading current state, and the `orcasecurity_group_access`, `orcasecurity_user_access`, `orcasecurity_custom_role`, and `orcasecurity_business_unit` resources for declaring it — see the [provider documentation](https://github.com/orcasecurity/terraform-provider-orcasecurity/tree/master/docs). Managing these in Terraform makes every access grant a reviewable, version-controlled change rather than a console action.
 
 ---
@@ -412,6 +414,7 @@ Secure Orca API access.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.4. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Add 2.4 network restriction and automated access review; annotate the region-gated Knowledge Base link and add the public Terraform provider docs; drop the Trust Center from Official Documentation; fix the Terraform pack provider constraint (`~> 0.5` was unsatisfiable — provider ships 0.0.x only) and rewrite the 3.2 automation onto the current `orcasecurity_automation_v2` schema | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, RBAC, and integration security | Claude Code (Opus 4.5) |

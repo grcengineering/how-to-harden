@@ -1,0 +1,430 @@
+scope: SAP Concur sign-in, Expense administration, expense workflow evidence and application grants.
+caveats:
+- Professional workflow and Standard delegate or receipt evidence are explicitly scoped. Confirm region, product and
+  tenant applicability. Do not carry dated certificate schedules forward.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal outside approved travel and expense duties
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Tenant and identity-provider policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Expense session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Role and employee scope
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Expense administration
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Policy, receipt and workflow rules
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Reviewed report
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: OAuth application and scope boundary
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Travel or expense data
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Web or mobile sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Administrative or delegate assignment
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Expense report
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Application grant
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: An account uses an unintended authentication route
+    impact: Expense access can persist outside corporate sign-in controls.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An excessive assignment survives a personnel change
+    impact: A delegate or administrator can act outside approved duties.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: An expense advances without required evidence
+    impact: Exceptions or missing review may escape detection.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: An application retains broader data access than approved
+    impact: An integration can reach additional resources or operations.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings:
+    - T1550.001
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Required and optional SSO have different consequences for native logins.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://help.sap.com/docs/sap-concur/single-sign-on-setup-guide/faq?locale=en-US&state=PRODUCTION&version=2026_05
+      configuration: Identity owner compares the tenant SSO Setting with the approved mode and separately records exceptions.
+      functional: Match an existing covered sign-in with the actual identity route.
+      trigger: On SSO edits and monthly.
+      failure: SSO mode differs or an applicable account used an unauthorized local route.
+      unknown: A configured trust alone cannot prove required routing.
+      status: pack
+      technique: monitor-concur-1-1-sso-mode
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SAP requires its own second factor on native username/password sign-in. Federated users rely on their IdP.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://help.sap.com/docs/SAP_CONCUR/4215d4303173498f9d3d0e5a46385976/1b8cf3f86caf101489c4fc8cefb38ee1.html
+      configuration: Identity owner documents which populations can use native login and the applicable IdP factor policy.
+      functional: Reconcile a previous native or federated login with factor evidence from the responsible provider.
+      trigger: After recovery or route changes and monthly.
+      failure: A covered login shows a missing required factor.
+      unknown: No common per-login factor export was verified across both routes.
+      status: gap
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The documented Complete edition Session Idle Time applies to its covered population. Confirm applicability before comparing another edition.
+    d3fend: []
+    monitoring:
+      source: https://help.sap.com/docs/COMPLETE/3483c8abdb4a4176950eee0d672a7198/1b90d2346caf10149ab6dab15e5b7004.html?locale=en-US&state=PRODUCTION&version=2026_03
+      configuration: Platform owner compares the explicit idle interval in minutes with its approved value, distinguishing
+        default or disabled modes.
+      functional: Review a retained expiration for a known idle web session, including the applicable application and
+        IdP context.
+      trigger: After session changes and monthly.
+      failure: The selected explicit interval differs or a confirmed idle session exceeds policy.
+      unknown: A default, disabled or unknown population requires separate interpretation.
+      status: pack
+      technique: monitor-concur-1-3-explicit-idle-minutes
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Lockout and password policy apply to accounts that can still authenticate natively.
+    d3fend: []
+    monitoring:
+      source: https://help.sap.com/docs/concur-travel/concur-travel-professional-edition-administration-guides/password-administration
+      configuration: Platform owner records approved password and lockout settings for native users, including threshold
+        and reset behavior.
+      functional: Review a prior lockout decision without retaining usernames or authentication attempts.
+      trigger: After policy changes and monthly.
+      failure: A native policy setting or documented lockout decision contradicts approval.
+      unknown: Current field bounds and applicability to each edition were not independently verified; federated accounts
+        use separate policies.
+      status: gap
+  '1.5':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Mobile QR sign-in transfers an authenticated web context into the mobile route; an administrator may opt out.
+    d3fend: []
+    monitoring:
+      source: https://community.concur.com/t5/What-s-New-in-Product/Release-Highlights-and-Product-Tips-Your-Quarterly-Digest/ba-p/80243
+      configuration: Mobile administrator compares the company QR sign-in choice with the documented business decision.
+      functional: Use an existing mobile sign-in record and its originating session context, if available.
+      trigger: On mobile or sign-in policy changes and monthly.
+      failure: The enabled state differs or a prohibited mobile route remains in use.
+      unknown: The setting cannot establish which session authorized a particular mobile device.
+      status: pack
+      technique: monitor-concur-1-5-qr-sign-in
+  '1.6':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Current signing material keeps the selected SSO trust viable during rotation.
+    d3fend: []
+    monitoring:
+      source: https://community.concur.com/t5/Support-and-FAQs/How-Do-I-Renew-Update-My-SSO-Certificate/ba-p/18711
+      configuration: Identity owner inventories the selected IdP certificate, validity window, testing responsibility
+        and renewal case; review vendor service certificates separately.
+      functional: Match a historical post-renewal login to use of the intended replacement certificate.
+      trigger: Before certificate expiry and after metadata changes.
+      failure: A required renewal expired or the old trust remains unexpectedly active.
+      unknown: A public renewal notice cannot establish which certificate a specific tenant is using.
+      status: gap
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Expense roles and other Concur permission frameworks govern different functions.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.sap.com/docs/SAP_CONCUR/3211218d85314e1787f12994be30c457/5ff8f22119144e09967586991ef3fbc8.html
+      configuration: Permissions administrator compares the complete Expense-tab role set for an approved holder with
+        their duties.
+      functional: Review the holder's effective group restrictions and an existing action in that expense group.
+      trigger: After transfers and quarterly.
+      failure: Roles differ or the effective group extends beyond approval.
+      unknown: A single product tab cannot establish cross-product rights.
+      status: pack
+      technique: monitor-concur-2-1-expense-roles
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Privileged permissions should be traceable to approved assignments across relevant permission frameworks.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.sap.com/docs/SAP_CONCUR/3211218d85314e1787f12994be30c457/5ff8f22119144e09967586991ef3fbc8.html
+      configuration: Security reviewer reconciles applicable administration roles, users and permitted groups against
+        the approved privileged roster.
+      functional: Match a known privilege change to an independent approver and the effective administrator assignment.
+      trigger: After elevation or departure and monthly.
+      failure: A privilege is unexplained or an expired assignment remains.
+      unknown: One Expense role list cannot establish the full administrator population across modules.
+      status: gap
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Can Approve and Can Prepare authorize different actions on behalf of a principal.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.sap.com/docs/concur-expense/concur-expense-standard-edition-end-user-help/add-expense-delegate
+      configuration: Expense owner compares Can Approve for one Standard-edition delegate assignment to the specific
+        delegation approval.
+      functional: Review a historical delegated approval for its actor, principal and valid delegation interval.
+      trigger: At delegation changes and monthly.
+      failure: Can Approve differs or delegated activity exceeds the authorized period.
+      unknown: One capability does not establish eligibility, expiry or all delegate permissions.
+      status: pack
+      technique: monitor-concur-2-3-delegate-approval
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The target Identity v4 active flag describes one Concur user's current activation state.
+    d3fend: []
+    monitoring:
+      source: https://developer.concur.com/api-reference/profile/v4.identity.html
+      configuration: Provisioning owner compares active on a selected target identity with the authoritative departure
+        or reactivation case.
+      functional: Reconcile the provisioning job outcome and remaining grants with the target state after the approved
+        delay.
+      trigger: After each departure and during weekly reconciliation.
+      failure: The target state differs after the approved interval.
+      unknown: A single identity record cannot identify every missed change or prove session revocation.
+      status: pack
+      technique: monitor-concur-2-4-target-activation
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Exception levels on audit rules determine how the applicable Expense policy handles a rule match.
+    d3fend: []
+    monitoring:
+      source: https://help.sap.com/docs/concur-expense/concur-expense-professional-edition-administration-guides/exceptions-3c338ff09fb64cdaa671801f72ad8255
+      configuration: Expense administrator compares one Professional-edition rule's exception level with its approved
+        policy; verify assigned groups and blocking threshold separately.
+      functional: Review a retained exception and its resulting report disposition for that rule.
+      trigger: On rule changes and at close.
+      failure: The configured level differs or a qualifying exception received an unauthorized disposition.
+      unknown: One level cannot prove rule evaluation, random selection or every group's threshold.
+      status: pack
+      technique: monitor-concur-3-1-rule-exception-level
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: An Expense Professional workflow routes a report through a defined series of steps.
+    d3fend: []
+    monitoring:
+      source: https://help.sap.com/docs/CONCUR_EXPENSE/bb83754b1c5541808d50c09901e11475/8a3abd4a33104a2687920bbf509516a8.html
+      configuration: Workflow owner compares the ordered step aliases for one approved Expense Professional workflow
+        with its approved route and reviews branching and actor independence separately.
+      functional: Compare the ordered historical workflow trail with the route applicable at that time.
+      trigger: After workflow changes and each close.
+      failure: A required independent step was omitted from an evidenced route.
+      unknown: A step list alone cannot prove branch selection, reassignment or approver independence.
+      status: pack
+      technique: monitor-concur-3-2-workflow-step-order
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Receipt handling distinguishes line-item from report-level requirements and permits configured exceptions.
+    d3fend: []
+    monitoring:
+      source: https://help.sap.com/docs/concur-expense/concur-expense-standard-edition-administration-guides/configure-receipt-handling-options
+      configuration: Expense owner compares the Standard-edition line-item receipt requirement for one type, amount band
+        and payment method with policy. Review missing-receipt exceptions separately.
+      functional: Review an existing missing-receipt disposition in that scope without copying a receipt or amount.
+      trigger: After policy edits and monthly.
+      failure: An eligible report advanced without required evidence or authorized exception.
+      unknown: Rules differ by edition and expense class; a report attachment alone cannot establish compliance.
+      status: pack
+      technique: monitor-concur-3-3-line-item-requirement
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: The Expense workflow trail records assigned approvers and step action times.
+    d3fend: []
+    monitoring:
+      source: https://help.sap.com/docs/sap-concur/analysis-intelligence-folder-expense-processing/report-workflow-cycle-times-details
+      configuration: Audit owner records the covered report and workflow step, authorized report access and retention.
+      functional: Match a retained workflow trail row's assigned approver alias and action time with the expected approval
+        step.
+      trigger: Weekly and after workflow changes.
+      failure: The selected assignment contradicts the approved route or a known eligible step lacks a record.
+      unknown: Assignment alone cannot prove who actually acted or completeness of security-event logs.
+      status: pack
+      technique: monitor-concur-4-1-workflow-step-assignee
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Audit Service Exception Categories reports the distribution of audit exceptions for a timeframe.
+    d3fend: []
+    monitoring:
+      source: https://help.sap.com/docs/sap-concur/analysis-intelligence-folder-audit/report-audit-service-exception-categories?locale=en-US&state=PRODUCTION&version=2026_05
+      configuration: Reporting owner confirms service entitlement, reporting period, filters and reviewer responsibility.
+      functional: Reconcile prior report totals with independent exception counts and evidence of review.
+      trigger: At monthly close and after filter changes.
+      failure: A known category is omitted from a complete period or discrepancies lack disposition.
+      unknown: An aggregate report cannot establish coverage of all expenses or transactions outside the selected service.
+      status: gap
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: OAuth grant types and the binding between client and identity determine the access lifecycle.
+    d3fend: []
+    monitoring:
+      source: https://developer.concur.com/api-reference/authentication/getting-started.html
+      configuration: Integration owner records app, grant type, owner, expiry and retirement decision without retaining
+        token material.
+      functional: Review a historical renewal or retirement and corresponding service-access metadata.
+      trigger: On app onboarding, renewal or termination and monthly.
+      failure: An app lacks an approved owner or remains in use beyond retirement.
+      unknown: The getting-started flow cannot establish the available grants and effective revocation for every partner
+        app.
+      status: gap
+  '5.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: API scopes distinguish read, write and other actions on named Concur resources.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://developer.concur.com/api-reference/authentication/scopes.html
+      configuration: App owner compares the complete assigned scope names for one registration to approved purpose and
+        records the relevant user context.
+      functional: Review a past request's resource class and action against both scope and user permissions.
+      trigger: On consent or scope changes and monthly.
+      failure: The selected scope set differs or activity exceeds approved business purpose.
+      unknown: Matching scopes cannot establish effective user permissions or all other registrations.
+      status: pack
+      technique: monitor-concur-5-2-app-scope-set
+guide_gaps:
+- Expense documentation distinguishes report-level and item-level exception severity from random audit selection. No
+  dedicated control reconciles random audit selection rates with reviewer capacity. https://help.sap.com/docs/concur-expense/concur-expense-professional-edition-administration-guides/exceptions-3c338ff09fb64cdaa671801f72ad8255

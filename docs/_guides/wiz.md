@@ -6,9 +6,9 @@ slug: "wiz"
 tier: "2"
 category: "Security"
 description: "Cloud security platform hardening for connector security and RBAC controls"
-version: "0.1.2"
+version: "0.1.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-07"
 ---
 
 
@@ -283,6 +283,8 @@ Monitor API usage for anomalies.
 
 #### Implementation
 
+The Code Pack samples up to 100 audit records and reports status counts and whether another page exists. Wiz identifies audit-log integrations, and Cribl publishes the query shape used by its collector. API-request-only event semantics, complete query coverage and anomaly detection require separate evidence. [Wiz integrations](https://www.wiz.io/integrations) · [Cribl collector source](https://github.com/criblio/collector-templates/blob/main/collectors/rest/wiz/collector-wiz-auditlogentries.json)
+
 {% include pack-code.html vendor="wiz" section="3.2" %}
 
 ---
@@ -403,6 +405,7 @@ Enable Wiz audit logging and forward authentication, configuration-change, and A
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.3 | ai-drafted | Use a bounded audit metadata query based on the published collector schema. Document sampling and API-only attribution limits. | Codex |
 | 2026-08-08 | 0.1.2 | ai-drafted | Repo-internal corrections only. Wiz's Tier 1 documentation portal could not be reached this pass — `docs.wiz.io` serves an automated-access challenge (HTTP 429 Vercel Security Checkpoint) to fetchers and headless browsers — so **no currency deltas were verifiable and none were applied**; the control set is unchanged pending a browser-capable pass. Fixed 1.1's `**Attack Scenario:**` key to `**Attack Prevented:**` (the cheat-sheet parser matches only the latter, so the cell was rendering without it) and added **Attack Prevented** to 2.1. Removed the duplicate empty "Appendix A: References" heading and renumbered Appendix B to A. Appendix A: removed the dead `trust.wiz.io` link (HTTP 403) and the `wiz.io/trust-center` Trust Center link (compliance marketing, not hardening documentation), and corrected the docs.wiz.io annotation from "(login required)" to the actual bot-challenge behavior. Tier 3/4 research out of scope for this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial Wiz hardening guide | Claude Code (Opus 4.5) |

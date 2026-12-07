@@ -6,9 +6,9 @@ slug: "expensify"
 tier: "2"
 category: "HR/Finance"
 description: "Harden Expensify administrative access and verify scoped control evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -57,6 +57,10 @@ Source: [Expensify documentation](https://help.expensify.com/articles/new-expens
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="expensify" section="1.1" %}
+
 #### Validation & Testing
 
 Validate managed sign-in in a new browser session and test the recovery path before production enforcement. Review password fallback rather than treating configured SSO as required SSO.
@@ -84,6 +88,10 @@ In Workspaces → workspace → More features, enable Workflows on eligible work
 Source: [Expensify documentation](https://help.expensify.com/articles/new-expensify/workspaces/Workspace-Workflows) (checked 2026-11-27).
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="expensify" section="1.2" %}
 
 #### Validation & Testing
 
@@ -140,4 +148,5 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

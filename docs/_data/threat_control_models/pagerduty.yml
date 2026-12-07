@@ -1,0 +1,338 @@
+scope: PagerDuty account identity, provisioning, administration, audit and AI integration settings.
+caveats:
+- SAML auto-provisioning applies at first login. Audit availability and permissions vary by plan and object.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Account or integration with unintended authority
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: SSO and session policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Responder account
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Role or API key authority
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Account administration
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Object audit coverage
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Change review
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Feature enablement and source permissions
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: AI feature access
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Account sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Provisioned principal
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Configuration change
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: AI integration
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: Responder session outside approved policy
+    impact: An identity or long-running session can retain account access outside policy.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Excess account administration
+    impact: A user or integration receives authority beyond its approved function.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Administrative drift is missed
+    impact: An unaccounted change can persist through access review.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: AI features exceed approved scope
+    impact: An enabled feature can admit a collaboration source outside approval.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The Account Owner selects account authentication. Owner recovery is a separate path.
+    d3fend: []
+    monitoring:
+      source: https://support.pagerduty.com/main/docs/sso
+      configuration: Owner retains the saved SAML configuration and sign-in options for non-owner users.
+      functional: Reconcile prior authentication assurance for the approved population, accounting for the owner separately.
+      trigger: Monthly and on IdP changes.
+      failure: Password access remains permitted for an unapproved user population.
+      unknown: A configured provider alone does not establish actual sign-in method.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Where the IdP pins a PagerDuty signing certificate, changes require coordinated trust updates. IdP signing
+      trust is a distinct direction.
+    d3fend: []
+    monitoring:
+      source: https://support.pagerduty.com/main/docs/sso
+      configuration: Federation owners record certificate purpose, expiry and trust-store approval without certificate
+        contents.
+      functional: Reconcile prior rollover evidence for each pin and separately review IdP-to-service trust.
+      trigger: Before certificate expiry and on vendor rotation notice.
+      failure: A required pinned trust record still references retired signing material after cutover.
+      unknown: Unconfirmed pinning, certificate direction or rollout state prevents a rollover verdict.
+      status: gap
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The Account Owner retains a password-based recovery path with SSO enabled.
+    d3fend: []
+    monitoring:
+      source: https://support.pagerduty.com/main/docs/sso
+      configuration: Account custodian records current owner and protected recovery arrangements using case aliases.
+      functional: Compare prior authorized recovery assurance with current ownership. No recovery login is exercised.
+      trigger: Quarterly and at owner transfer.
+      failure: The assigned recovery owner is obsolete or custody is unapproved.
+      unknown: Possession and recovery readiness are unknown without separately retained evidence.
+      status: gap
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Idle and absolute session limits are configured separately for web and mobile sessions.
+    d3fend: []
+    monitoring:
+      source: https://support.pagerduty.com/main/docs/session-timeouts
+      configuration: Owner projects one web policy’s idle and absolute limits in seconds from retained session settings.
+        Mobile requires separate review. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Review settled expiry evidence for the same web policy and account; a matching duration does not
+        expire a session.
+      trigger: Monthly and after timeout changes.
+      failure: The web idle or absolute limit differs from the approved value.
+      unknown: Wrong client class, missing units or partial settings leave the observation inconclusive. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-pagerduty-1-4-web-session-limits
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Auto-provisioning can create users at first login, with a role default where an assertion supplies none.
+    d3fend: []
+    monitoring:
+      source: https://support.pagerduty.com/main/docs/sso
+      configuration: Owner retains Auto-provision users on first login selection plus the role/default mapping for
+        that provider. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Reconcile approved first-time grants against provisioned cohort and assigned role. Later role changes
+        require a separate workflow.
+      trigger: After IdP mapping edits and monthly.
+      failure: JIT is allowed contrary to approval or new users receive excessive roles.
+      unknown: Missing provider scope or role information prevents assurance of assigned access. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-pagerduty-2-1-jit-option
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: SCIM synchronizes identities and supported roles with supported IdPs.
+    d3fend: []
+    monitoring:
+      source: https://support.pagerduty.com/main/docs/scim-user-provisioning
+      configuration: Directory owner records the active connector, role mapping and exact target account; omit tokens
+        and personal details.
+      functional: Reconcile completed deactivation counts for independently approved departures after a completed
+        synchronization cycle.
+      trigger: Daily and after connector changes.
+      failure: An authorized departure remains active after the completed cycle and approved grace period.
+      unknown: Missing directory baseline, cycle status or target reconciliation prevents a verdict.
+      status: gap
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Base roles and team permissions jointly determine access on plans supporting advanced permissions.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.pagerduty.com/main/docs/advanced-permissions
+      configuration: Access owner retains base roles, team-specific roles and account entitlement for the reviewed
+        cohort.
+      functional: Reconcile effective team and account privileges against approved responder duties.
+      trigger: Monthly and after team moves.
+      failure: An effective team or base role grants unapproved administration.
+      unknown: Partial scope or missing team overrides leave effective role unknown.
+      status: gap
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Administrative privileges may follow base and team assignments.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.pagerduty.com/main/docs/advanced-permissions
+      configuration: Owner reconciles the current global administrator population with approvals independently of
+        individual team managers.
+      functional: Review privilege removal after a role transition and residual team administration separately.
+      trigger: Weekly and after privileged role changes.
+      failure: An unapproved global administrator or team administrator persists.
+      unknown: A count without reconciled membership cannot establish administrator identity.
+      status: gap
+  '3.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A general access key can be restricted to GET calls with the read-only option.
+    d3fend: []
+    monitoring:
+      source: https://support.pagerduty.com/main/docs/api-access-keys
+      configuration: Key owner retains the scoped key’s configuration metadata and projects only its read-only selection.
+        Omit key values. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Reconcile key purpose, retirement and accessible resources separately from the method restriction.
+      trigger: Weekly and after key creation or rotation.
+      failure: A key approved for reads permits writes or remains active after retirement.
+      unknown: Unknown key class or incomplete inventory prevents wider key assurance. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-pagerduty-3-3-read-only-key
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Audit Trail Reporting covers supported account objects and changes.
+    d3fend: []
+    monitoring:
+      source: https://support.pagerduty.com/main/docs/audit-trail-reporting
+      configuration: Audit owner binds a supported object class, approved changes and closed reporting interval to
+        the case. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Compare a complete minimized count of supported changes with the independently approved count for
+        the same window. Individual attribution is untested.
+      trigger: Weekly and after privileged changes.
+      failure: A complete settled report count diverges from independently recorded changes.
+      unknown: Zero expected changes, missing pagination or unsupported object scope cannot establish coverage. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-pagerduty-4-1-audit-window-count
+  '4.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: PagerDuty AI exposes feature and chat integration switches to Account Owners and Global Admins.
+    d3fend: []
+    monitoring:
+      source: https://support.pagerduty.com/main/docs/pagerduty-advance
+      configuration: Owner projects one chat integration’s enabled state; review individual AI agents, message options
+        and source permissions separately. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Use retained access approvals to reconcile actual enabled sources and authorized roles. No incident
+        or chat payload enters the case.
+      trigger: After integration or AI changes and monthly.
+      failure: An unapproved chat integration or AI source remains enabled.
+      unknown: Partial source inventory, unknown entitlements or an unresolved integration identity leaves access
+        unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-pagerduty-4-2-chat-ai-enabled
+guide_gaps:
+- Per-integration proactive AI message controls warrant independent review within AI governance. https://support.pagerduty.com/main/docs/pagerduty-advance

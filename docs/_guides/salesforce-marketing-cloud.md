@@ -9,9 +9,9 @@ product: "Marketing Cloud Engagement"
 tier: "2"
 category: "Marketing"
 description: "Protect Marketing Cloud Engagement login, integration scope and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 This is a product guide in the [Salesforce platform](/guides/salesforce/). The CRM guide does not configure the Engagement tenant.
@@ -62,6 +62,10 @@ Source: [Salesforce Marketing Cloud Engagement documentation](https://help.sales
 
 **Automation:** No documented REST write handle for this setting was established in the reviewed API scope index.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="salesforce-marketing-cloud" section="1.1" %}
+
 #### Validation & Testing
 
 Verify new sessions from approved and unapproved test egress for each login type; existing sessions are not a valid test. Keep a tested administrator recovery route and review the Access Log. Do not depend on monitoring mode remaining available after vendor enforcement.
@@ -89,6 +93,10 @@ In **Setup → Installed Packages**, use a dedicated server-to-server API Integr
 Source: [Salesforce Marketing Cloud Engagement documentation](https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/integration-s2s-client-credentials.html) (checked 2026-11-27).
 
 **Automation:** Token issuance is documented, but it does not change package scopes.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="salesforce-marketing-cloud" section="1.2" %}
 
 #### Validation & Testing
 
@@ -177,4 +185,5 @@ These mappings support control objectives; they are not claims of certification 
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial controls and evidence pack; no live tenant verification. |

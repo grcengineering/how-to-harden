@@ -1,0 +1,71 @@
+{
+  "monitor-microsoft-defender-for-office-365-1-1-state": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The named Standard or Strict Defender preset rule state from an authorized ATPProtectionPolicyRule read",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "state": "Enabled"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The named Standard or Strict Defender preset rule state from an authorized ATPProtectionPolicyRule read",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "state": "Enabled"
+      },
+      "rule_family": "ATPProtectionPolicyRule"
+    },
+    "mismatches": {
+      "state": "Disabled"
+    }
+  },
+  "monitor-microsoft-defender-for-office-365-1-2-email-teams-allow-click-through": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The scoped Safe Links policy's EnableSafeLinksForEmail, EnableSafeLinksForTeams and AllowClickThrough values",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "email": true,
+        "teams": true,
+        "allow_click_through": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The scoped Safe Links policy's EnableSafeLinksForEmail, EnableSafeLinksForTeams and AllowClickThrough values",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "email": true,
+        "teams": true,
+        "allow_click_through": false
+      }
+    },
+    "mismatches": {
+      "email": false,
+      "teams": false,
+      "allow_click_through": true
+    }
+  }
+}

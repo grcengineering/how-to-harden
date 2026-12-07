@@ -1,0 +1,459 @@
+{
+  "monitor-power-bi-1-1-ca-state": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "enabled"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Microsoft Graph conditionalAccessPolicy response"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "state": "enabled"
+          }
+        ]
+      },
+      "artifact": "Microsoft Graph conditionalAccessPolicy response"
+    },
+    "at": [
+      "rows",
+      0,
+      "state"
+    ],
+    "fail": "enabledForReportingButNotEnforced"
+  },
+  "monitor-power-bi-1-2-workspace-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "Viewer",
+        "scope_1": "Group"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Power BI Get Group Users value entry",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "identifier": "12345",
+            "principalType": "Group",
+            "groupUserAccessRight": "Viewer"
+          }
+        ]
+      },
+      "artifact": "Power BI Get Group Users value entry",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "groupUserAccessRight"
+    ],
+    "fail": "Admin"
+  },
+  "monitor-power-bi-2-1-tenant-setting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true,
+        "scope_1": "Export to Excel",
+        "enabledSecurityGroups": [
+          "approved-group"
+        ],
+        "excludedSecurityGroups": [],
+        "canSpecifySecurityGroups": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fabric list tenant settings entry"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "settingName": "12345",
+            "title": "Export to Excel",
+            "enabled": true,
+            "canSpecifySecurityGroups": true,
+            "enabledSecurityGroups": [
+              {
+                "graphId": "approved-group"
+              }
+            ],
+            "excludedSecurityGroups": []
+          }
+        ]
+      },
+      "artifact": "Fabric list tenant settings entry"
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-power-bi-2-2-tenant-setting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true,
+        "scope_1": "Embed content in apps",
+        "enabledSecurityGroups": [
+          "approved-group"
+        ],
+        "excludedSecurityGroups": [],
+        "canSpecifySecurityGroups": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fabric list tenant settings entry"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "settingName": "12345",
+            "title": "Embed content in apps",
+            "enabled": true,
+            "canSpecifySecurityGroups": true,
+            "enabledSecurityGroups": [
+              {
+                "graphId": "approved-group"
+              }
+            ],
+            "excludedSecurityGroups": []
+          }
+        ]
+      },
+      "artifact": "Fabric list tenant settings entry"
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-power-bi-2-3-tenant-setting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true,
+        "scope_1": "Service principals can call Fabric public APIs",
+        "enabledSecurityGroups": [
+          "approved-group"
+        ],
+        "excludedSecurityGroups": [],
+        "canSpecifySecurityGroups": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fabric list tenant settings entry"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "settingName": "12345",
+            "title": "Service principals can call Fabric public APIs",
+            "enabled": true,
+            "canSpecifySecurityGroups": true,
+            "enabledSecurityGroups": [
+              {
+                "graphId": "approved-group"
+              }
+            ],
+            "excludedSecurityGroups": []
+          }
+        ]
+      },
+      "artifact": "Fabric list tenant settings entry"
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-power-bi-2-4-tenant-setting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true,
+        "scope_1": "Block ResourceKey Authentication",
+        "enabledSecurityGroups": [],
+        "excludedSecurityGroups": [],
+        "canSpecifySecurityGroups": false
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fabric list tenant settings entry"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "settingName": "12345",
+            "title": "Block ResourceKey Authentication",
+            "enabled": true,
+            "canSpecifySecurityGroups": false,
+            "enabledSecurityGroups": [],
+            "excludedSecurityGroups": []
+          }
+        ]
+      },
+      "artifact": "Fabric list tenant settings entry"
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-power-bi-2-5-tenant-setting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true,
+        "scope_1": "Guest users can access Microsoft Fabric",
+        "enabledSecurityGroups": [
+          "approved-group"
+        ],
+        "excludedSecurityGroups": [],
+        "canSpecifySecurityGroups": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fabric list tenant settings entry"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "settingName": "12345",
+            "title": "Guest users can access Microsoft Fabric",
+            "enabled": true,
+            "canSpecifySecurityGroups": true,
+            "enabledSecurityGroups": [
+              {
+                "graphId": "approved-group"
+              }
+            ],
+            "excludedSecurityGroups": []
+          }
+        ]
+      },
+      "artifact": "Fabric list tenant settings entry"
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-power-bi-2-6-tenant-setting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": false,
+        "scope_1": "External data sharing",
+        "enabledSecurityGroups": [
+          "approved-group"
+        ],
+        "excludedSecurityGroups": [],
+        "canSpecifySecurityGroups": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fabric list tenant settings entry"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "settingName": "12345",
+            "title": "External data sharing",
+            "enabled": false,
+            "canSpecifySecurityGroups": true,
+            "enabledSecurityGroups": [
+              {
+                "graphId": "approved-group"
+              }
+            ],
+            "excludedSecurityGroups": []
+          }
+        ]
+      },
+      "artifact": "Fabric list tenant settings entry"
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": true
+  },
+  "monitor-power-bi-3-1-datasource-right": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "Read",
+        "scope_1": "Group"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Power BI Get Datasource Users value entry",
+      "scope": {
+        "gateway": "gateway-example",
+        "datasource": "datasource-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "identifier": "12345",
+            "principalType": "Group",
+            "datasourceAccessRight": "Read"
+          }
+        ]
+      },
+      "artifact": "Power BI Get Datasource Users value entry",
+      "scope": {
+        "gateway": "gateway-example",
+        "datasource": "datasource-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "datasourceAccessRight"
+    ],
+    "fail": "ReadOverrideEffectiveIdentity"
+  },
+  "monitor-power-bi-3-2-identity-roles": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Power BI Get Dataset In Group response",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "isEffectiveIdentityRolesRequired": true
+          }
+        ]
+      },
+      "artifact": "Power BI Get Dataset In Group response",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "isEffectiveIdentityRolesRequired"
+    ],
+    "fail": false
+  },
+  "monitor-power-bi-4-1-activity-operation": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "ViewReport",
+        "scope_1": "tenant-example"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Power BI Get Activity Events activityEventEntities entry"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Id": "12345",
+            "OrganizationId": "tenant-example",
+            "Operation": "ViewReport",
+            "CreationTime": "2026-12-05T11:44:00Z"
+          }
+        ]
+      },
+      "artifact": "Power BI Get Activity Events activityEventEntities entry"
+    },
+    "at": [
+      "rows",
+      0,
+      "Operation"
+    ],
+    "fail": "ExportReport"
+  }
+}

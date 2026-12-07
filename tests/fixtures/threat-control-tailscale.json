@@ -1,0 +1,476 @@
+{
+  "monitor-tailscale-1-2-user-roles": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Review the complete assigned role aliases for one approved tailnet member",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "user_roles": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Review the complete assigned role aliases for one approved tailnet member",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "user_roles": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "user_roles": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-tailscale-1-3-approval-required": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Record the tailnet device approval setting outside a Tailnet Lock deployment",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "approval_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Record the tailnet device approval setting outside a Tailnet Lock deployment",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "approval_required": true
+      }
+    },
+    "mismatches": {
+      "approval_required": false
+    }
+  },
+  "monitor-tailscale-1-4-expiry-disabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Record whether key expiry is disabled for one approved device alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "expiry_disabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Record whether key expiry is disabled for one approved device alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "expiry_disabled": false
+      }
+    },
+    "mismatches": {
+      "expiry_disabled": true
+    }
+  },
+  "monitor-tailscale-1-6-state-encrypted": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Review the reported node-state encryption attribute for one eligible managed client and release",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "state_encrypted": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Review the reported node-state encryption attribute for one eligible managed client and release",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "state_encrypted": true
+      }
+    },
+    "mismatches": {
+      "state_encrypted": false
+    }
+  },
+  "monitor-tailscale-2-3-tag-owners": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Complete redacted owner aliases declared for one tag in tagOwners",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "tag_owners": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Complete redacted owner aliases declared for one tag in tagOwners",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "tag_owners": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "tag_owners": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-tailscale-2-4-ssh-action": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Record the action of one independently identified human administration rule",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "ssh_action": "check"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Record the action of one independently identified human administration rule",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "ssh_action": "check"
+      }
+    },
+    "mismatches": {
+      "ssh_action": "accept"
+    }
+  },
+  "monitor-tailscale-2-5-source-postures": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Record complete posture aliases referenced by one approved grant",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "source_postures": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Record complete posture aliases referenced by one approved grant",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "source_postures": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "source_postures": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-tailscale-3-1-credential-scopes": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Complete approved scope aliases for one scoped automation credential without its value",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "credential_scopes": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Complete approved scope aliases for one scoped automation credential without its value",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "credential_scopes": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "credential_scopes": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-tailscale-3-2-reusable": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Record the reusable flag for one approved CI auth key alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "reusable": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Record the reusable flag for one approved CI auth key alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "reusable": false
+      }
+    },
+    "mismatches": {
+      "reusable": true
+    }
+  },
+  "monitor-tailscale-3-3-approved-routes": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Compare the approved route aliases for one designated router with the owner baseline",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "approved_routes": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Compare the approved route aliases for one designated router with the owner baseline",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "approved_routes": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "approved_routes": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-tailscale-4-4-shields-up": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Record shields-up state on one supported client",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "shields_up": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Record shields-up state on one supported client",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "shields_up": true
+      }
+    },
+    "mismatches": {
+      "shields_up": false
+    }
+  },
+  "monitor-tailscale-4-6-taildrop-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Review the tailnet file-sharing setting for Taildrop",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "taildrop_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Review the tailnet file-sharing setting for Taildrop",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "taildrop_enabled": false
+      }
+    },
+    "mismatches": {
+      "taildrop_enabled": true
+    }
+  },
+  "monitor-tailscale-4-7-resolvers": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Review complete resolver aliases for one approved split-DNS domain",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "resolvers": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Review complete resolver aliases for one approved split-DNS domain",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "resolvers": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "resolvers": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-tailscale-5-2-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Review the approved flow stream, enabled sources and destination scope",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Tailscale tailnet / Review the approved flow stream, enabled sources and destination scope",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

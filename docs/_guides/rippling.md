@@ -6,9 +6,9 @@ slug: "rippling"
 tier: "5"
 category: "HR/Finance"
 description: "Workforce platform security for app provisioning, device management, and SCIM controls"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -159,6 +159,10 @@ Secure Rippling app integrations.
 2. Limit auto-provisioning scope
 3. Audit deprovisioning
 
+#### Code Implementation
+
+{% include pack-code.html vendor="rippling" section="2.1" %}
+
 ---
 
 ### 2.2 Device Management Security
@@ -184,6 +188,10 @@ Configure device management policies in Rippling IT to require enrollment and en
 1. Navigate to: **IT → Device Management**
 2. Configure security policies
 3. Require device enrollment
+
+#### Code Implementation
+
+{% include pack-code.html vendor="rippling" section="2.2" %}
 
 ---
 
@@ -231,6 +239,10 @@ Inventory and govern the API tokens issued under **Tools → Developer → API T
 2. Revoke and reissue immediately when a token may have been exposed, when an owner changes role, and as part of offboarding — do not rely solely on Rippling's automatic revocation on termination
 3. Store bearer tokens in a secrets manager; keep them out of source control, logs, and email
 
+#### Code Implementation
+
+{% include pack-code.html vendor="rippling" section="2.3" %}
+
 #### Validation & Testing
 - Confirm every live token maps to a named integration and a purpose-built owner identity
 - Confirm the list of users holding all-token view/edit/revoke permission matches the IT/security roster exactly
@@ -269,6 +281,10 @@ Select the narrowest scope set on every Rippling API token, choosing the read-on
 1. Create the token under **Tools → Developer → API Tokens** with exactly that scope set
 2. Re-review scopes whenever the integration's functionality changes — expand deliberately, never pre-emptively
 3. Reissue with a narrower scope set rather than editing behaviour around an over-broad token
+
+#### Code Implementation
+
+{% include pack-code.html vendor="rippling" section="2.4" %}
 
 #### Validation & Testing
 - For each token, confirm every granted scope corresponds to a call the integration demonstrably makes
@@ -309,6 +325,10 @@ Restrict field-level visibility and reporting so sensitive employee data such as
 1. Limit report access
 2. Restrict bulk exports
 3. Audit data access
+
+#### Code Implementation
+
+{% include pack-code.html vendor="rippling" section="3.1" %}
 
 ---
 
@@ -374,6 +394,10 @@ Prioritise these events when reviewing or alerting on Rippling audit activity:
 - **App and SCIM provisioning** — new app connections, changes to auto-provisioning scope, and bulk provisioning or deprovisioning events
 - **Authentication anomalies** — repeated failed sign-ins, sign-ins from new devices or unusual locations, and MFA method changes on administrator accounts
 - **Offboarding gaps** — terminated users whose sessions, tokens, or app grants persist after their termination date
+
+#### Code Implementation
+
+{% include pack-code.html vendor="rippling" section="4.1" %}
 
 ---
 
@@ -465,6 +489,7 @@ Use Rippling's behavioral detection rules to evaluate each sign-in against conte
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.1, 2.2, 2.3, 2.4, 3.1, 4.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass. Added 2.3 (API token governance — owner-permissions ∩ scopes model, permission-change propagation, the two app permission levels, automatic revocation on termination or 30 days unused, `Last accessed` auditing) and 2.4 (minimum-scope requirement — per-resource read vs read-write scopes), both sourced to `developer.rippling.com`. Added 4.2 (behavioral detection rules — sign-in evaluation on location/device/IP/failed attempts with block, session-lifetime, and step-up MFA actions, including the impossible-travel example) and an Authentication Policies capability note in 1.1; both are sourced only to Rippling's product blog under a named author, so they carry an inline sourcing caveat and are written as documented-capability-verify-in-tenant rather than console steps. Filled the previously empty Detection Focus under 4.1. Purged `rippling.com/security` (301s to the trust marketing page) and `trust.rippling.com` from Appendix B, and demoted `help.rippling.com` — it is a full login wall with no public API fallback, so it is documented as not-citable rather than linked. Tier 2 bodies surveyed with zero coverage confirmed: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline exists for Rippling. Tier 3/4 product-specific research not surveyed this pass. **Structural gap for a future pass:** this guide still has no Compliance Quick Reference section; building one was deferred because no verified mapping content exists yet. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial Rippling hardening guide | Claude Code (Opus 4.5) |

@@ -9,9 +9,9 @@ product: "Jira Cloud"
 tier: "2"
 category: "Productivity"
 description: "Jira Cloud hardening for in-product authorization — permission schemes, work item security schemes, public space exposure, global permissions, guest access, and automation rule egress."
-version: "0.3.0"
+version: "0.3.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-09-25"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -343,6 +343,10 @@ Global permissions apply across the whole Jira site rather than to one space, an
 
 **Automation:** ClickOps only — the Jira Cloud REST API v3 has no endpoint that grants or revokes a global permission ([Jira Cloud REST API v3 OpenAPI specification](https://developer.atlassian.com/cloud/jira/platform/swagger-v3.v3.json), 2026-09-24). The API can only list the permission definitions and check one account at a time. Changing the membership of a group that holds a grant, such as jira-administrators, changes who inherits the grant, not the grant itself.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="jira-cloud" section="2.1" %}
+
 #### Validation & Testing
 
 1. Sign in as an ordinary user and confirm the **Settings → System** administration area is unavailable
@@ -616,6 +620,7 @@ Atlassian does not publish the identifiers of automation actions ("To get a comp
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.3.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.1. | Codex |
 | 2026-09-25 | 0.3.0 | ai-drafted | `validate-hth-guide` run (Phases 4–6): no live tenant was reachable because the Atlassian identity was signed out in the test browser profile, so 0 of 6 controls were exercised live and `ai-validated` was not earned. Add five read-only audit packs (`api`), each transcribed from the vendor's OpenAPI and tested offline against spec-shaped responses, none yet run against a live site: 1.1 permission-scheme grants, 1.2 work item security schemes, 1.3 Public grants, 2.2 Guest-role accounts (Organization REST API), 3.1 automation rule egress. Add evidenced **Automation:** lines for 2.1 (no global-permission write endpoint) and 3.1's Global configuration settings. Correct 2.2 for Atlassian's limit of one space per guest per site. Rewrite the guide-level automation-surface note. In 1.1's Rationale, separate the **Make bulk changes** global permission from the scheme grants, and cite the permission catalogue pages. Cite the source of 1.2's cross-space move quote | Claude Code (Opus 5.5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Restructure as a product guide under the Atlassian platform hub: add `platform`/`platform_slug`/`product` frontmatter and a hub pointer. Remove duplicated organization-level controls — former 1.1 SAML SSO, 1.2 authentication policies, 1.3 two-step verification, 1.4 JIT provisioning, 2.1 Atlassian Guard, 2.2 domain verification, and 2.3 org admin roles now live in Atlassian §1.1 and §1.2; former 3.3 app access in Atlassian §2.1/§3.3; former 4.1 audit logging and 4.2 security alerts in Atlassian §5.1/§5.2. Rebuild around six Jira-specific controls: permission schemes, work item security schemes, public/anonymous space exposure, global permissions, guest access, and automation rule scope and outgoing web requests. Adopt Atlassian's current space/work item terminology and record the Free-plan permission-scheme limitation | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "1"
 category: "AI/ML Platform"
 description: "Harden Anthropic common controls across identity, sessions, centralized administration, network access, inference hooks and audit governance."
-version: "1.3.1"
+version: "1.3.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-11"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -414,6 +414,10 @@ Choose a finite session duration on each child organization. The published Cowor
 
 **Automation:** Unverified — no write handle verified for this setting in the inspected public Admin/Compliance references. Configure it on the documented surface; the effective-settings read pack in [Enterprise 2.4](/guides/claude-enterprise/#24-assess-effective-settings-against-an-explicit-baseline) covers only rows actually returned, not device policy or manual attestations.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="anthropic-claude" section="1.5" %}
+
 #### Validation & Testing
 1. Read `account_session_duration_seconds` through Enterprise effective settings where returned; null means no limit, missing means unavailable/not admin-controllable.
 2. Verify sign-in expiry with a pilot account and confirm required scheduled work still authenticates.
@@ -501,6 +505,10 @@ For organizations enrolled in centralized management (beta), review the parent a
 
 **Automation:** Unverified — no write handle verified for this setting in the inspected public Admin/Compliance references. Configure it on the documented surface; the effective-settings read pack in [Enterprise 2.4](/guides/claude-enterprise/#24-assess-effective-settings-against-an-explicit-baseline) covers only rows actually returned, not device policy or manual attestations.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="anthropic-claude" section="1.7" %}
+
 #### Validation & Testing
 1. Reconcile parent roles, child roles and key scopes separately; a successful child-role audit is insufficient.
 2. Verify fresh sign-in and offboarding for each domain/IdP and retain an independent recovery path before changes.
@@ -544,6 +552,10 @@ Use each Enterprise or Console organization’s IP allowlist to limit covered ac
 4. Record exclusions: Enterprise Claude Design, Claude in Slack and Academy; externally shared artifacts; Science has partial coverage. Blocked chat tasks can continue up to 24 hours. Managed Agents API coverage does not restrict the agent runtime’s egress; cloud-provider variants have their own controls.
 
 **Automation:** Unverified — no write handle verified for this setting in the inspected public Admin/Compliance references. Configure it on the documented surface; the effective-settings read pack in [Enterprise 2.4](/guides/claude-enterprise/#24-assess-effective-settings-against-an-explicit-baseline) covers only rows actually returned, not device policy or manual attestations.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="anthropic-claude" section="1.8" %}
 
 #### Validation & Testing
 1. Read `ip_allowlist_enabled` and `ip_allowlist_ip_ranges` where returned; enabled resolves false when there is no active range.
@@ -606,6 +618,8 @@ Regularly audit pending organization invites. Invites in Anthropic expire after 
 **Time to Complete:** ~5 minutes
 
 #### Code Implementation
+
+{% include pack-code.html vendor="anthropic-claude" section="2.1" monitoring_only=true %}
 
 {% include pack-code.html vendor="anthropic-claude" section="6.1" %}
 
@@ -724,6 +738,8 @@ For Claude Enterprise, route governed prompts and pre-tool-call frames through a
 5. Monitor endpoint health and `inference_hooks_circuit_breaker_tripped`; the circuit breaker applies failure handling to every request and has no per-request hook events while tripped. Keep an approved availability/recovery procedure.
 
 #### Code Implementation
+
+{% include pack-code.html vendor="anthropic-claude" section="2.3" monitoring_only=true %}
 
 The documented setup is console-managed; the custom HTTPS verdict protocol is not a settings write API. Use the vendor’s [integration implementation and signature reference](https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint) and the [Activity Feed detection pack](/guides/claude-enterprise/#21-export-and-retain-audit-logs). No undocumented toggle endpoint is supplied.
 
@@ -898,6 +914,7 @@ This table covers this hub's controls. Product-specific availability is in each 
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 1.3.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.5, 1.7, 1.8, 2.1, 2.3. | Codex |
 | 2026-11-11 | 1.3.1 | ai-drafted | Link dedicated Claude Tag hardening guide and current research/automation boundaries. | OpenAI Codex |
 | 2026-11-05 | 1.3.0 | ai-drafted | Source-first refresh: public recommended baseline and Government/FISMA scope; session/domain/parent/IP controls and signed inference hooks; corrected access and assurance boundaries. Removed prior ai-validated status and stale surface marks after revising credential/identity guidance; public-source/offline checks only. | Codex |
 | 2026-10-04 | 1.2.1 | ai-drafted · ai-validated | validate-hth-guide run against a live Claude Console organization (Evaluation access): 4 surfaces came back VERIFIED-LIVE across 3 of 6 controls — ClickOps 1.2 (Members), 1.3 (Admin keys: a short-lived key was created and then deleted) and 2.2 (API keys, Workspaces); Code 1.3 (the admin-key validity pack, run with a short-lived admin key that was revoked afterwards: exit 0 with the live key, exit 1 with an invalid and with the revoked key). The 1.1 and 1.2 Code packs also ran read-only but are not marked: 1.01 lists members and cannot see SSO state, and 1.02 ran against a one-member org that cannot exceed its admin threshold. 1.4 and 2.1 were not exercised (no egress proxy; no pending invite), and 6.02 ran against an org with no API keys, so its Code surface is not marked. §1.1 corrected against the live Console and the SSO setup article: the Console page is **Identity and access**, its SSO controls are **Setup SSO**/**Manage SSO** under Authentication and appear only once SSO is enabled via Anthropic Sales or an organization merge, the enforcement toggles are **Require SSO for Console**/**Require SSO for Claude**, SSO is available to Console organizations as well as Team and Enterprise, and the roles are Owner/Primary Owner or Console Admin; Appendix A no longer marks 1.1 N/A for Console organizations. SSO Steps 2–4 were not walked live. | `Claude Code (Opus 5.5)` |

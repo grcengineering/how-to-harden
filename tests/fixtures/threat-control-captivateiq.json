@@ -1,0 +1,33 @@
+{
+  "monitor-captivateiq-1-1-provisioning-assignment": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Identity provider effective assignment to the CaptivateIQ SCIM application",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "assigned": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Identity provider effective assignment to the CaptivateIQ SCIM application",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "assigned": false
+      }
+    },
+    "mismatches": {
+      "assigned": true
+    }
+  }
+}

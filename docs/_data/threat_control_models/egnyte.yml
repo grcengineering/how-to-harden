@@ -1,0 +1,178 @@
+scope: Egnyte domain identities, folder sharing restrictions and Audit Reporting v2 polling.
+caveats:
+- Administrator and Power User authentication type, domain link options, folder restrictions, individual links and file
+  ACLs are separate observations. Audit v2 has a limited historical window.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside its approved domain or folder boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: User type and authentication assignment
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Administrative session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Domain and folder link policies
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: External audience
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Cursor continuity and checkpoint custody
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Received audit history
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Privileged sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Folder sharing decision
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Audit poll
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: A privileged account uses an unintended sign-in route
+    impact: Domain administration escapes the intended IdP policy.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A folder permits public links outside approval
+    impact: An audience beyond the approved recipients may gain access.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A reporting window goes unreconciled
+    impact: An administrative or sharing change is missing from the evidence stream.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The user response distinguishes role, active state and authentication type. Egnyte documents SSO for administrators
+      and Power Users.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developers.egnyte.com/integration/cfs/api-docs/user-management-api
+      configuration: 'Domain identity owner selects an explicitly identified active privileged user and compares authType
+        and userType with approved assignments. Review independent password exceptions separately. Offline input: User
+        Management v2 / selected active privileged user.'
+      functional: Match a retained sign-in decision to the IdP factor policy, application assignment and role effective
+        at the time.
+      trigger: Weekly and after role, IdP or recovery changes.
+      failure: A selected active user's role or authentication method differs from approval, or a covered session used
+        an unapproved route.
+      unknown: A single account row omits other administrators and cannot establish upstream MFA or fallback availability.
+        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
+        window.
+      status: pack
+      technique: monitor-egnyte-1-1-privileged-authentication
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Folder settings can prohibit public file and folder links within the domain sharing policy.
+    d3fend: []
+    monitoring:
+      source: https://helpdesk.egnyte.com/hc/en-us/articles/360024616292-Share-Settings
+      configuration: 'Folder owner records the public-link toggle for one folder and checks domain options, private-recipient
+        restrictions and maximum expiry separately. Offline input: Folder sharing options / Allow sharing public links
+        for selected folder.'
+      functional: Reconcile existing link audience and expiry metadata for that folder with current membership and exceptions.
+      trigger: Weekly and after folder policy, exception or ownership changes.
+      failure: The folder permits public links against approval or an existing link reaches an unapproved audience.
+      unknown: A folder switch cannot establish all existing link audiences, inherited access or creation-time defaults.
+        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
+        window.
+      status: pack
+      technique: monitor-egnyte-1-2-folder-public-links
+  '2.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Audit v2 exposes nextCursor and moreEvents. A consumer must maintain continuity and persist progress.
+    d3fend: []
+    monitoring:
+      source: https://developers.egnyte.com/integration/cfs/api-docs/audit-reporting-api/v2
+      configuration: 'Reporting owner minimizes a successful poll cycle into ordered request and response cursor aliases,
+        terminal flag and saved checkpoint. The reviewer supplies the preceding approved checkpoint independently. Offline
+        input: Audit Reporting v2 / closed poll cycle and saved checkpoint. Use consistent case-local aliases for opaque
+        cursors, a dated previous checkpoint, every page in order and the receiver’s saved terminal cursor. The evaluator
+        accepts at most 128 pages per complete cycle.'
+      functional: Reconcile a prior known source event with receiver receipt and retention, outside this cursor comparison.
+      trigger: At each poll and checkpoint handoff, inside the v2 seven-day window.
+      failure: An otherwise complete cycle skips a checkpoint or persists a different terminal cursor.
+      unknown: Partial pages, stale checkpoints or an unfinished cycle cannot show delivery. Even a contiguous cycle
+        cannot establish receipt of every source event. The reviewer needs a complete, successful capture with matching
+        case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-egnyte-2-1-audit-cursor-continuity
+guide_gaps:
+- Web session inactivity timeout has no dedicated numbered control. https://helpdesk.egnyte.com/hc/en-us/articles/201637264-How-Do-I-Change-My-Session-Timeout-Duration

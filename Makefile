@@ -11,6 +11,8 @@
 .PHONY: help test test-all lint lint-content test-build \
         test-build-jekyll test-build-sync validate-packs test-vercel-packs test-cognition-packs test-factory-packs test-tailscale-packs test-tailscale-sdk test-source-discovery-fixtures test-agent-hardening-packs test-assembled-packs test-claude-runner-packs
 
+.PHONY: test-threat-control-models
+
 # ─── Default ──────────────────────────────────────────────────────────────────
 
 help: ## Show available targets
@@ -22,6 +24,12 @@ help: ## Show available targets
 test: lint test-build-sync test-vercel-packs test-cognition-packs test-factory-packs test-tailscale-packs test-source-discovery-fixtures test-agent-hardening-packs test-assembled-packs test-claude-runner-packs ## Run local-safe tests (no live tenants or Jekyll required)
 
 test-all: lint test-build test-vercel-packs test-cognition-packs test-factory-packs test-tailscale-packs test-source-discovery-fixtures test-agent-hardening-packs test-assembled-packs test-claude-runner-packs ## Run all tests including Jekyll build (requires Ruby)
+
+test test-all: test-threat-control-models
+
+test-threat-control-models: ## Validate authored models and execute offline monitoring fixtures
+	@python3 scripts/validate_threat_control_models.py --incremental
+	@python3 -m unittest discover -s tests -p 'test_threat_control_*.py'
 
 test-assembled-packs: ## Test Assembled REST and browser widget packs with offline fixtures
 	@python3 scripts/test-assembled-packs.py

@@ -1,0 +1,453 @@
+{
+  "monitor-copilot-studio-1-1-authentication": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The published agent's authentication option for the identified production channel",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "authentication": "Authenticate with Microsoft"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The published agent's authentication option for the identified production channel",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "authentication": "Authenticate with Microsoft"
+      },
+      "revision_state": "published"
+    },
+    "mismatches": {
+      "authentication": "Authenticate manually"
+    }
+  },
+  "monitor-copilot-studio-1-2-editors": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The agent's complete direct collaborator list projected to editor aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "editors": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The agent's complete direct collaborator list projected to editor aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "editors": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "editors": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-copilot-studio-1-3-end-user-allowed-maker-allowed": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The two effective Control maker credential options for the environment or governing group",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "end_user_allowed": true,
+        "maker_allowed": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The two effective Control maker credential options for the environment or governing group",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "end_user_allowed": true,
+        "maker_allowed": false
+      }
+    },
+    "mismatches": {
+      "end_user_allowed": false,
+      "maker_allowed": true
+    }
+  },
+  "monitor-copilot-studio-2-1-classification": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The identified connector's classification in a data policy covering the production environment",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "classification": "Blocked"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The identified connector's classification in a data policy covering the production environment",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "classification": "Blocked"
+      }
+    },
+    "mismatches": {
+      "classification": "Business"
+    }
+  },
+  "monitor-copilot-studio-2-2-destination-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The HTTP node's fixed configured destination projected to one reviewed endpoint alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "destination_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The HTTP node's fixed configured destination projected to one reviewed endpoint alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "destination_alias": [
+          "scopeA"
+        ]
+      },
+      "revision_state": "published"
+    },
+    "mismatches": {
+      "destination_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-copilot-studio-2-3-allow-all-enabled-tools": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The published MCP component's Allow all switch and enabled tool aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "allow_all": false,
+        "enabled_tools": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The published MCP component's Allow all switch and enabled tool aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "allow_all": false,
+        "enabled_tools": [
+          "scopeA"
+        ]
+      },
+      "revision_state": "published"
+    },
+    "mismatches": {
+      "allow_all": true,
+      "enabled_tools": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-copilot-studio-2-4-after-running": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The parent agent's After running selection for one identified child",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "after_running": "Don't respond"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The parent agent's After running selection for one identified child",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "after_running": "Don't respond"
+      },
+      "revision_state": "published"
+    },
+    "mismatches": {
+      "after_running": "Write the response with generative AI"
+    }
+  },
+  "monitor-copilot-studio-3-1-computer-use-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The environment administrator's Computer Use feature setting",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "computer_use_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The environment administrator's Computer Use feature setting",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "computer_use_enabled": false
+      }
+    },
+    "mismatches": {
+      "computer_use_enabled": true
+    }
+  },
+  "monitor-copilot-studio-3-2-dynamic-invocation-confirm": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The published tool's dynamic invocation and Ask the end user before running settings",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "dynamic_invocation": false,
+        "confirm": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The published tool's dynamic invocation and Ask the end user before running settings",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "dynamic_invocation": false,
+        "confirm": true
+      },
+      "revision_state": "published"
+    },
+    "mismatches": {
+      "dynamic_invocation": true,
+      "confirm": false
+    }
+  },
+  "monitor-copilot-studio-3-4-knowledge-sources": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The approved published knowledge source inventory for this agent",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "knowledge_sources": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The approved published knowledge source inventory for this agent",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "knowledge_sources": [
+          "scopeA"
+        ]
+      },
+      "revision_state": "published"
+    },
+    "mismatches": {
+      "knowledge_sources": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-copilot-studio-4-1-save-dataverse-view-transcripts": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective environment group's Dataverse transcript saving and owner-editor visibility settings",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "save_dataverse": false,
+        "view_transcripts": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective environment group's Dataverse transcript saving and owner-editor visibility settings",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "save_dataverse": false,
+        "view_transcripts": false
+      }
+    },
+    "mismatches": {
+      "save_dataverse": true,
+      "view_transcripts": true
+    }
+  },
+  "monitor-copilot-studio-4-2-store-logs": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Computer Use Store logs in Dataverse setting for the approved environment",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "store_logs": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Computer Use Store logs in Dataverse setting for the approved environment",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "store_logs": false
+      }
+    },
+    "mismatches": {
+      "store_logs": true
+    }
+  },
+  "monitor-copilot-studio-4-3-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The settled Purview agent interaction count for a named published channel and approved event class",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The settled Purview agent interaction count for a named published channel and approved event class",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

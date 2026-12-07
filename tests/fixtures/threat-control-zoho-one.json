@@ -1,0 +1,116 @@
+{
+  "monitor-zoho-one-1-1-saml-groups": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The administrator's group assignments on one external SAML configuration with group identities mapped to aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "saml_groups": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The administrator's group assignments on one external SAML configuration with group identities mapped to aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "saml_groups": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "saml_groups": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-zoho-one-1-2-role-code-status-code": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A successful organization-scoped Get User read projecting users.user_role and users.user_status from the expected subject",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "role_code": 1,
+        "status_code": 1
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A successful organization-scoped Get User read projecting users.user_role and users.user_status from the expected subject",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "role_code": 1,
+        "status_code": 1
+      },
+      "http_status": 200,
+      "directory_status_code": 200,
+      "returned_user_matches": true,
+      "code_meanings_verified": true
+    },
+    "mismatches": {
+      "role_code": 2,
+      "status_code": 0
+    }
+  },
+  "monitor-zoho-one-1-3-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete count of the chosen Directory audit action within one organization's closed review window",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete count of the chosen Directory audit action within one organization's closed review window",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "source_service": "Directory",
+      "retention_covers_window": true
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

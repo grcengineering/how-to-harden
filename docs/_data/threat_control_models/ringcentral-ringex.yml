@@ -1,0 +1,172 @@
+scope: RingEX account sign-in policy, user extensions and audit records.
+caveats:
+- Human user extensions, non-user service extensions and roles have separate lifecycles.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal outside its approved RingEX assignment
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Account SSO and user exception
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: RingEX user session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: User extension lifecycle
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: RingEX user services
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Audit Trail review
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Account administration evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: User sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Extension assignment
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Account change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: Unexpected login route
+    impact: An account can retain password access outside an approved exception.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Stale enabled extension
+    impact: An active user extension can outlast its approved owner or employment assignment.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Missing administrative change
+    impact: A supported change can fall outside the window or limit of a retained audit result.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: RingEX allows per-user exceptions when account SSO is enforced.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://assets.ringcentral.com/us/guide/ringex_admin_guide.pdf#page=57
+      configuration: Capture account enforcement and whether one identified user is excepted. Record no credentials
+        or recovery details. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Review an existing sign-in decision for this user and its actual authentication route.
+      trigger: At SSO changes, recovery exceptions and weekly.
+      failure: Enforcement or exception status differs from approved company policy.
+      unknown: Unknown user type, a missing account-level setting or pending rollout leaves sign-in assurance unknown.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ringcentral-ringex-1-1-sso-exception
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: RingEX distinguishes human User extensions from service or shared extension types.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developers.ringcentral.com/guide/account
+      configuration: From an existing ReadAccounts response retain only the status of one uniquely matched User extension
+        in the approved account. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Review role grants, ownership and a retained deactivation record separately. A single extension
+        does not represent the account inventory.
+      trigger: At user lifecycle changes and weekly.
+      failure: The selected extension's settled status differs from the lifecycle approval.
+      unknown: Missing or ambiguous subject, a different extension type, transitional state or unreadable response
+        is unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ringcentral-ringex-1-2-user-extension
+  '2.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Audit Trail supports time-bounded account change searches with volume and history limits.
+    d3fend: []
+    monitoring:
+      source: https://developers.ringcentral.com/guide/account/audit-trail
+      configuration: Use one complete retained result for a supported change class and closed interval, below the
+        vendor ceiling. Discard actor and event detail. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Compare with a positive independent change count and separately review whether discrepancies were
+        investigated.
+      trigger: Daily after records settle and after changes to the review filters.
+      failure: The complete count differs from the approved change register.
+      unknown: A saturated, partial or out-of-retention result leaves the change window unknown. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ringcentral-ringex-2-1-audit-window-count
+guide_gaps:
+- Trusted-device MFA exception duration warrants separate review for accounts using native MFA. https://support.ringcentral.com/ca/en/release-notes/ringex/ringex-core/release-notes-april-2025.html

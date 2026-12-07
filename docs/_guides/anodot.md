@@ -6,9 +6,9 @@ slug: "anodot"
 tier: "2"
 category: "Data"
 description: "Harden Anodot monitoring identities, data streams, notification routes and collector credentials."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -62,7 +62,11 @@ A nominated Anodot admin, an IdP administrator, and documented recovery.
 
 **Source:** [Vendor administration documentation](https://support.anodot.com/docs/saml-sso-authentication).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Automation:** The offline monitoring pack compares a redacted capture of the saved SAML settings with the approved account baseline. A separate IdP review establishes MFA and actual sign-in decisions.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="anodot" section="1.1" %}
 
 #### Validation & Testing
 
@@ -268,4 +272,5 @@ Rotating upstream credentials or modifying firewall rules may interrupt ingestio
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-06 | Link offline monitoring checks for 1.1. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

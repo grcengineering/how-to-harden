@@ -6,9 +6,9 @@ slug: "microsoft-365-copilot"
 tier: "1"
 category: "AI/ML Platform"
 description: "Microsoft 365 Copilot and Copilot Chat use tenant data and tools under product-specific policies."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 platform: "Microsoft"
 platform_slug: "microsoft-365"
 product: "Microsoft 365 Copilot"
@@ -70,6 +70,10 @@ Cloud Policy management rights, scoped pilot group, and approved business requir
 
 **Automation:** Use Cloud Policy. No first-party CLI or API for writing this specific setting was verified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-365-copilot" section="1.1" %}
+
 #### Validation & Testing
 
 After policy propagation, use a fresh authorized test session and a benign question whose answer requires new public web content. Confirm the web-grounding behavior matches the scoped policy and pilot population.
@@ -113,6 +117,10 @@ Named pilot authors, application owners, and the role required to edit Copilot s
 3. Evaluate agent permissions and connector access before approving deployment.
 
 **Automation:** Direct automation of this setting was not verified; do not substitute Copilot Studio publishing controls.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-365-copilot" section="1.2" %}
 
 #### Validation & Testing
 
@@ -159,6 +167,10 @@ Appropriate Purview subscription, administrator permissions and published sensit
 3. Validate with a targeted population before widening enforcement. Track supporting client, indexed file and label limitations.
 
 **Automation:** Exact direct API for this Copilot-specific DLP action was not verified.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-365-copilot" section="2.1" %}
 
 #### Validation & Testing
 
@@ -239,6 +251,7 @@ Exchange Online PowerShell is a documented read surface for audit evidence. Clou
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

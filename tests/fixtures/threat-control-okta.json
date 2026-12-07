@@ -1,0 +1,404 @@
+{
+  "monitor-okta-1-1-phishing-resistant": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Review the phishing resistance requirement on one assigned app policy rule",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "phishing_resistant": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Review the phishing resistance requirement on one assigned app policy rule",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "phishing_resistant": true
+      }
+    },
+    "mismatches": {
+      "phishing_resistant": false
+    }
+  },
+  "monitor-okta-1-2-permissions": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Complete permission aliases for one custom role version",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "permissions": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Complete permission aliases for one custom role version",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "permissions": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "permissions": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-okta-1-4-minimum-length": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Record the minimum length in the selected password policy",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "minimum_length": 16
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Record the minimum length in the selected password policy",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "minimum_length": 16
+      }
+    },
+    "mismatches": {
+      "minimum_length": 15
+    }
+  },
+  "monitor-okta-1-5-attempt-limit": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Record the configured sign-in attempt threshold with lockout enabled",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "attempt_limit": 10
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Record the configured sign-in attempt threshold with lockout enabled",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "attempt_limit": 10
+      }
+    },
+    "mismatches": {
+      "attempt_limit": 9
+    }
+  },
+  "monitor-okta-1-10-recovery-methods": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Complete aliases of authenticators allowed for recovery under one assigned policy",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "recovery_methods": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Complete aliases of authenticators allowed for recovery under one assigned policy",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "recovery_methods": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "recovery_methods": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-okta-1-11-new-sign-on-notification": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Record whether the new sign-on notification is enabled for the org",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "new_sign_on_notification": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Record whether the new sign-on notification is enabled for the org",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "new_sign_on_notification": true
+      }
+    },
+    "mismatches": {
+      "new_sign_on_notification": false
+    }
+  },
+  "monitor-okta-2-1-networks": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Compare the redacted network membership of one static zone within its actual address category",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "networks": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Compare the redacted network membership of one static zone within its actual address category",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "networks": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "networks": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-okta-3-1-granted-scopes": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Review granted Okta API scope aliases for one registered client",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "granted_scopes": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Review granted Okta API scope aliases for one registered client",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "granted_scopes": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "granted_scopes": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-okta-3-2-deactivation-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Review whether deactivation is selected for the applicable integration",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "deactivation_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Review whether deactivation is selected for the applicable integration",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "deactivation_enabled": true
+      }
+    },
+    "mismatches": {
+      "deactivation_enabled": false
+    }
+  },
+  "monitor-okta-4-2-persistent-cookie": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Record the persistent cookie setting on the assigned global session rule",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "persistent_cookie": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Record the persistent cookie setting on the assigned global session rule",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "persistent_cookie": false
+      }
+    },
+    "mismatches": {
+      "persistent_cookie": true
+    }
+  },
+  "monitor-okta-5-2-log-and-block": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Record whether the org is set to log and block suspicious traffic in ThreatInsight. Log-only and disabled both fall outside this blocking baseline",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "log_and_block": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Record whether the org is set to log and block suspicious traffic in ThreatInsight. Log-only and disabled both fall outside this blocking baseline",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "log_and_block": true
+      }
+    },
+    "mismatches": {
+      "log_and_block": false
+    }
+  },
+  "monitor-okta-5-4-behaviors": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Review selected behavior aliases referenced by the specific rule",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "behaviors": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Okta Identity Engine workforce organization / Review selected behavior aliases referenced by the specific rule",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "behaviors": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "behaviors": [
+        "aliasB"
+      ]
+    }
+  }
+}

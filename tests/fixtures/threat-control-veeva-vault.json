@@ -1,0 +1,122 @@
+{
+  "monitor-veeva-vault-1-1-domain-login-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Vault domain user assigned editable security policy and authentication type",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "policy_alias": [
+          "approvedA"
+        ],
+        "type": "SSO"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Vault domain user assigned editable security policy and authentication type",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "policy_alias": [
+          "approvedA"
+        ],
+        "type": "SSO"
+      }
+    },
+    "mismatches": {
+      "policy_alias": [
+        "otherB"
+      ],
+      "type": "Password"
+    }
+  },
+  "monitor-veeva-vault-1-2-profile-permission-sets": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Vault security profile assigned permission sets",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "permission_sets": [
+          "approvedA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Vault security profile assigned permission sets",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "permission_sets": [
+          "approvedA"
+        ]
+      }
+    },
+    "mismatches": {
+      "permission_sets": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-veeva-vault-1-3-user-profile-status": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Vault v26.2 single user record profile and status",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "profile_alias": [
+          "approvedA"
+        ],
+        "status": "active"
+      },
+      "query_result": "SUCCESS-single-matching-record"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Vault v26.2 single user record profile and status",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "profile_alias": [
+          "approvedA"
+        ],
+        "status": "active"
+      },
+      "query_result": "SUCCESS-single-matching-record",
+      "http_status": 200
+    },
+    "mismatches": {
+      "profile_alias": [
+        "otherB"
+      ],
+      "status": "inactive"
+    }
+  }
+}

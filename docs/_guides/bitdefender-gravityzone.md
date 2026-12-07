@@ -6,9 +6,9 @@ slug: "bitdefender-gravityzone"
 tier: "1"
 category: "Security"
 description: "Bitdefender GravityZone Cloud Control Center governs customer administrator access and endpoint-security integrations."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -112,6 +112,10 @@ An authorized GravityZone Cloud company administrator with documented role and t
 
 **Automation:** Accounts JSON-RPC reads and writes exist; the sample in 1.1 is not an effective-rights evaluation.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="bitdefender-gravityzone" section="1.2" %}
+
 #### Validation & Testing
 
 Check the approved pilot user can perform the job without edit rights or access to sibling scopes beyond its purpose.
@@ -158,6 +162,10 @@ GravityZone Cloud with the service-key feature and an operator holding Manage se
 
 **Automation:** The documented X-API-Key authentication path is used for verification. No key-creation or credential change pack is included.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="bitdefender-gravityzone" section="2.1" %}
+
 #### Validation & Testing
 
 Inspect the key settings directly. Verify a normal approved read within its scope, and compare against the authorized integration specification; the read alone does not prove the full effective scope.
@@ -202,6 +210,10 @@ Activity log access, integration key owners and approved change records.
 
 **Automation:** A current, portable read contract for administrative key-lifecycle log events was not verified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="bitdefender-gravityzone" section="2.2" %}
+
 #### Validation & Testing
 
 Find a documented approved pilot key operation in the expected scope. An empty view is not proof that no key changed.
@@ -235,6 +247,7 @@ The Accounts API pack performs a read-only JSON-RPC method using HTTP POST, requ
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.1, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

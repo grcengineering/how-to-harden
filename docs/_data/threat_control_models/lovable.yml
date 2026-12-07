@@ -1,0 +1,695 @@
+scope: Lovable workspace governance, individual account preferences and deployed Lovable Cloud app controls. API observations
+  require the documented plan and read permission.
+caveats:
+- Workspace identity, a project's editor, a published app's visitor and an app's database role cross different boundaries.
+  A policy default cannot attest existing projects.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Workspace member, connector or published-app visitor
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Domain, identity and membership settings
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Workspace projects
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Project and publication audience
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Project source and app previews
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Connector and repository authorization
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Project code and external data
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Deployed backend and authentication policy
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: App data
+    kind: asset
+    zone: Product
+  boundary-5:
+    label: Data handling preferences
+    kind: boundary
+    zone: Control boundary
+  asset-5:
+    label: Builder contributions and project information
+    kind: asset
+    zone: Product
+  boundary-6:
+    label: Audit visibility and project inventory
+    kind: boundary
+    zone: Control boundary
+  asset-6:
+    label: Workspace security evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workspace principal
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Viewer or project editor
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Workspace integration
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Application visitor
+    kind: entry
+    zone: Control boundary
+  entry-5:
+    label: Builder or processing provider
+    kind: entry
+    zone: Control boundary
+  entry-6:
+    label: Security reviewer
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  cross-5:
+  - actor
+  - entry-5
+  reach-5:
+  - boundary-5
+  - asset-5
+  cross-6:
+  - actor
+  - entry-6
+  reach-6:
+  - boundary-6
+  - asset-6
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+  apply-5:
+  - entry-5
+  - boundary-5
+  apply-6:
+  - entry-6
+  - boundary-6
+threats:
+  t1:
+    title: An unintended identity retains workspace access
+    impact: Stale membership, open invitations or a weak authentication route can permit unintended project access.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Project artifacts reach an unintended audience
+    impact: A project, preview or published app can be available outside the authorized workspace.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: An integration exceeds approved reach
+    impact: A broad connector or sharing grant can expose data outside the intended project.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: A deployed app exposes protected data
+    impact: A permissive backend rule can expose records regardless of editor access restrictions.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+  t5:
+    title: Processing exceeds the approved boundary
+    impact: Content can be processed or retained outside the approved organizational scope.
+    target: asset-5
+    path:
+    - cross-5
+    - apply-5
+    - reach-5
+    mappings: []
+  t6:
+    title: Workspace changes escape review
+    impact: An incomplete inventory or audit interval can hide unresolved project exposure.
+    target: asset-6
+    path:
+    - cross-6
+    - apply-6
+    - reach-6
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Domain verification supports identity features while existing sessions and members have separate lifecycles.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/verified-domains
+      configuration: From the complete verified domain set for one workspace, with organization-managed verification
+        resolved and identifiers aliased, retain only verified_domains. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile current membership and identity enrollment independently.
+      trigger: Review monthly and after IdP, SCIM, membership or domain changes.
+      failure: The complete observation differs from the approved verified_domains for this subject.
+      unknown: An unresolved organization-to-workspace inheritance or pending verification makes the list incomplete.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-1-1-verified-domains
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Workspace SSO enforcement is documented by the read API.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/api-reference/workspaces/get-workspace
+      configuration: From the enforce_sso field from an existing successful Get workspace response for one Business
+        or Enterprise workspace with workspaces:read, retain only enforce_sso. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Review session length, actual sign-in route and exceptions independently with the IdP owner.
+      trigger: Review monthly and after IdP, SCIM, membership or domain changes.
+      failure: The complete observation differs from the approved enforce_sso for this subject.
+      unknown: An unreadable workspace, missing boolean or unknown response version gives no enforcement verdict.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-1-2-enforce-sso
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SCIM-provisioned members coexist with pre-existing invited members. Multiple mappings can yield the highest
+      applicable role.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.lovable.dev/features/business/scim
+      configuration: From the workspace-managed Enterprise SCIM default role for a provisioned user with no matching
+        role group, recorded by the identity owner, retain only default_scim_role. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Review completed provisioning and removal records for the intended population separately.
+      trigger: Review monthly and after IdP, SCIM, membership or domain changes.
+      failure: The complete observation differs from the approved default_scim_role for this subject.
+      unknown: An enabled connector cannot establish that existing invitations or sessions have been revoked. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-1-3-default-scim-role
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Account enrollment and Enterprise workspace requirements have different scopes. An active SSO session satisfies
+      the workspace requirement.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://docs.lovable.dev/features/privacy-and-security-settings
+      configuration: From the Enterprise workspace administrator's Require two-factor authentication scope in a workspace
+        without enforced SSO, retain only workspace_2fa. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review actual account enrollment and IdP second-factor assurance separately. Published-site visitors
+        are outside this check.
+      trigger: Review monthly and after IdP, SCIM, membership or domain changes.
+      failure: The complete observation differs from the approved workspace_2fa for this subject.
+      unknown: Lower plans, SSO-enforced workspaces or unknown scope are outside this fixture. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-1-4-workspace-2fa
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The endpoint distinguishes workspace roles and external collaborators.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.lovable.dev/api-reference/members-access/list-workspace-members
+      configuration: From the canonical role of one uniquely matched member in a successful authorized List workspace
+        members capture, retain only member_role. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile group, project and lifecycle changes with the approved roster separately.
+      trigger: Review monthly and after IdP, SCIM, membership or domain changes.
+      failure: The complete observation differs from the approved member_role for this subject.
+      unknown: Missing pagination, duplicate matches or a new role value leaves the result unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-2-1-member-role
+  '2.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Discovery and invitation links govern different routes for new members.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/privacy-and-security-settings
+      configuration: From the workspace administrator's invite link and discovery settings for the eligible workspace,
+        retain only invite_links, workspace_discovery. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review existing members, invitations and pending discovery requests separately.
+      trigger: Review monthly and after IdP, SCIM, membership or domain changes.
+      failure: The complete observation differs from the approved invite_links, workspace_discovery for this subject.
+      unknown: A disabled route does not establish that previously submitted requests have been resolved. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-2-2-invite-links-workspace-discovery
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Default project visibility applies to new projects' editor access.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/api-reference/workspaces/get-workspace
+      configuration: From the non-null default_project_visibility field in a successful authorized Get workspace capture,
+        retain only default_project_visibility. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile existing project permissions and external collaborators separately.
+      trigger: Review before publication and after sharing or transfer changes.
+      failure: The complete observation differs from the approved default_project_visibility for this subject.
+      unknown: A null setting or an inherited value with unclear scope leaves this comparison unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-2-3-default-project-visibility
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: This policy describes the publishing audience or a publishing prohibition.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/api-reference/workspaces/get-workspace
+      configuration: From the non-null publishing_policy field in a successful authorized Get workspace capture, retain
+        only publishing_policy. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review who can publish, existing published sites and preview access independently.
+      trigger: Review before publication and after sharing or transfer changes.
+      failure: The complete observation differs from the approved publishing_policy for this subject.
+      unknown: An absent, null or unrecognized policy gives no typed audience verdict. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-2-4-publishing-policy
+  '2.5':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The integration links Lovable projects to GitHub repositories under a separately administered installation.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.lovable.dev/integrations/github
+      configuration: The owner reviews the approved workspace-to-GitHub connection, installed app repository selection
+        and project-to-repository binding against the signed-off case scope.
+      functional: Review actual repository access and synchronization ownership with the GitHub administrator.
+      trigger: Review monthly and after connector, repository or knowledge changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved workspace-to-GitHub
+        connection, installed app repository selection and project-to-repository binding.
+      unknown: The workspace integration alone cannot establish repository grants or their revocation.
+      status: gap
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Connector availability and permission to connect are workspace controls. The provider determines granted
+      data access.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.lovable.dev/features/privacy-and-security-settings
+      configuration: The owner reviews the workspace connector policy, actual provider authorization and approved
+        owner of the connection against the signed-off case scope.
+      functional: Reconcile existing provider-side grants and previously connected projects separately.
+      trigger: Review monthly and after connector, repository or knowledge changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the workspace connector policy,
+        actual provider authorization and approved owner of the connection.
+      unknown: A disabled connector setting cannot establish revocation of prior provider credentials.
+      status: gap
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Inbound MCP client access and outbound remote or local MCP use are distinct settings.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/privacy-and-security-settings
+      configuration: From the effective workspace values for third-party MCP clients, remote MCP connectors and local
+        desktop MCP servers on Business or Enterprise, retain only third_party_clients, remote_connectors, local_servers.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing sessions and previously approved connections independently.
+      trigger: Review monthly and after connector, repository or knowledge changes.
+      failure: The complete observation differs from the approved third_party_clients, remote_connectors, local_servers
+        for this subject.
+      unknown: An inherited organization value that the custodian cannot resolve leaves this setting unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-3-2-third-party-clients-remote-connectors-local-servers
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Lovable applies workspace and project controls to cross-project references.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/privacy-and-security-settings
+      configuration: From the workspace-wide cross-project sharing setting captured by the workspace owner, retain
+        only cross_project_sharing. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review workspace knowledge editors, existing references and project-specific settings separately.
+      trigger: Review monthly and after connector, repository or knowledge changes.
+      failure: The complete observation differs from the approved cross_project_sharing for this subject.
+      unknown: The sharing toggle does not establish knowledge provenance or editor authority. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-3-3-cross-project-sharing
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Lovable distinguishes runtime secrets from build-time use. Rotation is a separate provider action.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/secrets
+      configuration: The owner reviews the application's owner-approved inventory of secret uses, rotation owners
+        and server-side deployment targets, excluding all names and values from the fixture against the signed-off
+        case scope.
+      functional: Reconcile prior rotation and deployment records with the credential issuer.
+      trigger: Review before release and after app identity, storage or database changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the application's owner-approved
+        inventory of secret uses, rotation owners and server-side deployment targets, excluding all names and values
+        from the fixture.
+      unknown: A secret's presence in a management view cannot establish safe use or completed rotation.
+      status: gap
+  '4.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: The setting forces new buckets to private access.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/privacy-and-security-settings
+      configuration: From the workspace Block public storage buckets policy for built-in storage, retain only block_public_buckets.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile existing buckets, storage rules and other backends separately.
+      trigger: Review before release and after app identity, storage or database changes.
+      failure: The complete observation differs from the approved block_public_buckets for this subject.
+      unknown: This setting cannot attest an existing bucket's visibility or effective object access. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-4-2-block-public-buckets
+  '4.3':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: The field describes scanning for personally identifiable information in workspace projects.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/api-reference/workspaces/get-workspace
+      configuration: From the enable_pii boolean from a successful authorized workspace details response, retain only
+        enable_pii. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review chat send protection and existing sanitized handling outcomes separately.
+      trigger: Review monthly and after provider, account or regional policy changes.
+      failure: The complete observation differs from the approved enable_pii for this subject.
+      unknown: A scanning preference cannot establish coverage for every content category or enforcement on send.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-4-3-enable-pii
+  '4.4':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Workspace transfer settings govern editor actions. Default hosting region applies to new projects.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/privacy-and-security-settings
+      configuration: From the workspace policy controlling editor transfers or remix into another workspace, retain
+        only editor_transfers. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review download policy, abandonment protection and actual project locations separately.
+      trigger: Review monthly and after provider, account or regional policy changes.
+      failure: The complete observation differs from the approved editor_transfers for this subject.
+      unknown: The transfer setting does not attest regional migration or prevent all copies. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-4-4-editor-transfers
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Lovable recommends row-level policies to enforce access at the database boundary.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.lovable.dev/tips-tricks/security-best-practices
+      configuration: The owner reviews the application owner's complete deployed table and row-level policy inventory
+        for one database, without rows or SQL against the signed-off case scope.
+      functional: Reconcile intended roles and data access with previously approved policy review evidence.
+      trigger: Review before release and after app identity, storage or database changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the application owner's complete
+        deployed table and row-level policy inventory for one database, without rows or SQL.
+      unknown: A scan summary, enabled flag or missing table cannot establish effective row isolation.
+      status: gap
+  '5.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Code analysis lists configured authentication providers per project. Workspace sign-in settings have a
+      different scope.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/security-center
+      configuration: From the complete provider aliases for one deployed project in the Security Center Code analysis
+        projects export, retain only auth_providers. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review existing app authentication and session records independently.
+      trigger: Review before release and after app identity, storage or database changes.
+      failure: The complete observation differs from the approved auth_providers for this subject.
+      unknown: Workspace identity configuration alone cannot prove app-user sign-in requirements. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-5-2-auth-providers
+  '5.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Lovable documents a publishing gate for unresolved critical findings.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/privacy-and-security-settings
+      configuration: From the workspace Block publishing with critical issues setting for the target workspace, retain
+        only block_critical. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review completed scan coverage, exceptions and prior release decisions separately.
+      trigger: Review before release and after app identity, storage or database changes.
+      failure: The complete observation differs from the approved block_critical for this subject.
+      unknown: A configured gate cannot establish that a deployed app is free of findings. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-5-3-block-critical
+  '5.4':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: A custom domain binds publication to an owner-managed name.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/custom-domain
+      configuration: From the unique active custom primary domain for the selected published project, replaced with
+        a case-local alias, retain only primary_domain_alias. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review deployed origin, cookie scope and remaining public aliases independently.
+      trigger: Review before release and after app identity, storage or database changes.
+      failure: The complete observation differs from the approved primary_domain_alias for this subject.
+      unknown: A DNS record alone cannot prove the browser or session isolation of the published app. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-5-4-primary-domain-alias
+  '6.1':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: The account preference applies to the contributor going forward. Business and Enterprise terms are separate.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/business/data-opt-out
+      configuration: From the individual contributor's account training preference where Free or Pro data is eligible,
+        retain only training_enabled. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review all relevant contributors and contract scope separately.
+      trigger: Review monthly and after provider, account or regional policy changes.
+      failure: The complete observation differs from the approved training_enabled for this subject.
+      unknown: A workspace screenshot or another contributor's preference cannot settle this person's choice. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-6-1-training-enabled
+  '6.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Turning off new preview links leaves earlier links usable until deleted or expired.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/privacy-and-security-settings
+      configuration: From the workspace setting for creating new preview links, retain only preview_link_creation.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing preview links, remix permissions and analytics access separately.
+      trigger: Review before publication and after sharing or transfer changes.
+      failure: The complete observation differs from the approved preview_link_creation for this subject.
+      unknown: The creation setting cannot attest the audience of an existing link. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-6-2-preview-link-creation
+  '6.3':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Model inference region, data storage location and provider retention have distinct scopes.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/privacy-and-security-settings
+      configuration: The owner reviews the organization owner's applicable provider terms, inference region settings
+        and retention commitments for the named workspace against the signed-off case scope.
+      functional: Compare actual approved providers and processing evidence to the contract separately.
+      trigger: Review monthly and after provider, account or regional policy changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the organization owner's applicable
+        provider terms, inference region settings and retention commitments for the named workspace.
+      unknown: No single workspace setting establishes end-to-end provider retention or telemetry deletion.
+      status: gap
+  '7.1':
+    at:
+    - boundary-6
+    coverage:
+      t6: detects
+    basis: Workspace audit visibility is bounded by event class, time and retention.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/audit-logs
+      configuration: From the complete count of an approved Enterprise workspace audit event class for one closed
+        interval, without identities or payloads, retain only count. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Reconcile archive delivery and event counts to independently approved changes before retention expires.
+      trigger: Review weekly and after security posture or audit export changes.
+      failure: The complete observation differs from the approved count for this subject.
+      unknown: Missing pages, an expired interval or inaccessible export makes the comparison unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-7-1-audit-window-count
+  '7.2':
+    at:
+    - boundary-6
+    coverage:
+      t6: detects
+    basis: Security Center reports the latest project scan results. It does not perform a new scan when viewed.
+    d3fend: []
+    monitoring:
+      source: https://docs.lovable.dev/features/security-center
+      configuration: From the critical error count for one fully scanned project row in a complete Security Center
+        Code analysis projects export, retain only critical_findings. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile the actual scan time, workspace project coverage and resolution of prior findings separately.
+      trigger: Review weekly and after security posture or audit export changes.
+      failure: The complete observation differs from the approved critical_findings for this subject.
+      unknown: A clean dashboard without complete project and scan coverage cannot establish posture. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lovable-7-2-critical-findings
+guide_gaps:
+- Enterprise workspace 2FA policy now distinguishes everyone, external collaborators and active SSO sessions. The
+  account-focused guide control does not fully cover these policy exemptions. https://docs.lovable.dev/features/privacy-and-security-settings

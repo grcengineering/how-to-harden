@@ -1,0 +1,159 @@
+scope: Cisco Umbrella dashboard identity, organization API credentials, network identities and reporting.
+caveats:
+- Umbrella and Secure Access are distinct products. A network registration or source-side activity record cannot establish
+  resolver use, policy enforcement or destination receipt.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal or network outside the approved organization boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: SAML route and OAuth grants
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Umbrella organization settings
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Network mapping and reporting boundary
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: DNS policy attribution
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Administrative or integration identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Registered egress identity
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: An identity retains unintended administrative reach
+    impact: A dashboard or API principal can exceed its delegated task.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Network activity is attributed to the wrong policy
+    impact: An organization may interpret incomplete reporting as effective protection.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Cisco’s migration guide treats Umbrella SAML configuration as a distinct administrative prerequisite.
+    d3fend: []
+    monitoring:
+      source: https://www.cisco.com/c/en/us/support/docs/security/secure-access/225388-configure-umbrella-for-migration-to.pdf
+      configuration: Review the approved Umbrella organization and IdP assignment, including emergency access and
+        migration status.
+      functional: Reconcile existing aggregate admin sign-ins by route with IdP decisions.
+      trigger: On identity-provider changes and monthly.
+      failure: An eligible dashboard route allows an unapproved identity.
+      unknown: Migration documentation does not establish mandatory SAML enforcement for every login route.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Umbrella API permissions distinguish resource families and read or write authority.
+    d3fend: []
+    monitoring:
+      source: https://developer.cisco.com/docs/cloud-security/umbrella-api-oauth-scopes/
+      configuration: Compare the exact scope set for a single approved API integration with the organization register.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Independently confirm ownership, rotation and any effective access inherited elsewhere.
+      trigger: On creation or rotation and monthly.
+      failure: A scope exceeds or differs from the approved integration duty.
+      unknown: A token success record alone cannot establish its full scope set. An incomplete or stale capture is
+        UNKNOWN.
+      status: pack
+      technique: monitor-cisco-umbrella-1-2-oauth-scopes
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Network identity records distinguish dynamic registration and network prefixes.
+    d3fend: []
+    monitoring:
+      source: https://developer.cisco.com/docs/cloud-security/umbrella-api-api-reference-deployments-networks-api-networks-list-networks/
+      configuration: Capture isDynamic for one registered network; compare the independently approved egress prefix
+        via the network owner. https://www.cisco.com/c/en/us/support/docs/security/umbrella/224730-maintain-networks-with-dynamic-ip.html
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review an independent, existing reconciliation of egress ownership and the policy assigned to that
+        identity.
+      trigger: After egress changes and weekly.
+      failure: The dynamic/static classification differs from approval or verified egress has moved.
+      unknown: Classification alone cannot establish that current traffic uses the registered address. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-cisco-umbrella-2-1-network-dynamic
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Reporting Activity supports time- and traffic-type-bounded source review.
+    d3fend: []
+    monitoring:
+      source: https://developer.cisco.com/docs/cloud-security/umbrella-api-api-reference-reports-reporting-api-activity-get-activities-all/
+      configuration: Retain a count only for a complete approved nonempty interval and one organization and traffic
+        type. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Compare the minimized source count with an independent matched receiver count. Different event semantics
+        require separate reconciliation.
+      trigger: Daily and after destination changes.
+      failure: Complete comparable counts differ.
+      unknown: Unmatched deduplication, paging, delays or empty expectation make the comparison unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-cisco-umbrella-2-2-audit-window-count
+guide_gaps:
+- Dynamic address registration also depends on the updater remaining current. Its lifecycle has no separate numbered
+  control. https://www.cisco.com/c/en/us/support/docs/security/umbrella/224730-maintain-networks-with-dynamic-ip.html

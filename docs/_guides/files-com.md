@@ -6,9 +6,9 @@ slug: "files-com"
 tier: "3"
 category: "Productivity"
 description: "Harden Files.com identities, credentials and Share Links."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -102,6 +102,10 @@ Separate human and workload identities and scope protocol and folder permissions
 
 **Automation:** The vendor documents API key APIs and site/user administration, but rotation and revocation automation require an approved dependency map and are not included.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="files-com" section="1.2" %}
+
 #### Validation & Testing
 
 Confirm authorized test transfers succeed using only the required protocol and path. Verify unrelated data remains inaccessible to the test identity. Record the expected handling of site-wide keys when personnel leave.
@@ -139,6 +143,10 @@ Require recipient access control where supported and reconcile older shares sepa
 
 **Automation:** The published site and link APIs do not substitute for validating old links. This guide uses the admin UI for rollout and does not apply a tenant-wide setting.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="files-com" section="2.1" %}
+
 #### Validation & Testing
 
 Confirm a named test recipient receives access and an unauthorized recipient is denied. Audit existing links and verify that disabling a test owner has the expected effect.
@@ -164,5 +172,7 @@ These mappings support control design; they are not evidence of certification or
 - [Files.com product boundaries](https://www.files.com/about)
 
 ## Changelog
+
+- **0.1.1 (2026-12-05):** Link offline monitoring checks for 1.2, 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

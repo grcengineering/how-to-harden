@@ -6,9 +6,9 @@ slug: "kustomer"
 tier: "3"
 category: "Productivity"
 description: "Harden Kustomer workforce access, workload credentials, network settings and audit monitoring."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -63,6 +63,10 @@ Use supported SAML with IdP MFA and narrow user permission sets.
 
 **Automation:** No sign-in enforcement write is included.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="kustomer" section="1.1" %}
+
 #### Validation & Testing
 
 Verify an assigned and unassigned test identity and confirm effective permissions in an approved role.
@@ -97,6 +101,10 @@ Use distinct named machine users and narrowly scoped API-key roles.
 2. Review keys, owning workloads, roles and documented expiration or rotation process. Grant only the required actions. Prefer the narrow audit-read role rather than broad admin access for a collector.
 
 **Automation:** No key rotation or role modification is implemented.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="kustomer" section="1.2" %}
 
 #### Validation & Testing
 
@@ -134,6 +142,10 @@ Review support access and use approved team-member ranges where available.
 2. Open Settings → Security → Kustomer Access. Verify a working administrator route before narrowing ranges and retain approved egress. Disable unnecessary vendor support access and use temporary approved access when support needs it.
 
 **Automation:** This control does not alter production ranges or support access.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="kustomer" section="2.1" %}
 
 #### Validation & Testing
 
@@ -196,5 +208,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.2 | Validate bounded audit evidence | AU-6, AU-12 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.1, 1.2, 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

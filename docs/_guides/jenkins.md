@@ -6,9 +6,9 @@ slug: "jenkins"
 tier: "2"
 category: "DevOps"
 description: "CI/CD security hardening for Jenkins including authorization, agent security, and pipeline protection"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -184,6 +184,10 @@ Turn off open user self-registration in the Jenkins user database and bound how 
 2. Re-verify the timeout after upgrades — session handling is servlet-container-level and can be reset by a container change
 
 > **On "Remember me":** persistent login tokens are a real risk worth eliminating, but the mechanism for disabling them on current Jenkins could **not be fetch-verified during this revision**. Consult the current Jenkins security documentation for your version before changing it, and do not assume the steps above disable it — they do not. This note is deliberately unresolved rather than filled with an unverified system property or JCasC key.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="jenkins" section="1.3" %}
 
 ---
 
@@ -428,6 +432,10 @@ Configure Jenkins to run builds only on agents, not on the controller node.
 1. Ensure jobs are configured to run on specific agent labels
 2. Never use "any" or empty label restrictions
 
+#### Code Implementation
+
+{% include pack-code.html vendor="jenkins" section="3.2" %}
+
 ---
 
 ### 3.3 Use Ephemeral Agents
@@ -665,6 +673,10 @@ Use Pipeline Groovy Sandbox to restrict what pipeline scripts can do.
 2. Review all approval requests carefully
 3. Consider security implications of each approval
 
+#### Code Implementation
+
+{% include pack-code.html vendor="jenkins" section="4.3" %}
+
 ---
 
 ### 4.4 Secure Jenkinsfile Configuration
@@ -871,6 +883,7 @@ Keep Jenkins and all plugins updated with security patches.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.3, 3.2, 4.3. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: add the 2026-08-05 advisory (CVE-2026-70426 Critical JEP-200 class-filter bypass plus three High core issues; fixed 2.576 / LTS 2.568.2) to Appendix B and 5.2, and the unfixed credentials-ID-enumeration plugin cluster to 4.2; reframe 3.1 as verify-and-never-disable because Agent → Controller Access Control has been always-enabled since 2.326; add 3.5 (WebSocket agent transport, 2.217+); correct 1.3 — its steps disabled self-registration rather than remember-me, so the control was retitled to match what it does and the remember-me mechanism left explicitly unverified rather than invented; add **Attack Prevented:** to 1.1, 2.1, 2.4, 3.1, 3.2, 4.3 so they render in the cheat sheet; fix "Manage Plugins" path drift in 5.2. Tier 2 not surveyed this pass (the CIS index was not checked); Tier 3/4 not surveyed. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2026-02-19 | 0.1.1 | ai-drafted | Migrate inline code to SDK/CLI Code Packs (1.3, 3.3, 3.4, 4.3, 4.4); remove lang= from includes | Claude Code (Opus 4.6) |

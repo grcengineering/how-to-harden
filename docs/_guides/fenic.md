@@ -9,9 +9,9 @@ product: "Fenic"
 tier: "2"
 category: "AI/ML Platform"
 description: "Review Fenic's native LLM-response cache, provider identities and routing, local/cloud execution boundary and MCP tool exposure."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -209,7 +209,11 @@ A reviewed catalog and tool inventory, authorized MCP clients and an isolated te
 
 Sources: [Fenic MCP topic](https://docs.fenic.ai/latest/topics/fenic-mcp/), [v0.13.0 CLI](https://github.com/typedef-ai/fenic/blob/v0.13.0/src/fenic/scripts/fenic_serve.py), [server helpers](https://github.com/typedef-ai/fenic/blob/v0.13.0/src/fenic/api/mcp/server.py), [system-tool configuration](https://github.com/typedef-ai/fenic/blob/v0.13.0/src/fenic/api/mcp/tools.py), checked 2026-11-05.
 
-**Automation:** native CLI/SDK exposure settings are documented and available, but serving a catalog creates a running application/session and is not a read-only security audit. No safe standalone configuration-inspection API, caller ACL or auth schema was verified. This control stays manual; no server is started and no generic gateway/host configuration is substituted as a Fenic pack.
+**Automation:** Serving a catalog creates a running application/session. The monitoring pack compares the explicit user-tool selection from a reviewed application configuration with the approved list offline. The deployed listener, system tools and caller authorization still require independent review.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="fenic" section="3.1" %}
 
 #### Validation & Testing
 
@@ -265,6 +269,7 @@ Three controls, two pack-backed, three packs across native config and the offici
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 3.1. | Codex |
 | 2026-11-05 | 0.1.0 | ai-drafted | Three native library/integration controls; actual released cache/provider fields, Python SDK exception and explicit storage/auth limits; no live validation. | Codex (GPT-6) |
 
 ## Contributing

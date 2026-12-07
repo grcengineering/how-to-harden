@@ -6,9 +6,9 @@ slug: "tenable"
 tier: "2"
 category: "Security"
 description: "Vulnerability management platform hardening for Tenable One Vulnerability Management and Security Center including user access, scanning security, and agent configuration"
-version: "0.2.2"
+version: "0.2.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -83,6 +83,10 @@ Administrator accounts have the highest level of access and pose significant sec
 3. Review quarterly
 
 **Time to Complete:** ~30 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="tenable" section="1.1" %}
 
 ---
 
@@ -268,6 +272,10 @@ Sources: [Add a SAML Configuration](https://docs.tenable.com/vulnerability-manag
 
 **Time to Complete:** ~1 hour
 
+#### Code Implementation
+
+{% include pack-code.html vendor="tenable" section="2.1" %}
+
 ---
 
 ### 2.2 Enforce Multi-Factor Authentication
@@ -310,6 +318,10 @@ Require MFA for all users, enforced through SSO or native settings, and use **na
 1. Configure MFA in IdP
 2. Ensure all users subject to MFA
 3. Use phishing-resistant methods (FIDO2/WebAuthn) for admins where the IdP is the enforcement point
+
+#### Code Implementation
+
+{% include pack-code.html vendor="tenable" section="2.2" %}
 
 ---
 
@@ -387,6 +399,10 @@ Securely manage credentials used for authenticated scanning.
 1. Establish rotation schedule (90 days)
 2. Automate rotation if possible
 3. Verify scanning after rotation
+
+#### Code Implementation
+
+{% include pack-code.html vendor="tenable" section="3.1" %}
 
 ---
 
@@ -467,6 +483,10 @@ Configure appropriate scan settings for security and performance.
 1. Ensure all scanner communications encrypted
 2. Use TLS for API communications
 3. Configure secure protocols
+
+#### Code Implementation
+
+{% include pack-code.html vendor="tenable" section="3.3" %}
 
 ---
 
@@ -570,6 +590,10 @@ Configure compliance auditing using CIS Benchmarks.
 2. Configure reporting
 3. Track remediation
 
+#### Code Implementation
+
+{% include pack-code.html vendor="tenable" section="4.1" %}
+
 ---
 
 ### 4.2 Configure DISA STIG Audits
@@ -603,6 +627,10 @@ Configure DISA STIG assessments for government compliance.
 1. Configure applicable findings
 2. Document exceptions
 3. Set severity levels
+
+#### Code Implementation
+
+{% include pack-code.html vendor="tenable" section="4.2" %}
 
 ---
 
@@ -700,6 +728,7 @@ Use dashboards to monitor hardening compliance posture.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.3 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 2.2, 3.1, 3.3, 4.1, 4.2. | Codex |
 | 2026-08-08 | 0.2.2 | ai-drafted | Cheat-sheet cell repair: added missing Attack Prevented line(s) to §1.1, §3.1, §3.2, §4.1 (no content-facts changed) | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.1 | ai-drafted | Added first Code Packs (Tenable Vulnerability Management REST API): 1.2 user-role audit (GET /users?withRoles=true — permissions tiers, api_permitted, two_factor flags), 1.3 audit-log export for SIEM (GET /audit-log/v1/events with date filters, offset paging, user-target change review), 3.4 API-capable account inventory plus gated key rotation (PUT /users/{user_id}/keys with explicit confirmation, secrets never echoed to logs). All endpoints verified against developer.tenable.com references. | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass (Tier 1 only): added 3.4 API key management (all roles from Basic upward can generate keys; regeneration replaces keys immediately; keys shown once; no expiry mechanism); rewrote 1.2 for the VM Custom Role and the 2026-07-08 Exposure Management export and Linked Agents privileges; added native passkey sign-in (2026-03-31) as the L2/L3 target for administrators in 2.2; documented the SAML no-SP-initiated-flow, exact-username-match, and break-glass constraints in 2.1; renamed Tenable.io to Tenable One Vulnerability Management throughout. Tier 3/4 research sweep out of scope this pass. | Claude Code (Opus 4.8) |

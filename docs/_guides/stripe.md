@@ -6,9 +6,9 @@ slug: "stripe"
 tier: "1"
 category: "Productivity"
 description: "Payment platform hardening for Stripe including SSO configuration, team permissions, and API key security"
-version: "0.3.0"
+version: "0.3.1"
 maturity: ["ai-drafted", "ai-validated"]
-last_updated: "2026-09-24"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -91,9 +91,13 @@ No plan gate: the **Single sign-on (SSO)** tab and its setup wizard were offered
 2. Select the enforcement mode: **Off**, **Optional**, or **Required**. **Required** turns off email-and-password sign-in for the account
 3. Run at **Optional** until every administrator has completed an SSO sign-in, then move to **Required**
 
-**Automation:** ClickOps only — Stripe exposes no write interface for SSO configuration: its published API has no SSO, SAML, or domain-verification endpoint in the GA, public-preview, or private-preview OpenAPI specs, and the Stripe CLI only calls that API ([API reference](https://docs.stripe.com/api), [OpenAPI specs](https://github.com/stripe/openapi), 2026-09-24).
+**Configuration:** ClickOps only — Stripe exposes no write interface for SSO configuration: its published API has no SSO, SAML, or domain-verification endpoint in the GA, public-preview, or private-preview OpenAPI specs, and the Stripe CLI only calls that API ([API reference](https://docs.stripe.com/api), [OpenAPI specs](https://github.com/stripe/openapi), 2026-09-24).
 
 **Time to Complete:** ~1-2 hours
+
+#### Code Implementation
+
+{% include pack-code.html vendor="stripe" section="1.1" %}
 
 ---
 
@@ -134,7 +138,11 @@ Require 2FA for all Stripe team members.
 3. Use authenticator apps where a hardware factor is not yet feasible
 4. Drive SMS enrolment to zero — it is a last-resort factor, exposed to SIM-swap and interception
 
-**Automation:** ClickOps only — Stripe exposes no write interface for the two-step requirement or for member factors: no such endpoint exists in its GA, public-preview, or private-preview OpenAPI specs ([API reference](https://docs.stripe.com/api), [OpenAPI specs](https://github.com/stripe/openapi), 2026-09-24).
+**Configuration:** ClickOps only — Stripe exposes no write interface for the two-step requirement or for member factors: no such endpoint exists in its GA, public-preview, or private-preview OpenAPI specs ([API reference](https://docs.stripe.com/api), [OpenAPI specs](https://github.com/stripe/openapi), 2026-09-24).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="stripe" section="1.2" %}
 
 ---
 
@@ -219,9 +227,13 @@ Enable SCIM provisioning alongside SAML SSO so Stripe user accounts are created,
 
 > **Verification note (2026-09-24):** Not walked live. The account available for validation was a test-mode account whose only member is its Super Administrator: SCIM cannot be enabled there, and configuring the SSO it depends on would risk locking that member out. No **SCIM provisioning** entry appeared among that account's **Team and security** tabs. The steps follow Stripe's [SCIM provisioning guide](https://docs.stripe.com/get-started/account/sso/scim).
 
-**Automation:** ClickOps only for enabling SCIM and assigning roles — Stripe's published API has no SCIM-enablement or role endpoint in its GA, public-preview, or private-preview OpenAPI specs ([OpenAPI specs](https://github.com/stripe/openapi), 2026-09-24). Provisioning itself is automated by design: once enabled, your IdP drives Stripe's SCIM 2.0 endpoint (`/scim/v2/Users`, `/scim/v2/Groups`) with the SCIM API key ([Set up SCIM provisioning](https://docs.stripe.com/get-started/account/sso/scim), 2026-09-24).
+**Configuration:** ClickOps only for enabling SCIM and assigning roles — Stripe's published API has no SCIM-enablement or role endpoint in its GA, public-preview, or private-preview OpenAPI specs ([OpenAPI specs](https://github.com/stripe/openapi), 2026-09-24). Provisioning itself is automated by design: once enabled, your IdP drives Stripe's SCIM 2.0 endpoint (`/scim/v2/Users`, `/scim/v2/Groups`) with the SCIM API key ([Set up SCIM provisioning](https://docs.stripe.com/get-started/account/sso/scim), 2026-09-24).
 
 Source: [Single sign-on (SSO) at Stripe](https://docs.stripe.com/get-started/account/sso)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="stripe" section="1.4" %}
 
 #### Validation & Testing
 1. Create a user in the mapped IdP group and confirm the account appears in Stripe with the expected role and no additional permissions
@@ -278,7 +290,11 @@ Implement least privilege using Stripe roles. The role catalogue is materially l
 5. Expect a delay after a change: Stripe warns that recently invited members, or members whose roles changed recently, may be unable to perform some sensitive actions for 2 days
 6. Regular access reviews
 
-**Automation:** ClickOps only — Stripe's published API has no team-member or role endpoint in its GA, public-preview, or private-preview OpenAPI specs ([OpenAPI specs](https://github.com/stripe/openapi), 2026-09-24). Where SSO is in use, roles can instead arrive in SAML assertions or attach to SCIM-synced groups ([1.4](#14-configure-scim-provisioning-and-idp-role-mapping)).
+**Configuration:** ClickOps only — Stripe's published API has no team-member or role endpoint in its GA, public-preview, or private-preview OpenAPI specs ([OpenAPI specs](https://github.com/stripe/openapi), 2026-09-24). Where SSO is in use, roles can instead arrive in SAML assertions or attach to SCIM-synced groups ([1.4](#14-configure-scim-provisioning-and-idp-role-mapping)).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="stripe" section="2.1" %}
 
 ---
 
@@ -318,7 +334,11 @@ Minimize and protect administrator accounts.
 2. Turn on the account-wide two-step requirement ([1.2](#12-enforce-two-factor-authentication)) — Stripe has no per-role requirement — and require administrators to use passkeys or hardware security keys by policy
 3. Monitor admin activity, and review new team-member invitations as a security event rather than an HR one ([4.1](#41-review-security-history)): each reviewer turns on **Settings** → **Communication preferences** → **Team member changes on your account**
 
-**Automation:** ClickOps only — Stripe's published API has no team-member or role endpoint in its GA, public-preview, or private-preview OpenAPI specs ([OpenAPI specs](https://github.com/stripe/openapi), 2026-09-24). For read-only evidence, the Activity Logs API (public preview) reports invitation and role changes ([4.1](#41-review-security-history)).
+**Configuration:** ClickOps only — Stripe's published API has no team-member or role endpoint in its GA, public-preview, or private-preview OpenAPI specs ([OpenAPI specs](https://github.com/stripe/openapi), 2026-09-24). For read-only evidence, the Activity Logs API (public preview) reports invitation and role changes ([4.1](#41-review-security-history)).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="stripe" section="2.2" %}
 
 ---
 
@@ -541,9 +561,13 @@ Attach an access policy to every live-mode API key so the key only works from ne
 2. Confirm legitimate traffic still succeeds, then extend to remaining live keys
 3. Repeat for every live-mode key, including organization keys — Stripe's recommendation is all of them
 
-**Automation:** ClickOps only — Stripe exposes no write interface for access policies: no access-policy endpoint exists in its GA, public-preview, or private-preview OpenAPI specs, and the `stripe/stripe` Terraform provider (0.3.0) has no access-policy resource ([OpenAPI specs](https://github.com/stripe/openapi), [Terraform resources](https://docs.stripe.com/terraform/resources), 2026-09-24).
+**Configuration:** ClickOps only — Stripe exposes no write interface for access policies: no access-policy endpoint exists in its GA, public-preview, or private-preview OpenAPI specs, and the `stripe/stripe` Terraform provider (0.3.0) has no access-policy resource ([OpenAPI specs](https://github.com/stripe/openapi), [Terraform resources](https://docs.stripe.com/terraform/resources), 2026-09-24).
 
 Source: [API keys](https://docs.stripe.com/keys)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="stripe" section="3.4" %}
 
 #### Validation & Testing
 1. From an allowed origin, make a benign authenticated API call and confirm it succeeds
@@ -607,9 +631,13 @@ Use Stripe's security history (**Settings** → **Team and security** → **Secu
 1. Each reviewer turns on **Settings** → **Communication preferences** → **Security related alerts** and **Unusual activity on your account** (Email, SMS, or Push). The preferences are per user, so set them for every reviewer, and route the email to a monitored mailbox rather than an individual's inbox filter
 2. Define the response for an unrecognised login: force credential reset, expire live API keys ([3.1](#31-configure-api-key-security)), and review security history for subsequent bank-account changes
 
-**Automation:** ClickOps only for the review itself — Stripe exposes no write interface for security history ([OpenAPI specs](https://github.com/stripe/openapi), 2026-09-24). The read surface is the Activity Logs API above; it is in public preview and no pack is shipped for it yet, because this run did not exercise it against a live account ([Activity logs](https://docs.stripe.com/activity-logs), 2026-09-24).
+**Configuration:** ClickOps only for the review itself — Stripe exposes no write interface for security history ([OpenAPI specs](https://github.com/stripe/openapi), 2026-09-24). The read surface is the Activity Logs API above; it is in public preview and no pack is shipped for it yet, because this run did not exercise it against a live account ([Activity logs](https://docs.stripe.com/activity-logs), 2026-09-24).
 
 Source: [Security at Stripe](https://docs.stripe.com/security)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="stripe" section="4.1" %}
 
 #### Validation & Testing
 1. Sign in from a new device and confirm the event appears in security history and generates a notification email
@@ -689,6 +717,7 @@ Source: [Security at Stripe](https://docs.stripe.com/security)
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.3.1 | ai-drafted · ai-validated | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.4, 2.1, 2.2, 3.4, 4.1. | Codex |
 | 2026-09-24 | 0.3.0 | ai-drafted · ai-validated | Live validation pass (validate-hth-guide, Phases 4–6) and the addition of **ai-validated** to this guide's status set, which now reads **ai-drafted** + **ai-validated**: an AI agent exercised this guidance against a live Stripe console and the guidance survived that contact once corrected. No human practitioner has reviewed or applied it, so the guide claims no **ni-** status. **What was exercised:** the ClickOps paths of 7 of 11 controls (1.2, 2.1, 2.2, 3.1, 3.3, 3.4, 4.1) were walked on an unactivated test-mode (sandbox) account through a signed-in browser, corrected, and re-read after correction; those 7 ClickOps headings carry a mark. Settings that could lock out the account were observed, not changed: the two-step toggle was not flipped, no member was added, and no access policy was saved or attached. **What was not:** 1.1 beyond its wizard's first step and all of 1.4, because configuring SSO or SCIM on an account whose only member is its Super Administrator risks lockout and SCIM needs a live-mode account; 1.3, whose session lifetime is enforced at the IdP once SSO is Required, which this account could not reach (its Stripe-side Sessions page was read and the missing timeout setting corrected, but an independent audit of this run found that too thin for a mark and removed it); 3.2's secret-rotation step, because no webhook destination existed; 3.4's allowed-origin and denied-origin test; and no Code surface. The api packs ran only with a deliberately invalid key and against a local stand-in server, since the 1Password authorization needed to inject a real key timed out, and the new Terraform pack was validated and planned but never applied, so no Code heading carries a mark. **Corrections:** the Developers menu is live and lists API keys and Webhooks, so the claims that Workbench replaced it are gone; SSO is a tab whose setup wizard opens with a role-assignment choice and shows no plan gate; two-step authentication is one account-wide toggle on its own tab, with factors enrolled per user; 1.3's session-timeout setting does not exist, so the control now enforces session lifetime at the IdP and signs out stale sessions per user; the console role is IAM Admin, and Transfer Analyst and Tax Analyst are account-dependent; the standard secret key offered no Expire key, so revoke it with Rotate key and Expiration set to Now; access policies attach from each key's Manage access policy menu and can be the default for new keys; restricted-key creation starts with a purpose choice that includes agent keys; security history now has a public-preview Activity Logs API, which retires the old claim that no API-exportable audit log exists. **Automation:** every pack-less control (1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 3.4, 4.1) now carries an evidenced Automation verdict checked against Stripe's published OpenAPI specs; new `terraform/` pack for 3.2 on the official `stripe/stripe` 0.3.0 provider; the api packs exit non-zero on failure and keep the key out of the process list; 3.3 now passes only on an explicit 403, exits 3 (needs review) instead of passing when the key can read a probed resource, and runs at L1 as the guide states; 3.2 builds its request body with `--data-urlencode`, declares `mode: mutating`, and no longer prints the webhook signing secret; the Sigma rule no longer claims to see key changes. **Doc drift:** replaced the dead Team Management link, dropped the webhook-signatures link that now serves the webhooks page, pointed the SDKs link at the SDKs page, corrected the managed-API-key row, and added the Terraform provider, SCIM, approvals and Activity Logs references. | Claude Code (Opus 5.5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: add 1.4 SCIM provisioning, 3.4 API key access policies, and section 4 Logging & Monitoring (security history); make restricted keys baseline posture and correct Developers-menu navs to Workbench/apikeys; document key rotation mechanics, org keys, and sandboxes; expand webhook control with IP allowlist, replay tolerance, v1-scheme handling, and secret rotation; correct 2FA factor preference and role catalogue; annotate 1.3 session timeout as undocumented; retire the fabricated 3.2 Sigma pack and annotate the 3.1 Sigma pack's premise and delivery pipeline. Tier 3/4 sources not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

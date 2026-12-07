@@ -1,0 +1,149 @@
+{
+  "monitor-jfrog-2-1-repository-layout": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "maven-2-default",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Get Repository Configuration / selected local repository",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "repoLayoutRef": "maven-2-default"
+          }
+        ]
+      },
+      "artifact": "Get Repository Configuration / selected local repository",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "repoLayoutRef"
+    ],
+    "fail": "simple-default"
+  },
+  "monitor-jfrog-2-2-remote-origin": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "https://approved.example/packages",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Get Repository Configuration / selected non-shared remote repository",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "url": "https://approved.example/packages"
+          }
+        ]
+      },
+      "artifact": "Get Repository Configuration / selected non-shared remote repository",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "url"
+    ],
+    "fail": "https://other.example/packages"
+  },
+  "monitor-jfrog-2-3-priority-resolution": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Get Repository Configuration / trusted supported repository",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "priorityResolution": true
+          }
+        ]
+      },
+      "artifact": "Get Repository Configuration / trusted supported repository",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "priorityResolution"
+    ],
+    "fail": false
+  },
+  "monitor-jfrog-3-2-publisher-overwrite": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Artifactory effective permission / release publisher and path",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Delete/ Overwrite": false
+          }
+        ]
+      },
+      "artifact": "Artifactory effective permission / release publisher and path",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Delete/ Overwrite"
+    ],
+    "fail": true
+  }
+}

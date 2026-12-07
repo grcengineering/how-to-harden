@@ -1,0 +1,164 @@
+{
+  "monitor-syncplicity-1-1-employee-federation": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Company authentication settings / single sign-on enabled",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "sso_enabled": true
+          }
+        ]
+      },
+      "artifact": "Company authentication settings / single sign-on enabled",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "sso_enabled"
+    ],
+    "fail": false
+  },
+  "monitor-syncplicity-1-2-application-token-scopes": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "scope-a"
+      ],
+      "scope_catalog": ["scope-a", "scope-b"],
+      "scope_catalog_ref": "example-grants-v1",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "API User / selected application token / complete assigned scope aliases",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "scope_aliases": [
+              "scope-a"
+            ]
+          }
+        ]
+      },
+      "scope_catalog_ref": "example-grants-v1",
+      "artifact": "API User / selected application token / complete assigned scope aliases",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "scope_aliases"
+    ],
+    "fail": [
+      "scope-a",
+      "scope-b"
+    ]
+  },
+  "monitor-syncplicity-2-1-external-participant-permission": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Reader",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Company folder Manage tab / permission for selected external participant",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Permission": "Reader"
+          }
+        ]
+      },
+      "artifact": "Company folder Manage tab / permission for selected external participant",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Permission"
+    ],
+    "fail": "Editor"
+  },
+  "monitor-syncplicity-2-2-leaver-account-state": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Disabled",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Administrator Last login by user report / selected User: Status from complete scoped CSV",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "User: Status": "Disabled"
+          }
+        ]
+      },
+      "artifact": "Administrator Last login by user report / selected User: Status from complete scoped CSV",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "User: Status"
+    ],
+    "fail": "Enabled"
+  }
+}

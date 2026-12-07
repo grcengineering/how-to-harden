@@ -6,9 +6,9 @@ slug: "new-relic"
 tier: "5"
 category: "Data"
 description: "Observability security for API keys, license keys, and log obfuscation"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -150,6 +150,10 @@ Set the session duration and idle timeout on each New Relic authentication domai
 1. Re-check these settings whenever a new authentication domain is created — a new domain does not inherit another domain's hardening
 
 ([Authentication domains: SAML SSO, SCIM, and more](https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/authentication-domains-saml-sso-scim-more/))
+
+#### Code Implementation
+
+{% include pack-code.html vendor="new-relic" section="1.3" %}
 
 ---
 
@@ -411,6 +415,7 @@ Use NrAuditEvent queries to monitor and alert on account configuration changes, 
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.3. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: corrected the edition matrix (SAML SSO is any paid edition, not Enterprise-only; added a SCIM row; log obfuscation is gated by the Data Plus ingest option, not by edition) and stated the Data Plus prerequisite in 3.1; rebuilt the 2.1 key-type table with browser keys and mobile app tokens and flagged the legacy Insights insert/query keys and the December 2020 admin-key migration; new controls 1.3 (authentication-domain session and upgrade-request controls) and 1.4 (SCIM provisioning); updated console navigation for 2.1, 3.1, and 3.2; removed marketing/Trust Center references from Appendix B. **Open question:** the "no major public security incidents" line in Appendix B could not be verified this pass and there are unconfirmed reports of a 2023 staging-environment intrusion — re-verify against a primary source when search budget allows. Tier 2: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline covers New Relic. Tier 3/4 not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial New Relic hardening guide | Claude Code (Opus 4.5) |

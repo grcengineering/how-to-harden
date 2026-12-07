@@ -6,9 +6,9 @@ slug: "smartsheet"
 tier: "5"
 category: "Productivity"
 description: "Work management security for sharing defaults, connector controls, and activity logging"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -116,6 +116,10 @@ Define Smartsheet user types and group-based roles so each account holds only th
 1. Navigate to: **Admin Center → User Management → Groups**
 2. Create department groups
 3. Assign permissions by group
+
+#### Code Implementation
+
+{% include pack-code.html vendor="smartsheet" section="1.2" %}
 
 ---
 
@@ -225,6 +229,10 @@ Use **IdP-Managed Access** and **User Auto-Provisioning** so Smartsheet group me
 3. Understand the behavior before enabling: auto-provisioned users receive **no email invitation or notification**, and may be prompted for a password at first login even when email-and-password sign-in is disabled
 4. Note that email-based TOTP authentication is **incompatible** with UAP — plan your MFA method accordingly ([User auto-provisioning](https://help.smartsheet.com/articles/2072731-user-auto-provisioning-enterprise-only))
 
+#### Code Implementation
+
+{% include pack-code.html vendor="smartsheet" section="1.5" %}
+
 ---
 
 ## 2. Sharing & Permissions
@@ -266,6 +274,10 @@ Control sheet and workspace sharing.
 1. Create workspaces per team
 2. Set workspace sharing defaults
 3. Restrict external sharing
+
+#### Code Implementation
+
+{% include pack-code.html vendor="smartsheet" section="2.1" %}
 
 ---
 
@@ -452,6 +464,10 @@ Review connected apps and connectors in the Admin Center, remove unused ones, an
 3. The expiration is configurable from **minutes to years** and applies **uniformly plan-wide**; it cannot be varied per user or per integration ([Configure access token expiration time](https://help.smartsheet.com/articles/2483100-configure-access-token-expiration-time))
 4. Set the shortest expiry your integrations can rotate against, and build rotation into the integration rather than choosing a long expiry to avoid it
 
+#### Code Implementation
+
+{% include pack-code.html vendor="smartsheet" section="3.1" %}
+
 ---
 
 ### 3.2 Premium App Security
@@ -507,6 +523,10 @@ Enable and review the Enterprise Activity Log and export its events to your SIEM
 3. Export for SIEM integration
 
 > **Path not confirmed (2026-08-08):** this Activity Log path was not verified against a current Smartsheet article in this pass, and Smartsheet has reorganized Admin Center navigation. The path may have moved — verify it in the current Admin Center before relying on it in a runbook.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="smartsheet" section="4.1" %}
 
 ---
 
@@ -571,6 +591,7 @@ Verified against current Smartsheet documentation on 2026-08-08:
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 1.5, 2.1, 3.1, 4.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: add 1.3 Require MFA + exempt list, 1.4 user session expiration, 1.5 IdP-managed access and auto-provisioning, 2.3 data egress policy, 2.4 data retention policy, 2.5 AI management; add require-work-accounts-with-SSO to 1.1; rewrite 2.1 publishing controls and add the safe sharing list (disabled by default); rewrite 2.2 around the plan-wide form security floor and note that CAPTCHA/attachment controls are undocumented; add API access token expiration to 3.1 (unexpiring tokens live indefinitely); remove the empty Detection Focus heading and annotate the unconfirmed Activity Log path; rebuild Appendix A from verified plan requirements only; remove Trust Center and marketing security links from Appendix B. Tier 3/4 sources not surveyed this pass. | Claude Code (Opus 5) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial Smartsheet hardening guide | Claude Code (Opus 4.5) |
 

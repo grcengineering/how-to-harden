@@ -1,0 +1,197 @@
+scope: A provisioned Glean workspace, its configured identity provider, assigned administrators, custom datasource
+  and administrative audit log.
+caveats:
+- CWS identity-provider verification precedes deployment activation. Source permissions, indexed identities and administrator
+  permissions can change at different times.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: User or administrator beyond the approved workspace boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Active SSO and administrative roles
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Glean administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Indexed document permissions
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Custom datasource item
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Workspace audit log
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Restricted evidence store
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workspace principal
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Search user
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Administrative change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: A principal acquires unintended workspace authority
+    impact: Provider activation and application role assignment govern separate parts of access.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A document is visible outside its source audience
+    impact: Identity synchronization and the indexed ACL jointly affect a permission decision.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: An expected administrative change goes unreviewed
+    impact: Workspace audit events can be reconciled against independently approved changes.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A verified setup can precede the actual switch to SSO.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.glean.com/get-started/setup/configure-sso
+      configuration: From the provisioned workspace SSO configuration indicating whether its connected IdP is Active
+        for sign-in, retain only deployment_active. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review historical redirect and sign-in outcomes for both user and administrator personas.
+      trigger: On IdP cutover or role changes and weekly.
+      failure: The complete observation differs from the approved deployment_active for this subject.
+      unknown: A pre-provisioning verification or disabled switch cannot establish deployment activation. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-glean-1-1-deployment-active
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Role choice changes the administrator's available operations.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.glean.com/administration/identity/roles/admin-roles
+      configuration: From the workspace user role selected for the named administrator, retain only admin_role. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile group-derived assignments, independently approved responsibilities and a prior administrative
+        decision.
+      trigger: On IdP cutover or role changes and weekly.
+      failure: The complete observation differs from the approved admin_role for this subject.
+      unknown: Unknown role types, partial assignments and accounts outside the workspace require further review.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-glean-1-2-admin-role
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The diagnostic reports the indexed permission decision for that pair.
+    d3fend: []
+    monitoring:
+      source: https://developers.glean.com/libraries/indexing-sdk/status-and-debugging
+      configuration: From the recorded affirmative or negative document access diagnostic for one approved custom
+        datasource user-object pair, retain only permitted. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Compare with the independent source ACL, identity-crawl time and source-change time for the same
+        pair.
+      trigger: On custom datasource or identity crawl changes and before release.
+      failure: The complete observation differs from the approved permitted for this subject.
+      unknown: An HTTP success without an explicit decision or an unresolved indexing delay is unknown. No document
+        content is needed. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-glean-2-1-permitted
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: An exported count can reveal a gap relative to a known change register.
+    d3fend: []
+    monitoring:
+      source: https://docs.glean.com/administration/management/audit-logs/admin-audit-logs
+      configuration: From the complete deduplicated administrative audit count for the approved actor class, change
+        category and closed interval, retain only count. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Check retention, downstream receipt and reviewer handling of the expected changes.
+      trigger: Daily after export and on retention changes.
+      failure: The complete observation differs from the approved count for this subject.
+      unknown: Outside the workspace retention period, incomplete exports and unexpected filters leave delivery unknown.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-glean-3-1-audit-window-count
+guide_gaps:
+- Temporary support access and its expiry need separate approval and review. The published admin-role control does
+  not cover this vendor support path. https://docs.glean.com/administration/identity/support-access

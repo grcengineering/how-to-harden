@@ -6,9 +6,9 @@ slug: "splunk"
 tier: "1"
 category: "Security"
 description: "SIEM platform hardening for Splunk Cloud including SAML SSO, role-based access control, and data security"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -184,6 +184,10 @@ Splunk platform authentication tokens (JWTs) let users and automation call the R
 1. When creating a static token, always set an explicit expiration — never leave it non-expiring
 2. Prefer ephemeral or interactive tokens wherever the consumer can re-authenticate
 3. Delete tokens belonging to departed users and retired integrations
+
+#### Code Implementation
+
+{% include pack-code.html vendor="splunk" section="1.3" %}
 
 #### Validation & Testing
 1. With `list_tokens_all`, enumerate all issued tokens and confirm none has an unbounded expiry
@@ -393,6 +397,10 @@ Field filters redact PII, PHI, and other sensitive field values at search time �
 2. Review the exempted roles on the same cadence as your privileged-access review
 3. Confirm the exemption list does not silently include broad roles such as `power` or `user`
 
+#### Code Implementation
+
+{% include pack-code.html vendor="splunk" section="3.3" %}
+
 #### Validation & Testing
 1. Run a search that returns the filtered field as a non-exempt user and confirm the value is nulled, replaced, or hashed as configured
 2. Repeat as an exempt role and confirm the raw value is returned — proving the bypass works as intended and only where intended
@@ -545,6 +553,7 @@ Monitor administrative and security events.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.3, 3.3. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass (Tier 1 only): added 1.3 authentication-token governance (static/ephemeral/interactive lifetimes, token capabilities), 3.3 field filters for PII/PHI search-time redaction (flagged as a Splunk preview feature), and 3.4 private connectivity via the ACS API; corrected 1.1 to reflect self-service SAML configuration rather than a Splunk Support prerequisite; migrated rotted docs.splunk.com citations to the current help.splunk.com manuals. Tier 3/4 research sweep out of scope this pass. | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, RBAC, and data security | Claude Code (Opus 4.5) |
 

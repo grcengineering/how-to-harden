@@ -1,0 +1,334 @@
+{
+  "monitor-looker-1-1-saml-state": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Looker API 4.0 saml_config response"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "enabled": true
+          }
+        ]
+      },
+      "artifact": "Looker API 4.0 saml_config response"
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-looker-1-2-role-permission-set": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "21"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Looker API 4.0 role response"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "permission_set_id": "21"
+          }
+        ]
+      },
+      "artifact": "Looker API 4.0 role response"
+    },
+    "at": [
+      "rows",
+      0,
+      "permission_set_id"
+    ],
+    "fail": "92"
+  },
+  "monitor-looker-1-3-native-mfa": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Looker API 4.0 get_setting response"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "automated_mfa_enabled": true
+          }
+        ]
+      },
+      "artifact": "Looker API 4.0 get_setting response"
+    },
+    "at": [
+      "rows",
+      0,
+      "automated_mfa_enabled"
+    ],
+    "fail": false
+  },
+  "monitor-looker-1-4-credential-disabled": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Looker API 4.0 user_credentials_api3 response"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "is_disabled": true
+          }
+        ]
+      },
+      "artifact": "Looker API 4.0 user_credentials_api3 response"
+    },
+    "at": [
+      "rows",
+      0,
+      "is_disabled"
+    ],
+    "fail": false
+  },
+  "monitor-looker-2-1-folder-grant": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "view",
+        "scope_1": "17"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Looker API 4.0 content metadata access entry",
+      "scope": {
+        "instance": "instance-example",
+        "folder": "folder-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "content_metadata_id": "17",
+            "permission_type": "view"
+          }
+        ]
+      },
+      "artifact": "Looker API 4.0 content metadata access entry",
+      "scope": {
+        "instance": "instance-example",
+        "folder": "folder-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "permission_type"
+    ],
+    "fail": "edit"
+  },
+  "monitor-looker-2-2-embed-enabled": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": false
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Looker API 4.0 get_setting response"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "embed_enabled": false
+          }
+        ]
+      },
+      "artifact": "Looker API 4.0 get_setting response"
+    },
+    "at": [
+      "rows",
+      0,
+      "embed_enabled"
+    ],
+    "fail": true
+  },
+  "monitor-looker-2-3-public-look": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": false
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Looker API 4.0 look response"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "public": false
+          }
+        ]
+      },
+      "artifact": "Looker API 4.0 look response"
+    },
+    "at": [
+      "rows",
+      0,
+      "public"
+    ],
+    "fail": true
+  },
+  "monitor-looker-2-4-delivery-domains": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": [
+          "approved.example"
+        ]
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Looker API 4.0 get_setting response"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "email_domain_allowlist": [
+              "approved.example"
+            ]
+          }
+        ]
+      },
+      "artifact": "Looker API 4.0 get_setting response"
+    },
+    "at": [
+      "rows",
+      0,
+      "email_domain_allowlist"
+    ],
+    "fail": [
+      "other.example"
+    ]
+  },
+  "monitor-looker-3-1-connection-tls": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Looker API 4.0 connection response"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "name": "12345",
+            "verify_ssl": true
+          }
+        ]
+      },
+      "artifact": "Looker API 4.0 connection response"
+    },
+    "at": [
+      "rows",
+      0,
+      "verify_ssl"
+    ],
+    "fail": false
+  },
+  "monitor-looker-3-2-query-limit": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "500"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Looker API 4.0 query response"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "limit": "500"
+          }
+        ]
+      },
+      "artifact": "Looker API 4.0 query response"
+    },
+    "at": [
+      "rows",
+      0,
+      "limit"
+    ],
+    "fail": "-1"
+  }
+}

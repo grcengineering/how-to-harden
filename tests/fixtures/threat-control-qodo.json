@@ -1,0 +1,145 @@
+{
+  "monitor-qodo-1-1-idp-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The completed Qodo organization SSO connection\u2019s identity-provider binding, using one case-local alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "idp_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The completed Qodo organization SSO connection\u2019s identity-provider binding, using one case-local alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "idp_alias": [
+          "scopeA"
+        ]
+      },
+      "sso_connection_state": "configured"
+    },
+    "mismatches": {
+      "idp_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-qodo-2-1-auto-user-rules-auto-repo-rules-auto-mined-rules": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved review-standard choices for non-admin suggestions, repository-imported rules and Rule Miner in the applicable organization/repository scope",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "auto_user_rules": false,
+        "auto_repo_rules": false,
+        "auto_mined_rules": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved review-standard choices for non-admin suggestions, repository-imported rules and Rule Miner in the applicable organization/repository scope",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "auto_user_rules": false,
+        "auto_repo_rules": false,
+        "auto_mined_rules": false
+      },
+      "deployment_surface": "hosted-Qodo",
+      "override_scope_resolved": true
+    },
+    "mismatches": {
+      "auto_user_rules": true,
+      "auto_repo_rules": true,
+      "auto_mined_rules": true
+    }
+  },
+  "monitor-qodo-2-2-remediation-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved Remediation agent toggle in the eligible portal configuration",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "remediation_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved Remediation agent toggle in the eligible portal configuration",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "remediation_enabled": false
+      },
+      "deployment_surface": "hosted-Qodo",
+      "override_scope_resolved": true
+    },
+    "mismatches": {
+      "remediation_enabled": true
+    }
+  },
+  "monitor-qodo-2-3-publish-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective qodo_describe_agent.publish_mode for the review scope",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "publish_mode": "comment"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective qodo_describe_agent.publish_mode for the review scope",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "publish_mode": "comment"
+      },
+      "deployment_surface": "hosted-Qodo",
+      "override_scope_resolved": true
+    },
+    "mismatches": {
+      "publish_mode": "pr_description"
+    }
+  }
+}

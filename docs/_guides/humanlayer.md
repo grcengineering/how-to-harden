@@ -9,9 +9,9 @@ product: "HumanLayer"
 tier: "2"
 category: "AI/ML Platform"
 description: "Harden HumanLayer daemon credentials, host access, workspace setup, unattended sessions, model routing, integration grants and cloud task sharing."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -144,6 +144,10 @@ Source: [Use remote hosts only](https://docs.humanlayer.com/guide/local-daemon),
 
 **Automation:** The local-daemon switch is a documented desktop preference; a public settings writer was not verified. Remote self-update flags are native CLI/environment settings, not an organization-wide remote-host allowlist. No pack launches a daemon as a verification step. ([Local daemon](https://docs.humanlayer.com/guide/local-daemon), [remote setup](https://docs.humanlayer.com/guide/remote-daemons), checked 2026-11-05.)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="humanlayer" section="1.2" %}
+
 #### Validation & Testing
 
 - Verify new sessions target the approved remote host and no desktop-started local daemon is still running. Inventory separate CLI/service launches independently.
@@ -263,6 +267,10 @@ Confirmed feature entitlement, an existing reviewed PAT with expiry, an isolated
 Source: [Run sessions in automations](https://docs.humanlayer.com/guide/automation-sessions), checked 2026-11-05. Source: [Release history](https://docs.humanlayer.com/release-notes), checked 2026-11-05.
 
 **Automation:** The official CLI is the execution surface, but no pack starts an approval-free session or creates a PAT as a safety check. The source documents execution flags, not a no-execution permission validator; automatic policy proof remains unverified. ([Automation sessions](https://docs.humanlayer.com/guide/automation-sessions), checked 2026-11-05.)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="humanlayer" section="2.2" %}
 
 #### Validation & Testing
 
@@ -446,6 +454,10 @@ Source: [Slack integration](https://docs.humanlayer.com/guide/slack-integration)
 
 **Automation:** Configuration uses the documented admin UI. A supported destination-management API/CLI, exact OAuth scope list, event-signature/replay contract or stable audit schema was not verified. No inbound-execution or HMAC setting is invented. ([Slack setup](https://docs.humanlayer.com/guide/slack-integration), checked 2026-11-05.)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="humanlayer" section="3.3" %}
+
 #### Validation & Testing
 
 - Verify one approved owner/event reaches only the selected test destination and an excluded event does not. Inspect the task/artifact link as an authorized and unauthorized viewer.
@@ -564,6 +576,7 @@ See the [HumanLayer pack README](https://github.com/grcengineering/how-to-harden
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.2, 3.3. | Codex |
 | 2026-11-05 | 0.1.0 | ai-drafted | Initial eight-control source-backed guide for the separate HumanLayer plane; guarded CLI and configuration packs; offline validation only. | Codex (GPT-6) |
 
 ## Contributing

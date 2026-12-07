@@ -6,9 +6,9 @@ slug: "fleet"
 tier: "2"
 category: "IT Operations"
 description: "Harden the Fleet Cloud management plane with SSO, delegated roles, endpoint-restricted API identities and audit evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -143,6 +143,10 @@ Give each workload a dedicated API-only identity with the minimum role and acces
 
 **Automation:** Fleetctl documents API-only user creation, but the reviewed CLI example does not apply endpoint restrictions. Do not treat the example as complete least privilege; no write pack is provided for endpoint policy.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="fleet" section="2.1" %}
+
 #### Validation & Testing
 
 Under an authorized test identity, verify a benign permitted read and a benign disallowed read. Remove a pilot identity at completion and confirm access is withdrawn without retaining its token in logs.
@@ -206,4 +210,5 @@ These are implementation mappings, not a certification claim.
 
 | Date | Version | Maturity | Change |
 |------|---------|----------|--------|
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring checks for 2.1. |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial cloud management-plane controls and verification packs |

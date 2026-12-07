@@ -1,0 +1,74 @@
+{
+  "monitor-convo-1-1-mandatory": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The administrator's capture of the mandatory two-factor setting for the selected network",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mandatory": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The administrator's capture of the mandatory two-factor setting for the selected network",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mandatory": true
+      },
+      "network_policy_entitled": true,
+      "route": "native"
+    },
+    "mismatches": {
+      "mandatory": false
+    }
+  },
+  "monitor-convo-2-1-domain-entries": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete domain portion of the Pro or Enterprise network Block list with domains represented by stable case aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "domain_entries": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete domain portion of the Pro or Enterprise network Block list with domains represented by stable case aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "domain_entries": [
+          "scopeA"
+        ]
+      },
+      "network_policy_entitled": true,
+      "entry_type": "domain"
+    },
+    "mismatches": {
+      "domain_entries": [
+        "scopeB"
+      ]
+    }
+  }
+}

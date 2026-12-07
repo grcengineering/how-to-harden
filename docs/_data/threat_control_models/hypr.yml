@@ -1,0 +1,187 @@
+scope: HYPR Control Center administration, Control Center Admin relying-party trust, reporting tokens and audit events.
+caveats:
+- The relying party, Control Center mode and permission-assignment authority determine applicability. Use metadata only.
+- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of
+  the path require separate review.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside its approved HYPR assignment
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Control Center role and relying-party trust
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Administration session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Application token permissions
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Relying-party data
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Audit collection and review
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Investigation record
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Administrator sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Reporting integration
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Relying-party event
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: An identity acquires unintended Control Center authority
+    impact: Configuration or user administration may be available outside the approved role.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A reporting token is used beyond its approved application purpose
+    impact: A reporting identity could reach higher-impact operations.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1550.001
+  t3:
+    title: An expected identity event is lost in collection
+    impact: Reviewers cannot account for activity in the selected application.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Control Center roles separate user, application and read-only administration.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.hypr.com/docs/cc/ccInstallCfg/ccInstallCfgUserMgmt/cc-install-cfg-user-mgmt-user-roles/
+      configuration: IAM owner compares Role for one Control Center user with the assignment approval and checks whether
+        the IdP owns it.
+      functional: Reconcile the effective OIDC role claim and a retained administrative action with that user's duties.
+      trigger: After reassignment or IdP edits and quarterly.
+      failure: The role differs or an action exceeds the approved duties.
+      unknown: One role row omits role-less IdP defaults and subsequent claim changes.
+      status: pack
+      technique: monitor-hypr-1-1-assigned-role
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: FIDO2 verification and attestation settings constrain which registrations are acceptable to the chosen relying
+      party.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.hypr.com/docs/auth/authInstallCfg/authInstallCfgAppMgmt/auth-install-cfg-app-mgmt-fido2-settings/
+      configuration: Authentication owner compares User Verification Mode for Control Center Admin with approval and
+        separately reviews attestation and AAGUID exceptions.
+      functional: Review a previous registration disposition and its authenticator trust evidence without retaining device
+        identifiers.
+      trigger: After authenticator or relying-party changes and monthly.
+      failure: The mode differs or a documented registration violated the approved trust policy.
+      unknown: User verification alone cannot establish attestation trust, algorithm selection or recovery safety.
+      status: pack
+      technique: monitor-hypr-1-2-verification-mode
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Permissions on an application token limit the operations available to a collector.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.hypr.com/docs/auth/authInstallCfg/authInstallCfgAppMgmt/auth-install-cfg-app-mgmt-access-tokens/
+      configuration: Application owner compares the complete Permission Type selection for one reporting token with its
+        approved purpose; retain an alias only.
+      functional: Reconcile a prior collection with application scope, expiry and unneeded permissions identified in
+        the inventory.
+      trigger: On grant, rotation or owner changes and monthly.
+      failure: Permission types differ or the collector used an unauthorized operation.
+      unknown: A successful read alone cannot establish token custody, exclusivity or lifetime.
+      status: pack
+      technique: monitor-hypr-2-1-report-permissions
+  '2.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: HYPR event names distinguish the activity returned in a relying-party audit sample.
+    d3fend: []
+    monitoring:
+      source: https://docs.hypr.com/docs/cc/ccAnalytics/ccAnalyticsAuditTrail/cc-analytics-audit-trail-events-descriptions/
+      configuration: Audit owner scopes the existing query by relying party, period and return limit, and records the
+        matching Control Center evidence reference.
+      functional: Compare the event name and original UTC time for one known event with its independently expected event
+        class.
+      trigger: After collector edits and daily.
+      failure: The selected event differs or a known eligible event is missing after a complete reconciliation.
+      unknown: One page or event cannot prove uninterrupted forwarding or full interval coverage.
+      status: pack
+      technique: monitor-hypr-2-2-rp-event
+guide_gaps:
+- HYPR offers optional logging of administrator page views. The guide has no dedicated control for deciding which Control
+  Center read activity to retain. https://docs.hypr.com/docs/cc/ccAnalytics/ccAnalyticsAuditTrail/cc-analytics-audit-trail-events-descriptions/

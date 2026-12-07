@@ -6,9 +6,9 @@ slug: "alteryx-designer-cloud"
 tier: "2"
 category: "Data"
 description: "Harden Designer Cloud workspaces with centralized sign-in, token hygiene and audit retention."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -63,6 +63,10 @@ Workspace Admin, supported SSO entitlement, approved IdP integration and a docum
 **Source:** [Vendor administration documentation](https://help.alteryx.com/platform/en/admin/admin-reference/admin-console/single-sign-on.html).
 
 **Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="alteryx-designer-cloud" section="1.1" %}
 
 #### Validation & Testing
 
@@ -150,6 +154,10 @@ Account Admin, required Audit Log entitlement, and a restricted customer-owned d
 
 **Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="alteryx-designer-cloud" section="1.3" %}
+
 #### Validation & Testing
 
 Trace a known authorized event to the intended workspace, timestamp, category and destination. Alert on missing scheduled exports when export is enabled.
@@ -180,4 +188,5 @@ Audit records can contain identifiers and metadata. Grant retrieval only to appr
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.1, 1.3. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

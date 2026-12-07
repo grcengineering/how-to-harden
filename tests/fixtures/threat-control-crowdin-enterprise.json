@@ -1,0 +1,104 @@
+{
+  "monitor-crowdin-enterprise-1-1-admission": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The paired Allow Signup and Admin-Managed Invitations settings in organization Security",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "admission": "admin_managed"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The paired Allow Signup and Admin-Managed Invitations settings in organization Security",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "admission": "admin_managed"
+      },
+      "surface": "Enterprise-Security",
+      "mutually_exclusive_resolved": true
+    },
+    "mismatches": {
+      "admission": "public_signup"
+    }
+  },
+  "monitor-crowdin-enterprise-2-1-allow-creation-maximum-days": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization's Allow Personal Token Creation and Maximum Token Lifetime settings, projecting Never expires to zero days",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "allow_creation": false,
+        "maximum_days": 30
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization's Allow Personal Token Creation and Maximum Token Lifetime settings, projecting Never expires to zero days",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "allow_creation": false,
+        "maximum_days": 30
+      },
+      "policy_applies_to": "new-token"
+    },
+    "mismatches": {
+      "allow_creation": true,
+      "maximum_days": 90
+    }
+  },
+  "monitor-crowdin-enterprise-3-1-twofactor": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A successful selected Enterprise user detail response bound to the requested member and organization",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "twoFactor": "enabled"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A successful selected Enterprise user detail response bound to the requested member and organization",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "twoFactor": "enabled"
+      },
+      "product": "Enterprise",
+      "http_status": 200,
+      "requested_member_matches": true
+    },
+    "mismatches": {
+      "twoFactor": "disabled"
+    }
+  }
+}

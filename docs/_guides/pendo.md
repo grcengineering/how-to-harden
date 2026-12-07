@@ -6,9 +6,9 @@ slug: "pendo"
 tier: "3"
 category: "Data"
 description: "Product experience platform hardening for Pendo including SAML SSO, subscription access, and data privacy controls"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -93,6 +93,10 @@ Configure SAML SSO to centralize authentication for Pendo users.
 - [Set up SAML SSO](https://support.pendo.io/hc/en-us/articles/29586397277595) (content verified via the vendor's help-center API, 2026-08)
 - [SAML metadata and certificates](https://support.pendo.io/hc/en-us/articles/360042521712) (content verified via the vendor's help-center API, 2026-08)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="pendo" section="1.1" %}
+
 ---
 
 ### 1.2 Enforce Two-Factor Authentication
@@ -162,6 +166,10 @@ Configure SCIM provisioning between your identity provider and Pendo so user acc
 #### References
 - [Set up SCIM in Pendo](https://support.pendo.io/hc/en-us/articles/4412768395803) (content verified via the vendor's help-center API, 2026-08)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="pendo" section="1.3" %}
+
 ---
 
 ## 2. Access Controls
@@ -220,6 +228,10 @@ Implement least privilege using Pendo's actual role model: one subscription-leve
 
 > **There is no built-in "Read-only" role.** Earlier revisions of this guide described an Admin / User / Read-only model that does not exist in Pendo. Read-only-style access is achieved by assigning no publishing or editing roles on an app. If you need role definitions beyond the built-in set, Pendo offers **Custom Roles** as a paid add-on. ([Roles and permissions](https://support.pendo.io/hc/en-us/articles/360058639932-Roles-and-permissions), content verified via the vendor's help-center API, 2026-08)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="pendo" section="2.1" %}
+
 ---
 
 ### 2.2 Configure Subscription Access
@@ -248,6 +260,10 @@ Control access to different subscriptions/apps.
 1. Separate production and development apps
 2. Limit access per subscription
 3. Apply role restrictions
+
+#### Code Implementation
+
+{% include pack-code.html vendor="pendo" section="2.2" %}
 
 ---
 
@@ -287,6 +303,10 @@ Minimize and protect Pendo's two tiers of administrator: the subscription-wide S
 
 #### References
 - [Roles and permissions](https://support.pendo.io/hc/en-us/articles/360058639932-Roles-and-permissions) (content verified via the vendor's help-center API, 2026-08)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="pendo" section="2.3" %}
 
 ---
 
@@ -376,6 +396,10 @@ Configure data privacy controls.
 - [Data collection and compliance](https://support.pendo.io/hc/en-us/articles/360031862372-Security-and-privacy-in-Pendo) (content verified via the vendor's help-center API, 2026-08)
 - [Pendo public IP addresses](https://support.pendo.io/hc/en-us/articles/22713210834843) (content verified via the vendor's help-center API, 2026-08)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="pendo" section="3.2" %}
+
 ---
 
 ### 3.3 Configure Session Replay Privacy Before Activation
@@ -427,6 +451,10 @@ Choose the Session Replay Starting Privacy Configuration deliberately before act
 #### References
 - [Session Replay privacy](https://support.pendo.io/hc/en-us/articles/18049064847515-Session-Replay-privacy) (content verified via the vendor's help-center API, 2026-08)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="pendo" section="3.3" %}
+
 ---
 
 ### 3.4 Sign Visitor and Account Metadata with RS256
@@ -471,6 +499,10 @@ Sign the visitor and account metadata your application passes to Pendo as an RS2
 #### References
 - [Send signed metadata with public keys (RS256)](https://support.pendo.io/hc/en-us/articles/52224691240859-Send-signed-metadata-with-public-keys-RS256) (content verified via the vendor's help-center API, 2026-08)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="pendo" section="3.4" %}
+
 ---
 
 ### 3.5 Govern Agent Analytics (AI) Data Collection
@@ -513,6 +545,10 @@ Understand and constrain what Pendo's Agent Analytics collects from AI agent con
 
 #### References
 - [Data collection and security for Agent Analytics](https://support.pendo.io/hc/en-us/articles/41103184012315-Data-collection-and-security-for-Agent-Analytics) (content verified via the vendor's help-center API, 2026-08)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="pendo" section="3.5" %}
 
 ---
 
@@ -568,6 +604,7 @@ Understand and constrain what Pendo's Agent Analytics collects from AI agent con
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3, 2.1, 2.2, 2.3, 3.2, 3.3, 3.4, 3.5. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: replaced the non-existent Admin/User/Read-only role model in 2.1 and 2.3 with Pendo's actual Subscription Admin + app-level roles + granular subscription permissions (and the paid Custom Roles add-on); rewrote 3.1 around create-time key custody because integration key values are shown only at creation, are never listed in the UI, and grant access to every app and environment; new controls 1.3 (SCIM), 3.3 (Session Replay privacy — the Starting Privacy Configuration is irreversible without Pendo support), 3.4 (RS256 signed metadata), and 3.5 (Agent Analytics data controls); enriched 3.2 with the data-collection-prevention and egress-allowlisting documentation; replaced the unverifiable SSO article with the current SAML SSO set and removed Trust Center/marketing references. `support.pendo.io/hc` 403s automated fetchers — all cited articles were content-verified through the vendor's help-center JSON API. Tier 2: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline covers Pendo. Tier 3/4 not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO and access controls | Claude Code (Opus 4.5) |

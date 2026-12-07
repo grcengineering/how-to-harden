@@ -1,0 +1,114 @@
+{
+  "monitor-beyondtrust-2-1-retired-api-account": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "PRA Cloud API configuration / selected API account",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Enabled": false
+          }
+        ]
+      },
+      "artifact": "PRA Cloud API configuration / selected API account",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Enabled"
+    ],
+    "fail": true
+  },
+  "monitor-beyondtrust-4-1-screen-sharing-recording": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "PRA Cloud / Access Session Logging options",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Enable screen sharing recording": true
+          }
+        ]
+      },
+      "artifact": "PRA Cloud / Access Session Logging options",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Enable screen sharing recording"
+    ],
+    "fail": false
+  },
+  "monitor-beyondtrust-5-2-forwarded-login": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "success",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "PRA syslog / receiving collector / selected login event",
+      "parent": "parent-example",
+      "qualifiers": {
+        "event": "login"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "event": "login",
+            "status": "success"
+          }
+        ]
+      },
+      "artifact": "PRA syslog / receiving collector / selected login event",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "event_observed_at": "2026-12-05T11:45:00Z",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "status"
+    ],
+    "fail": "failure"
+  }
+}

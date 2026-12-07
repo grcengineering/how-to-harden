@@ -6,9 +6,9 @@ slug: "figma"
 tier: "2"
 category: "Productivity"
 description: "Design platform hardening for Figma Enterprise including SSO, access controls, and governance features"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -100,6 +100,10 @@ Configure SAML SSO to centralize authentication and enforce organizational secur
 
 **Time to Complete:** ~1 hour
 
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="1.1" %}
+
 ---
 
 ### 1.2 Enforce Two-Factor Authentication
@@ -139,6 +143,10 @@ Deliver member MFA through the identity provider, because Figma does not documen
 2. Navigate to: **Admin** → **Settings** → **Login and provisioning**
 3. Enable **Enforced 2FA** so guest access requires two-factor authentication
 4. Guests who have not enrolled a second factor lose access until they do
+
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="1.2" %}
 
 #### Validation & Testing
 - Attempt a member login with SSO enforced and confirm the IdP challenges for a second factor; there is no Figma-side member 2FA report to rely on
@@ -191,6 +199,10 @@ Configure SCIM for automatic user provisioning and deprovisioning.
 
 > **Unverified detail:** earlier revisions of this guide specified a "6-digit PIN from SendGrid" for first login. That specific code length and mail-delivery vendor were not re-verified against Figma's current documentation in the 2026-08 pass; treat the mechanism (an emailed one-time verification code) as the reliable part and confirm the specifics in your own tenant.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="1.3" %}
+
 ---
 
 ### 1.4 Set an Idle Session Timeout
@@ -232,6 +244,10 @@ Shorten Figma's idle session lifetime from its 21-day default so that unattended
 **Step 3: Account for Coverage Gaps**
 1. Confirm the policy is understood to apply to **members only**, not guests
 2. Verify behavior on desktop and mobile clients as well as the web app and embeds
+
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="1.4" %}
 
 #### Validation & Testing
 - Leave an authenticated session idle past the configured interval and confirm the next action forces re-authentication through the IdP
@@ -284,6 +300,10 @@ Configure team and project permissions following least privilege.
 2. Control who can access projects
 3. Configure default access levels
 
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="2.1" %}
+
 ---
 
 ### 2.2 Configure Admin Roles
@@ -324,6 +344,10 @@ Implement role-based access for organization administration.
 2. Different auth for different teams
 3. Federated access management
 
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="2.2" %}
+
 ---
 
 ### 2.3 Configure Network Access Restrictions (NAR)
@@ -362,6 +386,10 @@ Use network access restrictions (NAR) to prevent personal Figma accounts from be
    - Accounts associated with the organization's verified domains
    - Guest access to organization content
 2. Personal-account sign-in on that network is blocked
+
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="2.3" %}
 
 #### Validation & Testing
 - From inside the corporate network, attempt to sign in with a personal (non-domain) Figma account and confirm the attempt is refused
@@ -404,6 +432,10 @@ Restrict access to organization content to a defined set of source IP ranges, so
 1. Navigate to: **Admin** → **Settings** → **Security**
 2. Add the approved IP ranges to the organization's allowlist
 3. Preserve a break-glass path for admins before enforcing
+
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="2.4" %}
 
 #### Validation & Testing
 - Attempt access from an address outside the allowlist and confirm the request is refused
@@ -453,6 +485,10 @@ Review Figma's AI features and the content-training setting at the organization 
 1. With Governance+, configure AI hosting controls to route AI processing to AWS only
 2. Map the resulting data-flow to your existing cloud and residency commitments
 
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="2.5" %}
+
 #### Validation & Testing
 - Confirm the org-level AI settings page reflects your intended state, not the default
 - Re-check after any plan change or team migration — the default differs by plan, so the effective state can move without anyone touching the setting
@@ -497,6 +533,10 @@ Treat Figma personal access tokens as full-account credentials, hold integration
 1. Where an integration supports OAuth or an app-level credential, use it instead of a personal access token so the credential is not bound to an individual's full access
 2. Reserve personal access tokens for cases with no alternative, and document each one
 
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="2.6" %}
+
 #### Validation & Testing
 - Sample members and confirm their token list matches the documented integration inventory
 - Confirm offboarding runbooks include token revocation performed while the account is still active
@@ -539,6 +579,10 @@ Control how designs can be shared via links.
 1. Configure who can create public links
 2. Set expiration for shared links
 3. Control embed permissions
+
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="3.1" %}
 
 ---
 
@@ -587,6 +631,10 @@ Control collaboration with external users.
 2. Prevent data loss to external organizations
 3. Block unauthorized external collaboration
 
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="3.2" %}
+
 #### Validation & Testing
 - Invite a test guest and confirm the expiration date is populated automatically
 - Review the current guest roster for accounts predating the setting — those never expire on their own
@@ -627,6 +675,10 @@ Turn off file exporting for the organization so that view-only access cannot be 
 **Step 2: Plan for Legitimate Export Needs**
 1. Identify workflows that genuinely require export (handoff to print, external agencies, archival) and route them through a documented exception rather than leaving the control off
 2. Pair the restriction with export monitoring in the activity log so the remaining exports are reviewable
+
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="3.3" %}
 
 #### Validation & Testing
 - With a view-only account, attempt to export or save a file and confirm the action is unavailable
@@ -684,6 +736,10 @@ Monitor user activity through activity logs.
 - External sharing
 - Admin actions
 
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="4.1" %}
+
 #### Validation & Testing
 - Confirm the offboarding runbook orders log export before account removal, and test the sequence on a departing test account
 - Verify SIEM ingestion is current — a broken pipeline is invisible until you need the data
@@ -738,6 +794,10 @@ Enable the Governance+ add-on and configure the specific capabilities it unlocks
 1. Enable the **Discovery pipeline** to capture text-edit activity
 2. Wire the **Developer Logs API** into your SIEM so activity export is continuous rather than manual
 
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="4.2" %}
+
 #### Validation & Testing
 - Confirm each dependent control listed under Prerequisites is actually present in the console — their absence indicates the add-on is not active, not that the setting was disabled
 - Test EKM revocation in a non-production context and confirm the expected loss of access
@@ -777,6 +837,10 @@ Manage all accounts using company domains.
 1. Identify existing accounts using company domain
 2. Migrate to organization
 3. Consolidate shadow accounts
+
+#### Code Implementation
+
+{% include pack-code.html vendor="figma" section="4.3" %}
 
 ---
 
@@ -859,6 +923,7 @@ Manage all accounts using company domains.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 4.1, 4.2, 4.3. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against Tier 1 Figma Help Center. **Removed fabricated control 3.3 "Configure Sensitivity Labels"** — no Figma documentation names this feature, the Governance+ capability list omits it, and its prose described an unrelated app-builder product; 3.3 is now "Restrict File Exporting". Corrected 1.2 (Figma documents no org-wide member 2FA enforcement; "Enforced 2FA" is a Governance+ guest-access capability, not base Org/Enterprise) and 2.3 (renamed to Network Access Restrictions (NAR), re-tiered to Governance+). Rewrote 4.2 against Figma's actual Governance+ list (multiple IdPs, EKM via AWS KMS, Discovery pipeline, Internal policies, Developer Logs API) and added the pre-offboarding log-export requirement to 4.1. New controls: 1.4 idle session timeout, 2.4 IP allowlist, 2.5 AI settings and content training (plan-dependent default), 2.6 personal access tokens; guest expiration added to 3.2. Rebuilt the plan matrix around Governance+ entitlement and pruned Trust Center and marketing security pages from References. Annotated 1.3's unverified first-login code detail. Tier 2 (CIS/DISA/CISA) and Tier 3/4 expert sources not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, access controls, and governance | Claude Code (Opus 4.5) |

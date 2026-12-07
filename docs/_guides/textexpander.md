@@ -6,9 +6,9 @@ slug: "textexpander"
 tier: "2"
 category: "Productivity"
 description: "Harden TextExpander authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -71,6 +71,10 @@ TextExpander Enterprise and an IdP administrator, with an inventory of users who
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="textexpander" section="1.1" %}
+
 #### Validation & Testing
 
 Confirm an assigned test account signs in and password login is not allowed for a covered test identity. Check product permissions separately.
@@ -122,6 +126,10 @@ Organization admin and a data-owner-approved retention plan for any authorized p
 [Vendor instructions](https://textexpander.com/learn/using/share/publishing-snippets)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="textexpander" section="1.2" %}
 
 #### Validation & Testing
 
@@ -220,6 +228,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

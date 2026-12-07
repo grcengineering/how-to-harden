@@ -1,0 +1,126 @@
+scope: Convo network registration and network-level authentication. The native controls and federated sign-in have
+  separate decision points.
+caveats:
+- A network administrator must capture the settings manually. This guide documents no first-party administrative read
+  API. SSO users depend on their identity provider and guest access has its own authentication boundary.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Unapproved applicant or holder of a network account
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Network authentication policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Network conversations
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Network block list
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Network membership
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Network login
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: New registration
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: A valid account can reach conversations outside its approved sign-in conditions
+    impact: A weaker login requirement leaves network conversations accessible with fewer identity checks.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An unwanted registration is admitted
+    impact: An omitted registration restriction can admit a member to the network.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The network policy requires enrollment on the native sign-in route after a 24-hour grace period.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://www.convo.com/2fa/
+      configuration: From the administrator's capture of the mandatory two-factor setting for the selected network,
+        retain only mandatory. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare existing enrollment and sign-in evidence after the grace period. Review IdP enforcement
+        separately.
+      trigger: Review monthly and after an authentication policy or IdP change.
+      failure: The complete observation differs from the approved mandatory for this subject.
+      unknown: An individual MFA setting does not establish the network policy or challenge coverage. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-convo-1-1-mandatory
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A domain entry restricts new signups using that domain.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://www.convo.com/faqs/
+      configuration: From the complete domain portion of the Pro or Enterprise network Block list with domains represented
+        by stable case aliases, retain only domain_entries. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: The network owner separately reconciles existing members and any email or phone exceptions.
+      trigger: Review monthly and after an enrollment policy or domain change.
+      failure: The complete observation differs from the approved domain_entries for this subject.
+      unknown: A redacted alias without an independently maintained domain mapping cannot establish a match. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-convo-2-1-domain-entries
+guide_gaps:
+- The vendor documents account recovery using backup codes. Custody of recovery material has no separate numbered
+  guide control. https://www.convo.com/2fa/

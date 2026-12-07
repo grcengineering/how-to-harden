@@ -1,0 +1,142 @@
+scope: IDrive managed backup subaccounts and reports. Enterprise federation, legacy dashboard controls and newer Business
+  interfaces must be identified separately.
+caveats:
+- Only backup administration metadata is in scope. No backup contents, device names, addresses or credentials belong
+  in an observation.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Subaccount holder or backup operator
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Subaccount sign-in and blocking
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Backup account access
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Backup activity reporting
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Recovery decisions
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Managed subaccount
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Enrolled devices
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: A retained subaccount can access backups after departure
+    impact: An identity retained beyond its authorization can continue to reach backup management.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Missing backup activity goes unnoticed
+    impact: Recovery planning may rely on a device outside the reviewed backup population.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SSO is enabled for selected subaccounts after the account's provider is configured.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://status.idrive.com/idrive-sso-faq
+      configuration: From the account administrator's existing Enterprise subaccount SSO selection for one mapped
+        identity, retain only sso_enabled. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile observed sign-in method, IdP factors and admin exceptions separately.
+      trigger: Review monthly and after provisioning or departure.
+      failure: The complete observation differs from the approved sso_enabled for this subject.
+      unknown: Unknown client cohort, unverified identity mapping or an organization-only setting is insufficient.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-idrive-1-1-sso-enabled
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The legacy dashboard distinguishes blocking a user from deleting that user and associated data.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.idrive.com/dashboard-faq-6series
+      configuration: The owner reviews the legacy dashboard blocking status for the departing subaccount and a separate
+        retention decision against the signed-off case scope.
+      functional: The owner reconciles the offboarding record with remaining sessions and retention ownership.
+      trigger: Review monthly and after provisioning or departure.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the legacy dashboard blocking
+        status for the departing subaccount and a separate retention decision.
+      unknown: The block action alone does not demonstrate preservation or recoverability of backup data.
+      status: gap
+  '1.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: The dashboard can generate Backup Activity for an explicit time range.
+    d3fend: []
+    monitoring:
+      source: https://help.idrive.com/dashboard-faq-6series
+      configuration: From the complete set of device aliases represented in an existing Backup Activity Report for
+        the approved reporting interval, retain only device_set. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review job status for each expected device separately and consult independent restore evidence.
+      trigger: Review weekly and after device enrollment changes.
+      failure: The complete observation differs from the approved device_set for this subject.
+      unknown: An unidentified report interval, partial export or unreconciled inventory cannot establish coverage.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-idrive-1-3-device-set
+guide_gaps:
+- IDrive documents scheduled email delivery of reports to additional recipients. Review of these recipients has no
+  separate numbered control. https://help.idrive.com/dashboard-faq-6series

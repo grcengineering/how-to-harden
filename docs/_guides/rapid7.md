@@ -6,9 +6,9 @@ slug: "rapid7"
 tier: "2"
 category: "Security"
 description: "Vulnerability management platform hardening for Rapid7 InsightVM and Command Platform including SSO, console security, and user management"
-version: "0.2.2"
+version: "0.2.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -144,6 +144,10 @@ Configure SAML SSO directly on InsightVM Security Console for local authenticati
 
 **Important:** Enabling Command Platform Login disables local authentication after 60-day grace period.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="rapid7" section="1.2" %}
+
 ---
 
 ### 1.3 Enforce Multi-Factor Authentication
@@ -183,6 +187,10 @@ Require MFA for all Rapid7 platform users.
 1. Test login with MFA
 2. Verify no bypass is possible
 3. Document MFA methods
+
+#### Code Implementation
+
+{% include pack-code.html vendor="rapid7" section="1.3" %}
 
 ---
 
@@ -273,6 +281,10 @@ Apply hardening configurations to the Security Console server.
 2. Disable unnecessary services
 3. Configure host-based firewall
 
+#### Code Implementation
+
+{% include pack-code.html vendor="rapid7" section="2.2" %}
+
 ---
 
 ### 2.3 Configure Scan Engine Security
@@ -312,6 +324,10 @@ Secure scan engine configurations and communications.
 1. Deploy engines in appropriate network segments
 2. Ensure engines can reach scan targets
 3. Use distributed engines for segmented networks
+
+#### Code Implementation
+
+{% include pack-code.html vendor="rapid7" section="2.3" %}
 
 ---
 
@@ -496,6 +512,10 @@ Enable and monitor audit logs for security events.
 3. Role modifications
 4. Console configuration changes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="rapid7" section="3.3" %}
+
 ---
 
 ## 4. Monitoring & Compliance
@@ -544,6 +564,10 @@ Secure vulnerability scanning configurations.
 3. Where Scan Assistant is not an option, keep the least-privilege shared credentials above — but scope each credential to the smallest set of sites and assets that genuinely needs it.
 4. Allow the Scan Assistant listener only from your scan engines (see [2.1](#21-secure-console-access)) and confirm the port in your own console before opening firewall rules.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="rapid7" section="4.1" %}
+
 ---
 
 ### 4.2 Configure Compliance Assessment
@@ -585,6 +609,10 @@ Enable policy compliance scanning for hardening verification.
 1. Review compliance results
 2. Assign remediation tasks
 3. Monitor improvement trends
+
+#### Code Implementation
+
+{% include pack-code.html vendor="rapid7" section="4.2" %}
 
 ---
 
@@ -674,6 +702,7 @@ Integrate InsightVM with InsightIDR for security monitoring.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.3 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 1.3, 2.2, 2.3, 3.3, 4.1, 4.2. | Codex |
 | 2026-08-08 | 0.2.2 | ai-drafted | First Code Packs: `hth-rapid7-3.01` (role/privilege audit via GET /api/3/roles and /api/3/users) and `hth-rapid7-3.02` (Global Administrator inventory, admin-count ceiling, and console 2FA status via GET /api/3/users/{id}/2FA), both read-only scripts verified against the InsightVM Security Console API v3 OpenAPI spec; wired 3.1 and 3.2 pack includes | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.1 | ai-drafted | Add missing Attack Prevented lines to 1.1 and 3.2 so every cheat-sheet cell is populated | Claude Code (Opus 4.8) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: new 2.4 console keystore and private-key protection; corrected 2.1 session timeout to the shipped 600s default with a documented vendor-conflict callout; added updates.rapid7.com and UDP 31400 to the 2.1 port list; added Scan Assistant as the credential-less scanning path in 4.1; documented the SAML rbacGroups attribute in 1.1; refreshed references to the documentation.rapid7.com hub and dropped trust-center links. Tier 3/4 research sweep out of scope this pass | Claude Code (Opus 4.8) |

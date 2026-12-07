@@ -6,14 +6,14 @@ slug: "convo"
 tier: "2"
 category: "Productivity"
 description: "Harden Convo authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
 
-**Code Pack status:** Manual-only. [Palo Alto Networks’ Convo connector](https://docs.paloaltonetworks.com/saas-security/sspm/onboard-saas-apps-supported-by-sspm/onboard-a-convo-app-to-sspm) is delegated interactive sign-in, not a vendor administrative API. This guide neither duplicates that connector nor requires sharing passwords or MFA material.
+**Code Pack status:** Network administrators capture the two settings manually. The monitoring packs compare redacted observations with an approved baseline offline. The [Palo Alto Networks Convo connector](https://docs.paloaltonetworks.com/saas-security/sspm/onboard-saas-apps-supported-by-sspm/onboard-a-convo-app-to-sspm) uses delegated interactive sign-in.
 
 This guide covers the Convo team communication and collaboration network at convo.com, not the unrelated Convo.app service. Verified customer admin paths are manual; no documented public administrative settings API or supported native configuration artifact was located.
 
@@ -73,6 +73,10 @@ Convo Pro or higher, network admin, and a tested recovery procedure. For SSO use
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="convo" section="1.1" %}
+
 #### Validation & Testing
 
 After the enrollment window, confirm a test native or guest identity must enroll or satisfy MFA, and a federated test identity must satisfy the IdP requirement. Never collect or share TOTP seeds, backup codes, or verification codes as evidence.
@@ -127,6 +131,10 @@ Convo Pro or Enterprise admin and a reviewed set of exact emails, phone numbers,
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="convo" section="2.1" %}
+
 #### Validation & Testing
 
 With controlled identities, confirm the disallowed registration is prevented and an approved one is unaffected. Verify existing-user access independently.
@@ -165,6 +173,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial manual hardening guide | Codex |
 
 ## Contributing

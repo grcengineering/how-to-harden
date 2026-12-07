@@ -1,0 +1,100 @@
+{
+  "monitor-lucidchart-1-1-allowed-methods": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "time": "2026-12-05T11:45:00Z",
+        "methods": [
+          "saml"
+        ]
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Lucid Enterprise Shield audit event"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "accountId": 12345,
+        "eventTimestamp": "2026-12-05T11:45:00Z",
+        "event": {
+          "eventType": "administration.account.appSettings.identityManagement.changeAllowedAuthenticationMethods",
+          "allowedMethods": [
+            "saml"
+          ]
+        }
+      },
+      "artifact": "Lucid Enterprise Shield audit event"
+    },
+    "at": [
+      "event",
+      "allowedMethods"
+    ],
+    "fail": [
+      "password",
+      "saml"
+    ]
+  },
+  "monitor-lucidchart-2-1-email-sharing-mode": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "time": "2026-12-05T11:45:00Z",
+        "mode": "restrictToDomains"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Lucid Enterprise Shield audit event"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "accountId": 12345,
+        "eventTimestamp": "2026-12-05T11:45:00Z",
+        "event": {
+          "eventType": "administration.account.sharingViaEmail",
+          "change": {
+            "newValue": "restrictToDomains"
+          }
+        }
+      },
+      "artifact": "Lucid Enterprise Shield audit event"
+    },
+    "at": [
+      "event",
+      "change",
+      "newValue"
+    ],
+    "fail": "warnOnExternalDomains"
+  },
+  "monitor-lucidchart-3-1-scim-state": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://users.lucid.app/scim/v2/Users/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "id": "12345",
+        "active": false
+      }
+    },
+    "at": [
+      "active"
+    ],
+    "fail": true
+  }
+}

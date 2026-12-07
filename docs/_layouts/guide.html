@@ -45,7 +45,8 @@ belong duplicated onto the one line meant to be scannable at a glance. {% endcom
     <p class="guide-description">{{ page.description }}</p>
     {% endif %}
     {% assign links = site.data.doc_links[page.slug] %}
-    {% if links %}
+    {% assign threat_model = site.data.threat_control_models[page.slug] %}
+    {% if links or threat_model %}
     <div class="guide-doc-links">
       {% comment %} Each link class accepts either a single URL string or a LIST
       of {label, url} entries. Lists render as an expand-in-place dropdown using
@@ -107,6 +108,12 @@ belong duplicated onto the one line meant to be scannable at a glance. {% endcom
       </a>
       {% endif %}
       {% endif %}
+      {% if threat_model %}
+      <button type="button" id="tm-open" class="doc-link-btn doc-link-product" aria-haspopup="dialog" aria-controls="tm-dialog" hidden>
+        <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 10h4m0-5v10m0-10h6m-6 10h6"/><circle cx="3" cy="10" r="2"/><circle cx="17" cy="5" r="2"/><circle cx="17" cy="15" r="2"/></svg>
+        Threat &amp; Control Model
+      </button>
+      {% endif %}
     </div>
     <script>
     // Expand/collapse for multi-link doc buttons (mirrors platform-card behavior)
@@ -146,7 +153,7 @@ belong duplicated onto the one line meant to be scannable at a glance. {% endcom
         {% endfor %}
       {% endfor %}
       {% assign type_array = found_types | split: "|" %}
-      {% assign preferred_order = "terraform|api|cli|config|sdk|db|sigma|siem|controls|scripts" | split: "|" %}
+      {% assign preferred_order = "terraform|api|cli|config|sdk|db|sigma|siem|monitoring|controls|scripts" | split: "|" %}
       {% for ptype in preferred_order %}
         {% if type_array contains ptype %}
       <a href="{{ links.code_pack }}/{{ ptype }}" target="_blank" rel="noopener noreferrer" class="code-pack-btn code-pack-{{ ptype }}">
@@ -178,6 +185,8 @@ belong duplicated onto the one line meant to be scannable at a glance. {% endcom
         {% when "controls" %}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
         Controls
+        {% when "monitoring" %}
+        Monitoring
         {% when "scripts" %}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
         Scripts
@@ -231,6 +240,9 @@ belong duplicated onto the one line meant to be scannable at a glance. {% endcom
     </div>
   </div>
 </article>
+{% if threat_model %}
+  {% include threat-control-model.html %}
+{% endif %}
 
 <script>
 // Generate table of contents

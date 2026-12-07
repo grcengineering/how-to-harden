@@ -10,9 +10,9 @@ platform_baseline_label: "HCP Portal organization controls"
 tier: "1"
 category: "Security"
 description: "Secrets management security including auth methods, policies, and audit logging"
-version: "0.2.1"
+version: "0.2.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-07"
 ---
 
 
@@ -80,19 +80,19 @@ Configure Vault authentication methods appropriate to each use case. Avoid using
 #### ClickOps Implementation
 
 **Step 1: Disable Root Token After Initial Setup**
-1. Revoke the root token after initial configuration
-2. Create an admin-emergency policy for break-glass scenarios
-3. Generate emergency tokens with short TTLs and use limits
+1. Establish and independently verify emergency access, its least-privilege policy, recovery custodians, and short-lived token limits before retiring the initial root token.
+2. In a separate authorized root session, confirm the intended cluster and token identity. The operator can revoke that session's own token with `vault token revoke -self`. Revocation also affects dependent tokens. [HashiCorp token revocation](https://developer.hashicorp.com/vault/docs/commands/token/revoke)
+3. Use the assessment pack with `oidc` or `approle` to check the selected auth type in the current namespace. A mount listing cannot prove token revocation or an effective role policy.
 
 **Step 2: Configure OIDC for User Authentication**
 1. Enable the OIDC auth method
 2. Configure OIDC with your identity provider (Okta, Azure AD, etc.)
-3. Create role mappings with bound audiences and redirect URIs
+3. Create role mappings with approved audiences, redirect URIs and group claims. Provide the client secret through the approved provisioning channel. [HashiCorp JWT/OIDC](https://developer.hashicorp.com/vault/docs/auth/jwt)
 
 **Step 3: Configure AppRole for Applications**
 1. Enable the AppRole auth method
 2. Create roles with limited TTLs and SecretID constraints
-3. Bind roles to specific CIDRs (L2)
+3. Bind roles to approved SecretID and token CIDRs (L2). Review token TTL, maximum TTL, SecretID TTL and use count independently of the mount check. [HashiCorp AppRole](https://developer.hashicorp.com/vault/docs/auth/approle)
 
 #### Validation & Testing
 1. Attempt to use root token - should be revoked
@@ -310,6 +310,10 @@ Vault's `user_lockout` configuration locks out a user after repeated failed logi
 2. Alert when the count rises sharply, which indicates either an attack or a broken integration retrying bad credentials
 3. Unlock a specific alias with `vault write -f sys/locked-users/<mount_accessor>/unlock/<alias_identifier>`
 
+#### Code Implementation
+
+{% include pack-code.html vendor="hashicorp-vault" section="1.5" %}
+
 #### Validation & Testing
 1. Submit five bad passwords for a test `userpass` user, then submit the **correct** password -- it must be refused while the lockout holds
 2. `vault list sys/locked-users` shows the locked alias
@@ -476,6 +480,10 @@ Configure rate limiting to prevent abuse and detect anomalous access patterns.
 **Step 6: Cap Lease Volume (Enterprise)**
 1. Add a lease count quota with `vault write sys/quotas/lease-count/<name> path="<mount>/" max_leases=<n>`
 2. This bounds how many active leases a single mount or role can hold, which limits the damage from a runaway or hostile client generating dynamic credentials in bulk
+
+#### Code Implementation
+
+{% include pack-code.html vendor="hashicorp-vault" section="3.2" %}
 
 #### Validation & Testing
 1. Exceed a configured quota and confirm Vault returns HTTP 429 with a `Retry-After` header when response headers are enabled
@@ -703,6 +711,10 @@ Vault 2.0.0 changes `sys/rekey`, `sys/generate-root`, and DR operation-token gen
 **Step 5: Alert on Use**
 1. Add a detection for any successful write to `sys/rekey/*` or `sys/generate-root/*` and route it to on-call as a high-severity event (see [4.2](#42-configure-audit-log-alerting))
 
+#### Code Implementation
+
+{% include pack-code.html vendor="hashicorp-vault" section="6.3" %}
+
 #### Validation & Testing
 1. Unauthenticated `vault operator rekey -init` returns a permission error
 2. Unauthenticated `vault operator generate-root -init` returns a permission error
@@ -772,6 +784,10 @@ Vault's own security model assumes the host is trusted. HashiCorp publishes a pr
 **Step 5: Close the Human Loop**
 1. Document an **off-boarding process** that revokes departing operators' Vault access, rotates any unseal key shares they held, and rotates credentials they could have read
 2. Trigger it from the same HR event that drives IdP deprovisioning, not from a separate manual checklist
+
+#### Code Implementation
+
+{% include pack-code.html vendor="hashicorp-vault" section="7.1" %}
 
 #### Validation & Testing
 1. `ps -o user= -p $(pgrep vault)` returns the dedicated unprivileged user, not root
@@ -950,6 +966,8 @@ Beyond the baseline, HashiCorp documents extended hardening for regulated and hi
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.2.3 | ai-drafted | Separate root retirement from mount assessment, generate individual Vault configuration fragments and expose both OIDC setup and workflow configuration. | Codex |
+| 2026-12-05 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.5, 3.2, 6.3, 7.1. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Cheat-sheet cell repair: added missing Attack Prevented line(s) to §2.1, §5.1 (no content-facts changed) | Claude Code (Fable 5) |
 | 2026-08-03 | 0.2.0 | ai-drafted | Add 2025 Cyata CVE-class patching control (1.4), user lockout baseline (1.5), authenticated rekey and root-generation control (6.3), and new Host & Platform Hardening section (7.1, 7.2); update policy control for the Vault 2.0.0 templated-path change, rate limiting with concrete quota implementation, and audit logging for the CVE-2026-5051 `file_path` mandate | Claude Code (Sonnet 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

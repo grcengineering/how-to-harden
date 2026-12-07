@@ -1,0 +1,152 @@
+{
+  "monitor-ping-identity-3-1-client-pkce": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "S256_required",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "PingOne application / authorization-code PKCE enforcement",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "PKCE enforcement": "S256_required"
+          }
+        ]
+      },
+      "artifact": "PingOne application / authorization-code PKCE enforcement",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "PKCE enforcement"
+    ],
+    "fail": "Optional"
+  },
+  "monitor-ping-identity-3-2-token-revocation": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "PingFederate access token management / selected JWT manager",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Enable Token Revocation": true
+          }
+        ]
+      },
+      "artifact": "PingFederate access token management / selected JWT manager",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Enable Token Revocation"
+    ],
+    "fail": false
+  },
+  "monitor-ping-identity-5-1-activity-result": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "succeeded",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "PingOne audit activities / selected activity",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "object-example",
+            "recordedAt": "2026-12-05T11:45:00Z",
+            "result": {
+              "status": "succeeded"
+            }
+          }
+        ]
+      },
+      "artifact": "PingOne audit activities / selected activity",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "result",
+      "status"
+    ],
+    "fail": "failed"
+  },
+  "monitor-ping-identity-3-3-consent-bypass": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "PingFederate OAuth client / resource-owner consent",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Bypass Authorization Approval": false
+          }
+        ]
+      },
+      "artifact": "PingFederate OAuth client / resource-owner consent",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Bypass Authorization Approval"
+    ],
+    "fail": true
+  }
+}

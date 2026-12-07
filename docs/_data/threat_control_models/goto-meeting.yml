@@ -1,0 +1,177 @@
+scope: GoTo Meeting multi-user administration, organizer meeting entry and cloud recording distribution.
+caveats:
+- GoTo account administration, organizer product entitlement and per-meeting access are distinct. Local recordings
+  have a separate distribution chain.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside the approved meeting audience
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Administrator and organizer grants
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Meeting administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Meeting password and entry lock
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Confidential meeting
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Recording audience restriction
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Recording or transcript access
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Account assignment
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Participant join
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Cloud recording share
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: Unapproved organizer authority
+    impact: A user can retain authority to schedule or administer meetings outside the approved roster.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Unapproved participant admission
+    impact: A meeting entry policy can admit an audience wider than its organizer approved.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Unintended recording distribution
+    impact: A share can expose meeting artifacts beyond the approved recipients.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Organizers run meetings while administrators manage multi-user accounts. Mere visibility of the account
+      establishes neither grant.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://www.goto.com/-/media/PDFs/trust-resource-center/Q3-2024-GTM-W-T-TOMs#page=10
+      configuration: From the account administrator's complete user and entitlement review retain aliases for the
+        administrator roster and licensed Meeting organizers. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review active sign-in policy and recent authorized role decisions separately, including external
+        IdP assignments.
+      trigger: After admin or product license changes and monthly.
+      failure: Either roster differs from the corresponding independent approval.
+      unknown: Incomplete role or license visibility, an unresolved organization or an account-list-only read leaves
+        effective authority unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-goto-meeting-1-1-operator-rosters
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Organizers can require a meeting password. Locking a meeting is a separate in-session decision.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://www.goto.com/blog/online-meeting-security-questions-answered
+      configuration: Retain whether password protection is enabled for the selected scheduled meeting, with no join
+        link, meeting number or password. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Review the organizer's retained admission and lock decision for an existing confidential session.
+      trigger: Before a confidential meeting and after schedule or template changes.
+      failure: Password protection differs from the meeting owner's approval.
+      unknown: A schedule setting without session evidence leaves lock and guest admission unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-goto-meeting-1-2-meeting-password
+  '2.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The host can restrict cloud recording and transcript access to specific individuals or make them broadly
+      available.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://www.goto.com/blog/online-meeting-security-questions-answered
+      configuration: Record whether the selected existing cloud recording share restricts access to specific people.
+        Resolve the intended share without opening its content. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Independently review the recipient list, availability period and other copies or shares. Do not
+        retain recipients in the fixture.
+      trigger: After an audience change and weekly until the share is retired.
+      failure: The share is broader than the owner authorized, or a restricted audience setting differs from approval.
+      unknown: Unknown artifact ownership, inherited copies or local recordings leave downstream distribution unresolved.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-goto-meeting-2-1-recording-audience
+guide_gaps:
+- The guide addresses distribution but lacks a numbered review of account or individual-user permission to record
+  or transcribe in the first place. https://www.goto.com/blog/online-meeting-security-questions-answered

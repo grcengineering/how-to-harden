@@ -1,0 +1,211 @@
+{
+  "monitor-rippling-2-1-app-account-match": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "MATCHED",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "AppUser / scoped point lookup",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "match_state": "MATCHED",
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "AppUser / scoped point lookup",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "match_state"
+    ],
+    "fail": "NOT_MATCHED"
+  },
+  "monitor-rippling-2-2-mdm-enrollment": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "ENROLLED",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Device / selected managed asset",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "enrollment_status": "ENROLLED",
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Device / selected managed asset",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "enrollment_status"
+    ],
+    "fail": "UNENROLLED"
+  },
+  "monitor-rippling-2-3-last-access-before-retirement": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "2026-12-04T12:00:00Z",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "API token management / timestamp normalized to UTC",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Last accessed": "2026-12-04T09:00:00Z",
+            "token alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "API token management / timestamp normalized to UTC",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Last accessed"
+    ],
+    "fail": "2026-12-05T09:00:00Z"
+  },
+  "monitor-rippling-2-4-granted-scope-set": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "devices.read"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "API token management / selected scopes",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "scopes": [
+              "devices.read"
+            ],
+            "token alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "API token management / selected scopes",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "scopes"
+    ],
+    "fail": [
+      "devices.read",
+      "workers.read"
+    ]
+  },
+  "monitor-rippling-3-1-field-redaction": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Insufficient entitlements",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Worker response / __meta.redacted_fields entry",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "reason": "Insufficient entitlements",
+            "name": "object-example"
+          }
+        ]
+      },
+      "artifact": "Worker response / __meta.redacted_fields entry",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "reason"
+    ],
+    "fail": "other recorded reason"
+  },
+  "monitor-rippling-4-1-login-event-outcome": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "SUCCESS",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Activity Log / selected visible event",
+      "parent": "parent-example",
+      "qualifiers": {
+        "event_type": "USER_LOGIN_SUCCESS"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "event_type": "USER_LOGIN_SUCCESS",
+            "status": "SUCCESS",
+            "id": "object-example",
+            "occurred_at": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "Activity Log / selected visible event",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "status"
+    ],
+    "fail": "FAILURE"
+  }
+}

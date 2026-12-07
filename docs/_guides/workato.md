@@ -6,9 +6,9 @@ slug: "workato"
 tier: "2"
 category: "IaC"
 description: "Comprehensive security hardening for Workato including SSO, RBAC, encryption key management, API security, secrets management, environment separation, and audit logging"
-version: "0.3.0"
+version: "0.3.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -263,6 +263,10 @@ After configuring SAML SSO (Control 1.1), enforce SSO as the **only** authentica
 2. Store emergency credentials in a secure vault (not in Workato)
 3. Document the procedure to temporarily disable SSO enforcement
 
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="1.3" %}
+
 #### Validation & Testing
 1. Attempt direct password login — verify it is blocked
 2. Verify SSO login still works for all user roles
@@ -321,6 +325,10 @@ Enable automatic user account creation on first SSO login, eliminating manual us
    - `last_name` (optional)
    - Role attributes (see Control 2.2 for SAML role sync)
 2. User accounts are created from the assertion data
+
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="1.4" %}
 
 #### Validation & Testing
 1. Remove a test user from Workato workspace
@@ -455,6 +463,10 @@ Configure session timeout duration to limit the window of opportunity for sessio
    - **L3:** 1 hour (or 15 minutes for highest sensitivity)
 3. Apply to all users in the workspace
 
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="1.6" %}
+
 #### Validation & Testing
 1. Log in, wait past timeout duration, verify session expires
 2. Verify re-authentication is required after timeout
@@ -587,6 +599,10 @@ Automatically synchronize Workato roles from your IdP via SAML attributes, ensur
 3. Change role in IdP, re-login, verify role updates in Workato
 4. Document IdP attribute-to-Workato role mappings
 
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="2.2" %}
+
 #### Validation & Testing
 1. Login as user with assigned SAML role attribute — verify role in Workato matches
 2. Change role attribute in IdP, re-login — verify Workato role updates
@@ -649,6 +665,10 @@ Organize collaborators into groups aligned with team functions, and grant projec
    - `integration-developers`: Create and Edit
    - `integration-operators`: View and Run
    - `security-reviewers`: View only
+
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="2.3" %}
 
 #### Validation & Testing
 1. Add user to a group — verify they gain project access
@@ -942,6 +962,10 @@ Protect sensitive data visible in job history, recipe logs, and debug output by 
 2. Only users who need to debug recipes should have job history access
 3. Use custom roles (Control 2.4) to separate debugging from monitoring
 
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="3.2" %}
+
 #### Validation & Testing
 1. Run a recipe with masked fields — verify job history shows `****`
 2. Verify non-admin users cannot see unmasked values
@@ -994,6 +1018,10 @@ Configure data retention policies for job history, recipe versions, and audit lo
 **Step 2: Archive Before Purge**
 1. If long-term retention is needed, configure audit log streaming (Control 8.4) to export logs to your SIEM or data lake before Workato's retention window expires
 2. This separates operational data (short retention in Workato) from compliance data (long retention in SIEM)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="3.3" %}
 
 #### Validation & Testing
 1. Verify job history retention is set to organizational policy
@@ -1155,6 +1183,10 @@ Control who can view, use, and manage connections within the workspace to preven
 2. Remove unused connections
 3. Document the purpose and owner for each connection
 
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="4.2" %}
+
 #### Validation & Testing
 1. Log in as a non-admin user — verify limited connection visibility
 2. Verify connection credentials are not viewable by unauthorized users
@@ -1279,6 +1311,10 @@ Restrict Workato workspace access to specific IP addresses or CIDR ranges, limit
 2. Enable enforcement
 3. Test from an allowed IP — verify access works
 4. Test from a non-allowed IP — verify access is blocked
+
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="4.4" %}
 
 #### Validation & Testing
 1. Access workspace from allowed IP — succeeds
@@ -1493,6 +1529,10 @@ Configure rate limiting on API Platform endpoints to prevent abuse, denial-of-se
 2. Identify clients approaching limits
 3. Adjust limits based on legitimate usage patterns
 
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="5.2" %}
+
 #### Validation & Testing
 1. Send requests at normal rate — all succeed
 2. Exceed rate limit — requests return HTTP 429
@@ -1545,6 +1585,10 @@ Securely manage Workato Platform API keys (used to call Workato's own management
 3. Deactivate the old key only after verifying all integrations use the new key
 
 > **Deprecation Notice:** Workato deprecated legacy API keys in July 2025. Workspaces should migrate to the newer authentication method (workspace-level API tokens). The v1 API Platform was also deprecated in December 2025 — migrate to the v2 API Platform for API client management. Verify your workspace is using current authentication methods.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="5.3" %}
 
 #### Validation & Testing
 1. All API keys have documented owners and purposes
@@ -1701,6 +1745,10 @@ Configure separate Workato environments (DEV, TEST, PROD) to isolate recipe deve
    - **TEST:** Developers can deploy; testers can run
    - **PROD:** Only authorized deployers can deploy; operators monitor
 2. Use SAML role sync (Control 2.2) to automate environment role assignment
+
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="7.1" %}
 
 #### Validation & Testing
 1. Verify DEV and PROD environments use different connections
@@ -1941,6 +1989,10 @@ Companion docs cover customizing the log format, retry behavior, and a sample pa
    - API key creation
    - SSO configuration changes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="8.2" %}
+
 #### Validation & Testing
 1. Verify events stream within expected latency (< 5 minutes)
 2. Verify all event types appear in the destination
@@ -2132,6 +2184,10 @@ Agent Studio **Guardrails** (beta) is the prompt-injection and data-protection c
 1. Add custom regex patterns for internal identifiers
 2. Configure Denied Topics and the custom word/phrase list for out-of-scope subjects
 
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="9.2" %}
+
 #### Validation & Testing
 1. Submit a prompt-injection test string — the run stops immediately
 2. Pass synthetic PII through a tool response — verify the tool-output checkpoint masks it
@@ -2218,6 +2274,10 @@ The MCP Gateway supports three authentication modes: **API token** (a single sha
 1. Restrict API-token authentication to dev/test/headless scenarios with documented owners
 2. Register each issued token in your credential inventory with rotation dates; rotate on schedule and on personnel change
 
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="10.1" %}
+
 #### Validation & Testing
 1. Connect a production client without SSO — verify the gateway rejects it
 2. Enumerate active API tokens — each maps to a documented dev/test/headless use case with an owner
@@ -2259,6 +2319,10 @@ Govern which MCP servers and tools are reachable through the control plane: mana
 **Step 3: Configure verified user access and limits**
 1. Configure verified user access so tool invocations resolve to entitled individual users
 2. Apply per-client rate limits at the gateway consistent with Control 5.2
+
+#### Code Implementation
+
+{% include pack-code.html vendor="workato" section="10.2" %}
 
 #### Validation & Testing
 1. Request a new MCP server as a non-admin — verify it requires approval before becoming reachable
@@ -2409,6 +2473,7 @@ The Community / Professional / Business / Business Plus / Enterprise tiers this 
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.3.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.3, 1.4, 1.6, 2.2, 2.3, 3.2, 3.3, 4.2, 4.4, 5.2, 5.3, 7.1, 8.2, 9.2, 10.1, 10.2. | Codex |
 | 2026-08-08 | 0.3.0 | ai-drafted | Currency pass: new Section 9 Agent Studio (Genie) Security (two-plane access model, Guardrails incl. off-by-default PII checkpoints, governance triad) and Section 10 MCP Control Plane (gateway authentication, registry/access governance); new control 4.6 private connectivity (PrivateLink/Azure Private Link, VPW); expanded 6.1 secrets-manager breadth (project/workspace scope, CyberArk Conjur, Google Secret Manager, AWS IAM-role auth); 8.2 documented streaming destinations and exact S3 IAM least-privilege requirements; rebuilt Appendix A on current Standard/Business/Enterprise/Workato One editions with legacy-model note; fixed nine cheat-parser misses (2.4, 3.2, 3.4, 5.1, 5.3, 7.1, 7.2, 8.1, 8.2); fixed three 404 references, normalized Appendix B to canonical /en/ paths, and purged marketing/analyst/third-party-assessment reference blocks | Claude Code (Fable 5) |
 | 2026-02-10 | 0.2.0 | ai-drafted | [SECURITY] Comprehensive expansion: 14 → 34 controls across 8 sections. Added Data Protection & Encryption (EKM/BYOK, data masking, retention), API Security (platform security, rate limiting, API key management), Secrets Management (external vault integration), Environment & Deployment Security (RLCM, CI/CD). Added Code implementations (Workato API, AWS CLI, Terraform, GitHub Actions). Added compliance mappings (SOC 2, NIST 800-53, ISO 27001, PCI DSS v4.0). Added plan feature availability matrix. | Claude Code (Opus 4.6) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, RBAC, and connection security | Claude Code (Opus 4.5) |

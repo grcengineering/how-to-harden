@@ -1,0 +1,327 @@
+scope: Twilio Segment workspace identity, source and destination permissions, event controls and review.
+caveats:
+- Workspace role IDs and resource IDs are local to the approved workspace. Event data, write keys, actor email and destination
+  credentials are excluded from fixtures.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or data outside the workspace owner’s approval
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: SSO and identity lifecycle
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Workspace membership
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Role and resource boundaries
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Sources and destinations
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Source schema and destination configuration
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Customer event pipeline
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Audit and alert review
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Incident evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workspace login
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Workspace permission assignment
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Source event routing
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Workspace change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: A departed or weakly authenticated identity retains access
+    impact: An account outside the intended lifecycle can still reach customer data.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Assignments exceed approved duties
+    impact: Overbroad permissions extend the set of data pipelines a member can administer.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Events flow beyond approved boundaries
+    impact: Unapproved events or routes can disclose customer attributes to downstream systems.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: A material configuration change escapes review
+    impact: Undetected changes can leave customer-data routing outside the approved state.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Federated authentication subjects covered workspace users to the enterprise sign-in policy.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://www.twilio.com/docs/segment/segment-app/iam/sso
+      configuration: Workspace owner records SAML settings, enforcement scope and documented exception identities.
+      functional: Match a retained member sign-in to the expected IdP decision and workspace.
+      trigger: On SSO changes and weekly.
+      failure: An in-scope user is assigned an unapproved sign-in route.
+      unknown: No verified workspace enforcement response or matching IdP decision is available.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Two-factor authentication strengthens the Segment sign-in route where it applies.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://www.twilio.com/docs/segment/segment-app/iam/mfa
+      configuration: Identity owner records MFA enrollment and enforcement separately for native users and the IdP population.
+      functional: Reconcile a previous sign-in with the factor decision for its actual route.
+      trigger: Weekly and after identity-policy changes.
+      failure: A required second factor is absent in a confirmed applicable sign-in.
+      unknown: No scoped machine-readable enforcement and factor decision was confirmed for these routes.
+      status: gap
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SCIM lifecycle operations reconcile changes in IdP assignment with workspace membership.
+    d3fend: []
+    monitoring:
+      source: https://www.twilio.com/docs/segment/segment-app/iam/scim
+      configuration: Directory owner records provisioning scope, intended removals and the applicable group mapping.
+      functional: Compare a completed deprovisioning record with the effective workspace roster and revocation time.
+      trigger: Each departure and daily.
+      failure: A confirmed departed member remains active beyond the agreed deadline.
+      unknown: An isolated successful provisioning request cannot establish removal across groups and access paths.
+      status: gap
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Direct workspace role assignments bound administrative capabilities.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://raw.githubusercontent.com/segmentio/public-api-sdk-go/master/api/model_user_v1.go
+      configuration: 'Workspace owner independently approves the direct role IDs for one user. Preserve complete permissions
+        from that user''s response. Vendor configuration reference: https://www.twilio.com/docs/segment/segment-app/iam/roles'
+      functional: Compare effective duties including user groups against a reviewed access decision.
+      trigger: On role changes and weekly.
+      failure: Direct role IDs differ or reviewed effective duties exceed authorization.
+      unknown: Incomplete permissions or unreviewed group grants leave effective access unresolved.
+      status: pack
+      technique: monitor-segment-2-1-member-role-ids
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Resource grants restrict a member to approved sources or destinations.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://raw.githubusercontent.com/segmentio/public-api-sdk-go/master/api/model_user_v1.go
+      configuration: 'Resource owner records one explicit role and its resource type and ID set. Label-based or mixed-type
+        grants require separate review. Vendor configuration reference: https://www.twilio.com/docs/segment/segment-app/iam/roles'
+      functional: Reconcile a historical resource administration event and all inherited grants for that member.
+      trigger: After label or assignment changes and weekly.
+      failure: Explicit resources differ from approval or effective access extends beyond the intended scope.
+      unknown: Dynamic labels, omitted resources or group grants prevent a complete effective-access conclusion.
+      status: pack
+      technique: monitor-segment-2-2-explicit-resource-ids
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Reviewing privileged assignments limits workspace-wide authority.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://raw.githubusercontent.com/segmentio/public-api-sdk-go/master/api/model_user_v1.go
+      configuration: 'Security owner approves one designated administrator''s complete direct role ID set and verifies
+        which ID represents the owner role. Vendor configuration reference: https://www.twilio.com/docs/segment/segment-app/iam/roles'
+      functional: Reconcile workspace owners, group grants and recent privileged activity to the approved administrator
+        roster.
+      trigger: On elevation and monthly.
+      failure: The designated account's direct roles differ or another unapproved identity has owner access.
+      unknown: One account cannot establish the number or identity of all administrators.
+      status: pack
+      technique: monitor-segment-2-3-administrator-roles
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Disabling a retired source narrows its ingestion surface while write-key lifecycle needs separate review.
+    d3fend: []
+    monitoring:
+      source: https://raw.githubusercontent.com/segmentio/public-api-sdk-go/master/api/model_source_v1.go
+      configuration: Source owner records a retired source ID and required enabled state without retaining any write
+        key.
+      functional: Correlate approved retirement with subsequent ingestion telemetry and separately review key rotation
+        evidence.
+      trigger: At retirement and daily during the observation window.
+      failure: The retired source remains enabled or attributable ingestion continues after retirement.
+      unknown: Source state cannot date a key rotation or establish which key sent an event.
+      status: pack
+      technique: monitor-segment-3-1-retired-source
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Source tracking-plan settings constrain handling of unplanned track events.
+    d3fend: []
+    monitoring:
+      source: https://raw.githubusercontent.com/segmentio/public-api-sdk-go/master/api/model_track_source_settings_v1.go
+      configuration: Protocols owner records the bound source and plan plus its explicit track.allowUnplannedEvents setting.
+      functional: Review a retained violation and whether the intended downstream disposition occurred.
+      trigger: On plan publication and weekly.
+      failure: The setting differs or a known violation has the wrong disposition.
+      unknown: Absent settings or missing violation and delivery evidence leave enforcement unresolved.
+      status: pack
+      technique: monitor-segment-3-2-unplanned-events
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Disabling an unapproved destination limits routing to that destination.
+    d3fend: []
+    monitoring:
+      source: https://raw.githubusercontent.com/segmentio/public-api-sdk-go/master/api/model_destination_v1.go
+      configuration: Destination owner records one destination ID, parent source ID and enabled baseline without retaining
+        destination settings or secrets.
+      functional: Review actual delivery history and the downstream credential's scope against the approval.
+      trigger: On route changes and weekly.
+      failure: Destination enablement differs or retained delivery went to an unapproved receiver.
+      unknown: A matching flag cannot establish downstream grants or receipt.
+      status: pack
+      technique: monitor-segment-3-3-destination-state
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: A workspace audit event provides evidence to reconcile a material resource change.
+    d3fend: []
+    monitoring:
+      source: https://raw.githubusercontent.com/segmentio/public-api-sdk-go/master/api/model_audit_event_v1.go
+      configuration: 'Workspace owner records audit access, entitlement, retention and a known change reference. Vendor
+        configuration reference: https://www.twilio.com/docs/segment/segment-app/iam/audit-trail'
+      functional: Compare the timestamped audit event to the independently recorded resource and action. Review sink
+        completeness separately.
+      trigger: Daily and after material changes.
+      failure: The selected event points to a different resource or an independent change remains absent after verified
+        latency.
+      unknown: Missing event ID, stale capture or unavailable audit history leaves the comparison unknown.
+      status: pack
+      technique: monitor-segment-4-1-audit-resource
+  '4.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Subscribed alerts can notify an owner about covered delivery conditions.
+    d3fend: []
+    monitoring:
+      source: https://www.twilio.com/docs/segment/monitor/alerts/default-alerts
+      configuration: Operations owner records eligible default alerts, subscriptions and accountable recipients.
+      functional: Match a prior notification to its condition, intended recipient and disposition.
+      trigger: On subscription changes and weekly.
+      failure: A known qualifying condition received no notification after the verified delivery window.
+      unknown: No documented captured subscription-plus-receipt signal covers the guide's proposed security events.
+      status: gap
+guide_gaps:
+- Protocols also documents a separate forwarding source for blocked events. Its destination and ownership have no dedicated
+  numbered control. https://raw.githubusercontent.com/segmentio/public-api-sdk-go/master/api/model_source_settings_output_v1.go

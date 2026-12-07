@@ -6,9 +6,9 @@ slug: "canva"
 tier: "2"
 category: "Productivity"
 description: "Harden Canva authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -72,6 +72,10 @@ Team owner or administrator; Canva Enterprise; verified domain, SAML IdP, and a 
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="canva" section="1.1" %}
+
 #### Validation & Testing
 
 Use a fresh session for a test member to confirm the IdP is mandatory; separately check an approved recovery path. Test an account outside the team to verify the intended boundary.
@@ -125,6 +129,10 @@ Canva Enterprise team owner; inventory publication workflows and approved extern
 [Vendor instructions](https://www.canva.com/help/restrict-design-sharing/)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="canva" section="2.1" %}
 
 #### Validation & Testing
 
@@ -222,6 +230,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

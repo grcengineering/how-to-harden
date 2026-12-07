@@ -1,0 +1,179 @@
+scope: Guidewire Cloud Platform star systems, InsuranceSuite Cloud API roles and managed repository merge checks.
+caveats:
+- Cloud Platform access, InsuranceSuite business authorization and managed repository policy have separate owners
+  and deployment boundaries.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Cloud identity or integration outside its approved scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Cloud Platform star-system grant
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Platform administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: InsuranceSuite API role
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: InsuranceSuite operations
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Managed repository merge checks
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Reviewed code revision
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Operations identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Integration identity
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Repository change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: Unapproved platform scope
+    impact: A valid identity may administer resources in a star system outside its assigned scope.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Operation exceeds integration purpose
+    impact: A caller may be authorized for an operation outside its intended application role.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A revision has insufficient independent review
+    impact: A managed repository may accept a change with fewer approvals or builds than its owner requires.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Access Management can grant services, star systems and planets. Entitlement to a service and its deployment
+      scope both matter.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.guidewire.com/cloud/palisades/whatsnew/topics/gwcp-release_highlights.html
+      configuration: For one user and service in an Access Management deployment, project the complete approved star-system
+        scope into stable aliases. Hub-only deployments require their own evidence. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile an existing platform authorization review with service, planet, star system and the user's
+        assignments.
+      trigger: Weekly and on group, role or star-system changes.
+      failure: The assigned star-system set for the named service differs from approval.
+      unknown: Unknown access manager, additional grants or unresolved planet permissions leave effective reach unknown.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-guidewire-cloud-1-1-service-star-systems
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The Cloud API role file lists endpoints and methods. Wildcard matching, multiple roles and special permissions
+      affect effective access.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.guidewire.com/cloud/is/202607/cloudapica/cloudAPI/AuthImplement/endpoint-access/c_API-role-files.html
+      configuration: For one literal endpoint entry in one approved role revision, retain only the documented allowed
+        methods. Require an explicit entry and exclude wildcard or conditional interpretation. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare existing authorization evidence with the deployed revision, caller type, orbit, granted
+        roles and object-level permissions.
+      trigger: On each deployment and after role or API version changes.
+      failure: The complete explicit method set differs from the role approval.
+      unknown: An unresolved wildcard, missing revision or unknown caller context leaves the effective operation unknown.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-guidewire-cloud-1-2-endpoint-methods
+  '1.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Guidewire exposes repository merge checks with enablement, origin and required counts. Some checks inherit
+      project settings.
+    d3fend: []
+    monitoring:
+      source: https://docs.guidewire.com/cloud/console/repositorysettingsapi/guide-merge-checks/
+      configuration: For the approved repository and star system, retain origins and effective thresholds for minimum
+        approvals and successful builds. Encode disabled as zero only when explicitly disabled; absent or unresolved
+        records are unknown. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile an existing merge with independent reviewer and successful build records and review non-PR
+        branch permissions separately.
+      trigger: After merge policy changes and weekly.
+      failure: Either comparable origin or threshold differs from the independently approved merge policy.
+      unknown: Unresolved inheritance, unsupported repositories, missing keys or branch permissions leave enforcement
+        unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-guidewire-cloud-1-3-repository-thresholds
+guide_gaps:
+- Missing separate coverage for default reviewers and branch restrictions. A minimum count cannot identify who reviewed
+  a change or establish that all changes used pull requests. https://docs.guidewire.com/cloud/gcc-guide/insurer-developer/latest/repository-settings/

@@ -9,9 +9,9 @@ product: "AI Agents & Copilot"
 tier: "2"
 category: "Productivity"
 description: "Harden Assembled AI knowledge, chat identity and sessions, tools, egress, retention, workflow activation and Copilot actions."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-16"
+last_updated: "2026-12-06"
 ---
 
 This is a product guide within the [Assembled platform](/guides/assembled/). Apply the hub's shared identity and integration controls first.
@@ -84,6 +84,10 @@ Source: [AI agent permissions](https://support.assembled.com/hc/en-us/articles/4
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([AI agent permissions](https://support.assembled.com/hc/en-us/articles/43989515767565-AI-agent-permissions), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-ai" section="1.1" %}
+
 #### Validation & Testing
 
 1. Confirm a reviewer can evaluate approved channels but cannot edit connectors or activate workflows.
@@ -142,6 +146,10 @@ Source: [Knowledge access levels](https://support.assembled.com/hc/en-us/article
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Knowledge access levels](https://support.assembled.com/hc/en-us/articles/27380002716045-Knowledge-access-levels), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-ai" section="2.1" %}
+
 #### Validation & Testing
 
 1. Use synthetic internal-only content to test a public agent and all configured segments; the agent must not retrieve it.
@@ -199,6 +207,10 @@ AI agents add-on, Chat agent settings edit permission and application/backend en
 Source: [Chat widget installation](https://support.assembled.com/hc/en-us/articles/33739474023693-Chat-widget-installation) (checked 2026-11-16).
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Chat widget installation](https://support.assembled.com/hc/en-us/articles/33739474023693-Chat-widget-installation), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-ai" section="2.2" %}
 
 #### Validation & Testing
 
@@ -323,6 +335,10 @@ Source: [MCP connectors](https://support.assembled.com/hc/en-us/articles/4207857
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([MCP connectors](https://support.assembled.com/hc/en-us/articles/42078579457549-MCP-connectors); [Custom API endpoints](https://support.assembled.com/hc/en-us/articles/36300687233677-Custom-API-endpoints), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-ai" section="3.1" %}
+
 #### Validation & Testing
 
 1. Test with sandbox records. MCP **Test tool** and API **Preview endpoint** send real requests, even when a workflow test would suppress a Write action.
@@ -378,6 +394,10 @@ Tools and connectors edit permission plus an Admin, Manager or Team Lead base ro
 Source: [MCP connectors](https://support.assembled.com/hc/en-us/articles/42078579457549-MCP-connectors) (checked 2026-11-16).
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([MCP connectors](https://support.assembled.com/hc/en-us/articles/42078579457549-MCP-connectors), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-ai" section="3.2" %}
 
 #### Validation & Testing
 
@@ -435,6 +455,10 @@ Source: [Custom actions in Copilot](https://support.assembled.com/hc/en-us/artic
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Custom actions in Copilot](https://support.assembled.com/hc/en-us/articles/42747029750669-Custom-actions-in-Copilot), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-ai" section="3.3" %}
+
 #### Validation & Testing
 
 1. Use a synthetic ticket outside the approved filter and verify the action is absent.
@@ -490,6 +514,10 @@ AI agents add-on, support-enabled database connectors, Tools and connectors edit
 Source: [Database connectors](https://support.assembled.com/hc/en-us/articles/46918836914957-Database-connectors) (checked 2026-11-16).
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Database connectors](https://support.assembled.com/hc/en-us/articles/46918836914957-Database-connectors), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-ai" section="3.4" %}
 
 #### Validation & Testing
 
@@ -607,6 +635,10 @@ Source: [AI data security](https://support.assembled.com/hc/en-us/articles/21987
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([AI data security](https://support.assembled.com/hc/en-us/articles/21987166296589-AI-data-security), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-ai" section="4.2" %}
+
 #### Validation & Testing
 
 1. Verify the saved type and period. After the cleanup period, inspect synthetic old records for the expected behavior.
@@ -662,6 +694,10 @@ An Assembled administrator; test accounts with the affected roles.
 Source: [User memories](https://support.assembled.com/hc/en-us/articles/41212723066125-User-memories) (checked 2026-11-16).
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([User memories](https://support.assembled.com/hc/en-us/articles/41212723066125-User-memories), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-ai" section="4.3" %}
 
 #### Validation & Testing
 
@@ -721,6 +757,10 @@ Workflow edit/test permissions, AI agents add-on and synthetic or appropriately 
 Source: [Workflow activation](https://support.assembled.com/hc/en-us/articles/35787875078669-Workflow-activation); [Workflow bulk testing](https://support.assembled.com/hc/en-us/articles/38942099792397-Workflow-bulk-testing); [Automated knowledge answers in the email agent](https://support.assembled.com/hc/en-us/articles/43637851710605-Automated-knowledge-answers-in-the-email-agent); [Chat widget advanced setup](https://support.assembled.com/hc/en-us/articles/33739515754637-Chat-widget-advanced-setup) (checked 2026-11-16).
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Workflow activation](https://support.assembled.com/hc/en-us/articles/35787875078669-Workflow-activation); [Workflow bulk testing](https://support.assembled.com/hc/en-us/articles/38942099792397-Workflow-bulk-testing); [Automated knowledge answers in the email agent](https://support.assembled.com/hc/en-us/articles/43637851710605-Automated-knowledge-answers-in-the-email-agent); [Chat widget advanced setup](https://support.assembled.com/hc/en-us/articles/33739515754637-Chat-widget-advanced-setup), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-ai" section="5.1" %}
 
 #### Validation & Testing
 
@@ -843,6 +883,7 @@ These are implementation evidence mappings, not a product certification or an as
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 2.2, 3.1, 3.2, 3.3, 3.4, 4.2, 4.3, 5.1. | Codex |
 | 2026-11-16 | 0.1.0 | ai-drafted | Initial AI agents/Copilot controls, official widget session-reset pack and documented automation boundaries | Codex (GPT-6) |
 
 ## Contributing

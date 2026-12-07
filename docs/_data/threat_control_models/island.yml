@@ -1,0 +1,155 @@
+scope: Island Enterprise Browser. Microsoft Entra integration, browser last-mile policy and Island audit delivery.
+caveats:
+- The Entra tutorial describes that integration only. JIT, SCIM and existing browser sessions are distinct. Public
+  evidence establishes vendor capabilities without a portable Island tenant policy schema.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or browser session outside the approved audience
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Assigned app and provisioning scope
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Enterprise Browser identity
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Last-mile policy and audit review
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Protected application interaction
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Enterprise user or lifecycle change
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Browser session or admin change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: An unintended or departed identity retains browser access
+    impact: Assignments and downstream account state may diverge.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An out-of-scope interaction escapes policy or review
+    impact: An incorrectly scoped rule or missing event leaves protected destinations exposed.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Entra application assignment limits which identities are intended to use the Island integration.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/island-tutorial
+      configuration: Compare complete assigned group aliases for one Entra enterprise application and tenant. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile direct assignments, the assignment-required flag, IdP MFA and actual browser access separately.
+      trigger: Review weekly and after a change affecting “Scope federated access to approved groups”.
+      failure: FAIL when the scoped observation differs from the independent baseline for assigned groups.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-island-1-1-assigned-groups
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The provisioning integration has a synchronization scope separate from the SSO assignment.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/island-provisioning-tutorial
+      configuration: Review the provisioning job scope and on/off status, retaining only the job state for comparison.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile an already removed identity's downstream status and outstanding browser sessions separately.
+      trigger: Review weekly and after a change affecting “Test automated offboarding before broad provisioning”.
+      failure: FAIL when the scoped observation differs from the independent baseline for provisioning enabled.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-island-1-2-provisioning-enabled
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Island policies can limit last-mile actions for a specific application and context.
+    d3fend: []
+    monitoring:
+      source: https://www.island.io/resource/using-your-browser-as-an-auditing-support-tool
+      configuration: Review the audience, application, client context and individual action decision together.
+      functional: Reconcile an existing scoped policy decision. No public stable rule export schema was verified.
+      trigger: Review weekly and after a change affecting “Review last-mile rules for sensitive destinations”.
+      failure: A sensitive destination has a last-mile action available outside the approved user and device context.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Island's published add-on provides a path from browser and administrative activity into Splunk.
+    d3fend: []
+    monitoring:
+      source: https://splunkbase.splunk.com/app/6336
+      configuration: Review source type coverage, collection interval and receiver ownership without raw events. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare counts for one independently known positive audit interval at source and receiver. Counts
+        alone cannot establish event identity.
+      trigger: Review weekly and after a change affecting “Verify browser and administrator events arrive at the SIEM”.
+      failure: FAIL when the scoped observation differs from the independent baseline for count.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-island-2-2-audit-window-count
+guide_gaps:
+- Island documents session evidence such as screen capture. No numbered control separately governs capture retention
+  or reviewer access. https://www.island.io/resource/using-your-browser-as-an-auditing-support-tool

@@ -9,9 +9,9 @@ product: "Claude Code"
 tier: "1"
 category: "AI/ML Platform"
 description: "Harden Claude Code managed policies, permissions, plugins, isolation, remote execution, cloud-provider routing and CI credentials."
-version: "1.3.0"
+version: "1.3.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-16"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -114,6 +114,8 @@ For modular policies, create a `managed-settings.d/` directory alongside the bas
 
 #### Code Implementation
 
+{% include pack-code.html vendor="claude-code" section="1.1" %}
+
 {% include pack-code.html vendor="anthropic-claude" section="7.1" %}
 
 #### Validation & Testing
@@ -201,6 +203,8 @@ Configure granular permission rules in managed settings to control which tools C
 
 #### Code Implementation
 
+{% include pack-code.html vendor="claude-code" section="1.2" %}
+
 {% include pack-code.html vendor="anthropic-claude" section="7.2" %}
 
 #### Validation & Testing
@@ -252,6 +256,8 @@ Review the separate Code remote/cloud/routine capabilities before enabling work 
 4. Review repositories, runtime environments, network policy, inherited secrets and schedule/event triggers for Code cloud work. Stop those sessions and routines explicitly during an incident rather than assuming sign-out did it.
 
 #### Code Implementation
+
+{% include pack-code.html vendor="claude-code" section="1.3" %}
 
 {% include pack-code.html vendor="anthropic-claude" section="7.12" %}
 
@@ -378,6 +384,8 @@ When this file exists, it takes **exclusive control** — users cannot add, modi
 
 #### Code Implementation
 
+{% include pack-code.html vendor="claude-code" section="2.1" %}
+
 {% include pack-code.html vendor="anthropic-claude" section="7.3" %}
 
 #### Validation & Testing
@@ -458,6 +466,8 @@ Restrict the Claude Code extensibility surface by enforcing managed-only hooks, 
 **Time to Complete:** ~15 minutes plus extension review.
 
 #### Code Implementation
+
+{% include pack-code.html vendor="claude-code" section="2.2" %}
 
 {% include pack-code.html vendor="anthropic-claude" section="7.6" %}
 
@@ -548,6 +558,8 @@ Enable OS-level bash command sandboxing to isolate Claude Code's subprocess exec
 **Time to Complete:** ~20 minutes
 
 #### Code Implementation
+
+{% include pack-code.html vendor="claude-code" section="3.1" %}
 
 {% include pack-code.html vendor="anthropic-claude" section="7.5" %}
 
@@ -661,6 +673,8 @@ Team/Enterprise self-hosted environments beta, an Owner, a reviewed runner image
 
 #### Code Implementation
 
+{% include pack-code.html vendor="claude-code" section="3.3" %}
+
 The configuration pack only emits a candidate launcher; the CLI pack checks native help. Neither provisions isolation, registers a runner or verifies effective deployment.
 
 {% include pack-code.html vendor="anthropic-claude" section="7.14" %}
@@ -702,6 +716,8 @@ Before a trusted wrapper or token service grants session credentials, verify the
 3. Inside a wrapper, use `CLAUDE_RUNNER_CLAUDE_BIN` for `self-hosted-runner decode-token`. It verifies signature and expiry only: explicitly check issuer, audience and role before any exchange. Do not print tokens, claims or identity-bearing output into shared logs.
 
 #### Code Implementation
+
+{% include pack-code.html vendor="claude-code" section="3.4" %}
 
 This opt-in CLI verifier accepts an injected token and independently configured expected environment/actor. It emits only a verdict; it never issues credentials or contacts a token service. A service outside the session must perform the documented full verification itself.
 
@@ -830,6 +846,8 @@ Scope Claude Code credentials, tool permissions and repository access when using
 **Time to Complete:** ~30 minutes plus protected-environment review.
 
 #### Code Implementation
+
+{% include pack-code.html vendor="claude-code" section="4.2" %}
 
 {% include pack-code.html vendor="anthropic-claude" section="7.8" %}
 
@@ -961,6 +979,8 @@ Keep Code collaboration controls separate from Desktop/Cowork administration. Co
 4. Use supported transcript cleanup settings and preserve incident evidence first. Device transcripts, Compliance captures and original files have different lifetimes. Do not claim a seven-day Code cleanup deletes cloud conversations or all local artifacts.
 
 #### Code Implementation
+
+{% include pack-code.html vendor="claude-code" section="5.2" %}
 
 {% include pack-code.html vendor="anthropic-claude" section="7.10" %}
 
@@ -1116,6 +1136,7 @@ See the [Anthropic platform hub references](/guides/anthropic-claude/#appendix-b
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 1.3.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 2.1, 2.2, 3.1, 3.3, 3.4, 4.2, 5.2. | Codex |
 | 2026-11-16 | 1.3.0 | ai-drafted | Added self-hosted runner isolation/repository-guard and verified session-identity controls; candidate launcher and separate CLI checks. Documentation and offline tests only; no live validation. | Codex (GPT-6) |
 | 2026-11-12 | 1.2.1 | ai-drafted | Reconciled Pluto extension/bundle research; corrected managed-hook exceptions and strict hook pack, added skill pre-approval/version checks without treating prompts as enforcement. | Codex |
 | 2026-11-05 | 1.2.0 | ai-drafted | Separated Code from Desktop/Cowork policy; corrected permission/sandbox/plugin boundaries and containment; added remote/cloud/routine controls and federal provider-routing guidance with current variables. | Codex |

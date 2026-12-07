@@ -1,0 +1,144 @@
+scope: Anypoint Platform identity federation, connected application authorization and Access Management audit evidence.
+caveats:
+- Root organization, business group and environment grants must be distinguished. Audit observations cover the selected
+  platform deployment and event class.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Federated user or connected application
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Anypoint organization and environment authorization
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Environment administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Connected app scopes and target environment
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Platform resources
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Federated identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Application identity
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: Identity federation outlives environment authorization
+    impact: Incorrect membership or role assignments can leave a former operator with environment authority.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An integration retains excessive scope
+    impact: A grant in the wrong business group or environment can expose unintended platform resources.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1550.001
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Federation establishes identity while Access Management assignments determine authority.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.mulesoft.com/access-management/sso-prerequisites-about
+      configuration: The owner reviews the authorized provider binding plus the matching team, business group and
+        environment role assignment records against the signed-off case scope.
+      functional: Reconcile existing sign-in, group removal and downstream permission evidence separately.
+      trigger: Review monthly and after provider, role or environment changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the authorized provider binding
+        plus the matching team, business group and environment role assignment records.
+      unknown: A provider configuration without current role and exception records cannot establish effective environment
+        access.
+      status: gap
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Anypoint scopes carry permissions and can be assigned to specific business groups and environments.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.mulesoft.com/access-management/creating-connected-apps-dev
+      configuration: From the complete scope aliases for one app acting on its own behalf in one explicitly identified
+        business group and environment, retain only assigned_scopes. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Independently review app ownership, observed activity and other environment grants.
+      trigger: Review monthly and after grant or client ownership changes.
+      failure: The complete observation differs from the approved assigned_scopes for this subject.
+      unknown: Mixed environments, an unresolved app type or missing scope pagination prevents comparison. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-mulesoft-anypoint-2-1-assigned-scopes
+  '2.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: detects
+    basis: Anypoint Audit Logging exposes activity according to product, scope and retention.
+    d3fend: []
+    monitoring:
+      source: https://docs.mulesoft.com/access-management/audit-logging
+      configuration: From the count of one documented Access Management action for one organization and business-group
+        interval with all authorized pages present, retain only count. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile matching events and archive receipt to approved access changes.
+      trigger: Review monthly and after provider, role or environment changes.
+      failure: The complete observation differs from the approved count for this subject.
+      unknown: A mixed product filter, missing pages or unavailable retention prevents a complete audit verdict. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-mulesoft-anypoint-2-2-audit-window-count
+guide_gaps:
+- Anypoint also supports redirect URI configuration for connected applications that use user authorization. No separate
+  numbered control reviews redirect URI changes. https://docs.mulesoft.com/access-management/creating-connected-apps-dev

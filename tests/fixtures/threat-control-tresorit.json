@@ -1,0 +1,132 @@
+{
+  "monitor-tresorit-1-1-subscription-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Co-Admin",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Subscription Admin Center / assigned administrative role",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "role": "Co-Admin"
+          }
+        ]
+      },
+      "artifact": "Subscription Admin Center / assigned administrative role",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "role"
+    ],
+    "fail": "Owner"
+  },
+  "monitor-tresorit-1-2-template-sharing": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "subscription_only",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Assigned policy template / Folder sharing and Allowed devices (normalized selections)",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example",
+      "other_settings": {
+        "allowed_devices": [
+          "Windows",
+          "Web Browsers"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "folder_sharing": "subscription_only",
+            "allowed_devices": [
+              "Windows",
+              "Web Browsers"
+            ]
+          }
+        ]
+      },
+      "artifact": "Assigned policy template / Folder sharing and Allowed devices (normalized selections)",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "folder_sharing"
+    ],
+    "fail": "enabled"
+  },
+  "monitor-tresorit-2-1-received-invitation-result": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Success",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Sentinel TresoritEvents_CL / selected domain invitation acceptance event",
+      "parent": "parent-example",
+      "qualifiers": {
+        "EventType": "UserActivity",
+        "EventSubType": "DomainInviteAccept"
+      },
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "EventType": "UserActivity",
+            "EventSubType": "DomainInviteAccept",
+            "EventResult": "Success",
+            "EventTimestamp": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "Sentinel TresoritEvents_CL / selected domain invitation acceptance event",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "EventResult"
+    ],
+    "fail": "Failure"
+  }
+}

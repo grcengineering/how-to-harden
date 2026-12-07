@@ -6,9 +6,9 @@ slug: "celonis"
 tier: "3"
 category: "Data"
 description: "Celonis Platform teams process organizational data and expose distinct permissions for people, provisioning, and monitoring clients"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 **Product Editions Covered:** Celonis Platform cloud team administration and Platform Usage APIs
@@ -68,6 +68,8 @@ Source: [Vendor configuration reference](https://developer.celonis.com/celonis-a
 
 #### Code Implementation
 
+{% include pack-code.html vendor="celonis" section="1.1" %}
+
 The published SCIM API can write identities; this pack does not perform those writes or claim SSO is enforced.
 
 #### Validation & Testing
@@ -115,6 +117,8 @@ Team admin, service owner, approved secret store and supported OAuth client gran
 Source: [Vendor configuration reference](https://developer.celonis.com/celonis-apis/connecting-to-celonis-platform).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="celonis" section="2.1" %}
 
 The vendor supports OAuth client setup through the console. No provisioning or audit application write is included.
 
@@ -206,6 +210,7 @@ Vendor v2 OpenAPI shows the service path without /log in the mock server example
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

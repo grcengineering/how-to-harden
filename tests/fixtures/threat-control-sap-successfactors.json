@@ -1,0 +1,226 @@
+{
+  "monitor-sap-successfactors-5-1-local-password-minimum": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 16,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Password & Login Policy Settings / local account policy",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Password Minimum Length": 16
+          }
+        ]
+      },
+      "artifact": "Password & Login Policy Settings / local account policy",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Password Minimum Length"
+    ],
+    "fail": 8
+  },
+  "monitor-sap-successfactors-5-2-enforcing-static-csp": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "default-src 'self'",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Scoped HCM page / enforcing response header only",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Content-Security-Policy": "default-src 'self'"
+          }
+        ]
+      },
+      "artifact": "Scoped HCM page / enforcing response header only",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Content-Security-Policy"
+    ],
+    "fail": "default-src *"
+  },
+  "monitor-sap-successfactors-5-3-frame-policy-mode": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Same Original Domain Only",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Clickjacking Filter / selected mode",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "mode": "Same Original Domain Only"
+          }
+        ]
+      },
+      "artifact": "Clickjacking Filter / selected mode",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "mode"
+    ],
+    "fail": "Define Trusted Domain"
+  },
+  "monitor-sap-successfactors-5-4-concurrent-login-setting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Platform application security settings",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Disallow concurrent login session": true
+          }
+        ]
+      },
+      "artifact": "Platform application security settings",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Disallow concurrent login session"
+    ],
+    "fail": false
+  },
+  "monitor-sap-successfactors-5-5-odata-audit-setting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "API Center / API audit log settings",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "OData API Audit Log": true
+          }
+        ]
+      },
+      "artifact": "API Center / API audit log settings",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "OData API Audit Log"
+    ],
+    "fail": false
+  },
+  "monitor-sap-successfactors-5-6-active-content-setting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Application Security Feature Settings",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Active Content Detection": true
+          }
+        ]
+      },
+      "artifact": "Application Security Feature Settings",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Active Content Detection"
+    ],
+    "fail": false
+  },
+  "monitor-sap-successfactors-5-7-input-scan-setting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Applicable legacy instance / Application Security Feature Settings",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Security Scan of User Inputs": true
+          }
+        ]
+      },
+      "artifact": "Applicable legacy instance / Application Security Feature Settings",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Security Scan of User Inputs"
+    ],
+    "fail": false
+  }
+}

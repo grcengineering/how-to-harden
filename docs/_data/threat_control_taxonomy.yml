@@ -1,0 +1,75 @@
+reviewed_on: '2026-12-05'
+catalogs:
+  attack:
+    version: Enterprise ATT&CK 20.1
+    source: https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack.json
+    sha256: 539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5
+  atlas:
+    version: ATLAS 2026.11
+    source: https://github.com/mitre-atlas/atlas-data/blob/main/dist/v6/ATLAS-2026.11.yaml
+    sha256: e35c866d6a8758643a81c0bb78b83516d96d60eb4f0a7044379ea9e4d500d3ce
+  d3fend:
+    version: D3FEND 1.6.0
+    source: https://d3fend.mitre.org/ontologies/d3fend.json
+    sha256: e1546d432c6aa64d45b62dd9e9484b0774ae84de7ff3605ff9dd4e20278957bf
+techniques:
+  AML.T0010.005:
+    catalog: atlas
+    name: AI Agent Tool
+    url: https://atlas.mitre.org/techniques/AML.T0010.005
+    status: active
+  AML.T0051.001:
+    catalog: atlas
+    name: Indirect
+    url: https://atlas.mitre.org/techniques/AML.T0051.001
+    status: active
+  D3-APA:
+    catalog: d3fend
+    name: Access Policy Administration
+    url: https://d3fend.mitre.org/technique/d3f:AccessPolicyAdministration/
+    status: active
+  D3-ITF:
+    catalog: d3fend
+    name: Inbound Traffic Filtering
+    url: https://d3fend.mitre.org/technique/d3f:InboundTrafficFiltering/
+    status: active
+  D3-MFA:
+    catalog: d3fend
+    name: Multi-factor Authentication
+    url: https://d3fend.mitre.org/technique/d3f:Multi-factorAuthentication/
+    status: active
+  D3-OTF:
+    catalog: d3fend
+    name: Outbound Traffic Filtering
+    url: https://d3fend.mitre.org/technique/d3f:OutboundTrafficFiltering/
+    status: active
+  D3-UAP:
+    catalog: d3fend
+    name: User Account Permissions
+    url: https://d3fend.mitre.org/technique/d3f:UserAccountPermissions/
+    status: active
+  T1078:
+    catalog: attack
+    name: Valid Accounts
+    url: https://attack.mitre.org/techniques/T1078
+    status: active
+  T1078.004:
+    catalog: attack
+    name: Cloud Accounts
+    url: https://attack.mitre.org/techniques/T1078/004
+    status: active
+  T1195:
+    catalog: attack
+    name: Supply Chain Compromise
+    url: https://attack.mitre.org/techniques/T1195
+    status: active
+  T1213:
+    catalog: attack
+    name: Data from Information Repositories
+    url: https://attack.mitre.org/techniques/T1213
+    status: active
+  T1550.001:
+    catalog: attack
+    name: Application Access Token
+    url: https://attack.mitre.org/techniques/T1550/001
+    status: active

@@ -6,9 +6,9 @@ slug: "hypr"
 tier: "1"
 category: "Security"
 description: "HYPR Cloud runs the Control Center for passwordless identity."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -67,6 +67,10 @@ A Control Center Admin plus an approved roster and a separate tested Admin recov
 
 **Automation:** Direct role-setting automation was not verified for this guide.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="hypr" section="1.1" %}
+
 #### Validation & Testing
 
 Test sign-in in a fresh session as an approved Viewer, an approved Admin and an assigned test account with no mapped role. Confirm read-only or denied behavior as appropriate.
@@ -110,6 +114,10 @@ Admin or delegated App Manager as supported; approved authenticators and a worki
 3. If enforcing an AAGUID list, verify every required authenticator in a staged policy first. Do not treat an AAGUID ID alone as proof of attestation trust.
 
 **Automation:** Vendor documents REST operations, but exact write contracts were not verified here; no speculative pack.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="hypr" section="1.2" %}
 
 #### Validation & Testing
 
@@ -156,6 +164,10 @@ Named token owner, secret manager, approved application inventory and configured
 3. Record the intended RP, owner, token lifetime and permissions; store the secret outside source or evidence records.
 
 **Automation:** No exact token policy API was verified; the audit pack does not enumerate token privileges.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="hypr" section="2.1" %}
 
 #### Validation & Testing
 
@@ -236,6 +248,7 @@ The REST verification pack covers a single bounded page of audit records; it doe
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

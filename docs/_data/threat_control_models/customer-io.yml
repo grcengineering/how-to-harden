@@ -1,0 +1,144 @@
+scope: Customer.io account sign-in, workspace App API network policy and audit-key scope.
+caveats:
+- Guest authentication follows the guest’s home account. The App API allowlist does not describe the Track API.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Caller outside its approved account or workspace
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Account SSO requirement
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Team dashboard
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Workspace IP and credential scope
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Workspace API authority
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Team sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Integration request
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: Unmanaged workforce sign-in
+    impact: An account can retain a login route outside the intended workforce policy.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Overbroad integration access
+    impact: A credential can carry data access or network reach beyond its approved purpose.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Customer.io can require SSO for team members. MFA belongs to the upstream identity provider on that route.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.customer.io/accounts/settings/login-with-sso/
+      configuration: Record the team account's SSO requirement, excluding guest accounts from the observation. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review a retained workforce sign-in with the upstream MFA result and identify guest home-account
+        exceptions separately.
+      trigger: After sign-in or directory changes and weekly.
+      failure: The workforce SSO requirement differs from account policy.
+      unknown: An unknown home account, IdP MFA policy or expired client configuration leaves sign-in assurance unknown.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-customer-io-1-1-workforce-sso
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A workspace allowlist restricts App API requests made with a valid key. Private keys supersede legacy App
+      API keys.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://docs.customer.io/accounts/settings/managing-credentials/
+      configuration: Capture approved aliases for all addresses or ranges on the intended workspace's App API allowlist.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile an existing App API outcome for that workspace and egress class. Review other workspaces
+        and credential types separately.
+      trigger: After egress or workspace changes and weekly.
+      failure: The captured list differs from the independently approved workspace list.
+      unknown: Unknown address-to-alias translation or an unresolved workspace leaves effective reach unknown. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-customer-io-1-2-app-networks
+  '1.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A private audit-log key is restricted to audit reads. Its creator must remain an Account Admin for account-log
+      access.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.customer.io/accounts/audit-logs/
+      configuration: Record the audit-only restriction on one workspace private key without retaining its value. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Confirm a retained account-log receipt and the creator's current Account Admin role. Verify each
+        required workspace individually.
+      trigger: At key rotation, creator role change and daily evidence reconciliation.
+      failure: The retained key restriction differs from its audit-only approval.
+      unknown: A workspace receipt alone leaves account-level log collection unknown. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-customer-io-1-3-audit-key-scope
+guide_gaps:
+- The guide does not separately address rotation and revocation of keys assigned to an integration source. https://docs.customer.io/accounts/settings/managing-credentials/

@@ -6,9 +6,9 @@ slug: "marketo"
 tier: "3"
 category: "Marketing"
 description: "Marketing automation security for API users, LaunchPoint services, and lead database"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -224,6 +224,10 @@ Secure Marketo webhook calls to external endpoints by enforcing HTTPS, validatin
 2. Avoid sending sensitive PII
 3. Use tokens for sensitive data retrieval
 
+#### Code Implementation
+
+{% include pack-code.html vendor="marketo" section="2.2" %}
+
 ---
 
 ### 2.3 Migrate API Authentication to the Authorization Header
@@ -261,6 +265,10 @@ Move every Marketo REST integration off `access_token` query-parameter authentic
 **Step 4: Purge the residue**
 1. Search your own access, proxy, and application logs for `access_token=` and purge or restrict the matching entries
 2. Add `access_token=` in a URL to your secret-scanning and log-hygiene rules so the pattern cannot quietly return
+
+#### Code Implementation
+
+{% include pack-code.html vendor="marketo" section="2.3" %}
 
 ---
 
@@ -333,6 +341,10 @@ Configure SPF, DKIM, and DMARC for Marketo sending domains and govern email temp
 2. Archive the folder trees for retired programs and campaigns rather than leaving them dormant-but-live. A dormant Smart Campaign is a pre-built mass-send mechanism sitting in the instance; archiving removes the ability for a compromised or careless account to trigger it
 3. Make archiving part of campaign end-of-life so the standing send capability shrinks as programs retire, instead of accumulating
 4. Source: [Marketo Engage release notes](https://experienceleague.adobe.com/en/docs/marketo/using/release-notes/current)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="marketo" section="3.2" %}
 
 ---
 
@@ -409,6 +421,10 @@ Monitor Marketo LaunchPoint integrations and API activity for anomalous behavior
 
 **Attack Prevented:** Compromised integration abuse, stealthy API data exfiltration, rogue service persistence, credential misuse
 
+#### Code Implementation
+
+{% include pack-code.html vendor="marketo" section="4.2" %}
+
 ---
 
 ## Appendix A: Edition Compatibility
@@ -446,6 +462,7 @@ Monitor Marketo LaunchPoint integrations and API activity for anomalous behavior
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.2, 2.3, 3.2, 4.2. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against Adobe Experience League and developer.adobe.com. **Support for the Marketo SOAP API ended 2026-07-31** — dropped SOAP as a live surface in the Overview and added a residual decommissioning step to 2.1. Added 2.3: REST `access_token` query-parameter authentication is deprecated for new *and existing* integrations effective **2026-08-31**, with migration to the `Authorization` header and the log/proxy/referrer leakage rationale. Expanded 4.1 with the role permissions that gate Audit Trail access (Admin → Users & Roles → Roles → Edit Role → Access Admin → Access Audit Trail / Access Login History — without them the control fails silently) and the retention reality (6 months retained, 30 days viewable in-console, scheduled export mandatory, Web Personalization / Predictive Content / Sales Insight excluded); populated Detection Focus. Added a Disable Campaigns on Archive step to 3.2. Fixed 1.1 for the cheat-sheet parser contract (added **Attack Prevented:** and upgraded the bare Why-This-Matters fragments) and added the missing **NIST 800-53:** line to 4.2; removed the empty Detection Queries and API Best Practices headings. Softened 1.1 Step 2 (the Adobe Identity / Universal ID path could not be re-verified and appears to conflate Universal ID with the Adobe IMS migration) and added a Scope-level verification note — only Admin → Users & Roles was re-verified this pass. Removed Adobe Trust Center, the trust-center whitepaper PDF, and both trust/compliance pages from Appendix B; corrected the 404ing developer sub-path to the /marketo-apis/ root plus the Identity API. Tier 2: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline covers Marketo Engage. Tier 3/4 not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial Adobe Marketo hardening guide | Claude Code (Opus 4.5) |

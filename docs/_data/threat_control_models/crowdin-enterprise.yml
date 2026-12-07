@@ -1,0 +1,143 @@
+scope: Crowdin Enterprise organization admission, personal token issuance and enrollment for one organization member.
+caveats:
+- Security settings apply to one Enterprise organization. A sampled member and a policy for newly issued tokens provide
+  different evidence.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Applicant, organization member or token holder
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Admission and identity settings
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Translation organization
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Organization token policy
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Translation project API access
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization sign-in and registration
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Personal token issuance
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: An account can join or retain access outside the approved identity policy
+    impact: Uncontrolled enrollment or weak account protection increases exposure of organization projects.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A personal credential remains usable beyond the approved period
+    impact: Excessive token lifetime extends access independently of an interactive session.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1550.001
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Invitation-only admission reserves the enrollment decision to the approved administrators.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://support.crowdin.com/enterprise/security/
+      configuration: From the paired Allow Signup and Admin-Managed Invitations settings in organization Security,
+        retain only admission. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile the membership roster and previously issued invitations separately.
+      trigger: Review monthly and after changes to invitations or authentication.
+      failure: The complete observation differs from the approved admission for this subject.
+      unknown: The settings are mutually exclusive. An impossible pair or the wrong organization is unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-crowdin-enterprise-1-1-admission
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Disabling member issuance and setting a finite limit constrains future token creation.
+    d3fend: []
+    monitoring:
+      source: https://support.crowdin.com/enterprise/security/
+      configuration: From the organization's Allow Personal Token Creation and Maximum Token Lifetime settings, projecting
+        Never expires to zero days, retain only allow_creation, maximum_days. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Review remaining tokens issued before the setting was saved against the credential register.
+      trigger: Review quarterly and after any change in issuance or rotation policy.
+      failure: The complete observation differs from the approved allow_creation, maximum_days for this subject.
+      unknown: A new-issuance policy supplies no expiry evidence for older tokens. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-crowdin-enterprise-2-1-allow-creation-maximum-days
+  '3.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: detects
+    basis: The member's twoFactor value identifies an enrollment gap in the reviewed sample.
+    d3fend: []
+    monitoring:
+      source: https://support.crowdin.com/src/assets/api/enterprise/file-based.yml
+      configuration: From a successful selected Enterprise user detail response bound to the requested member and
+        organization, retain only twoFactor. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review sign-in decisions and organization enforcement independently.
+      trigger: Review monthly and after changes to invitations or authentication.
+      failure: The complete observation differs from the approved twoFactor for this subject.
+      unknown: An absent member, inaccessible user record or unrecognized status is unknown. A single member cannot
+        represent the organization. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-crowdin-enterprise-3-1-twofactor
+guide_gaps:
+- Idle session timeout is a separate documented organization setting without a numbered control. https://support.crowdin.com/enterprise/security/

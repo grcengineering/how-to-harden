@@ -6,9 +6,9 @@ slug: "cribl-cloud"
 tier: "2"
 category: "Security"
 description: "Harden organization credentials, federated access and identity-event evidence in Cribl.Cloud."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -106,7 +106,11 @@ Cribl.Cloud subscription supporting SSO; organization IAM Admin, Admin or Owner;
 
 **Source:** [Vendor administration documentation](https://docs.cribl.io/iam/4.19/sso-cloud/).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Monitoring:** The Code Pack evaluates an existing, minimized capture offline. Evidence collection requires an authorized custodian.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="cribl-cloud" section="1.2" %}
 
 #### Validation & Testing
 
@@ -148,7 +152,11 @@ Enterprise plan. Organization Owner for CSV download; Owner or Admin for forward
 
 **Source:** [Vendor administration documentation](https://docs.cribl.io/iam/cloud-identity-event-logs/).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Monitoring:** The Code Pack evaluates an existing, minimized capture offline. Evidence collection requires an authorized custodian.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="cribl-cloud" section="1.3" %}
 
 #### Validation & Testing
 
@@ -180,4 +188,5 @@ Forwarder changes can create duplicates or lose evidence. Keep previously approv
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.2, 1.3. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

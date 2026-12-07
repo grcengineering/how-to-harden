@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "2"
 category: "HR/Finance"
 description: "Separate ERP job privileges from Financials ledger, business-unit and legal-entity access."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -60,6 +60,10 @@ In the **Security Console**, review the user and its direct and inherited role g
 Source: [Oracle Fusion Cloud ERP and Financials documentation](https://docs.oracle.com/en/cloud/saas/financials/25d/facsf/other-financials-security-considerations.html) (checked 2026-11-27).
 
 **Automation:** No first-party ERP tenant CLI was verified; this guide does not automate Security Console grants.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="oracle-fusion-cloud-erp" section="1.1" %}
 
 #### Validation & Testing
 
@@ -121,6 +125,10 @@ Source: [Oracle Fusion Cloud ERP and Financials documentation](https://docs.orac
 
 **Automation:** No public endpoint for enabling these audit policies was verified; use the documented UI.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="oracle-fusion-cloud-erp" section="1.3" %}
+
 #### Validation & Testing
 
 Use an approved, reversible change on a synthetic record in the applicable nonproduction environment. Confirm actor, event, timestamp and target in audit reporting; distinguish configuration from evidence generation.
@@ -149,6 +157,10 @@ Source: [Securing ERP, Security in Oracle Financials](https://docs.oracle.com/en
 
 **Automation:** The read-only data assignment pack is unrelated to wallet or encryption state; no public write handle was verified for these options.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="oracle-fusion-cloud-erp" section="1.4" %}
+
 #### Validation & Testing
 
 Verify effective settings in the admin UI and check that a synthetic, approved payment workflow completes end to end in nonproduction. Retain evidence without card numbers, bank details or key material.
@@ -176,4 +188,5 @@ These mappings support control objectives; they are not claims of certification 
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.3, 1.4. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial controls and evidence pack; no live tenant verification. |

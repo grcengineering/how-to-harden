@@ -1,0 +1,200 @@
+{
+  "monitor-bamboohr-1-2-assigned-levels": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "Employee"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Access Levels Assignments export / grouped level names",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "access levels": [
+              "Employee"
+            ],
+            "user alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Access Levels Assignments export / grouped level names",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "access levels"
+    ],
+    "fail": [
+      "Employee",
+      "Administrator"
+    ]
+  },
+  "monitor-bamboohr-2-1-issued-scopes": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "scope-example"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "OAuth grant / projected space-delimited scope names",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "scope": "scope-example"
+          }
+        ]
+      },
+      "artifact": "OAuth grant / projected space-delimited scope names",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "scope"
+    ],
+    "fail": "scope-example offline_access"
+  },
+  "monitor-bamboohr-2-4-webhook-fields": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "jobTitleId"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Permissioned Get Webhook / owner and hook ID",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "monitorFields": [
+              "jobTitleId"
+            ],
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Permissioned Get Webhook / owner and hook ID",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "monitorFields"
+    ],
+    "fail": [
+      "jobTitleId",
+      "firstName"
+    ]
+  },
+  "monitor-bamboohr-3-1-visible-fields": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "id",
+        "jobTitle"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Get Employee / fixed-request response keys only",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "requested_fields": [
+        "id",
+        "jobTitle",
+        "dateOfBirth"
+      ]
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "returned field names": [
+              "id",
+              "jobTitle"
+            ]
+          }
+        ]
+      },
+      "artifact": "Get Employee / fixed-request response keys only",
+      "parent": "parent-example",
+      "requested_fields": [
+        "id",
+        "jobTitle",
+        "dateOfBirth"
+      ]
+    },
+    "at": [
+      "rows",
+      0,
+      "returned field names"
+    ],
+    "fail": [
+      "id",
+      "jobTitle",
+      "dateOfBirth"
+    ]
+  },
+  "monitor-bamboohr-2-2-partner-offline-access": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Partner OAuth grant / issued scope",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "scope": "scope-example"
+          }
+        ]
+      },
+      "artifact": "Partner OAuth grant / issued scope",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "scope"
+    ],
+    "fail": "scope-example offline_access"
+  }
+}

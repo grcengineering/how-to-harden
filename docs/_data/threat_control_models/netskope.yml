@@ -1,0 +1,447 @@
+scope: Netskope tenant administration, inline and API data protection, Client steering and Private Access.
+caveats:
+- Private Access, inline protection and API data protection have different prerequisites. Policy assignment and successful
+  device enrollment each require independent evidence; neither establishes inspection of the entire eligible population.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal or traffic outside an approved policy boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Tenant sign-in and privileged settings
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Policy administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Inline or API policy assignment
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Governed cloud data
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Deployment, enrollment and steering scope
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Inspected user traffic
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Client re-authentication and Publisher boundary
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Private application access
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Administrator session
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Cloud application activity
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Managed client
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Private application session
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: An account reaches administrative settings outside its authority
+    impact: Tenant protection settings can change outside the approved process.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An app or instance falls outside the applicable policy
+    impact: Oversight of data movement or malware policy may miss an eligible application.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: An eligible client falls outside steering
+    impact: Cloud events can underrepresent the managed population.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: A private segment retains unintended access
+    impact: Session or Publisher assumptions can outlast the authorized boundary.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The hardening guide distinguishes SSO administration and local administrator controls.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.netskope.com/en/secure-tenant-configuration-and-hardening/
+      configuration: Review privileged role assignments, the SSO route and approved local recovery accounts.
+      functional: Independently review effective roles and authentication outcomes across both routes.
+      trigger: After IdP or role changes and monthly.
+      failure: A privileged route lacks its approved authentication or role boundary.
+      unknown: An SSO configuration alone cannot establish local MFA.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Initial Client configuration encryption is a specific item in the tenant hardening guidance.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/secure-tenant-configuration-and-hardening/
+      configuration: Record the tenant setting for encryption of initial configuration separately from other recommendations.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Confirm rollout eligibility and separately reconciled Client configuration receipt.
+      trigger: After tenant changes and monthly.
+      failure: The selected encryption requirement differs from the approved baseline.
+      unknown: A matching switch cannot verify delivery or the other tenant recommendations. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-netskope-1-2-initial-config-encryption
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Disallowing concurrent admin logins and limiting failed attempts constrain different local sign-in conditions.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/secure-tenant-configuration-and-hardening/
+      configuration: Record the setting that disallows concurrent logins. Independently review the failed-attempt
+        limit and native MFA. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Review the eligible local-admin population and previously recorded session outcomes.
+      trigger: After login changes and monthly.
+      failure: Concurrent logins remain permitted contrary to the approved policy.
+      unknown: Federated sign-in and other local settings require their own evidence. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-netskope-1-3-admin-concurrent-logins
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Application events can support visibility for mapped activity.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/visibility-on-data-movements-to-and-from-cloud-services
+      configuration: Review covered traffic sources, eligible subscriptions and approved application reporting scope.
+      functional: Compare available aggregate application classifications with an independent eligible source inventory.
+      trigger: Weekly and after traffic-source changes.
+      failure: A required source is demonstrably absent from a complete reporting window.
+      unknown: Absence of application events does not establish absence of application use.
+      status: gap
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Real-time policy ordering and match scope affect which action applies.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/best-practices-for-real-time-protection-policies
+      configuration: Compare the complete ordered list of redacted rule aliases for the approved inline policy boundary.
+        This bounded comparison handles two to 256 rules; a different size or partial view requires review. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile existing aggregate policy decisions for an eligible source independently.
+      trigger: After rule changes and weekly.
+      failure: The reviewed action or match order permits activity outside approved scope.
+      unknown: Incomplete precedence or unknown steering prevents an effective policy conclusion. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-netskope-2-2-inline-rule-order
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An ongoing API protection policy applies to a defined instance and matching activity. Retroactive coverage
+      has different prerequisites.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/api-protection-scans
+      configuration: Compare the approved, redacted instance aliases assigned to one ongoing policy. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review instance authorization and independent processing coverage separately for ongoing and historical
+        data.
+      trigger: On new app instances and weekly.
+      failure: Policy instances differ from the approved set.
+      unknown: The assignment alone cannot establish historical coverage or completeness. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-netskope-2-3-api-instance-scope
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A DLP profile can use a selected file profile as a match criterion.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/alert-block-upon-detection-of-password-protected-files
+      configuration: Review the file profile aliases referenced by a DLP profile using this documented construction.
+        Retain no classification content. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Review policy attachments and already available evaluation coverage separately.
+      trigger: After profile edits and monthly.
+      failure: Selected file profiles differ from the approved classification baseline.
+      unknown: Unresolved rule combinations or missing profile visibility invalidate comparison. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-netskope-3-1-dlp-file-profile
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Inline policies can use the DLP profile; API-enabled protection has separate assignment and app support.
+      https://docs.netskope.com/en/next-generation-api-data-protection-feature-matrix-per-cloud-app
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/alert-block-upon-detection-of-password-protected-files
+      configuration: Compare the profile attachment on one real-time rule. Reconcile API policy scope separately.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Check independent aggregates of eligible evaluations for each channel.
+      trigger: On policy or DLP changes and weekly.
+      failure: The rule references an unapproved profile.
+      unknown: An inline attachment cannot establish API coverage or the rule actually matched. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-netskope-3-2-inline-dlp-attachment
+  '4.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Next Generation API data protection uses a threat protection profile; Classic settings are not interchangeable.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/policy-matching-evaluation
+      configuration: Review edition, policy channel, target and configured threat profile for each approved app.
+      functional: Verify separately the eligible inspection and reporting populations for inline and API traffic.
+      trigger: After engine or policy changes and weekly.
+      failure: A supported required channel lacks its approved profile.
+      unknown: Public API policy behavior cannot establish inspection of inline traffic.
+      status: gap
+  '4.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Policy evaluation depends on approved traffic scope and ordering.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/best-practices-for-real-time-protection-policies
+      configuration: Review the disposition, exceptions and precedence for each in-scope threat policy against the
+        change record.
+      functional: Compare independently summarized policy decisions with eligible traffic in the review window.
+      trigger: After disposition changes and weekly.
+      failure: An exception or higher-priority policy contradicts the approved protection.
+      unknown: No complete policy ordering or matching decision leaves actual disposition unknown.
+      status: gap
+  '5.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Steering configurations include exceptions that bypass Netskope.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/steering-configuration
+      configuration: Compare complete approved exception aliases for one assigned steering configuration, omitting
+        destinations. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review aggregate eligible client and route coverage, including other configurations.
+      trigger: On exception changes and weekly.
+      failure: The scoped exception set differs from the approved inventory.
+      unknown: Unreviewed precedence or unreported clients leave effective steering unresolved. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-netskope-5-1-steering-exceptions
+  '5.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Deployment methods depend on identity integration, device platform and management mode.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/deploy-the-netskope-client
+      configuration: Review the approved deployment method and target cohort in the selected management system.
+      functional: Reconcile independently eligible, installed and recently reporting counts.
+      trigger: After deployment changes and weekly.
+      failure: A reconciled cohort remains uncovered after the rollout deadline.
+      unknown: No eligible denominator or reporting window precludes an installation verdict.
+      status: gap
+  '5.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The Client configuration has separate options for disabling the Client and protecting uninstall.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/configure-netskope-client-settings/
+      configuration: Compare both selections for the assigned Client profile without reading its password. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Independently assess local privilege and reporting population on supported devices.
+      trigger: On profile changes and weekly.
+      failure: Either tamperproof selection differs from the approved configuration.
+      unknown: A matching profile cannot prove effective protection against a privileged local user. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-netskope-5-3-client-tamper-options
+  '5.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Enrollment modes have different identity and device prerequisites.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/netskope-client-enrollment-methods
+      configuration: Record the documented enrollment method selected for one OS cohort, using the local labels IdP,
+        UPN, email invitation or MDM assigned. No token, profile or address is needed. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review independent enrolled and eligible counts and approved exceptions.
+      trigger: On enrollment changes and monthly.
+      failure: A supported group uses an unapproved enrollment method.
+      unknown: Deployment instructions alone cannot establish secure enrollment across a mixed fleet. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-netskope-5-4-client-enrollment-method
+  '6.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Skope IT records distinct event and alert classes with product-specific coverage and retention.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/about-events
+      configuration: Select one licensed event class and organization with a known nonempty interval; retain only
+        a count. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile an independently expected aggregate for that class; investigate retention and delivery
+        separately.
+      trigger: Daily and after changes to logging.
+      failure: The complete count differs from expectation.
+      unknown: Undefined event class, delayed records or a partial interval makes the comparison unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-netskope-6-1-audit-window-count
+  '8.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Private Access Client re-authentication supports a timed interval and an optional shorter grace period.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/use-client-re-authentication
+      configuration: Record the Periodic re-authentication for Private App Segments and Grace Period selections on
+        one scoped Client configuration. Independently review interval, grace duration and segment membership. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile existing aggregate IdP re-authentication decisions against eligible segment sessions.
+      trigger: On segment changes and monthly.
+      failure: Grace or interval exceeds the approved session lifetime.
+      unknown: Windows logon re-authentication is a separate trigger and cannot prove periodic enforcement. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-netskope-8-1-segment-reauth
+  '8.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Publisher hardening depends on image revision. Newer prebuilt images changed SSH algorithm defaults.
+    d3fend: []
+    monitoring:
+      source: https://docs.netskope.com/en/publisher-configuration-and-hardening
+      configuration: Review image revision and approved authentication configuration against the Publisher owner’s
+        baseline.
+      functional: Require independent host attestation and inventory for deployed Publishers.
+      trigger: After replacement or upgrade and monthly.
+      failure: A reviewed Publisher retains a disallowed authentication configuration.
+      unknown: Image defaults do not establish effective configuration of an existing Publisher.
+      status: gap
+guide_gaps:
+- The steering guide documents a distinct global option for logging bypassed traffic. No separate numbered control
+  governs this logging choice. https://docs.netskope.com/en/steering-configuration

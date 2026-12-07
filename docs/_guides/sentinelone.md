@@ -6,9 +6,9 @@ slug: "sentinelone"
 tier: "1"
 category: "Security"
 description: "Endpoint Detection and Response (EDR) hardening for SentinelOne Singularity platform"
-version: "0.1.3"
+version: "0.1.4"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -135,6 +135,10 @@ Secure SentinelOne API access and token management.
 - Monitor API token usage
 - Revoke tokens immediately if compromised
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sentinelone" section="1.2" %}
+
 ---
 
 ## 2. Policy Configuration
@@ -182,6 +186,10 @@ Configure SentinelOne agents to "Protect" mode for automatic threat mitigation.
 | PUP | Alert or Block (based on policy) |
 
 **Time to Complete:** ~20 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sentinelone" section="2.1" %}
 
 ---
 
@@ -430,6 +438,10 @@ Enable Local Upgrade Authorization to control agent upgrades and prevent unautho
 1. Attempt local upgrade
 2. Verify approval request is generated
 3. Approve and verify completion
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sentinelone" section="3.3" %}
 
 ---
 
@@ -701,6 +713,7 @@ Current packaging bundles **Advanced EPP Controls (Device and Firewall Control, 
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.1.4 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.1, 3.3. | Codex |
 | 2026-08-08 | 0.1.3 | ai-drafted | Add missing Attack Prevented lines to 1.1, 2.1, 3.1, and 3.3 so every cheat-sheet cell is populated; remove Trust Center links from Appendix B | Claude Code (Opus 4.8) |
 | 2026-08-08 | 0.1.2 | ai-drafted | Corrections pass: Appendix A rebuilt around the five current Singularity editions with list pricing and the bundled Advanced EPP Controls line item; removed the generic 101 marketing page and the TLS-failing support portal link from Appendix B; deleted the orphan Example Rules heading in 3.2; added a source-availability note to the Overview. Tier 1 documentation was unreachable this pass, limiting changes to externally-verifiable items; Tier 3/4 research sweep out of scope | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

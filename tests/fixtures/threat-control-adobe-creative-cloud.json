@@ -1,0 +1,104 @@
+{
+  "monitor-adobe-creative-cloud-1-1-sharing-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Creative Cloud organization Asset Settings sharing mode",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mode": "org-and-trusted"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Creative Cloud organization Asset Settings sharing mode",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mode": "org-and-trusted"
+      }
+    },
+    "mismatches": {
+      "mode": "no-public-links"
+    }
+  },
+  "monitor-adobe-creative-cloud-1-2-desktop-options": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Creative Cloud managed package desktop self-service options",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "app_install": false,
+        "plugin_install": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Creative Cloud managed package desktop self-service options",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "app_install": false,
+        "plugin_install": false
+      }
+    },
+    "mismatches": {
+      "app_install": true,
+      "plugin_install": true
+    }
+  },
+  "monitor-adobe-creative-cloud-1-3-event-subscriptions": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Adobe I/O Creative Cloud Content Logs registration event type selection",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "event_types": [
+          "approvedA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Adobe I/O Creative Cloud Content Logs registration event type selection",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "event_types": [
+          "approvedA"
+        ]
+      }
+    },
+    "mismatches": {
+      "event_types": [
+        "otherB"
+      ]
+    }
+  }
+}

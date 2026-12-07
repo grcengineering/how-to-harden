@@ -6,9 +6,9 @@ slug: "box"
 tier: "3"
 category: "Data"
 description: "Enterprise content security for sharing policies, app controls, and classification"
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -72,6 +72,10 @@ Require SAML single sign-on with two-step verification (MFA) for all Box access,
 **Step 2: Configure 2FA**
 1. Navigate to: **Admin Console → Enterprise Settings → Security**
 2. Enable: **Require 2-step verification for all users**
+
+#### Code Implementation
+
+{% include pack-code.html vendor="box" section="1.1" %}
 
 ---
 
@@ -142,6 +146,10 @@ Use Box Device Trust to require that devices meet defined security requirements 
 **Step 3: Review Platform Restrictions**
 1. Platform Restrictions are **on by default** — confirm which access platforms are permitted for your enterprise rather than assuming the default matches your policy
 
+#### Code Implementation
+
+{% include pack-code.html vendor="box" section="1.3" %}
+
 #### Validation & Testing
 1. With the policy in Audit-Only, sign in from a device that deliberately fails one requirement and confirm the failure is recorded
 2. Switch to enforcement and confirm the same device is blocked at login
@@ -182,6 +190,10 @@ Reduce the Box web session inactivity timeout from its long default so that aban
 
 This setting applies **only to the Box web application**. Mobile and desktop client sessions are not governed by it, and neither are API tokens held by connected applications and service accounts. Session hardening alone therefore does not bound how long access to your content persists — pair it with the app and service-account controls in [Section 3](#3-app-integration-security) and with Device Trust ([1.3](#13-enforce-device-trust-requirements)).
 
+#### Code Implementation
+
+{% include pack-code.html vendor="box" section="1.4" %}
+
 ---
 
 ## 2. Sharing & External Access
@@ -218,6 +230,10 @@ Restrict default shared-link scope, external collaboration domains, and link pas
    - Smart Access policies
    - Classification labels
    - Threat detection
+
+#### Code Implementation
+
+{% include pack-code.html vendor="box" section="2.1" %}
 
 ---
 
@@ -259,6 +275,10 @@ Box splits application management across two distinct admin surfaces. Reviewing 
 1. Box does **not** apply scope changes to an already-authorized application automatically. Per Box's platform app approval documentation, when an application's scopes or access level change, the application must be re-authorized before the new configuration takes effect
 2. The practical consequence: an app whose scopes were tightened in its configuration silently keeps operating under its **old, broader** scopes until an admin re-authorizes it — a scope reduction that was never actually enforced
 3. Maintain a periodic review that compares each Platform App's configured scopes against its authorized scopes, and re-authorize any app whose configuration has drifted
+
+#### Code Implementation
+
+{% include pack-code.html vendor="box" section="3.1" %}
 
 ---
 
@@ -378,6 +398,7 @@ Shield access policies are built from documented security control types. Each on
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3, 1.4, 2.1, 3.1. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Added first Code Packs (Box CLI): 1.2 user role audit, 3.2 service-account (app user) inventory with enterprise-event activity review, 4.1 Shield alert retrieval from the admin_logs event stream. All commands verified against the Box CLI command reference (box/boxcli docs) and the Box Events/Users API references. | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against Box Support and Box Developer documentation. Corrected 3.1 — Box splits app management across two surfaces (third-party integrations under Admin Console → Integrations; JWT/CCG custom apps under Admin Console → Platform → Platform Apps) — and added a scope re-authorization step, since Box does not apply scope changes to an already-authorized app. Added 1.3 Device Trust (including its documented admin and FTP/SFTP exemptions) and 1.4 web session duration (14-day default, web app only). Expanded 4.1 with Box Shield's seven documented security control types and the Monitor-vs-Enforce mode choice, and added its missing NIST mapping. Removed an empty Detection Queries heading and Trust Center references. Tier 2 (CIS, DISA STIG, CISA SCuBA) confirmed zero coverage for Box; Tier 3/4 not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

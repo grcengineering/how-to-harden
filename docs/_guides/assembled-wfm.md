@@ -9,9 +9,9 @@ product: "Workforce Management"
 tier: "2"
 category: "Productivity"
 description: "Restrict Assembled WFM BPO access, reports, schedules, exports and Chrome tracking; collect documented schedule-change evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-16"
+last_updated: "2026-12-06"
 ---
 
 This is a product guide within the [Assembled platform](/guides/assembled/). Apply the hub's identity, API and integration controls first.
@@ -80,6 +80,10 @@ Source: [Restricted sites](https://support.assembled.com/hc/en-us/articles/17167
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Restricted sites](https://support.assembled.com/hc/en-us/articles/17167908394125-Restricted-sites), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-wfm" section="1.1" %}
+
 #### Validation & Testing
 
 1. Sign in as a BPO test user and check Staffing timeline, People management, scorecards and Schedule requests. Other sites must stay inaccessible when changing filters or links.
@@ -134,6 +138,10 @@ Role administrator; Pro or Enterprise for custom roles; correct profile queue/te
 Source: [Roles and permissions](https://support.assembled.com/hc/en-us/articles/4414692774285-Roles-and-permissions) (checked 2026-11-16).
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Roles and permissions](https://support.assembled.com/hc/en-us/articles/4414692774285-Roles-and-permissions), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-wfm" section="1.2" %}
 
 #### Validation & Testing
 
@@ -190,6 +198,10 @@ An Assembled administrator; test accounts with the affected roles.
 Source: [Roles and permissions](https://support.assembled.com/hc/en-us/articles/4414692774285-Roles-and-permissions) (checked 2026-11-16).
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Roles and permissions](https://support.assembled.com/hc/en-us/articles/4414692774285-Roles-and-permissions), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-wfm" section="1.3" %}
 
 #### Validation & Testing
 
@@ -249,6 +261,10 @@ Source: [Google Sheets exports](https://support.assembled.com/hc/en-us/articles/
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Google Sheets exports](https://support.assembled.com/hc/en-us/articles/27204929306381-Google-Sheets-exports), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-wfm" section="2.1" %}
+
 #### Validation & Testing
 
 1. Inspect the spreadsheet’s actual sharing ACL and exported rows; WFM permissions do not govern the copied data.
@@ -304,6 +320,10 @@ Admin for approved-site changes, extension installed only for approved users, an
 Source: [Website tracking with the Assembled Chrome extension](https://support.assembled.com/hc/en-us/articles/42088963628045-Website-tracking-with-the-Assembled-Chrome-extension) (checked 2026-11-16).
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Website tracking with the Assembled Chrome extension](https://support.assembled.com/hc/en-us/articles/42088963628045-Website-tracking-with-the-Assembled-Chrome-extension), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled-wfm" section="2.2" %}
 
 #### Validation & Testing
 
@@ -426,6 +446,7 @@ These are implementation evidence mappings, not a product certification or an as
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 2.1, 2.2. | Codex |
 | 2026-11-16 | 0.1.0 | ai-drafted | Initial WFM/BPO access, export and tracking controls; schedule collector and Splunk detection | Codex (GPT-6) |
 
 ## Contributing

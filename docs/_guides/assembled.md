@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "2"
 category: "Productivity"
 description: "Harden Assembled identity, provisioning, API keys, integrations and inbound MCP access across workforce management and AI products."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-16"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -276,6 +276,10 @@ Source: [Custom integrations](https://support.assembled.com/hc/en-us/articles/47
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Custom integrations](https://support.assembled.com/hc/en-us/articles/47949671516813-Custom-integrations), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled" section="3.1" %}
+
 #### Validation & Testing
 
 1. Use an unprivileged test role to verify key creation is unavailable.
@@ -335,6 +339,10 @@ Source: [Third-party integrations](https://support.assembled.com/hc/en-us/articl
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Third-party integrations](https://support.assembled.com/hc/en-us/articles/4414692932109-Third-party-integrations), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled" section="3.2" %}
+
 #### Validation & Testing
 
 1. Verify required syncs continue with approved source-system permissions.
@@ -390,6 +398,10 @@ Pro or Enterprise, role administrator and organization-approved external AI clie
 Source: [Assembled MCP server](https://support.assembled.com/hc/en-us/articles/45407559982221-Assembled-MCP-server) (checked 2026-11-16).
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Assembled MCP server](https://support.assembled.com/hc/en-us/articles/45407559982221-Assembled-MCP-server), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled" section="3.3" %}
 
 #### Validation & Testing
 
@@ -454,6 +466,10 @@ An Assembled administrator; test accounts with the affected roles.
 Source: [Third-party integrations](https://support.assembled.com/hc/en-us/articles/4414692932109-Third-party-integrations) (checked 2026-11-16).
 
 **Automation:** Manual or support-assisted — no supported endpoint for this setting was found in the [public REST reference](https://docs.assembled.com/) or its setup documentation ([Third-party integrations](https://support.assembled.com/hc/en-us/articles/4414692932109-Third-party-integrations), 2026-11-16). Private interfaces remain unverified; do not substitute browser-internal endpoints.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="assembled" section="5.1" %}
 
 #### Validation & Testing
 
@@ -523,6 +539,7 @@ These are implementation evidence mappings, not a product certification or an as
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 3.1, 3.2, 3.3, 5.1. | Codex |
 | 2026-11-16 | 0.1.0 | ai-drafted | Initial shared identity and integration controls; read-only directory packs; current incident and automation limits | Codex (GPT-6) |
 
 ## Contributing

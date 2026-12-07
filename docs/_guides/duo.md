@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "2"
 category: "Identity"
 description: "Multi-factor authentication hardening for Cisco Duo, admin policies, and bypass protection"
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -185,6 +185,10 @@ Reduce the Admin Panel's absolute session length and idle timeout from their def
 **Step 3: Expire Inactive Administrators**
 1. Select **Disable admins after a set period of inactivity** and enter a threshold between **30 and 365 days**
 2. Note the documented exceptions: this has **no effect on administrators with the Owner role** (Owners never expire for inactivity), and it does not act on administrators who have never logged in at all — audit those two populations manually
+
+#### Code Implementation
+
+{% include pack-code.html vendor="duo" section="1.3" %}
 
 #### Validation & Testing
 1. Log in to the Admin Panel, leave the session idle past the configured idle timeout, and confirm you are logged out
@@ -670,6 +674,10 @@ Configure Duo for Windows Logon and RDP with appropriate security settings.
    - **Fail closed:** Block access if Duo unreachable (more secure)
    - **Fail open:** Allow access if Duo unreachable (more available)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="duo" section="5.2" %}
+
 ---
 
 ## 6. Monitoring & Detection
@@ -882,6 +890,7 @@ Trusted Endpoints is included from Essentials upward — the "Duo Beyond" plan n
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.3, 5.2. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Add first Code Packs (sdk, official duo_client Python SDK against the Admin API): 1.1 administrator role audit with Owner-count check (GET /admin/v1/admins), 2.2 bypass-status user audit and 3.1 never-enrolled/stale-account report (GET /admin/v1/users), 6.1 v2 authentication-log JSONL export for SIEM (GET /admin/v2/logs/authentication with next_offset pagination); wire Code Implementation includes into 1.1, 2.2, 3.1, and 6.1 | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Record Trust Monitor's removal from the Admin Panel (2026-07-27; API EOS 2027-01-31) and repoint 4.2 and 6.1 to Cisco Identity Intelligence with its provisioning path; correct 1.1 — admin MFA is mandatory, not a toggle — and replace the six-role list with the documented ten roles plus the Owner-only API-application constraint and the post-2026-05-11 SCC provisioning caveat; add 1.3 admin session/idle limits; add a changed-default callout in 2.1 for Risk-Based Remembered Devices (on by default on Advantage/Premier, 30-day suppression, 7-day passwordless cap); correct 4.1 for the 2024-10-07 certificate-verification EOL, the retired "Duo Beyond" plan name, and the fifteen current integrations; rewrite 6.3 as the sourced Duo Passport control; add missing Attack Prevented to 1.1, 1.2, 2.2, 2.3, 3.1, and 4.2; rebuild the plan table and purge trust-portal/compliance-marketing references | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

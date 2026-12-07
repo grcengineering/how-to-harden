@@ -1,0 +1,254 @@
+{
+  "monitor-grok-build-1-1-team-pins-disable-api-key-auth": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The root-owned native requirements file\u2019s force_login_team_uuid and disable_api_key_auth for the enrolled Terminal UI machine",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "team_pins": [
+          "scopeA"
+        ],
+        "disable_api_key_auth": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The root-owned native requirements file\u2019s force_login_team_uuid and disable_api_key_auth for the enrolled Terminal UI machine",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "team_pins": [
+          "scopeA"
+        ],
+        "disable_api_key_auth": true
+      },
+      "product_surface": "Grok Build Terminal UI",
+      "policy_layer": "native-system",
+      "root_owned": true
+    },
+    "mismatches": {
+      "team_pins": [
+        "scopeB"
+      ],
+      "disable_api_key_auth": false
+    }
+  },
+  "monitor-grok-build-2-1-disable-bypass-permissions-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The native root-owned requirements policy\u2019s ui.disable_bypass_permissions_mode for this Terminal UI host",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "disable_bypass_permissions_mode": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The native root-owned requirements policy\u2019s ui.disable_bypass_permissions_mode for this Terminal UI host",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "disable_bypass_permissions_mode": true
+      },
+      "product_surface": "Grok Build Terminal UI",
+      "policy_layer": "native-system",
+      "root_owned": true
+    },
+    "mismatches": {
+      "disable_bypass_permissions_mode": false
+    }
+  },
+  "monitor-grok-build-2-2-sandbox-profile": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The native system sandbox.profile for one managed Terminal UI installation using a named built-in profile",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "sandbox_profile": "strict"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The native system sandbox.profile for one managed Terminal UI installation using a named built-in profile",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "sandbox_profile": "strict"
+      },
+      "product_surface": "Grok Build Terminal UI",
+      "policy_layer": "native-system",
+      "root_owned": true
+    },
+    "mismatches": {
+      "sandbox_profile": "workspace"
+    }
+  },
+  "monitor-grok-build-3-1-effective-servers": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The full native effective MCP inventory after project and user precedence, aliasing each server together with its resolved launch definition",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "effective_servers": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The full native effective MCP inventory after project and user precedence, aliasing each server together with its resolved launch definition",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "effective_servers": [
+          "scopeA"
+        ]
+      },
+      "product_surface": "Grok Build Terminal UI",
+      "effective_discovery": true
+    },
+    "mismatches": {
+      "effective_servers": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grok-build-4-1-allowed-models": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One explicit allowed_models list from deployed native Terminal UI policy, using model aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "allowed_models": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One explicit allowed_models list from deployed native Terminal UI policy, using model aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "allowed_models": [
+          "scopeA"
+        ]
+      },
+      "product_surface": "Grok Build Terminal UI"
+    },
+    "mismatches": {
+      "allowed_models": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grok-build-4-2-code-retention-allowed": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The native Terminal UI privacy preference for retaining code data, confirmed for this installation",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "code_retention_allowed": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The native Terminal UI privacy preference for retaining code data, confirmed for this installation",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "code_retention_allowed": false
+      },
+      "product_surface": "Grok Build Terminal UI"
+    },
+    "mismatches": {
+      "code_retention_allowed": true
+    }
+  },
+  "monitor-grok-build-6-1-hosted-improve-model": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The grok.com or mobile account\u2019s improvement toggle for hosted Build",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "hosted_improve_model": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The grok.com or mobile account\u2019s improvement toggle for hosted Build",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "hosted_improve_model": false
+      },
+      "product_surface": "hosted grok.com/mobile Build"
+    },
+    "mismatches": {
+      "hosted_improve_model": true
+    }
+  }
+}

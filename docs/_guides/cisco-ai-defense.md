@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "1"
 category: "Security"
 description: "Harden the Cisco AI Defense Runtime management plane in Security Cloud Control."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -68,6 +68,10 @@ SCC organization admin, approved role matrix and tested recovery access.
 1. Open the Security Cloud Control organization which owns the subscription and review user and admin group assignments.
 2. Remove obsolete assignments after owner approval and reserve write-capable administration for named operators.
 3. Use separate management and inspection credentials. Keep them in a secret manager and review holders before rotation.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="cisco-ai-defense" section="1.1" %}
 
 #### Validation & Testing
 
@@ -159,6 +163,10 @@ Approved synthetic test inputs, known-good request corpus, staging connection an
 2. Set only the guardrails permitted for the workflow, using approved privacy and safety categories and the required action.
 3. Associate the policy to the staging connection. Review results before any production rollout.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="cisco-ai-defense" section="2.1" %}
+
 #### Validation & Testing
 
 Check connection-to-policy association and observe the expected outcome on ordinary synthetic traffic that matches an approved privacy rule and on known-good requests. For API-based inspection verify the calling application handles the policy outcome as designed.
@@ -201,6 +209,10 @@ Authorized event viewer, staging test and an approved destination for minimal in
 2. Review event outcome and connection for an approved synthetic privacy-rule test.
 3. Define escalation and store only necessary event identifiers, timestamps, categories and outcomes.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="cisco-ai-defense" section="2.2" %}
+
 #### Validation & Testing
 
 A reviewed synthetic event is attributable to the correct application and rule; absence of an event on benign traffic is not a telemetry health test.
@@ -234,6 +246,7 @@ The pack reads only a single page of management connection metadata; it does not
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

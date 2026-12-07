@@ -1,0 +1,464 @@
+{
+  "monitor-hashicorp-vault-1-1-auth-mounts": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Namespace enabled auth mount/type pairs",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mount_types": [
+          "mount-a"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Namespace enabled auth mount/type pairs",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mount_types": [
+          "mount-a"
+        ]
+      }
+    },
+    "mismatches": {
+      "mount_types": [
+        "mount-a",
+        "mount-b"
+      ]
+    }
+  },
+  "monitor-hashicorp-vault-1-3-group-policies": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API identity group direct policies",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "policies": [
+          "policy-a"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API identity group direct policies",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "policies": [
+          "policy-a"
+        ]
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "policies": [
+        "policy-a",
+        "policy-b"
+      ]
+    }
+  },
+  "monitor-hashicorp-vault-1-5-lockout-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Supported auth mount resolved user lockout settings",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled": true,
+        "threshold": 5,
+        "duration_seconds": 900
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Supported auth mount resolved user lockout settings",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled": true,
+        "threshold": 5,
+        "duration_seconds": 900
+      }
+    },
+    "mismatches": {
+      "enabled": false,
+      "threshold": 10,
+      "duration_seconds": 60
+    }
+  },
+  "monitor-hashicorp-vault-2-1-dynamic-role-ttl": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Database secrets engine dynamic role TTL settings",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "default_ttl": 900,
+        "max_ttl": 7200
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Database secrets engine dynamic role TTL settings",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "default_ttl": 900,
+        "max_ttl": 7200
+      }
+    },
+    "mismatches": {
+      "default_ttl": 3600,
+      "max_ttl": 86400
+    }
+  },
+  "monitor-hashicorp-vault-2-2-kv-version-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "KV v2 engine configuration",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "max_versions": 10,
+        "cas_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "KV v2 engine configuration",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "max_versions": 10,
+        "cas_required": true
+      }
+    },
+    "mismatches": {
+      "max_versions": 20,
+      "cas_required": false
+    }
+  },
+  "monitor-hashicorp-vault-2-3-transit-key-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Transit key configuration permission flags",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "exportable": false,
+        "allow_plaintext_backup": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Transit key configuration permission flags",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "exportable": false,
+        "allow_plaintext_backup": false
+      }
+    },
+    "mismatches": {
+      "exportable": true,
+      "allow_plaintext_backup": true
+    }
+  },
+  "monitor-hashicorp-vault-3-1-listener-tls": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "TCP listener resolved TLS settings",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "tls_disable": false,
+        "tls_require_and_verify_client_cert": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "TCP listener resolved TLS settings",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "tls_disable": false,
+        "tls_require_and_verify_client_cert": true
+      }
+    },
+    "mismatches": {
+      "tls_disable": true,
+      "tls_require_and_verify_client_cert": false
+    }
+  },
+  "monitor-hashicorp-vault-3-2-rate-quota": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Rate limit quota explicit rate and interval",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "rate": 50,
+        "interval_seconds": 1
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Rate limit quota explicit rate and interval",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "rate": 50,
+        "interval_seconds": 1
+      }
+    },
+    "mismatches": {
+      "rate": 100,
+      "interval_seconds": 60
+    }
+  },
+  "monitor-hashicorp-vault-4-1-audit-device-inventory": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Namespace enabled audit devices mapped to aliases",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "devices": [
+          "device-a",
+          "device-b"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Namespace enabled audit devices mapped to aliases",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "devices": [
+          "device-a",
+          "device-b"
+        ]
+      }
+    },
+    "mismatches": {
+      "devices": [
+        "device-a"
+      ]
+    }
+  },
+  "monitor-hashicorp-vault-5-2-jwt-audiences": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "JWT auth role bound_audiences projected to aliases",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "audiences": [
+          "audience-a"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "JWT auth role bound_audiences projected to aliases",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "audiences": [
+          "audience-a"
+        ]
+      }
+    },
+    "mismatches": {
+      "audiences": [
+        "audience-a",
+        "audience-b"
+      ]
+    }
+  },
+  "monitor-hashicorp-vault-6-1-seal-type": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API cluster seal status",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "type": "awskms",
+        "recovery_seal": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API cluster seal status",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "type": "awskms",
+        "recovery_seal": true
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "type": "shamir",
+      "recovery_seal": false
+    }
+  },
+  "monitor-hashicorp-vault-6-3-recovery-exceptions": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Vault 2.x resolved recovery endpoint authentication exceptions",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enable_unauthenticated_access": []
+      },
+      "release_family": "Vault 2.x"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Vault 2.x resolved recovery endpoint authentication exceptions",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enable_unauthenticated_access": []
+      },
+      "release_family": "Vault 2.x"
+    },
+    "mismatches": {
+      "enable_unauthenticated_access": [
+        "rekey"
+      ]
+    }
+  },
+  "monitor-hashicorp-vault-7-1-service-privilege": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Self-managed server service identity configuration",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "runs_as_root": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Self-managed server service identity configuration",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "runs_as_root": false
+      }
+    },
+    "mismatches": {
+      "runs_as_root": true
+    }
+  }
+}

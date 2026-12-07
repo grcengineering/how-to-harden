@@ -6,9 +6,9 @@ slug: "servicenow"
 tier: "1"
 category: "IT Operations"
 description: "IT service management platform hardening for ServiceNow including SSO configuration, Security Center, and high-security plugins"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -129,6 +129,10 @@ Configure Account Recovery (ACR) administrator for SSO fallback.
 2. Restrict ACR to authorized personnel only
 3. Document ACR procedures
 
+#### Code Implementation
+
+{% include pack-code.html vendor="servicenow" section="1.2" %}
+
 ---
 
 ### 1.3 Enable Multi-Factor Authentication
@@ -170,6 +174,10 @@ Enforce MFA for all authentication methods.
 **Step 3: Configure via IdP (SSO)**
 1. Enable MFA in the identity provider
 2. Use phishing-resistant methods for admins (PIV/CAC, FIDO2)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="servicenow" section="1.3" %}
 
 #### Validation & Testing
 - Confirm Security Center hardening item 1.3 reports compliant
@@ -217,6 +225,10 @@ Use ServiceNow Security Center (SSC) to monitor and improve instance security.
 **Step 3: Address Findings**
 1. Test fixes in sub-production first
 2. Document accepted risks
+
+#### Code Implementation
+
+{% include pack-code.html vendor="servicenow" section="2.1" %}
 
 ---
 
@@ -306,6 +318,10 @@ Work through the named settings in ServiceNow's instance security hardening cata
 2. Record any setting you deliberately leave at a weaker value as an accepted risk with a business justification
 3. Promote to production and re-check the hardening compliance score in Security Center
 
+#### Code Implementation
+
+{% include pack-code.html vendor="servicenow" section="2.3" %}
+
 #### Validation & Testing
 - Exceed the failed-login limit against a test account and confirm lockout
 - Hold a session active past the absolute timeout and confirm it terminates
@@ -376,6 +392,10 @@ Enable the AI-specific settings in ServiceNow's instance security hardening cata
 
 > **Attribution note:** steps 1–4 are vendor-documented (hardening catalog, Now Assist Guardian, AI Control Tower). Only the MFA-on-account-linking item in Step 4.5 is drawn from AppOmni's writeup rather than ServiceNow documentation.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="servicenow" section="2.4" %}
+
 #### Validation & Testing
 - Confirm each of the three named settings reports as compliant in ServiceNow Security Center
 - Confirm `sn_aia.external_agent_guardian_check` is set
@@ -433,6 +453,10 @@ Implement least privilege using ServiceNow's role model.
 2. Create explicit allows
 
 **Source:** [Roles installed with Now Assist Admin](https://raw.githubusercontent.com/ServiceNow/ServiceNowDocs/australia/markdown/intelligent-experiences/roles-installed-with-now-assist-admin.md)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="servicenow" section="3.1" %}
 
 ---
 
@@ -579,6 +603,7 @@ Enable and monitor audit logs for security events.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 1.3, 2.1, 2.3, 2.4, 3.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Add 2.4 AI and agentic hardening — Guardian for external agents (`sn_aia.external_agent_guardian_check`), AI Voice MFA, KBA-as-single-factor prohibition, Now Assist Guardian log-vs-block default, and AI Control Tower steward governance (`sn_aict`, `sn_ai_governance.ai_steward`) — with cited BodySnatcher/CVE-2025-12420 context; add 2.3 baseline hardening-catalog settings; scope the "MFA by default" claim in 1.3 (Yokohama+, internal users, local/LDAP only, 30-day grace) and add role-based MFA via `glide.authenticate.multifactor`; add `sn_na_center.nac_admin` role-bundle audit to 3.1; correct Instance Security Center to ServiceNow Security Center (ISC end-of-sales Sept 2024); add "disable local login for SSO users" to 1.1; replace dead Washington DC-pinned URLs with release-agnostic and GitHub-mirror first-party sources; add Attack Prevented to 1.1 and 1.2; drop Trust Center references and label the community blog and 403ing whitepaper honestly | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, Security Center, and access controls | Claude Code (Opus 4.5) |
 

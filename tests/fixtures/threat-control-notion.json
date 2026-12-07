@@ -1,0 +1,194 @@
+{
+  "monitor-notion-4-2-content-report": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "status"
+        ],
+        "value": "queued"
+      },
+      {
+        "path": [
+          "response",
+          "status"
+        ],
+        "value": "expired"
+      },
+      {
+        "path": [
+          "response",
+          "row_count"
+        ],
+        "value": 0
+      },
+      {
+        "path": [
+          "response",
+          "time_zone"
+        ],
+        "value": "Europe/London"
+      },
+      {
+        "path": [
+          "response",
+          "download_url"
+        ],
+        "value": "redacted"
+      }
+    ],
+    "approval": {
+      "tenant": "aa000000-0000-4000-8000-000000000001",
+      "subject": "bb000000-0000-4000-8000-000000000002",
+      "start": "2026-11-01",
+      "end": "2026-11-30",
+      "zone": "UTC"
+    },
+    "capture": {
+      "tenant": "aa000000-0000-4000-8000-000000000001",
+      "source_url": "https://api.notion.com/admin/v1/analytics/content_pages/reports/bb000000-0000-4000-8000-000000000002?workspace_id=aa000000-0000-4000-8000-000000000001",
+      "http_status": 200,
+      "current_for_review": true,
+      "notion_version": "2026-06-01",
+      "response": {
+        "object": "analytics_report",
+        "report_type": "content_pages",
+        "id": "bb000000-0000-4000-8000-000000000002",
+        "workspace_id": "aa000000-0000-4000-8000-000000000001",
+        "start_date": "2026-11-01",
+        "end_date": "2026-11-30",
+        "status": "completed",
+        "row_count": 2,
+        "time_zone": "UTC"
+      }
+    },
+    "at": [
+      "status"
+    ],
+    "fail": "failed"
+  },
+  "monitor-notion-1-3-leaver-state": {
+    "approval": {
+      "tenant": "aa000000-0000-4000-8000-000000000001",
+      "subject": "bb000000-0000-4000-8000-000000000002"
+    },
+    "capture": {
+      "tenant": "aa000000-0000-4000-8000-000000000001",
+      "source_url": "https://api.notion.com/scim/v2/Users/bb000000-0000-4000-8000-000000000002",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": "bb000000-0000-4000-8000-000000000002",
+        "active": false
+      }
+    },
+    "at": [
+      "active"
+    ],
+    "fail": true
+  },
+  "monitor-notion-2-1-member-state": {
+    "approval": {
+      "tenant": "aa000000-0000-4000-8000-000000000001",
+      "subject": "bb000000-0000-4000-8000-000000000002",
+      "role": "member"
+    },
+    "capture": {
+      "tenant": "aa000000-0000-4000-8000-000000000001",
+      "source_url": "https://api.notion.com/scim/v2/Users/bb000000-0000-4000-8000-000000000002",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": "bb000000-0000-4000-8000-000000000002",
+        "active": true,
+        "urn:ietf:params:scim:schemas:extension:notion:2.0:User": {
+          "role": "member"
+        }
+      }
+    },
+    "at": [
+      "urn:ietf:params:scim:schemas:extension:notion:2.0:User",
+      "role"
+    ],
+    "fail": "owner"
+  },
+  "monitor-notion-2-3-workspace-role": {
+    "approval": {
+      "tenant": "aa000000-0000-4000-8000-000000000001",
+      "subject": "bb000000-0000-4000-8000-000000000002",
+      "role": "member"
+    },
+    "capture": {
+      "tenant": "aa000000-0000-4000-8000-000000000001",
+      "source_url": "https://api.notion.com/scim/v2/Users/bb000000-0000-4000-8000-000000000002",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": "bb000000-0000-4000-8000-000000000002",
+        "active": true,
+        "urn:ietf:params:scim:schemas:extension:notion:2.0:User": {
+          "role": "member"
+        }
+      }
+    },
+    "at": [
+      "urn:ietf:params:scim:schemas:extension:notion:2.0:User",
+      "role"
+    ],
+    "fail": "owner"
+  },
+  "monitor-notion-3-1-page-publication": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "public_url"
+        ],
+        "value": false
+      }
+    ],
+    "approval": {
+      "tenant": "aa000000-0000-4000-8000-000000000001",
+      "subject": "bb000000-0000-4000-8000-000000000002"
+    },
+    "capture": {
+      "tenant": "aa000000-0000-4000-8000-000000000001",
+      "source_url": "https://api.notion.com/v1/pages/bb000000-0000-4000-8000-000000000002",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "object": "page",
+        "id": "bb000000-0000-4000-8000-000000000002",
+        "public_url": null
+      }
+    },
+    "at": [
+      "public_url"
+    ],
+    "fail": "https://fixture.invalid/page"
+  },
+  "monitor-notion-3-7-connection-identity": {
+    "approval": {
+      "tenant": "aa000000-0000-4000-8000-000000000001",
+      "subject": "bb000000-0000-4000-8000-000000000002"
+    },
+    "capture": {
+      "tenant": "aa000000-0000-4000-8000-000000000001",
+      "source_url": "https://api.notion.com/v1/users/me",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "object": "user",
+        "type": "bot",
+        "bot": {
+          "workspace_id": "aa000000-0000-4000-8000-000000000001"
+        },
+        "id": "bb000000-0000-4000-8000-000000000002"
+      }
+    },
+    "at": [
+      "id"
+    ],
+    "fail": "cc000000-0000-4000-8000-000000000003"
+  }
+}

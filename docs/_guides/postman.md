@@ -6,9 +6,9 @@ slug: "postman"
 tier: "2"
 category: "DevOps"
 description: "API platform security hardening for Postman Enterprise including SSO, team policies, and API key management"
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -105,6 +105,10 @@ Configure SAML SSO to centralize authentication and enforce organizational secur
 
 **Time to Complete:** ~1 hour
 
+#### Code Implementation
+
+{% include pack-code.html vendor="postman" section="1.1" %}
+
 ---
 
 ### 1.2 Configure SCIM Provisioning
@@ -150,6 +154,10 @@ Configure SCIM for automatic user provisioning and deprovisioning synced with yo
 2. Navigate to: **Authentication** → **SSO Settings**
 3. Enable **Just-in-Time provisioning**
 4. Users auto-provisioned on first SSO login
+
+#### Code Implementation
+
+{% include pack-code.html vendor="postman" section="1.2" %}
 
 ---
 
@@ -237,6 +245,10 @@ Configure workspace-level permissions following least privilege principles.
    - **Admin:** Full workspace control
 3. Apply principle of least privilege
 
+#### Code Implementation
+
+{% include pack-code.html vendor="postman" section="2.1" %}
+
 ---
 
 ### 2.2 Configure Team Member Roles
@@ -277,6 +289,10 @@ Implement role-based access control for team administration.
 1. For Enterprise plans with custom roles
 2. Create role-based on specific needs
 3. Apply to members as appropriate
+
+#### Code Implementation
+
+{% include pack-code.html vendor="postman" section="2.2" %}
 
 ---
 
@@ -398,6 +414,10 @@ Limit how long a Postman API key stays valid, and restrict who can mint one, by 
 2. This is the direct control for the failure mode behind the December 2024 CloudSEK findings (see Appendix B), where keys and tokens sat readable in public workspaces long enough for scrapers to harvest them
 3. Pair it with an alerting path so revocation is investigated, not just absorbed by whatever automation breaks
 
+#### Code Implementation
+
+{% include pack-code.html vendor="postman" section="3.1" %}
+
 ---
 
 ### 3.2 Centralize API Key Management
@@ -443,6 +463,10 @@ Centrally manage team API keys with visibility and revocation capabilities.
 3. Revoke compromised keys immediately, then rotate whatever they had access to
 
 Source: [Managing API keys](https://learning.postman.com/docs/administration/managing-your-team/managing-api-keys/)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="postman" section="3.2" %}
 
 ---
 
@@ -808,6 +832,7 @@ Implement data governance policies for collections and workspaces.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1, 2.2, 3.1, 3.2. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Add first Code Packs (api): 2.4 public-workspace audit (GET /workspaces?type=public), 3.4 unresolved Secret Scanner findings export (POST /detected-secrets-queries, Enterprise + Advanced Security Administration), 4.1 audit-log JSONL export for SIEM (GET /audit/logs) — all endpoints verified against the Postman API OpenAPI reference; wire Code Implementation includes into 2.4, 3.4, and 4.1 | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: added 3.5 BYOK encryption (Enterprise + Advanced Security Administration, AWS KMS, with an honest coverage boundary); added the org-level auto-revoke-exposed-keys, key-generation restriction, and org-wide expiry policy to 3.1 and corrected 3.2 to the Organization → Postman Keys dashboard; rewrote 3.4 to distinguish Cloud Secret Detection from Local Secret Protection by workspace type and plan; softened the unconfirmed 30/60/180-day expiry menu and annotated 4.2 Allowed Domains as absent from current team-security docs; repaired the cheat-parser contract for 1.1, 1.2, 3.1, and 3.3 and replaced their marketing-register rationale bullets with threat statements; replaced Trust Center links with verified first-party configuration docs | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

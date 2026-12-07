@@ -6,9 +6,9 @@ slug: "sailpoint"
 tier: "3"
 category: "Identity"
 description: "Identity Security Cloud hardening for tenant access, API clients and PATs, sessions, network restrictions, and audit reporting"
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 
@@ -147,6 +147,10 @@ SailPoint's user level matrix documents the levels below. Assign the narrowest o
 1. Re-review level assignments on a defined cadence and after every role change
 2. Remove levels that are no longer justified
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sailpoint" section="1.2" %}
+
 #### Validation & Testing
 1. Sign in as a scoped sub-admin and confirm sources or roles outside the governance group are not visible or editable
 2. Export the admin list and confirm the `ORG_ADMIN` count matches the documented set
@@ -191,6 +195,10 @@ Review and bound **Grant Tenant Access** — the setting that lets SailPoint Sup
 1. Disabling tenant access **immediately invalidates all personal access tokens owned by `slpt.services` accounts** — any SailPoint-managed integration or support tooling authenticating with those tokens stops working at once
 2. Confirm with your SailPoint contact which, if any, active integrations depend on those tokens before disabling during an incident
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sailpoint" section="1.3" %}
+
 #### Validation & Testing
 1. Run the tenant's default audit reports and search for sign-ins from the `slpt.support` and `slpt.services` domains — confirm every session maps to a support case you opened
 2. Re-check **Admin → Global → Grant Tenant Access** on a recurring schedule and confirm the expiration is still the intended one
@@ -229,6 +237,10 @@ Set maximum and idle session lengths for Identity Security Cloud so an unattende
 1. Select the option to end the session when the browser closes
 2. If it is deselected, document why — the consequence is that browser closure leaves the session live
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sailpoint" section="1.4" %}
+
 #### Validation & Testing
 1. Sign in, close the browser, reopen and navigate to the tenant — confirm re-authentication is required
 2. Leave a session idle past the configured idle limit and confirm it terminates
@@ -266,6 +278,10 @@ Use network settings to block sign-in to the tenant from outside defined corpora
 **Step 2: Apply Restrictions Per Identity Profile**
 1. Enable **Block Access From Off Network** and/or **Block Access From Untrusted Geographies** for the relevant identity profiles
 2. Roll out to a pilot identity profile before applying broadly
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sailpoint" section="1.5" %}
 
 #### Validation & Testing
 1. Attempt a sign-in from outside the defined network for a restricted identity profile and confirm it is blocked
@@ -310,6 +326,10 @@ Configure lockout thresholds so repeated failed authentication attempts against 
 **Step 2: Pair With Detection**
 1. Ensure lockout events are visible in the tenant's audit reporting (see [4.1](#41-audit-logging-and-reporting))
 2. Treat a spike in lockouts as a spray indicator, not a help-desk metric
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sailpoint" section="1.6" %}
 
 #### Validation & Testing
 1. Deliberately exceed the threshold with a test account and confirm the lockout engages for the configured duration
@@ -545,6 +565,7 @@ Consult [SailPoint Security Advisories](https://www.sailpoint.com/security-advis
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 1.3, 1.4, 1.5, 1.6. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Add Code Packs: 2.2 (v3 Personal Access Tokens API — inventory, never-expiring/stale-token detection via documented lastUsed filters, revocation) and 4.1 (SailPoint CLI `sail search` against the events index — provisioning events, slpt support sign-ins, 90-day provisioning template) — verified against the SailPoint CLI docs and the official v3 OpenAPI specification | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Add Grant Tenant Access control (SailPoint Support auto-granted 6 months at tenant creation — changed default); expand thin guide with API client/PAT governance, session lengths, network and geographic restrictions, and lockout management; correct 1.2 to documented user levels and sub-admin scoping; rebuild 4.1 on the six documented audit reports and retention limits; sharpen 1.1 with native TOTP strong authentication; rename to Identity Security Cloud (formerly IdentityNow) with current console paths; add 2026 CVEs; drop Trust Center links | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

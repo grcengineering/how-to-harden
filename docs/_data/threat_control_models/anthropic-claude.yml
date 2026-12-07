@@ -1,0 +1,361 @@
+scope: Common administration across Claude Console and Claude Enterprise, including parent management where enrolled.
+caveats:
+- Choose the child organization and product before interpreting SSO, role or key settings. Enterprise inference hooks
+  do not govern direct Console API calls.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or integration outside approved organization scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Product federation and domain policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Organization session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Organization roles and delegated credentials
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Organization administration
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Proxy and organization IP controls
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Claude tenant
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Inline verdict policy
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Enterprise processing
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workforce sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Administrator identity
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Network-originated request
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Governed interaction
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: An unintended identity retains access
+    impact: A connected domain or active session can admit an account outside current workforce approval.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Authority exceeds the approved role
+    impact: An unreviewed identity, invitation or key extends administrative authority.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1078.004
+  t3:
+    title: Access crosses a permitted tenant boundary
+    impact: A managed client can reach a different organization or an exception can broaden ingress.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: A required inspection decision is absent
+    impact: Unavailable or nonenforcing inspection can leave a governed request without the intended decision.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Require SSO for Claude and Require SSO for Console are separate choices.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://support.anthropic.com/en/articles/13132885-setting-up-single-sign-on-sso
+      configuration: From a complete, authorized record of Claude organization product-specific Require SSO setting,
+        retain only required. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing sign-in decisions for the selected product and its recovery accounts.
+      trigger: Monthly and after a domain, product or session policy change.
+      failure: The observed required differs from the separate approval for this Claude organization product-specific
+        Require SSO setting record.
+      unknown: Verified domains alone do not require SSO. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-anthropic-claude-1-1-product-sso
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Console roles and Enterprise membership roles authorize different duties.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.anthropic.com/en/articles/10186004-api-console-roles-and-permissions
+      configuration: From a complete, authorized record of Claude Console named member role, retain only role_alias.
+        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review active duties, workspace inheritance and membership lifecycle.
+      trigger: Weekly and after personnel, role or key changes.
+      failure: The observed role_alias differs from the separate approval for this Claude Console named member role
+        record.
+      unknown: A parent or Enterprise role cannot be evaluated as a Console role. An incomplete or stale capture is
+        UNKNOWN.
+      status: pack
+      technique: monitor-anthropic-claude-1-2-console-role
+  '1.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Administrative credentials can carry different capabilities depending on organization type.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://platform.claude.com/docs/en/manage-claude/admin-api-keys
+      configuration: An Enterprise administrator projects only the approved scope aliases for one scoped Admin API
+        key; omit identifiers and all credential material. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile custody, expiry and past use with the authorized owner.
+      trigger: Weekly and after personnel, role or key changes.
+      failure: The observed scopes differs from the separate approval for this Claude organization administrative
+        credential scope inventory for one named credential record.
+      unknown: Console Admin API keys have full administrative access. The scoped Enterprise key observation cannot
+        evaluate those keys, custody or effective use. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-anthropic-claude-1-3-admin-scopes
+  '1.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The tenant-restriction header binds managed network traffic to approved organization IDs.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions
+      configuration: From a complete, authorized record of Managed proxy Claude tenant-restriction organization aliases,
+        retain only organizations. Resolve identifiers to stable case-local aliases before projection. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review retained proxy policy decisions and organization binding across applicable clients.
+      trigger: After network, app or exception changes and weekly.
+      failure: The observed organizations differs from the separate approval for this Managed proxy Claude tenant-restriction
+        organization aliases record.
+      unknown: Traffic outside the proxy or an unverified header replacement leaves coverage unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-anthropic-claude-1-4-proxy-tenants
+  '1.5':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Shortening a configured child organization session lifetime affects session handling on that scope.
+    d3fend: []
+    monitoring:
+      source: https://support.claude.com/en/articles/13163631-configuring-session-security-settings
+      configuration: Retain the organization kind and the enabled session duration, normalized from days to seconds.
+        Enterprise supports 1, 7, 14 or 28 days. Console supports 1, 3 or 7 days. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review actual session expiry records for members and separately reconcile recovery sessions.
+      trigger: Monthly and after a domain, product or session policy change.
+      failure: The observed seconds differs from the separate approval for this Child organization shortened session
+        length in seconds for an enabled finite policy record.
+      unknown: Disabled, missing or unsupported durations are unknown. Cross-organization membership can apply a shorter
+        duration. A setting alone cannot show that any existing session ended. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-anthropic-claude-1-5-session-duration
+  '1.6':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A verified-domain claim and migration have a lifecycle separate from preventing new shadow accounts.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://support.claude.com/en/articles/14625619-claim-and-migrate-accounts-on-your-domain
+      configuration: Domain claim approval and migration status for the named verified domain
+      functional: Reconcile the completed account dispositions after the documented claim window.
+      trigger: Monthly and after a domain, product or session policy change.
+      failure: 'Fail when the owner confirms that the following evidence contradicts the independently approved requirement:
+        Domain claim approval and migration status for the named verified domain.'
+      unknown: A verified domain by itself cannot establish migration, consent or completion.
+      status: gap
+  '1.7':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Parent roles and assignments inside individual child organizations are independent.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.claude.com/en/articles/18232924-get-started-with-centralized-management
+      configuration: From a complete, authorized record of Centralized management parent administrator assignments
+        for one parent, retain only holders. Resolve identifiers to stable case-local aliases before projection. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile child role assignments and delegated group access separately.
+      trigger: Weekly and after personnel, role or key changes.
+      failure: The observed holders differs from the separate approval for this Centralized management parent administrator
+        assignments for one parent record.
+      unknown: A child role export cannot establish parent authority. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-anthropic-claude-1-7-parent-admins
+  '1.8':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Organization ingress policy has its own ranges and application exceptions.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://platform.claude.com/docs/en/manage-claude/ip-allowlisting
+      configuration: From a complete, authorized record of Claude organization effective IP allowlist enabled setting,
+        retain only enabled. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review approved source ranges and app exceptions against retained access decisions.
+      trigger: After network, app or exception changes and weekly.
+      failure: The observed enabled differs from the separate approval for this Claude organization effective IP allowlist
+        enabled setting record.
+      unknown: An enabled flag does not establish range accuracy or coverage of exempt apps. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-anthropic-claude-1-8-ip-policy
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Pending invitations are organization-scoped admission paths.
+    d3fend: []
+    monitoring:
+      source: https://platform.claude.com/docs/en/manage-claude/admin-api
+      configuration: From a complete, authorized record of Admin API complete list of pending organization invitation
+        aliases, retain only invites. Resolve identifiers to stable case-local aliases before projection. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile invitations with current sponsors, intended roles and expiry.
+      trigger: Weekly and after personnel, role or key changes.
+      failure: The observed invites differs from the separate approval for this of pending organization invitation
+        aliases record.
+      unknown: Expired or accepted invitations and incomplete pagination cannot establish pending access. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-anthropic-claude-2-1-pending-invites
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An integration acts within its credential's scope. Shared credentials complicate attribution.
+    d3fend: []
+    monitoring:
+      source: https://platform.claude.com/docs/en/manage-claude/admin-api-keys
+      configuration: Integration register with credential owner, application and approved scope
+      functional: Reconcile a retained application activity disposition to its named workload.
+      trigger: Weekly and after personnel, role or key changes.
+      failure: 'Fail when the owner confirms that the following evidence contradicts the independently approved requirement:
+        Integration register with credential owner, application and approved scope.'
+      unknown: The API key list cannot establish every application holding a copy.
+      status: gap
+  '2.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: The Enterprise hook configuration distinguishes shadow inspection and enforced verdicts.
+    d3fend: []
+    monitoring:
+      source: https://platform.claude.com/docs/en/manage-claude/inference-hooks-configuration
+      configuration: From a complete, authorized record of Enterprise Inference hooks Enforce verdicts switch, retain
+        only enforce. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review prior signed decision dispositions, timeout handling and circuit-breaker state independently.
+      trigger: Daily and following hook or entitlement changes.
+      failure: The observed enforce differs from the separate approval for this Enterprise Inference hooks Enforce
+        verdicts switch record.
+      unknown: An enabled switch cannot establish verifier integrity, availability or coverage outside governed requests.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-anthropic-claude-2-3-enforced-verdicts
+guide_gaps:
+- Centralized management supports multiple IdPs and split domains. The numbered SSO control does not independently
+  reconcile each population's directory routing. https://support.claude.com/en/articles/18246779-set-up-multiple-identity-providers-and-split-domains

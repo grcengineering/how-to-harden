@@ -6,9 +6,9 @@ slug: "hugging-face"
 tier: "3"
 category: "AI/ML Platform"
 description: "Hugging Face Hub organizations administer access to models, datasets and Spaces"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 **Product Editions Covered:** Hugging Face Team, Enterprise and Enterprise Plus organizations; individual feature gates below
@@ -69,6 +69,8 @@ Source: [Vendor configuration reference](https://huggingface.co/docs/hub/securit
 
 #### Code Implementation
 
+{% include pack-code.html vendor="hugging-face" section="1.1" %}
+
 ClickOps for this policy. No public write contract for changing this organization SSO mode was verified.
 
 #### Validation & Testing
@@ -113,6 +115,8 @@ Organization admin, paid feature entitlement and a list of integrations, token o
 Source: [Vendor configuration reference](https://huggingface.co/docs/hub/enterprise-tokens-management).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="hugging-face" section="1.2" %}
 
 The documented revocation operation is not a token-policy setter. No pack is included that silently revokes credentials or claims to set the organization policy.
 
@@ -259,6 +263,7 @@ Verification scope is the named organization or resource, not personal Hugging F
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

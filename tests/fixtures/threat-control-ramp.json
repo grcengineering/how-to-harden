@@ -1,0 +1,747 @@
+{
+  "monitor-ramp-1-1-role-login-methods": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "SAML"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Login methods / complete selection for role",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "methods": [
+              "SAML"
+            ],
+            "role alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Login methods / complete selection for role",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "methods"
+    ],
+    "fail": [
+      "Password",
+      "SAML"
+    ]
+  },
+  "monitor-ramp-1-2-strict-mfa": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Business security / strict MFA",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "strict MFA": true
+          }
+        ]
+      },
+      "artifact": "Business security / strict MFA",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "strict MFA"
+    ],
+    "fail": false
+  },
+  "monitor-ramp-1-3-user-base-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "BUSINESS_USER",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Developer API User / selected business",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "role": "BUSINESS_USER",
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Developer API User / selected business",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "role"
+    ],
+    "fail": "BUSINESS_ADMIN"
+  },
+  "monitor-ramp-1-4-offboarded-user-status": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "USER_INACTIVE",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Developer API User / approved departure",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "status": "USER_INACTIVE",
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Developer API User / approved departure",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "status"
+    ],
+    "fail": "USER_ACTIVE"
+  },
+  "monitor-ramp-1-6-guest-deactivation-date": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "2026-12-31T12:00:00Z",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Developer API User / scheduled guest retirement",
+      "parent": "parent-example",
+      "qualifiers": {
+        "role": "GUEST_USER"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "role": "GUEST_USER",
+            "scheduled_deactivation_date": "2026-12-31T12:00:00Z",
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Developer API User / scheduled guest retirement",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "scheduled_deactivation_date"
+    ],
+    "fail": "2027-03-31T12:00:00Z"
+  },
+  "monitor-ramp-2-1-developer-app-scopes": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "users:read"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Developer settings / selected client registration",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "scopes": [
+              "users:read"
+            ],
+            "client alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Developer settings / selected client registration",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "scopes"
+    ],
+    "fail": [
+      "users:read",
+      "users:write"
+    ]
+  },
+  "monitor-ramp-2-2-tool-access-level": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Read-only",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Connected AI tools / user connection",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "access level": "Read-only",
+            "connection alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Connected AI tools / user connection",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "access level"
+    ],
+    "fail": "Full access"
+  },
+  "monitor-ramp-2-4-personal-mailbox-option": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Business mailbox settings / employee access",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "employee mailbox access": false
+          }
+        ]
+      },
+      "artifact": "Business mailbox settings / employee access",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "employee mailbox access"
+    ],
+    "fail": true
+  },
+  "monitor-ramp-2-6-managed-install-policy": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Force install",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Managed Chrome / Ramp extension in approved OU",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "installation policy": "Force install",
+            "extension alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Managed Chrome / Ramp extension in approved OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "installation policy"
+    ],
+    "fail": "Allow install"
+  },
+  "monitor-ramp-3-1-fund-spend-channel": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Virtual card-only",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Funds / Payment options",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Spend on": "Virtual card-only",
+            "fund alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Funds / Payment options",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Spend on"
+    ],
+    "fail": "Physical and virtual card"
+  },
+  "monitor-ramp-3-2-vendor-approval-setting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Vendor approvals / active business policy",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "approvals enabled": true
+          }
+        ]
+      },
+      "artifact": "Vendor approvals / active business policy",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "approvals enabled"
+    ],
+    "fail": false
+  },
+  "monitor-ramp-3-3-network-auto-approval": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Vendor Network updates",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Auto-approve ACH details from bank accounts verified by Ramp": false
+          }
+        ]
+      },
+      "artifact": "Vendor Network updates",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Auto-approve ACH details from bank accounts verified by Ramp"
+    ],
+    "fail": true
+  },
+  "monitor-ramp-3-4-release-approval-steps": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 1,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Plus payment release / selected eligible active branch",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "required release steps": 1,
+            "branch alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Plus payment release / selected eligible active branch",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "required release steps"
+    ],
+    "fail": 0
+  },
+  "monitor-ramp-3-5-spend-review-separation": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Spend request approvals / active policy",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "separation of duties": true
+          }
+        ]
+      },
+      "artifact": "Spend request approvals / active policy",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "separation of duties"
+    ],
+    "fail": false
+  },
+  "monitor-ramp-3-6-bank-policy-change-review": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Banking approval policies / existing active policy",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Require approval for policy changes": true,
+            "policy alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Banking approval policies / existing active policy",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Require approval for policy changes"
+    ],
+    "fail": false
+  },
+  "monitor-ramp-4-1-finance-entity-set": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "entity-a"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "User access / eligible finance role",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "entity aliases": [
+              "entity-a"
+            ],
+            "user alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "User access / eligible finance role",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "entity aliases"
+    ],
+    "fail": [
+      "entity-b"
+    ]
+  },
+  "monitor-ramp-4-2-embedded-card-origins": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "origin-a"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Self-service app / complete verified allowed origins",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "origin aliases": [
+              "origin-a"
+            ],
+            "app alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Self-service app / complete verified allowed origins",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "origin aliases"
+    ],
+    "fail": [
+      "origin-b"
+    ]
+  },
+  "monitor-ramp-5-1-retained-event-actor": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "user",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Retained audit event / matched source ID",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "actor_type": "user",
+            "id": "object-example",
+            "event_time": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "Retained audit event / matched source ID",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "actor_type"
+    ],
+    "fail": "ramp"
+  },
+  "monitor-ramp-5-2-security-change-type": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Login methods updated",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Collected audit event / approved change",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "event_type": "Login methods updated",
+            "id": "object-example",
+            "event_time": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "Collected audit event / approved change",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "event_type"
+    ],
+    "fail": "Role updated"
+  },
+  "monitor-ramp-5-3-security-contact": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "contact-a",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Company notification settings / selected business",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "IT & Security Contact": "contact-a"
+          }
+        ]
+      },
+      "artifact": "Company notification settings / selected business",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "IT & Security Contact"
+    ],
+    "fail": "contact-b"
+  }
+}

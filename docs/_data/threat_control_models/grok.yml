@@ -1,0 +1,286 @@
+scope: Enterprise organization SSO and SCIM, licensed Grok team workspaces and member-authorized connectors. Consumer
+  Grok and X have separate account controls.
+caveats:
+- Team settings cannot attest to a personal account, an upstream OAuth grant or the identity that indexed a document.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: User or connector outside approved scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Domain, team and role assignments
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Licensed workspace administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Personal and organizational data settings
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Conversation retention and use
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Team provisioning and upstream authorization
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Indexed or writable business resources
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization sign-in and invitations
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Workspace choice
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Connected service
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: An unintended identity retains organizational authority
+    impact: A valid cloud account could administer licenses or continue accessing team resources.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Business material enters an unintended workspace
+    impact: Personal settings and terms can govern material intended for the team.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A connector reaches material outside its intended remit
+    impact: A broadly authorized service can expose repository information to an unintended reader.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings:
+    - T1213
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Domain association determines which identities are governed by organization sign-in.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.x.ai/grok/organization
+      configuration: From the Enterprise organization’s complete verified domain association list, normalized to case
+        aliases, retain only associated_domains. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review retained IdP sign-in decisions for a domain member and any exception.
+      trigger: Review monthly and at domain, role, invitation or departure changes.
+      failure: The complete observation differs from the approved associated_domains for this subject.
+      unknown: Unknown when domain verification or the SSO enforcement state is unavailable. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-grok-1-1-associated-domains
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Team mappings constrain where provisioned members receive access.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.x.ai/grok/organization
+      configuration: From one active SCIM role’s assigned teams in the organization SCIM role editor, retain only
+        role_teams. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare a completed provisioning result and final member role including priority and fallback.
+      trigger: Review monthly and at domain, role, invitation or departure changes.
+      failure: The complete observation differs from the approved role_teams for this subject.
+      unknown: A staged mapping cannot establish default Member permissions or successful sync. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-grok-1-2-role-teams
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Separating seat administration from billing reduces unnecessary financial authority.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.x.ai/grok/management
+      configuration: From one assigned role’s Team Read-Write and Billing Read-Write grants in team management, retain
+        only billing_write, team_write. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile accepted invitations and resulting licenses against the approved roster.
+      trigger: Review monthly and at domain, role, invitation or departure changes.
+      failure: The complete observation differs from the approved billing_write, team_write for this subject.
+      unknown: Inherited or additional assignments need a separate effective permission review. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-grok-1-3-billing-write-team-write
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Selecting the team workspace places new work under its team controls.
+    d3fend: []
+    monitoring:
+      source: https://docs.x.ai/grok/user-guide
+      configuration: The owner reviews the workspace selector and licensed team membership for the business use case
+        against the signed-off case scope.
+      functional: The workspace owner reviews where an already authorized business workflow actually ran, without
+        retaining content.
+      trigger: Review on workspace and privacy changes and quarterly.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the workspace selector and
+        licensed team membership for the business use case.
+      unknown: No complete history or machine-readable assertion of workspace choice was verified.
+      status: gap
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The X account choice governs eligibility of covered X interactions for training.
+    d3fend: []
+    monitoring:
+      source: https://help.x.com/en/using-x/about-grok
+      configuration: From the X account’s Grok data-sharing preference for training and fine-tuning, retain only improve_model.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review separate grok.com preferences and business workspace governance separately.
+      trigger: Review on workspace and privacy changes and quarterly.
+      failure: The complete observation differs from the approved improve_model for this subject.
+      unknown: The X preference covers only one consumer surface. Personal account selection and prior retention remain
+        unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-grok-2-2-improve-model
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Provisioning controls which services a member can connect.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.x.ai/grok/connector-management
+      configuration: From the complete team connector catalog visible to the team administrator, retain only provisioned_connectors.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare actual member consents and upstream effective scopes with the approved use case.
+      trigger: Review on connector installation or grant changes and monthly.
+      failure: The complete observation differs from the approved provisioned_connectors for this subject.
+      unknown: A catalog entry alone gives no evidence of provider consent or use. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-grok-3-1-provisioned-connectors
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Member opt-in is a separate condition for writing through the connector.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.x.ai/grok/connectors/sharepoint
+      configuration: From one member’s SharePoint connector write opt-in after admin configuration, retain only member_write_opt_in.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing Entra application consent, indexing scope and provider audit decisions separately.
+      trigger: Review on connector installation or grant changes and monthly.
+      failure: The complete observation differs from the approved member_write_opt_in for this subject.
+      unknown: An absent connector or hidden option is unknown. This capture cannot establish effective site access.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-grok-3-2-member-write-opt-in
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A reachable tunnel can expose a service whose authorization differs from the team’s intention.
+    d3fend: []
+    monitoring:
+      source: https://docs.x.ai/grok/connectors/custom-mcp-tunneling
+      configuration: The owner reviews the custom MCP service’s authorization policy and Grok connector authentication
+        method against the signed-off case scope.
+      functional: Service owner reviews retained access decisions for the permitted principal and tool scope.
+      trigger: Review on connector installation or grant changes and monthly.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the custom MCP service’s authorization
+        policy and Grok connector authentication method.
+      unknown: The tunnel address supplies no identity assurance. No common server-side authorization schema was verified.
+      status: gap
+  '4.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Removing membership covers only one lifecycle boundary.
+    d3fend: []
+    monitoring:
+      source: https://docs.x.ai/grok/faq
+      configuration: The owner reviews the departing member’s team, retained asset inventory and upstream authorization
+        reconciliation against the signed-off case scope.
+      functional: Reconcile retained team API key inventory, transferred assets and upstream revocations against the
+        departure case.
+      trigger: Review monthly and at domain, role, invitation or departure changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the departing member’s team,
+        retained asset inventory and upstream authorization reconciliation.
+      unknown: Missing owner or upstream evidence leaves cleanup unknown. A member removal alone is insufficient.
+      status: gap
+guide_gaps:
+- Team resource sharing ceilings for conversations, projects and skills lack a dedicated numbered control. https://docs.x.ai/grok/management

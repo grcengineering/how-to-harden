@@ -1,0 +1,203 @@
+{
+  "monitor-docusign-1-3-membership-status": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "Closed",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://na2.docusign.net/restapi/v2.1/accounts/org-example/users/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "userStatus": "Closed",
+        "userId": "12345"
+      }
+    },
+    "at": [
+      "userStatus"
+    ],
+    "fail": "Active"
+  },
+  "monitor-docusign-2-1-web-session-timeout": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "30",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://na2.docusign.net/restapi/v2.1/accounts/org-example/settings",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "sessionTimeout": "30"
+      }
+    },
+    "at": [
+      "sessionTimeout"
+    ],
+    "fail": "60"
+  },
+  "monitor-docusign-2-2-document-field-purge": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "true",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://na2.docusign.net/restapi/v2.1/accounts/org-example/settings",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "documentRetentionPurgeTabs": "true",
+        "documentRetention": "365"
+      }
+    },
+    "at": [
+      "documentRetentionPurgeTabs"
+    ],
+    "fail": "false"
+  },
+  "monitor-docusign-2-3-signer-login": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "true",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://na2.docusign.net/restapi/v2.1/accounts/org-example/settings",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "signerMustLoginToSign": "true"
+      }
+    },
+    "at": [
+      "signerMustLoginToSign"
+    ],
+    "fail": "false"
+  },
+  "monitor-docusign-3-1-permission-profile": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "100",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://na2.docusign.net/restapi/v2.1/accounts/org-example/users/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "permissionProfileId": "100",
+        "userId": "12345"
+      }
+    },
+    "at": [
+      "permissionProfileId"
+    ],
+    "fail": "200"
+  },
+  "monitor-docusign-4-2-retention-period": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "365",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://na2.docusign.net/restapi/v2.1/accounts/org-example/settings",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "documentRetention": "365"
+      }
+    },
+    "at": [
+      "documentRetention"
+    ],
+    "fail": "180"
+  },
+  "monitor-docusign-3-2-default-admin-account": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "acct-a",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.docusign.net/Management/v2/organizations",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "organizations": [
+          {
+            "id": "org-example",
+            "default_account_id": "acct-a"
+          }
+        ]
+      }
+    },
+    "at": [
+      "organizations",
+      0,
+      "default_account_id"
+    ],
+    "fail": "acct-b"
+  },
+  "monitor-docusign-1-1-saml-provider-type": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "saml_20",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.docusign.net/Management/v2/organizations/org-example/identity_providers",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "identity_providers": [
+          {
+            "id": "12345",
+            "type": "saml_20"
+          }
+        ]
+      }
+    },
+    "at": [
+      "identity_providers",
+      0,
+      "type"
+    ],
+    "fail": "none"
+  }
+}

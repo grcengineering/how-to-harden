@@ -1,0 +1,300 @@
+{
+  "monitor-linear-1-1-saml-state": {
+    "approval": {
+      "tenant": "workspace-A",
+      "subject": "workspace-A"
+    },
+    "capture": {
+      "tenant": "workspace-A",
+      "source_url": "https://api.linear.app/graphql",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "organization": {
+            "id": "workspace-A",
+            "samlEnabled": true
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "organization",
+      "samlEnabled"
+    ],
+    "fail": false
+  },
+  "monitor-linear-1-2-login-methods": {
+    "approval": {
+      "tenant": "workspace-A",
+      "subject": "workspace-A",
+      "services": [
+        "saml"
+      ]
+    },
+    "capture": {
+      "tenant": "workspace-A",
+      "source_url": "https://api.linear.app/graphql",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "organization": {
+            "id": "workspace-A",
+            "authSettings": {
+              "allowedAuthServices": [
+                "saml"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "organization",
+      "authSettings",
+      "allowedAuthServices"
+    ],
+    "fail": []
+  },
+  "monitor-linear-1-3-invitation-role": {
+    "approval": {
+      "tenant": "workspace-A",
+      "subject": "workspace-A",
+      "role": "admin"
+    },
+    "capture": {
+      "tenant": "workspace-A",
+      "source_url": "https://api.linear.app/graphql",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "organization": {
+            "id": "workspace-A",
+            "securitySettings": {
+              "invitationsRole": "admin"
+            }
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "organization",
+      "securitySettings",
+      "invitationsRole"
+    ],
+    "fail": "user"
+  },
+  "monitor-linear-2-1-team-creation": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "data",
+          "organization",
+          "securitySettings",
+          "teamCreationRole"
+        ],
+        "value": "unrecognized"
+      }
+    ],
+    "approval": {
+      "tenant": "workspace-A",
+      "subject": "workspace-A",
+      "role": "admin"
+    },
+    "capture": {
+      "tenant": "workspace-A",
+      "source_url": "https://api.linear.app/graphql",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "organization": {
+            "id": "workspace-A",
+            "securitySettings": {
+              "teamCreationRole": "admin"
+            }
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "organization",
+      "securitySettings",
+      "teamCreationRole"
+    ],
+    "fail": "user"
+  },
+  "monitor-linear-3-1-integration-role": {
+    "approval": {
+      "tenant": "workspace-A",
+      "subject": "workspace-A",
+      "role": "admin"
+    },
+    "capture": {
+      "tenant": "workspace-A",
+      "source_url": "https://api.linear.app/graphql",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "organization": {
+            "id": "workspace-A",
+            "securitySettings": {
+              "integrationCreationRole": "admin"
+            }
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "organization",
+      "securitySettings",
+      "integrationCreationRole"
+    ],
+    "fail": "user"
+  },
+  "monitor-linear-3-2-key-creation": {
+    "approval": {
+      "tenant": "workspace-A",
+      "subject": "workspace-A",
+      "role": "admin"
+    },
+    "capture": {
+      "tenant": "workspace-A",
+      "source_url": "https://api.linear.app/graphql",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "organization": {
+            "id": "workspace-A",
+            "securitySettings": {
+              "personalApiKeysRole": "admin"
+            }
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "organization",
+      "securitySettings",
+      "personalApiKeysRole"
+    ],
+    "fail": "user"
+  },
+  "monitor-linear-2-2-team-visibility": {
+    "approval": {
+      "tenant": "workspace-A",
+      "subject": "teamA"
+    },
+    "capture": {
+      "tenant": "workspace-A",
+      "source_url": "https://api.linear.app/graphql",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "organization": {
+            "id": "workspace-A"
+          },
+          "team": {
+            "id": "teamA",
+            "visibility": "private"
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "team",
+      "visibility"
+    ],
+    "fail": "public"
+  },
+  "monitor-linear-2-3-user-admin": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "data",
+          "user",
+          "active"
+        ],
+        "value": false
+      }
+    ],
+    "approval": {
+      "tenant": "workspace-A",
+      "subject": "userA"
+    },
+    "capture": {
+      "tenant": "workspace-A",
+      "source_url": "https://api.linear.app/graphql",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "organization": {
+            "id": "workspace-A"
+          },
+          "user": {
+            "id": "userA",
+            "active": true,
+            "admin": false
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "user",
+      "admin"
+    ],
+    "fail": true
+  },
+  "monitor-linear-4-1-audit-entry": {
+    "approval": {
+      "tenant": "workspace-A",
+      "subject": "entryA",
+      "expected": "login"
+    },
+    "capture": {
+      "tenant": "workspace-A",
+      "source_url": "https://api.linear.app/graphql",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "organization": {
+            "id": "workspace-A"
+          },
+          "auditEntries": {
+            "nodes": [
+              {
+                "id": "entryA",
+                "type": "login"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "auditEntries",
+      "nodes",
+      0,
+      "type"
+    ],
+    "fail": "userJoinedTeam"
+  }
+}

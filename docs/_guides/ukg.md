@@ -6,9 +6,9 @@ slug: "ukg"
 tier: "2"
 category: "HR/Finance"
 description: "HCM platform hardening for UKG Pro including SAML SSO configuration, authentication upgrade features, and access controls"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -94,6 +94,10 @@ Configure SAML SSO to centralize authentication for UKG Pro users.
 3. Enable for production users
 
 **Time to Complete:** ~1-2 weeks (includes UKG support coordination)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="ukg" section="1.1" %}
 
 ---
 
@@ -202,6 +206,10 @@ Sign the SAML response as well as the assertion, using strong algorithms, so the
 2. Verify signatures validated
 3. Document configuration
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ukg" section="1.4" %}
+
 ---
 
 ## 2. Access Controls
@@ -244,6 +252,10 @@ Implement least privilege using UKG's role model.
 2. Review terminated employees
 3. Update role assignments
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ukg" section="2.1" %}
+
 ---
 
 ### 2.2 Limit Admin Access
@@ -278,6 +290,10 @@ Minimize and protect administrator accounts.
 1. Limit admin accounts to 2-3 users
 2. Require MFA for all admins
 3. Monitor admin activity
+
+#### Code Implementation
+
+{% include pack-code.html vendor="ukg" section="2.2" %}
 
 ---
 
@@ -575,6 +591,10 @@ Inventory all of the authentication mechanisms UKG exposes simultaneously across
 1. Re-run the enumeration whenever an integration is added, replaced, or retired
 2. Include the mechanism type in your integration inventory so revocation runbooks know which procedure applies
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ukg" section="5.3" %}
+
 #### Validation & Testing
 For each mechanism you believe is disabled, attempt an authenticated call and confirm it fails. For each you keep, confirm its activity appears in your SIEM.
 
@@ -635,6 +655,7 @@ For each mechanism you believe is disabled, attempt an authenticated call and co
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.4, 2.1, 2.2, 5.3. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against UKG's developer documentation. Added section 5 Integration & API Security with 5.1 web service accounts (Service Account Administration, per-resource/per-method permissions, API key plus the five-character `US-Customer-Api-Key` header, endpoint inventory under Web Services), 5.2 WFM OAuth token lifecycle (7-day refresh tokens, 8 hours for federated accounts, and the revocation asymmetry — revoking an access token does not revoke its paired refresh token, while revoking a refresh token does revoke its access tokens; multiple tokens require separate calls), and 5.3 the inventory of UKG's four parallel authentication mechanisms (HCM REST Basic + API-key header, Recruiting/Onboarding OAuth 2.0, SOAP Login Service XML tokens, RaaS `BIDataService`). Compliance Quick Reference renumbered 5 → 6. Rewrote 4.1 around the real programmatic audit surface (`/personnel/v1/audit-details`, reachable via a web service account) in place of abstract steps. **Error fixed:** 1.3 expanded SLO as "Service Level Objective"; corrected to Single Logout (SAML 2.0). Annotated 1.4 and 2.3 as UKG Workforce Central scope — WFC no longer appears in UKG's current product documentation, so both now carry a verify-against-your-version note and product-neutral guidance for UKG Pro/WFM tenants; no EOL date asserted. Added the missing **Attack Prevented** lines to 1.2, 1.3, and 1.4 and upgraded their feature-note rationale bullets into risk rationale. Appendix A: removed trustcenter.ukg.com and both ukg.com ESG links, re-sourced the compliance claim honestly, added the three verified developer.ukg.com references, and annotated the library.ukg.com PDF and Entra tutorial with their verification status. Tier 2 survey: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline exists for UKG (confirmed zero). Tier 3/4 not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, RBAC, and security controls | Claude Code (Opus 4.5) |

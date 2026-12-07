@@ -1,0 +1,675 @@
+{
+  "monitor-figma-1-1-saml-sso-auth-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "saml_sso_auth_change",
+                "details": {
+                  "saml_sso_setting": true
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "details",
+      "saml_sso_setting"
+    ],
+    "fail": false
+  },
+  "monitor-figma-1-2-mfa-required-setting-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "mfa_required_setting_change",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "mfa_required_setting_change"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "type"
+    ],
+    "fail": "fig_file_export"
+  },
+  "monitor-figma-1-3-idp-user-deactivate": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "idp_user_deactivate",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "idp_user_deactivate"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "type"
+    ],
+    "fail": "fig_file_export"
+  },
+  "monitor-figma-1-4-idle-timeout-setting-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": 30,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "idle_timeout_setting_change",
+                "details": {
+                  "new_idle_timeout_setting": 30
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "details",
+      "new_idle_timeout_setting"
+    ],
+    "fail": 60
+  },
+  "monitor-figma-2-1-project-member-permission-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "project_member_permission_change",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "project_member_permission_change"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "type"
+    ],
+    "fail": "fig_file_export"
+  },
+  "monitor-figma-2-2-org-user-permission-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "member",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "org_user_permission_change",
+                "details": {
+                  "new_permission": "member"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "details",
+      "new_permission"
+    ],
+    "fail": "admin"
+  },
+  "monitor-figma-2-3-network-access-restriction-range-update": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "network_access_restriction_range_update",
+                "details": {
+                  "enabled": true
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "details",
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-figma-2-4-ip-allowlist-rejected": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "ip_allowlist_rejected",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "ip_allowlist_rejected"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "type"
+    ],
+    "fail": "fig_file_export"
+  },
+  "monitor-figma-2-5-ai-content-training-disable": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "ai_content_training_disable",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "ai_content_training_disable"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "type"
+    ],
+    "fail": "fig_file_export"
+  },
+  "monitor-figma-2-6-personal-access-token-delete": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "personal_access_token_delete",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "personal_access_token_delete"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "type"
+    ],
+    "fail": "fig_file_export"
+  },
+  "monitor-figma-3-2-team-member-remove-external": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "team_member_remove_external",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "team_member_remove_external"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "type"
+    ],
+    "fail": "fig_file_export"
+  },
+  "monitor-figma-3-3-file-export-controls-setting-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "members_only",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "file_export_controls_setting_change",
+                "details": {
+                  "file_export_setting": "members_only"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "details",
+      "file_export_setting"
+    ],
+    "fail": "allowed"
+  },
+  "monitor-figma-4-1-fig-file-export": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "fig_file_export",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "fig_file_export"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "type"
+    ],
+    "fail": "fig_file_view"
+  },
+  "monitor-figma-4-2-domain-idp-mapping": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "org_domain_idp_mapping_change",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "org_domain_idp_mapping_change"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "type"
+    ],
+    "fail": "fig_file_export"
+  },
+  "monitor-figma-4-3-org-domain-verify": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "org_domain_verify",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/activity_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "status": 200,
+        "error": false,
+        "meta": {
+          "activity_logs": [
+            {
+              "id": "12345",
+              "context": {
+                "org_id": "org-example"
+              },
+              "timestamp": 1796471520,
+              "action": {
+                "type": "org_domain_verify"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "meta",
+      "activity_logs",
+      0,
+      "action",
+      "type"
+    ],
+    "fail": "fig_file_export"
+  },
+  "monitor-figma-3-1-file-link-scope": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "org_view",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.figma.com/v1/files/12345?depth=1",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "linkAccess": "org_view"
+      }
+    },
+    "at": [
+      "linkAccess"
+    ],
+    "fail": "view"
+  }
+}

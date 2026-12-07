@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "1"
 category: "AI/ML Platform"
 description: "ChatGPT workspace identity, sharing, data, plugins, integration and agent governance with explicit product boundaries"
-version: "0.4.0"
+version: "0.4.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -101,6 +101,10 @@ Configure identity in the correct OpenAI tenant and then require the intended pr
 
 **Automation:** The documented console path is verified. The current public ChatGPT Admin schema did not load during this review, so API writes and corresponding CLI/SDK/provider coverage for this setting remain unverified. API Platform organization/project endpoints do not configure it.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="1.1" %}
+
 #### Validation & Testing
 
 Test the intended work account, alternate permitted sign-in, recovery procedure and each affected product. Retain a separate authorized recovery path before changing an existing connection.
@@ -177,6 +181,10 @@ Choose tenant-wide or product-level SCIM deliberately and synchronize only inten
 
 **Automation:** SCIM is a documented provisioning protocol; use the endpoint and credential issued for the actual tenant/product. This review did not verify its current schema and cannot safely provide a generic token or guessed provisioning request.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="1.3" %}
+
 #### Validation & Testing
 
 Remove a disposable user’s provider assignment, verify successful sync and effective workspace removal, then check direct memberships, other groups, active dots/tasks and source authorizations separately.
@@ -218,6 +226,10 @@ Review seats, built-in administrative roles, custom feature roles, direct assign
 
 **GPT-Rosalind:** In the approved workspace, an Owner uses **Groups**, then **Permissions & roles > Custom roles**, to grant approved users **Life Sciences** and required **Skills/Codex** permissions. Keep the default member model grant Off and reconcile additive roles. Research and Discovery approvals differ; API needs separate approval. GPT-6 Rosalind Research uses Work/Codex and has a separate, initially off two-week Admin Preview. Business and Academic Plan follow their approval-specific access paths. Plugin installation alone grants no model access. [Current setup](https://help.openai.com/en/articles/20001193-gpt-rosalind-for-life-sciences-research).
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="1.4" %}
+
 #### Validation & Testing
 
 Test an allowed and denied member with realistic multiple-role membership. Preserve exported assignments and the effective access result; an audit log of role changes is not a complete current role inventory.
@@ -255,6 +267,10 @@ Use a managed Lockdown Mode role where reduced live egress is required. It restr
 3. Test required workflows, live versus cached browsing, agent mode, deep research and Canvas networking. Personal/self-serve account per-chat disable behavior is separate from managed-role restrictions.
 
 **Automation:** The documented console path is verified. The current public ChatGPT Admin schema did not load during this review, so API writes and corresponding CLI/SDK/provider coverage for this setting remain unverified. API Platform organization/project endpoints do not configure it.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="1.5" %}
 
 #### Validation & Testing
 
@@ -372,6 +388,10 @@ Where eligible, use external customer-managed keys and test the lifecycle for su
 
 **Automation:** KMS configuration and an EKM Management API are documented, but the ChatGPT current external-key contract was not fetched successfully in this review. Treat API automation as unverified; do not reuse API project key endpoints as workspace EKM configuration.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="2.3" %}
+
 #### Validation & Testing
 
 Validate the supported-content behavior and KMS access logs through the documented onboarding/lifecycle checks. Test recovery on disposable data before a production revocation.
@@ -447,6 +467,10 @@ Treat source file access, copied summaries, project membership, Space pages and 
 3. In **Admin Console > Sites**, restrict create/publish, external invitation, public access and plugin use independently. Review additive audience grants and editor publication rights. Connected Sites must authorize records server-side under each visitor’s account; test as a non-owner.
 
 **Automation:** The documented console path is verified. The current public ChatGPT Admin schema did not load during this review, so API writes and corresponding CLI/SDK/provider coverage for this setting remain unverified. API Platform organization/project endpoints do not configure it.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="2.5" %}
 
 #### Validation & Testing
 
@@ -565,6 +589,10 @@ Govern custom GPT creation, third-party access, sharing, action domains and owne
 
 **Automation:** The documented console path is verified. The current public ChatGPT Admin schema did not load during this review, so API writes and corresponding CLI/SDK/provider coverage for this setting remain unverified. API Platform organization/project endpoints do not configure it.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="3.1" %}
+
 #### Validation & Testing
 
 As a representative member test an unapproved GPT/action domain and a permitted workflow. Verify sharing audiences and source authorization independently.
@@ -603,6 +631,10 @@ Review plugin installation, included app access, existing/new tools, confirmatio
 
 **Automation:** The documented console path is verified. The current public ChatGPT Admin schema did not load during this review, so API writes and corresponding CLI/SDK/provider coverage for this setting remain unverified. API Platform organization/project endpoints do not configure it.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="3.2" %}
+
 #### Validation & Testing
 
 Use a member with all assigned roles to test an allowed and restricted source, read/write action and new tool. In Healthcare review its distinct defaults; Business apps are enabled by default and role-level controls differ.
@@ -639,6 +671,10 @@ Use custom instructions for workflow guidance and keep secrets out of them. They
 2. Place security requirements in enforceable workspace/native controls, and keep instructions to approved workflow context. Review plugin recipients before including confidential text.
 
 **Automation:** Member personalization is documented. A universal administrator-enforced custom-instruction policy/write contract was not verified; do not invent an admin menu or policy JSON.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="3.3" %}
 
 #### Validation & Testing
 
@@ -677,6 +713,10 @@ Grant plugin creation, upload, custom-MCP, share and publish permissions separat
 3. For local marketplace and MCP enforcement use [Work/Codex 2.5](/guides/chatgpt-work-codex/#25-admit-trusted-mcp-servers-plugins-and-marketplaces). Workspace and local plugin policies have distinct coverage.
 
 **Automation:** The documented console path is verified. The current public ChatGPT Admin schema did not load during this review, so API writes and corresponding CLI/SDK/provider coverage for this setting remain unverified. API Platform organization/project endpoints do not configure it.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="3.4" %}
 
 #### Validation & Testing
 
@@ -794,6 +834,10 @@ Use workspace-scoped ChatGPT Admin keys and Compliance records for ChatGPT inves
 
 **Automation:** Current workspace list/download reads are verified from the current official downloader and implemented at 6.6. Exact event schemas and every admin-write contract remain unverified until the current reference/tenant export is available.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="4.3" %}
+
 #### Validation & Testing
 
 Trace a harmless governance/action test through actual emitted records, verify attribution and check the destination outcome. Protect export content, keys, checkpoints and backups.
@@ -842,6 +886,10 @@ Workspace connections and team-shared individual connections can give a workflow
 
 **Automation:** The documented console path is verified. The current public ChatGPT Admin schema did not load during this review, so API writes and corresponding CLI/SDK/provider coverage for this setting remain unverified. API Platform organization/project endpoints do not configure it.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="5.3" %}
+
 #### Validation & Testing
 
 Use a member lacking source access to establish exactly what the shared identity exposes. Verify denied resources/actions and both sides of revocation.
@@ -879,6 +927,10 @@ Treat the organization’s @ChatGPT service-account assistant as distinct from a
 3. Restrict allowed surfaces/channels, review member and guest audiences, and verify existing installations after app-permission changes. New requested permissions do not by themselves stop an old installation.
 
 **Automation:** The documented console path is verified. The current public ChatGPT Admin schema did not load during this review, so API writes and corresponding CLI/SDK/provider coverage for this setting remain unverified. API Platform organization/project endpoints do not configure it.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="5.4" %}
 
 #### Validation & Testing
 
@@ -918,6 +970,10 @@ Teams are distinct from SCIM groups. Team Tasks run in the cloud as a team servi
 
 **Automation:** The documented console path is verified. The current public ChatGPT Admin schema did not load during this review, so API writes and corresponding CLI/SDK/provider coverage for this setting remain unverified. API Platform organization/project endpoints do not configure it.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="5.5" %}
+
 #### Validation & Testing
 
 Test read/write approval, invitation access to prior runs, future-trigger pause and an already active run. Verify connection access after ownership transfer and compare actual Compliance coverage.
@@ -955,6 +1011,10 @@ For selected commercial partners in the limited Sign in with ChatGPT trial, enfo
 3. Exchange the code server-side and validate issuer, signature/JWKS, audience, expiry and nonce before binding the verified subject to an application session. Store verified issuer/client/sub and sid for security notifications.
 
 **Automation:** Protocol/native application implementation is documented; the storage/session framework and partner registration are deployment-specific. No generic policy file can enforce atomic transaction/session behavior; application tests are required.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="5.6" %}
 
 #### Validation & Testing
 
@@ -1031,6 +1091,10 @@ Plugin/MCP developers must implement resource authorization in their own backend
 3. Publish matching per-tool securitySchemes and protected-resource metadata. Return the documented runtime auth challenge when authorization is missing; review scopes, linked identity and provider revocation separately.
 
 **Automation:** OAuth metadata, tool declarations and backend checks are documented. Native application wiring depends on the server/IdP; a static manifest alone cannot implement authorization. No universal ChatGPT policy is supplied.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="5.8" %}
 
 #### Validation & Testing
 
@@ -1109,6 +1173,10 @@ Enable workspace-agent creation/use only for a reviewed audience after connectio
 
 **Automation:** The documented console path is verified. The current public ChatGPT Admin schema did not load during this review, so API writes and corresponding CLI/SDK/provider coverage for this setting remain unverified. API Platform organization/project endpoints do not configure it.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="6.1" %}
+
 #### Validation & Testing
 
 Test one denied member and the intended builder/user against the actual workspace controls. Record labels and effective rights; do not infer agent RBAC from USER_LOG samples.
@@ -1145,6 +1213,10 @@ Constrain source permissions and allowed app actions before agent use. Read-only
 2. In the **connected service’s account/app administration**, scope the actual identity, repositories/resources and consent. Review shared accounts and browser/local access separately.
 
 **Automation:** The documented console path is verified. The current public ChatGPT Admin schema did not load during this review, so API writes and corresponding CLI/SDK/provider coverage for this setting remain unverified. API Platform organization/project endpoints do not configure it.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="6.2" %}
 
 #### Validation & Testing
 
@@ -1183,6 +1255,10 @@ Configure app confirmation and runtime approvals for the actual action path. Nat
 3. Test scheduled/event-triggered authorizations, browser and desktop actions independently. Disable the unsupported path if the organization requires a stronger approval gate.
 
 **Automation:** App confirmation and native managed requirements are documented. The removed universal approval-policy JSONC was not a native interface; implement the actual app/runtime controls and verify their coverage.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-enterprise" section="6.3" %}
 
 #### Validation & Testing
 
@@ -1411,6 +1487,7 @@ These are mappings to control objectives, not claims of certification. The [sour
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.4.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3, 1.4, 1.5, 2.3, 2.5, 3.1, 3.2, 3.3, 3.4, 4.3, 5.3, 5.4, 5.5, 5.6, 5.8, 6.1, 6.2, 6.3. | Codex |
 | 2026-11-05 | 0.4.0 | ai-drafted | Source-first platform map; correct tenant identity/native MFA, sharing, plugin and integration controls; add Lockdown, Space/Sites, shared connections, Slack/Teams, Team Tasks and SIWC. Preserve control IDs/headings; replace invalidated pseudo-policies/no-op packs and 6.6 collision with current export/status reads. No live validation. | Codex |
 | 2026-10-10 | 0.3.2 | ai-drafted | Added Ona, acquired by OpenAI in August 2026, to the Products in This Platform table and the product-guide line, stating that the ChatGPT controls here do not configure it. No control changed | Claude Code (Opus 5.5) |
 | 2026-10-09 | 0.3.1 | ai-drafted | Became the Common Controls hub of the new OpenAI multi-product platform (`platform: "OpenAI"`, `product: "Common Controls"`): added a Products in This Platform table linking the ChatGPT Dots product guide, and a dots pointer in Section 6. No control changed. | Claude Code (Opus 5.5) |

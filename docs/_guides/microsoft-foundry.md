@@ -9,9 +9,9 @@ product: "Microsoft Foundry"
 tier: "3"
 category: "AI/ML Platform"
 description: "Harden Microsoft Foundry account authentication, project identity and agent networking."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 This product is listed under the [Microsoft platform](/guides/microsoft-365/). It requires its own control-plane settings.
@@ -107,6 +107,10 @@ Review account, project, agent and connected-service roles separately and prefer
 
 **Automation:** No agent runs, token creation or role modification are included.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-foundry" section="1.2" %}
+
 #### Validation & Testing
 
 With benign test data, confirm only intended resources are available and review delegated or on-behalf-of flows separately from managed identities.
@@ -144,6 +148,10 @@ Use approved private access and narrow agent egress where supported.
 
 **Automation:** Reading the account flags does not attest private DNS, egress, agent execution or downstream network policy.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-foundry" section="2.1" %}
+
 #### Validation & Testing
 
 From expected approved networks, verify endpoints and dependency access; from an approved test network outside the boundary, verify the expected denial without running sensitive workloads.
@@ -165,5 +173,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Validate inbound and outbound isolation independently | SC-7, AC-4 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.2, 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "1"
 category: "Productivity"
 description: "Tenant-wide security hardening for Microsoft 365 — the Common Controls hub (MFA and legacy auth, PIM, break-glass, OAuth consent, data security, unified audit logging, Exchange Online and Teams) shared by the Microsoft Entra ID and Microsoft Intune product guides."
-version: "0.3.5"
+version: "0.3.6"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -653,6 +653,10 @@ Implement Microsoft Purview sensitivity labels to classify and protect sensitive
 5. Set policy actions (block sharing, notify user, alert admin)
 6. Enable policy
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-365" section="4.1" %}
+
 ---
 
 ### 4.2 Configure External Sharing Restrictions
@@ -760,6 +764,10 @@ Use Restricted Content Discovery to exclude specific SharePoint sites from Micro
 **Time to Complete:** ~30 minutes for initial application; permission remediation is a multi-month program
 
 Source: [Restricted Content Discovery in SharePoint](https://learn.microsoft.com/en-us/sharepoint/restricted-content-discovery)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-365" section="4.3" %}
 
 #### Validation & Testing
 
@@ -974,6 +982,10 @@ There is no Exchange admin center toggle for this setting; it is configured thro
 
 Source: [Reject Direct Send in Exchange Online](https://office365itpros.com/2025/04/30/reject-send-exo/)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-365" section="8.1" %}
+
 #### Validation & Testing
 
 **How to verify the control is working:**
@@ -1056,6 +1068,10 @@ Disable automatic forwarding of mail to external recipients at the tenant level 
 **Time to Complete:** ~30 minutes including the forwarding audit
 
 Source: [CISA SCuBA Exchange Online Secure Configuration Baseline](https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/exo.md)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-365" section="8.2" %}
 
 #### Validation & Testing
 
@@ -1146,6 +1162,10 @@ Publish and enforce the three email authentication standards for every accepted 
 **Time to Complete:** ~2 hours of configuration, plus 30 to 60 days of DMARC monitoring before enforcement
 
 Source: [CISA SCuBA Exchange Online Secure Configuration Baseline](https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/exo.md)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-365" section="8.3" %}
 
 #### Validation & Testing
 
@@ -1248,6 +1268,10 @@ Constrain Teams federation so external contact is limited to an explicit allowli
 **Time to Complete:** ~45 minutes for configuration, plus the time to collect the partner domain list
 
 Source: [Manage external meetings and chat in Microsoft Teams](https://learn.microsoft.com/en-us/microsoftteams/trusted-organizations-external-meetings-chat)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-365" section="9.1" %}
 
 #### Validation & Testing
 
@@ -1392,6 +1416,7 @@ Source: [CISA SCuBA M365 Secure Configuration Baselines and ScubaGear](https://g
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.3.6 | ai-drafted | Link offline monitoring Code Packs for sections 4.1, 4.3, 8.1, 8.2, 8.3, 9.1. | Codex |
 | 2026-11-27 | 0.3.5 | ai-drafted | Link five distinct Microsoft product guides; no shared controls changed | Jai |
 | 2026-11-27 | 0.3.4 | ai-drafted | Link the Microsoft 365 Copilot product guide; no shared control changed | How to Harden Community |
 | 2026-11-12 | 0.3.3 | ai-drafted | Added Copilot Studio product guide; no existing common control changed | Jai |

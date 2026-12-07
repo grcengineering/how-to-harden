@@ -6,9 +6,9 @@ slug: "bito"
 tier: "3"
 category: "AI/ML Platform"
 description: "Bito’s AI Code Review Agent reads pull requests and repository context and posts reviews"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 **Product Editions Covered:** Bito-hosted GitHub AI Code Review Agent and documented self-hosted review configuration
@@ -67,6 +67,8 @@ GitHub organization owner, Bito workspace admin and an approved repository list.
 Source: [Vendor configuration reference](https://docs.bito.ai/ai-code-reviews-in-git/install-run-using-bito-cloud/guide-for-github).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="bito" section="1.1" %}
 
 No Bito-native organization installation-policy API was verified. Verify both the GitHub app installation and the Bito console.
 
@@ -208,6 +210,7 @@ Bito-hosted agent settings and GitHub App grants require console or Git-host ver
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

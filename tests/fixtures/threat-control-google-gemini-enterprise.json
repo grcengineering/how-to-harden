@@ -1,0 +1,192 @@
+{
+  "monitor-google-gemini-enterprise-1-1-direct-members": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API direct project IAM binding inventory for the broad roles/discoveryengine.agentspaceUser role, reduced to unconditional member aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "direct_members": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API direct project IAM binding inventory for the broad roles/discoveryengine.agentspaceUser role, reduced to unconditional member aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "direct_members": [
+          "scopeA"
+        ]
+      },
+      "http_status": 200,
+      "resource_kind": "project",
+      "policy_version_requested": 3,
+      "conditional_bindings_present": false
+    },
+    "mismatches": {
+      "direct_members": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-google-gemini-enterprise-1-2-direct-members": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API direct IAM binding inventory for roles/discoveryengine.agentspaceUser on the named app engine, reduced to unconditional member aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "direct_members": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API direct IAM binding inventory for roles/discoveryengine.agentspaceUser on the named app engine, reduced to unconditional member aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "direct_members": [
+          "scopeA"
+        ]
+      },
+      "http_status": 200,
+      "resource_kind": "engine",
+      "policy_version_requested": 3,
+      "conditional_bindings_present": false
+    },
+    "mismatches": {
+      "direct_members": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-google-gemini-enterprise-2-1-direct-members": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API direct IAM binding inventory for roles/discoveryengine.agentspaceUser on the named data store, reduced to unconditional member aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "direct_members": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API direct IAM binding inventory for roles/discoveryengine.agentspaceUser on the named data store, reduced to unconditional member aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "direct_members": [
+          "scopeA"
+        ]
+      },
+      "http_status": 200,
+      "resource_kind": "dataStore",
+      "policy_version_requested": 3,
+      "conditional_bindings_present": false
+    },
+    "mismatches": {
+      "direct_members": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-google-gemini-enterprise-2-2-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The identified connector's configured data connection mode normalized to federation or ingestion",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mode": "federation"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The identified connector's configured data connection mode normalized to federation or ingestion",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mode": "federation"
+      }
+    },
+    "mismatches": {
+      "mode": "ingestion"
+    }
+  },
+  "monitor-google-gemini-enterprise-3-1-instrumentation-sensitive-logging": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Core Assistant app-level observabilityConfig.observabilityEnabled and sensitiveLoggingEnabled from the identified engine",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "instrumentation": true,
+        "sensitive_logging": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Core Assistant app-level observabilityConfig.observabilityEnabled and sensitiveLoggingEnabled from the identified engine",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "instrumentation": true,
+        "sensitive_logging": false
+      },
+      "http_status": 200,
+      "assistant_scope": "core"
+    },
+    "mismatches": {
+      "instrumentation": false,
+      "sensitive_logging": true
+    }
+  }
+}

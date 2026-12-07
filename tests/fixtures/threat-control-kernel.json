@@ -1,0 +1,461 @@
+{
+  "monitor-kernel-1-1-key-scope-project-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Kernel API key project binding metadata for one organization credential inventory record",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "project_binding": [
+          "projectA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Kernel API key project binding metadata for one organization credential inventory record",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "project_binding": [
+          "projectA"
+        ]
+      },
+      "resource": "API-key",
+      "binding_resolved": true
+    },
+    "mismatches": {
+      "project_binding": [
+        "projectB"
+      ]
+    }
+  },
+  "monitor-kernel-1-2-expires-at": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The expiry metadata of one key, retaining only the timestamp or the local label never for explicitly non-expiring keys",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "expires_at": "2026-12-12T00:00:00Z"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The expiry metadata of one key, retaining only the timestamp or the local label never for explicitly non-expiring keys",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "expires_at": "2026-12-12T00:00:00Z"
+      },
+      "resource": "API-key",
+      "explicit_expiry_metadata": true
+    },
+    "mismatches": {
+      "expires_at": "never"
+    }
+  },
+  "monitor-kernel-2-1-project-inventory": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete organization project list including Default with project IDs replaced by fixed case aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "project_inventory": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete organization project list including Default with project IDs replaced by fixed case aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "project_inventory": [
+          "scopeA"
+        ]
+      },
+      "default_included": true,
+      "inventory_complete": true
+    },
+    "mismatches": {
+      "project_inventory": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-kernel-2-2-project-limit": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One explicit maximum concurrent sessions override for the selected project, omitting usage records",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "project_limit": 10
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One explicit maximum concurrent sessions override for the selected project, omitting usage records",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "project_limit": 10
+      },
+      "explicit_project_override": true,
+      "org_ceiling_known": true
+    },
+    "mismatches": {
+      "project_limit": 20
+    }
+  },
+  "monitor-kernel-3-2-save-credentials": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved connection configuration's explicit save_credentials flag, omitting all credential fields",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "save_credentials": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved connection configuration's explicit save_credentials flag, omitting all credential fields",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "save_credentials": false
+      },
+      "surface": "Managed-Auth",
+      "explicit_flag": true
+    },
+    "mismatches": {
+      "save_credentials": true
+    }
+  },
+  "monitor-kernel-3-3-accessible-vaults": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete accessible vault set for the approved Managed Auth service-account integration, represented by case-local aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "accessible_vaults": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete accessible vault set for the approved Managed Auth service-account integration, represented by case-local aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "accessible_vaults": [
+          "scopeA"
+        ]
+      },
+      "integration": "1Password-service-account"
+    },
+    "mismatches": {
+      "accessible_vaults": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-kernel-3-4-save-changes": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit save_changes setting on an approved non-pooled profile binding for one browser configuration",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "save_changes": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit save_changes setting on an approved non-pooled profile binding for one browser configuration",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "save_changes": false
+      },
+      "pool": false,
+      "explicit_binding": true
+    },
+    "mismatches": {
+      "save_changes": true
+    }
+  },
+  "monitor-kernel-4-1-devtools-availability": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit DeveloperToolsAvailability integer in the saved Chrome enterprise policy for one selected browser pool",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "devtools_availability": 2
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit DeveloperToolsAvailability integer in the saved Chrome enterprise policy for one selected browser pool",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "devtools_availability": 2
+      },
+      "surface": "Chrome-pool-policy",
+      "revision_bound": true
+    },
+    "mismatches": {
+      "devtools_availability": 0
+    }
+  },
+  "monitor-kernel-4-2-checksum": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The extension metadata checksum of the exact archive version selected in the approved project",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The extension metadata checksum of the exact archive version selected in the approved project",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "algorithm": "SHA-256",
+      "artifact": "uploaded-archive"
+    },
+    "mismatches": {
+      "checksum": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "monitor-kernel-4-3-proxy-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The proxy_id on an approved browser binding mapped to one project-scoped proxy alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "proxy_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The proxy_id on an approved browser binding mapped to one project-scoped proxy alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "proxy_alias": [
+          "scopeA"
+        ]
+      },
+      "resource": "browser-binding",
+      "project_bound": true
+    },
+    "mismatches": {
+      "proxy_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-kernel-5-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The deduplicated count of approved administrative request events in a complete bounded audit download from the selected organization",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The deduplicated count of approved administrative request events in a complete bounded audit download from the selected organization",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "audit_read_entitled": true,
+      "source_format": "bounded-download"
+    },
+    "mismatches": {
+      "count": 2
+    }
+  },
+  "monitor-kernel-5-2-destination-status": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One Enterprise export destination's status in its saved configuration, bound to the approved destination alias without bucket names or paths",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "destination_status": "active"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One Enterprise export destination's status in its saved configuration, bound to the approved destination alias without bucket names or paths",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "destination_status": "active"
+      },
+      "plan": "Enterprise",
+      "destination_binding_resolved": true
+    },
+    "mismatches": {
+      "destination_status": "paused"
+    }
+  },
+  "monitor-kernel-5-3-telemetry-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit telemetry.enabled selection at browser creation for one approved non-ZDR session class",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "telemetry_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit telemetry.enabled selection at browser creation for one approved non-ZDR session class",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "telemetry_enabled": true
+      },
+      "zdr": false,
+      "approved_capture_class": true,
+      "explicit_setting": true
+    },
+    "mismatches": {
+      "telemetry_enabled": false
+    }
+  }
+}

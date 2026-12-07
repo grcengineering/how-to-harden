@@ -1,0 +1,63 @@
+{
+  "monitor-alertmedia-1-3-entra-binding": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Microsoft Graph standard AlertMedia service principal",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "appRoleAssignmentRequired": true,
+        "profile_alias": [
+          "approvedA"
+        ],
+        "reply_bindings": [
+          "expectedReply"
+        ],
+        "identifier_names": [
+          "expectedIssuer"
+        ]
+      },
+      "binding_kind": "standard-vendor-gallery"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Microsoft Graph standard AlertMedia service principal",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "appRoleAssignmentRequired": true,
+        "profile_alias": [
+          "approvedA"
+        ],
+        "reply_bindings": [
+          "expectedReply"
+        ],
+        "identifier_names": [
+          "expectedIssuer"
+        ]
+      },
+      "binding_kind": "standard-vendor-gallery",
+      "http_status": 200
+    },
+    "mismatches": {
+      "appRoleAssignmentRequired": false,
+      "profile_alias": [
+        "otherB"
+      ],
+      "reply_bindings": [
+        "otherReply"
+      ],
+      "identifier_names": [
+        "otherIssuer"
+      ]
+    }
+  }
+}

@@ -1,0 +1,197 @@
+scope: Fusion Financials job roles, data assignments, application audit policies and Payments instrument protection.
+caveats:
+- ERP roles, ledger or business-unit data access, and Payments storage settings describe separate controls. No financial
+  transaction or instrument is sampled.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or process outside the authorized finance scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Functional and data security
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Scoped finance operations
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Application audit selection
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Financials audit trail
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Payments protection options
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Stored payment instruments
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Financials identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Financials change
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Instrument processing
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: Conflicting duties or excess data access
+    impact: A valid identity can hold authority beyond its approved finance role or business unit.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Missing change history
+    impact: Changes to an omitted object or attribute can escape the approved audit trail.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Incomplete instrument protection
+    impact: Data can remain outside the required encryption or tokenization coverage.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Job and duty roles package functional access. Separation of duties requires review of combinations and
+      inherited rights.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/financials/26d/facsf/other-financials-security-considerations.html
+      configuration: Record the complete set of assigned job-role aliases for one finance identity and independently
+        review conflicting inherited duties. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile an existing approval or reconciliation activity against the duties held when it occurred.
+      trigger: Weekly and after provisioning or duty-role changes.
+      failure: The job-role set differs from approval or reviewed inherited duties conflict.
+      unknown: Missing inherited roles or unresolved compensating controls leave separation of duties unknown. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-oracle-fusion-cloud-erp-1-1-finance-job-roles
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Financials binds the role and user to a data context. A single business unit assignment describes only
+      that grant.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/op-datasecurities-userroledataassignmentid-get.html
+      configuration: For one complete single-part Business unit assignment, retain a role alias and a unit alias from
+        the existing successful dataSecurities item. Exclude identifiers and financial records. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing authorized ledger or business-unit access evidence alongside every other assignment
+        for that user.
+      trigger: Weekly and after role or financial structure changes.
+      failure: The role or unit in the returned assignment differs from its approved pair.
+      unknown: A multipart context, unresolved role, or incomplete assignment cannot support this comparison. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-oracle-fusion-cloud-erp-1-2-business-unit-assignment
+  '1.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Fusion Applications auditing and product-specific object and attribute selections are both required for
+      coverage.
+    d3fend: []
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/applications-common/26d/facia/set-up-auditing-for-oracle-fusion-applications.html
+      configuration: Capture the application auditing switch and full set of audited attribute aliases for one selected
+        Financials business object. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Reconcile an existing approved change with a retained audit record for that object and attribute.
+      trigger: Weekly and after object or audit policy changes.
+      failure: Auditing state or the selected attribute set differs from the approved policy.
+      unknown: An unsupported object, omitted attributes or a missing change record leaves outcome evidence unknown.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-oracle-fusion-cloud-erp-1-3-financials-audit-selection
+  '1.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Payments distinguishes encryption, tokenization and display masking. A bank account setting does not determine
+      how historical cards were protected.
+    d3fend: []
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/applications-common/26b/faser/options-for-system-security.html
+      configuration: For an applicable release, retain only whether bank-account encryption is enabled in Manage System
+        Security Options. Do not collect wallet material or instrument data. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing job completion evidence for legacy data and separately review card tokenization
+        and key rotation where applicable.
+      trigger: Monthly and after Payments option or key-management changes.
+      failure: The bank-account encryption setting differs from approval.
+      unknown: Unknown release applicability, legacy conversion or card processing scope leaves effective protection
+        unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-oracle-fusion-cloud-erp-1-4-bank-encryption
+guide_gaps:
+- Missing dedicated coverage for the Payments subkey rotation policy. A bank-account encryption setting does not establish
+  rotation. https://docs.oracle.com/en/cloud/saas/applications-common/26b/faser/options-for-system-security.html

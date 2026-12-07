@@ -1,0 +1,413 @@
+{
+  "monitor-fivetran-1-3-onboarding-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "Account Reviewer"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fivetran User Details data for a reviewed JIT case"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "role": "Account Reviewer"
+          }
+        ]
+      },
+      "artifact": "Fivetran User Details data for a reviewed JIT case"
+    },
+    "at": [
+      "rows",
+      0,
+      "role"
+    ],
+    "fail": "Account Administrator"
+  },
+  "monitor-fivetran-2-1-account-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "Account Reviewer"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fivetran User Details data"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "role": "Account Reviewer"
+          }
+        ]
+      },
+      "artifact": "Fivetran User Details data"
+    },
+    "at": [
+      "rows",
+      0,
+      "role"
+    ],
+    "fail": "Account Administrator"
+  },
+  "monitor-fivetran-2-2-team-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "Account Reviewer"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fivetran Team Details data",
+      "scope": {
+        "team": "team-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "role": "Account Reviewer"
+          }
+        ]
+      },
+      "artifact": "Fivetran Team Details data",
+      "scope": {
+        "team": "team-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "role"
+    ],
+    "fail": "Account Administrator"
+  },
+  "monitor-fivetran-2-3-account-state": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": false
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fivetran User Details data"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "active": false
+          }
+        ]
+      },
+      "artifact": "Fivetran User Details data"
+    },
+    "at": [
+      "rows",
+      0,
+      "active"
+    ],
+    "fail": true
+  },
+  "monitor-fivetran-3-1-connected-by": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "user-approved",
+        "scope_1": "scope-1"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fivetran Connection Details data"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "group_id": "scope-1",
+            "connected_by": "user-approved"
+          }
+        ]
+      },
+      "artifact": "Fivetran Connection Details data"
+    },
+    "at": [
+      "rows",
+      0,
+      "connected_by"
+    ],
+    "fail": "user-other"
+  },
+  "monitor-fivetran-3-2-network-method": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "PrivateLink"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fivetran Connection Details data"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "networking_method": "PrivateLink"
+          }
+        ]
+      },
+      "artifact": "Fivetran Connection Details data"
+    },
+    "at": [
+      "rows",
+      0,
+      "networking_method"
+    ],
+    "fail": "Directly"
+  },
+  "monitor-fivetran-3-3-destination-grant": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "Destination Reviewer"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fivetran User Group Membership Details for an approved user",
+      "scope": {
+        "destination": "destination-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "role": "Destination Reviewer"
+          }
+        ]
+      },
+      "artifact": "Fivetran User Group Membership Details for an approved user",
+      "scope": {
+        "destination": "destination-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "role"
+    ],
+    "fail": "Destination Administrator"
+  },
+  "monitor-fivetran-3-4-secret-provider": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "AWS_SECRET_MANAGER"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fivetran External Secrets Manager Details data"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "type": "AWS_SECRET_MANAGER"
+          }
+        ]
+      },
+      "artifact": "Fivetran External Secrets Manager Details data"
+    },
+    "at": [
+      "rows",
+      0,
+      "type"
+    ],
+    "fail": "GOOGLE_SECRET_MANAGER"
+  },
+  "monitor-fivetran-3-5-agent-group": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "group-approved"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fivetran Hybrid Deployment Agent Details data"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "group_id": "group-approved"
+          }
+        ]
+      },
+      "artifact": "Fivetran Hybrid Deployment Agent Details data"
+    },
+    "at": [
+      "rows",
+      0,
+      "group_id"
+    ],
+    "fail": "group-other"
+  },
+  "monitor-fivetran-4-1-log-enabled": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fivetran External Log Service Details data"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "enabled": true
+          }
+        ]
+      },
+      "artifact": "Fivetran External Log Service Details data"
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-fivetran-4-2-update-state": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "on_schedule"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fivetran Connection Details data"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "status": {
+              "update_state": "on_schedule"
+            }
+          }
+        ]
+      },
+      "artifact": "Fivetran Connection Details data"
+    },
+    "at": [
+      "rows",
+      0,
+      "status",
+      "update_state"
+    ],
+    "fail": "delayed"
+  },
+  "monitor-fivetran-4-3-column-hashed": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Fivetran column configuration for a named source table",
+      "scope": {
+        "connection": "connection-example",
+        "schema": "schema-example",
+        "table": "table-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "name_in_destination": "12345",
+            "hashed": true
+          }
+        ]
+      },
+      "artifact": "Fivetran column configuration for a named source table",
+      "scope": {
+        "connection": "connection-example",
+        "schema": "schema-example",
+        "table": "table-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "hashed"
+    ],
+    "fail": false
+  }
+}

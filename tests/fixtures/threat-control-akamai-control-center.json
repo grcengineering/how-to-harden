@@ -1,0 +1,119 @@
+{
+  "monitor-akamai-control-center-1-1-allowlist-state": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Account IAM IP allowlist status projection",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Account IAM IP allowlist status projection",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled": true
+      }
+    },
+    "mismatches": {
+      "enabled": false
+    }
+  },
+  "monitor-akamai-control-center-1-2-group-role-assignments": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API user details with group-role assignments",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "assignment_aliases": [
+          "assignment-a"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API user details with group-role assignments",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "assignment_aliases": [
+          "assignment-a"
+        ]
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "assignment_aliases": [
+        "assignment-a",
+        "assignment-b"
+      ]
+    }
+  },
+  "monitor-akamai-control-center-2-2-client-grants": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API client with API and group access included",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "api_grants": [
+          "api-grant-a"
+        ],
+        "group_grants": [
+          "group-a"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API client with API and group access included",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "api_grants": [
+          "api-grant-a"
+        ],
+        "group_grants": [
+          "group-a"
+        ]
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "api_grants": [
+        "api-grant-b"
+      ],
+      "group_grants": [
+        "group-b"
+      ]
+    }
+  }
+}

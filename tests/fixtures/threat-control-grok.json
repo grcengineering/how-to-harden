@@ -1,0 +1,209 @@
+{
+  "monitor-grok-1-1-associated-domains": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise organization\u2019s complete verified domain association list, normalized to case aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "associated_domains": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise organization\u2019s complete verified domain association list, normalized to case aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "associated_domains": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "associated_domains": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grok-1-2-role-teams": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One active SCIM role\u2019s assigned teams in the organization SCIM role editor",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "role_teams": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One active SCIM role\u2019s assigned teams in the organization SCIM role editor",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "role_teams": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "role_teams": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grok-1-3-billing-write-team-write": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One assigned role\u2019s Team Read-Write and Billing Read-Write grants in team management",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "billing_write": false,
+        "team_write": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One assigned role\u2019s Team Read-Write and Billing Read-Write grants in team management",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "billing_write": false,
+        "team_write": true
+      }
+    },
+    "mismatches": {
+      "billing_write": true,
+      "team_write": false
+    }
+  },
+  "monitor-grok-2-2-improve-model": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The X account\u2019s Grok data-sharing preference for training and fine-tuning",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "improve_model": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The X account\u2019s Grok data-sharing preference for training and fine-tuning",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "improve_model": false
+      }
+    },
+    "mismatches": {
+      "improve_model": true
+    }
+  },
+  "monitor-grok-3-1-provisioned-connectors": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete team connector catalog visible to the team administrator",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "provisioned_connectors": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete team connector catalog visible to the team administrator",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "provisioned_connectors": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "provisioned_connectors": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grok-3-2-member-write-opt-in": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One member\u2019s SharePoint connector write opt-in after admin configuration",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "member_write_opt_in": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One member\u2019s SharePoint connector write opt-in after admin configuration",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "member_write_opt_in": false
+      }
+    },
+    "mismatches": {
+      "member_write_opt_in": true
+    }
+  }
+}

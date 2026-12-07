@@ -6,9 +6,9 @@ slug: "anaplan"
 tier: "2"
 category: "HR/Finance"
 description: "Restrict Anaplan authentication origins and model grants and preserve audit evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -57,6 +57,10 @@ Source: [Anaplan documentation](https://help.anaplan.com/ip-allowlist-90adad3e-a
 
 **Automation:** No approved setter for the tenant allowlist was established; check the configured state in Administration.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="anaplan" section="1.1" %}
+
 #### Validation & Testing
 
 Test new sessions for each required supported login and connector from approved egress and separately test disallowed egress. The allowlist is for the default tenant and does not block visiting users; record those paths separately.
@@ -84,6 +88,10 @@ Under **Administration → Access Control → Roles**, review broad tenant assig
 Source: [Anaplan documentation](https://help.anaplan.com/control-user-access-within-models-8c495688-216e-49c4-aa56-a4b70487e5d7) (checked 2026-11-27).
 
 **Automation:** Anaplan Connect can run preconfigured integration actions. It is not a general-purpose tenant policy setter.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="anaplan" section="1.2" %}
 
 #### Validation & Testing
 
@@ -143,4 +151,5 @@ These relationships support the named control objectives. They are not certifica
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer controls and a read-only evidence pack; no live tenant validation. |

@@ -1,0 +1,159 @@
+{
+  "monitor-oracle-fusion-cloud-erp-1-1-finance-job-roles": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Fusion ERP Security Console assigned finance job roles",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "job_roles": [
+          "approvedA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Fusion ERP Security Console assigned finance job roles",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "job_roles": [
+          "approvedA"
+        ]
+      }
+    },
+    "mismatches": {
+      "job_roles": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-oracle-fusion-cloud-erp-1-2-business-unit-assignment": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Oracle Financials single-part Business unit dataSecurities item",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "role_alias": [
+          "approvedA"
+        ],
+        "unit_alias": [
+          "approvedA"
+        ]
+      },
+      "context_kind": "single-part-Business-unit"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Oracle Financials single-part Business unit dataSecurities item",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "role_alias": [
+          "approvedA"
+        ],
+        "unit_alias": [
+          "approvedA"
+        ]
+      },
+      "context_kind": "single-part-Business-unit",
+      "http_status": 200
+    },
+    "mismatches": {
+      "role_alias": [
+        "otherB"
+      ],
+      "unit_alias": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-oracle-fusion-cloud-erp-1-3-financials-audit-selection": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle Financials application audit level and selected object attributes",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "auditing": true,
+        "attributes": [
+          "approvedA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle Financials application audit level and selected object attributes",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "auditing": true,
+        "attributes": [
+          "approvedA"
+        ]
+      }
+    },
+    "mismatches": {
+      "auditing": false,
+      "attributes": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-oracle-fusion-cloud-erp-1-4-bank-encryption": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle Payments bank account encryption configuration",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle Payments bank account encryption configuration",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled": true
+      }
+    },
+    "mismatches": {
+      "enabled": false
+    }
+  }
+}

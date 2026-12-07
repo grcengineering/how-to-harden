@@ -1,0 +1,535 @@
+scope: Buildkite organization, teams, pipelines, clusters, self-hosted agents and Package Registries.
+caveats:
+- Rules and reporting depend on organization features. Pipeline records describe assignment, and independent agent or
+  provider evidence is required for execution and trust decisions.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or build outside its intended Buildkite scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: SSO, token and role assignment
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Organization administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Pipeline permissions and trusted source
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Pipeline definition and outputs
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Cluster, queue and agent trust
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Build execution environment
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Cluster policy or OIDC trust
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Secret and package access
+    kind: asset
+    zone: Product
+  boundary-5:
+    label: Attestation, audit and response review
+    kind: boundary
+    zone: Control boundary
+  asset-5:
+    label: Release assurance record
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Proposed build definition
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Job assignment
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Workload credential request
+    kind: entry
+    zone: Control boundary
+  entry-5:
+    label: Build artifact or organization change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  cross-5:
+  - actor
+  - entry-5
+  reach-5:
+  - boundary-5
+  - asset-5
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+  apply-5:
+  - entry-5
+  - boundary-5
+threats:
+  t1:
+    title: A cloud account retains unintended Buildkite authority
+    impact: Organization settings or team assignments could change without approval.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A change outside the approved pipeline boundary influences a release
+    impact: An unauthorized revision or build may affect release artifacts.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A job runs on infrastructure with unintended trust
+    impact: One workload may gain access to resources intended for another.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: A workload identity receives authority beyond its purpose
+    impact: Secrets or package operations may be available to an unauthorized workload.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+  t5:
+    title: A release or fleet change cannot be attributed
+    impact: Operators may rely on an unverified artifact or miss a containment gap.
+    target: asset-5
+    path:
+    - cross-5
+    - apply-5
+    - reach-5
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Organization SAML settings connect sign-in to the approved identity provider.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/apis/rest-api/organizations/members
+      configuration: 'Organization owner reviews SSO provider assignment, required mode and emergency exceptions. Vendor
+        configuration reference: https://buildkite.com/docs/platform/sso/custom-saml Offline input: Organization members
+        GET / one visible membership.'
+      functional: Reconcile a retained member sign-in with its IdP assertion decision.
+      trigger: On SSO, membership or token changes and monthly.
+      failure: A covered member signed in through an unapproved route.
+      unknown: Provider configuration omits enforcement and exceptions. The reviewer needs a complete, successful capture
+        with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-buildkite-1-1-member-sso-mode
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Buildkite can require two-factor enrollment for members.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://buildkite.com/docs/platform/team-management/enforce-2fa
+      configuration: Organization owner reviews organization 2FA requirement and exempt or federated identities.
+      functional: Reconcile a previous covered member login with the relevant factor decision.
+      trigger: On SSO, membership or token changes and monthly.
+      failure: A member outside approved exceptions retained access without the required factor.
+      unknown: An enabled requirement alone cannot establish the upstream factor used.
+      status: gap
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Teams group users and carry resource-specific access.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://buildkite.com/docs/platform/team-management/permissions
+      configuration: Organization owner reviews team roster, maintainer roles and associated pipeline grants.
+      functional: Compare an earlier team member's action with their approved duty.
+      trigger: On SSO, membership or token changes and monthly.
+      failure: Team membership yielded access beyond the approved resource.
+      unknown: One team roster omits overlapping grants.
+      status: gap
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A team's pipeline access level controls available operations.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://buildkite.com/docs/apis/rest-api/teams/pipelines
+      configuration: 'Pipeline owner reviews access_level on the selected team-to-pipeline association. Offline input:
+        Teams REST / selected team pipeline association.'
+      functional: Match an earlier pipeline change or build initiation to the actor's effective grant.
+      trigger: After pipeline, rule or template changes and weekly.
+      failure: The grant differs or an action exceeded approved team access.
+      unknown: One association omits other teams and administrative access. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-buildkite-2-2-team-pipeline-access
+  '2.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Organization administrators have broader authority than team managers.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://buildkite.com/docs/apis/rest-api/organizations/members
+      configuration: 'Organization owner reviews organization administrator roster and time-bound exception approvals.
+        Vendor configuration reference: https://buildkite.com/docs/platform/team-management/permissions Offline input:
+        Organization members GET / one membership.'
+      functional: Review a previous privileged change against the named administrator's duty.
+      trigger: On SSO, membership or token changes and monthly.
+      failure: An unapproved administrator or privileged action is present.
+      unknown: A team-level administrator list does not cover the organization. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-buildkite-2-3-organization-role
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Separate handling of fork-origin changes and trusted build definitions limits what unreviewed input can affect.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/apis/rest-api/pipelines
+      configuration: 'Pipeline owner reviews fork build settings, trusted steps and destination queues. Vendor configuration
+        reference: https://buildkite.com/docs/platform/security/checklist Offline input: Pipeline GET / provider settings
+        for a supported repository provider.'
+      functional: Reconcile a past fork-origin build with the reviewed definition and assigned queue.
+      trigger: After pipeline, rule or template changes and weekly.
+      failure: Unreviewed input reached a privileged queue or deployment.
+      unknown: The pipeline source alone omits provider settings and agent controls. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-buildkite-2-4-provider-forks
+  '2.5':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The API Access Audit page exposes organization-related user token inventory.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/apis/managing-api-tokens
+      configuration: Organization owner reviews token owners, authorized scopes and rotation records using aliases.
+      functional: Trace a prior approved revocation to subsequent inventory and relevant access records.
+      trigger: On SSO, membership or token changes and monthly.
+      failure: A retired issuer or excessive token scope remains authorized.
+      unknown: Token inventory does not prove consumer-side custody.
+      status: gap
+  '2.6':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The inactive-user list is scoped to a selected period.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/platform/team-management/inactive-user-list
+      configuration: Organization owner reviews the review window and exception owners for inactive organization members.
+      functional: Reconcile a previously approved removal with effective membership after offboarding.
+      trigger: On SSO, membership or token changes and monthly.
+      failure: A confirmed dormant member retained access past its approved review date.
+      unknown: Absence of visible activity alone cannot establish employment status.
+      status: gap
+  '2.7':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Cluster rules specify which pipelines may trigger builds or access artifacts across boundaries.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://buildkite.com/docs/pipelines/security/clusters/rules
+      configuration: Pipeline owner reviews rule actions, source and target pipeline selectors in the deployed rule document.
+      functional: Match a historical cross-cluster operation to its effective allow rule.
+      trigger: After pipeline, rule or template changes and weekly.
+      failure: A recorded cross-cluster operation exceeded the approved source or target.
+      unknown: A rule in isolation omits overlapping rules and feature availability.
+      status: gap
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A cluster token authorizes registration of agents within its supported scope.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/agent/self-hosted/tokens
+      configuration: Agent platform owner reviews token ownership, cluster, queue restrictions and retirement metadata
+        without token values.
+      functional: Reconcile existing agent registration records to the issued token scope.
+      trigger: After fleet or queue changes and weekly.
+      failure: A retired token or unexpected registration is confirmed.
+      unknown: Token inventory alone cannot establish which hosts are trustworthy.
+      status: gap
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A pipeline's cluster_id identifies its assigned execution boundary.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/apis/rest-api/pipelines
+      configuration: 'Agent platform owner reviews cluster_id in a read-only pipeline record and queue membership for
+        the selected organization. Offline input: Pipelines REST / pipeline cluster assignment.'
+      functional: Compare an existing job's actual queue and agent cluster with the pipeline assignment.
+      trigger: After fleet or queue changes and weekly.
+      failure: The pipeline cluster differs or a sensitive job reached an unapproved agent.
+      unknown: A pipeline assignment does not establish runtime host isolation. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-buildkite-3-2-pipeline-cluster
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Self-hosted agent hosts and job environments are separate from the hosted control plane.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/platform/security/checklist
+      configuration: Agent platform owner reviews agent service permissions, workload isolation and host lifecycle records.
+      functional: Reconcile a completed job with its host allocation and cleanup evidence.
+      trigger: After fleet or queue changes and weekly.
+      failure: A protected workload ran on an unauthorized or uncleared host.
+      unknown: A cluster label cannot establish the underlying host state.
+      status: gap
+  '3.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Signed pipelines require verification by agents configured to enforce the applicable signing policy.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/agent/self-hosted/security/signed-pipelines
+      configuration: Pipeline owner reviews verification configuration, accepted signer references and failure behavior.
+      functional: Review a retained agent verification disposition for a specific signed revision.
+      trigger: After pipeline, rule or template changes and weekly.
+      failure: A covered build proceeded without its required verification.
+      unknown: Signature presence alone does not establish verification or signer authorization.
+      status: gap
+  '3.5':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Buildkite Secrets ties secret access to the relevant cluster and policies.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/pipelines/security/secrets/buildkite-secrets
+      configuration: Workload identity owner reviews secret metadata, allowed pipelines and workload conditions without
+        values.
+      functional: Match a prior secret access record to its approved workload and job scope.
+      trigger: On trust or secret changes and weekly.
+      failure: A secret was available to an unauthorized pipeline.
+      unknown: A secret name cannot establish delivery or subsequent handling.
+      status: gap
+  '3.6':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: OIDC federation binds a Buildkite job's claims to an external cloud role.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/pipelines/security/oidc/aws
+      configuration: Workload identity owner reviews issuer, audience, subject restrictions and approved external role.
+      functional: Reconcile an existing cloud federation decision with the originating Buildkite job.
+      trigger: On trust or secret changes and weekly.
+      failure: An issued role session exceeded approved pipeline scope.
+      unknown: An available OIDC token does not prove cloud-side trust restrictions.
+      status: gap
+  '3.7':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Cluster maintainers can manage designated cluster resources without broad organization administration.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://buildkite.com/docs/pipelines/security/clusters/manage
+      configuration: Agent platform owner reviews maintainer assignments and fallback organization-level grants.
+      functional: Trace an earlier cluster administrative change to the actor's effective assignment.
+      trigger: After fleet or queue changes and weekly.
+      failure: A maintainer could administer an unapproved cluster.
+      unknown: An organization-admin account obscures delegation boundaries.
+      status: gap
+  '3.8':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Published provenance binds an artifact to a build and builder identity.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/package-registries/security/slsa-provenance
+      configuration: Release assurance owner reviews required provenance policy, artifact digest and trusted builder
+        references.
+      functional: Compare a previously verified attestation's subject and builder with the release inventory.
+      trigger: After publication or incident and weekly.
+      failure: An approved release lacks provenance for its exact digest.
+      unknown: A provenance tab or uploaded statement alone does not establish authenticity.
+      status: gap
+  '3.9':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Checkout override mode determines whether job-supplied settings can replace the agent's checkout choices.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/agent/self-hosted/configure
+      configuration: 'Agent platform owner reviews effective checkout-override-mode in the self-hosted agent configuration
+        and competing startup flags. Offline input: Agent configuration / effective checkout setting.'
+      functional: Compare a prior checkout's recorded source revision and agent policy with the approved workspace.
+      trigger: After fleet or queue changes and weekly.
+      failure: The effective mode differs or checkout used an unauthorized revision.
+      unknown: A configuration file alone omits startup and environment overrides. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-buildkite-3-9-checkout-mode
+  '3.10':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Assigned pipeline templates centrally govern the steps available to a pipeline.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/pipelines/governance/templates
+      configuration: Pipeline owner reviews template assignment, approved version and permitted pipeline overrides.
+      functional: Reconcile an existing expanded build definition with the assigned template revision.
+      trigger: After pipeline, rule or template changes and weekly.
+      failure: An executed definition diverged from the approved template.
+      unknown: Template existence alone does not establish assignment.
+      status: gap
+  '3.11':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: A registry OIDC policy limits accepted issuer and claim combinations.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://buildkite.com/docs/package-registries/security/oidc
+      configuration: Workload identity owner reviews registry trust statement, issuer, audience and pipeline subject
+        conditions.
+      functional: Compare a previous registry authorization decision with the issuing workload.
+      trigger: On trust or secret changes and weekly.
+      failure: A registry accepted an unintended workload or operation.
+      unknown: An outbound cloud-role policy does not establish inbound registry trust.
+      status: gap
+  '4.1':
+    at:
+    - boundary-5
+    coverage:
+      t5: detects
+    basis: The audit log records supported organization changes within the plan's coverage.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/platform/audit-log
+      configuration: Release assurance owner reviews log access, eligible change classes, interval and retention.
+      functional: Match an identified privileged change to a retained audit entry and review.
+      trigger: After publication or incident and weekly.
+      failure: A known eligible change was missing after the collection window.
+      unknown: One entry cannot establish coverage of all agent host actions.
+      status: gap
+  '4.2':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Fleet containment depends on limiting dispatch and retiring affected identities.
+    d3fend: []
+    monitoring:
+      source: https://buildkite.com/docs/platform/security/incident-response
+      configuration: Release assurance owner reviews queue pause ownership, agent token retirement and secret replacement
+        records.
+      functional: Reconcile an existing incident or rehearsal timeline with job dispatch and agent inventory.
+      trigger: After publication or incident and weekly.
+      failure: A queue or agent continued accepting work outside its containment decision.
+      unknown: A runbook alone does not establish successful containment.
+      status: gap
+guide_gaps:
+- Organization-wide default and maximum command step timeouts have no dedicated numbered control. https://buildkite.com/docs/pipelines/configure/build-timeouts

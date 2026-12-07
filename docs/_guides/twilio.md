@@ -6,9 +6,9 @@ slug: "twilio"
 tier: "2"
 category: "Marketing"
 description: "Cloud communications platform hardening for Twilio including SSO configuration, account security, and API key management"
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -209,6 +209,10 @@ Use subaccounts for isolation.
 1. Grant minimum permissions
 2. Use separate credentials
 3. Monitor subaccount activity
+
+#### Code Implementation
+
+{% include pack-code.html vendor="twilio" section="2.2" %}
 
 ---
 
@@ -501,6 +505,10 @@ Enable HTTP Basic Authentication on media stored with Twilio, so recorded calls,
 2. Confirm that an unauthenticated request for a known media URL is now rejected — this is the test that proves the control is live
 3. Review whether you need to retain the media at all: media you have deleted cannot be retrieved by anyone
 
+#### Code Implementation
+
+{% include pack-code.html vendor="twilio" section="3.5" %}
+
 ---
 
 ## 4. Fraud & Abuse Controls
@@ -632,6 +640,10 @@ Where your Twilio Edition provides it, use Bulk Export Automation to move messag
 2. Build alerting on the anomalies that matter for a communications platform: unusual outbound volume, unexpected destination countries, and spend spikes
 3. Confirm the export is still running on its schedule as part of periodic review — a silently failed export is indistinguishable from a quiet month until you need the data
 
+#### Code Implementation
+
+{% include pack-code.html vendor="twilio" section="5.2" %}
+
 ---
 
 ## 6. Compliance Quick Reference
@@ -697,6 +709,7 @@ Where your Twilio Edition provides it, use Bulk Export Automation to move messag
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 2.2, 3.5, 5.2. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Add first Code Packs: 3.1 API key lifecycle via first-party Twilio CLI (`twilio api:iam:v1:keys` list/create restricted with policy/update/remove, verified against the Keys v1 resource reference), 3.2 webhook signature validation via the Node.js helper library (`validateRequest` + `validateRequestWithBody` with bodySHA256, verified against the webhook security docs), 4.1 voice geographic permissions audit and subaccount inheritance enforcement via the Voice v1 REST API (DialingPermissions Countries high-risk filters + Settings `DialingPermissionsInheritance`, verified against both resource references). All commands/endpoints fetch-verified this session; pack yml keys pending central sync | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency and scope pass against Twilio IAM/Voice/Usage docs. The guide was materially under-scoped for a CPaaS — it covered Console identity and API keys but not the organization tier, toll fraud, or audit retention, which are the surfaces that actually carry loss for a communications platform. Corrections: SSO is available on all Twilio Editions (not Enterprise-only), configured at Admin Center > Users, enforced by verified email domain, with no JIT provisioning and SCIM for lifecycle (1.1); least privilege means Restricted API keys, not Standard, at Settings > Account settings > API keys & auth tokens (3.1); the legacy fixed role list is replaced by RBAC at Account settings > User management > User access with org-to-subaccount scope cascade (2.1). Added: Twilio Organizations governance (2.4), Public Key Client Validation (3.3), OAuth Apps (3.4), stored-media authentication (3.5), Fraud & Abuse Controls section with voice dialing geographic permissions and IRSF high-risk ranges (4.1), Monitoring & Audit section with Advanced Audit Insights 30-to-400-day retention and Bulk Export Automation (5.1, 5.2). Expanded 3.2 with certificate non-pinning, SSL certificate validation, JSON bodySHA256 signature validation, and the Static Proxy edition gate. Replaced the dead /docs/iam/sso link, removed five trust-center and marketing references, and renumbered Compliance Quick Reference to section 6 to make room; no control was renumbered. Tier 2 (CIS/DISA/CISA SCuBA) confirmed zero applicable baselines for Twilio; Tier 3/4 sourcing blocked, so the three Appendix A incident entries carry over unverified | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO and API security | Claude Code (Opus 4.5) |

@@ -1,0 +1,282 @@
+{
+  "monitor-oh-my-pi-1-1-version": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The installed omp package version for the approved @oh-my-pi/pi-coding-agent identity",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "version": "18.20.2"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The installed omp package version for the approved @oh-my-pi/pi-coding-agent identity",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "version": "18.20.2"
+      },
+      "package_identity": "@oh-my-pi/pi-coding-agent"
+    },
+    "mismatches": {
+      "version": "18.20.1"
+    }
+  },
+  "monitor-oh-my-pi-1-2-last-overlay-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The final explicit config overlay in the approved omp launcher, with its artifact revision aliased",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "last_overlay_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The final explicit config overlay in the approved omp launcher, with its artifact revision aliased",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "last_overlay_alias": [
+          "scopeA"
+        ]
+      },
+      "overlay_order_resolved": true,
+      "protected_overlay": true
+    },
+    "mismatches": {
+      "last_overlay_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-oh-my-pi-2-2-browser-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit browser tool's resolved approval policy in the restrictive omp profile",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "browser_policy": "deny"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit browser tool's resolved approval policy in the restrictive omp profile",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "browser_policy": "deny"
+      },
+      "config_view": "effective-for-reviewed-cwd"
+    },
+    "mismatches": {
+      "browser_policy": "prompt"
+    }
+  },
+  "monitor-oh-my-pi-3-1-enabled-discovery-sources-disabled-providers": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit enabledProviders and disabledProviders lists, projected with separate identity namespaces",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled_discovery_sources": [
+          "scopeA"
+        ],
+        "disabled_providers": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit enabledProviders and disabledProviders lists, projected with separate identity namespaces",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled_discovery_sources": [
+          "scopeA"
+        ],
+        "disabled_providers": [
+          "scopeA"
+        ]
+      },
+      "config_view": "effective-for-reviewed-cwd"
+    },
+    "mismatches": {
+      "enabled_discovery_sources": [
+        "scopeB"
+      ],
+      "disabled_providers": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-oh-my-pi-3-2-project-mcp-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective mcp.enableProjectConfig value for the approved omp profile",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "project_mcp_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective mcp.enableProjectConfig value for the approved omp profile",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "project_mcp_enabled": false
+      },
+      "config_view": "effective-for-reviewed-cwd"
+    },
+    "mismatches": {
+      "project_mcp_enabled": true
+    }
+  },
+  "monitor-oh-my-pi-4-1-approval-mode-shell-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved tools.approvalMode and explicit bash tool decision for the running profile",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "approval_mode": "always-ask-cached",
+        "shell_policy": "deny"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved tools.approvalMode and explicit bash tool decision for the running profile",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "approval_mode": "always-ask-cached",
+        "shell_policy": "deny"
+      },
+      "config_view": "effective-for-reviewed-cwd"
+    },
+    "mismatches": {
+      "approval_mode": "always-ask",
+      "shell_policy": "prompt"
+    }
+  },
+  "monitor-oh-my-pi-4-2-obfuscation-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The secrets.enabled setting for the approved OhMyPi profile",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "obfuscation_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The secrets.enabled setting for the approved OhMyPi profile",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "obfuscation_enabled": true
+      }
+    },
+    "mismatches": {
+      "obfuscation_enabled": false
+    }
+  },
+  "monitor-oh-my-pi-5-1-effective-project-mcp": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved boolean for mcp.enableProjectConfig from the retained typed settings view for the reviewed cwd and profile",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "effective_project_mcp": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved boolean for mcp.enableProjectConfig from the retained typed settings view for the reviewed cwd and profile",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "effective_project_mcp": false
+      },
+      "config_view": "effective-for-reviewed-cwd"
+    },
+    "mismatches": {
+      "effective_project_mcp": true
+    }
+  }
+}

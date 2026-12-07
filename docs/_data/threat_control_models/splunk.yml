@@ -1,0 +1,325 @@
+scope: Splunk Cloud Platform authentication, search authorization, protected transport and auditing.
+caveats:
+- Cloud subscription, stack, region and entitlements determine which settings a customer can inspect.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: User, automation or data path outside the intended scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Federation and token policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Cloud stack session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Capabilities, indexes and field restrictions
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Search results
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Transport and storage protection
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Cloud data boundary
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Stack audit index
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Access review
+    kind: asset
+    zone: Product
+  entry-1:
+    label: User or token
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Search role
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Stack connection
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Cloud administrative change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: Account access exceeds its intended lifetime
+    impact: A user or automation retains access beyond the authorized method or duration.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Search authority exposes excess data
+    impact: A role can see fields or indexes outside the approved search boundary.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A data path lacks required protection
+    impact: An unapproved route or storage configuration loses a required protection.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: Administrative changes escape accountability
+    impact: Missing audit evidence reduces confidence in change review.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SAML authentication relies on IdP configuration and role mappings.
+    d3fend: []
+    monitoring:
+      source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.5.2605/use-saml-as-an-authentication-scheme-for-single-sign-on/configure-single-sign-on-with-saml
+      configuration: Stack identity owner retains the configured authentication scheme, IdP trust and role mapping.
+      functional: Reconcile previously retained federation coverage with approved role assignments and native account
+        exceptions.
+      trigger: After SAML changes and monthly.
+      failure: A required population has no federation coverage or receives an unapproved role.
+      unknown: Missing IdP-side trust, native precedence or role inheritance leaves enforcement unknown.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Native authentication takes precedence over external schemes for native identities.
+    d3fend: []
+    monitoring:
+      source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.2.2510/use-the-native-splunk-platform-authentication-scheme/set-up-native-splunk-authentication
+      configuration: Access owner records the approved native fallback population and recovery custody outside the
+        model.
+      functional: Review independent recovery evidence and reconcile the native population; do not initiate a recovery
+        session.
+      trigger: Quarterly and on custody changes.
+      failure: Unapproved native access persists or the fallback identity lacks accountable custody.
+      unknown: An inventory alone cannot establish successful recovery.
+      status: gap
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Token authentication and authority to manage tokens are separate from interactive SAML.
+    d3fend: []
+    monitoring:
+      source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.5.2605/authenticate-into-the-splunk-platform-with-tokens/set-up-authentication-with-tokens
+      configuration: Stack owner retains token authentication state, issuer capabilities and expiry of each selected
+        token. Project a finite expiry only from retained token metadata. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review revocation and expiry evidence for previously retired automation; omit token values.
+      trigger: Weekly, before expiry and after token issuance.
+      failure: A selected token expires later than approved or has no expiry despite the finite-lifetime requirement.
+      unknown: A missing expiry field is indistinguishable from an incomplete record without independent confirmation.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-splunk-1-3-token-expiry
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Roles can inherit capabilities as well as receive direct assignments.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.6/manage-splunk-platform-users-and-roles/create-and-manage-roles-with-splunk-web
+      configuration: Role owner compares a complete set of directly assigned capability names on one role with its
+        authorization. Record inherited roles separately. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile all inherited capabilities and additional user roles, including administrative roles.
+      trigger: Monthly and after role changes.
+      failure: The direct capability list differs from approval or inherited grants widen effective access.
+      unknown: Incomplete direct list or unresolved inheritance leaves effective access unknown. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-splunk-2-1-direct-capabilities
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Selected and default indexes serve different purposes; indexes can be inherited and wildcard grants can
+      expand.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.6/manage-splunk-platform-users-and-roles/create-and-manage-roles-with-splunk-web
+      configuration: Role owner projects selected and default selections for one identified literal index from the
+        role editor. Retain wildcard/inherited context separately. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile the effective set across additional roles, wildcard expansion and newly created indexes.
+      trigger: After role or index creation and monthly.
+      failure: The selected index grant differs from approval or an effective wildcard exposes extra indexes.
+      unknown: A single literal row cannot establish all searchable indexes. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-splunk-2-2-index-selection
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The Restrictions tab can narrow searches for a role. Additional roles and search capabilities can change
+      effective scope.
+    d3fend: []
+    monitoring:
+      source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.6/manage-splunk-platform-users-and-roles/create-and-manage-roles-with-splunk-web
+      configuration: Role owner retains the approved search restriction, role inheritance and approved index scope
+        without ingesting search expressions.
+      functional: Compare prior approved access-review evidence for all role combinations and intended restriction
+        coverage.
+      trigger: After search restrictions or role memberships change and monthly.
+      failure: A required restriction is absent or an effective role combination exposes unapproved scope.
+      unknown: Expression equivalence and multi-role behavior are unknown from a presence flag alone.
+      status: gap
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Service details distinguish subscriptions and their encryption and key-management terms.
+    d3fend: []
+    monitoring:
+      source: https://help.splunk.com/en/splunk-cloud-platform/get-started/service-terms-and-policies/10.6/information-about-the-service/splunk-cloud-platform-service-details
+      configuration: Platform owner retains stack-specific service terms, applicable at-rest key-management mode and
+        transport requirements for approved paths.
+      functional: Review current service attestation and separate client transport assurance covering each path.
+      trigger: Quarterly and at renewal or key-mode changes.
+      failure: The contracted encryption mode or required transport protection is absent for an in-scope path.
+      unknown: A generic service description cannot attest a specific stack, path or key rotation.
+      status: gap
+  '3.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Field filters redact search-time values. Indexed source data and exempt roles remain separate boundaries.
+    d3fend: []
+    monitoring:
+      source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.5.2605/use-field-filters-to-protect-sensitive-data/protect-pii-phi-and-other-sensitive-data-with-field-filters
+      configuration: Data owner records filter action, field scope and role exemptions, projecting only the approved
+        action class for one filter. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Review independent result-policy assurance for each role class and protected field without examining
+        values.
+      trigger: After field-filter or role changes and monthly.
+      failure: The selected action differs or an unapproved role is exempt.
+      unknown: A matching action alone cannot establish field extraction, result coverage or source protection. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-splunk-3-3-field-action
+  '3.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Private connectivity depends on stack enablement and customer endpoint and DNS configuration.
+    d3fend: []
+    monitoring:
+      source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.6/private-connectivity/about-private-connectivity
+      configuration: Network owner retains stack, provider, region, endpoint acceptance and routing approvals. Omit
+        endpoint addresses and identifiers.
+      functional: Reconcile authorized path assurance separately for ingest and search, including any permitted public
+        routes.
+      trigger: After network or DNS changes and quarterly.
+      failure: A required private path is missing or a prohibited public route remains in approved routing records.
+      unknown: An accepted endpoint alone cannot establish client routing or absence of public access.
+      status: gap
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: The audit index records supported configuration changes and capability checks.
+    d3fend: []
+    monitoring:
+      source: https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.7/audit-activity-in-the-splunk-platform/auditing-activities-in-a-splunk-platform-instance
+      configuration: Stack audit owner identifies approved change class, closed window, visibility and expected change
+        count. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile an independently supplied expected count with a complete aggregate from _audit for the
+        same stack, class and window. No search text or raw events.
+      trigger: Weekly and after administrative changes.
+      failure: A settled complete window differs from the change ledger count.
+      unknown: No independent baseline, inaccessible index, incomplete interval or uncertain event multiplicity is
+        inconclusive. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-splunk-4-1-audit-window-count
+guide_gaps:
+- Egress private connectivity has a separate outbound boundary from the inbound stack endpoints in 3.4. Review the
+  eligible stack and permitted outbound integrations separately. https://help.splunk.com/en/splunk-cloud-platform/administer/manage-users-and-security/10.8/private-connectivity/about-egress-private-connectivity

@@ -1,0 +1,195 @@
+scope: Expiration Reminder user roles and owned records, native authentication, personal API keys and account audit
+  evidence.
+caveats:
+- Contacts can receive notifications without a login. Owned items, account roles and the identity provider each have
+  a distinct administrator. Nothing in the fixture contains a contact, item description or key.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Account user or integration outside its approved duties
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Account role and record ownership
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Expiration records
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Key ownership and revocation
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Account integration access
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Account audit log
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Security review evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: User authentication
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Personal API key
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Administrative record change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: An account reaches records outside its assigned responsibility
+    impact: Broad assignments or a weak sign-in route can expose records to an unintended account.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An obsolete integration retains account access
+    impact: A personal key may continue to authorize access after the intended integration ends.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1550.001
+  t3:
+    title: A known change is missing from the reviewed audit period
+    impact: An incomplete event view can prevent the owner from detecting an unexpected change.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: An ownership-dependent role uses the item owner assignment to restrict record access.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.expirationreminder.com/managing-permissions
+      configuration: From the Owner field on one selected expiration item, with owners resolved to local aliases,
+        retain only record_owners. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review broad account roles and separately reconcile contact ownership and existing staff membership.
+      trigger: Review on onboarding, role or authentication changes and monthly.
+      failure: The complete observation differs from the approved record_owners for this subject.
+      unknown: An item owner list alone cannot establish effective permissions for all roles. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-expiration-reminder-1-1-record-owners
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Requiring a second verification step protects the native sign-in route.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://help.expirationreminder.com/two-factor-authentication
+      configuration: From the two-factor option under Customize Features for an account confirmed to use native sign-in,
+        retain only native_2fa. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: The identity owner reviews SSO MFA, provisioning and recovery separately.
+      trigger: Review on onboarding, role or authentication changes and monthly.
+      failure: The complete observation differs from the approved native_2fa for this subject.
+      unknown: A federated account or unknown authentication route is inapplicable to this capture. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-expiration-reminder-1-2-native-2fa
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Reconciliation identifies keys that should no longer remain authorized.
+    d3fend: []
+    monitoring:
+      source: https://help.expirationreminder.com/api-and-expiration-reminder
+      configuration: From the complete Manage API Keys inventory for one owner, projecting distinct key labels to
+        case-local aliases without retaining tokens, retain only key_labels. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Check replacement approval and revocation history independently before crediting rotation.
+      trigger: Review on integration or owner changes and quarterly.
+      failure: The complete observation differs from the approved key_labels for this subject.
+      unknown: Duplicate or renamed labels without a stable mapping and keys owned by other users leave rotation unknown.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-expiration-reminder-2-1-key-labels
+  '2.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Comparing event counts to known approved changes can expose missing audit evidence.
+    d3fend: []
+    monitoring:
+      source: https://help.expirationreminder.com/audit-log
+      configuration: From a complete Audit Log review for a closed window and agreed event type with all relevant
+        users included, retain only count. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: The reviewer reconciles individual changes inside the evidence case and separately reviews API event
+        coverage.
+      trigger: Review weekly and after changes to audit access or export scope.
+      failure: The complete observation differs from the approved count for this subject.
+      unknown: Filtered, partial or empty evidence without an independent expectation cannot establish delivery or
+        complete account history. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-expiration-reminder-2-2-audit-window-count
+guide_gaps:
+- The vendor documents a separate admin-only Advanced Reporting audit report on qualifying plans. Entitlement and
+  distribution of that more detailed report are outside the numbered audit-log review. https://help.expirationreminder.com/audit-log

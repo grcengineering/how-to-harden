@@ -1,0 +1,392 @@
+scope: Fivetran account identity, delegated data movement, connection configuration and sync evidence.
+caveats:
+- Account eligibility and connector-specific fields vary. Team, user, destination-group and connection IDs are distinct.
+  The evidence owner must identify the account, role, connection and applicable schema before minimizing any response.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside the approved integration team
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Federation and session policies
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Account console
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Account and destination roles
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Pipeline administration
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Credential and transport boundaries
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Replicated data
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Replication and audit controls
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Destination history
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Dashboard login
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: User or team assignment
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Connection or agent
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Sync or schema change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: An unintended login route remains available
+    impact: Alternate authentication or a persistent session exposes the administrative console.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An assignment outlasts its authorized purpose
+    impact: Overbroad or stale membership permits changes to integrations.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A pipeline uses an unapproved identity or route
+    impact: An unintended operator, agent or network path can access replicated data.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: A pipeline diverges from its approved operation
+    impact: A failed sync, unexpected column or missing log can conceal data loss or excess collection.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SAML can place dashboard access under the assigned identity provider.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings/sso
+      configuration: The identity owner records IdP metadata, signing configuration and covered users.
+      functional: Reconcile an existing Fivetran login with an IdP assertion.
+      trigger: At certificate or IdP changes.
+      failure: A covered session used an unauthorized identity provider.
+      unknown: The reviewed SSO settings do not provide typed effective enforcement for all users.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Closing alternate login methods reduces paths around federation.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings/troubleshooting/users-bypass-sso
+      configuration: The account owner records SAML, password and Google login options and approved exceptions.
+      functional: Review retained sign-in evidence for an account subject to SSO-only policy.
+      trigger: On login-policy changes and quarterly.
+      failure: A covered user logs in using a disallowed method.
+      unknown: An SSO connection alone cannot establish that other methods are closed.
+      status: gap
+  '1.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An approved initial role limits the authority available to a newly provisioned user.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://github.com/fivetran/go-fivetran/blob/main/users/common_types.go
+      configuration: 'The account owner binds the named new user to a trusted JIT onboarding case and its independently
+        approved starting role. Vendor configuration reference: https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings/sso'
+      functional: Match the account creation and first login to the IdP assignment.
+      trigger: On JIT onboarding and default-role edits.
+      failure: The new user holds a different starting role from approval.
+      unknown: A user read without the JIT case cannot establish the source or default for future users.
+      status: pack
+      technique: monitor-fivetran-1-3-onboarding-role
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Idle session limits shorten the period of unattended dashboard access.
+    d3fend: []
+    monitoring:
+      source: https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings
+      configuration: The account owner captures the timeout for the eligible account and the date of enforcement.
+      functional: Compare existing qualifying idle sessions to their logout times.
+      trigger: After session-policy changes and quarterly.
+      failure: A session exceeds the approved idle threshold.
+      unknown: No typed timeout readback for this account was verified. Last login does not establish expiration.
+      status: gap
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An account role constrains access to Fivetran administration.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://github.com/fivetran/go-fivetran/blob/main/users/common_types.go
+      configuration: The access owner reconciles the named user’s role with approved duties.
+      functional: Review an existing account action against the permissions behind that role.
+      trigger: At role changes and monthly.
+      failure: The recorded account role differs from the approved role.
+      unknown: Destination and connection grants may add rights.
+      status: pack
+      technique: monitor-fivetran-2-1-account-role
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Team roles can distribute permissions beyond individual assignments.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://github.com/fivetran/go-fivetran/blob/main/teams/common_types.go
+      configuration: The team owner reconciles the named team’s assigned role with its delegated responsibilities.
+      functional: Review existing member actions together with membership and inherited assignments.
+      trigger: After team reorganizations and monthly.
+      failure: The team’s role differs from its approval.
+      unknown: A team role does not enumerate members or prove least privilege.
+      status: pack
+      technique: monitor-fivetran-2-2-team-role
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Deactivation reduces standing access after an IdP lifecycle decision.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://github.com/fivetran/go-fivetran/blob/main/users/common_types.go
+      configuration: 'The provisioning owner compares one account’s active flag to the IdP lifecycle record. Vendor configuration
+        reference: https://fivetran.com/docs/getting-started/fivetran-dashboard/account-settings/scim'
+      functional: Check the corresponding deprovisioning history and remaining sessions after departure.
+      trigger: At departures and daily during reconciliation.
+      failure: A retained user has a different active state than expected.
+      unknown: Missing user records are inconclusive. SCIM does not map IdP groups to Fivetran team roles.
+      status: pack
+      technique: monitor-fivetran-2-3-account-state
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Tracking connection ownership helps identify a credential tied to the wrong operator.
+    d3fend: []
+    monitoring:
+      source: https://github.com/fivetran/go-fivetran/blob/main/connections/common_types.go
+      configuration: The integration owner binds connection and destination group to approved connected_by metadata.
+        Omit credential material.
+      functional: Check the source system’s existing authentication and rotation records for the actual principal.
+      trigger: At owner changes or credential rotation.
+      failure: The captured connection identifies an unapproved connecting user.
+      unknown: The connecting user cannot establish source account privileges or current credential storage.
+      status: pack
+      technique: monitor-fivetran-3-1-connected-by
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A connection’s networking method identifies which transport boundary applies.
+    d3fend: []
+    monitoring:
+      source: https://github.com/fivetran/go-fivetran/blob/main/connections/common_types.go
+      configuration: The network owner compares the named connection’s networking method with the private or public route
+        decision.
+      functional: Review retained network or private-endpoint evidence for an actual sync.
+      trigger: On endpoint changes and quarterly.
+      failure: The recorded networking method differs from the approved route.
+      unknown: This readback omits source firewall rules and observed traffic.
+      status: pack
+      technique: monitor-fivetran-3-2-network-method
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Destination-group roles constrain who may administer a destination.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://github.com/fivetran/go-fivetran/blob/main/users/user_group_membership_details.go
+      configuration: The destination owner binds a user, destination group and assigned role to its approval.
+      functional: Correlate an existing destination configuration change with effective grants and warehouse audit history.
+      trigger: At destination grant changes and monthly.
+      failure: The selected destination-group role differs from the access register.
+      unknown: The group grant does not establish database account privilege, TLS or encryption at rest.
+      status: pack
+      technique: monitor-fivetran-3-3-destination-grant
+  '3.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: An external secret manager can centralize custody of connector secrets.
+    d3fend: []
+    monitoring:
+      source: https://fivetran.com/docs/developer-resources/rest-api/api-reference/external-secrets-managers/get-esm-details
+      configuration: The secrets owner reconciles the registered manager type with the approved provider for its instance
+        ID. Omit provider config.
+      functional: Review provider-side access and rotation evidence for the particular connector reference.
+      trigger: At secret reference changes and quarterly.
+      failure: The registered manager type differs from the approved provider.
+      unknown: A registered instance does not prove the connection uses it, provider permissions or rotation.
+      status: pack
+      technique: monitor-fivetran-3-4-secret-provider
+  '3.5':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Binding the agent to its intended group helps constrain where a hybrid deployment runs.
+    d3fend: []
+    monitoring:
+      source: https://github.com/fivetran/go-fivetran/blob/main/hybrid_deployment_agent/common_types.go
+      configuration: The platform owner compares the registered agent ID and group with the deployment inventory.
+      functional: Review recent agent use and host-side patch or isolation evidence.
+      trigger: At registration, reassignment and monthly.
+      failure: The agent belongs to an unapproved group.
+      unknown: Registration cannot prove host configuration or runtime health.
+      status: pack
+      technique: monitor-fivetran-3-5-agent-group
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: A configured external log service can deliver evidence outside Fivetran.
+    d3fend: []
+    monitoring:
+      source: https://github.com/fivetran/go-fivetran/blob/main/external_logging/common_types.go
+      configuration: The audit owner compares the known log service’s enabled flag with the export decision and confirms
+        plan entitlement.
+      functional: Reconcile an existing sync or admin event with its retained copy at the log destination.
+      trigger: After log configuration changes and weekly.
+      failure: The export is disabled contrary to approval.
+      unknown: Enablement does not establish delivery or complete event coverage.
+      status: pack
+      technique: monitor-fivetran-4-1-log-enabled
+  '4.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: A connection status snapshot can identify a sync that needs investigation.
+    d3fend: []
+    monitoring:
+      source: https://github.com/fivetran/go-fivetran/blob/main/connections/common_types.go
+      configuration: The pipeline owner records the expected update state for a known connection and review interval.
+      functional: Reconcile a captured status with run history and the latest expected destination data.
+      trigger: After schedule changes and each SLA review.
+      failure: The reported update state conflicts with the expected outcome.
+      unknown: A status snapshot alone omits row completeness and duration.
+      status: pack
+      technique: monitor-fivetran-4-2-update-state
+  '4.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Hashing a selected non-key column can reduce destination exposure.
+    d3fend: []
+    monitoring:
+      source: https://github.com/fivetran/go-fivetran/blob/main/connections/connection_schema_config_column.go
+      configuration: 'The data owner binds the connection, schema and table capture to a selected column and its approved
+        hashing requirement. Column configuration reference: https://fivetran.com/docs/developer-resources/rest-api/api-reference/connection-schema/connection-column-config'
+      functional: Inspect a retained destination validation for the same column without collecting sensitive values.
+      trigger: At schema changes and monthly.
+      failure: The selected column’s hashed flag differs from its classification.
+      unknown: A renamed column, missing flag or unconfirmed table scope is unknown. Existing replicated copies need
+        separate review.
+      status: pack
+      technique: monitor-fivetran-4-3-column-hashed
+guide_gaps:
+- The account API can identify the system key used by an integration. Inventory of account-level system keys is separate
+  from the guide’s connector credential controls. https://github.com/fivetran/go-fivetran/blob/main/account/account_info.go

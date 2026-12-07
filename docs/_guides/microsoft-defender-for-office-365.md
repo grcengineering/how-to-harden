@@ -9,9 +9,9 @@ product: "Microsoft Defender for Office 365"
 tier: "3"
 category: "Security"
 description: "Harden Microsoft Defender for Office 365 preset scope, mail protections and validation."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -105,6 +105,10 @@ Use supported Safe Links, Safe Attachments and relevant anti-phishing settings f
 
 **Automation:** The pack does not evaluate link protection or deliver test messages.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-defender-for-office-365" section="1.2" %}
+
 #### Validation & Testing
 
 Use a benign vendor-supported exercise and observe expected protection and notification. Review both individual policies and actual recipient scope.
@@ -163,5 +167,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Test alert handling and quarantine boundaries | AU-6, IR-4 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.2.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

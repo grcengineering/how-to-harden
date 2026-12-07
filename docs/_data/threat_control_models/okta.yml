@@ -1,0 +1,763 @@
+scope: Okta Identity Engine workforce organization. Device Access, Identity Governance, ISPM and Identity Threat Protection
+  require their own entitlements and enrollment.
+caveats:
+- FastPass enrollment alone does not establish Device-Bound SSO. Administrator recovery, delegated applications, existing
+  sessions and incident operations have separate owners.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Workforce identity or application beyond approved trust
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Authenticator and device policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Workforce session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Role, zone and session restrictions
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Administrative console
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: App grant and provisioning policy
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Downstream resource
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Detection and owner review
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Response and oversight record
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workforce credential or recovery request
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Administrative or network context
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Application or non-human identity
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Identity event or governance decision
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: An identity gains an unintended session
+    impact: A weak method, recovery decision or device exception can expose an application session.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Administration extends outside the approved context
+    impact: An excessive role or session exception can expose sensitive settings.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: An application retains unintended access
+    impact: Unreviewed service grants or a stale downstream assignment can extend reach.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: A security-relevant change passes without review
+    impact: Incomplete routing or an unresolved finding can delay containment.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A phishing-resistant app sign-in constraint narrows eligible authenticators.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://help.okta.com/oie/en-us/content/topics/identity-engine/authenticators/phishing-resistant-auth.htm
+      configuration: Review the phishing resistance requirement on one assigned app policy rule. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile rule priority, method enrollment and an actual scoped sign-in's assurance.
+      trigger: Review weekly and after a change affecting “Enforce Phishing-Resistant MFA (FIDO2/WebAuthn)”.
+      failure: FAIL when the scoped observation differs from the independent baseline for phishing resistant.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-okta-1-1-phishing-resistant
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Custom admin permissions apply within an assigned resource set.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.okta.com/oie/en-us/content/topics/security/custom-admin-role/about-role-permissions.htm
+      configuration: Complete permission aliases for one custom role version. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Confirm the administrator's resource sets, standard roles and group-derived assignments separately.
+      trigger: Review weekly and after a change affecting “Implement Admin Role Separation”.
+      failure: FAIL when the scoped observation differs from the independent baseline for permissions.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-okta-1-2-permissions
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Device-Bound SSO requires the supported Okta Device Access deployment and a qualifying registered device.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/oie/en-us/content/topics/oda/dbsso/oda-dbsso.htm
+      configuration: Review device-bound SSO deployment scope and matching app rule.
+      functional: Reconcile an existing device-bound session record. FastPass registration alone leaves binding unknown.
+      trigger: Review weekly and after a change affecting “Enable Hardware-Bound Session Tokens”.
+      failure: A deployment designated for device-bound SSO lacks the required supported device registration or matching
+        rule.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A group-assigned password policy constrains supported password authenticators.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/en-us/content/topics/security/policies/configure-password-policies.htm
+      configuration: Record the minimum length in the selected password policy. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Confirm the user's password source and winning group policy before inferring enforcement.
+      trigger: Review weekly and after a change affecting “Configure Password Policy”.
+      failure: FAIL when the scoped observation differs from the independent baseline for minimum length.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-okta-1-4-minimum-length
+  '1.5':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The password policy's lockout threshold bounds consecutive failures for the applicable source.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/en-us/Content/Topics/Security/policies/configure-password-policies.htm
+      configuration: Record the configured sign-in attempt threshold with lockout enabled. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review a prior lockout decision and unlock route independently; delegated source settings can differ.
+      trigger: Review weekly and after a change affecting “Configure Account Lockout”.
+      failure: FAIL when the scoped observation differs from the independent baseline for attempt limit.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-okta-1-5-attempt-limit
+  '1.6':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Workflows can identify inactive accounts and initiate lifecycle action under an approved schedule.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/wf/en-us/Content/Topics/Workflows/use-case-time-inactivity-user-management.htm
+      configuration: Review the inactivity window, exclusions, action and workflow ownership.
+      functional: Compare overdue approved offboarding cases with downstream account status. A policy alone does not
+        prove deactivation.
+      trigger: Review weekly and after a change affecting “Configure Account Lifecycle Management”.
+      failure: A due inactivity case retains an active account without an approved exception.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '1.7':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Smart Card authentication depends on IdP trust and an assigned authentication rule.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://help.okta.com/oie/en-us/Content/Topics/identity-engine/authenticators/smart-card-authenticator.htm
+      configuration: Review the certificate trust and user matching scope, retaining neither certificates nor identities.
+      functional: Reconcile an existing sign-in with the expected card method and mapped user population.
+      trigger: Review weekly and after a change affecting “Configure PIV/CAC Smart Card Authentication”.
+      failure: The configured trust or account-matching rule accepts a population outside the approved PIV/CAC deployment.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '1.8':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Okta Verify FIPS settings restrict supported authenticator configurations by platform.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/oie/en-us/Content/Topics/identity-engine/authenticators/configure-okta-verify-options.htm
+      configuration: Review the platform-specific FIPS selection, authenticator version and enrollment mode.
+      functional: Obtain independent attestation for covered devices; enabling a setting is insufficient for cryptographic
+        compliance.
+      trigger: Review weekly and after a change affecting “Configure FIPS-Compliant Authenticators”.
+      failure: A covered client can use a configuration outside the approved cryptographic policy.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '1.9':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A preset app policy and its catch-all rule affect apps that use that policy.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/okta_help.htm?id=ext-preset-auth-policies&type=oie
+      configuration: Review the app-to-policy assignment and lowest-priority rule for that app.
+      functional: Reconcile an existing sign-in's actual matching rule and factor requirement.
+      trigger: Review weekly and after a change affecting “Audit Default Authentication Policy”.
+      failure: The app inherits a catch-all rule weaker than its approved assurance requirement.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '1.10':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Self-service recovery can permit different authenticators from those used for primary access.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/oie/en-us/Content/Topics/identity-engine/authenticators/configure-sspr.htm
+      configuration: Complete aliases of authenticators allowed for recovery under one assigned policy. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review an existing recovery decision and any help desk override separately.
+      trigger: Review weekly and after a change affecting “Harden Self-Service Recovery”.
+      failure: FAIL when the scoped observation differs from the independent baseline for recovery methods.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-okta-1-10-recovery-methods
+  '1.11':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Security notification email options determine which documented events notify users.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/oie/en-us/Content/Topics/security/healthinsight/notifications-signon.htm
+      configuration: Record whether the new sign-on notification is enabled for the org. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile receipt for a known eligible event. This leaves other notification types and mailbox delivery
+        unresolved.
+      trigger: Review weekly and after a change affecting “Enable End-User Security Notifications”.
+      failure: FAIL when the scoped observation differs from the independent baseline for new sign on notification.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-okta-1-11-new-sign-on-notification
+  '1.12':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Device assurance conditions only contribute to decisions through assigned app sign-in rules.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/oie/en-us/content/topics/identity-engine/devices/device-assurance.htm
+      configuration: Review the platform-specific posture policy and references from active app policy rules.
+      functional: Reconcile device signals and the policy decision for a prior applicable authentication.
+      trigger: Review weekly and after a change affecting “Enforce Device Assurance Policies”.
+      failure: A protected app has no applicable rule requiring its approved platform-specific device policy.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '1.13':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A rule can require identity verification for supported account-management actions. Human visual verification
+      is a separate procedure.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/oie/en-us/Content/topics/identity-engine/policies/oamp-configure-identity-verification.htm
+      configuration: Review the licensed verification rule, action scope and independent help desk approval workflow.
+      functional: Review a minimized prior approval record; omit identity documents and images.
+      trigger: Review weekly and after a change affecting “Require Visual Identity Verification for Help Desk Account
+        Actions”.
+      failure: A reviewed account action lacks the identity verification required by its approval procedure.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An IP zone names networks referenced by sign-in policy.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/en-us/Content/topics/security/network/about-ip-zones.htm
+      configuration: Compare the redacted network membership of one static zone within its actual address category.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile proxy interpretation and references from the effective rule.
+      trigger: Review weekly and after a change affecting “Configure IP Zones and Network Policies”.
+      failure: FAIL when the scoped observation differs from the independent baseline for networks.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-okta-2-1-networks
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Admin access restrictions depend on admin settings and the applicable admin app policy.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/oie/en-us/content/Topics/security/administrator-settings.htm
+      configuration: Review allowed zone references and exclusions for the Admin Console.
+      functional: Reconcile an existing Admin Console sign-in and the network context actually evaluated.
+      trigger: Review weekly and after a change affecting “Restrict Admin Console Access by IP”.
+      failure: A protected administrative route explicitly allows an unapproved network context.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Enhanced dynamic zones classify traffic using selected location and proxy conditions.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/en-us/Content/topics/security/network/about-enhanced-dynamic-zones.htm
+      configuration: Review the active zone's classifications and whether it is used for blocking.
+      functional: Check a historical zone evaluation; classification accuracy and nonmatching traffic remain separate.
+      trigger: Review weekly and after a change affecting “Configure Dynamic Network Zones and Anonymizer Blocking”.
+      failure: A required proxy category is omitted from the applicable active blocking configuration.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Org authorization server grants determine which Okta API scopes a client may request.
+    d3fend: []
+    monitoring:
+      source: https://developer.okta.com/docs/guides/implement-oauth-for-okta/
+      configuration: Review granted Okta API scope aliases for one registered client. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Verify actual user consent policy separately; an admin grant does not establish user-consent behavior.
+      trigger: Review weekly and after a change affecting “Implement OAuth App Consent Policies”.
+      failure: FAIL when the scoped observation differs from the independent baseline for granted scopes.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-okta-3-1-granted-scopes
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Provisioning actions available on a SCIM integration control downstream lifecycle operations.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/en-us/content/topics/apps/apps_app_integration_wizard_scim.htm
+      configuration: Review whether deactivation is selected for the applicable integration. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile one previously due removal with downstream state; omit connector credentials.
+      trigger: Review weekly and after a change affecting “Harden SCIM Provisioning Connectors”.
+      failure: FAIL when the scoped observation differs from the independent baseline for deactivation enabled.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-okta-3-2-deactivation-enabled
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: App-specific grant review identifies clients approved for Okta API scopes.
+    d3fend: []
+    monitoring:
+      source: https://developer.okta.com/docs/guides/implement-oauth-for-okta/
+      configuration: Reconcile approved client aliases against current scope grants and app ownership.
+      functional: Review grants from other issuers separately. This source does not establish a universal external
+        application allowlist.
+      trigger: Review weekly and after a change affecting “Implement OAuth Application Allowlisting”.
+      failure: A client holds an Okta API grant outside the approved application inventory.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '3.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Service app scope grants and role assignments jointly define administrative reach.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developer.okta.com/docs/guides/implement-oauth-for-okta-serviceapp/
+      configuration: Review role assignments for one service app separately from its OAuth scopes and signing key
+        ownership.
+      functional: Reconcile independently approved resources and current non-human owner.
+      trigger: Review weekly and after a change affecting “Govern Non-Human Identities (NHI)”.
+      failure: An administrative service app retains a role or resource set beyond its mandate.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '3.5':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Cross App Access binds a requesting app and resource through approved managed connections.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/OIE/en-us/content/topics/ai-agents/ai-agent-mcp-server-xaa.htm
+      configuration: Review the requesting app, MCP resource and granted scope set for the eligible integration.
+      functional: Reconcile consent and prior resource authorization independently. This describes a trust boundary
+        without classifying it as an ATLAS technique.
+      trigger: Review weekly and after a change affecting “Authorize AI Agents and MCP Servers with Cross App Access
+        (XAA)”.
+      failure: An active requesting-app/resource connection has an unapproved scope.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '4.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Global session rules set session lifetime separately from app-specific reauthentication.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/OIE/en-us/content/topics/identity-engine/policies/osop-evaluation.htm
+      configuration: Review the assigned global rule's idle interval and maximum lifetime.
+      functional: Confirm the winning rule and historical session expiry without collecting a cookie.
+      trigger: Review weekly and after a change affecting “Configure Session Timeouts”.
+      failure: The applicable global session rule permits a longer idle or absolute interval than approved.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '4.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Persistent cookie settings modify the lifetime of browser sign-in state.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/oie/en-us/Content/Topics/identity-engine/policies/add-okta-sign-on-policy-rule.htm
+      configuration: Record the persistent cookie setting on the assigned global session rule. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile client behavior and downstream app sessions independently.
+      trigger: Review weekly and after a change affecting “Disable Session Persistence”.
+      failure: FAIL when the scoped observation differs from the independent baseline for persistent cookie.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-okta-4-2-persistent-cookie
+  '4.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Admin session protection evaluates supported changes in session context.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/oie/en-us/content/topics/itp/configure-session-protection.htm
+      configuration: Review the selected protection mode and the separate protected-action reauthentication policy.
+      functional: Reconcile independent session decisions for eligible administrative actions.
+      trigger: Review weekly and after a change affecting “Configure Admin Session Security”.
+      failure: The admin session rule omits a required protection or protected action.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: System Log exposes identity events within its retention and query boundaries.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/en-us/Content/Topics/Reports/syslog-filters.htm
+      configuration: Review source window, event class and collector coverage for the organization.
+      functional: Compare an independently known event interval with SIEM receipt; never retain raw event payloads.
+      trigger: Review weekly and after a change affecting “Enable Comprehensive System Logging”.
+      failure: A known covered action is absent from a complete receiver interval after the delivery deadline.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '5.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: ThreatInsight has distinct audit and blocking behavior.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/en-us/Content/Topics/Security/threat-insight/about-threatinsight.htm
+      configuration: Record whether the org is set to log and block suspicious traffic in ThreatInsight. Log-only
+        and disabled both fall outside this blocking baseline. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Inspect a prior classified request and resulting action. Exempt zones require separate review.
+      trigger: Review weekly and after a change affecting “Configure ThreatInsight”.
+      failure: FAIL when the scoped observation differs from the independent baseline for log and block.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-okta-5-2-log-and-block
+  '5.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Identity Threat Protection can evaluate risk during an active session on eligible integrations.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/oie/en-us/Content/topics/itp/overview.htm
+      configuration: Review enabled risk policy, integrated apps and configured response actions.
+      functional: Correlate a known risk change with the response on the participating application.
+      trigger: Review weekly and after a change affecting “Enable Identity Threat Protection (ITP)”.
+      failure: A covered application lacks its approved risk policy or recorded response to an eligible event.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '5.4':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Behavior definitions inform policy when included in conditions.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/en-us/Content/Topics/Security/behavior-detection/about-behavior-detection.htm
+      configuration: Review selected behavior aliases referenced by the specific rule. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review resulting event and policy decision independently of behavior configuration.
+      trigger: Review weekly and after a change affecting “Configure Behavior Detection Rules”.
+      failure: FAIL when the scoped observation differs from the independent baseline for behaviors.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
+        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-okta-5-4-behaviors
+  '5.5':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Changes to inbound federation trust can alter which external identity an org accepts.
+    d3fend: []
+    monitoring:
+      source: https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection/
+      configuration: Review event coverage for IdP creation or modification and the approved trust inventory.
+      functional: Reconcile an existing trust change with change approval and its recorded review.
+      trigger: Review weekly and after a change affecting “Monitor for Cross-Tenant Impersonation”.
+      failure: An observed inbound federation trust change lacks an approved owner or review.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '5.6':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: HealthInsight surfaces recommended security tasks for the org.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/oie/en-us/content/topics/security/healthinsight/healthinsight-security-task-recomendations.htm
+      configuration: Review applicable tasks, dated completion and exception ownership.
+      functional: Validate the actual setting behind a closed task using separate evidence.
+      trigger: Review weekly and after a change affecting “Run HealthInsight Security Reviews”.
+      failure: A task recorded as remediated conflicts with independently observed organization configuration.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '5.7':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: ISPM reports on identity exposures across configured sources.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/ispm/en-us/content/topics/ispm/overview.htm
+      configuration: Review licensed source coverage, synchronization freshness and outstanding findings.
+      functional: Reconcile an individual resolved finding with independently observed source state.
+      trigger: Review weekly and after a change affecting “Deploy Identity Security Posture Management (ISPM)”.
+      failure: A source in the licensed ISPM coverage plan is disconnected or its findings have exceeded their review
+        deadline.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '7.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: HAR capture can include private authentication context even when a support workflow is authorized.
+    d3fend: []
+    monitoring:
+      source: https://help.okta.com/oag/en-us/Content/Topics/access-gateway/troubleshooting-with-har.htm
+      configuration: Review the support team's redaction and authorization record only; exclude the archive itself.
+      functional: Independent reviewer approval is required before release. No content inspection is performed here.
+      trigger: Review weekly and after a change affecting “Sanitize HAR Files Before Sharing”.
+      failure: A completed support release lacks the required independent sanitization approval.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '7.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Vendor advisories identify affected products and releases for an owner to assess.
+    d3fend: []
+    monitoring:
+      source: https://trust.okta.com/security-advisories/
+      configuration: Review the advisory feed and internal product-version applicability register.
+      functional: Reconcile an applicable advisory with dated owner disposition and remediation evidence.
+      trigger: Review weekly and after a change affecting “Monitor Okta Security Advisories”.
+      failure: An applicable advisory has no recorded disposition after the review deadline.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '7.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Access certifications record reviewer decisions on entitlement scope.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.okta.com/en-us/Content/Topics/identity-governance/access-certification/sec-access-review/sar.htm
+      configuration: Review the campaign population, review owner and decision-application configuration.
+      functional: Compare a prior denial with the effective entitlement after the campaign.
+      trigger: Review weekly and after a change affecting “Conduct Regular Access Reviews”.
+      failure: A denied entitlement remains active past the approved remediation deadline.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '7.4':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: System Log can anchor observed administrative changes to independently authorized change records.
+    d3fend: []
+    monitoring:
+      source: https://developer.okta.com/docs/reference/api/system-log/
+      configuration: Review event coverage for the selected administrative change class.
+      functional: Compare a known change approval with its source event and retained audit record.
+      trigger: Review weekly and after a change affecting “Implement Change Management for Okta Configuration”.
+      failure: A covered configuration change has no corresponding approved change record.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+  '7.5':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Sign-in and recovery events can contribute evidence to an identity incident review.
+    d3fend: []
+    monitoring:
+      source: https://sec.okta.com/articles/2023/02/user-sign-and-recovery-events-okta-system-log/
+      configuration: Review the approved response ownership and available log classes.
+      functional: Confirm a past case had timely owner triage and documented closure; the System Log alone cannot
+        verify response readiness.
+      trigger: Review weekly and after a change affecting “Establish Identity Incident Response Procedures”.
+      failure: A documented incident exceeded its assigned response deadline without an approved exception.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
+        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      status: gap
+guide_gaps:
+- Okta documents backup sign-in notification and suspicious-activity investigation workflows. A separate numbered
+  control for tracking disposition of user-reported suspicious activity is absent. https://help.okta.com/oie/en-us/content/topics/security/suspicious-activity-reporting.htm

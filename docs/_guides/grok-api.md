@@ -9,9 +9,9 @@ product: "Grok API"
 tier: "1"
 category: "AI/ML Platform"
 description: "Grok developer API hardening for keys, retention, regions, tools, media storage, voice and audit"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -69,6 +69,10 @@ Keep Management API credentials on trusted administrative systems. Give applicat
 [First-party configuration reference](https://docs.x.ai/developers/management-api-guide) (fetched 2026-11-05).
 
 **Automation:** The first-party Management REST API documents key create/update/disable/rotate and validation routes. Use the read inventory in [1.2](#12-audit-key-expiry-limits-and-owner-lifecycle) before a reviewed change. This pass does not generate credentials or provide an unattended key-creation pack. No verified first-party Terraform/GraphQL/admin CLI surface was found; SDK inference compatibility does not establish management-key support.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-api" section="1.1" %}
 
 #### Validation & Testing
 Confirm a restricted application key cannot use an unapproved model/endpoint and cannot access Management API operations. Documentation and offline checks do not prove tenant enforcement.
@@ -148,6 +152,10 @@ Default API retention is 30 days for abuse auditing. If requirements demand ZDR,
 
 **Automation:** Team ZDR activation is documented in the console; a configuration write API/provider/CLI was not established. Inspect the documented **x-zero-data-retention** response header in the calling application; absence/false is not proof of ZDR. Do not infer storage exclusions from a successful request.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-api" section="2.1" %}
+
 #### Validation & Testing
 Verify the response header for the intended team and test the documented feature exclusions with synthetic requests in an authorized test environment. API config/read handles for the toggle remain unverified. Documentation and offline checks do not prove tenant enforcement.
 
@@ -184,6 +192,10 @@ Use the US endpoint when its documented text-processing guarantee matches the re
 [First-party configuration reference](https://docs.x.ai/developers/advanced-api-usage/regions) (fetched 2026-11-05).
 
 **Automation:** Unverified — endpoint selection is a documented application configuration surface, but organization-wide enforcement and its read/write API are unverified; no tenant-policy pack is claimed.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-api" section="2.2" %}
 
 #### Validation & Testing
 Inspect deployed URL configuration and outbound telemetry; reject silent fallback to the global endpoint and unsupported models. Documentation and offline checks do not prove tenant enforcement.
@@ -300,6 +312,10 @@ Inventory persistent uploads, generated assets, Collections and application-mana
 
 **Automation:** Documented native Files/Collections REST and official SDK lifecycle interfaces exist. Use the scoped file read in 3.1; define an approved object set and application authorization before individual deletes. No bulk destructive pack is supplied. Collection/response/batch deletion and end-user authorization remain separate verification work, not evidence of an unavailable interface.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-api" section="3.2" %}
+
 #### Validation & Testing
 Test two synthetic end users with different dataset permissions at the application boundary and verify the approved deletion workflow; a metadata filter alone is not an authorization policy. Documentation and offline checks do not prove tenant enforcement.
 
@@ -339,6 +355,10 @@ Allow only reviewed remote MCP servers and tools, with scoped service credential
 
 **Automation:** Remote MCP uses the documented REST request tool configuration and supported clients. Set a non-empty **allowed_tools** list, authenticate the server and enforce application-side action approval. **require_approval** and **connector_id** are unsupported on this API. No Cursor/Bot setting configures this path; a receiver-specific approval implementation is required.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-api" section="4.1" %}
+
 #### Validation & Testing
 Exercise denied tools and unauthorized arguments using synthetic fixtures. Confirm the application blocks writes even when the model asks for them; do not rely on an unsupported approval field. Documentation and offline checks do not prove tenant enforcement.
 
@@ -375,6 +395,10 @@ Mint short-lived Voice client secrets on a trusted server and provide only those
 [First-party configuration reference](https://docs.x.ai/developers/model-capabilities/audio/ephemeral-tokens) (fetched 2026-11-05).
 
 **Automation:** Unverified — ephemeral-token creation is documented REST/SDK, but running it creates credentials; no creation pack was executed. Voice/SIP policy inheritance is unverified.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-api" section="4.2" %}
 
 #### Validation & Testing
 Inspect client bundles/logs for root credentials and verify expired synthetic ephemeral tokens are rejected. SIP-specific authorization settings remain unverified in this refresh. Documentation and offline checks do not prove tenant enforcement.
@@ -489,6 +513,7 @@ Mappings are thematic. No product-specific CIS, DISA or SCuBA recommendation/ver
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-06 | Link offline monitoring checks for 1.1, 2.1, 2.2, 3.2, 4.1, 4.2. |
 | 0.1.0 | 2026-11-05 | Initial source-first product coverage; documented control-plane and automation limits |
 
 ## Contributing

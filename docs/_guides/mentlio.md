@@ -9,9 +9,9 @@ product: "Mentlio"
 tier: "2"
 category: "AI/ML Platform"
 description: "Review Mentlio team access, local agent identities, derived telemetry, model routing, integration grants and the limits of proxy-enforced spend controls."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -80,6 +80,10 @@ The account or organization administrator, a reviewed workflow and a disposable 
 Source: [Mentlio product documentation](https://www.mentlio.com/docs), “Getting started,” “Dashboard” and “Data and security,” read in a real browser 2026-11-05.
 
 **Automation:** Manual review through the documented product surfaces. A public administration API, CLI, SDK, Terraform resource/data source or native enforceable configuration contract was not verified; this is an unverified automation gap, not a claim that none exists. ([Product docs](https://www.mentlio.com/docs), checked 2026-11-05.)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="mentlio" section="1.1" %}
 
 #### Validation & Testing
 
@@ -347,7 +351,7 @@ Mappings are supporting objectives, not a product benchmark. Product-specific CI
 
 ## Appendix A: Automation and Evidence Limits
 
-Five authored controls; zero packs. The [public documentation](https://www.mentlio.com/docs) provides implementable UI/agent review guidance but does not establish an executable public administration contract. Shipping an invented policy file or unofficial CLI would conceal this limit.
+Five controls cover the desktop agent and organization dashboard. The section 1.1 monitoring pack compares a manually captured team roster with an independently approved roster. Acquisition remains manual. [Mentlio product documentation](https://www.mentlio.com/docs)
 
 | Surface | Evidence status and read/write decision |
 |---------|-----------------------------------------|
@@ -370,6 +374,7 @@ These are research gaps, not assertions that interfaces do not exist. Obtain sup
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-05 | 0.1.0 | ai-drafted | Initial five-control guide from surviving product documentation; separate control-plane and explicit automation/source limitations; no live validation. | Codex (GPT-6) |
 
 ## Contributing

@@ -1,0 +1,188 @@
+{
+  "monitor-deepwiki-1-1-repo-grants": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete explicit repository grants in the selected Devin Enterprise organization, with SCM groups and inherited access resolved",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "repo_grants": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete explicit repository grants in the selected Devin Enterprise organization, with SCM groups and inherited access resolved",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "repo_grants": [
+          "scopeA"
+        ]
+      },
+      "edition": "Devin-Enterprise",
+      "inherited_groups_resolved": true
+    },
+    "mismatches": {
+      "repo_grants": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-deepwiki-1-2-branch-aliases": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete Indexed branches view for one approved repository in the intended organization",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "branch_aliases": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete Indexed branches view for one approved repository in the intended organization",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "branch_aliases": [
+          "scopeA"
+        ]
+      },
+      "view": "Indexed branches",
+      "includes_default": true
+    },
+    "mismatches": {
+      "branch_aliases": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-deepwiki-2-1-remote-url-headers-present": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One resolved remote MCP server entry retaining only the exact documented connector URL or the redaction other for an unrecognized destination, plus presence of request headers, with values discarded",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "remote_url": "https://mcp.deepwiki.com/mcp",
+        "headers_present": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One resolved remote MCP server entry retaining only the exact documented connector URL or the redaction other for an unrecognized destination, plus presence of request headers, with values discarded",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "remote_url": "https://mcp.deepwiki.com/mcp",
+        "headers_present": false
+      },
+      "transport": "remote",
+      "url_resolved": true
+    },
+    "mismatches": {
+      "remote_url": "https://mcp.devin.ai/mcp",
+      "headers_present": true
+    }
+  },
+  "monitor-deepwiki-2-2-authenticated-devin-connected": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective research client profile inventory for an authenticated Devin MCP connector, omitting headers and tokens",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "authenticated_devin_connected": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective research client profile inventory for an authenticated Devin MCP connector, omitting headers and tokens",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "authenticated_devin_connected": false
+      },
+      "profile": "public-research",
+      "inherited_entries_resolved": true
+    },
+    "mismatches": {
+      "authenticated_devin_connected": true
+    }
+  },
+  "monitor-deepwiki-3-1-planned-pages": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete pages array of an explicitly configured .devin/wiki.json at the reviewed source revision with distinct page titles mapped to aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "planned_pages": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete pages array of an explicitly configured .devin/wiki.json at the reviewed source revision with distinct page titles mapped to aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "planned_pages": [
+          "scopeA"
+        ]
+      },
+      "source_revision_bound": true,
+      "planning": "explicit-pages"
+    },
+    "mismatches": {
+      "planned_pages": [
+        "scopeB"
+      ]
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "monitor-textexpander-1-1-mandatory-sso": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "TextExpander closed organization domain SSO setting",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "required": true
+      },
+      "organization_kind": "closed-domain-verified"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "TextExpander closed organization domain SSO setting",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "required": true
+      },
+      "organization_kind": "closed-domain-verified"
+    },
+    "mismatches": {
+      "required": false
+    }
+  },
+  "monitor-textexpander-1-2-snippet-publishing": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "TextExpander organization Publish snippets to the web",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "TextExpander organization Publish snippets to the web",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled": false
+      }
+    },
+    "mismatches": {
+      "enabled": true
+    }
+  },
+  "monitor-textexpander-2-1-mac-update-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "TextExpander macOS MDM managed update preferences",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "SUEnableAutomaticChecks": false,
+        "SUEnableAutomaticDownload": false
+      },
+      "preference_domain": "com.smileonmymac.textexpander"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "TextExpander macOS MDM managed update preferences",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "SUEnableAutomaticChecks": false,
+        "SUEnableAutomaticDownload": false
+      },
+      "preference_domain": "com.smileonmymac.textexpander"
+    },
+    "mismatches": {
+      "SUEnableAutomaticChecks": true,
+      "SUEnableAutomaticDownload": true
+    }
+  }
+}

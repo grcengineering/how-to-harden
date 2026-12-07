@@ -6,9 +6,9 @@ slug: "grammarly"
 tier: "2"
 category: "Productivity"
 description: "Harden Grammarly authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -71,6 +71,10 @@ Grammarly Enterprise admin with a supported IdP and a tested recovery path.
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grammarly" section="1.1" %}
+
 #### Validation & Testing
 
 Verify a fresh assigned login works, then remove the synthetic user’s IdP assignment and confirm session and account suspension via separate checks.
@@ -124,6 +128,10 @@ Grammarly Enterprise administrator; exact Mac or Windows executable name and an 
 [Vendor instructions](https://support.grammarly.com/hc/en-us/articles/27454187430029-Manage-application-controls)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="grammarly" section="2.1" %}
 
 #### Validation & Testing
 
@@ -220,6 +228,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

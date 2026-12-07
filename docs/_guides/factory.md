@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "2"
 category: "AI/ML Platform"
 description: "Harden Factory and Droid with enterprise identity, managed execution policy, sandboxing, MCP and plugin controls, model governance, data minimization, and audit evidence."
-version: "0.3.0"
+version: "0.3.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-14"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -107,6 +107,10 @@ Enterprise identity entitlement, an enterprise root Owner, DNS administration, a
 Source: [Factory configuration documentation](https://docs.factory.com/enterprise/identity-and-access), verified 2026-10-30.
 
 **Automation:** ClickOps only for domain verification and SSO enforcement — the current public Factory administration reference documents no identity-configuration write operation. Use the generated WorkOS setup flow, rather than guessed SAML URLs or SCIM endpoints. ([Public API reference](https://docs.factory.com/api-reference), verified 2026-10-30.)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="factory" section="1.1" %}
 
 #### Validation & Testing
 
@@ -1841,6 +1845,7 @@ See the [Factory Code Pack README](https://github.com/grcengineering/how-to-hard
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.3.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-14 | 0.3.0 | ai-drafted | Added group/individual policy reconciliation, Security Factory CVE remediation access and merge boundaries, and read-only group/audit collectors. Corrected model-policy scope and the former audit API gap; offline tests only. | Codex (GPT-6) |
 | 2026-11-05 | 0.2.0 | ai-drafted | Reconcile current product/control planes; add client identity/update, delegation, automation and compute-secret controls; document HumanLayer/Mentlio boundaries and remaining source gaps. Offline validation only. | Codex (GPT-6) |
 | 2026-10-31 | 0.1.0 | ai-drafted | Initial 19-control guide with source evidence, native policy fragments, REST/CLI inventories and SDK model verification; offline validation only. | Codex (GPT-6) |

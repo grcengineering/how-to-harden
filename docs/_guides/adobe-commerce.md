@@ -9,9 +9,9 @@ product: "Commerce"
 tier: "2"
 category: "Marketing"
 description: "Separate Commerce SaaS, Cloud Infrastructure project privileges, and application Admin controls."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 This is a product guide in the [Adobe platform](/guides/adobe-admin-console/). Shared identity controls do not configure each product’s separate security settings.
@@ -61,6 +61,10 @@ For an IMS-enabled or SaaS deployment, assign access through the correct Adobe o
 Source: [Adobe documentation](https://experienceleague.adobe.com/en/docs/commerce-admin/systems/security/tfa/security-two-factor-authentication) (checked 2026-11-27).
 
 **Automation:** No configuration write is shipped; determine which identity boundary is active first.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="adobe-commerce" section="1.1" %}
 
 #### Validation & Testing
 
@@ -122,6 +126,10 @@ Source: [Adobe documentation](https://experienceleague.adobe.com/en/docs/commerc
 
 **Automation:** The PaaS Cloud CLI membership pack does not check SaaS IMS or store integration settings.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="adobe-commerce" section="1.3" %}
+
 #### Validation & Testing
 
 From the proper tenant and identity, verify a permitted read and an out-of-scope control check using synthetic data. Inventory old credentials before scheduled revocation.
@@ -148,4 +156,5 @@ These mappings support control objectives. They are not claims of certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.3. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer configuration and read-only evidence pack. No live tenant verification. |

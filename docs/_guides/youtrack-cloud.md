@@ -6,9 +6,9 @@ slug: "youtrack-cloud"
 tier: "2"
 category: "Productivity"
 description: "Harden YouTrack Cloud authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -71,6 +71,10 @@ Cloud administrator authorized to update the group. Verify Hub credential and th
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="youtrack-cloud" section="1.1" %}
+
 #### Validation & Testing
 
 Verify a user without a factor is restricted and a correctly enrolled user retains expected access. Confirm external IdP policies independently.
@@ -124,6 +128,10 @@ Cloud administrator with a working recovery sign-in route and an inventory of us
 [Vendor instructions](https://www.jetbrains.com/help/youtrack/cloud/managing-auth-modules.html)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="youtrack-cloud" section="2.1" %}
 
 #### Validation & Testing
 
@@ -220,6 +228,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

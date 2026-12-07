@@ -1,0 +1,728 @@
+{
+  "monitor-grok-bot-1-1-access-mode-group-grants": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise team\u2019s complete Grok Bot access mode and approved group IDs projected to aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "access_mode": "limited",
+        "group_grants": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise team\u2019s complete Grok Bot access mode and approved group IDs projected to aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "access_mode": "limited",
+        "group_grants": [
+          "scopeA"
+        ]
+      },
+      "entitlement": "Enterprise",
+      "policy_scope": "team"
+    },
+    "mismatches": {
+      "access_mode": "all",
+      "group_grants": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grok-bot-1-3-seat-holders": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete assigned Grok Business license roster for this team",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "seat_holders": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete assigned Grok Business license roster for this team",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "seat_holders": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "seat_holders": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grok-bot-2-1-team-connectors": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete approved team Bot connector inventory for the relevant marketplace",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "team_connectors": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete approved team Bot connector inventory for the relevant marketplace",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "team_connectors": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "team_connectors": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grok-bot-2-2-oauth-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Google Workspace\u2019s effective app access setting for the reviewed Grok OAuth client in one organizational unit",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "oauth_policy": "specific_google_data"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Google Workspace\u2019s effective app access setting for the reviewed Grok OAuth client in one organizational unit",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "oauth_policy": "specific_google_data"
+      }
+    },
+    "mismatches": {
+      "oauth_policy": "trusted"
+    }
+  },
+  "monitor-grok-bot-2-3-cloud-agents": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The team Grok Bot capabilities response field cloudAgents",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "cloud_agents": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The team Grok Bot capabilities response field cloudAgents",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "cloud_agents": false
+      },
+      "policy_scope": "team"
+    },
+    "mismatches": {
+      "cloud_agents": true
+    }
+  },
+  "monitor-grok-bot-2-4-local-execution": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit localExecution ceiling for Grok Bot in the team capabilities record",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "local_execution": "never"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit localExecution ceiling for Grok Bot in the team capabilities record",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "local_execution": "never"
+      },
+      "policy_scope": "team"
+    },
+    "mismatches": {
+      "local_execution": "ask"
+    }
+  },
+  "monitor-grok-bot-3-1-egress-mode-locked": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective team network policy record\u2019s egressMode and group lock",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "egress_mode": "network_settings_only",
+        "locked": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective team network policy record\u2019s egressMode and group lock",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "egress_mode": "network_settings_only",
+        "locked": true
+      },
+      "entitlement": "Enterprise"
+    },
+    "mismatches": {
+      "egress_mode": "default_with_network_settings",
+      "locked": false
+    }
+  },
+  "monitor-grok-bot-3-2-local-egress-allowed": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The team capabilities record\u2019s explicit legacy localEgressAllowed boolean for the team\u2019s local egress default",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "local_egress_allowed": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The team capabilities record\u2019s explicit legacy localEgressAllowed boolean for the team\u2019s local egress default",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "local_egress_allowed": false
+      },
+      "entitlement": "Enterprise",
+      "policy_scope": "team"
+    },
+    "mismatches": {
+      "local_egress_allowed": true
+    }
+  },
+  "monitor-grok-bot-3-3-setup-manifests": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete team setup-manifest inventory projected to manifest aliases without script contents",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "setup_manifests": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete team setup-manifest inventory projected to manifest aliases without script contents",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "setup_manifests": [
+          "scopeA"
+        ]
+      },
+      "entitlement": "Enterprise"
+    },
+    "mismatches": {
+      "setup_manifests": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grok-bot-3-4-backend-mcp-network-controls": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise network control selection for backend MCP apps in the Bot team settings",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "backend_mcp_network_controls": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise network control selection for backend MCP apps in the Bot team settings",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "backend_mcp_network_controls": true
+      },
+      "entitlement": "Enterprise"
+    },
+    "mismatches": {
+      "backend_mcp_network_controls": false
+    }
+  },
+  "monitor-grok-bot-3-5-allow-sudo": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise Allow sudo on Bot computers setting for the assigned cohort",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "allow_sudo": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise Allow sudo on Bot computers setting for the assigned cohort",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "allow_sudo": false
+      },
+      "entitlement": "Enterprise"
+    },
+    "mismatches": {
+      "allow_sudo": true
+    }
+  },
+  "monitor-grok-bot-4-1-enforced": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The team\u2019s explicit auto-review enforced field in the Grok Bot auto-review record",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enforced": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The team\u2019s explicit auto-review enforced field in the Grok Bot auto-review record",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enforced": true
+      },
+      "entitlement": "Enterprise"
+    },
+    "mismatches": {
+      "enforced": false
+    }
+  },
+  "monitor-grok-bot-4-2-enabled-rule-ids": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete set of enabled Grok Bot team rule IDs with no rule text",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled_rule_ids": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete set of enabled Grok Bot team rule IDs with no rule text",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled_rule_ids": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "enabled_rule_ids": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grok-bot-4-3-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A closed complete audit export for approved group-settings change events in this team",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A closed complete audit export for approved group-settings change events in this team",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "entitlement": "Enterprise"
+    },
+    "mismatches": {
+      "count": 1
+    }
+  },
+  "monitor-grok-bot-5-1-template-sharing": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit Grok Bot team capability templateSharing",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "template_sharing": "team_only"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit Grok Bot team capability templateSharing",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "template_sharing": "team_only"
+      },
+      "policy_scope": "team"
+    },
+    "mismatches": {
+      "template_sharing": "none"
+    }
+  },
+  "monitor-grok-bot-5-2-shared-managers": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete Manager roster for one shared Bot, projected to case aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "shared_managers": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete Manager roster for one shared Bot, projected to case aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "shared_managers": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "shared_managers": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grok-bot-5-5-page-sharing": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The team\u2019s Page sharing audience setting normalized from the documented menu choices",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "page_sharing": "off"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The team\u2019s Page sharing audience setting normalized from the documented menu choices",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "page_sharing": "off"
+      }
+    },
+    "mismatches": {
+      "page_sharing": "specific_teammates"
+    }
+  },
+  "monitor-grok-bot-6-1-action-recording": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise Bot capabilities field actionRecording",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "action_recording": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise Bot capabilities field actionRecording",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "action_recording": true
+      },
+      "entitlement": "Enterprise",
+      "policy_scope": "team"
+    },
+    "mismatches": {
+      "action_recording": false
+    }
+  },
+  "monitor-grok-bot-6-2-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A complete team audit export for one approved Bot control-plane event type and closed window",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A complete team audit export for one approved Bot control-plane event type and closed window",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true
+    },
+    "mismatches": {
+      "count": 1
+    }
+  },
+  "monitor-grok-bot-7-1-member-state": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The completed organization computer-data operation\u2019s per-member items.state for exactly the authorized member and delete_vm_and_data operation",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "member_state": "succeeded"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The completed organization computer-data operation\u2019s per-member items.state for exactly the authorized member and delete_vm_and_data operation",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "member_state": "succeeded"
+      },
+      "operation_kind": "delete_vm_and_data",
+      "single_member_item": true,
+      "completed_operation": true
+    },
+    "mismatches": {
+      "member_state": "failed"
+    }
+  },
+  "monitor-grok-bot-7-3-computer-retention-days": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The enabled Enterprise Retention Period for Computers, normalized to its configured number of days",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "computer_retention_days": 30
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The enabled Enterprise Retention Period for Computers, normalized to its configured number of days",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "computer_retention_days": 30
+      },
+      "entitlement": "Enterprise",
+      "retention_resource": "member-computer",
+      "policy_enabled": true
+    },
+    "mismatches": {
+      "computer_retention_days": 60
+    }
+  }
+}

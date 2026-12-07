@@ -6,9 +6,9 @@ slug: "clari"
 tier: "2"
 category: "Productivity"
 description: "Revenue platform hardening for Clari including SAML SSO, user permissions, and forecast data security"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -200,6 +200,10 @@ Control who can view forecast data.
 2. Align with organizational hierarchy
 3. Audit visibility settings
 
+#### Code Implementation
+
+{% include pack-code.html vendor="clari" section="2.2" %}
+
 ---
 
 ### 2.3 Manage User Lifecycle
@@ -275,6 +279,10 @@ Minimize and protect admin accounts.
 1. Limit admins to required personnel
 2. Require MFA via IdP
 3. Monitor admin activity via audit logs (Enterprise tier)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="clari" section="2.4" %}
 
 ---
 
@@ -474,6 +482,7 @@ Enable and monitor audit logs (Enterprise tier), and pull them programmatically.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.2, 2.4. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against the Clari External API specification (the only public first-party source — KB is login-gated, `support.clari.com` does not resolve): added 2.5 API token lifecycle, documented that user deactivation auto-revokes tokens in 2.3, expanded 3.1 with the audit/export API endpoints and a new `api` Code Pack, added a source-availability caveat to Scope, and moved `clari.com/security` out of Official Documentation to Compliance Frameworks. Tier 2 (CIS/DISA/CISA SCuBA) publishes no Clari baseline; Tier 3/4 research not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO and access controls | Claude Code (Opus 4.5) |

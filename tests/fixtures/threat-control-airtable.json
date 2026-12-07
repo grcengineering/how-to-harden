@@ -1,0 +1,224 @@
+{
+  "monitor-airtable-3-3-interface-grant": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "collaborations",
+          "interfaceCollaborations"
+        ],
+        "value": []
+      }
+    ],
+    "approval": {
+      "tenant": "entAudit1",
+      "subject": "usrReview1",
+      "base": "appExample",
+      "interface": "pbdExample",
+      "expected": "read"
+    },
+    "capture": {
+      "tenant": "entAudit1",
+      "source_url": "https://api.airtable.com/v0/meta/enterpriseAccounts/entAudit1/users/usrReview1",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": "usrReview1",
+        "isManaged": true,
+        "collaborations": {
+          "interfaceCollaborations": [
+            {
+              "baseId": "appExample",
+              "interfaceId": "pbdExample",
+              "permissionLevel": "read"
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "collaborations",
+      "interfaceCollaborations",
+      0,
+      "permissionLevel"
+    ],
+    "fail": "edit"
+  },
+  "monitor-airtable-1-1-user-sso": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "isAgentUser"
+        ],
+        "value": true
+      }
+    ],
+    "approval": {
+      "tenant": "entAudit1",
+      "subject": "usrReview1"
+    },
+    "capture": {
+      "tenant": "entAudit1",
+      "source_url": "https://api.airtable.com/v0/meta/enterpriseAccounts/entAudit1/users/usrReview1",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": "usrReview1",
+        "isManaged": true,
+        "isServiceAccount": false,
+        "isSsoRequired": true,
+        "isAgentUser": false
+      }
+    },
+    "at": [
+      "isSsoRequired"
+    ],
+    "fail": false
+  },
+  "monitor-airtable-1-2-native-factor": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "isSsoRequired"
+        ],
+        "value": true
+      }
+    ],
+    "approval": {
+      "tenant": "entAudit1",
+      "subject": "usrReview1",
+      "login_route": "native"
+    },
+    "capture": {
+      "tenant": "entAudit1",
+      "source_url": "https://api.airtable.com/v0/meta/enterpriseAccounts/entAudit1/users/usrReview1",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": "usrReview1",
+        "isManaged": true,
+        "isServiceAccount": false,
+        "isTwoFactorAuthEnabled": true,
+        "isAgentUser": false,
+        "isSsoRequired": false
+      }
+    },
+    "at": [
+      "isTwoFactorAuthEnabled"
+    ],
+    "fail": false
+  },
+  "monitor-airtable-1-3-leaver-state": {
+    "approval": {
+      "tenant": "entAudit1",
+      "subject": "usrReview1"
+    },
+    "capture": {
+      "tenant": "entAudit1",
+      "source_url": "https://api.airtable.com/v0/meta/enterpriseAccounts/entAudit1/users/usrReview1",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": "usrReview1",
+        "isManaged": true,
+        "isServiceAccount": false,
+        "state": "deactivated",
+        "isAgentUser": false
+      }
+    },
+    "at": [
+      "state"
+    ],
+    "fail": "provisioned"
+  },
+  "monitor-airtable-2-4-admin-authority": {
+    "approval": {
+      "tenant": "entAudit1",
+      "subject": "usrReview1"
+    },
+    "capture": {
+      "tenant": "entAudit1",
+      "source_url": "https://api.airtable.com/v0/meta/enterpriseAccounts/entAudit1/users/usrReview1",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": "usrReview1",
+        "isManaged": true,
+        "isServiceAccount": false,
+        "isAdmin": false,
+        "isSuperAdmin": false,
+        "isAgentUser": false
+      }
+    },
+    "at": [
+      "isSuperAdmin"
+    ],
+    "fail": true
+  },
+  "monitor-airtable-3-2-workspace-grant": {
+    "approval": {
+      "tenant": "entAudit1",
+      "subject": "usrReview1",
+      "workspace": "wspReview1",
+      "expected": "edit"
+    },
+    "capture": {
+      "tenant": "entAudit1",
+      "source_url": "https://api.airtable.com/v0/meta/enterpriseAccounts/entAudit1/users/usrReview1",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": "usrReview1",
+        "isManaged": true,
+        "isServiceAccount": false,
+        "collaborations": {
+          "workspaceCollaborations": [
+            {
+              "workspaceId": "wspReview1",
+              "permissionLevel": "edit"
+            }
+          ]
+        },
+        "isAgentUser": false
+      }
+    },
+    "at": [
+      "collaborations",
+      "workspaceCollaborations",
+      0,
+      "permissionLevel"
+    ],
+    "fail": "owner"
+  },
+  "monitor-airtable-4-1-audit-action": {
+    "approval": {
+      "tenant": "entAudit1",
+      "subject": "evtAudit1",
+      "at": "2026-12-01T10:00:00Z",
+      "expected": "createBase"
+    },
+    "capture": {
+      "tenant": "entAudit1",
+      "source_url": "https://api.airtable.com/v0/meta/enterpriseAccounts/entAudit1/auditLogEvents",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "events": [
+          {
+            "id": "evtAudit1",
+            "timestamp": "2026-12-01T10:00:00Z",
+            "action": "createBase"
+          }
+        ]
+      }
+    },
+    "at": [
+      "events",
+      0,
+      "action"
+    ],
+    "fail": "deleteBase"
+  }
+}

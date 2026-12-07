@@ -6,9 +6,9 @@ slug: "lucidchart"
 tier: "2"
 category: "Productivity"
 description: "Harden Lucidchart authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -72,6 +72,10 @@ Lucid Enterprise account owner or authorized administrator, supported IdP, verif
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="lucidchart" section="1.1" %}
+
 #### Validation & Testing
 
 Verify the accepted IdP sign-in and an unassigned test identity’s behavior, including any domain or guest boundary.
@@ -125,6 +129,10 @@ Lucid Enterprise account owner, account admin, or authorized Shield admin; appro
 [Vendor instructions](https://help.lucid.co/hc/en-us/articles/360049421752-Lucid-admin-panel-Security-settings)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="lucidchart" section="2.1" %}
 
 #### Validation & Testing
 
@@ -222,6 +230,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

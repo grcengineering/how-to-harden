@@ -1,0 +1,200 @@
+{
+  "monitor-bitbucket-2-3-fork-policy": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "no_forks",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud repository GET / selected private repository",
+      "parent": "parent-example",
+      "qualifiers": {
+        "is_private": true
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "is_private": true,
+            "fork_policy": "no_forks"
+          }
+        ]
+      },
+      "artifact": "Cloud repository GET / selected private repository",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "fork_policy"
+    ],
+    "fail": "allow_forks"
+  },
+  "monitor-bitbucket-3-1-push-pattern": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "main",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Branch restrictions / selected rule",
+      "parent": "parent-example",
+      "qualifiers": {
+        "kind": "push",
+        "branch_match_kind": "glob"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "kind": "push",
+            "branch_match_kind": "glob",
+            "pattern": "main"
+          }
+        ]
+      },
+      "artifact": "Branch restrictions / selected rule",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "pattern"
+    ],
+    "fail": "release"
+  },
+  "monitor-bitbucket-3-2-approval-threshold": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 2,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Branch restrictions / selected protected branch",
+      "parent": "parent-example",
+      "qualifiers": {
+        "kind": "require_approvals_to_merge",
+        "pattern": "main"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "kind": "require_approvals_to_merge",
+            "pattern": "main",
+            "value": 2
+          }
+        ]
+      },
+      "artifact": "Branch restrictions / selected protected branch",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "value"
+    ],
+    "fail": 1
+  },
+  "monitor-bitbucket-3-3-signed-commits": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud repository GET / selected repository",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "enforced_signed_commits": true
+          }
+        ]
+      },
+      "artifact": "Cloud repository GET / selected repository",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enforced_signed_commits"
+    ],
+    "fail": false
+  },
+  "monitor-bitbucket-4-1-secured-variable": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Pipelines repository variables / selected variable metadata",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "secured": true
+          }
+        ]
+      },
+      "artifact": "Pipelines repository variables / selected variable metadata",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "secured"
+    ],
+    "fail": false
+  }
+}

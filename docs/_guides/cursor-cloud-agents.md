@@ -9,9 +9,9 @@ product: "Cursor Cloud Agents"
 tier: "1"
 category: "DevOps"
 description: "Cursor cloud and self-hosted agent security for repositories, secrets, OIDC, automation triggers, reviews and retention"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-16"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -69,6 +69,10 @@ Grant the Cursor Git provider app access only to approved repositories and link 
 [First-party configuration reference](https://cursor.com/docs/cloud-agent/security) (fetched 2026-11-05).
 
 **Automation:** Source-provider app/repository installation is managed in that provider. Current Cursor documentation places Protected Git Scopes in **Dashboard → Integrations** and requires both Cursor team-admin and Git-provider-admin authority; no verified configuration API/provider/CLI was found for that claim. A repository blocklist covers editor/CLI, not Cloud Agents, Automations or Bugbot.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="cursor-cloud-agents" section="1.1" %}
 
 #### Validation & Testing
 Attempt an authorized synthetic launch on an excluded repository and a wrong Cursor organization; confirm denial before supplying secrets. Documentation and offline checks do not prove tenant enforcement.
@@ -183,6 +187,10 @@ Use a restrictive Cloud Agent network mode and lock it on Enterprise. Review sav
 
 **Automation:** User/environment/team egress and the Enterprise lock have documented dashboard controls. A setting-specific write contract was not established from the general environment API; do not invent a field. Self-hosted egress belongs to the worker network. Preserve the exact artifact bucket host rather than allowing all regional S3 buckets.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="cursor-cloud-agents" section="2.2" %}
+
 #### Validation & Testing
 Test a synthetic blocked destination from both a hosted run and a self-hosted worker. Verify mandatory service exceptions and that no wildcard bucket entry opens unrelated storage. Documentation and offline checks do not prove tenant enforcement.
 
@@ -221,6 +229,10 @@ Prefer short-lived OIDC credentials over stored cloud keys. Verifiers must valid
 [First-party configuration reference](https://cursor.com/docs/cloud-agent/identity) (fetched 2026-11-05).
 
 **Automation:** Unverified — OIDC and cloud trust policies are documented, but the correct IAM role, claim values and cloud/provider configuration are deployment-specific; no broad trust-policy generator is supplied.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="cursor-cloud-agents" section="3.1" %}
 
 #### Validation & Testing
 Reject wrong-audience, wrong-team, expired and self-hosted tokens where the policy disallows them. Decoding a JWT without signature verification is not a validation result. Documentation and offline checks do not prove tenant enforcement.
@@ -372,6 +384,10 @@ Review Cursor Apps separately from agent execution. Disable Apps where unnecessa
 **Default:** Public sharing is disabled for Teams/Enterprise; individual-plan public apps have no Cursor sign-in requirement. An approved agent/cloud environment is not approval to publish.
 
 **Automation:** Unverified — the reviewed Admin/Organization/Cloud API references and official Terraform v0.9.0 index did not establish an Apps policy or sharing read/write contract. The documented `x-cursor-app-token` authenticates requests to an app; it is not an administrator policy endpoint. No invented endpoint or provider resource is supplied (checked 2026-11-16).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="cursor-cloud-agents" section="4.4" %}
 
 #### Validation & Testing
 In an approved test app, compare signed-out, invited, uninvited and automated-key access. Verify that changing public policy does not leave sensitive apps visible to the whole team. A sign-in redirect alone does not establish all app authorization behavior.
@@ -526,6 +542,7 @@ Mappings are thematic. No product-specific CIS, DISA or SCuBA recommendation/ver
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.2, 3.1, 4.4. | Codex |
 | 2026-11-16 | 0.2.0 | ai-drafted | Added Apps publication, audience/key access, secrets and security-review controls; retained explicit unverified administration surfaces. No live app or tenant exercised. | Codex (GPT-6) |
 | 2026-11-05 | 0.1.0 | ai-drafted | Initial source-first product coverage; documented control-plane and automation limits | Codex |
 

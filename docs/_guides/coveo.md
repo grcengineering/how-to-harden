@@ -6,9 +6,9 @@ slug: "coveo"
 tier: "3"
 category: "Data"
 description: "Coveo Cloud indexes content from multiple systems"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 **Product Editions Covered:** Coveo Platform cloud organization management and indexed-content permissions
@@ -68,6 +68,8 @@ Approved administrator roster, recovery path and pilot user.
 Source: [Vendor configuration reference](https://docs.coveo.com/en/1980/manage-an-organization/manage-groups).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="coveo" section="1.1" %}
 
 Use the group console to establish effective assignments; an integration key cannot replace administrative group review.
 
@@ -213,6 +215,7 @@ Do not compare the grant catalog as though it were a current API key audit. A se
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

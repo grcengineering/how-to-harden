@@ -1,0 +1,141 @@
+scope: Articulate team sign-in and membership, and separately one Reach 360 training role.
+caveats:
+- Creators and admins use a team sign-in arrangement. Reach learner SSO and group scope have separate settings.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Member outside the approved team or training assignment
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Team SSO and manager roster
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Authoring team
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Training account role
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Training administration
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Team assignment
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Reach identity
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: Unexpected creator or manager access
+    impact: A valid team identity can retain authoring or administrative access after its assignment changes.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Training rights exceed the approved assignment
+    impact: A training account can retain management privileges independently of its authoring team role.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1078.004
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The vendor-assisted SSO setup covers creators and admins. Reach learners have a separate setup.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://www.articulatesupport.com/article/Articulate-360-Teams-Single-Sign-On
+      configuration: Retain the team enrollment confirmation, verified organization domains and IdP assignments in
+        the case.
+      functional: Review existing successful federation metadata for a creator and an admin, plus approved recovery
+        exceptions.
+      trigger: At enrollment or domain change and quarterly.
+      failure: Confirmed enrollment excludes an intended team or assigns the wrong IdP.
+      unknown: An enrollment request alone does not prove enforcement; a documented policy readback was unavailable.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Articulate distinguishes Create and Manage permissions. A creator can also have 360 Admin permission.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://www.articulatesupport.com/article/Articulate-360-Teams-Managing-People-Groups-and-Invites
+      configuration: From one confirmed team member in People, retain the Create and 360 Admin permission states.
+        Omit names, group identifiers and invitations. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Review current duties and content handoff separately before removal or seat reassignment.
+      trigger: On transfer or departure and monthly.
+      failure: The Create or 360 Admin state differs from the owner-approved assignment.
+      unknown: An invitation or ambiguous membership is insufficient. Group and Reach administration require separate
+        review. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-articulate-360-1-2-team-admin-role
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An individual Reach user read returns a training role within one account.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://www.articulatesupport.com/article/Reach-360-Users-API
+      configuration: Use an existing successful single-user response with the returned identity bound locally to the
+        reviewed Reach user. Keep only role. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Check group-specific reporting or management reach against its owner-approved boundaries.
+      trigger: After training role or group changes and weekly.
+      failure: The returned role differs from the approved training assignment.
+      unknown: Unknown enum, unmatched identity or a missing group grant leaves that scope unresolved. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-articulate-360-2-1-reach-role
+guide_gaps:
+- Reach supports a separate API key per integration and exposes last use. Key inventory and revocation review are
+  outside the named-user role check. https://www.articulatesupport.com/article/Reach-360-Manage-API-Keys

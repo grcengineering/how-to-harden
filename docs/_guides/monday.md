@@ -6,9 +6,9 @@ slug: "monday"
 tier: "2"
 category: "Productivity"
 description: "Work management platform hardening for Monday.com including SAML SSO, 2FA, IP restriction, AI governance, and audit log streaming"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -379,6 +379,10 @@ Minimize and protect administrator accounts.
 2. Remove unnecessary admin access
 3. Review quarterly
 
+#### Code Implementation
+
+{% include pack-code.html vendor="monday" section="2.3" %}
+
 ---
 
 ### 2.4 Restrict Access by IP Address
@@ -596,6 +600,10 @@ Configure permissions across workspaces and boards.
 2. Restrict editing to necessary users
 3. Use viewer access for stakeholders
 
+#### Code Implementation
+
+{% include pack-code.html vendor="monday" section="3.1" %}
+
 ---
 
 ### 3.2 Configure Guest Access
@@ -635,6 +643,10 @@ Control guest access to workspaces and boards.
 1. Limit what guests can see/edit
 2. Configure board-level guest access
 3. Monitor guest activity in the Audit Log (4.1)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="monday" section="3.2" %}
 
 #### Validation & Testing
 Attempt to invite a guest from a domain outside the approved list and confirm the invitation is rejected. Source: [Restrict who can join your account](https://support.monday.com/hc/en-us/articles/115005319589-Restrict-who-can-join-your-account) (content verified via the vendor's help-center API, 2026-08).
@@ -684,6 +696,10 @@ Control third-party integrations and apps.
 1. Enterprise admins can create a custom role for app administration instead of granting full admin
 2. Navigate to: **Administration → Permissions → Member** tab, check **Access the Apps section** under Admin Privileges, then **New role**
 3. Assign the role at **Administration → Directory → Users** via the User role dropdown
+
+#### Code Implementation
+
+{% include pack-code.html vendor="monday" section="3.3" %}
 
 #### Validation & Testing
 As a non-admin, request an app install and confirm the admin notification and pending-install entry appear, and that the app is unavailable until approved. Audit the full integration inventory at **Administration → Connections → Automation connections**.
@@ -829,6 +845,10 @@ Monitor account activity through the Audit Log, and use the Audit Log API to str
 4. Respect the documented rate limit of 50 requests per minute when sizing the polling job
 5. Alert on collector failure — a silently broken pull means no monday.com telemetry reaches detection
 
+#### Code Implementation
+
+{% include pack-code.html vendor="monday" section="4.1" %}
+
 #### Validation & Testing
 Trigger a known auditable action (a failed login, then a board export) and confirm both appear in the Audit Log UI and in the SIEM within your expected latency. Sources: [The Audit Log](https://support.monday.com/hc/en-us/articles/360001259429-The-Audit-Log), [Audit Log API](https://support.monday.com/hc/en-us/articles/4406042650002-Audit-Log-API) (content verified via the vendor's help-center API, 2026-08).
 
@@ -956,6 +976,7 @@ monday.com's help center returns HTTP 403 to non-browser fetchers. Every `suppor
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.3, 3.1, 3.2, 3.3, 4.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: corrected 2.2 session duration to Enterprise-only with day-granularity options (was presented as an all-plan L1 control), corrected 3.3 app governance to an approval-queue model (no allowlist exists), corrected the "multiple IdPs cannot be connected" note (Guardian adds Multiple SSOs); added 1.5 two-factor authentication, 2.4 IP address restriction (with the verbatim shared-views/Forms carve-out), 2.5 Panic Button, 2.6 Guardian add-on, 2.7 hosting region + tenant-level restrictions, 3.4 AI permissions and governance, 3.5 personal API tokens; added guest email-domain policy to 2.1/3.2 and Audit Log API SIEM streaming to 4.1; rebuilt Appendix A and removed Trust Center sources from Appendix B. support.monday.com articles 403 non-browser fetchers and were content-verified via monday.com's first-party help-center API. Tier 2: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline exists for monday.com (confirmed zero). Tier 3/4: not surveyed in this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, authentication policies, and admin controls | Claude Code (Opus 4.5) |

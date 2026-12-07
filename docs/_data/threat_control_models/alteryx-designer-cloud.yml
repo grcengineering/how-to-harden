@@ -1,0 +1,171 @@
+scope: Alteryx One workspace federation, personal token lifecycle and account audit evidence.
+caveats:
+- Workspace SSO and account audit administration have different owners. Personal token views do not inventory other
+  users.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Workspace identity or integration outside its approval
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Workspace IdP assignment
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Designer Cloud workspace
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Workspace token lifetime
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Workflow authority
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Account log and archive
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Reviewable history
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workspace sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Integration grant
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Account change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: A workspace identity signs in outside policy
+    impact: Unapproved access to analytics workflows.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An integration outlives approval
+    impact: A former dependency retains authority.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: An account change loses its evidence
+    impact: A reviewer cannot reconcile an older decision.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SSO binds a workspace to an OIDC or SAML identity provider.
+    d3fend: []
+    monitoring:
+      source: https://help.alteryx.com/platform/en/admin/admin-reference/admin-console/single-sign-on.html
+      configuration: The workspace administrator records the configured protocol for one workspace and reviews its
+        IdP assignment. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Match an existing workspace session to the applicable factor and assignment decision.
+      trigger: After federation changes and weekly.
+      failure: The protocol differs from the approved workspace connection or the session lacks its required decision.
+      unknown: A configured connection leaves exclusions and fallback sign-in unresolved. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-alteryx-designer-cloud-1-1-workspace-protocol
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The refresh-token lifetime limits a personal integration within its workspace.
+    d3fend: []
+    monitoring:
+      source: https://help.alteryx.com/platform/de/profile/preferences-page/oauth-2-0-api-tokens-page-for-users.html
+      configuration: The token owner records the original approved issuance lifetime in days and binds it to the workspace
+        token inventory without retaining a token value. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile the retirement decision with the later inventory and any remaining dependent workloads.
+      trigger: At issuance, retirement and weekly inventory review.
+      failure: The recorded refresh lifetime exceeds or differs from approval, or a retired grant remains present.
+      unknown: A short access-token expiry does not establish refresh-token retirement. A missing original lifetime
+        record is unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-alteryx-designer-cloud-1-2-refresh-lifetime
+  '1.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Account Admins can filter and download 90 days of audit evidence.
+    d3fend: []
+    monitoring:
+      source: https://help.alteryx.com/aac/en/platform/admin/admin-reference/account-management/audit-logs-page.html
+      configuration: An Account Admin selects one independently known account change from a complete organization
+        export. Match the workspace, case and action, normalize the result to a success flag and retain the original
+        event time. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Confirm a retained archive receipt for the same event after the source window closes.
+      trigger: Daily and after export or owner changes.
+      failure: The observed action or result differs from the independent change record, or its required archive copy
+        is absent.
+      unknown: An ambiguous match, quiet interval, stale event or missing archive leaves completeness unknown. One
+        row cannot establish 90-day coverage. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-alteryx-designer-cloud-1-3-known-audit-result
+guide_gaps:
+- Single Sign-Out and termination of the IdP browser session have no dedicated control. https://help.alteryx.com/platform/en/admin/admin-reference/admin-console/single-sign-on.html

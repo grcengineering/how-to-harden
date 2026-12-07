@@ -1,0 +1,218 @@
+{
+  "monitor-hermes-1-1-version": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The installed NousResearch Hermes Agent CLI version for the approved package origin",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "version": "0.23.1"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The installed NousResearch Hermes Agent CLI version for the approved package origin",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "version": "0.23.1"
+      },
+      "package_identity": "NousResearch/hermes-agent"
+    },
+    "mismatches": {
+      "version": "0.23.0"
+    }
+  },
+  "monitor-hermes-1-2-pinned-keys": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The managed source header and complete pinned key names from a retained Hermes configuration inspection, aliased without values",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "pinned_keys": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The managed source header and complete pinned key names from a retained Hermes configuration inspection, aliased without values",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "pinned_keys": [
+          "scopeA"
+        ]
+      },
+      "policy_source": "managed",
+      "inspection_after_start": true,
+      "owner_verified": true
+    },
+    "mismatches": {
+      "pinned_keys": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-hermes-2-2-loopback-bind": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The deployed API server host setting classified as an explicit loopback or non-loopback binding",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "loopback_bind": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The deployed API server host setting classified as an explicit loopback or non-loopback binding",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "loopback_bind": true
+      },
+      "listener": "Hermes API server"
+    },
+    "mismatches": {
+      "loopback_bind": false
+    }
+  },
+  "monitor-hermes-3-1-passthrough-names-credential-file-grants": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit terminal.env_passthrough and terminal.credential_files lists with complete entries mapped to case aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "passthrough_names": [
+          "scopeA"
+        ],
+        "credential_file_grants": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit terminal.env_passthrough and terminal.credential_files lists with complete entries mapped to case aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "passthrough_names": [
+          "scopeA"
+        ],
+        "credential_file_grants": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "passthrough_names": [
+        "scopeB"
+      ],
+      "credential_file_grants": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-hermes-4-1-cron-mode-unattended-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective approvals.cron_mode and approvals.unattended_mode for the approved Hermes profile",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "cron_mode": "deny",
+        "unattended_mode": "deny"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective approvals.cron_mode and approvals.unattended_mode for the approved Hermes profile",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "cron_mode": "deny",
+        "unattended_mode": "deny"
+      },
+      "config_view": "effective"
+    },
+    "mismatches": {
+      "cron_mode": "approve",
+      "unattended_mode": "approve"
+    }
+  },
+  "monitor-hermes-4-2-redact-secrets": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The security.redact_secrets setting for one approved Hermes work profile",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "redact_secrets": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The security.redact_secrets setting for one approved Hermes work profile",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "redact_secrets": true
+      }
+    },
+    "mismatches": {
+      "redact_secrets": false
+    }
+  }
+}

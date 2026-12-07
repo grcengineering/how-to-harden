@@ -6,9 +6,9 @@ slug: "airtable"
 tier: "2"
 category: "Productivity"
 description: "Low-code platform hardening for Airtable Business and Enterprise Scale including SSO, admin panel controls, AI governance, export controls, and collaboration security"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -107,6 +107,10 @@ Configure SAML SSO to centralize authentication for Airtable users.
 
 **Time to Complete:** ~1 hour
 
+#### Code Implementation
+
+{% include pack-code.html vendor="airtable" section="1.1" %}
+
 ---
 
 ### 1.2 Configure Two-Factor Authentication
@@ -150,6 +154,10 @@ Require 2FA for organization members.
 4. Enforce for all organization members
 
 Sources: [Settings — Airtable enterprise admin panel](https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel), [Enabling two-factor authentication](https://support.airtable.com/docs/enabling-two-factor-authentication)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="airtable" section="1.2" %}
 
 ---
 
@@ -195,6 +203,10 @@ Configure SCIM for automatic user lifecycle management.
 1. Test user creation from IdP
 2. Verify user appears in Airtable
 3. Test deprovisioning
+
+#### Code Implementation
+
+{% include pack-code.html vendor="airtable" section="1.3" %}
 
 ---
 
@@ -356,6 +368,10 @@ Inventory who holds admin panel access and scope each administrator to the areas
 1. Require SSO for administrators (see [1.1](#11-configure-saml-single-sign-on)) and enforce 2FA (see [1.2](#12-configure-two-factor-authentication))
 2. Where available, keep administrators inside the IP restrictions applied to the rest of the organization (see [2.3](#23-configure-ip-restrictions))
 3. Review the administrator roster on a fixed cadence and after every reorganization
+
+#### Code Implementation
+
+{% include pack-code.html vendor="airtable" section="2.4" %}
 
 #### Validation & Testing
 1. Confirm the administrator list in **Admin Panel** → **Users** matches the documented roster exactly, with no unexplained entries
@@ -520,6 +536,10 @@ Implement least privilege for workspace access.
    - Read only
 2. Apply minimum necessary access
 
+#### Code Implementation
+
+{% include pack-code.html vendor="airtable" section="3.2" %}
+
 ---
 
 ### 3.3 Configure Interface Permissions
@@ -561,6 +581,10 @@ Control access to Airtable Interfaces.
 **Sensitivity labels are advisory, not enforcing.** A label changes what a user *sees* about a base or interface; it does not restrict who can open, edit, share, or export it. Access is still governed entirely by the permissions in [3.2](#32-configure-workspace-permissions), the invite policy in [3.1](#31-configure-collaborator-invitations), and the export controls in [3.5](#35-configure-data-export-controls). Treat labels as a signal to users, never as a control.
 
 **Plan availability — Tier 1 sources disagree.** Airtable's dedicated article states sensitivity labels are an **Enterprise Scale** capability ([App sensitivity in the admin panel](https://support.airtable.com/docs/app-sensitivity-in-admin-panel)), while the admin panel settings index lists them as available from **Business** upward ([Settings — Airtable enterprise admin panel](https://support.airtable.com/docs/settings-airtable-enterprise-admin-panel)). The dedicated article is treated as primary here; both are recorded rather than silently reconciled. Confirm against your own plan before designing a labelling scheme around it.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="airtable" section="3.3" %}
 
 ---
 
@@ -817,6 +841,10 @@ Enable and monitor audit logs for security events.
 - Data exports
 - SSO configuration changes
 - AI and Omni usage (see [3.4](#34-govern-airtable-ai-and-omni))
+
+#### Code Implementation
+
+{% include pack-code.html vendor="airtable" section="4.1" %}
 
 ---
 
@@ -1091,6 +1119,7 @@ Airtable's current plans are **Free**, **Team**, **Business**, and **Enterprise 
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 2.4, 3.2, 3.3, 4.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against support.airtable.com and airtable.com/pricing. Corrected plan naming to Free/Team/Business/Enterprise Scale, corrected SSO and SCIM to Business and Enterprise Scale, and refreshed the console paths for SSO, 2FA, IP restrictions, collaborator invites, sensitivity labels, and audit logs. Corrected audit logging (Reports → Audit log, Enterprise Scale, 180-day retention, 10,000-event UI cap) and made IP restrictions Enterprise Scale and request-gated. Added 2.4 admin panel access and roles, 2.5 EKM/custom terms/HIPAA, 3.4 Airtable AI and Omni governance, 3.5 data export controls, 3.6 share link and public interface restrictions, and 4.4 data retention. Rewrote 4.2 as API and integration security covering the Integrations & development settings. Added the changed-default callout that Airtable AI is on by default outside the EU. Fixed the missing Attack Prevented line in 2.1. Documented the sensitivity-label plan-tier conflict between two Tier 1 sources as both-with-callout per SOURCES.md. Removed the non-canonical /docs/enterprise-sso link and the trust-and-security and platform/governance marketing pages from Appendix B. Tier 2 (CIS/DISA/CISA SCuBA) publishes no Airtable baseline; Tier 3/4 research not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, domain management, and collaboration controls | Claude Code (Opus 4.5) |

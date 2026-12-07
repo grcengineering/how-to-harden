@@ -1,0 +1,210 @@
+{
+  "monitor-gusto-1-2-admin-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Custom admin",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Roles and permissions / selected company administrator",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "role": "Custom admin",
+            "admin alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Roles and permissions / selected company administrator",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "role"
+    ],
+    "fail": "All access admin"
+  },
+  "monitor-gusto-2-1-partner-scopes": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "companies:read",
+        "public"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Token info / projected scope names",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "scope": [
+              "companies:read",
+              "public"
+            ]
+          }
+        ]
+      },
+      "artifact": "Token info / projected scope names",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "scope"
+    ],
+    "fail": [
+      "companies:read",
+      "public",
+      "payrolls:read"
+    ]
+  },
+  "monitor-gusto-2-2-api-version": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "2026-12-01",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Successful app integration request / retained version header",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "X-Gusto-API-Version": "2026-12-01"
+          }
+        ]
+      },
+      "artifact": "Successful app integration request / retained version header",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "X-Gusto-API-Version"
+    ],
+    "fail": "2026-06-15"
+  },
+  "monitor-gusto-2-3-strict-company": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "company-approved",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Strict access grant / selected company binding",
+      "parent": "parent-example",
+      "qualifiers": {
+        "resource_type": "Company"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "resource_type": "Company",
+            "resource_uuid": "company-approved"
+          }
+        ]
+      },
+      "artifact": "Strict access grant / selected company binding",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "resource_uuid"
+    ],
+    "fail": "company-other"
+  },
+  "monitor-gusto-3-1-payroll-permission": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Custom admin permissions / selected role",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Run payroll": false,
+            "role alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Custom admin permissions / selected role",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Run payroll"
+    ],
+    "fail": true
+  },
+  "monitor-gusto-3-2-document-permission": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Custom admin permissions / selected role",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Documents": false,
+            "role alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Custom admin permissions / selected role",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Documents"
+    ],
+    "fail": true
+  }
+}

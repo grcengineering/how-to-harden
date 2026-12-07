@@ -6,9 +6,9 @@ slug: "akamai-control-center"
 tier: "1"
 category: "Security"
 description: "Harden the Akamai Control Center identity and access management plane."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -111,6 +111,10 @@ Akamai IAM admin, role matrix, current group and account ownership.
 2. Check how each assigned role applies across the group hierarchy before changing rights.
 3. Remove stale grants after validating an owner and scope; stage changes for a representative test user.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="akamai-control-center" section="1.2" %}
+
 #### Validation & Testing
 
 Compare approved rights and effective group access on a sample account and keep a redacted record.
@@ -197,6 +201,10 @@ Authorized API Clients administrator and current list of client owners and expec
 2. Compare allowed APIs, group or account reach, access level and client owner with the minimum required for each job.
 3. Stage credential rotation with the credential owner and remove outdated or unused credentials after job validation.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="akamai-control-center" section="2.2" %}
+
 #### Validation & Testing
 
 Confirm read-only jobs have only necessary access and can still complete authorized reads after rotation without attempting changes.
@@ -230,6 +238,7 @@ Akamai IAM v3 is the documented/current API; the vendor’s v2 reference says v2
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

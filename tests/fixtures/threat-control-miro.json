@@ -1,0 +1,255 @@
+{
+  "monitor-miro-3-3-interaction-actor": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "data",
+          0,
+          "actor",
+          "type"
+        ],
+        "value": "system_user"
+      },
+      {
+        "path": [
+          "response",
+          "data",
+          0,
+          "details"
+        ],
+        "value": {}
+      }
+    ],
+    "approval": {
+      "tenant": "502",
+      "subject": "evtKnown",
+      "at": "2026-12-01T10:00:00Z",
+      "actor": "901"
+    },
+    "capture": {
+      "tenant": "502",
+      "source_url": "https://api.miro.com/v2/orgs/502/ai-interaction-logs",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "id": "evtKnown",
+            "createdAt": "2026-12-01T10:00:00Z",
+            "eventType": "input",
+            "actor": {
+              "type": "user",
+              "id": "901"
+            }
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "actor",
+      "id"
+    ],
+    "fail": "902"
+  },
+  "monitor-miro-1-2-inviter-class": {
+    "approval": {
+      "tenant": "502",
+      "subject": "609",
+      "expected": "only_org_admins"
+    },
+    "capture": {
+      "tenant": "502",
+      "source_url": "https://api.miro.com/v2/orgs/502/teams/609/settings",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "teamInvitationSettings": {
+          "whoCanInvite": "only_org_admins"
+        },
+        "teamId": "609",
+        "organizationId": "502"
+      }
+    },
+    "at": [
+      "teamInvitationSettings",
+      "whoCanInvite"
+    ],
+    "fail": "all_members"
+  },
+  "monitor-miro-2-1-public-links": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "teamId"
+        ],
+        "value": "other"
+      }
+    ],
+    "approval": {
+      "tenant": "502",
+      "subject": "609",
+      "expected": "not_allowed"
+    },
+    "capture": {
+      "tenant": "502",
+      "source_url": "https://api.miro.com/v2/orgs/502/teams/609/settings",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "teamSharingPolicySettings": {
+          "sharingViaPublicLink": "not_allowed"
+        },
+        "teamId": "609",
+        "organizationId": "502"
+      }
+    },
+    "at": [
+      "teamSharingPolicySettings",
+      "sharingViaPublicLink"
+    ],
+    "fail": "allowed_with_editing"
+  },
+  "monitor-miro-2-2-copy-ceiling": {
+    "approval": {
+      "tenant": "502",
+      "subject": "609",
+      "expected": "team_members"
+    },
+    "capture": {
+      "tenant": "502",
+      "source_url": "https://api.miro.com/v2/orgs/502/teams/609/settings",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "teamCopyAccessLevelSettings": {
+          "copyAccessLevelLimitation": "team_members"
+        },
+        "teamId": "609",
+        "organizationId": "502"
+      }
+    },
+    "at": [
+      "teamCopyAccessLevelSettings",
+      "copyAccessLevelLimitation"
+    ],
+    "fail": "anyone"
+  },
+  "monitor-miro-2-3-classification-state": {
+    "approval": {
+      "tenant": "502",
+      "subject": "609"
+    },
+    "capture": {
+      "tenant": "502",
+      "source_url": "https://api.miro.com/v2/orgs/502/teams/609/data-classification-settings",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "enabled": true
+      }
+    },
+    "at": [
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-miro-1-4-leaver-state": {
+    "approval": {
+      "tenant": "502",
+      "subject": "609"
+    },
+    "capture": {
+      "tenant": "502",
+      "source_url": "https://miro.com/api/v1/scim/Users/609",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": "609",
+        "active": false
+      }
+    },
+    "at": [
+      "active"
+    ],
+    "fail": true
+  },
+  "monitor-miro-3-2-oauth-scopes": {
+    "unknown": [
+      {
+        "path": [
+          "authorization_ref"
+        ],
+        "value": "other"
+      }
+    ],
+    "approval": {
+      "tenant": "502",
+      "subject": "609",
+      "grant": "grant-A",
+      "scopes": [
+        "boards:read"
+      ]
+    },
+    "capture": {
+      "tenant": "502",
+      "source_url": "https://api.miro.com/v1/oauth-token",
+      "http_status": 200,
+      "current_for_review": true,
+      "authorization_ref": "grant-A",
+      "response": {
+        "team": {
+          "id": "502"
+        },
+        "user": {
+          "id": "609"
+        },
+        "scopes": [
+          "boards:read"
+        ]
+      }
+    },
+    "at": [
+      "scopes"
+    ],
+    "fail": [
+      "boards:read",
+      "boards:write"
+    ]
+  },
+  "monitor-miro-4-1-audit-action": {
+    "approval": {
+      "tenant": "502",
+      "subject": "609",
+      "expected": "sign_in_succeeded"
+    },
+    "capture": {
+      "tenant": "502",
+      "source_url": "https://api.miro.com/v2/audit/logs",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "id": "609",
+            "context": {
+              "organization": {
+                "id": "502"
+              }
+            },
+            "event": "sign_in_succeeded"
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "event"
+    ],
+    "fail": "sign_in_failed"
+  }
+}

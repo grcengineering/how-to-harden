@@ -1,0 +1,117 @@
+{
+  "monitor-fenic-1-1-cache-form": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "An explicitly resolved semantic.llm_response_cache in a v0.13.0 SessionConfig export, classified as null or a valid cache object",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "cache_form": "null_field"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "An explicitly resolved semantic.llm_response_cache in a v0.13.0 SessionConfig export, classified as null or a valid cache object",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "cache_form": "null_field"
+      },
+      "version": "0.13.0",
+      "resolved_export": true,
+      "cache_schema_recognized": true
+    },
+    "mismatches": {
+      "cache_form": "cache_object"
+    }
+  },
+  "monitor-fenic-2-1-data-collection-allowed-providers": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One explicit OpenRouter profile's data_collection and provider.only entries with provider IDs aliased",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "data_collection": "deny",
+        "allowed_providers": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One explicit OpenRouter profile's data_collection and provider.only entries with provider IDs aliased",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "data_collection": "deny",
+        "allowed_providers": [
+          "scopeA"
+        ]
+      },
+      "provider": "OpenRouter",
+      "profile_explicit": true
+    },
+    "mismatches": {
+      "data_collection": "allow",
+      "allowed_providers": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-fenic-3-1-user-tools": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicitly supplied user_defined_tools list in one resolved create_mcp_server configuration, with names aliased",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "user_tools": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicitly supplied user_defined_tools list in one resolved create_mcp_server configuration, with names aliased",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "user_tools": [
+          "scopeA"
+        ]
+      },
+      "application_owned": true,
+      "selection": "explicit-user-tools"
+    },
+    "mismatches": {
+      "user_tools": [
+        "scopeB"
+      ]
+    }
+  }
+}

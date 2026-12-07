@@ -1,0 +1,114 @@
+{
+  "monitor-google-vertex-ai-1-1-model-actions": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective vertexai.allowedModels policy's explicit allow-only model/action entries projected to redacted model alias and action pairs",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "model_actions": [
+          "modelA:predict"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective vertexai.allowedModels policy's explicit allow-only model/action entries projected to redacted model alias and action pairs",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "model_actions": [
+          "modelA:predict"
+        ]
+      },
+      "policy_view": "effective",
+      "rule_form": "unconditional-model-allowlist"
+    },
+    "mismatches": {
+      "model_actions": [
+        "modelA:deploy"
+      ]
+    }
+  },
+  "monitor-google-vertex-ai-2-1-project-in-status-service-in-status": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The enforced regular perimeter status showing whether the approved project and aiplatform.googleapis.com are each included",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "project_in_status": true,
+        "service_in_status": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The enforced regular perimeter status showing whether the approved project and aiplatform.googleapis.com are each included",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "project_in_status": true,
+        "service_in_status": true
+      },
+      "config_view": "status",
+      "perimeter_type": "regular"
+    },
+    "mismatches": {
+      "project_in_status": false,
+      "service_in_status": false
+    }
+  },
+  "monitor-google-vertex-ai-3-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The authorized audit destination's complete deduplicated Data Access count for the identified AI service, project, method class and closed window",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The authorized audit destination's complete deduplicated Data Access count for the identified AI service, project, method class and closed window",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

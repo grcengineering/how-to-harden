@@ -1,0 +1,406 @@
+scope: ZIA administrator and Internet policy, ZPA private access, Client Connector, inspection and NSS reporting.
+caveats:
+- ZIA, ZPA and Client Connector have separate controls. Rule settings, client assignments, activation, actual matching
+  and downstream receipt each need their own evidence.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or traffic outside approved policy
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: ZIA authentication and role
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Internet policy administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Service-specific policy evaluation
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Allowed application traffic
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Client profile and certificate trust
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Forwarded and inspected traffic
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: NSS log feed and destination
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Retained policy telemetry
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Administrator identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Internet or private application request
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Managed client session
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Policy decision record
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: Excessive ZIA administration
+    impact: A management identity can change Internet policy outside its approved role.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Traffic outside approved application scope
+    impact: A rule with the wrong action, order or posture condition can broaden application access.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Incomplete forwarding or inspection
+    impact: A client may miss expected inspection or lose access when its profile or trust differs from the approved
+      design.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: Unobserved policy decisions
+    impact: A feed or retention gap can leave approved reviewers without decision evidence.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: ZIA admin SAML can use an external IdP. End-user client federation is a separate surface.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://help.zscaler.com/zia/admin-saml-configuration-guide-microsoft-entra-id
+      configuration: Review the configured administrative IdP, assignment and emergency login exceptions.
+      functional: Review existing admin-console sign-in evidence and its mapped role.
+      trigger: On IdP change and monthly.
+      failure: A reviewed admin identity resolves to an unexpected issuer, local exception or role.
+      unknown: User traffic SSO cannot establish administrative SSO enforcement or effective factor assurance.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: ZIA administrative scope and role constrain what an administrator may manage.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.zscaler.com/zia/understanding-admin-scope
+      configuration: Compare role and functional scope assignments for one approved admin with the owner-maintained
+        record, accounting for ZIdentity where applicable. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review an existing administrative decision at the approved scope and rank.
+      trigger: After role or scope edits and weekly.
+      failure: A recorded assignment grants functions or locations outside approval.
+      unknown: Incomplete rank or scope data prevents assessment of effective delegated administration. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-zscaler-1-2-admin-grant-scope
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: ZIA URL filtering takes the configured action when a matching active rule is reached.
+    d3fend:
+    - D3-OTF
+    monitoring:
+      source: https://raw.githubusercontent.com/zscaler/terraform-provider-zia/master/docs/resources/zia_url_filtering_rules.md
+      configuration: Capture the selected URL filtering rule action. Review its order, URL categories and identity
+        scope separately. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review a previous ZIA URL decision that identifies the selected rule and disposition.
+      trigger: After rule edits or activation and weekly.
+      failure: The selected rule action or a reviewed decision differs from approval.
+      unknown: Unverified activation, match scope or higher-priority rules leaves effective filtering unknown. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-zscaler-2-1-url-rule-action
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: ZIA advanced threat settings distinguish whether known malicious sites are blocked.
+    d3fend:
+    - D3-OTF
+    monitoring:
+      source: https://raw.githubusercontent.com/zscaler/terraform-provider-zia/master/docs/resources/zia_advanced_threat_settings.md
+      configuration: Compare malware_sites_blocked with the approved threat policy. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing eligible threat-policy decision totals and any separately approved exceptions.
+      trigger: Weekly and after threat-policy changes.
+      failure: The selected flag differs from approval or a known applicable decision contradicts expected policy.
+      unknown: The flag alone cannot establish routing, classification accuracy or detection across all threats. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-zscaler-2-2-malware-site-setting
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: ZIA firewall rules have an enabled state and ordered packet-match actions.
+    d3fend:
+    - D3-OTF
+    monitoring:
+      source: https://raw.githubusercontent.com/zscaler/terraform-provider-zia/master/docs/resources/zia_firewall_filtering_rule.md
+      configuration: Compare the state of the approved firewall rule and separately reconcile its match and action.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review an existing firewall decision record for its selected rule and disposition.
+      trigger: After any rule reorder or activation and weekly.
+      failure: The named rule is in a different state than approved or an observed match has the wrong action.
+      unknown: An enabled rule may be shadowed or outside the relevant traffic scope. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-zscaler-2-3-firewall-rule-state
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: ZPA application segments describe the private application and have an enabled flag.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://raw.githubusercontent.com/zscaler/terraform-provider-zpa/master/docs/resources/zpa_application_segment.md
+      configuration: Record the scoped segment enabled flag and separately review its approved port and application
+        boundaries. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review existing private application access metadata for the matched segment and approved connector
+        group.
+      trigger: After segment edits and weekly.
+      failure: The segment flag differs from approval or a reviewed resource boundary exceeds approval.
+      unknown: An enabled segment alone establishes neither reachability nor user entitlement. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-zscaler-3-1-segment-state
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: ZPA access rules associate conditions with an allow, deny or approval decision.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://raw.githubusercontent.com/zscaler/terraform-provider-zpa/master/docs/resources/zpa_policy_access_rule.md
+      configuration: Compare action for one selected rule and separately review its ordered criteria and population.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile an existing ZPA decision with the applicable rule, application and expected disposition.
+      trigger: After order, membership or access-rule changes and weekly.
+      failure: The observed action or reconciled match differs from approval.
+      unknown: Action alone cannot establish which clients match the rule. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-zscaler-3-2-private-rule-action
+  '3.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: ZPA rules support posture operands. Their operator and position determine how they constrain access.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://raw.githubusercontent.com/zscaler/terraform-provider-zpa/master/docs/resources/zpa_policy_access_rule.md
+      configuration: Compare the complete posture profile aliases referenced by the approved condition and review
+        the condition operator separately. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Review existing client posture evaluation paired with the actual application access decision.
+      trigger: After posture profile or rule edits and weekly.
+      failure: The selected condition references different profiles or a reviewed admission contradicts posture requirements.
+      unknown: A reference alone cannot establish client support, signal currency or evaluation across other conditions.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-zscaler-3-3-posture-references
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The Client Connector forwarding design depends on platform and profile assignment.
+    d3fend: []
+    monitoring:
+      source: https://help.zscaler.com/downloads/client-connector/reference-architecture/secure-mobile-access-zscaler-client-connector/secure-mobile-access-with-zscaler-client-connector-reference-architecture.pdf#page=22
+      configuration: Review forwarding profile, managed deployment population and trusted-network behavior for one
+        platform.
+      functional: Reconcile approved deployment totals with existing enrolled clients and current traffic-forwarding
+        summaries.
+      trigger: After rollout or profile changes and weekly.
+      failure: A managed group has an unexpected profile or known enrolled population lacks required forwarding.
+      unknown: A profile at the service does not establish installation, current client state or forwarding on each
+        device.
+      status: gap
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Client trust of the correct inspection certificate is a prerequisite for TLS inspection on supported platforms.
+    d3fend: []
+    monitoring:
+      source: https://help.zscaler.com/zia/deploying-ssl-inspection-certificate
+      configuration: Review the approved inspection root and managed trust-store deployment scope without retaining
+        certificate files.
+      functional: Review existing device-management trust summaries by platform and reconcile them with the expected
+        deployment denominator.
+      trigger: At certificate rollover, device policy change and weekly.
+      failure: The deployed trust identity or managed population differs from approval.
+      unknown: A configured ZIA certificate does not establish client trust or application compatibility.
+      status: gap
+  '4.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Client Connector profiles determine which client settings a user may change on supported platforms.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://help.zscaler.com/zscaler-client-connector/configuring-zscaler-client-connector-profiles
+      configuration: Review applicable app-profile permissions, local exceptions and client version for each approved
+        device class.
+      functional: Review existing device policy application evidence and any authorized local override records.
+      trigger: After client upgrades or app-profile edits and monthly.
+      failure: A reviewed client permits an unapproved setting change or exception.
+      unknown: Public profile documentation does not establish a single lock field across platforms or current installed
+        policy.
+      status: gap
+  '5.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: ZIA SSL inspection rules distinguish decryption from bypass. Selection depends on rule scope and order.
+    d3fend: []
+    monitoring:
+      source: https://raw.githubusercontent.com/zscaler/terraform-provider-zia/master/docs/resources/zia_ssl_inspection_rules.md
+      configuration: Compare the selected SSL inspection rule's action type with independently approved treatment.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile an existing summarized inspection decision for the same rule and class of traffic.
+      trigger: At activation, exception changes and weekly.
+      failure: The selected action or reconciled decision differs from approval.
+      unknown: Unverified activation, device trust or higher-priority exceptions prevents effective inspection assurance.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-zscaler-5-1-inspection-treatment
+  '5.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Staged SSL inspection requires compatibility review and narrowly governed exceptions.
+    d3fend: []
+    monitoring:
+      source: https://help.zscaler.com/zia/best-practices-testing-and-rolling-out-ssltls-inspection
+      configuration: Review the pilot population, known pinned applications, exception owners and expiry criteria.
+      functional: Review existing pilot compatibility summaries and scoped exception approvals before widening deployment.
+      trigger: At rollout decisions and at each exception expiry.
+      failure: A recorded exception exceeds its approved scope or rollout proceeds with an unresolved required compatibility
+        result.
+      unknown: Rule configuration cannot establish application compatibility or justified exception renewal.
+      status: gap
+  '6.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: NSS web feeds export selected ZIA telemetry. Filters, delivery and retention can vary by destination.
+    d3fend: []
+    monitoring:
+      source: https://help.zscaler.com/zia/adding-nss-feeds-web-logs
+      configuration: Review the configured NSS feed, authorized filter and destination alias without retaining URLs
+        or log contents. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Compare a positive source-side total to complete destination totals for the same feed, filters and
+        interval after ingestion delay.
+      trigger: Daily and after feed or destination changes.
+      failure: Complete comparable counts differ for a known positive interval.
+      unknown: No independent source count, unknown delay or incomparable filters leaves delivery unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-zscaler-6-1-audit-window-count
+guide_gaps:
+- Separate guide gap for periodic administrator-rank review where roles can manage other administrators. https://help.zscaler.com/zia/about-admin-rank

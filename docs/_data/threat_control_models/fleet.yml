@@ -1,0 +1,159 @@
+scope: Fleet server administrator SSO, global and fleet-level roles, API-only users and global activities.
+caveats:
+- License and server version affect the available controls. Global Fleet activities cover server administration, independently
+  of any host telemetry.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal outside its assigned fleet
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Authentication and global or fleet role
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Fleet administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Role and endpoint restrictions plus activity review
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Server operations
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Fleet console account
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: API-only identity
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: A scoped identity acquires global administrative reach
+    impact: An administrator can influence unrelated fleets.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Service permissions extend beyond the approved operation
+    impact: Unreviewed management activity can affect the wrong fleet.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Fleet supports SSO for the administrative console; user account login type still matters.
+    d3fend: []
+    monitoring:
+      source: https://fleetdm.com/docs/deploy/single-sign-on-sso
+      configuration: Retain SSO enablement for server administrator login and reconcile each approved local exception.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review aggregate identity-provider outcomes and exception inventory separately.
+      trigger: After identity settings changes and monthly.
+      failure: Admin SSO is disabled contrary to the approved server configuration.
+      unknown: Server enablement alone does not prove every administrator uses SSO. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-fleet-1-1-admin-sso
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Global roles and fleet-specific roles confer different reach.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://fleetdm.com/guides/role-based-access
+      configuration: Review one administrative assignment's role and the complete set of fleet aliases in its scope.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile memberships against the owner's global and fleet delegation record.
+      trigger: After role changes and quarterly.
+      failure: Global authority or fleet scope exceeds the assignment.
+      unknown: An omitted inherited or global grant makes effective authority unknown. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-fleet-1-2-fleet-assignment
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Endpoint restrictions on an API-only user narrow access already granted by its role.
+    d3fend: []
+    monitoring:
+      source: https://fleetdm.com/guides/fleetctl#using-fleetctl-with-an-api-only-user
+      configuration: Review the allowed operation aliases and account role independently; exclude tokens. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile allowed operations with the integration owner's task inventory.
+      trigger: At service-role changes and monthly.
+      failure: The allowed operation set differs from the authorized set.
+      unknown: An unknown Fleet release or incomplete endpoint list prevents evaluation. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-fleet-2-1-api-only-operations
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Global audit activities describe administrative actions on the Fleet server.
+    d3fend: []
+    monitoring:
+      source: https://fleetdm.com/docs/api/global-audit-logs
+      configuration: Select one published server activity and independently expected nonzero count; preserve scope
+        and window only. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Compare complete aggregate activity counts; host recordings are outside scope.
+      trigger: Daily and after a known server change.
+      failure: A complete activity count differs from the owner's expected count.
+      unknown: Missing pages, retention or incomplete activity visibility makes the count unknown. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-fleet-2-2-audit-window-count
+guide_gaps:
+- Fleet's server configuration distinguishes end-user device SSO from administrator SSO; end-user enrollment authentication
+  has no separate numbered control. https://fleetdm.com/docs/deploy/single-sign-on-sso

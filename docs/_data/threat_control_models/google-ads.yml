@@ -1,0 +1,178 @@
+scope: Google Ads manager security mandates, confirmed access, manager relationships and supported change history.
+caveats:
+- Ownership determines mandate inheritance. Confirmed direct access, pending invitations and manager links are separate
+  inventories.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside its approved advertising account scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Effective authentication and invitation mandates
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Advertising account
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Direct and delegated access
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Advertising account authority
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Change event visibility
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Independent change review
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Manager-owned account login
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: User or manager assignment
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Administrative change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: Unapproved workforce access
+    impact: A current or newly invited account can reach advertising administration outside policy.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Stale delegated access
+    impact: An unexpected manager or confirmed user may retain administrative authority.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1078.004
+  t3:
+    title: Change not reconciled
+    impact: An eligible change can be missed when coverage, timing or query limits are ignored.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Manager mandates apply to administratively owned accounts. The required-as-of date uses the manager time
+      zone and allowed domains restrict invitations.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://support.google.com/google-ads/answer/12865295?hl=en
+      configuration: For the intended owned account, capture the current effective authentication mandate and aliases
+        for allowed invitation domains. Verify ownership and that the effective date has passed before projecting.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile an existing login decision. Review pre-existing members separately since invitations are
+        a different boundary.
+      trigger: After ownership or mandate changes and weekly.
+      failure: The effective mandate or allowed domains differ from approved settings.
+      unknown: A future mandate, linked-only account or unresolved time zone leaves effective policy unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-google-ads-1-1-owned-mandate
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Confirmed users have customer-user-access records; manager relationships and pending invitations are separate.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developers.google.com/google-ads/api/docs/account-management/managing-users
+      configuration: From an existing successful complete admin-authorized read, project approved aliases for confirmed
+        user and access-role pairs. Retain no emails or account IDs. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review active manager links and pending invitations for the same customer against independent lists.
+      trigger: After admin or manager changes and weekly.
+      failure: Confirmed direct user-role assignments differ from approval.
+      unknown: Partial pagination or absent manager and invitation evidence leaves effective access unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-google-ads-1-2-confirmed-access
+  '2.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: ChangeEvent covers documented resources within 30 days. Queries cap at 10,000 rows and changes can take
+      three minutes to appear.
+    d3fend: []
+    monitoring:
+      source: https://developers.google.com/google-ads/api/docs/change-event
+      configuration: For one supported change class use a single fully paged closed-window result below its query
+        limit, after propagation. Retain only its count. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare with the independent positive change register. Review integration grants and uncovered changes
+        separately.
+      trigger: Daily after the visibility delay and after credential or manager changes.
+      failure: The complete count differs from the independently authorized changes.
+      unknown: A saturated limit, propagation delay, incomplete results or unsupported resource leaves reconciliation
+        unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-google-ads-2-1-audit-window-count
+guide_gaps:
+- The guide calls for reviewing pending invitations but has no separate control for withdrawing unapproved invitations
+  before acceptance. https://developers.google.com/google-ads/api/docs/account-management/managing-users

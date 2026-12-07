@@ -1,0 +1,107 @@
+{
+  "monitor-qualtrics-xm-1-1-native-two-factor-required": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The brand administrator's two-factor requirement for native users in Organization Settings",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "native_two_factor_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The brand administrator's two-factor requirement for native users in Organization Settings",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "native_two_factor_required": true
+      },
+      "login_route": "native-brand-user"
+    },
+    "mismatches": {
+      "native_two_factor_required": false
+    }
+  },
+  "monitor-qualtrics-xm-1-2-allow-proxy-logins": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The brand's Allow Proxy Logins setting on the Security tab",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "allow_proxy_logins": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The brand's Allow Proxy Logins setting on the Security tab",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "allow_proxy_logins": false
+      }
+    },
+    "mismatches": {
+      "allow_proxy_logins": true
+    }
+  },
+  "monitor-qualtrics-xm-1-3-division-alias-account-expiration": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The authorized custodian's single user-read response bound to the expected brand and user, projecting only a non-null division alias and an unambiguous timestamp with timezone from accountExpirationDate",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "division_alias": [
+          "scopeA"
+        ],
+        "account_expiration": "2026-12-12T00:00:00Z"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The authorized custodian's single user-read response bound to the expected brand and user, projecting only a non-null division alias and an unambiguous timestamp with timezone from accountExpirationDate",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "division_alias": [
+          "scopeA"
+        ],
+        "account_expiration": "2026-12-12T00:00:00Z"
+      },
+      "http_status": 200,
+      "brand_and_user_resolved": true
+    },
+    "mismatches": {
+      "division_alias": [
+        "scopeB"
+      ],
+      "account_expiration": "2026-12-11T00:00:00Z"
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "monitor-bird-email-2-1-sending-capability": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "verified",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Get domain / capabilities.sending for one registered domain",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "status": "verified",
+            "last_checked_at": "2026-12-05T11:47:00Z"
+          }
+        ]
+      },
+      "artifact": "Get domain / capabilities.sending for one registered domain",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "status"
+    ],
+    "fail": "pending"
+  },
+  "monitor-bird-email-1-1-workload-scopes": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        {
+          "scope": "emails",
+          "level": "write"
+        }
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Bird API Keys listing / complete scope-level pairs of one workspace key",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "scopes": [
+              {
+                "scope": "emails",
+                "level": "write"
+              }
+            ]
+          }
+        ]
+      },
+      "artifact": "Bird API Keys listing / complete scope-level pairs of one workspace key",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "scopes"
+    ],
+    "fail": [
+      {
+        "scope": "emails",
+        "level": "write"
+      },
+      {
+        "scope": "domains",
+        "level": "write"
+      }
+    ]
+  }
+}

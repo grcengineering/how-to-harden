@@ -1,0 +1,151 @@
+{
+  "monitor-expiration-reminder-1-1-record-owners": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Owner field on one selected expiration item, with owners resolved to local aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "record_owners": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Owner field on one selected expiration item, with owners resolved to local aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "record_owners": [
+          "scopeA"
+        ]
+      },
+      "record_type": "expiration-item",
+      "role_depends_on_ownership": true
+    },
+    "mismatches": {
+      "record_owners": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-expiration-reminder-1-2-native-2fa": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The two-factor option under Customize Features for an account confirmed to use native sign-in",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "native_2fa": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The two-factor option under Customize Features for an account confirmed to use native sign-in",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "native_2fa": true
+      },
+      "route": "non-SSO"
+    },
+    "mismatches": {
+      "native_2fa": false
+    }
+  },
+  "monitor-expiration-reminder-2-1-key-labels": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete Manage API Keys inventory for one owner, projecting distinct key labels to case-local aliases without retaining tokens",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "key_labels": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete Manage API Keys inventory for one owner, projecting distinct key labels to case-local aliases without retaining tokens",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "key_labels": [
+          "scopeA"
+        ]
+      },
+      "surface": "personal-keys",
+      "labels_unambiguous": true
+    },
+    "mismatches": {
+      "key_labels": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-expiration-reminder-2-2-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A complete Audit Log review for a closed window and agreed event type with all relevant users included",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A complete Audit Log review for a closed window and agreed event type with all relevant users included",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "surface": "UI-Audit-Log",
+      "filters_verified": true
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

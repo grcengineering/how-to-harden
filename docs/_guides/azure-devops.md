@@ -10,9 +10,9 @@ platform_baseline_label: "Microsoft Common Controls guide"
 tier: "2"
 category: "DevOps"
 description: "Microsoft DevOps security for pipelines, service connections, and artifact feeds"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-07"
 ---
 
 
@@ -200,7 +200,7 @@ Long-lived PATs issued to shared service accounts are the hardest PATs to rotate
 
 **Step 5: Audit Existing PATs**
 
-See the Code Pack below for a PowerShell script that lists all PATs via the Azure DevOps REST API.
+The read-only Code Pack lists the delegated user's active PAT metadata in one organization. Supply a Microsoft Entra user token with the PAT lifecycle scope. The result cannot establish organization-wide PAT policy or other users' holdings. [Microsoft PAT lifecycle documentation](https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/pats)
 
 #### Code Implementation
 
@@ -307,7 +307,7 @@ Audit service connections with stored credentials and implement rotation schedul
 
 **Step 3: Implement Rotation**
 
-See the Code Pack below for a PowerShell script that updates service connection credentials via the Azure DevOps REST API.
+Use the service connection's **Edit** workflow for its authentication type. Coordinate credential issuance with the target service, validate the replacement through the approved pipeline, then retire the superseded credential. The Code Pack reads the selected connection's type and authentication scheme. It cannot establish rotation time or prove that the pipeline used the replacement. [Microsoft service connections](https://learn.microsoft.com/en-us/azure/devops/pipelines/library/service-endpoints)
 
 #### Code Implementation
 
@@ -382,11 +382,11 @@ Configure secure YAML pipeline practices and restrict classic pipelines.
 
 **Step 3: Implement Secure Pipeline Template**
 
-See the CLI Code Pack below for a secure pipeline template with build, security scan, and deploy stages.
+Protect the template repository with branch review and reference the approved template from the pipeline. [Microsoft secure templates](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/templates) The project's job scopes, repository-scoped tokens, and queue-time variable restrictions are managed by the existing Terraform resource in [control 1.3](#13-configure-personal-access-token-policies). Review organization-level classic-pipeline creation separately. Neither a template nor the presence of a resource proves these settings are effective. [Microsoft provider settings](https://github.com/microsoft/terraform-provider-azuredevops/blob/main/website/docs/r/project_pipeline_settings.html.markdown)
 
 #### Code Implementation
 
-{% include pack-code.html vendor="azure-devops" section="3.1" %}
+Use the project-scoped implementation linked above. Review the effective organization settings and repository policies independently.
 
 ---
 
@@ -461,7 +461,7 @@ Configure agent pools with appropriate security controls.
 
 **Step 3: Self-Hosted Agent Security**
 
-See the Code Pack below for a PowerShell script that installs a self-hosted agent with security best practices (service account, unattended configuration).
+Use the CLI pack from Git Bash inside the verified Microsoft agent directory on Windows. Set the documented registration inputs for the intended organization, pool, agent, and dedicated service identity. The explicit `register-service` action invokes Microsoft's unattended Windows configuration. Registration alone cannot confirm pool permissions or network isolation. [Windows agent setup](https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/windows-agent)
 
 #### Code Implementation
 
@@ -666,7 +666,7 @@ Configure and monitor Azure DevOps audit logs.
 
 **Step 3: Fallback — Scheduled REST Export**
 
-Where no stream target exists for your SIEM, fall back to polling the audit log API on a schedule. See the Code Pack below for a PowerShell script that exports audit logs via the Azure DevOps REST API with pagination support.
+Where no stream target exists for your SIEM, fall back to polling the audit log API on a schedule. The read-only REST pack emits timestamp and action ID for each returned entry in the supplied UTC window, fetching each continuation page. Persist output only after a successful exit. Use the native stream when full events or delivery assurance are required. [Microsoft audit query](https://learn.microsoft.com/en-us/rest/api/azure/devops/audit/audit-log/query?view=azure-devops-rest-7.1)
 
 #### Detection Queries
 
@@ -748,6 +748,7 @@ See the DB Code Pack below for Azure Sentinel / Log Analytics KQL queries that d
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.2.1 | ai-drafted | Correct delegated PAT scope, service-connection assessment, Windows agent registration and paged audit export. Link project pipeline settings to their existing Terraform owner. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass. **1.1:** Entra rename; third-party OAuth is now off by default for new organizations and does not govern Entra ID OAuth apps; replace the non-existent "restrict to managed keys" SSH setting with **Validate SSH key expiration** (default on); reframe alternate credentials as removed rather than disableable; reframe public projects as retired (new creation blocked, existing convert to private in 2027); add the **Enable IP Conditional Access policy validation on non-interactive flows** policy; convert `Attack Scenario` to `Attack Prevented`. **1.3:** correct the three PAT policies to Microsoft Entra **tenant** policies (Organization settings → Microsoft Entra, Azure DevOps Administrator role, per-policy Entra allowlists, all default off), add the separate org-level PAT creation policy, add the default-on leaked-PAT auto-revocation as a do-not-disable callout, and add Entra-token/service-principal/managed-identity guidance for service accounts. **2.1:** add the workload identity federation issuer retirement (Azure DevOps issuer deprecated 2026-07-01, retired 2027-07-01) with the conversion path and out-of-scope clouds, add resource-group scoping and the avoid-classic-connections rule, add a missing `Attack Prevented` line. **4.1:** add Advanced Security pull-request status checks. **4.2:** retitle to GitHub Advanced Security for Azure DevOps (also sold as GitHub Secret Protection / Code Security) and add enablement and triage steps. **6.1:** native audit streaming becomes the primary SIEM path, REST export becomes the fallback. **Appendix B:** replace the redirecting `security-best-practices` link with the canonical security overview, add the newly cited docs, and remove the Service Trust Portal rows. Changelog order reconstructed and the duplicate 0.1.1 resolved (the 2026-06-29 row is renumbered 0.1.3). Not surveyed this pass: the sprint-by-sprint Azure DevOps release notes, and Tier 3/4 research. No CIS Azure DevOps Benchmark exists, so no benchmark mappings were added | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.3 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2026-02-19 | 0.1.2 | ai-drafted | Migrate all remaining inline code to Code Packs (1.2, 2.1, 3.1, 3.3, 4.2, 5.2, 6.1); zero inline blocks | Claude Code (Opus 4.6) |

@@ -1,0 +1,111 @@
+{
+  "monitor-microsoft-foundry-1-1-disable-local-auth": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Foundry account's explicit DisableLocalAuth control-plane property",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "disable_local_auth": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Foundry account's explicit DisableLocalAuth control-plane property",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "disable_local_auth": true
+      }
+    },
+    "mismatches": {
+      "disable_local_auth": false
+    }
+  },
+  "monitor-microsoft-foundry-1-2-role-alias-principal-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One Azure RBAC assignment's role and principal aliases at the independently identified project scope",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "role_alias": [
+          "scopeA"
+        ],
+        "principal_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One Azure RBAC assignment's role and principal aliases at the independently identified project scope",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "role_alias": [
+          "scopeA"
+        ],
+        "principal_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "role_alias": [
+        "scopeB"
+      ],
+      "principal_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-microsoft-foundry-2-1-outbound-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The account managed network child resource's configured outbound isolation mode",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "outbound_mode": "AllowOnlyApprovedOutbound"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The account managed network child resource's configured outbound isolation mode",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "outbound_mode": "AllowOnlyApprovedOutbound"
+      },
+      "network_type": "foundry-managed"
+    },
+    "mismatches": {
+      "outbound_mode": "AllowInternetOutbound"
+    }
+  }
+}

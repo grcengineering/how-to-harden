@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "3"
 category: "HR/Finance"
 description: "HCM security for permission groups, integration center, data protection, and the SAP security-recommendations baseline"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -503,6 +503,10 @@ Configure the SuccessFactors password policy to meet SAP's own recommended value
 2. Verify the policy applies to every user population, including administrators and any account exempt from SSO
 3. Re-check after any tenant upgrade or migration, which is when policy values are most likely to be reset or bypassed
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sap-successfactors" section="5.1" %}
+
 #### Validation & Testing
 - Attempt to set a password that violates each tightened parameter and confirm rejection
 - Confirm break-glass and non-SSO accounts are in scope of the policy
@@ -537,6 +541,10 @@ Enable the SuccessFactors Content Security Policy, which is **disabled by defaul
 1. Validate in a test instance first: an over-tight policy breaks page rendering, and an over-broad one is theatre
 2. Review the policy whenever new embedded content or a new integration is introduced
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sap-successfactors" section="5.2" %}
+
 #### Validation & Testing
 - Confirm the response carries the expected Content-Security-Policy header
 - Confirm a resource from a non-allowed origin is blocked by the browser
@@ -568,6 +576,10 @@ Enable the SuccessFactors clickjacking protection filter so the application cann
 2. Identify any legitimate embedding of SuccessFactors in a portal or intranet frame before enabling, and allow only those specific origins
 3. Validate in a test instance first
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sap-successfactors" section="5.3" %}
+
 #### Validation & Testing
 - Attempt to load SuccessFactors inside an iframe from an unapproved origin and confirm it is refused
 - Confirm any approved embedding still works
@@ -597,6 +609,10 @@ Enable the SuccessFactors restriction on concurrent sessions so a single user ac
 1. Enable the concurrent-session restriction per SAP's security-recommendations baseline (SF-HXM-0003)
 2. Apply it at minimum to administrator, HR, and payroll populations
 3. Identify legitimate multi-session workflows first — shared kiosk or shift-based access patterns are the usual conflict — and resolve them with separate accounts rather than by disabling the control
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sap-successfactors" section="5.4" %}
 
 #### Validation & Testing
 - Log in as a test user, then log in again from a second browser or device, and confirm the platform enforces the restriction
@@ -631,6 +647,10 @@ Enable SuccessFactors API audit logging so OData and SFAPI calls are recorded, g
 **Step 2: Route and Monitor**
 1. Export the logs to your SIEM ([4.2](#42-export-audit-logs-to-your-siem))
 2. Alert on request volume or entity access outside each integration's established pattern, and on calls from a client outside its expected schedule or source
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sap-successfactors" section="5.5" %}
 
 #### Validation & Testing
 - Make a test API call and confirm it appears in the audit log attributed to the correct OAuth client
@@ -667,6 +687,10 @@ Enable the interstitial page shown before SuccessFactors redirects a user to an 
 2. Test with a benign file containing active content to confirm detection behaves as expected
 3. Confirm legitimate document workflows — attachments, résumé uploads, supporting documentation — still function
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sap-successfactors" section="5.6" %}
+
 #### Validation & Testing
 - Follow a link to an external destination and confirm the interstitial appears
 - Upload a benign file containing active content and confirm it is detected
@@ -702,6 +726,10 @@ Confirm that input security scanning is enabled — for systems provisioned **be
 2. Validate in a test instance first — input scanning can reject content that existing custom configuration or data-load processes previously accepted
 3. Recheck after migrations between instances, which can carry legacy configuration forward
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sap-successfactors" section="5.7" %}
+
 #### Validation & Testing
 - Confirm the setting is enabled in every instance provisioned before July 2023, including non-production copies
 - Confirm existing data-load and custom-field workflows still succeed
@@ -735,6 +763,7 @@ Confirm that input security scanning is enabled — for systems provisioned **be
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Major currency pass. **Deprecations:** rewrote 1.1 around SAP's retirement of native SuccessFactors SAML SSO — SAP's final deadline for completing migration to SAP Cloud Identity Services — Identity Authentication is November 2026, roughly three months out — demoting the legacy path and correcting the admin surface to **Manage SAML SSO Settings**; added SAP's documented OData authentication precedence to 2.1 (OIDC > OAuth 2.0 SAML bearer assertion > Basic Authentication, which SAP states has been deprecated and will soon be retired). **Error correction:** 2.2 previously presented a 1h access / 24h–8h refresh token table as if those were tunable SuccessFactors settings. They are not — SuccessFactors issues access tokens with a fixed 24-hour lifetime (`"expires_in": 86399`) and the OAuth SAML bearer flow issues no refresh token at all. The control was rewritten around what is actually controllable: per-integration OAuth clients, SAML assertion validity, explicit `new_token=true` reissue, and client-deletion revocation. **Pack deletion (fabrication-class):** `packs/sap-successfactors/terraform/hth-sap-successfactors-2.02-oauth-token-management.tf` encoded those same fabricated lifetimes as SAP BTP XSUAA service-instance parameters — the wrong product surface entirely, automating a setting SuccessFactors does not expose. It was deleted rather than rescoped because no documented SuccessFactors token-lifetime API exists to rescope it to; 2.2's Code Implementation heading and include were removed with it, and `docs/_data/packs/sap-successfactors.yml` was regenerated. **New controls:** 1.3 (Identity Authentication transactional verification — step-up TOTP before updating payment information in Employee Central and before registering new OIDC OAuth clients in Security Center), 2.3 (OIDC adoption for API authentication), 4.2 (SAP Audit Log Service export to SIEM via UI and API, with module-to-category mapping), and a new **section 5, Platform Hardening**, adopting the defaults-off gaps from SAP's own 41-row security-recommendations baseline: 5.1 password policy (SF-HXM-0006, SAP-rated critical), 5.2 Content Security Policy (SF-HXM-0001, disabled by default), 5.3 clickjacking filter (SF-HXM-0002), 5.4 restrict concurrent sessions (SF-HXM-0003), 5.5 API audit logs (SF-HXM-0007), 5.6 interstitial redirect pages and active content detection (SF-HXM-0009, SF-HXM-0010), 5.7 input security scan for pre-July-2023 systems (SF-HXM-0004), with a scope note that `SF-SR-*` is SmartRecruiters and `SF-PAY-*` is EC Payroll. **Additions:** Read Audit (read-access logging on sensitive personal data, Compound Employee API support, deliberate technical-account exclusion) added to 4.1. **References:** purged the two sap.com Trust Center links; kept the live security-recommendations reference and added the OData authentication, access-token, migration, transactional-verification, and Read Audit sources. **Convention fix:** removed the forbidden `lang="terraform"` parameter from the pack includes at 1.1, 1.2, 2.1, and 3.1. Tier 2 bodies surveyed with zero coverage confirmed: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline exists for SAP SuccessFactors. Tier 3/4 product-specific research not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial SAP SuccessFactors hardening guide | Claude Code (Opus 4.5) |

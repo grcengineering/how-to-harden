@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "2"
 category: "Identity"
 description: "Restrict Adobe enterprise identities and delegated administrator or product profile access."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -68,6 +68,10 @@ In **Settings → Privacy and Security → Authentication Settings**, review ena
 Source: [Adobe documentation](https://helpx.adobe.com/uk/business/enterprise/identity-sso/set-up-identity/manage-authentication-settings.html) (checked 2026-11-27).
 
 **Automation:** No UMAPI endpoint for changing these authentication settings was established.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="adobe-admin-console" section="1.1" %}
 
 #### Validation & Testing
 
@@ -129,6 +133,10 @@ Source: [Adobe documentation](https://helpx.adobe.com/business/enterprise/admin-
 
 **Automation:** Adobe I/O Events is documented for audit streaming; the groups pack is not an audit export.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="adobe-admin-console" section="1.3" %}
+
 #### Validation & Testing
 
 Reconcile a benign and approved organization-level test event in a suitable nonproduction organization. Confirm the collector sees the expected event and that alerting distinguishes loss of collection from no changes.
@@ -154,4 +162,5 @@ These mappings support control objectives. They are not claims of certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.3. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer configuration and read-only evidence pack. No live tenant verification. |

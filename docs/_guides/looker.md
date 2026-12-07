@@ -10,9 +10,9 @@ platform_baseline_label: "Google Cloud organization hardening"
 tier: "5"
 category: "Data"
 description: "Google BI security for model access, embed secrets, and database connections"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -78,6 +78,10 @@ Require SAML or Google OAuth single sign-on with MFA for all Looker access and d
 2. Enable Google OAuth
 3. Configure domain restrictions
 
+#### Code Implementation
+
+{% include pack-code.html vendor="looker" section="1.1" %}
+
 ---
 
 ### 1.2 Role-Based Access
@@ -129,6 +133,10 @@ Looker ships dedicated roles for its Gemini and Conversational Analytics surface
 
 **Note:** Looker's AI chat surfaces are gated on the underlying `access_data` permission — a user cannot ask the assistant for data they could not query directly. Do not treat the AI roles as a substitute for correct model-set scoping. ([Looker roles documentation](https://docs.cloud.google.com/looker/docs/admin-panel-users-roles))
 
+#### Code Implementation
+
+{% include pack-code.html vendor="looker" section="1.2" %}
+
 ---
 
 ### 1.3 Govern Looker-Native Multi-Factor Authentication
@@ -160,6 +168,10 @@ Verify and govern Looker's built-in multi-factor authentication for password-bas
 1. Inventory accounts that authenticate with a Looker password rather than through SAML or Google OAuth
 2. Migrate every one you can to SSO (control 1.1)
 3. Leave Looker-native MFA on for the remainder, including break-glass accounts
+
+#### Code Implementation
+
+{% include pack-code.html vendor="looker" section="1.3" %}
 
 #### Validation & Testing
 1. Log in as a password-based test user and confirm the MFA enrollment or challenge prompt appears
@@ -205,6 +217,10 @@ Use dedicated, minimum-privilege service-account users for Looker API access rat
 2. Confirm `client_id` and `client_secret` are sent in the POST body, not the query string
 3. Rotate any secret that has previously travelled as a URL parameter — assume it is in logs
 
+#### Code Implementation
+
+{% include pack-code.html vendor="looker" section="1.4" %}
+
 #### Validation & Testing
 1. Confirm each API key in **Admin → Users** belongs to a service-account user, not a person
 2. Exercise each integration against `/login` and confirm it authenticates without query-string credentials
@@ -241,6 +257,10 @@ Control content access through folder hierarchy.
 1. Navigate to: **Browse → Folder → Manage Access**
 2. Set appropriate permissions
 3. Limit "View" access default
+
+#### Code Implementation
+
+{% include pack-code.html vendor="looker" section="2.1" %}
 
 ---
 
@@ -288,6 +308,10 @@ Rotate embed secrets, restrict embedding to an allowlisted set of domains, and u
 
 Reference: [Looker embed platform settings](https://docs.cloud.google.com/looker/docs/admin-panel-platform-embed)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="looker" section="2.2" %}
+
 #### Validation & Testing
 1. Attempt to load an embed URL from an origin not on the allowlist and confirm it is refused
 2. After any secret reset, confirm every downstream integration produces working URLs before closing the change
@@ -330,6 +354,10 @@ Govern Looker's **Public URLs** setting, which allows a Look or dashboard to be 
 4. Re-run this audit on a fixed cadence, not only at rollout
 
 References: [Admin General settings](https://docs.cloud.google.com/looker/docs/admin-panel-general-settings) · [How to keep Looker secure](https://docs.cloud.google.com/looker/docs/best-practices/how-to-keep-looker-secure)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="looker" section="2.3" %}
 
 #### Validation & Testing
 1. Open a known public URL in a private browser window with no Looker session and confirm the expected behavior (refused if you disabled the feature)
@@ -375,6 +403,10 @@ Constrain the paths by which data leaves Looker — scheduled deliveries, data a
 2. Validate against your support workflows first — closed system changes what administrators and support staff can see
 
 Reference: [Admin General settings](https://docs.cloud.google.com/looker/docs/admin-panel-general-settings)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="looker" section="2.4" %}
 
 #### Validation & Testing
 1. Attempt to schedule a delivery to an address outside the allowlist and confirm it is rejected
@@ -423,6 +455,10 @@ Configure Looker database connections to use SSL/TLS with a least-privilege, rea
 3. Remove any parameter not documented as supported for that dialect — including any that historically loosened TLS or certificate validation, which is exactly the class of setting this change is meant to stop
 4. Re-test the connection after editing; a silently stripped parameter that your queries depended on will surface here rather than in production
 
+#### Code Implementation
+
+{% include pack-code.html vendor="looker" section="3.1" %}
+
 ---
 
 ### 3.2 Query Cost Controls
@@ -448,6 +484,10 @@ Set query timeouts and row limits so that a single Explore or query cannot exhau
 1. Navigate to: **Admin → General → Query**
 2. Set query timeout
 3. Configure row limits
+
+#### Code Implementation
+
+{% include pack-code.html vendor="looker" section="3.2" %}
 
 ---
 
@@ -536,6 +576,7 @@ Point your System Activity reviews at the events the controls in this guide depe
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass. New controls: 1.3 Looker-native MFA (enabled by default from 26.12), 1.4 API credential and service-account hygiene (26.8 and 26.18 changes), 2.3 Public URLs, 2.4 delivery/egress hardening. Corrected 2.2 to real embed setting names and added the secret-reset breaking-change callout; added AI-surface roles to 1.2 and the JDBC parameter allowlist to 3.1; populated 2.1 folder structure and 4.1 Detection Focus; added CVE-2026-15810 to the incidents section; removed Trust Center and Compliance Reports Manager references and migrated all links to the canonical docs.cloud.google.com host. Tier 3/4 research not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial Looker hardening guide | Claude Code (Opus 4.5) |

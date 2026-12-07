@@ -1,0 +1,196 @@
+scope: Gainsight Customer Success NXT tenant, user records, application and connector boundaries. Gainsight PX has a
+  separate guide.
+caveats:
+- Application IP ranges can also admit a connector request. The activity log concerns changes to the selected user record.
+  User Management fields cannot establish completeness of a tenant audit trail.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or connector outside its approved CS scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: SAML configuration and privileged role
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: NXT administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Application and connector trust policy
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: CS API access
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Activity log review
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Identity change evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workforce login
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Integration request
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: User-record change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: An unapproved identity gains administrative access
+    impact: Tenant permissions or settings could change.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An integration operates beyond its approved boundary
+    impact: A broad application allowance or credential may admit unintended access.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A privileged identity change goes unreviewed
+    impact: Operators may miss an unexpected provisioning or role change.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Gainsight supports SAML with an external identity provider.
+    d3fend: []
+    monitoring:
+      source: https://support.gainsight.com/gainsight_nxt/01Onboarding_and_Implementation/Onboarding_for_Gainsight_NXT/Login_and_Permissions/03Gainsight_Authentication
+      configuration: Identity owner reviews the NXT login method, provider assignment, emergency routes and IdP MFA policy.
+      functional: Match a retained login to the intended provider and upstream factor decision.
+      trigger: After federation or privilege changes and monthly.
+      failure: A covered workforce login used an unapproved route.
+      unknown: A SAML configuration alone leaves direct-login exceptions unresolved.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The User Management read result exposes IsSuperAdmin on a selected user record.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.gainsight.com/docs/user-management-apis-1#fetch-user-details
+      configuration: 'CS owner compares the selected active identity''s privileged flag with the approved roster using
+        a stable alias. Offline input: User Management fetch / selected active CS user.'
+      functional: Reconcile a historical privileged change with the user's effective assignment at that time.
+      trigger: After federation or privilege changes and monthly.
+      failure: The privileged flag differs or a change came from an unapproved administrator.
+      unknown: A single row cannot establish that every administrator was reviewed. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-gainsight-1-2-super-admin
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Gainsight combines application and connector ranges with OR logic for supported API connections.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://support.gainsight.com/gainsight_nxt/01Onboarding_and_Implementation/Onboarding_for_Gainsight_NXT/Login_and_Permissions/Allow_List_Trusted_IP_Addresses
+      configuration: Network owner reviews both lists for the named connector and separately reviews application access
+        and documented exceptions.
+      functional: Reconcile a prior access decision with both lists that applied at the time.
+      trigger: After network or integration changes and weekly.
+      failure: An effective range allows an unapproved origin.
+      unknown: The connector list alone cannot establish an effective restriction.
+      status: gap
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Gainsight documents machine-to-machine OAuth and scoped API permissions.
+    d3fend: []
+    monitoring:
+      source: https://support.gainsight.com/v1/docs/oauth-for-gainsight-apis
+      configuration: Integration owner reviews selected client type, authorized scopes, ownership, expiry and rotation
+        record without credential values.
+      functional: Compare an earlier API authorization or retirement decision with approved client authority.
+      trigger: After network or integration changes and weekly.
+      failure: An integration retains unauthorized scope or a retired credential remains in use.
+      unknown: An inventory entry cannot establish downstream retirement or custody.
+      status: gap
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Activity logs record changes to individual Gainsight user records.
+    d3fend: []
+    monitoring:
+      source: https://support.gainsight.com/gainsight_nxt/01Onboarding_and_Implementation/Onboarding_for_Gainsight_NXT/Login_and_Permissions/Activity_Logs
+      configuration: Identity operations reviews the activity window, user alias and event class for a known provisioning
+        change.
+      functional: Reconcile that retained activity with the approved change and review receipt.
+      trigger: After privilege changes and weekly.
+      failure: A confirmed user change is absent after the agreed window or has no authorization.
+      unknown: An unrelated or unchanged user record gives no evidence about broader tenant activity.
+      status: gap
+guide_gaps:
+- Approval, expiry and reconciliation of vendor support access have no dedicated numbered control. https://support.gainsight.com/gainsight_nxt/Administration_and_Permissions/Gainsight_Product_Support/Grant_Support_Access_to_Your_Org

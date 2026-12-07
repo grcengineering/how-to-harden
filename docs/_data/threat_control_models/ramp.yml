@@ -1,0 +1,577 @@
+scope: Ramp workforce access, developer and user integrations, spend and banking approvals, entity confidentiality and
+  audit evidence.
+caveats:
+- Scope each capture to the business, plan, policy revision and selected object. Ramp Banking, Plus payment release,
+  self-service Embedded Cards and user-authorized AI connections have different applicability.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal or integration outside approved Ramp duties
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Business login policy and lifecycle
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Ramp user session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Scope, connection and device policy
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Finance integration
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Approval branch and policy ownership
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Authorized spending decision
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Entity scope and card display boundary
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Restricted financial information
+    kind: asset
+    zone: Product
+  boundary-5:
+    label: Event collection and review
+    kind: boundary
+    zone: Control boundary
+  asset-5:
+    label: Security response
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Staff or guest sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Connected client or browser
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Spend or vendor change
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Account or application read
+    kind: entry
+    zone: Control boundary
+  entry-5:
+    label: Administrative change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  cross-5:
+  - actor
+  - entry-5
+  reach-5:
+  - boundary-5
+  - asset-5
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+  apply-5:
+  - entry-5
+  - boundary-5
+threats:
+  t1:
+    title: A stale or excepted identity retains access
+    impact: Business data or actions remain accessible beyond approved tenure.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An integration crosses its approved data boundary
+    impact: External tools can receive information or exercise unintended permissions.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1550.001
+  t3:
+    title: A financial decision loses independent review
+    impact: Spending or vendor changes may advance outside separation-of-duties rules.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: Financial information reaches an unintended viewer
+    impact: Users or embedded applications see more than their approved scope.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+  t5:
+    title: A configuration change misses the responsible reviewer
+    impact: Unexpected access or approval changes can persist.
+    target: asset-5
+    path:
+    - cross-5
+    - apply-5
+    - reach-5
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Ramp permits sign-in methods per role and separate per-user password exceptions.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://support.ramp.com/setting-up-single-sign-on-sso-and-login-controls-in-ramp/
+      configuration: Identity owner compares the selected role's full Login methods selection with its approved set and
+        separately reconciles named exceptions.
+      functional: Match a prior sign-in for that role to an IdP decision or an approved exception.
+      trigger: After role, domain or IdP changes and monthly.
+      failure: Methods differ or a native exception lacks approval.
+      unknown: The role selection cannot rule out a user-specific override.
+      status: pack
+      technique: monitor-ramp-1-1-role-login-methods
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Strict MFA limits fallback options; passkey and authenticator enrollment are user-specific.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://support.ramp.com/multi-factor-authentication-mfa-overview/
+      configuration: Security owner compares strict MFA for the business with approval and reviews recovery and enrollment
+        independently.
+      functional: Inspect a prior sensitive-action step-up for the covered user and method.
+      trigger: After recovery or policy changes and monthly.
+      failure: Strict MFA differs from approval or the observed step-up used a prohibited fallback.
+      unknown: The business flag cannot prove passkey use or mandate one factor for all users.
+      status: pack
+      technique: monitor-ramp-1-2-strict-mfa
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The User resource identifies a base role. Additional roles may add permissions.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.ramp.com/openapi/developer-api.json
+      configuration: IAM owner compares role for a selected user with approved duties and reconciles add-ons separately.
+      functional: Review effective permissions and an earlier privileged action for that same business.
+      trigger: On role changes and monthly.
+      failure: The base role differs or additive access exceeds approval.
+      unknown: The base role does not establish custom or additional permissions.
+      status: pack
+      technique: monitor-ramp-1-3-user-base-role
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The User status distinguishes inactive, suspended, active and invited states.
+    d3fend: []
+    monitoring:
+      source: https://docs.ramp.com/openapi/developer-api.json
+      configuration: Provisioning owner compares the selected departed user's status to independently approved offboarding
+        at the review time.
+      functional: Review terminated cards, funds and assigned approvals alongside an existing deactivation case.
+      trigger: After each departure and weekly.
+      failure: Target status differs after the expected delay or duties remain improperly assigned.
+      unknown: Inactive status alone cannot establish reassignment, card termination or session invalidation.
+      status: pack
+      technique: monitor-ramp-1-4-offboarded-user-status
+  '1.5':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Sign out everywhere can revoke the user's active Ramp sessions.
+    d3fend: []
+    monitoring:
+      source: https://support.ramp.com/unified-login/
+      configuration: Identity owner documents the scoped session-revocation and recovery case, including the affected
+        user and owning businesses.
+      functional: Correlate the existing revocation with evidence of subsequent sign-in requirements on a previously
+        active device.
+      trigger: At device loss or recovery and during monthly case review.
+      failure: A session known to precede revocation remained usable without reauthentication.
+      unknown: A Google password reset or one local sign-out does not prove comprehensive Ramp session termination.
+      status: gap
+  '1.6':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A Guest user record can have a scheduled deactivation date. Import paths can differ.
+    d3fend: []
+    monitoring:
+      source: https://docs.ramp.com/openapi/developer-api.json
+      configuration: Access owner compares scheduled_deactivation_date on a selected guest with the approved end date
+        and separately reviews funds.
+      functional: Reconcile a prior due date with subsequent guest status and resource retirement.
+      trigger: At onboarding, renewals and weekly before due dates.
+      failure: The scheduled end date differs or a past-due guest remains active without extension.
+      unknown: A schedule cannot establish execution. A missing date needs review of the input path.
+      status: pack
+      technique: monitor-ramp-1-6-guest-deactivation-date
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Developer OAuth scopes bound the capabilities granted to an integration.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.ramp.com/llms-guides/authorization.txt
+      configuration: App owner compares the complete permitted scope set for a specific client-credentials registration
+        against its approved business purpose.
+      functional: Review prior operation metadata for correct business, client and operation class.
+      trigger: On consent or scope changes and monthly.
+      failure: Client scopes differ or retained usage exceeds approved functions.
+      unknown: A business-scoped client does not inherit a human user's department restrictions.
+      status: pack
+      technique: monitor-ramp-2-1-developer-app-scopes
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Connected MCP and CLI tools use a user's granted access mode and underlying roles.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://support.ramp.com/managing-connected-ai-tools/
+      configuration: User-access owner compares one connection's access level to approval and separately reviews who
+        may connect tools.
+      functional: Review a previous tool access or revocation case against that user's effective roles and authorized
+        purpose.
+      trigger: After connection or role changes and weekly.
+      failure: A connection has Full access where only Read-only was approved.
+      unknown: One connection cannot describe other tools or prove the user's effective roles.
+      status: pack
+      technique: monitor-ramp-2-2-tool-access-level
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An accounting connector links one business to an external accounting environment.
+    d3fend: []
+    monitoring:
+      source: https://support.ramp.com/sage-intacct-sync-error-login-information-is-incorrect/
+      configuration: Accounting owner reconciles the selected connected provider, environment, service owner and permitted
+        synchronization purpose.
+      functional: Match a previously completed sync or disconnect to evidence on the accounting side, retaining no ledger
+        values.
+      trigger: On connector changes and monthly.
+      failure: An unknown connector remains active or synchronization continued after retirement.
+      unknown: Provider error or setup documentation does not establish all connected systems, scopes or downstream access.
+      status: gap
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Administrators can disable personal mailbox access independently of the company-wide integration.
+    d3fend: []
+    monitoring:
+      source: https://support.ramp.com/employee-mailbox-integration/
+      configuration: Privacy owner compares the employee mailbox option to approval and records company-wide and merchant
+        integrations separately.
+      functional: Review an existing connection removal and whether receipt collection ceased for that particular route.
+      trigger: On policy changes, departures and monthly.
+      failure: The personal mailbox option differs or an unauthorized connection continues collecting.
+      unknown: One setting cannot establish the state of a company-wide mailbox or other sources.
+      status: pack
+      technique: monitor-ramp-2-4-personal-mailbox-option
+  '2.5':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Ramp signs notifications. Subscription configuration cannot attest that the receiver verified the original
+      bytes or deduplicated an event.
+    d3fend: []
+    monitoring:
+      source: https://docs.ramp.com/llms-guides/webhooks.txt
+      configuration: Integration owner reviews receiver deployment, approved endpoint and subscription state without
+        storing keys, signatures or bodies.
+      functional: Inspect a historical receiver record linking verification and deduplication decisions to processing
+        disposition.
+      trigger: At receiver deployments and weekly.
+      failure: A previous event was accepted without successful verification or was processed twice contrary to policy.
+      unknown: No standardized receiver-side decision record was verified. A subscription status alone cannot answer
+        this control.
+      status: gap
+  '2.6':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Managed Chrome policy can assign the Ramp extension to a selected organizational unit.
+    d3fend: []
+    monitoring:
+      source: https://support.ramp.com/install-ramp-for-chrome-for-employees-in-google-admin/
+      configuration: Browser administrator compares the extension installation policy on the approved group with the
+        rollout decision.
+      functional: Reconcile a prior managed-device extension inventory and version with policy and group membership.
+      trigger: On extension or group policy changes and monthly.
+      failure: The installation policy differs or a covered device lacks the approved extension.
+      unknown: A policy setting cannot establish delivery to all browsers or phishing prevention.
+      status: pack
+      technique: monitor-ramp-2-6-managed-install-policy
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Fund and card controls constrain eligible payment channels and use.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://support.ramp.com/setting-up-controls-on-ramp-cards-and-funds/
+      configuration: Spend administrator compares the selected fund's Spend on option with the approved channel and separately
+        reviews limits and merchants.
+      functional: Inspect a historical authorization disposition for that fund using category and outcome only.
+      trigger: After fund edits and monthly.
+      failure: The approved channel differs or a documented decision allowed an excluded class.
+      unknown: One channel option cannot establish all merchant restrictions or budget enforcement.
+      status: pack
+      technique: monitor-ramp-3-1-fund-spend-channel
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Vendor approval conditions can require independent review before creation or modification.
+    d3fend: []
+    monitoring:
+      source: https://support.ramp.com/vendor-approvals/
+      configuration: Procurement owner reviews vendor approval enablement and branches for new vendors and bank-detail
+        changes.
+      functional: Reconcile a prior change with distinct submitter and approver aliases and its effective version.
+      trigger: After policy changes and at each vendor review.
+      failure: Approvals are disabled against policy or an evidenced change lacked required review.
+      unknown: Enablement alone does not cover every branch, requester or substitute approver.
+      status: pack
+      technique: monitor-ramp-3-2-vendor-approval-setting
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Vendor Network can automatically approve certain verified ACH replacements.
+    d3fend: []
+    monitoring:
+      source: https://support.ramp.com/ramp-vendor-network/
+      configuration: Vendor owner compares the auto-approve ACH details option with approval. Exclude bank values and
+        vendor contact information.
+      functional: Reconcile a past Network update with the approval workflow and any independent verification.
+      trigger: After onboarding or Network changes and monthly.
+      failure: Automatic approval differs from policy or a required review was omitted.
+      unknown: This option cannot establish all vendor change channels or verify bank ownership.
+      status: pack
+      technique: monitor-ramp-3-3-network-auto-approval
+  '3.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Plus payment release approvals can add a review separate from bill approval on eligible payment branches.
+    d3fend: []
+    monitoring:
+      source: https://support.ramp.com/bill-pay-payment-release/
+      configuration: Accounts payable owner compares the selected active release branch's required review steps with
+        independent policy approval.
+      functional: Reconcile an existing eligible bill's release approval to a reviewer separate from submission, without
+        retaining amount or instrument.
+      trigger: On branch edits and at close.
+      failure: A branch requiring approval has insufficient steps or a previous release bypassed required review.
+      unknown: The step count does not establish independence, applicability to excluded payment types or policy-editor
+        controls.
+      status: pack
+      technique: monitor-ramp-3-4-release-approval-steps
+  '3.5':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Spend request separation of duties governs self-approval; automatic branches and administrator exceptions
+      require separate review.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://support.ramp.com/setting-up-spend-request-approvals/
+      configuration: Spend owner compares the separation-of-duties setting with approval and reviews auto-approval paths.
+      functional: Reconcile a previous request with its submission-time branch and distinct actor approvals where required.
+      trigger: At routing changes and monthly.
+      failure: Separation differs or an applicable requester approved their own spend.
+      unknown: The switch alone cannot attest requests created by admins for other users or grandfathered workflows.
+      status: pack
+      technique: monitor-ramp-3-5-spend-review-separation
+  '3.6':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Ramp Banking distinguishes transfer and automation approvals from review of policy edits.
+    d3fend: []
+    monitoring:
+      source: https://support.ramp.com/ramp-banking-approvals/
+      configuration: Banking policy owner compares Require approval for policy changes on a selected existing policy
+        with approval, distinguishing transfer and automation policies from new policies and pending revisions.
+      functional: Compare a historical approved revision with the identity of its reviewer and activation time.
+      trigger: On each banking policy change and monthly.
+      failure: A protected revision became active before independent review.
+      unknown: A pending change or single approval policy cannot establish all banking approval layers.
+      status: pack
+      technique: monitor-ramp-3-6-bank-policy-change-review
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Eligible finance roles can be restricted to individual entities; some information remains aggregated.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.ramp.com/managing-entity-restrictions-for-accounting-accounts-payable-and-finance-admin-roles/
+      configuration: Finance owner compares the complete assigned entity aliases for an eligible user with approval and
+        reviews additive roles.
+      functional: Inspect existing entity-specific access evidence and identify aggregated information still visible.
+      trigger: After role or entity changes and monthly.
+      failure: Entity assignments differ or a restricted record is visible outside approval.
+      unknown: Admin and Owner roles or aggregated data fall outside this comparison.
+      status: pack
+      technique: monitor-ramp-4-1-finance-entity-set
+  '4.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Self-service Embedded Cards use verified allowed origins for the hosted display.
+    d3fend: []
+    monitoring:
+      source: https://docs.ramp.com/developer-api/v1/virtual-cards
+      configuration: Integration owner compares the complete exact-origin aliases for an approved self-service app to
+        its authorized hosts. Review vault permissions separately.
+      functional: Review an existing embed decision for the intended origin without retaining card data or embed tokens.
+      trigger: At origin, app or capability changes and monthly.
+      failure: The approved origin set differs or an unauthorized origin received access.
+      unknown: A self-service origin list does not establish vault access or managed partner integration behavior.
+      status: pack
+      technique: monitor-ramp-4-2-embedded-card-origins
+  '5.1':
+    at:
+    - boundary-5
+    coverage:
+      t5: detects
+    basis: The audit event carries an event ID, time, actor type and event type within Ramp's instrumented coverage.
+    d3fend: []
+    monitoring:
+      source: https://docs.ramp.com/openapi/developer-api.json
+      configuration: Audit owner records collector interval and source/sink scope and independently identifies an eligible
+        event.
+      functional: Compare the actor type and event time in the retained sink record for the source event ID using only
+        aliases.
+      trigger: Daily and after collector changes.
+      failure: The retained actor class differs or a known instrumented event misses its delivery window.
+      unknown: One retained event cannot establish interval completeness or coverage of undocumented administrative actions.
+      status: pack
+      technique: monitor-ramp-5-1-retained-event-actor
+  '5.2':
+    at:
+    - boundary-5
+    coverage:
+      t5: detects
+    basis: Audit event types distinguish changes to security settings and approval policy.
+    d3fend: []
+    monitoring:
+      source: https://docs.ramp.com/openapi/developer-api.json
+      configuration: Security monitoring owner reconciles the change-type filter, alert route and expected receipt time
+        with the rule revision.
+      functional: Compare a known historical policy change with a dated event type retained by the collector and separately
+        corroborate the alert receipt.
+      trigger: Daily and after rule edits.
+      failure: The selected event type contradicts the change or a covered eligible event produced no expected alert.
+      unknown: A matching type does not establish rule execution, completeness, delivery or malicious intent.
+      status: pack
+      technique: monitor-ramp-5-2-security-change-type
+  '5.3':
+    at:
+    - boundary-5
+    coverage:
+      t5: detects
+    basis: Designating an IT and Security Contact gives security and sign-in notifications an accountable destination.
+    d3fend: []
+    monitoring:
+      source: https://support.ramp.com/security-measures-at-ramp-protecting-your-data/
+      configuration: Security owner matches the selected contact alias to the current on-call ownership record without
+        retaining contact details.
+      functional: Review receipt and disposition of a previously issued notification for that business.
+      trigger: After contact or staff changes and monthly.
+      failure: The designated contact differs or a known notice reached a retired destination.
+      unknown: A current contact assignment cannot prove delivery or response.
+      status: pack
+      technique: monitor-ramp-5-3-security-contact
+guide_gaps:
+- Ramp documents aggregated cross-entity vendor information. There is no dedicated control reviewing who should receive
+  those cross-entity views. https://support.ramp.com/managing-entity-restrictions-for-accounting-accounts-payable-and-finance-admin-roles/

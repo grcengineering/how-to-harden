@@ -1,0 +1,145 @@
+scope: Existing Sourcegraph Enterprise Cody installations during retirement. Free, Pro, Enterprise Starter and successor
+  products have separate lifecycles.
+caveats:
+- Cody end of life is announced for January 31, 2027. Review the remaining licensed installation, active clients and
+  workflows independently of the server configuration.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside the approved transition cohort
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Cody enablement and access roles
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Retiring Cody service
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Token issuance and validity period
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Cody client access
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Enterprise client identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Existing IDE session
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: An account continues to use Cody outside the transition plan
+    impact: An identity can retain access beyond its approved migration window. The Cloud Accounts mapping applies
+      only where that identity is a cloud account.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A client credential survives its intended use
+    impact: A previously issued application token may remain usable during the transition.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1550.001
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Disabling the service removes one route for continued use after migration.
+    d3fend: []
+    monitoring:
+      source: https://sourcegraph.com/docs/cody/clients/enable-cody-enterprise
+      configuration: From the explicit cody.enabled value in the retiring self-hosted Enterprise instance’s advanced
+        site configuration, retain only cody_enabled. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile client and API workflow inventories and check independently retained post-cutover activity.
+      trigger: Review weekly during transition and on any site or role change.
+      failure: The complete observation differs from the approved cody_enabled for this subject.
+      unknown: Sourcegraph Cloud uses an account-team decision. Review its existing confirmation manually. A Cloud
+        record or an absent setting is unknown to this self-hosted check. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-sourcegraph-cody-1-1-cody-enabled
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Removing default access reduces the transition cohort to additional authorized grants.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://sourcegraph.com/docs/cody/clients/enable-cody-enterprise
+      configuration: From the Cody Access toggle for the User system role in the same Enterprise instance, retain
+        only default_role_cody_access. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review every assigned role and the actual identities still permitted to use Cody.
+      trigger: Review weekly during transition and on any site or role change.
+      failure: The complete observation differs from the approved default_role_cody_access for this subject.
+      unknown: The retired restrictUsersFeatureFlag and default role alone do not identify all effective users. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-sourcegraph-cody-1-2-default-role-cody-access
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A shorter issuance duration limits the usable period of newly issued client tokens.
+    d3fend: []
+    monitoring:
+      source: https://sourcegraph.com/docs/cody/enterprise/features
+      configuration: From the selected Enterprise IDE access-token lifetime in the Administration settings, retain
+        only duration_days. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Confirm issuance and actual expiry or revocation for the transition cohort independently.
+      trigger: Review each IDE access-policy change and each migration milestone.
+      failure: The complete observation differs from the approved duration_days for this subject.
+      unknown: This setting does not establish an existing token was shortened or that the server is disabled. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-sourcegraph-cody-2-1-duration-days
+guide_gaps:
+- Cody provider configuration can use the gateway or a customer-managed provider. Separate retirement of provider
+  access and externally retained records has no numbered control. https://sourcegraph.com/docs/cody/clients/enable-cody-enterprise

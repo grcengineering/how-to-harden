@@ -6,9 +6,9 @@ slug: "fullstory"
 tier: "3"
 category: "Data"
 description: "Digital experience intelligence platform hardening for Fullstory including SAML SSO, data privacy controls, and access management"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -163,6 +163,10 @@ Turn on Fullstory's **Require SSO for all teammates** setting so email/password 
 1. Attempt an email/password login for a covered seat and confirm it is refused
 2. Confirm SAML login still succeeds for each covered role you use
 
+#### Code Implementation
+
+{% include pack-code.html vendor="fullstory" section="1.3" %}
+
 ### 2.1 Configure User Roles
 
 **Profile Level:** L1 (Crawl)
@@ -202,6 +206,10 @@ Implement least privilege using Fullstory roles.
 2. Limit **Admin**, **Architect**, and **Umbrella Admin** to the smallest workable set; these roles can change privacy capture rules, retention behavior, and SSO enforcement
 3. Reserve **Explorer** for Enterprise accounts where the extra capability is actually needed
 4. Run regular access reviews, paying particular attention to seats that were provisioned automatically (see 2.3)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="fullstory" section="2.1" %}
 
 ---
 
@@ -286,6 +294,10 @@ Drive Fullstory role assignment from a SAML attribute sent by your identity prov
 2. **JIT-created users default to a Standard seat, not the least-privileged one.** If you enable JIT without role mapping, anyone who can authenticate to the SAML application gets a Standard seat automatically
 3. Either enable role mapping alongside JIT so the attribute governs the seat, or leave JIT off and provision seats deliberately
 
+#### Code Implementation
+
+{% include pack-code.html vendor="fullstory" section="2.3" %}
+
 #### Validation & Testing
 - Change a test user's IdP group, re-authenticate, and confirm the Fullstory role changes to match
 - Confirm the Fullstory UI no longer offers manual role edits once mapping is enabled
@@ -338,6 +350,10 @@ Connect your identity provider to Fullstory over SCIM so teammate accounts are c
 **Step 4: Reconcile**
 1. Compare the Fullstory teammate list against the directory after the first sync and resolve any account that exists in one and not the other
 
+#### Code Implementation
+
+{% include pack-code.html vendor="fullstory" section="2.4" %}
+
 #### Validation & Testing
 - Deactivate a test user in the IdP and confirm the Fullstory seat is deactivated
 - Move a test user between mapped groups and confirm the role changes
@@ -386,6 +402,10 @@ Configure privacy controls to protect user data.
 1. For payment, credential, and health fields, exclude capture entirely rather than relying on display-time masking
 2. Re-review the rules whenever the application ships new pages or forms — privacy rules are matched against markup that changes underneath them
 
+#### Code Implementation
+
+{% include pack-code.html vendor="fullstory" section="3.1" %}
+
 ---
 
 ### 3.2 Configure Data Retention
@@ -423,6 +443,10 @@ Establish what your plan actually retains — Fullstory retention is plan-driven
 **Step 3: Minimize What Is Retained in the First Place**
 1. Retention only bounds how long data lives; privacy rules (see 3.1) bound whether it is ever captured
 2. Treat capture exclusion as the primary control and retention as the backstop
+
+#### Code Implementation
+
+{% include pack-code.html vendor="fullstory" section="3.2" %}
 
 ---
 
@@ -472,6 +496,7 @@ Establish what your plan actually retains — Fullstory retention is plan-driven
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.3, 2.1, 2.3, 2.4, 3.1, 3.2. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against Fullstory help-center docs: corrected 2.1 (real role list is Guest / Explorer (Enterprise-only) / Standard / Architect / Admin / Umbrella Admin — no "Viewer" role exists; Guest is the read-only floor), 1.1 (SSO lives at Settings > Account Management > SSO), 3.1 (privacy lives at Settings > Data Capture and Privacy > Privacy with five tabs — General, URL, Element, Network, Header Privacy Rules), and 3.2 (retention is plan-driven with distinct replay and analytics windows; sessions outside the replay window are purged; session deletion is a separate documented mechanism); added 1.3 Require SSO for all teammates (noting Guest seats are not listed among covered roles), 2.3 SAML role mapping via the `fullstoryRole` attribute (all-or-nothing — disables manual role edits account-wide; JIT defaults to a Standard seat, not least privilege), and 2.4 SCIM provisioning (Okta-tested; Umbrella Manager unsupported); replaced the mis-cited SSO reference (360020624174 renders a user-management API article) with 360020623014, removed the duplicated 360020624254 rows, and pruned Trust Center, /security marketing, and the compliance-program block from Appendix A. Tier 2 survey found no CIS Benchmark, DISA STIG, or CISA SCuBA baseline for Fullstory; Tier 3/4 not surveyed this pass. Whether Fullstory exposes an admin audit log was not confirmed and is deliberately not claimed either way. | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO and privacy controls | Claude Code (Opus 4.5) |
 

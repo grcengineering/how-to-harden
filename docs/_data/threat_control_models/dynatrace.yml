@@ -1,0 +1,174 @@
+scope: Dynatrace account federation, group permissions and OAuth client administration.
+caveats:
+- Account settings, per-environment federation and token permissions have distinct scopes.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or client outside its intended scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Domain-specific SSO
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Account session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Permission assignment scope
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Environment resources
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Configured permission ceiling
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Account operations
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Federation domain
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: User group
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: OAuth client
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: Federated accounts miss approved sign-in policy
+    impact: An incorrectly scoped federation leaves accounts outside the intended sign-in policy.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Group grants extend outside the environment
+    impact: Unintended environments inherit administrative access.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: OAuth client has excess authority
+    impact: A client could receive broader permissions than its service requires.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A verified domain may be federated globally or for specific environments. Enable SSO finalizes the configuration.
+    d3fend: []
+    monitoring:
+      source: https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml
+      configuration: Federation owner retains verified domain, selected environment scope and the Enable SSO state
+        of that specific configuration. Project only the switch. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review retained sign-in coverage for the rollout cohort and separately account for the emergency
+        non-federated account.
+      trigger: After rollout stages or IdP changes and monthly.
+      failure: Federation is disabled for a required configuration or applies to an unapproved population.
+      unknown: Domain ownership or cohort/exception evidence missing leaves effective enforcement unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-dynatrace-1-1-federation-enabled
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Permission assignments can apply account-wide or to selected environments, optionally with finer boundaries.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-group-management
+      configuration: Account owner records the selected assignment and projects its account versus environment scope.
+        Retain the list of selected environments separately. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile memberships, inherited grants and boundaries for the intended environment, including global
+        groups.
+      trigger: Monthly and after permission changes.
+      failure: A grant is account-wide where only environment access was approved, or includes an extra environment.
+      unknown: Missing group origin, boundary or environment list leaves effective resource access unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-dynatrace-1-2-assignment-scope
+  '1.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A client can request only configured scopes. Actual tokens may use a subset.
+    d3fend: []
+    monitoring:
+      source: https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients
+      configuration: Client owner compares allowed scope names on one client against its approved purpose. Record
+        the account or environment scope and retain no token values. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review independently retained account-audit aggregates for approved client changes and reconcile
+        granted scopes. Audit access requires its own permission. https://docs.dynatrace.com/docs/manage/account-management/audit-logs
+      trigger: Weekly and after client changes.
+      failure: A configured scope exceeds approval or a known client change lacks evidence in a complete supported
+        audit window.
+      unknown: Client identity, scope context or available audit coverage missing prevents an effective verdict. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-dynatrace-1-3-client-permissions
+guide_gaps:
+- A non-federated emergency account has a separate ownership and lifecycle review beyond the staged SAML control.
+  https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml

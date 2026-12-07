@@ -1,0 +1,143 @@
+scope: Fenic v0.13.0 application-local session config, one OpenRouter language-model profile and the application's
+  own MCP service.
+caveats:
+- Factory organization policies do not configure Fenic. The library's local catalog, LLM response cache, provider
+  retention and an application's deployed MCP service have different owners.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Application owner or consumer outside the approved data boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Cache and provider configuration
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Model inputs and retained responses
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Catalog tool selection
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Data available through the application server
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Application session
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Application MCP client
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: An application retains or routes data beyond its approved boundary
+    impact: Native cache construction and provider routing choices affect distinct copies of model data.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings: []
+  t2:
+    title: The served catalog includes tools beyond approved data access
+    impact: Excess catalog tools extend which data a consumer may be able to request.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: For a cache-disabled workload, a null field disables future native response caching.
+    d3fend: []
+    monitoring:
+      source: https://github.com/typedef-ai/fenic/blob/v0.13.0/src/fenic/api/session/config.py
+      configuration: From an explicitly resolved semantic.llm_response_cache in a v0.13.0 SessionConfig export, classified
+        as null or a valid cache object, retain only cache_form. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review which configuration the running session loaded and historical copies separately.
+      trigger: Review for each approved session release, provider change or retention exception.
+      failure: The complete observation differs from the approved cache_form for this subject.
+      unknown: An omitted or unparsed field, unknown version or object containing an unrecognized enabled switch is
+        unknown. Cache-off cannot prove erasure. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-fenic-1-1-cache-form
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The explicit allowlist and data preference narrow routing choices for this profile.
+    d3fend: []
+    monitoring:
+      source: https://docs.fenic.ai/latest/topics/openrouter/
+      configuration: From one explicit OpenRouter profile's data_collection and provider.only entries with provider
+        IDs aliased, retain only data_collection, allowed_providers. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review other profiles, fallback models, actual provider selection and provider-side retention independently.
+      trigger: Review for each approved session release, provider change or retention exception.
+      failure: The complete observation differs from the approved data_collection, allowed_providers for this subject.
+      unknown: An unresolved profile, inherited routing or unapproved alias map cannot establish the provider selection.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-fenic-2-1-data-collection-allowed-providers
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Selecting specific catalog tools limits the user-defined tools offered by that service.
+    d3fend: []
+    monitoring:
+      source: https://docs.fenic.ai/latest/topics/fenic-mcp/
+      configuration: From the explicitly supplied user_defined_tools list in one resolved create_mcp_server configuration,
+        with names aliased, retain only user_tools. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review system-generated tools, transport, middleware and deployed listener separately.
+      trigger: Review before serving a catalog and on each tool or network change.
+      failure: The complete observation differs from the approved user_tools for this subject.
+      unknown: A dynamic unresolved catalog listing or absent deployment binding is unknown. This check does not determine
+        row-level permissions. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-fenic-3-1-user-tools
+guide_gaps:
+- The released SessionConfig provides a db_path for persistent local storage. File permissions and backup retention
+  for that catalog have no dedicated numbered control. https://github.com/typedef-ai/fenic/blob/v0.13.0/src/fenic/api/session/config.py

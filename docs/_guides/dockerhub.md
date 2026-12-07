@@ -6,9 +6,9 @@ slug: "dockerhub"
 tier: "3"
 category: "DevOps"
 description: "Container registry security for access tokens, image signing, and repository controls"
-version: "0.3.0"
+version: "0.3.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-07"
 ---
 
 
@@ -220,6 +220,10 @@ Deploy the chosen method to every developer endpoint, then confirm Docker Deskto
 
 > **Limitation — this does not restrict the Docker CLI.** Docker states: **"Enforcing sign-in for Docker Desktop doesn't affect Docker CLI access. CLI access is only restricted for organizations that enforce single sign-on (SSO)."** Sign-in enforcement and SSO enforcement (1.1) are complementary, not substitutes: you need both to cover the GUI and the command line.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="dockerhub" section="1.4" %}
+
 #### Validation & Testing
 - On a managed endpoint, sign out of Docker Desktop and confirm the **Sign in required!** prompt blocks use
 - Sign in with a personal account that is not an organization member and confirm it is signed out automatically
@@ -379,7 +383,7 @@ Use Sigstore Cosign for keyless image signing and verification. Cosign is the re
 1. Add `id-token: write` permission to your workflow
 2. Install cosign via `sigstore/cosign-installer@v3`
 3. After `docker push`, run `cosign sign <image>@<digest>`
-4. Keyless signing automatically uses the workflow's OIDC identity
+4. Keyless signing uses the workflow's OIDC identity. For key-pair signing, provision the signing key through the approved release workflow and distribute the verification key separately. The verification pack checks the keyless path using the exact independently approved signer and issuer. [Sigstore signing](https://docs.sigstore.dev/cosign/signing/signing_with_containers/) · [Sigstore verification](https://docs.sigstore.dev/cosign/verifying/verify/)
 
 **Step 3: Verify Before Deployment**
 1. Add a verification step before any `docker pull` or deployment
@@ -560,6 +564,10 @@ Docker Hub supports repository-level tag immutability. Once enabled, Docker stat
 2. Attempt to re-push an existing immutable tag and confirm the push is rejected
 3. Record the policy per repository so drift is detectable
 
+#### Code Implementation
+
+{% include pack-code.html vendor="dockerhub" section="2.7" %}
+
 #### Validation & Testing
 - Re-pushing an existing image tag on a repository set to immutable fails rather than silently succeeding
 - The `latest` tag's digest is unchanged after an attempted repoint, where the policy covers it
@@ -600,6 +608,10 @@ Default Docker Hub repositories to private, grant access through teams rather th
 1. Set repositories to **Private** by default
 2. Configure team access (not individual)
 3. Audit repository permissions quarterly
+
+#### Code Implementation
+
+{% include pack-code.html vendor="dockerhub" section="3.1" %}
 
 ---
 
@@ -834,6 +846,8 @@ For high-security environments, consider:
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.3.2 | ai-drafted | Require a digest, independent signer identity and issuer in the read-only verification pack. Keep release signing separate. | Codex |
+| 2026-12-05 | 0.3.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.4, 2.7, 3.1. | Codex |
 | 2026-08-08 | 0.3.0 | ai-drafted | **Correct 2.3: Docker Hub now supports tag immutability** — the prior claim that no such feature exists is withdrawn, and the control is promoted to 2.7 (All/Specific/Mutable policies, regex, `latest` coverage); digest pinning retained as the complementary consumer-side control. Correct 1.2 PAT permissions (Read/Write/Delete) and note expiration cannot be edited after creation. Correct 1.1 SSO (Docker Business, company-wide or single-org, domain verification first) and add the critical callout that enforcing SSO ends CLI password sign-in. Add 1.3 Organization Access Tokens, 1.4 enforce Docker Desktop sign-in, 2.6 Docker Hardened Images, 3.3 Registry/Image/Namespace Access Management. Parser repairs: add **Attack Prevented** to 1.1; rename Attack Vector/Prevention/Detection to **Attack Prevented** in 2.3, 2.4, 2.5, 4.2, and restore **Why This Matters** to 2.4. Remove Trust Center and compliance marketing references; add CIS Docker Benchmark scope note | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.2.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2026-03-23 | 0.2.0 | ai-drafted | Add digest pinning, Cosign verification, build provenance, ghost image detection controls (Trivy Docker Hub supply chain attack) | Claude Code (Opus 4.6) |

@@ -6,9 +6,9 @@ slug: "guidewire-cloud"
 tier: "2"
 category: "IaC"
 description: "Harden Guidewire Cloud Platform administrative access and verify scoped control evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -57,6 +57,10 @@ Source: [Guidewire Cloud Platform documentation](https://docs.guidewire.com/clou
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="guidewire-cloud" section="1.1" %}
+
 #### Validation & Testing
 
 Use approved read-only test identities in different scopes. Confirm the operator can review the assigned development system but not assume unrelated environments or administrative changes.
@@ -84,6 +88,10 @@ In the appropriate InsuranceSuite Studio project, review Integration → roles. 
 Source: [Guidewire Cloud Platform documentation](https://docs.guidewire.com/cloud/is/202607/cloudapica/cloudAPI/AuthImplement/endpoint-access/c_API-role-files.html) (checked 2026-11-27).
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="guidewire-cloud" section="1.2" %}
 
 #### Validation & Testing
 
@@ -140,4 +148,5 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

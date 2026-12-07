@@ -9,9 +9,9 @@ product: "Creative Cloud"
 tier: "2"
 category: "Productivity"
 description: "Restrict external asset sharing, desktop package installation, and content audit collection."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 This is a product guide in the [Adobe platform](/guides/adobe-admin-console/). Shared identity controls do not configure each product’s separate security settings.
@@ -62,6 +62,10 @@ Source: [Adobe documentation](https://helpx.adobe.com/enterprise/using/asset-set
 
 **Automation:** Content Log events are not a direct configuration read; no setter was verified for the exact sharing mode.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="adobe-creative-cloud" section="1.1" %}
+
 #### Validation & Testing
 
 Check one internal, one trusted external and one untrusted external case with synthetic assets. Do not assume loosening the setting restores deleted links or collaboration access.
@@ -89,6 +93,10 @@ Build a current managed package in **Admin Console → Packages**. In Creative C
 Source: [Adobe documentation](https://helpx.adobe.com/ca/business/enterprise/deploy-apps-updates/customize-end-user-experience/customize-using-managed-packages.html) (checked 2026-11-27).
 
 **Automation:** Adobe documents endpoint tools for installing managed plug-ins; no substitute for reviewing the managed package options is claimed.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="adobe-creative-cloud" section="1.2" %}
 
 #### Validation & Testing
 
@@ -148,4 +156,5 @@ These mappings support control objectives. They are not claims of certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer configuration and read-only evidence pack. No live tenant verification. |

@@ -6,9 +6,9 @@ slug: "sendgrid"
 tier: "2"
 category: "Marketing"
 description: "Email delivery platform hardening for Twilio SendGrid including API key management, two-factor authentication, and SSO configuration"
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -458,6 +458,10 @@ Protect administrator account access.
 2. Remove inactive admins
 3. Document access justification
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sendgrid" section="3.1" %}
+
 ---
 
 ### 3.2 Configure Teammate Permissions
@@ -552,6 +556,10 @@ Configure domain authentication for email security.
 2. Improves deliverability
 3. Builds sender reputation
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sendgrid" section="3.3" %}
+
 ---
 
 ### 3.4 Publish and Enforce a DMARC Policy
@@ -599,6 +607,10 @@ Publish a DMARC record for every domain you send from, begin in monitoring mode 
 2. Fix or retire those senders — a forgotten marketing tool or on-premises relay is the usual cause
 3. Once legitimate mail passes consistently, move the policy to `p=quarantine`, monitor again, then to `p=reject` for full enforcement
 4. Keep the `rua` address monitored after enforcement — reports remain the only visibility into new senders and impersonation attempts
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sendgrid" section="3.4" %}
 
 ---
 
@@ -649,6 +661,10 @@ Monitor email sending activity and statistics.
 2. Integrate with analytics
 3. Retain for compliance
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sendgrid" section="4.1" %}
+
 ---
 
 ### 4.2 Configure Event Webhooks
@@ -695,6 +711,10 @@ Configure webhooks for real-time event notification.
 1. Store events for analysis
 2. Set up alerting
 3. Monitor for anomalies
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sendgrid" section="4.2" %}
 
 ---
 
@@ -804,6 +824,7 @@ Detect and respond to account compromise.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 3.1, 3.3, 3.4, 4.1, 4.2. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Add first Code Packs via the SendGrid v3 REST API (api/ type — SendGrid has no standalone first-party CLI): 1.4 IP Access Management allowlist audit and enforcement (`GET`/`POST /v3/access_settings/whitelist`), 2.3 least-privilege API key audit, scoped-key creation, and retirement (`/v3/api_keys` list/fetch-scopes/create-with-scopes/delete), 3.2 teammate permissions audit flagging Administrator grants (`GET /v3/teammates`). All endpoints fetch-verified this session against the Twilio SendGrid API reference; pack yml keys pending central sync | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against Twilio SendGrid docs: corrected API key types to Full/Custom/Billing Access with per-scope No/Read/Full levels (2.1), corrected the teammate model to Administrator plus four SSO personas with billing mutually exclusive (3.2), removed the retired Authy branding and the unsourced backup-codes step from 2FA (1.1), documented that IP Access Management also governs the API and SMTP relay (1.4), added DMARC policy control (3.4), repaired two redirecting reference links and removed Trust Center and marketing-blog sources. Tier 2 (CIS/DISA/CISA SCuBA) confirmed zero applicable baselines for SendGrid; Tier 3/4 incident sourcing blocked, so the Appendix B incident note carries over unverified | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with 2FA, API key security, and SSO configuration | Claude Code (Opus 4.5) |

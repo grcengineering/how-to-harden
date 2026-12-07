@@ -6,9 +6,9 @@ slug: "hubspot"
 tier: "2"
 category: "Marketing"
 description: "CRM security for private apps, OAuth scopes, and data export controls"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -175,6 +175,10 @@ Restrict which authentication methods users may use to reach your HubSpot accoun
 1. Use the exempt-users list only for genuine break-glass accounts (for example, an administrator who must retain access if the IdP is unavailable)
 2. Document each exemption, its owner, and its review date — exempt accounts are, by design, the accounts your login-method policy does not protect
 3. Allow roughly **15 minutes** for a change to take effect before testing
+
+#### Code Implementation
+
+{% include pack-code.html vendor="hubspot" section="1.3" %}
 
 #### Validation & Testing
 - Sign out and attempt to sign in using a disallowed method — it should be rejected
@@ -363,6 +367,10 @@ Manage private app access tokens with appropriate restrictions.
 - Never commit tokens to code
 - Rotate tokens quarterly
 
+#### Code Implementation
+
+{% include pack-code.html vendor="hubspot" section="3.1" %}
+
 ---
 
 ### 3.2 Configure API Rate Limiting Awareness
@@ -388,6 +396,10 @@ Design integrations with HubSpot's rate limits in mind.
 | Private Apps | 100 requests / 10 seconds |
 | OAuth Apps | 100 requests / 10 seconds per portal |
 | Burst | 150 requests / 10 seconds |
+
+#### Code Implementation
+
+{% include pack-code.html vendor="hubspot" section="3.2" %}
 
 ---
 
@@ -424,6 +436,10 @@ Enable GDPR compliance features for data privacy.
    - Contact retention period
    - Activity log retention
    - Deletion workflows
+
+#### Code Implementation
+
+{% include pack-code.html vendor="hubspot" section="4.1" %}
 
 ---
 
@@ -466,6 +482,10 @@ Control bulk data export using HubSpot's three export permissions, which support
 **Step 3: Monitor Exports**
 1. Review security activity logs for export events ([5.1](#51-enable-audit-logging))
 2. Alert on unusually large or off-hours exports, and on any change to the export permissions themselves
+
+#### Code Implementation
+
+{% include pack-code.html vendor="hubspot" section="4.2" %}
 
 #### Validation & Testing
 - Have a test user with **Export** but not **Export without approval** attempt an export and confirm it enters the approval queue
@@ -617,6 +637,7 @@ Use HubSpot's Security Health page as a standing review of account security post
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.3, 3.1, 3.2, 4.1, 4.2. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against knowledge.hubspot.com. Corrections: 2FA is already mandatory for password logins on Starter/Professional/Enterprise (changed-default callout in 1.1, cannot be disabled once on, 24-hour grace, passkeys/authenticator/SMS); SSO is Professional **and** Enterprise, not Enterprise-only (1.1 heading + edition table); the "Who can install apps" toggle in 2.1 does not exist — install rights are the per-user App Marketplace access / App Marketplace Uninstall access permissions; 4.2 rewritten around the real Export / Export without approval / Approve exports permissions and the export-approval workflow. New controls: 1.3 restrict allowed login methods, 1.4 SCIM provisioning through Okta, 5.2 Security Health standing review. Also: 2.1 Rationale converted from **Attack Scenario** to the parser-required **Attack Prevented** and its bullets expanded; navigation paths corrected to Settings → Security → Login / Permissions tabs; three empty section bodies removed; Trust Center and legal/security marketing links dropped from Appendix B per the hardening-source standard. Tier 2 survey found no CIS Benchmark, DISA STIG, or CISA SCuBA baseline for HubSpot; Tier 3/4 research not surveyed this pass. Section 3.2 rate-limit table left unchanged — HubSpot's developer docs were login-walled, so those figures were neither confirmed nor refuted | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial HubSpot hardening guide | Claude Code (Opus 4.5) |

@@ -9,9 +9,9 @@ product: "Bitbucket"
 tier: "2"
 category: "DevOps"
 description: "Code repository security hardening for Bitbucket Cloud — workspace membership and app access, project permissions, forking, branch restrictions and merge checks, signed commits, and Pipelines secrets and deployment controls."
-version: "0.2.1"
+version: "0.2.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -230,6 +230,10 @@ Prevent unauthorized code distribution by disabling forking for private reposito
 2. Navigate to: **Repository Settings** → **Settings**
 3. Configure fork settings as needed
 
+#### Code Implementation
+
+{% include pack-code.html vendor="bitbucket" section="2.3" %}
+
 ---
 
 ## 3. Repository & Branch Protection
@@ -275,6 +279,10 @@ Configure branch restrictions to protect release and default branches from unaut
    - Prevent deletions
    - Prevent history rewrites (force push)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="bitbucket" section="3.1" %}
+
 ---
 
 ### 3.2 Require Pull Request Approvals
@@ -317,6 +325,10 @@ Require pull request reviews before code can be merged to protected branches.
    - Merge commit
    - Squash
    - Fast-forward (requires linear history)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="bitbucket" section="3.2" %}
 
 ---
 
@@ -365,6 +377,10 @@ This is a repository-level setting, not a branch restriction — it is not confi
 
 Source: [Require signed commits](https://support.atlassian.com/bitbucket-cloud/docs/require-signed-commits/)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="bitbucket" section="3.3" %}
+
 ---
 
 ## 4. Pipelines Security
@@ -407,6 +423,10 @@ Securely manage secrets and variables used in Bitbucket Pipelines.
 2. Create deployment environments: `staging`, `production`
 3. Add environment-specific variables
 4. Configure deployment permissions
+
+#### Code Implementation
+
+{% include pack-code.html vendor="bitbucket" section="4.1" %}
 
 ---
 
@@ -471,6 +491,8 @@ Implement secret scanning to prevent credentials from being committed.
 **Attack Prevented:** Credential leakage, hardcoded-secret exposure, supply-chain compromise, account takeover
 
 #### Code Implementation
+
+Use `emit-pipeline` to print the pipeline fragment for a build image with an approved TruffleHog v3 binary. `install-local` configures the already installed git-secrets hooks in the current clone. Review existing hooks before installation. The pipeline checks the checked-out files, while the local hook acts before a commit. [Bitbucket Pipelines](https://support.atlassian.com/bitbucket-cloud/docs/get-started-with-bitbucket-pipelines/) · [git-secrets](https://github.com/awslabs/git-secrets)
 
 {% include pack-code.html vendor="bitbucket" section="4.3" %}
 
@@ -640,6 +662,8 @@ Conduct regular security reviews of workspace configuration and access.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.2.3 | ai-drafted | Expose the pipeline fragment and local pre-commit installation as separate operations of one section 4.3 pack. | Codex |
+| 2026-12-05 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 2.3, 3.1, 3.2, 3.3, 4.1. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Currency pass. **3.3:** correct signed commits — it is a repository setting at **Repository Settings → Repository details → Advanced → Signed commits**, not a branch restriction, and it is **Premium-only**; enforcement rejects unsigned commits at `git push`, historical commits are unaffected, GPG and SSH signing keys are both supported, and pull requests created through the Bitbucket web UI are currently exempt from enforcement; drop the "(if available)" hedge. **Appendix A:** add the 3.3 plan row. **Appendix B:** remove the Atlassian Trust Center and Customer Trust Center rows and reroute the SOC 2 / ISO 27001 lines away from them; add the signed-commits doc. Annotated as unverified this pass: the 1.1 invitation-policy and 2.2 app-access-rules workspace navigation paths (candidate documentation URLs returned 404). Recorded for future passes: Bitbucket Cloud ships **no native secret scanning** — the security documentation lists only the Snyk integration — so 4.3's Code Pack approach is correct and should not be "fixed" to point at a native feature. Changelog row order corrected | Claude Code (Opus 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Restructure as a product guide under the Atlassian platform hub: add `platform`/`platform_slug`/`product` frontmatter and a hub pointer. Remove duplicated organization-level controls — former 1.1 two-step verification and 1.2 SAML SSO now live in Atlassian §1.1, former 1.3 IP allowlisting now lives in Atlassian §1.4. Renumber former 1.4 to 1.1; sections 2-5 unchanged. Scope 5.1 to the Bitbucket workspace audit log with a hub cross-reference, cross-reference org app governance from 2.2, and complete the 3.1 rationale with an Attack Prevented line | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.2 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

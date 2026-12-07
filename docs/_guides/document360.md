@@ -6,9 +6,9 @@ slug: "document360"
 tier: "3"
 category: "Productivity"
 description: "Harden Document360 project roles, API keys, reader boundaries and audit review."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -62,6 +62,10 @@ Minimize project and content roles and enforce IdP MFA for supported managed edi
 2. Review Team Accounts and the role assignments for project, workspace and content scope. Assign only required rights and maintain named, monitored recovery accounts.
 
 **Automation:** Policy is verified in the portal and IdP, not inferred from project API response.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="document360" section="1.1" %}
 
 #### Validation & Testing
 
@@ -139,6 +143,10 @@ Make restricted documentation visible only to approved reader groups.
 
 **Automation:** The guide does not expose or retrieve private articles.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="document360" section="2.1" %}
+
 #### Validation & Testing
 
 Check representative private content with a named reader, a reader outside the intended group and an anonymous browser session.
@@ -174,6 +182,10 @@ Select relevant project audit categories and retain approved filtered evidence.
 
 **Automation:** Use the portal; no streaming API or completeness claim is made.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="document360" section="2.2" %}
+
 #### Validation & Testing
 
 Generate and verify a benign approved test event with actor and time, and note exclusions and retention.
@@ -196,5 +208,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.2 | Validate team auditing coverage | AU-6, AU-12 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.1, 2.1, 2.2.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

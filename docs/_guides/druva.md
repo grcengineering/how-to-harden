@@ -6,9 +6,9 @@ slug: "druva"
 tier: "2"
 category: "IT Operations"
 description: "Harden Druva administrative sign-in, audit coverage, and deletion recovery."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -62,7 +62,11 @@ Druva Cloud Administrator, compatible IdP, and independently verified emergency 
 
 **Source:** [Vendor administration documentation](https://help.druva.com/en/articles/8580828-set-up-single-sign-on-sso).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Monitoring:** The Code Pack compares a custodian’s captured SSO setting with the approved configuration. Sign-in outcomes require separate evidence.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="druva" section="1.1" %}
 
 #### Validation & Testing
 
@@ -148,7 +152,11 @@ Authorized Druva admin, eligible workloads, and the recovery lead's approved ret
 
 **Source:** [Vendor administration documentation](https://help.druva.com/en/articles/8513198-configure-rollback-actions-window).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Monitoring:** The Code Pack compares the captured rollback window with the approved interval. Eligibility and the initial cooling period require separate review.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="druva" section="1.3" %}
 
 #### Validation & Testing
 
@@ -180,4 +188,5 @@ The rollback window, cooling periods and retention policy affect deletion timeli
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.1, 1.3. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

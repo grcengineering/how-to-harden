@@ -1,0 +1,176 @@
+{
+  "monitor-ziphq-1-1-login-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected Zip enterprise application's preferred sign-on mode in an approved Entra service-principal readback",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "login_mode": "saml"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected Zip enterprise application's preferred sign-on mode in an approved Entra service-principal readback",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "login_mode": "saml"
+      },
+      "provider": "Entra",
+      "expected_service_principal_matched": true
+    },
+    "mismatches": {
+      "login_mode": "password"
+    }
+  },
+  "monitor-ziphq-1-2-assignment-required": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Zip enterprise application's assignment-required property for its expected Entra service principal",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "assignment_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Zip enterprise application's assignment-required property for its expected Entra service principal",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "assignment_required": true
+      },
+      "provider": "Entra",
+      "expected_service_principal_matched": true
+    },
+    "mismatches": {
+      "assignment_required": false
+    }
+  },
+  "monitor-ziphq-1-3-strength-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The approved authentication-strength identifier in one enabled Conditional Access policy targeting the Zip application",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "strength_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The approved authentication-strength identifier in one enabled Conditional Access policy targeting the Zip application",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "strength_alias": [
+          "scopeA"
+        ]
+      },
+      "provider": "Entra",
+      "policy_mode": "enabled",
+      "target_population_resolved": true
+    },
+    "mismatches": {
+      "strength_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-ziphq-1-4-provisioning-scope": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Entra provisioning scope on the selected Zip provisioning application",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "provisioning_scope": "assigned"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Entra provisioning scope on the selected Zip provisioning application",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "provisioning_scope": "assigned"
+      },
+      "provider": "Entra",
+      "target_app": "Zip",
+      "provisioning_job_resolved": true
+    },
+    "mismatches": {
+      "provisioning_scope": "all"
+    }
+  },
+  "monitor-ziphq-4-1-quarantine-notification-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The quarantine notification email enablement recorded for this Zip Entra provisioning job, without recipient addresses",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "quarantine_notification_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The quarantine notification email enablement recorded for this Zip Entra provisioning job, without recipient addresses",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "quarantine_notification_enabled": true
+      },
+      "provider": "Entra",
+      "target_app": "Zip",
+      "provisioning_job_resolved": true
+    },
+    "mismatches": {
+      "quarantine_notification_enabled": false
+    }
+  }
+}

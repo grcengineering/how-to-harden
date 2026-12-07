@@ -6,9 +6,9 @@ slug: "genesys-cloud-cx"
 tier: "3"
 category: "Productivity"
 description: "Harden Genesys Cloud CX identity, divisional scope, OAuth clients and audit review."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -62,6 +62,10 @@ Require approved organization SSO and IdP MFA for workforce identities.
 2. Configure the approved SSO provider and test a scoped pilot. Validate recovery access before making SSO mandatory and review any supported fallback behavior.
 
 **Automation:** This guide does not automate authentication enforcement or test privileged credentials against a live endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="genesys-cloud-cx" section="1.1" %}
 
 #### Validation & Testing
 
@@ -139,6 +143,10 @@ Assign an owner, intended grants, divisions and credential lifecycle to each OAu
 
 **Automation:** No credential minting, rotation or role writes are included.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="genesys-cloud-cx" section="2.1" %}
+
 #### Validation & Testing
 
 Confirm approved operations in an authorized test client and verify the revised credential is deployed before revoking the replaced one.
@@ -174,6 +182,10 @@ Monitor documented administrative events and protect exported audit data.
 
 **Automation:** No audit job is created by this pack.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="genesys-cloud-cx" section="2.2" %}
+
 #### Validation & Testing
 
 Locate a benign approved test event by time, actor and service, and record any gaps for independent monitoring.
@@ -196,5 +208,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.2 | Review Audit Viewer evidence | AU-6, AU-12 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.1, 2.1, 2.2.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

@@ -1,0 +1,219 @@
+scope: Public DeepWiki research, private Devin organization repository access, indexing, the public MCP connector
+  and repository-owned wiki steering.
+caveats:
+- DeepWiki's public endpoint accepts public research. Authenticated Devin MCP and Ask Devin have additional powers.
+  Indexing is not authorization and a wiki steering file is not an access policy.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Researcher or client outside the approved repository scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: SCM grants and indexing inventory
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Private repository research
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Remote connector configuration
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Repository research context
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Wiki generation plan
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Published wiki guidance
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization repository selection
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Research client profile
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Repository change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: An unintended repository enters the research scope
+    impact: A repository selected outside the approved organization scope can expose private material in an authenticated
+      research workspace.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings: []
+  t2:
+    title: Public research shares a context with a privileged connector
+    impact: A mistaken destination or additional authenticated tools expands the audience and authority available
+      to a research session.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Unreviewed steering changes the material readers rely on
+    impact: A changed page plan can omit important coverage or misdirect readers without changing repository permissions.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Restricting grants bounds the private code available to this organization.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.devin.ai/enterprise/integrations/git-integrations
+      configuration: From the complete explicit repository grants in the selected Devin Enterprise organization, with
+        SCM groups and inherited access resolved, retain only repo_grants. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Review effective SCM permissions and confirm the research case used the authenticated Devin surface
+        separately.
+      trigger: Review on repository grant, branch or indexing changes and monthly.
+      failure: The complete observation differs from the approved repo_grants for this subject.
+      unknown: A public wiki link, list of indexed repos or unresolved group is insufficient. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-deepwiki-1-1-repo-grants
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: detects
+    basis: Comparing default and additional branch inventory reveals unexpected indexing scope.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/onboard-devin/index-repo
+      configuration: From the complete Indexed branches view for one approved repository in the intended organization,
+        retain only branch_aliases. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile every repository against the organization's indexing inventory and SCM grants separately.
+      trigger: Review on repository grant, branch or indexing changes and monthly.
+      failure: The complete observation differs from the approved branch_aliases for this subject.
+      unknown: One branch view cannot establish organization-wide indexing completeness or actual content permissions.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-deepwiki-1-2-branch-aliases
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The documented public HTTPS endpoint has no credential requirement.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/work-with-devin/deepwiki-mcp
+      configuration: From one resolved remote MCP server entry retaining only the exact documented connector URL or
+        the redaction other for an unrecognized destination, plus presence of request headers, with values discarded,
+        retain only remote_url, headers_present. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review the existing client tool inventory and evidence of the selected transport separately.
+      trigger: Review when client settings, available connectors or credential policies change.
+      failure: The complete observation differs from the approved remote_url, headers_present for this subject.
+      unknown: Do not infer the destination from its display name. Unresolved environment substitutions or a local
+        command make the projection unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-deepwiki-2-1-remote-url-headers-present
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Keeping the authenticated endpoint out of public research separates session-capable tools from public wiki
+      tools.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/work-with-devin/devin-mcp
+      configuration: From the effective research client profile inventory for an authenticated Devin MCP connector,
+        omitting headers and tokens, retain only authenticated_devin_connected. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: The client owner separately reviews native tools, automatic approvals and attached private context.
+      trigger: Review when client settings, available connectors or credential policies change.
+      failure: The complete observation differs from the approved authenticated_devin_connected for this subject.
+      unknown: A static per-project file is incomplete if inherited connector settings are unresolved. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-deepwiki-2-2-authenticated-devin-connected
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Review of page purposes and repository notes limits misleading generation instructions.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/work-with-devin/deepwiki
+      configuration: From the complete pages array of an explicitly configured .devin/wiki.json at the reviewed source
+        revision with distinct page titles mapped to aliases, retain only planned_pages. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Compare a sample of generated claims and citations with the same repository revision.
+      trigger: Review each steering change before accepting the generated wiki revision.
+      failure: The complete observation differs from the approved planned_pages for this subject.
+      unknown: The absent optional file uses automatic planning and is outside this explicit-plan check. Missing or
+        ambiguous titles are unknown. The reviewer still assesses notes, omissions and the generated result. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-deepwiki-3-1-planned-pages
+guide_gaps:
+- Devin documents integration access to SCM organizations and repository groups. Reviewing changes to inherited SCM
+  group grants is a separate administrative task without a numbered DeepWiki control. https://docs.devin.ai/enterprise/integrations/git-integrations

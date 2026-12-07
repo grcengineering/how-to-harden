@@ -9,9 +9,9 @@ product: "Microsoft Azure"
 tier: "3"
 category: "IT Operations"
 description: "Harden commercial Azure management-group governance, inherited access and Azure activity evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 This product is listed under the [Microsoft platform](/guides/microsoft-365/). It requires its own control-plane settings.
@@ -107,6 +107,10 @@ Keep role grants at the smallest management scope that meets documented coverage
 
 **Automation:** No grants, policy writes or Entra changes are included.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-azure" section="1.2" %}
+
 #### Validation & Testing
 
 Compare group membership and inherited role grants to approvals, test a selected workload identity, and review data-plane access separately.
@@ -144,6 +148,10 @@ Route administrative activity to a protected destination on each applicable subs
 
 **Automation:** The Azure Policy inventory does not test ingestion.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-azure" section="2.1" %}
+
 #### Validation & Testing
 
 Locate an authorized benign change in the intended destination with subscription, actor and operation; record coverage gaps.
@@ -165,5 +173,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Retain and review subscription activity | AU-6, AU-9 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.2, 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

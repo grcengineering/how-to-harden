@@ -9,9 +9,9 @@ product: "Gmail"
 tier: "1"
 category: "Productivity"
 description: "Security hardening for Gmail within Google Workspace — email authentication (SPF/DKIM/DMARC), phishing & malware safety settings, mail-flow compliance rules, legacy-access lockdown, and Gmail log monitoring."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-03"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -191,6 +191,10 @@ Publish a DMARC record at `_dmarc.<yourdomain>`, monitor aggregate reports until
 
 **Time to Complete:** ~1 hour setup; typically 2–6 weeks of monitoring before full enforcement
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gmail" section="1.3" %}
+
 #### Validation & Testing
 1. Run `dig TXT _dmarc.yourdomain.com` and confirm the published policy
 2. Confirm aggregate reports arrive at the `rua` address
@@ -247,6 +251,10 @@ Enable all five Gmail Safety protections against spoofing and unauthenticated ma
 
 **Time to Complete:** ~20 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gmail" section="2.1" %}
+
 #### Validation & Testing
 1. Send a display-name-spoofed test (executive name, external free-mail address) and confirm it lands in spam/quarantine
 2. Review **Reporting** → **Audit and investigation** → **Gmail log events** for spoofing classifications
@@ -300,6 +308,10 @@ Enable Gmail's attachment Safety protections for encrypted attachments from untr
 
 **Time to Complete:** ~15 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gmail" section="2.2" %}
+
 #### Validation & Testing
 1. Send a password-protected ZIP from an external test account — confirm spam/quarantine placement
 2. Review Gmail log events for attachment-protection classifications
@@ -352,6 +364,10 @@ Enable Gmail's link Safety protections: resolve shortened URLs, scan linked imag
 
 **Time to Complete:** ~10 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gmail" section="2.3" %}
+
 #### Validation & Testing
 1. Send a test with a shortened URL from an external account and confirm classification
 2. Click an external-domain link in a delivered test message and confirm the warning prompt appears
@@ -399,6 +415,10 @@ Enable enhanced pre-delivery scanning so Gmail briefly delays suspicious message
 4. Click **Save** and allow up to 24 hours
 
 **Time to Complete:** ~5 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gmail" section="2.4" %}
 
 #### Validation & Testing
 1. Confirm the checkbox state after propagation
@@ -498,6 +518,10 @@ Confirm the default-on external recipient warning stays enabled: Gmail banners t
 
 **Time to Complete:** ~5 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gmail" section="3.1" %}
+
 #### Validation & Testing
 1. Compose a message to an external address and confirm the external label/banner appears
 2. Alert on admin audit-log changes to this setting (SCuBA classifies this check as log-based)
@@ -555,6 +579,10 @@ Audit and remove IP allowlist entries and spam-filter bypasses. The SCuBA baseli
 > **Documented gotchas:** the email allowlist applies organization-wide and cannot be scoped to an OU; an IP already present in an inbound gateway configuration will silently fail to be added to the allowlist.
 
 **Time to Complete:** ~45 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gmail" section="3.2" %}
 
 #### Validation & Testing
 1. Confirm the allowlist is empty (or each entry has a written justification and owner)
@@ -795,6 +823,10 @@ Disable POP and IMAP for all users, or where desktop clients are genuinely requi
 
 **Time to Complete:** ~15 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gmail" section="4.2" %}
+
 #### Validation & Testing
 1. Attempt an IMAP connection as a standard user — it should fail (or succeed only from a permitted OAuth client)
 2. Audit via Policy API read (`gmail.pop_access`, `gmail.imap_access`)
@@ -844,6 +876,10 @@ Remove the ability for users to create automatic forwarding rules to external ad
 > Requires the Gmail Settings administrator privilege.
 
 **Time to Complete:** ~5 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gmail" section="4.3" %}
 
 #### Validation & Testing
 1. As a standard user, open Gmail Settings → Forwarding — the add-forwarding option should be absent
@@ -960,6 +996,10 @@ Make a deliberate policy decision on Gmail confidential mode (which is NOT encry
 
 **Time to Complete:** ~30 minutes plus certificate rollout
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gmail" section="5.2" %}
+
 #### Validation & Testing
 1. Exchange a signed/encrypted message between two S/MIME-enabled users and confirm the lock/signature indicators
 2. If confidential mode is allowed: confirm your archiving/Vault strategy actually captures both sides of confidential threads
@@ -1055,6 +1095,7 @@ The [SCuBA Gmail baseline](https://github.com/cisagov/ScubaGoggles/blob/main/scu
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.3, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2, 4.2, 4.3, 5.2. | Codex |
 | 2026-08-03 | 0.1.0 | ai-drafted | Authored the full Gmail control set: 18 controls across email authentication (SPF/DKIM/DMARC), Safety protections, mail-flow compliance, access & forwarding lockdown, and monitoring/encryption — each verified against Google's live admin documentation and mapped to CISA SCuBA GWS.GMAIL policy IDs. Replaces the placeholder. | Claude Code (Sonnet 5) † |
 | 2026-05-29 | 0.0.1 | ai-drafted | Created Gmail product placeholder as part of the Google Workspace multi-product platform restructure. | Jai (PAI) |
 

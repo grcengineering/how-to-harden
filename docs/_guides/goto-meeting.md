@@ -6,9 +6,9 @@ slug: "goto-meeting"
 tier: "3"
 category: "Productivity"
 description: "Harden GoTo Meeting organizer access and private meeting workflows."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -102,6 +102,10 @@ Use a meeting passcode and lock the meeting when the attendee list is establishe
 
 **Automation:** No account-wide enforcement via Meeting API is asserted.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="goto-meeting" section="1.2" %}
+
 #### Validation & Testing
 
 Verify a host and authorized guest can join, and test an unauthorized attendee against the lock using a benign session.
@@ -139,6 +143,10 @@ Record and transcribe only approved meeting types and control access to produced
 
 **Automation:** The guide does not download recordings or transcripts.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="goto-meeting" section="2.1" %}
+
 #### Validation & Testing
 
 In a non-sensitive test meeting, verify effective recording and transcript access for an approved viewer and anonymous browser, and document deletion behavior.
@@ -160,5 +168,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Restrict recording and transcript distribution | AC-3, AU-11 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.2, 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

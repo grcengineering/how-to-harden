@@ -1,0 +1,41 @@
+{
+  "monitor-mentlio-1-1-team-members": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete employee aliases in the selected team's membership view as recorded by the authorized organization administrator",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "team_members": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete employee aliases in the selected team's membership view as recorded by the authorized organization administrator",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "team_members": [
+          "scopeA"
+        ]
+      },
+      "view_scope": "selected-team",
+      "roster_complete": true
+    },
+    "mismatches": {
+      "team_members": [
+        "scopeB"
+      ]
+    }
+  }
+}

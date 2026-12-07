@@ -1,0 +1,356 @@
+{
+  "monitor-openai-ads-1-1-effective-role": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The account member\u2019s effective Ads role after reconciling all direct and group grants",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "effective_role": "Viewer"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The account member\u2019s effective Ads role after reconciling all direct and group grants",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "effective_role": "Viewer"
+      },
+      "all_grant_paths_reviewed": true
+    },
+    "mismatches": {
+      "effective_role": "Member"
+    }
+  },
+  "monitor-openai-ads-1-2-account-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The account identity from an existing account-bound Ads credential verification matched to the approved advertiser",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "account_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The account identity from an existing account-bound Ads credential verification matched to the approved advertiser",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "account_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "account_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-openai-ads-2-1-amount-micros": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One dated window from the authorized invoice account\u2019s spend-limit readback, using amount_micros and the inclusive start and exclusive end dates in the account calendar",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "amount_micros": 100000000
+      },
+      "currency_alias": "currencyA",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-08"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One dated window from the authorized invoice account\u2019s spend-limit readback, using amount_micros and the inclusive start and exclusive end dates in the account calendar",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "amount_micros": 100000000
+      },
+      "currency_alias": "currencyA",
+      "start_date": "2026-12-01",
+      "end_date": "2026-12-08",
+      "billing_model": "postpaid-invoice",
+      "limit_type": "dated-account-window"
+    },
+    "mismatches": {
+      "amount_micros": 120000000
+    }
+  },
+  "monitor-openai-ads-2-2-hubspot-ads-access": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Business or Enterprise global admin setting for HubSpot Ads access",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "hubspot_ads_access": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Business or Enterprise global admin setting for HubSpot Ads access",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "hubspot_ads_access": false
+      }
+    },
+    "mismatches": {
+      "hubspot_ads_access": true
+    }
+  },
+  "monitor-openai-ads-3-1-initial-consent": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The ordered explicit consent and initialization calls in the released official Pixel integration for one site and tag, projected to a single ordering category without identifiers",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "initial_consent": "denied_before_init"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The ordered explicit consent and initialization calls in the released official Pixel integration for one site and tag, projected to a single ordering category without identifiers",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "initial_consent": "denied_before_init"
+      },
+      "pixel_source": "official-pixel",
+      "initialization_present": true
+    },
+    "mismatches": {
+      "initial_consent": "allowed_before_init"
+    }
+  },
+  "monitor-openai-ads-3-2-pixel-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The intended server-side Pixel ID in a released Conversions integration config, projected as one alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "pixel_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The intended server-side Pixel ID in a released Conversions integration config, projected as one alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "pixel_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "pixel_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-openai-ads-3-4-is-full-refresh": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit is_full_refresh value of a reviewed product-feed submission definition for the selected feed",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "is_full_refresh": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit is_full_refresh value of a reviewed product-feed submission definition for the selected feed",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "is_full_refresh": false
+      },
+      "feed_type": "product"
+    },
+    "mismatches": {
+      "is_full_refresh": true
+    }
+  },
+  "monitor-openai-ads-3-5-ga4-property-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected property from the approved GA4 connection to this Ads account",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "ga4_property_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected property from the approved GA4 connection to this Ads account",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "ga4_property_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "ga4_property_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-openai-ads-4-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A fully paginated account-key Ads audit export for an approved audit_log_type and closed interval",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A fully paginated account-key Ads audit export for an approved audit_log_type and closed interval",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "credential_kind": "Ads account key",
+      "terminal_page": true
+    },
+    "mismatches": {
+      "count": 1
+    }
+  },
+  "monitor-openai-ads-4-2-subscription-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A retained authorized lead delivery subscription binding projected from OpenAI-Subscription-Id to a single approved alias without a lead or signature",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "subscription_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A retained authorized lead delivery subscription binding projected from OpenAI-Subscription-Id to a single approved alias without a lead or signature",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "subscription_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "subscription_alias": [
+        "scopeB"
+      ]
+    }
+  }
+}

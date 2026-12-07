@@ -6,9 +6,9 @@ slug: "island"
 tier: "1"
 category: "Security"
 description: "Island Enterprise Browser applies customer-managed policy inside supported browser sessions."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -67,6 +67,10 @@ Island Admin, Entra app configuration permissions, expected tenant identifiers a
 
 **Automation:** An exact public Island SAML configuration API was not verified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="island" section="1.1" %}
+
 #### Validation & Testing
 
 Verify approved sign-in with a fresh test session and check that an unassigned identity cannot get access in the intended configuration. Review IdP MFA results and Island JIT behavior separately.
@@ -110,6 +114,10 @@ Island Admin, eligible Entra administrator, actual Island tenant URL/token, and 
 3. Use on-demand provisioning before starting wider sync.
 
 **Automation:** The configured Entra provisioning flow is supported; a portable Island management-policy mutation pack was not verified.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="island" section="1.2" %}
 
 #### Validation & Testing
 
@@ -236,6 +244,7 @@ The SPL pack queries an operator-confirmed dedicated Splunk index; it assumes no
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

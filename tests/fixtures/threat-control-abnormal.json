@@ -1,0 +1,290 @@
+{
+  "monitor-abnormal-3-1-retired-token-status": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "revoked",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Token inventory / selected token status",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "status": "revoked",
+            "token_id": "object-example"
+          }
+        ],
+        "status": "success",
+        "status_code": 200
+      },
+      "artifact": "Token inventory / selected token status",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "status"
+    ],
+    "fail": "active"
+  },
+  "monitor-abnormal-4-1-audit-result": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "SUCCESS",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Receiver copy of one Abnormal AuditLog / event result",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "status": "SUCCESS",
+            "timestamp": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "Receiver copy of one Abnormal AuditLog / event result",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "status"
+    ],
+    "fail": "FAILURE"
+  },
+  "monitor-abnormal-5-2-inactivity-timeout": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 30,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "SecuritySettingsDataSwagger / session_settings",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "inactivity_timeout_minutes": 30
+          }
+        ],
+        "status": "success",
+        "status_code": 200
+      },
+      "artifact": "SecuritySettingsDataSwagger / session_settings",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "inactivity_timeout_minutes"
+    ],
+    "fail": 90
+  },
+  "monitor-abnormal-1-1-portal-sso": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Users / selected UserSwagger sign-in options",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "other_settings": {
+        "local_login_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "sso_enabled": true,
+            "local_login_enabled": false
+          }
+        ],
+        "status": "success",
+        "status_code": 200
+      },
+      "artifact": "Users / selected UserSwagger sign-in options",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "sso_enabled"
+    ],
+    "fail": false
+  },
+  "monitor-abnormal-2-1-resource-permissions": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "view"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Users / selected resource_permissions row in one explicit user grant",
+      "parent": "parent-example",
+      "qualifiers": {
+        "resource": "ato"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "resource": "ato",
+            "permissions": [
+              "view"
+            ]
+          }
+        ],
+        "status": "success",
+        "status_code": 200
+      },
+      "artifact": "Users / selected resource_permissions row in one explicit user grant",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "permissions"
+    ],
+    "fail": [
+      "view",
+      "manage"
+    ]
+  },
+  "monitor-abnormal-2-2-assigned-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 21,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Users / selected UserSwagger.role.id in one tenant",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": 21
+          }
+        ],
+        "status": "success",
+        "status_code": 200
+      },
+      "artifact": "Users / selected UserSwagger.role.id in one tenant",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "id"
+    ],
+    "fail": 41
+  },
+  "monitor-abnormal-5-1-posture-evaluation": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "COMPLIANT",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "SPM v2 / selected automatic posture evaluation",
+      "parent": "parent-example",
+      "qualifiers": {
+        "posture_type": "AUTO"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "posture_type": "AUTO",
+            "status": "COMPLIANT",
+            "last_evaluated_at": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "SPM v2 / selected automatic posture evaluation",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "status"
+    ],
+    "fail": "NON_COMPLIANT"
+  }
+}

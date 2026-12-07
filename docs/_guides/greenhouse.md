@@ -6,9 +6,9 @@ slug: "greenhouse"
 tier: "2"
 category: "HR/Finance"
 description: "Harden Greenhouse Recruiting administrative access and verify scoped control evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -57,6 +57,10 @@ Source: [Greenhouse Recruiting documentation](https://support.greenhouse.io/hc/e
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="greenhouse" section="1.1" %}
+
 #### Validation & Testing
 
 Test both sign-in and denied access before finalizing. On offboarding, remove the IdP assignment and deactivate access in Recruiting as appropriate.
@@ -84,6 +88,10 @@ Use Configure → Users and Permission Policies to review Basic, Job Admin and S
 Source: [Greenhouse Recruiting documentation](https://support.greenhouse.io/hc/en-us/articles/210957383-User-permissions-grid) (checked 2026-11-27).
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="greenhouse" section="1.2" %}
 
 #### Validation & Testing
 
@@ -140,4 +148,5 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

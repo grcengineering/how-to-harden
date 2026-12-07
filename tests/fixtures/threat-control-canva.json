@@ -1,0 +1,130 @@
+{
+  "monitor-canva-1-1-managed-login": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "user": "user-a",
+        "method": "SAML"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Canva organization audit event"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "id": "12345",
+        "timestamp": 1796471400000,
+        "actor": {
+          "type": "USER",
+          "organization": {
+            "id": "org-example"
+          },
+          "user": {
+            "id": "user-a"
+          }
+        },
+        "outcome": {
+          "result": "PERMITTED"
+        },
+        "action": {
+          "type": "LOGIN",
+          "login_type": "SAML"
+        }
+      },
+      "artifact": "Canva organization audit event"
+    },
+    "at": [
+      "action",
+      "login_type"
+    ],
+    "fail": "PASSWORD"
+  },
+  "monitor-canva-2-1-link-permission": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "team": "team-a",
+        "role": "TEAM_ADMINS",
+        "groups": []
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Canva organization audit event"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "id": "12345",
+        "timestamp": 1796471400000,
+        "actor": {
+          "type": "USER",
+          "organization": {
+            "id": "org-example"
+          },
+          "user": {
+            "id": "user-a"
+          }
+        },
+        "outcome": {
+          "result": "PERMITTED"
+        },
+        "target": {
+          "type": "TEAM",
+          "team": {
+            "id": "team-a"
+          }
+        },
+        "action": {
+          "type": "UPDATE_TEAM_PERMISSION",
+          "team_permission": "SHARE_DESIGNS_EXTERNALLY_VIA_LINKS",
+          "new_team_permission_role": "TEAM_ADMINS",
+          "new_groups": []
+        }
+      },
+      "artifact": "Canva organization audit event"
+    },
+    "at": [
+      "action",
+      "new_team_permission_role"
+    ],
+    "fail": "EVERYONE"
+  },
+  "monitor-canva-3-1-organization-roster": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": [
+        "user-a"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.canva.com/admin/v1/users?limit=100",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "items": [
+          {
+            "id": "user-a"
+          }
+        ]
+      }
+    },
+    "at": [
+      "items",
+      0,
+      "id"
+    ],
+    "fail": "user-b"
+  }
+}

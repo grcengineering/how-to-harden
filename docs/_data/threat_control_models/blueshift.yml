@@ -1,0 +1,127 @@
+scope: Blueshift account administration and authentication of email from a single approved sending domain. Identity-provider
+  policy, account roles, DNS publication and actual message alignment have different evidence owners.
+caveats:
+- The DNS observation describes an explicit policy at the exact sending domain. It cannot establish delivery, SPF/DKIM
+  alignment, policy at a parent domain or how an individual receiver handled mail.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Unapproved account user or sender using the brand identity
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Federation and user roles
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Campaign and customer administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Published DMARC policy
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Recipient trust in the sender
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Account sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Message bearing the organization's From domain
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: An unauthorized account retains privileged access
+    impact: A valid account with excessive permissions can access campaign or customer administration beyond its intended
+      duties.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A receiver lacks the approved handling policy for unaligned mail
+    impact: A missing or weakened policy can reduce protection for mail bearing that domain.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Reviewing exact membership identifies administrative access beyond approved operators.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support-blueshift.blueconic.com/en/articles/809459-users-user-roles
+      configuration: From the complete active Admin roster in Blueshift User Management, with each account mapped
+        to a case alias, retain only active_admins. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile custom roles, account-specific SAML configuration and existing IdP sign-in decisions separately.
+      trigger: Review on role, federation or employment changes and monthly.
+      failure: The complete observation differs from the approved active_admins for this subject.
+      unknown: Archived users and an SSO setup screenshot alone cannot establish effective access. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-blueshift-1-1-active-admins
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An explicit enforcement policy requests stricter recipient handling when authentication does not align.
+    d3fend: []
+    monitoring:
+      source: https://support-blueshift.blueconic.com/en/articles/810285-email-authentication-spf-dkim-dmarc
+      configuration: From a retained exact-domain DNS observation with one unambiguous DMARC1 record, projecting its
+        p policy and effective pct, retain only policy, percentage. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review the sending adapter, SPF/DKIM alignment and separately retained aggregate outcomes with the
+        delivery owner.
+      trigger: Review on sending-domain changes, policy rollout and weekly.
+      failure: The complete observation differs from the approved policy, percentage for this subject.
+      unknown: Use 100 only for an unambiguous omitted pct or explicit 100. Unknown for a conflicting tag, multiple
+        records, query error or parent-domain-only evidence. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-blueshift-2-1-policy-percentage
+guide_gaps:
+- The vendor documents privacy implications for forensic DMARC reporting. Approval of report recipients and handling
+  of these reports has no dedicated numbered control. https://support-blueshift.blueconic.com/en/articles/810285-email-authentication-spf-dkim-dmarc

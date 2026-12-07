@@ -9,9 +9,9 @@ product: "Ona"
 tier: "2"
 category: "AI/ML Platform"
 description: "Security hardening for Ona (formerly Gitpod) — the cloud platform for autonomous AI software-engineering agents: SSO/SCIM identity, agent guardrails (Veto, command deny list, MCP), environment and network policy, secrets, self-hosted runners, and audit logging."
-version: "0.3.0"
+version: "0.3.1"
 maturity: ["ai-drafted", "ai-validated"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -666,6 +666,10 @@ Disable open-ended Goal mode for populations that do not require it, and govern 
 
 **Automation:** Current console controls are verified from documentation. A public Goal/reasoning/speed write contract was not verified; the existing 2.4 Terraform model map covers a narrower setting.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ona" section="2.7" %}
+
 #### Validation & Testing
 
 On a controlled deployment, verify Goal requests are rejected when disabled while ordinary Codex remains available. Confirm actual model route and active execution after disconnect; do not treat it as a kill switch.
@@ -944,6 +948,10 @@ Ona clones a user's configured dotfiles repository (user menu → **Account** �
 **Automation:** the current organization-wide dotfiles write contract is unverified; documented per-user configuration does not establish an organization enforcement control. Historical documentation described no organization setter ([Dotfiles](https://ona.com/docs/ona/configuration/dotfiles/overview.md), 2026-08-19); the only surfaces are per-user (`UserService/SetDotfilesConfiguration`, `ona user dotfiles set`).
 
 **Time to Complete:** ~30 minutes (plus the Veto/command-deny setup they depend on)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="ona" section="3.5" %}
 
 #### Validation & Testing
 1. A Veto-blocked binary invoked by a dotfiles script is blocked and logged
@@ -1539,6 +1547,7 @@ Source: [NVD keyword search "gitpod"](https://services.nvd.nist.gov/rest/json/cv
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.3.1 | ai-drafted · ai-validated | Link offline monitoring Code Packs for sections 2.7, 3.5. | Codex |
 | 2026-11-05 | 0.3.0 | ai-drafted · ai-validated | Source-first refresh: current Codex/model/Goal controls, shared Automations and integration actors, persisted snapshots/config/skills, provider 0.5.1/state and desktop updates; corrected Veto limits, SCIM/browser paths and webhook pack direction. Historical unchanged live evidence retained; changed console paths and API transports lose invalidated marks. No new live validation. | Codex |
 | 2026-10-10 | 0.2.2 | ai-drafted · ai-validated | Became a product guide in the OpenAI platform (`platform: "OpenAI"`, `product: "Ona"`) after OpenAI's acquisition closed on 2026-08-10, with a pointer that states Ona is still administered in its own console and does not inherit the hub's ChatGPT controls; notes that new customer sign-up is closed. No control changed, so the status set is unchanged | Claude Code (Opus 5.5) |
 | 2026-08-20 | 0.2.1 | ai-drafted · ai-validated | Added **ai-validated** to this guide's status set, which now reads **ai-drafted** + **ai-validated** — an AI agent exercised this guidance against a live Ona tenant and the guidance survived that contact; no human practitioner has reviewed or applied it, so the guide claims no **ni-** status, and an AI status never substitutes for one. **What was exercised:** all 22 controls walked on the live console (`app.gitpod.io`, a `free_ona` tenant) and 18 read-only `api/` audit packs executed against that tenant, exit codes and sanitized output captured per pack; the OCEAN `ona` source observed live against the same organization. 18 controls carry a per-requirement badge naming what was run for that control. **What was NOT exercised — the badges are absent on purpose:** every `terraform/` pack was only `terraform validate`d inside Docker and was never applied to any organization, so no Terraform path in this guide has been proven to run; the four `cli/` packs were never executed (the `ona` CLI was not installed on the run host); the three mutating packs (`api` 1.01 and 1.05, `cli` 2.01) were deliberately not run, so 1.1 and 1.5 rest on console observation alone; 2.5 and 6.2 are plan-gated to Core+/Enterprise on this tenant and 6.1 has no console surface at all with its API pack returning the Enterprise gate, so all three are unbadged; 2.1 came back PARTIAL because its executables section is Enterprise-gated, so it too is unbadged even though its audit pack ran. Enterprise-gated toggle behaviour throughout remains a documentation claim, not a live one. No control text, control number, or heading changed. | Claude Code (Opus 5) |

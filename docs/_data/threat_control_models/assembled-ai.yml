@@ -1,0 +1,368 @@
+scope: Assembled AI agents and Copilot. A customer chat agent, a staff Copilot session, a workflow's email activation
+  and its destination service each have distinct authorization boundaries. Availability depends on channel and entitlement.
+caveats:
+- Only minimized configuration and integration lifecycle metadata are eligible for offline evaluation. Knowledge,
+  conversation contents, queries, credentials, tool arguments and model responses are outside the capture.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Unapproved workflow author, customer session or tool caller
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: AI permissions and release approval
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Published customer responses
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Identity, session isolation and data lifecycle
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Customer context and retained conversations
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Connector authorization and destination permissions
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: External records and actions
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Reviewer or workflow editor
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Customer conversation
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Workflow or Copilot action
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: An unreviewed change affects customer-facing behavior
+    impact: Excess author privileges or an unreviewed activation can expose internal knowledge or send unsuitable
+      responses.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings: []
+  t2:
+    title: Customer context crosses a session or retention boundary
+    impact: Unverified identity, retained sessions or an overly long lifecycle can disclose another customer's information.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A tool acts beyond the authorized task
+    impact: Broad tool credentials or ineffective downstream restrictions can expose or change external records.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Separating configuration editors from reviewers narrows who can change tool authority.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/43989515767565-AI-agent-permissions
+      configuration: From the Tools and connectors permission on one named role in AI agent configuration, retain
+        only connector_permission. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the assigned people, workflow edit rights, channel access and QA grants independently.
+      trigger: Review on role, knowledge-source or publication changes and weekly.
+      failure: The complete observation differs from the approved connector_permission for this subject.
+      unknown: A base-role label or a missing tenant entitlement cannot establish effective permissions. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-assembled-ai-1-1-connector-permission
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Excluding internal articles at the agent narrows its default retrieval audience.
+    d3fend: []
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/27380002716045-Knowledge-access-levels
+      configuration: From the specific public chat agent's Knowledge access choice, normalized to whether internal
+        articles are included, retain only internal_knowledge_enabled. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile per-brand access overrides, article classifications and segment filters. Copilot can use
+        internal knowledge.
+      trigger: Review on role, knowledge-source or publication changes and weekly.
+      failure: The complete observation differs from the approved internal_knowledge_enabled for this subject.
+      unknown: A brand override or an unclassified article leaves the effective customer audience unresolved. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-assembled-ai-2-1-internal-knowledge-enabled
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Requiring verified attributes limits reliance on browser-supplied identity data.
+    d3fend: []
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/33739474023693-Chat-widget-installation
+      configuration: From the selected chat agent's saved requirement for signed user data, retain only signed_data_only.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review backend identity derivation and downstream authorization evidence for the deployed integration.
+      trigger: Review at widget or privacy-policy releases and monthly.
+      failure: The complete observation differs from the approved signed_data_only for this subject.
+      unknown: Anonymous chat remains possible. Signing material and actual user attributes must never enter the capture.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-assembled-ai-2-2-signed-data-only
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Clearing the previous chat before initialization reduces reuse of another person's session.
+    d3fend: []
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/33739515754637-Chat-widget-advanced-setup
+      configuration: From the reviewed application release's logout or switch-account handler, projecting the teardown
+        clearSession option and sequencing, retain only clear_session, await_before_reinit. Replace identities and
+        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Reconcile both lifecycle paths against independently retained application QA for the deployed build.
+      trigger: Review at widget or privacy-policy releases and monthly.
+      failure: The complete observation differs from the approved clear_session, await_before_reinit for this subject.
+      unknown: Removing the widget alone leaves state behind. Unresolved async control flow or missing release provenance
+        is unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-assembled-ai-2-3-clear-session-await-before-reinit
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Marking a mutating tool Write keeps it from executing as an ordinary read tool during workflow testing.
+    d3fend: []
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/42078579457549-MCP-connectors
+      configuration: From the declared tool type on a specific reviewed MCP connector operation known independently
+        to change data, retain only tool_type. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review actual destination permissions, authentication, tool semantics and allowed production workflows.
+      trigger: Review on connector, action or database changes and weekly.
+      failure: The complete observation differs from the approved tool_type for this subject.
+      unknown: A label cannot prove an operation is harmless. Unknown upstream semantics prevent a verdict. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-assembled-ai-3-1-tool-type
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A stable source permits the destination owner to restrict ingress to the approved route.
+    d3fend: []
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/42078579457549-MCP-connectors
+      configuration: From the organization's static egress choice for a supported MCP connector deployment, retain
+        only static_egress. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile the destination allowlist and independent connection decisions for this connector. Keep
+        authentication separate.
+      trigger: Review on connector, action or database changes and weekly.
+      failure: The complete observation differs from the approved static_egress for this subject.
+      unknown: A source-side setting does not establish a destination restriction or extend to unsupported connectors.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-assembled-ai-3-2-static-egress
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Binding an action to the approved tool limits which operation the action exposes.
+    d3fend: []
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/42747029750669-Custom-actions-in-Copilot
+      configuration: From one Copilot custom action's saved Connected tools selection for the approved ticket context,
+        retain only connected_tool_alias. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Inspect group, tag and assignee selection filters and destination authorization for the operator.
+      trigger: Review on connector, action or database changes and weekly.
+      failure: The complete observation differs from the approved connected_tool_alias for this subject.
+      unknown: A visible action does not establish permission to act. Unavailable add-on or unidentified binding is
+        unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-assembled-ai-3-3-connected-tool-alias
+  '3.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Bounding returned rows and execution time limits the exposure of this saved query.
+    d3fend: []
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/46918836914957-Database-connectors
+      configuration: From the saved database query's Max rows and Timeout fields on one supported connector, retain
+        only max_rows, timeout_seconds. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the downstream identity, parameter scoping, approved columns and database grants independently.
+      trigger: Review on connector, action or database changes and weekly.
+      failure: The complete observation differs from the approved max_rows, timeout_seconds for this subject.
+      unknown: Bounds alone cannot establish row-level authorization. Results and query text are excluded. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-assembled-ai-3-4-max-rows-timeout-seconds
+  '4.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Redaction can reduce identified personal data passed to the model for supported customer text.
+    d3fend: []
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/21987166296589-AI-data-security
+      configuration: The owner reviews the support confirmation for pre-model redaction tied to the approved Intercom,
+        Salesforce or Zendesk conversation source against the signed-off case scope.
+      functional: Have the privacy owner review separate source-specific evidence of coverage, including exclusions,
+        without retaining content here.
+      trigger: Review at widget or privacy-policy releases and monthly.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the support confirmation for
+        pre-model redaction tied to the approved Intercom, Salesforce or Zendesk conversation source.
+      unknown: Automatic cleanup is a different setting. No self-service readback or safe complete observation of
+        pre-model redaction was established.
+      status: gap
+  '4.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The selected cleanup limits how long covered message data remains in its original form.
+    d3fend: []
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/21987166296589-AI-data-security
+      configuration: From the approved AI conversation retention settings showing cleanup enabled, days and redaction
+        type, retain only cleanup_enabled, retention_days, cleanup_mode. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile execution of cleanup for eligible older data and the metadata retained after deletion.
+      trigger: Review at widget or privacy-policy releases and monthly.
+      failure: The complete observation differs from the approved cleanup_enabled, retention_days, cleanup_mode for
+        this subject.
+      unknown: An inactive policy or source outside the cleanup scope cannot attest to deletion. Pre-model handling
+        is independent. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-assembled-ai-4-2-cleanup-enabled-retention-days-cleanup-mode
+  '4.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Disabling new memories limits cross-conversation reuse for that agent.
+    d3fend: []
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/41212723066125-User-memories
+      configuration: From one chat agent's saved Enable user memories choice, retain only chat_memories_enabled. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review already stored memories and the separate voice agent configuration with the privacy owner.
+      trigger: Review at widget or privacy-policy releases and monthly.
+      failure: The complete observation differs from the approved chat_memories_enabled for this subject.
+      unknown: An off setting does not prove old memories were removed or other agents share this setting. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-assembled-ai-4-3-chat-memories-enabled
+  '5.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Holding a workflow inactive or in review limits unattended action before approval.
+    d3fend: []
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/35787875078669-Workflow-activation
+      configuration: From the email channel activation level for the approved workflow revision, retain only email_activation.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile bulk selection results, errors, release approval and separate automated knowledge answers.
+      trigger: Review on role, knowledge-source or publication changes and weekly.
+      failure: The complete observation differs from the approved email_activation for this subject.
+      unknown: Email review mode is not a chat or voice option. A console value cannot establish existing widget overrides.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-assembled-ai-5-1-email-activation
+  '5.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: detects
+    basis: Reviewing outcomes can identify unexpected workflow selection, response behavior or tool use.
+    d3fend: []
+    monitoring:
+      source: https://support.assembled.com/hc/en-us/articles/21869938807437-Quality-review
+      configuration: The owner reviews the QA owner's existing scoped review and workflow tool-usage evidence reconciled
+        with downstream decisions against the signed-off case scope.
+      functional: Correlate known business events with reviewed outcomes under authorized custody.
+      trigger: Review on role, knowledge-source or publication changes and weekly.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the QA owner's existing scoped
+        review and workflow tool-usage evidence reconciled with downstream decisions.
+      unknown: QA ratings alone cannot establish authorization or completeness. No comprehensive content-free outcome
+        ledger was verified.
+      status: gap
+guide_gaps:
+- Handoff configuration has its own edit/view/no-access permission. Review who can change escalation settings separately
+  from workflow authors and QA reviewers. https://support.assembled.com/hc/en-us/articles/43989515767565-AI-agent-permissions

@@ -1,0 +1,117 @@
+{
+  "monitor-microsoft-dynamics-365-1-1-direct-roles": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The directly assigned security role aliases for one user in the reviewed Dataverse environment and business unit",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "direct_roles": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The directly assigned security role aliases for one user in the reviewed Dataverse environment and business unit",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "direct_roles": [
+          "scopeA"
+        ]
+      },
+      "assignment_kind": "direct"
+    },
+    "mismatches": {
+      "direct_roles": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-microsoft-dynamics-365-1-2-environment-audit": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Start Auditing selection in the identified Dataverse environment",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "environment_audit": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Start Auditing selection in the identified Dataverse environment",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "environment_audit": true
+      }
+    },
+    "mismatches": {
+      "environment_audit": false
+    }
+  },
+  "monitor-microsoft-dynamics-365-2-1-unit-alias-roles": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The environment application user's business unit and assigned security roles from its application user details",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "unit_alias": [
+          "scopeA"
+        ],
+        "roles": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The environment application user's business unit and assigned security roles from its application user details",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "unit_alias": [
+          "scopeA"
+        ],
+        "roles": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "unit_alias": [
+        "scopeB"
+      ],
+      "roles": [
+        "scopeB"
+      ]
+    }
+  }
+}

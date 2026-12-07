@@ -1,0 +1,342 @@
+scope: Devin CLI on a managed device, server-side enterprise settings, local session state and explicitly delegated
+  Cloud or Local Hands sessions.
+caveats:
+- Separate OS-enforced isolation, interactive workspace trust, device identity, team permission precedence and remote-session
+  authority. A device preference does not describe a running process.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Member or local extension outside the authorized CLI scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Device and organization policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Authenticated CLI session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Session trust and sandbox
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Workspace resources
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Configuration and egress policy
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Local context and connected services
+    kind: asset
+    zone: Product
+  entry-1:
+    label: CLI user
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Local process
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Imported component
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: A session runs under an unintended policy
+    impact: Device identity and team rules establish different parts of the session boundary.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A local session exceeds its reviewed authority
+    impact: Trust, sandbox enforcement and delegated connections operate at different layers.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: An unreviewed component receives local context
+    impact: Imported configuration, trust roots and plugin lifecycle govern distinct routes.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Device configuration binds the expected enterprise host and account.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.devin.ai/cli/enterprise/system-config
+      configuration: From the administrator-owned system.json enterprise_host and account_id aliases, retain only
+        host_alias, account_alias. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review a prior sign-in disposition and ownership of the active policy file.
+      trigger: Weekly and after device or team policy changes.
+      failure: The complete observation differs from the approved host_alias, account_alias for this subject.
+      unknown: A user-writable copy or wrong machine scope leaves the binding unknown. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-devin-cli-1-1-host-alias-account-alias
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Team permission rules take precedence over local configuration.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.devin.ai/cli/enterprise/team-settings
+      configuration: From the scoped team rule's permission decision for one independently identified rule, retain
+        only decision. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the historical disposition of a matching tool class in its policy context.
+      trigger: Weekly and after device or team policy changes.
+      failure: The complete observation differs from the approved decision for this subject.
+      unknown: A rule snapshot does not establish how a different rule matches. An incomplete or stale capture is
+        UNKNOWN.
+      status: pack
+      technique: monitor-devin-cli-1-2-decision
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Required mode governs whether a session may proceed without the sandbox.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.devin.ai/cli/enterprise/team-settings
+      configuration: From the organization's CLI sandbox enforcement mode, retain only enforcement. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the scoped prior session's effective isolation status and exclusions.
+      trigger: On workspace or execution policy changes and weekly.
+      failure: The complete observation differs from the approved enforcement for this subject.
+      unknown: The control does not establish OS support or excluded-command behavior. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-devin-cli-2-1-enforcement
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The option controls whether workspace trust applies at startup.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/cli/reference/commands
+      configuration: From the recorded effective workspace-trust launch option for one session, retain only respect_workspace_trust.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the trust status of that workspace at the recorded launch.
+      trigger: On workspace or execution policy changes and weekly.
+      failure: The complete observation differs from the approved respect_workspace_trust for this subject.
+      unknown: An omitted launch context or another directory is outside scope. An incomplete or stale capture is
+        UNKNOWN.
+      status: pack
+      technique: monitor-devin-cli-2-2-respect-workspace-trust
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The preference controls the starting approval mode for a connection.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.devin.ai/work-with-devin/local-hands
+      configuration: From the user's local_tools_bypass_permissions preference for Local Hands, retain only local_tools_bypass_permissions.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review a historical connection disposition and any later session change.
+      trigger: On workspace or execution policy changes and weekly.
+      failure: The complete observation differs from the approved local_tools_bypass_permissions for this subject.
+      unknown: A saved preference cannot establish a current connection's mode. An incomplete or stale capture is
+        UNKNOWN.
+      status: pack
+      technique: monitor-devin-cli-2-3-local-tools-bypass-permissions
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Cloud session access and local forwarding have separate lifetimes.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/cli/ssh
+      configuration: The owner reviews the session owner's approved SSH and forwarding-grant record against the signed-off
+        case scope.
+      functional: Reconcile historical open and close dispositions against the approved session window.
+      trigger: On workspace or execution policy changes and weekly.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the session owner's approved
+        SSH and forwarding-grant record.
+      unknown: No verified durable complete forwarding inventory was established here.
+      status: gap
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: MCP permission and the allowed server list determine which integrations may load.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.devin.ai/cli/enterprise/team-settings
+      configuration: From the team's MCP enablement setting, retain only enabled. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Review the effective registry and the caller's allowed servers.
+      trigger: Weekly and on integration or data policy changes.
+      failure: The complete observation differs from the approved enabled for this subject.
+      unknown: An empty server allowlist alone permits all servers by default. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-devin-cli-3-1-enabled
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: This setting governs personal cloud imports on the next session.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/cli/reference/configuration/read-config-from
+      configuration: From the user's effective read_config_from.cloud setting, retain only cloud. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the resolved source inventory including mandatory enterprise plugins.
+      trigger: Weekly and on integration or data policy changes.
+      failure: The complete observation differs from the approved cloud for this subject.
+      unknown: A value from a project configuration is outside the documented scope. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-devin-cli-3-2-cloud
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The option applies a gitignore-derived tool access boundary.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/cli/reference/configuration/config-file
+      configuration: From the effective respect_gitignore option, retain only respect_gitignore. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review which paths were in scope for a prior session using only aliases.
+      trigger: Weekly and on integration or data policy changes.
+      failure: The complete observation differs from the approved respect_gitignore for this subject.
+      unknown: An ignored pattern list cannot prove all sensitive files were covered. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-devin-cli-4-1-respect-gitignore
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Mode selects the proxy strategy for the CLI and updater.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/cli/enterprise/system-config
+      configuration: From the managed device's CLI proxy mode, retain only proxy_mode. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile bypass exceptions and actual trust-chain ownership separately.
+      trigger: Weekly and on integration or data policy changes.
+      failure: The complete observation differs from the approved proxy_mode for this subject.
+      unknown: The mode cannot prove an individual route or certificate decision. An incomplete or stale capture is
+        UNKNOWN.
+      status: pack
+      technique: monitor-devin-cli-4-2-proxy-mode
+  '4.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Troubleshooting data and local session state can outlast a session.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/cli/troubleshooting
+      configuration: The owner reviews the owner's diagnostic and conversation-state disposal record against the signed-off
+        case scope.
+      functional: Review approved retention, the scoped prior deletion receipt and any exported copies.
+      trigger: Weekly and on integration or data policy changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner's diagnostic and
+        conversation-state disposal record.
+      unknown: Diagnostics settings cannot establish retention of every copy.
+      status: gap
+  '5.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The CLI lists installed plugins with version and blocked status.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/cli/reference/commands
+      configuration: From the installed plugin aliases in an existing complete CLI plugin inventory, retain only plugins.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review versions, blocked disposition and loaded hook sources independently.
+      trigger: Weekly and on integration or data policy changes.
+      failure: The complete observation differs from the approved plugins for this subject.
+      unknown: An installed plugin inventory cannot prove what a lifecycle hook executed. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-devin-cli-5-1-plugins
+guide_gaps:
+- Enterprise team settings support a Devin CLI version constraint. The guide does not give version admission its own
+  numbered control. https://docs.devin.ai/cli/enterprise/team-settings

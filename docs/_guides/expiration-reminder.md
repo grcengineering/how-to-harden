@@ -6,9 +6,9 @@ slug: "expiration-reminder"
 tier: "1"
 category: "IT Operations"
 description: "Harden the Expiration Reminder customer account."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -65,6 +65,10 @@ Approved role matrix, authorized account administrator and a test record.
 2. Compare broad access to business need. Use Owner on approved expiration items or contacts for roles whose scope depends on ownership.
 3. Review existing User, contact and record ownership when staff leave or change duties.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="expiration-reminder" section="1.1" %}
+
 #### Validation & Testing
 
 Verify a pilot cannot see an unrelated synthetic record and retains appropriate access to an approved owned record.
@@ -106,6 +110,10 @@ Tenant administrator, IdP administrator and trusted recovery access.
 1. Review SSO and SCIM eligibility. For a non-SSO account, review Settings > Customize > Features > Two-Factor Authentication; codes are sent by email or mobile message.
 2. Validate IdP MFA and assigned pilot users before expanding; review account removal separately from contact notification records.
 3. Confirm the recovery administrator can sign in through the approved route and test the offboarding procedure in a pilot.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="expiration-reminder" section="1.2" %}
 
 #### Validation & Testing
 
@@ -150,6 +158,10 @@ Business or Enterprise plan with authorized credential creation and secure stora
 1. Go to Account Settings > Personal > Manage API Keys and reconcile keys to named owners and approved purposes.
 2. Use a dedicated approved integration identity if your account allows it and keep credentials in the approved secret manager.
 3. Rotate by creating and verifying a replacement before revoking the old key; revoked keys cannot be reactivated.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="expiration-reminder" section="2.1" %}
 
 #### Validation & Testing
 
@@ -230,6 +242,7 @@ The read-only pack uses the current per-endpoint reference host api.expirationre
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

@@ -6,9 +6,9 @@ slug: "lokalise"
 tier: "2"
 category: "Productivity"
 description: "Harden Lokalise authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -72,6 +72,10 @@ Lokalise team admin, SSO-compatible plan, and a working SAML IdP; review the man
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="lokalise" section="1.1" %}
+
 #### Validation & Testing
 
 Test authorized and non-assigned synthetic identities. Record the resulting sign-in boundary and independently test the applicable session behavior.
@@ -125,6 +129,10 @@ Project administrator and confirmed destinations, languages, and approved contri
 [Vendor instructions](https://docs.lokalise.com/en/articles/1400623-contributors)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="lokalise" section="2.1" %}
 
 #### Validation & Testing
 
@@ -223,6 +231,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

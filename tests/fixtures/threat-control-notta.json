@@ -1,0 +1,172 @@
+{
+  "monitor-notta-1-1-saml-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise owner's SAML status for one workspace on Notta Web",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "saml_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise owner's SAML status for one workspace on Notta Web",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "saml_enabled": true
+      },
+      "plan": "Enterprise",
+      "source_role": "Owner"
+    },
+    "mismatches": {
+      "saml_enabled": false
+    }
+  },
+  "monitor-notta-1-2-privileged-members": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The privileged roster projected from the Enterprise current member list, retaining pseudonymous role-qualified membership aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "privileged_members": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The privileged roster projected from the Enterprise current member list, retaining pseudonymous role-qualified membership aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "privileged_members": [
+          "scopeA"
+        ]
+      },
+      "plan": "Enterprise",
+      "current_member_list_complete": true
+    },
+    "mismatches": {
+      "privileged_members": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-notta-2-1-external-sharing-restricted": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace owner's external-sharing restriction setting",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "external_sharing_restricted": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace owner's external-sharing restriction setting",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "external_sharing_restricted": true
+      }
+    },
+    "mismatches": {
+      "external_sharing_restricted": false
+    }
+  },
+  "monitor-notta-2-2-default-private": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace default visibility for newly created transcripts as shown to the authorized owner",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "default_private": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace default visibility for newly created transcripts as shown to the authorized owner",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "default_private": true
+      }
+    },
+    "mismatches": {
+      "default_private": false
+    }
+  },
+  "monitor-notta-2-3-deletion-enabled-retention-days": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise owner's automatic deletion switch and creation-age threshold on Notta Web",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "deletion_enabled": true,
+        "retention_days": 30
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise owner's automatic deletion switch and creation-age threshold on Notta Web",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "deletion_enabled": true,
+        "retention_days": 30
+      },
+      "plan": "Enterprise",
+      "source_role": "Owner"
+    },
+    "mismatches": {
+      "deletion_enabled": false,
+      "retention_days": 60
+    }
+  }
+}

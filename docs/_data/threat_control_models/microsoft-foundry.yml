@@ -1,0 +1,146 @@
+scope: Microsoft Foundry account and project resources in an Azure subscription, including the selected agent network
+  deployment.
+caveats:
+- Account-level authentication flags, per-project identity, provisioning roles, inbound private endpoints and agent
+  outbound isolation have different scopes. Confirm resource type, region and supported network architecture.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Client or workload outside its authorized project boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Account identity and project role grants
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Foundry service or connected resource
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Managed outbound isolation
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Dependent Azure service
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Application client
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Agent workload
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: A client keeps an unintended authentication route
+    impact: Account authentication and downstream project role assignments have separate enforcement points.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A workload reaches an unapproved destination
+    impact: Inbound private access does not select the managed agent egress mode.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Disabling local auth directs integrations toward Entra-based authentication.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth
+      configuration: From the Foundry account's explicit DisableLocalAuth control-plane property, retain only disable_local_auth.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review independently retained client migration and gateway authorization dispositions after propagation.
+      trigger: Weekly and after identity, connection or key-policy changes.
+      failure: The complete observation differs from the approved disable_local_auth for this subject.
+      unknown: A property update can precede gateway enforcement by hours; omitted properties are unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-microsoft-foundry-1-1-disable-local-auth
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Project grants can limit which developers or workload identities can manage resources.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://learn.microsoft.com/en-us/azure/foundry/concepts/rbac-foundry
+      configuration: From one Azure RBAC assignment's role and principal aliases at the independently identified project
+        scope, retain only role_alias, principal_alias. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile inheritance, the runtime identity and separate data-plane grants on each connection target.
+      trigger: Weekly and after identity, connection or key-policy changes.
+      failure: The complete observation differs from the approved role_alias, principal_alias for this subject.
+      unknown: A single project assignment cannot prove the absence of broader subscription or target-service access.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-microsoft-foundry-1-2-role-alias-principal-alias
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Approved-only mode narrows eligible agent egress destinations.
+    d3fend:
+    - D3-OTF
+    monitoring:
+      source: https://learn.microsoft.com/en-us/azure/foundry/how-to/managed-virtual-network
+      configuration: From the account managed network child resource's configured outbound isolation mode, retain
+        only outbound_mode. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review provisioned outbound rules, an earlier egress decision, inbound public access, private endpoint
+        and DNS independently.
+      trigger: Weekly and on network provisioning or endpoint changes.
+      failure: The complete observation differs from the approved outbound_mode for this subject.
+      unknown: This property does not describe a customer-managed VNet, exempt dependency or effective ingress. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-microsoft-foundry-2-1-outbound-mode
+guide_gaps:
+- Customer-managed encryption keys apply to eligible Foundry data. The numbered controls omit key lifecycle and access
+  to the backing key store. https://learn.microsoft.com/en-us/azure/foundry/concepts/customer-managed-keys

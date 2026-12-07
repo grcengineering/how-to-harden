@@ -1,0 +1,241 @@
+{
+  "monitor-zendesk-1-1-agent-sso": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.zendesk.com/api/v2/security_settings",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "security_settings": {
+          "authentication": {
+            "agent": {
+              "enforce_sso": true
+            }
+          }
+        }
+      }
+    },
+    "at": [
+      "security_settings",
+      "authentication",
+      "agent",
+      "enforce_sso"
+    ],
+    "fail": false
+  },
+  "monitor-zendesk-1-2-user-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "agent",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.zendesk.com/api/v2/users/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "user": {
+          "role": "agent",
+          "id": 12345
+        }
+      }
+    },
+    "at": [
+      "user",
+      "role"
+    ],
+    "fail": "admin"
+  },
+  "monitor-zendesk-1-3-agent-network-restriction": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.zendesk.com/api/v2/security_settings",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "security_settings": {
+          "ip": {
+            "enable_agent_ip_restrictions": true,
+            "ip_restriction_enabled": true
+          }
+        }
+      }
+    },
+    "at": [
+      "security_settings",
+      "ip",
+      "enable_agent_ip_restrictions"
+    ],
+    "fail": false
+  },
+  "monitor-zendesk-2-1-oauth-grant-scopes": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": [
+        "read"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.zendesk.com/api/v2/oauth/tokens/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "token": {
+          "id": 12345,
+          "scopes": [
+            "read"
+          ]
+        }
+      }
+    },
+    "at": [
+      "token",
+      "scopes"
+    ],
+    "fail": [
+      "write"
+    ]
+  },
+  "monitor-zendesk-2-2-app-enabled": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.zendesk.com/api/v2/apps/installations/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "enabled": false,
+        "id": 12345
+      }
+    },
+    "at": [
+      "enabled"
+    ],
+    "fail": true
+  },
+  "monitor-zendesk-3-1-comment-redaction": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": 678,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.zendesk.com/api/v2/tickets/12345/audits",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "audits": [
+          {
+            "ticket_id": 12345,
+            "events": [
+              {
+                "id": 678,
+                "type": "CommentRedactionEvent"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "at": [
+      "audits",
+      0,
+      "events",
+      0,
+      "type"
+    ],
+    "fail": "AttachmentRedactionEvent"
+  },
+  "monitor-zendesk-3-2-private-attachments": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.zendesk.com/api/v2/account/settings",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "settings": {
+          "tickets": {
+            "private_attachments": true
+          }
+        }
+      }
+    },
+    "at": [
+      "settings",
+      "tickets",
+      "private_attachments"
+    ],
+    "fail": false
+  },
+  "monitor-zendesk-4-1-audit-action": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "update",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.zendesk.com/api/v2/audit_logs/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "audit_log": {
+          "action": "update",
+          "id": 12345
+        }
+      }
+    },
+    "at": [
+      "audit_log",
+      "action"
+    ],
+    "fail": "destroy"
+  }
+}

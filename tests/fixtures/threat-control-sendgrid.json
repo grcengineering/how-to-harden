@@ -1,0 +1,320 @@
+{
+  "monitor-sendgrid-1-4-allowed-origin": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "192.0.2.1",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "IP Access Management / selected approved allowlist row",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "ip": "192.0.2.1"
+          }
+        ]
+      },
+      "artifact": "IP Access Management / selected approved allowlist row",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "ip"
+    ],
+    "fail": "198.51.100.2"
+  },
+  "monitor-sendgrid-2-3-key-scopes": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "stats.read"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Key metadata / complete scopes for one key alias",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "scopes": [
+              "stats.read"
+            ]
+          }
+        ]
+      },
+      "artifact": "Key metadata / complete scopes for one key alias",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "scopes"
+    ],
+    "fail": [
+      "stats.read",
+      "mail.send"
+    ]
+  },
+  "monitor-sendgrid-3-1-teammate-admin": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Specific teammate / administrative grant",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "is_admin": false
+          }
+        ]
+      },
+      "artifact": "Specific teammate / administrative grant",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "is_admin"
+    ],
+    "fail": true
+  },
+  "monitor-sendgrid-3-2-teammate-scopes": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "stats.read"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Specific teammate / complete non-admin scope list",
+      "parent": "parent-example",
+      "qualifiers": {
+        "is_admin": false
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "is_admin": false,
+            "scopes": [
+              "stats.read"
+            ]
+          }
+        ]
+      },
+      "artifact": "Specific teammate / complete non-admin scope list",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "scopes"
+    ],
+    "fail": [
+      "mail.send"
+    ]
+  },
+  "monitor-sendgrid-3-3-domain-validation": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Authenticated domain / overall validation flag",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "valid": true
+          }
+        ]
+      },
+      "artifact": "Authenticated domain / overall validation flag",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "valid"
+    ],
+    "fail": false
+  },
+  "monitor-sendgrid-3-4-domain-policy": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "reject",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "DNS custodian / parsed unique DMARC TXT record for selected owner",
+      "parent": "parent-example",
+      "qualifiers": {
+        "v": "DMARC1"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "v": "DMARC1",
+            "p": "reject"
+          }
+        ]
+      },
+      "artifact": "DNS custodian / parsed unique DMARC TXT record for selected owner",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "p"
+    ],
+    "fail": "none"
+  },
+  "monitor-sendgrid-4-1-daily-requests": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 12,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Global stats / complete closed account-local day and aggregate request count",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "report_day": "2026-12-04",
+      "report_zone": "America/New_York"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "requests": 12,
+            "date": "2026-12-04"
+          }
+        ]
+      },
+      "artifact": "Global stats / complete closed account-local day and aggregate request count",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200,
+      "report_zone": "America/New_York"
+    },
+    "at": [
+      "rows",
+      0,
+      "requests"
+    ],
+    "fail": 19
+  },
+  "monitor-sendgrid-4-2-webhook-enabled": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Event Webhooks / selected webhook configuration",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "enabled": true
+          }
+        ]
+      },
+      "artifact": "Event Webhooks / selected webhook configuration",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  }
+}

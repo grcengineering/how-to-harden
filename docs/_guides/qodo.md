@@ -6,9 +6,9 @@ slug: "qodo"
 tier: "3"
 category: "AI/ML Platform"
 description: "Qodo adds code review and governance to pull requests"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 **Product Editions Covered:** Qodo 2.x Git review, Qodo portal and supported Git integrations
@@ -68,6 +68,8 @@ Source: [Vendor configuration reference](https://docs.qodo.ai/account-management
 
 #### Code Implementation
 
+{% include pack-code.html vendor="qodo" section="1.1" %}
+
 No documented public Qodo SSO configuration API was verified.
 
 #### Validation & Testing
@@ -115,6 +117,8 @@ Source: [Vendor configuration reference](https://docs.qodo.ai/configuration/cont
 
 #### Code Implementation
 
+{% include pack-code.html vendor="qodo" section="2.1" %}
+
 Use the portal and verify effective precedence; no public mutation API is claimed.
 
 #### Validation & Testing
@@ -158,6 +162,8 @@ Qodo admin, Git-host owner and independently enforced human review and checks.
 Source: [Vendor configuration reference](https://docs.qodo.ai/configuration/remediation).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="qodo" section="2.2" %}
 
 Verify from the console. No API or TOML mutation is claimed for these preview settings.
 
@@ -253,6 +259,7 @@ The TOML fragment controls summary presentation, not source-branch remediation o
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

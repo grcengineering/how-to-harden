@@ -6,9 +6,9 @@ slug: "sumo-logic"
 tier: "2"
 category: "Security"
 description: "Harden Sumo Logic sign-in, service allowlisting and tenant auditing."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -62,7 +62,11 @@ Sumo Logic admin, SAML-capable IdP, and a tested emergency operator.
 
 **Source:** [Vendor administration documentation](https://www.sumologic.com/help/Manage/Security/SAML/01-Set-Up-SAML-for-Single-Sign-On/).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Monitoring:** The Code Pack evaluates an existing, minimized capture offline. Evidence collection requires an authorized custodian.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sumo-logic" section="1.1" %}
 
 #### Validation & Testing
 
@@ -182,4 +186,5 @@ Auditing consumes volume quota. Investigate gaps without silently disabling audi
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.1. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |
