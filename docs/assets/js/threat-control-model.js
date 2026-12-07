@@ -36,6 +36,8 @@
   const XL = '<svg class="tm-xl" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
   const SHIELD = '<path d="M0 -6 -5 -4.2v3.6C-5 2.6-2.8 4.9 0 5.8 2.8 4.9 5 2.6 5-.6v-3.6Z"/>';
   const human = id => String(id).replace(/[-_]+/g, ' ');
+  // Estimated width of a flow label at 10.5px, with a little room either side.
+  const LW = text => String(text).length * 6 + 6;
   const mq = matchMedia('(max-width: 860px)');
   const tq = matchMedia('(min-width: 600px) and (max-width: 860px)');
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -113,7 +115,10 @@
   // Grid placement for models without a hand layout: one or more columns per
   // zone, six rows at most, each node nearest the mean row of its placed neighbours.
   function autoLayout() {
-    const W = 160, GAP_IN = 52, GAP_OUT = 64, STEP = 88, Y0 = 64;
+    // Gaps between columns are wide enough for the longest flow label, which sits
+    // in a gap whenever a flow crosses or runs down it.
+    const LABW = Math.max(0, ...FLOWS.map(f => LW(f.label)));
+    const W = 160, GAP_IN = Math.max(52, LABW + 24), GAP_OUT = Math.max(64, LABW + 24), STEP = 88, Y0 = 64;
     NH = 50;
     const byZone = ZONES.map(z => NODES.filter(n => n.zone === z));
     const ROWS = Math.max(1, Math.min(6, Math.max(...byZone.map(z => z.length))));
@@ -241,6 +246,49 @@
     return {pts, lab: f.lab || autoLab(pts)};
   }
   const ROUTES = new Map(FLOWS.map(f => [f.id, route(f)]));
+  // Threat markers: on a node's top-right corner, or on the middle of a flow's first segment.
+  const MARKS = new Map();
+  {
+    const slots = {};
+    THREATS.forEach(t => {
+      let x, y;
+      if (!NODE(t.marker) && ROUTES.has(t.marker)) {
+        const p = ROUTES.get(t.marker).pts; x = (p[0][0] + p[1][0]) / 2; y = (p[0][1] + p[1][1]) / 2;
+      } else {
+        const node = NODE(t.marker) ? t.marker : t.target, b = box(node);
+        const slot = slots[node] = (slots[node] ?? -1) + 1;
+        const perRow = Math.max(1, Math.floor((b.w - 16) / 26));
+        x = b.x + b.w - 8 - (slot % perRow) * 26; y = b.y + Math.floor(slot / perRow) * b.h;
+      }
+      MARKS.set(t.id, [x, y]);
+    });
+  }
+  // In a drawn-to-grid diagram, each flow label takes the first spot along its own
+  // line that clears every box, marker and label already placed. Hand layouts keep theirs.
+  if (!raw.layout) {
+    const taken = [
+      ...NODES.map(n => { const b = box(n.id); return [b.x - 3, b.y - 3, b.x + b.w + 3, b.y + b.h + 3]; }),
+      ...[...MARKS.values()].map(([x, y]) => [x - 13, y - 13, x + 13, y + 13]),
+    ];
+    const free = r => r[0] >= 4 && r[2] <= VB[0] - 4 && r[1] >= 4 && r[3] <= VB[1] - 4 &&
+      !taken.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+    FLOWS.forEach(f => {
+      const r = ROUTES.get(f.id), w = LW(f.label) - 6, segs = [];
+      for (let i = 1; i < r.pts.length; i++) segs.push([r.pts[i - 1], r.pts[i]]);
+      segs.sort((u, v) => (Math.abs(v[1][0] - v[0][0]) + Math.abs(v[1][1] - v[0][1])) - (Math.abs(u[1][0] - u[0][0]) + Math.abs(u[1][1] - u[0][1])));
+      for (const [p, q] of segs) {
+        for (const k of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+          const x = p[0] + (q[0] - p[0]) * k, y = p[1] + (q[1] - p[1]) * k;
+          // Above a level line, or centred on an upright one, where its halo hides the line.
+          const spots = p[1] === q[1] ? [[x, y - 7], [x, y + 13]] : [[x, y + 4]];
+          for (const [lx, ly] of spots) {
+            const box2 = [lx - w / 2 - 2, ly - 11, lx + w / 2 + 2, ly + 3];
+            if (free(box2)) { r.lab = [lx, ly, 'middle']; taken.push(box2); return; }
+          }
+        }
+      }
+    });
+  }
   const AP = {};
   THREATS.forEach(t => {
     AP[t.id] = t.hops.map(e => {
@@ -267,7 +315,7 @@
   const svg = $('#tm-graph');
   function buildSvg() {
     svg.setAttribute('viewBox', `0 0 ${VB[0]} ${VB[1]}`);
-    const desc = `${THREATS.length} threats drawn over ${NODES.length} parts in ${ZONES.length} zones. Each numbered marker is a threat; select one to see its attack path and the guidelines that cover it.`;
+    const desc = raw.diagram_description || `${THREATS.length} threats drawn over ${NODES.length} parts in ${ZONES.length} zones. Each numbered marker is a threat; select one to see its attack path and the guidelines that cover it.`;
     let s = `<title id="tm-graph-title">${esc(vendor)} Threat &amp; Control Model diagram</title><desc id="tm-graph-desc">${esc(desc)}</desc>
     <defs><marker id="tm-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="tm-arrowhead" d="M0 0 10 5 0 10z"/></marker><marker id="tm-aph" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="tm-ap-head" d="M0 0 10 5 0 10z"/></marker></defs>`;
     ZRECTS.forEach(z => { s += `<g class="tm-el tm-zone" data-id="${z.id}"><rect class="tm-z-rect ${z.cls}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="12"/><text class="tm-z-lbl" x="${z.lx}" y="${z.ly}">${esc(z.label)}</text></g>`; });
@@ -280,18 +328,8 @@
       s += `<g class="tm-el tm-n ${nodeClass(n)}" data-id="${esc(n.id)}"><rect class="tm-n-box" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${rx}"/><text class="tm-n-t" x="${tx}" y="${b.y + 21}">${esc(n.label)}</text><text class="tm-n-s" x="${tx}" y="${b.y + 37}">${esc(n.sub)}</text><g class="tm-enf" transform="translate(${b.x + 2},${b.y + 2})"><circle r="9.5"/>${SHIELD}</g></g>`;
     });
     s += '<g id="tm-ap-layer" aria-hidden="true"></g>';
-    const slots = {};
     THREATS.forEach(t => {
-      let x, y;
-      if (!NODE(t.marker) && ROUTES.has(t.marker)) {
-        // A marker on a flow sits on the middle of that flow's first segment.
-        const p = ROUTES.get(t.marker).pts; x = (p[0][0] + p[1][0]) / 2; y = (p[0][1] + p[1][1]) / 2;
-      } else {
-        const node = NODE(t.marker) ? t.marker : t.target, b = box(node);
-        const slot = slots[node] = (slots[node] ?? -1) + 1;
-        const perRow = Math.max(1, Math.floor((b.w - 16) / 26));
-        x = b.x + b.w - 8 - (slot % perRow) * 26; y = b.y + Math.floor(slot / perRow) * b.h;
-      }
+      const [x, y] = MARKS.get(t.id);
       s += `<g class="tm-el tm-mk" data-t="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.n + ': ' + t.title)}. Show which guidelines cover it." transform="translate(${x},${y})"><circle r="11.5"/><text text-anchor="middle" y="3.4">${esc(t.n)}</text></g>`;
     });
     svg.innerHTML = s;
@@ -441,7 +479,7 @@
       h += fwThreat(t) + incList(t);
       h += '<div class="tm-p-actions"><button type="button" class="tm-p-btn" data-choose="">Back to whole model</button></div>';
     } else {
-      h = `<h3>Whole model</h3>${raw.scope ? `<p class="tm-only-sm tm-muted">${esc(raw.scope)}</p>` : ''}<p>${THREATS.length} threats across ${NODES.length} parts of ${esc(vendor)}, covered by ${CONTROLS.length} guidelines. Select a threat to see its attack path and what covers it, or use Choose a control and Choose a threat.</p><ul class="tm-cov-list">` +
+      h = `<h3>Whole model</h3>${raw.scope ? `<p class="tm-only-sm tm-muted">${esc(raw.scope)}</p>` : ''}<p>${THREATS.length} threats across ${NODES.length} parts of ${esc(raw.parts_label || vendor)}, covered by ${CONTROLS.length} guidelines. Select a threat to see its attack path and what covers it, or use Choose a control and Choose a threat.</p><ul class="tm-cov-list">` +
         THREATS.map(t => {
           const cv = coverageOf(t.id), o = {};
           VERBS.forEach(v => { o[v] = cv[v].length; });
