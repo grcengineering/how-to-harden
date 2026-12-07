@@ -6,9 +6,9 @@ slug: "businessmap"
 tier: "2"
 category: "Productivity"
 description: "Harden Businessmap authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -71,6 +71,10 @@ Account Owner or authorized Businessmap administrator; tested IdP application, d
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="businessmap" section="1.1" %}
+
 #### Validation & Testing
 
 Verify a synthetic assigned identity is admitted and an unassigned one is denied. Confirm board permissions and recovery access independently.
@@ -124,6 +128,10 @@ Account Owner or authorized administrator who can update roles, plus a roster of
 [Vendor instructions](https://knowledgebase.businessmap.io/hc/en-us/articles/4401915504402-Good-Practices-and-Recommendations-for-Your-Businessmap-Implementation)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="businessmap" section="2.1" %}
 
 #### Validation & Testing
 
@@ -219,6 +227,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

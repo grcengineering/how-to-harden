@@ -1,0 +1,104 @@
+{
+  "monitor-lokalise-1-1-sso-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The SAML SSO enablement setting for the identified team and its verified IdP configuration, excluding certificate material",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "sso_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The SAML SSO enablement setting for the identified team and its verified IdP configuration, excluding certificate material",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "sso_enabled": true
+      }
+    },
+    "mismatches": {
+      "sso_enabled": false
+    }
+  },
+  "monitor-lokalise-2-1-language-grants": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete set of explicitly assigned language aliases for one project contributor with language-specific access",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "language_grants": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete set of explicitly assigned language aliases for one project contributor with language-specific access",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "language_grants": [
+          "scopeA"
+        ]
+      },
+      "language_access": "explicit-selection"
+    },
+    "mismatches": {
+      "language_grants": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-lokalise-3-1-team-role": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One successful selected team-user read, bound by the custodian to the numeric team and returned user identifier before aliasing",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "team_role": "member"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One successful selected team-user read, bound by the custodian to the numeric team and returned user identifier before aliasing",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "team_role": "member"
+      },
+      "http_status": 200,
+      "returned_user_matches": true
+    },
+    "mismatches": {
+      "team_role": "admin"
+    }
+  }
+}

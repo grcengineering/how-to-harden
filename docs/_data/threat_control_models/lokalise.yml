@@ -1,0 +1,114 @@
+scope: Lokalise team SAML, project contributor permissions and a selected team user.
+caveats:
+- Team and project roles apply at different boundaries. A single user's team record cannot establish permissions inherited
+  through groups.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Team member
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Team authentication and project assignments
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Translation workspace
+    kind: asset
+    zone: Product
+  entry-1:
+    label: User identity
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  apply-1:
+  - entry-1
+  - boundary-1
+threats:
+  t1:
+    title: An unintended contributor retains project access
+    impact: A stale identity or grant can expose project material beyond the authorized languages and team.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Lokalise requires signed SAML responses and configures SSO per team.
+    d3fend: []
+    monitoring:
+      source: https://docs.lokalise.com/en/articles/3339495-saml-based-single-sign-on-sso
+      configuration: From the SAML SSO enablement setting for the identified team and its verified IdP configuration,
+        excluding certificate material, retain only sso_enabled. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review historical authentication and separately reconcile session termination and deprovisioning.
+      trigger: Review monthly and after team, IdP or contributor changes.
+      failure: The complete observation differs from the approved sso_enabled for this subject.
+      unknown: An IdP record alone cannot prove team configuration or session expiry. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-lokalise-1-1-sso-enabled
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Contributor rights can vary by project and language.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.lokalise.com/en/articles/1400623-contributors
+      configuration: From the complete set of explicitly assigned language aliases for one project contributor with
+        language-specific access, retain only language_grants. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review effective project permissions including groups and administrator rights separately.
+      trigger: Review monthly and after team, IdP or contributor changes.
+      failure: The complete observation differs from the approved language_grants for this subject.
+      unknown: Broad all-language access or inherited grants cannot be represented by a partial explicit list. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lokalise-2-1-language-grants
+  '3.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: detects
+    basis: The retrieval describes one user's role within one team.
+    d3fend: []
+    monitoring:
+      source: https://developers.lokalise.com/reference/retrieve-a-team-user
+      configuration: From one successful selected team-user read, bound by the custodian to the numeric team and returned
+        user identifier before aliasing, retain only team_role. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile project rights and any removal independently with the project owner.
+      trigger: Review monthly and after team, IdP or contributor changes.
+      failure: The complete observation differs from the approved team_role for this subject.
+      unknown: Unrecognized role, missing user, denied read or wrong team leaves this observation unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-lokalise-3-1-team-role
+guide_gaps:
+- Lokalise documents optional SCIM lifecycle management separately from SSO. No numbered control covers that provisioning
+  lifecycle. https://docs.lokalise.com/en/articles/3339495-saml-based-single-sign-on-sso

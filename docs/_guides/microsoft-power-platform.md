@@ -9,9 +9,9 @@ product: "Microsoft Power Platform"
 tier: "3"
 category: "Productivity"
 description: "Harden tenant-wide Power Platform governance, data policies and cross-tenant connector boundaries."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 This product is listed under the [Microsoft platform](/guides/microsoft-365/). It requires its own control-plane settings.
@@ -107,6 +107,10 @@ Use reviewed tenant-wide defaults and documented connector grouping and blocked 
 
 **Automation:** No policy updates are automated.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-power-platform" section="1.2" %}
+
 #### Validation & Testing
 
 Confirm the intended environment’s policies and run a harmless allowed and prohibited connector combination with approved non-sensitive data.
@@ -144,6 +148,10 @@ Use tenant isolation for applicable Microsoft Entra-authenticated connectors and
 
 **Automation:** No tenant setting or test flow is changed by the pack.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-power-platform" section="2.1" %}
+
 #### Validation & Testing
 
 Check communication with an approved tenant and the expected denial for a controlled unapproved test tenant. Verify non-Entra connectors independently.
@@ -165,5 +173,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Restrict cross-tenant connector use | AC-4, AC-17 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.2, 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

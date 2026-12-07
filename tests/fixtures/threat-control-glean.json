@@ -1,0 +1,136 @@
+{
+  "monitor-glean-1-1-deployment-active": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The provisioned workspace SSO configuration indicating whether its connected IdP is Active for sign-in",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "deployment_active": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The provisioned workspace SSO configuration indicating whether its connected IdP is Active for sign-in",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "deployment_active": true
+      },
+      "deployment_stage": "provisioned"
+    },
+    "mismatches": {
+      "deployment_active": false
+    }
+  },
+  "monitor-glean-1-2-admin-role": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace user role selected for the named administrator",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "admin_role": "Setup Admin"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace user role selected for the named administrator",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "admin_role": "Setup Admin"
+      }
+    },
+    "mismatches": {
+      "admin_role": "Admin"
+    }
+  },
+  "monitor-glean-2-1-permitted": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The recorded affirmative or negative document access diagnostic for one approved custom datasource user-object pair",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "permitted": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The recorded affirmative or negative document access diagnostic for one approved custom datasource user-object pair",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "permitted": false
+      },
+      "datasource_type": "custom",
+      "index_current": true,
+      "explicit_decision": true
+    },
+    "mismatches": {
+      "permitted": true
+    }
+  },
+  "monitor-glean-3-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete deduplicated administrative audit count for the approved actor class, change category and closed interval",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete deduplicated administrative audit count for the approved actor class, change category and closed interval",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

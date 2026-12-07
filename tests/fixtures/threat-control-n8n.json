@@ -1,0 +1,177 @@
+{
+  "monitor-n8n-1-1-require-2fa": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective Require two-factor authentication setting of one instance for password-based users",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "require_2fa": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective Require two-factor authentication setting of one instance for password-based users",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "require_2fa": true
+      },
+      "login_route": "local-password"
+    },
+    "mismatches": {
+      "require_2fa": false
+    }
+  },
+  "monitor-n8n-2-1-vault-scope": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The documented scope of one external vault on an instance supporting project vaults, without secret names or values",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "vault_scope": "project"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The documented scope of one external vault on an instance supporting project vaults, without secret names or values",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "vault_scope": "project"
+      },
+      "project_scope_supported": true
+    },
+    "mismatches": {
+      "vault_scope": "global"
+    }
+  },
+  "monitor-n8n-2-2-excluded-nodes": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete resolved NODES_EXCLUDE list on one self-hosted worker class, with node types mapped to stable aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "excluded_nodes": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete resolved NODES_EXCLUDE list on one self-hosted worker class, with node types mapped to stable aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "excluded_nodes": [
+          "scopeA"
+        ]
+      },
+      "deployment": "self-hosted",
+      "precedence_resolved": true
+    },
+    "mismatches": {
+      "excluded_nodes": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-n8n-3-1-ssrf-protection-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved N8N_SSRF_PROTECTION_ENABLED flag for one self-hosted deployment",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "ssrf_protection_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved N8N_SSRF_PROTECTION_ENABLED flag for one self-hosted deployment",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "ssrf_protection_enabled": true
+      },
+      "deployment": "self-hosted",
+      "precedence_resolved": true
+    },
+    "mismatches": {
+      "ssrf_protection_enabled": false
+    }
+  },
+  "monitor-n8n-3-2-save-on-success-save-on-error-prune-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective save-on-success, save-on-error and pruning settings for the selected self-hosted deployment",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "save_on_success": "none",
+        "save_on_error": "none",
+        "prune_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective save-on-success, save-on-error and pruning settings for the selected self-hosted deployment",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "save_on_success": "none",
+        "save_on_error": "none",
+        "prune_enabled": true
+      },
+      "deployment": "self-hosted",
+      "precedence_resolved": true
+    },
+    "mismatches": {
+      "save_on_success": "all",
+      "save_on_error": "all",
+      "prune_enabled": false
+    }
+  }
+}

@@ -9,9 +9,9 @@ product: "WorkDrive"
 tier: "2"
 category: "Productivity"
 description: "Restrict external sharing, delegate narrowly scoped roles, and verify team audit evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -62,7 +62,11 @@ Disable external sharing when no approved workflows require it; otherwise retain
 1. Open **Admin Console → Settings → Sharing** and review **Allow files and folders to be shared outside this team** alongside existing business exceptions.
 2. If external use is needed, choose the documented domain/recipient restrictions, disable unused link or embed modes, and restrict external sharing in My Folders where appropriate. [WorkDrive share settings](https://help.zoho.com/portal/en/kb/workdrive/admin-console/settings/articles/share).
 
-**Automation:** ClickOps only for the team policy in reviewed sources. Individual file-sharing endpoints are not an organization policy API.
+**Configuration:** ClickOps only for the team policy in reviewed sources. Individual file-sharing endpoints are not an organization policy API.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="zoho-workdrive" section="1.1" %}
 
 #### Validation & Testing
 
@@ -136,7 +140,11 @@ Review team sharing and file activity in the Business plan and retain only appro
 1. In **Admin Console → Audit Logs & Reports**, set folder, actor, time window and relevant activity. Click **Generate Report** and **Export** only for approved purposes.
 2. Find the CSV in **My Folders → Activities** after WorkDrive notifies you. Keep only necessary evidence. [Vendor report workflow and limits](https://help.zoho.com/portal/en/kb/workdrive/admin-console/activity-report/articles/activity-report).
 
-**Automation:** ClickOps only for the reviewed team-wide report. Paid-plan folder activity is distinct, and no supported team activity export API was verified.
+**Configuration:** ClickOps only for the reviewed team-wide report. Paid-plan folder activity is distinct, and no supported team activity export API was verified.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="zoho-workdrive" section="1.3" %}
 
 #### Validation & Testing
 
@@ -162,4 +170,5 @@ These are implementation mappings, not certification claims.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and read-only Code Pack | Jai |

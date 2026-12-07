@@ -1,0 +1,129 @@
+{
+  "monitor-amazon-bedrock-1-1-guardrail-alias-version-system-messages": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The regional account enforcement record with guardrail alias, numeric version and resolved system and message evaluation modes",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "guardrail_alias": [
+          "scopeA"
+        ],
+        "version": 3,
+        "system": "Comprehensive",
+        "messages": "Comprehensive"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The regional account enforcement record with guardrail alias, numeric version and resolved system and message evaluation modes",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "guardrail_alias": [
+          "scopeA"
+        ],
+        "version": 3,
+        "system": "Comprehensive",
+        "messages": "Comprehensive"
+      },
+      "enforcement_scope": "account",
+      "guardrail_state": "published"
+    },
+    "mismatches": {
+      "guardrail_alias": [
+        "scopeB"
+      ],
+      "version": 4,
+      "system": "Selective",
+      "messages": "Selective"
+    }
+  },
+  "monitor-amazon-bedrock-2-1-private-dns-available": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The identified regional bedrock-runtime interface endpoint's private DNS flag and whether its lifecycle state is available",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "private_dns": true,
+        "available": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The identified regional bedrock-runtime interface endpoint's private DNS flag and whether its lifecycle state is available",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "private_dns": true,
+        "available": true
+      },
+      "service_plane": "bedrock-runtime",
+      "endpoint_type": "Interface"
+    },
+    "mismatches": {
+      "private_dns": false,
+      "available": false
+    }
+  },
+  "monitor-amazon-bedrock-3-1-text-delivery-image-delivery-embedding-delivery-video-delivery-audio-delivery": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected Region's LoggingConfig textDataDeliveryEnabled, imageDataDeliveryEnabled, embeddingDataDeliveryEnabled, videoDataDeliveryEnabled and audioDataDeliveryEnabled flags",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "text_delivery": false,
+        "image_delivery": false,
+        "embedding_delivery": false,
+        "video_delivery": false,
+        "audio_delivery": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected Region's LoggingConfig textDataDeliveryEnabled, imageDataDeliveryEnabled, embeddingDataDeliveryEnabled, videoDataDeliveryEnabled and audioDataDeliveryEnabled flags",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "text_delivery": false,
+        "image_delivery": false,
+        "embedding_delivery": false,
+        "video_delivery": false,
+        "audio_delivery": false
+      }
+    },
+    "mismatches": {
+      "text_delivery": true,
+      "image_delivery": true,
+      "embedding_delivery": true,
+      "video_delivery": true,
+      "audio_delivery": true
+    }
+  }
+}

@@ -1,0 +1,326 @@
+{
+  "monitor-google-chat-1-1-chat-apps-access": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/chat.chat_apps_access"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/chat.chat_apps_access",
+            "enable_webhooks": false
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enable_webhooks"
+    ],
+    "fail": true
+  },
+  "monitor-google-chat-2-1-external-chat-restriction": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/chat.external_chat_restriction"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/chat.external_chat_restriction",
+            "allow_external_chat": false
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "allow_external_chat"
+    ],
+    "fail": true
+  },
+  "monitor-google-chat-2-2-chat-file-sharing": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "NO_FILES",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/chat.chat_file_sharing"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/chat.chat_file_sharing",
+            "external_file_sharing": "NO_FILES"
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "external_file_sharing"
+    ],
+    "fail": "ALL_FILES"
+  },
+  "monitor-google-chat-2-3-chat-history": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/chat.chat_history"
+      },
+      "evidence_ref": "case-example",
+      "other_settings": {
+        "history_on_by_default": true
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/chat.chat_history",
+            "allow_user_modification": false,
+            "history_on_by_default": true
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "allow_user_modification"
+    ],
+    "fail": true
+  },
+  "monitor-google-chat-2-6-chat-space-access-default": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "RESTRICTED",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/chat.chat_space_access_default"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/chat.chat_space_access_default",
+            "access_type": "RESTRICTED"
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "access_type"
+    ],
+    "fail": "PRIMARY_TARGET_AUDIENCE"
+  },
+  "monitor-google-chat-2-7-chat-third-party-archiving": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/chat.chat_third_party_archiving"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/chat.chat_third_party_archiving",
+            "enabled": false
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": true
+  },
+  "monitor-google-chat-3-1-content-reporting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "ENABLED",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/chat.content_reporting"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/chat.content_reporting",
+            "one_on_one_direct_messages_reporting": "ENABLED"
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "one_on_one_direct_messages_reporting"
+    ],
+    "fail": "DISABLED"
+  },
+  "monitor-google-chat-3-4-space-history": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "HISTORY_ALWAYS_ON",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/chat.space_history"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/chat.space_history",
+            "history_state": "HISTORY_ALWAYS_ON"
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "history_state"
+    ],
+    "fail": "DEFAULT_HISTORY_OFF"
+  }
+}

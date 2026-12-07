@@ -1,0 +1,159 @@
+scope: Partner Management Portal, customer tenancy, delegated administrators and API clients.
+caveats:
+- Tenant policy, delegated rights and client ancestry require distinct reviews. A portal setting says nothing about
+  an installed protection agent.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal outside the approved customer scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Tenant authentication and delegated roles
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Customer administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Client tenancy and administrative audit
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Evidence of customer administration
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Management Portal sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Partner client or portal change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: An account reaches another customer's administration
+    impact: Administrative decisions can extend beyond the intended tenant.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Client authority is attributed to the wrong tenant
+    impact: The partner may overlook a consequential administrative change.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Tenant two-factor policy constrains the interactive portal route.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://www.acronis.com/en/support/documentation/CyberConsoleGuide/se-security-settings.html
+      configuration: Record the selected tenant and its two-factor requirement; distinguish inherited policy. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review aggregate eligible administrator sign-in outcomes separately from enrollment.
+      trigger: Monthly and after tenant policy changes.
+      failure: A direct administrator route omits the required factor.
+      unknown: Parent policy alone cannot establish the child tenant setting. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-acronis-cyber-protect-cloud-1-1-tenant-two-factor
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Propagation of a custom role can extend its availability below its defining tenant.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://www.acronis.com/en/support/documentation/AcronisCyberCloud/user-roles-custom.html
+      configuration: Record custom role rights and whether the role is propagated from the selected parent. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile assigned child roles against the independent delegation register.
+      trigger: After delegation changes and quarterly.
+      failure: Propagation or assigned rights exceed approved delegation.
+      unknown: An unavailable child assignment leaves effective privileges unresolved. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-acronis-cyber-protect-cloud-1-2-role-propagation
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The client inherits access policies from its creator. A policy binds a role to a tenant; management mode
+      and support access can further constrain parent access.
+    d3fend: []
+    monitoring:
+      source: https://developer.acronis.com/doc/introduction/access-model.html
+      configuration: Compare the complete set of approved tenant-role pair aliases with a custodian's capture of this
+        client's policies. Keep role and tenant paired; omit client IDs and secrets. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review independent tenant-level authorization records for the integration.
+      trigger: Monthly and on integration reassignment.
+      failure: A captured tenant-role pair is missing or exceeds the approved set.
+      unknown: Client ancestry alone cannot establish effective child permissions. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-acronis-cyber-protect-cloud-2-1-client-access-policies
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Portal audit records support reconciliation within the selected visibility scope.
+    d3fend: []
+    monitoring:
+      source: https://www.acronis.com/en/support/documentation/AcronisCyberCloud/audit-log.html
+      configuration: Bind a tenant, event class and time window to an independently recorded nonempty change count.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Compare only the number of matching portal records. Descendant visibility, event identity and endpoint
+        protection remain separate.
+      trigger: Daily and after a known administrative change.
+      failure: The complete observed count differs from the approved change count.
+      unknown: Partial tenant visibility, retention or an unbounded window prevents reconciliation. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-acronis-cyber-protect-cloud-2-2-audit-window-count
+guide_gaps:
+- Partner support access is a separate security setting without a numbered control in this guide. https://www.acronis.com/en/support/documentation/CyberConsoleGuide/se-security-settings.html

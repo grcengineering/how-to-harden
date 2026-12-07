@@ -6,9 +6,9 @@ slug: "docusign"
 tier: "2"
 category: "Productivity"
 description: "eSignature platform hardening for DocuSign including SSO configuration, session security, and admin controls"
-version: "0.1.2"
+version: "0.1.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -99,6 +99,10 @@ Configure SAML SSO to centralize authentication and enforce organizational secur
 
 **Time to Complete:** ~1 hour
 
+#### Code Implementation
+
+{% include pack-code.html vendor="docusign" section="1.1" %}
+
 ---
 
 ### 1.2 Enforce Multi-Factor Authentication
@@ -177,6 +181,10 @@ Configure automated user provisioning and deprovisioning.
 2. Test deprovisioning workflow
 3. Document offboarding procedures
 
+#### Code Implementation
+
+{% include pack-code.html vendor="docusign" section="1.3" %}
+
 ---
 
 ## 2. Security Settings
@@ -213,6 +221,10 @@ Configure session timeout and security settings.
 **Step 2: Configure Fixed Web Session Length**
 1. Set fixed session length if needed
 2. Configure re-authentication for sensitive operations
+
+#### Code Implementation
+
+{% include pack-code.html vendor="docusign" section="2.1" %}
 
 ---
 
@@ -256,6 +268,10 @@ Configure document encryption and security settings.
 2. Configure automatic purging if needed
 3. Comply with legal holds
 
+#### Code Implementation
+
+{% include pack-code.html vendor="docusign" section="2.2" %}
+
 ---
 
 ### 2.3 Configure Envelope Security
@@ -293,6 +309,10 @@ Configure enhanced security for sensitive envelopes.
 1. Set default expiration periods
 2. Configure reminders
 3. Enable notifications
+
+#### Code Implementation
+
+{% include pack-code.html vendor="docusign" section="2.3" %}
 
 ---
 
@@ -340,6 +360,10 @@ Configure role-based permissions for DocuSign administration.
    - Branding settings
    - API access
 
+#### Code Implementation
+
+{% include pack-code.html vendor="docusign" section="3.1" %}
+
 ---
 
 ### 3.2 Centralize Admin Management
@@ -373,6 +397,10 @@ Use DocuSign Admin Tools for centralized management across accounts.
 1. Use bulk user management
 2. Apply consistent security settings
 3. Manage SSO centrally
+
+#### Code Implementation
+
+{% include pack-code.html vendor="docusign" section="3.2" %}
 
 ---
 
@@ -490,6 +518,10 @@ Enable compliance-specific features for regulated industries.
 2. Configure legal holds
 3. Enable compliance exports
 
+#### Code Implementation
+
+{% include pack-code.html vendor="docusign" section="4.2" %}
+
 ---
 
 ## 5. Compliance Quick Reference
@@ -555,6 +587,7 @@ Attestation reports and certificate scopes are distributed by DocuSign under NDA
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.1.3 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3, 2.1, 2.2, 2.3, 3.1, 3.2, 4.2. | Codex |
 | 2026-08-08 | 0.1.2 | ai-drafted | Structural pass only — Tier 1 sources unreachable (DocuSign support/developer docs render as SPAs and could not be fetched or verified this pass), so no content refresh was possible. Removed Trust Center and marketing security pages from References per the hardening-source standard, added the missing Attack Prevented line to 1.1, and added an Overview verification note flagging console paths and the plan matrix for authenticated re-check. Tier 2 (CIS/DISA/CISA) and Tier 3/4 expert sources not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, security settings, and admin controls | Claude Code (Opus 4.5) |

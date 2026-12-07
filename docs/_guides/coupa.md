@@ -6,9 +6,9 @@ slug: "coupa"
 tier: "2"
 category: "HR/Finance"
 description: "Procurement and spend management platform hardening for Coupa including SAML SSO, role-based access control, and data security"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -96,6 +96,10 @@ Configure SAML SSO to centralize authentication for Coupa users.
 
 **Time to Complete:** ~2 hours
 
+#### Code Implementation
+
+{% include pack-code.html vendor="coupa" section="1.1" %}
+
 ---
 
 ### 1.2 Enforce Multi-Factor Authentication
@@ -176,6 +180,10 @@ Configure session timeout and security settings.
 2. Restrict access to corporate networks
 3. Allow VPN access
 
+#### Code Implementation
+
+{% include pack-code.html vendor="coupa" section="1.3" %}
+
 ---
 
 ## 2. Access Controls
@@ -218,6 +226,10 @@ Implement least privilege using Coupa's role model.
 2. Define granular permissions
 3. Document role purposes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="coupa" section="2.1" %}
+
 ---
 
 ### 2.2 Configure User Groups
@@ -253,6 +265,10 @@ Organize users into groups for efficient access management.
 2. Users inherit group permissions
 3. Regular membership reviews
 
+#### Code Implementation
+
+{% include pack-code.html vendor="coupa" section="2.2" %}
+
 ---
 
 ### 2.3 Limit Admin Access
@@ -287,6 +303,10 @@ Minimize and protect administrator accounts.
 1. Limit admin to 2-3 users
 2. Require MFA for admins
 3. Separate admin from approver roles
+
+#### Code Implementation
+
+{% include pack-code.html vendor="coupa" section="2.3" %}
 
 ---
 
@@ -329,6 +349,10 @@ Configure approval workflows for spend controls.
 1. Requestors cannot approve own requests
 2. Configure multi-level approval
 3. Enable audit trail
+
+#### Code Implementation
+
+{% include pack-code.html vendor="coupa" section="3.1" %}
 
 ---
 
@@ -375,6 +399,10 @@ Coupa requires multi-factor authentication for every Coupa Supplier Portal login
 
 Source: [Coupa MFA FAQ & Security Best Practices](https://compass.coupa.com/en-us/products/product-documentation/supplier-resources/for-suppliers/core-supplier-onboarding/announcements-and-general-info/mfa-faq-and-security-best-practices) (supplier-scoped)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="coupa" section="3.2" %}
+
 ---
 
 ## 4. Monitoring & Compliance
@@ -412,6 +440,10 @@ Enable and monitor audit logs.
 2. Approval actions
 3. Configuration changes
 4. Supplier modifications
+
+#### Code Implementation
+
+{% include pack-code.html vendor="coupa" section="4.1" %}
 
 ---
 
@@ -496,6 +528,10 @@ Inventory every OpenID Connect client and OAuth integration registered against y
 
 > **Console paths are stated generically here on purpose.** Coupa's buyer-tenant product documentation is customer-gated (Okta login) as of 2026-08, so the exact Setup menu labels could not be transcribed from a publicly verifiable page. The client surfaces named above are documented in Coupa's Core API book; confirm the precise navigation inside your tenant.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="coupa" section="5.1" %}
+
 #### Validation & Testing
 1. Export the client inventory and confirm every entry has a named owner and a documented purpose
 2. Attempt a call the client should NOT be able to make (e.g., a supplier write from a reporting client) and confirm it is rejected
@@ -559,6 +595,7 @@ Source: [The Coupa Core API](https://compass.coupa.com/en-us/products/product-do
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3, 2.1, 2.2, 2.3, 3.1, 3.2, 4.1, 5.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: added section 5 (Integration & API Security) with control 5.1 on OIDC/OAuth client governance; added Supplier Portal MFA guidance to 1.2 and 3.2 (MFA enforced on all supplier logins and re-challenged on legal-entity/remit-to/bank changes); completed 3.1 rationale with **Attack Prevented:**; annotated the Core API citation as legacy per Coupa's own deprecation banner; noted that buyer-tenant product documentation is customer-gated (Okta) so sections 1–3 console paths reflect last verification; removed Trust Center and compliance-marketing citations and re-sourced compliance honestly. Tier 2 status: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline surfaced for Coupa — not an exhaustive sweep. Tier 3/4 product-specific research not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, RBAC, and approval workflows | Claude Code (Opus 4.5) |

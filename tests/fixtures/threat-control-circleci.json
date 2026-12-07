@@ -1,0 +1,116 @@
+{
+  "monitor-circleci-2-1-context-project": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "project-approved",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "API v2 / context restrictions / selected project restriction",
+      "parent": "parent-example",
+      "qualifiers": {
+        "restriction_type": "project"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "restriction_type": "project",
+            "restriction_value": "project-approved"
+          }
+        ]
+      },
+      "artifact": "API v2 / context restrictions / selected project restriction",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "restriction_value"
+    ],
+    "fail": "project-other"
+  },
+  "monitor-circleci-3-3-executor-image": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "registry.example/base@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Resolved CircleCI config / selected Docker executor image",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "image": "registry.example/base@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "artifact": "Resolved CircleCI config / selected Docker executor image",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "image"
+    ],
+    "fail": "registry.example/base@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "monitor-circleci-5-1-audit-result": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Organization audit export / selected event",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "success": true,
+            "id": "object-example",
+            "occurred_at": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "Organization audit export / selected event",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "success"
+    ],
+    "fail": false
+  }
+}

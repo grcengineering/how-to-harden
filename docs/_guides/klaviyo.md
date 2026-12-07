@@ -6,9 +6,9 @@ slug: "klaviyo"
 tier: "4"
 category: "Marketing"
 description: "E-commerce marketing security for API keys, profile protection, and export controls"
-version: "0.3.0"
+version: "0.3.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-10-04"
+last_updated: "2026-12-06"
 ---
 
 
@@ -87,6 +87,10 @@ Require single sign-on with multi-factor authentication for all Klaviyo user acc
 
 **Automation:** ClickOps only — Klaviyo exposes no write interface for this setting ([Klaviyo API reference](https://developers.klaviyo.com/en/reference/api_overview), [OpenAPI spec](https://github.com/klaviyo/openapi), 2026-10-04). The spec has no MFA, SSO, SAML or login endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="klaviyo" section="1.1" %}
+
 ---
 
 ### 1.2 Role-Based Access
@@ -138,6 +142,10 @@ Source: [User management and privileges reference for static user roles](https:/
 
 **Automation:** ClickOps only — Klaviyo exposes no write interface for this setting ([Klaviyo API reference](https://developers.klaviyo.com/en/reference/api_overview), [OpenAPI spec](https://github.com/klaviyo/openapi), 2026-10-04). The spec has no user, role or permission endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="klaviyo" section="1.2" %}
+
 ---
 
 ### 1.3 Govern Organization-Level Roles
@@ -174,6 +182,10 @@ Inventory and restrict the organization-tier roles that sit above individual Kla
 2. Treat any Org Super Admin who has not used the access in the review period as a candidate for removal
 
 **Automation:** ClickOps only — Klaviyo exposes no write interface for this setting ([Klaviyo API reference](https://developers.klaviyo.com/en/reference/api_overview), [OpenAPI spec](https://github.com/klaviyo/openapi), 2026-10-04). The spec has no organization, portfolio or role endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="klaviyo" section="1.3" %}
 
 ---
 
@@ -240,6 +252,10 @@ Scope every Klaviyo private API key to the least access its integration needs, p
 
 **Automation:** ClickOps only — Klaviyo exposes no write interface for this setting ([Klaviyo API reference](https://developers.klaviyo.com/en/reference/api_overview), [OpenAPI spec](https://github.com/klaviyo/openapi), 2026-10-04). The spec has no endpoint that lists, creates, scopes or deletes private API keys; `GET /api/accounts` only confirms which account a key belongs to.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="klaviyo" section="2.1" %}
+
 ---
 
 ### 2.2 Webhook Security
@@ -282,6 +298,10 @@ Give every Klaviyo system webhook an HTTPS endpoint and a strong secret key, and
 3. Source: [Get Client IP Allowlist](https://developers.klaviyo.com/en/reference/get_client_ip_allowlist)
 
 **Automation:** Klaviyo's Webhooks API reads and manages system webhooks: `GET`/`POST /api/webhooks` and `GET`/`PATCH`/`DELETE /api/webhooks/{id}`, with scopes `webhooks:read` and `webhooks:write`, for Advanced KDP customers and app partners only ([Webhooks API overview](https://developers.klaviyo.com/en/reference/webhooks_api_overview), 2026-10-04). No How to Harden Code Pack ships for it yet.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="klaviyo" section="2.2" %}
 
 ---
 
@@ -331,6 +351,10 @@ Constrain the Klaviyo MCP server so AI assistants connected to your account oper
 
 **Automation:** no Klaviyo-side interface — Klaviyo exposes no write interface in the account for these restrictions; they live in the MCP client's connector URL or, for a local server, in its `READ_ONLY` and `ALLOW_USER_GENERATED_CONTENT` environment variables ([Connect to the Klaviyo MCP server](https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server), [OpenAPI spec](https://github.com/klaviyo/openapi), 2026-10-04). No How to Harden `config/` Code Pack carrying the restrictive local-server configuration ships yet.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="klaviyo" section="2.3" %}
+
 ---
 
 ## 3. Data Security
@@ -367,6 +391,10 @@ Restrict profile export to the few users who need it, and delete profiles you no
 
 **Automation:** export restriction is ClickOps only — Klaviyo exposes no write interface for roles or permissions. Profile deletion and suppression do have write endpoints: `POST /api/data-privacy-deletion-jobs` (scope `data-privacy:write`) and `POST /api/profile-suppression-bulk-create-jobs` ([Klaviyo API reference](https://developers.klaviyo.com/en/reference/api_overview), [OpenAPI spec](https://github.com/klaviyo/openapi), 2026-10-04). No How to Harden Code Pack ships for them yet.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="klaviyo" section="3.1" %}
+
 ---
 
 ### 3.2 Email Authentication
@@ -401,6 +429,10 @@ Configure a dedicated sending domain with DKIM and SPF, then deploy DMARC and mo
 3. Move the policy from `p=none` toward `p=quarantine` or `p=reject` once legitimate mail passes
 
 **Automation:** ClickOps only — Klaviyo exposes no write interface for this setting ([Klaviyo API reference](https://developers.klaviyo.com/en/reference/api_overview), [OpenAPI spec](https://github.com/klaviyo/openapi), 2026-10-04). The spec has no sending-domain endpoint; the DNS records themselves live at your DNS provider, not in Klaviyo.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="klaviyo" section="3.2" %}
 
 ---
 
@@ -444,6 +476,10 @@ Regularly review Klaviyo's Activity Logs, which record logins, MFA verifications
 - **High-value edit targets to review every pass:** private API key creation or deletion, sending-domain changes, user role grants (including organization roles per [1.3](#13-govern-organization-level-roles)), and SSO or MFA enforcement settings
 - **Correlate with Developer Tools → Logs** for programmatic activity — key-based and MCP-driven API calls show up there rather than in the Activity Logs, and are kept for only 14 days
 - **Keep an independent record** (downloaded reports, IdP logs, downstream system logs) for anything you must be able to reconstruct during an incident
+
+#### Code Implementation
+
+{% include pack-code.html vendor="klaviyo" section="4.1" %}
 
 ---
 
@@ -503,6 +539,7 @@ Regularly review Klaviyo's Activity Logs, which record logins, MFA verifications
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.3.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 2.1, 2.2, 2.3, 3.1, 3.2, 4.1. | Codex |
 | 2026-10-04 | 0.3.0 | ai-drafted | validate-hth-guide run against a real Klaviyo account (Free plan, Owner role) through the console: 4 ClickOps surfaces came back VERIFIED-LIVE (1.2, 2.1, 3.1, 4.1); 3.2 is DRIFT-CHECKED-ONLY because the Add Domain wizard was walked only to Configure domain (the DNS records, verification and DMARC offer need an owned domain). Not promoted to ai-validated: 2.2, 2.3 and 3.1 have a documented automation surface (webhooks API, local MCP server config, data-privacy deletion API) but no Code Pack, an open rule-4 FAIL, so no surface is marked. No Code Packs exist, so no Code surface was run. Corrected against the live console: 2.1 new private keys default to Custom Key with every scope at No Access, not Full Access; 4.1 is Activity Logs under Settings → Activity log, no longer beta, and records logins and MFA verifications; 1.1 enforcement checkbox reads "Require for all users in your account", IdP-initiated login is an optional checkbox, and trusted devices skip an emailed code and have no console list. Rewrote 2.2 from Klaviyo's webhook docs (Advanced KDP system webhooks, HTTPS endpoint rules, HMAC-SHA256 signature verification, published integration-egress IP ranges) and 3.1 (export restriction via custom-role permission levels, profile deletion via Profile maintenance). 2.3 now cites the MCP connection page, says the listed connectors cannot apply the restriction parameters, and points Step 4 at Developer Tools → Logs (14-day retention). 3.2 now follows the branded sending domain wizard. Added an Automation verdict to all 9 controls; 2.2, 2.3 and 3.1 name a documented API or config surface that has no Code Pack yet. 1.1 SSO, 1.3 and 2.2 were not exercised live (SSO needs a paid plan, the account has no Organization, system webhooks need Advanced KDP). | Claude Code (Opus 5.5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against help.klaviyo.com and developers.klaviyo.com. Added 2.3 MCP and AI-agent access hardening (remote server at mcp.klaviyo.com/mcp, Klaviyo does not restrict which AI clients connect, read-only / core-tools-only / disable-tools-with-user-generated-content as the indirect-prompt-injection control) and 1.3 organization-level roles (Org Super Admin reaches every linked account). Corrected 1.1 (MFA path is Settings → Security → MFA Methods with a "Require for all users in your organization" enforcement toggle; authenticator app or SMS only; SSO is IdP-initiated and requires a paid plan, not Enterprise; documented the SSO exemption list and trusted devices as bypass surfaces), 1.2 (eight static roles, custom roles on all plans), 2.1 (Read-only / Full Access / Custom key scopes with Full Access as the default and scope immutable after creation; OAuth preferred for partner integrations; pk_ leakage audit), and 4.1 (Activity Logger at Settings → Account → Activity Logger, beta, edit actions only, Owner/Admin/Account-Settings visibility) plus a populated Detection Focus. Rebuilt Appendix A around verified plan gates and removed Trust Center links from Appendix B. Tier 2: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline covers Klaviyo. Tier 3/4 not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

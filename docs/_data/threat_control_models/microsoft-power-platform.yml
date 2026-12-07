@@ -1,0 +1,144 @@
+scope: Power Platform tenant and environment administration for canvas apps, flows, connector policies and supported
+  Entra-authenticated connections.
+caveats:
+- A Power Platform administrator's visible environments depend on permissions. Managed Environment entitlements, overlapping
+  data policies and connector support change what each setting covers.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Maker or connected tenant beyond an approved environment
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Environment assignment and data policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Production app or flow
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Power Platform tenant isolation
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Entra-authenticated connection
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Maker
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: External identity
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: Production work inherits an unintended boundary
+    impact: Environment classification and overlapping connector policies influence what can run.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings: []
+  t2:
+    title: A connection crosses the wrong tenant boundary
+    impact: Isolation and directional exceptions govern eligible connector traffic.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Environment type distinguishes production from sandbox and other uses.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/power-platform/admin/environments-overview
+      configuration: From the identified environment's administrative type from the owning tenant, retain only environment_type.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review owner and maker assignments, workload deployment records and an independent inventory.
+      trigger: Weekly and on environment creation, transfer or release.
+      failure: The complete observation differs from the approved environment_type for this subject.
+      unknown: One visible environment cannot establish tenant-wide completeness or actual isolation. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-microsoft-power-platform-1-1-environment-type
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Blocked and data-group separation have different consequences for an app or flow.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://learn.microsoft.com/en-us/power-platform/admin/prevent-data-loss?tabs=new
+      configuration: From the selected connector's classification in one data policy assigned to the environment,
+        retain only classification. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review all applicable policies, endpoint rules and a prior actual flow disposition.
+      trigger: Weekly and on environment creation, transfer or release.
+      failure: The complete observation differs from the approved classification for this subject.
+      unknown: A connector with a non-blockable classification or overlapping policies needs separate interpretation.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-microsoft-power-platform-1-2-classification
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Tenant isolation bounds supported cross-tenant connections using Entra authentication.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://learn.microsoft.com/en-us/power-platform/admin/cross-tenant-restrictions
+      configuration: From the tenant isolation switch and both complete directional exception lists using the reserved
+        alias ALL_TENANTS for a wildcard, retain only isolation_enabled, inbound_exceptions, outbound_exceptions.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review a prior connector decision for each direction and independently reconcile the approved exceptions.
+      trigger: Weekly and when an exception or connector changes.
+      failure: The complete observation differs from the approved isolation_enabled, inbound_exceptions, outbound_exceptions
+        for this subject.
+      unknown: A wildcard permits all tenants in its direction. Microsoft documents an Azure DevOps connector enforcement
+        issue. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-microsoft-power-platform-2-1-isolation-enabled-inbound-exceptions-outbound-exceptions
+guide_gaps:
+- Managed Environments add sharing limits with separate licensing requirements. A production environment classification
+  or connector data policy does not establish an app's sharing limit. https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview

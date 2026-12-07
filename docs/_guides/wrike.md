@@ -6,9 +6,9 @@ slug: "wrike"
 tier: "2"
 category: "Productivity"
 description: "Harden Wrike authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -71,6 +71,10 @@ Account owner/authorized administrator, eligible enterprise edition, tested iden
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="wrike" section="1.1" %}
+
 #### Validation & Testing
 
 Test the enterprise pilot identity and an authorized account outside managed domains, including mobile or desktop sign-in if used.
@@ -122,6 +126,10 @@ Wrike account owner with the approved contractor domains and user license types 
 [Vendor instructions](https://help.wrike.com/hc/en-us/articles/1500005127661-Invitation-Settings)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="wrike" section="1.2" %}
 
 #### Validation & Testing
 
@@ -219,6 +227,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

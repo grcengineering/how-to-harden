@@ -9,9 +9,9 @@ product: "Poke"
 tier: "2"
 category: "AI/ML Platform"
 description: "Harden Poke messaging identity, connected accounts, action-capable API ingress, shared recipes, custom MCP and attended local tunnels."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -71,6 +71,10 @@ Owner of the Poke account and upstream account/provider consent.
 3. Review **Retry/Refresh** reauthorization carefully; it can restore access previously interrupted by provider authentication. Maintain an owner and purpose for every connection.
 
 **Automation:** The fetched integration guide documents account connection/disconnection in the UI. No administrative inventory/disconnect REST/GraphQL API, Terraform provider or distinct SDK was linked in the fetched Poke developer catalog; private/unlisted interfaces remain unverified. The message API is not an account-access setter.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="poke" section="1.1" %}
 
 #### Validation & Testing
 
@@ -214,6 +218,10 @@ Kitchen recipe owner and upstream account owner; approved public/private distrib
 
 **Automation:** The fetched recipe documentation provides Kitchen authoring and first-party CLI development tools, but no verified administrative API for forcibly updating/revoking all existing recipe installations. No invented subscriber-enforcement endpoint or native policy file is supplied.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="poke" section="2.2" %}
+
 #### Validation & Testing
 
 For an authorized pilot compare a fresh signup with an existing installation after a benign edit. Review shared-account provider logs and ensure the planned rollback revokes actual upstream rights. No recipe was published or subscribed during this refresh.
@@ -259,6 +267,10 @@ Owner of the HTTPS MCP endpoint, reviewed tool inventory and supported bearer/AP
 3. Limit exposed tools and upstream account permissions. Remove the integration and revoke its credential on retirement; deletion of the client definition alone does not revoke server access.
 
 **Automation:** Native custom MCP creation is documented in the UI and first-party `poke mcp add` CLI. Credential-bearing writes are intentionally left to the reviewed interactive workflow; the reference examples include argument/query credential paths that this guide does not reproduce. No enterprise MDM/SSO control is inferred.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="poke" section="3.1" %}
 
 #### Validation & Testing
 
@@ -352,6 +364,7 @@ The [November source-first inventory](/research/cognition-source-coverage-2026-1
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.2, 3.1. | Codex |
 | 2026-11-05 | 0.1.0 | ai-drafted | Initial source-first 6-control guide with separate identity/deployment boundaries and offline-tested packs; live product verification unavailable. | Codex (GPT-6) |
 
 ## Contributing

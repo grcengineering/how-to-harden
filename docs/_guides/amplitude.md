@@ -6,9 +6,9 @@ slug: "amplitude"
 tier: "2"
 category: "Data"
 description: "Product analytics platform hardening for Amplitude including SAML SSO, project access, and data governance"
-version: "0.1.2"
+version: "0.1.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -233,6 +233,10 @@ Control access to specific projects.
 2. Restrict sensitive project access
 3. Audit project membership
 
+#### Code Implementation
+
+{% include pack-code.html vendor="amplitude" section="2.2" %}
+
 ---
 
 ### 2.3 Limit Admin Access
@@ -350,6 +354,10 @@ Implement data governance controls.
 2. Configure data deletion
 3. Document compliance requirements
 
+#### Code Implementation
+
+{% include pack-code.html vendor="amplitude" section="3.2" %}
+
 ---
 
 ## 4. Monitoring & Compliance
@@ -387,6 +395,10 @@ Enable and monitor activity logs.
 2. Project changes
 3. Permission modifications
 4. Data exports
+
+#### Code Implementation
+
+{% include pack-code.html vendor="amplitude" section="4.1" %}
 
 ---
 
@@ -445,6 +457,7 @@ Enable and monitor activity logs.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.1.3 | ai-drafted | Link offline monitoring Code Packs for sections 2.2, 3.2, 4.1. | Codex |
 | 2026-08-08 | 0.1.2 | ai-drafted | Currency pass — structural only. Amplitude's docs host blocked every automated fetch this pass (9 candidate Tier 1 paths returned empty), so no console path, role name, or plan gate could be re-verified; added an Overview verification note stating that scope. Repointed the rotted Analytics APIs link to its canonical `amplitude.com/docs` host and removed Trust Center / security-marketing references from Appendix A. Tier 2 (CIS, DISA STIG, CISA SCuBA) confirmed zero coverage for Amplitude; Tier 3/4 not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, access controls, and data governance | Claude Code (Opus 4.5) |

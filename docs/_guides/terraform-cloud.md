@@ -10,9 +10,9 @@ platform_baseline_label: "HCP Portal organization controls"
 tier: "3"
 category: "IaC"
 description: "IaC platform security for HCP Terraform (formerly Terraform Cloud): workspace variables, team access, audit trails, and run triggers"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -217,6 +217,10 @@ Ensure Terraform state is encrypted at rest and restrict who can read or downloa
 2. Configure: **Terraform State:** API access restricted
 3. Limit who can view/download state
 
+#### Code Implementation
+
+{% include pack-code.html vendor="terraform-cloud" section="3.1" %}
+
 ---
 
 ### 3.2 Sensitive Variable Handling
@@ -318,6 +322,10 @@ If you expose HCP Terraform to AI agents or IDE assistants through HashiCorp's `
 2. Network-restrict the server so only intended AI clients can reach it
 3. Scope the HCP Terraform token the server holds to least privilege (team token with minimum workspace permissions, with expiry)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="terraform-cloud" section="4.3" %}
+
 #### Validation & Testing
 1. Confirm every deployed instance reports a version ≥ 1.1.0
 2. Confirm the token used by each MCP server appears in your token inventory with an owner and an expiry
@@ -381,6 +389,10 @@ Audit trail data cannot be read with user or team tokens — it requires an **or
 2. Rotate on a fixed schedule (quarterly) and whenever the consuming SIEM integration changes
 3. Prefer the dedicated audit trail token over the organization token for SIEM pullers — it limits blast radius to audit reads
 
+#### Code Implementation
+
+{% include pack-code.html vendor="terraform-cloud" section="5.2" %}
+
 #### Validation & Testing
 1. List issued tokens and confirm none have `expired-at: null`
 2. Confirm the SIEM puller works with the dedicated audit trail token and that the organization token is not embedded in any pipeline
@@ -437,6 +449,7 @@ Notes:
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 3.1, 4.3, 5.2. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: renamed guide to HCP Terraform (formerly Terraform Cloud); rebuilt Appendix A on current Free/Essentials/Standard/Premium editions; added audit-trail specifics to 5.1 (pull-only endpoint, 14-day retention, Standard+Premium availability, Splunk app); new controls 4.3 (terraform-mcp-server, HCSEC-2026-23) and 5.2 (audit trail token governance); webhook-secret hygiene in 2.1 (HCSEC-2026-09); fixed 3.1 cheat-parser miss; added HCSEC-2026-09/-17/-23 incidents; retired a Sigma rule matching a nonexistent log-drain event and rewrote the workspace rule against the documented audit payload; purged trust-center references | Claude Code (Fable 5) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial Terraform Cloud hardening guide | Claude Code (Opus 4.5) |
 

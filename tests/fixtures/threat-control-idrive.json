@@ -1,0 +1,78 @@
+{
+  "monitor-idrive-1-1-sso-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The account administrator's existing Enterprise subaccount SSO selection for one mapped identity",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "sso_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The account administrator's existing Enterprise subaccount SSO selection for one mapped identity",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "sso_enabled": true
+      },
+      "cohort": "Enterprise",
+      "idp_mapping_resolved": true
+    },
+    "mismatches": {
+      "sso_enabled": false
+    }
+  },
+  "monitor-idrive-1-3-device-set": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete set of device aliases represented in an existing Backup Activity Report for the approved reporting interval",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "device_set": [
+          "scopeA"
+        ]
+      },
+      "period_from": "2026-12-01T00:00:00Z",
+      "period_until": "2026-12-06T00:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete set of device aliases represented in an existing Backup Activity Report for the approved reporting interval",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "device_set": [
+          "scopeA"
+        ]
+      },
+      "period_from": "2026-12-01T00:00:00Z",
+      "period_until": "2026-12-06T00:00:00Z",
+      "report": "Backup Activity",
+      "device_inventory_independent": true
+    },
+    "mismatches": {
+      "device_set": [
+        "scopeB"
+      ]
+    }
+  }
+}

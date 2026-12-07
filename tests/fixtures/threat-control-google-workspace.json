@@ -1,0 +1,371 @@
+{
+  "monitor-google-workspace-1-1-enrolled-enforced": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One Directory user resource's isEnrolledIn2Sv and isEnforcedIn2Sv values",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enrolled": true,
+        "enforced": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One Directory user resource's isEnrolledIn2Sv and isEnforcedIn2Sv values",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enrolled": true,
+        "enforced": true
+      }
+    },
+    "mismatches": {
+      "enrolled": false,
+      "enforced": false
+    }
+  },
+  "monitor-google-workspace-1-2-super-admin-delegated-admin": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One Directory user's isAdmin and isDelegatedAdmin flags",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "super_admin": false,
+        "delegated_admin": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One Directory user's isAdmin and isDelegatedAdmin flags",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "super_admin": false,
+        "delegated_admin": true
+      }
+    },
+    "mismatches": {
+      "super_admin": true,
+      "delegated_admin": false
+    }
+  },
+  "monitor-google-workspace-1-3-condition-aliases": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The scoped application's assigned Context-Aware Access levels projected to condition aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "condition_aliases": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The scoped application's assigned Context-Aware Access levels projected to condition aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "condition_aliases": [
+          "scopeA"
+        ]
+      },
+      "assignment_target": "workspace-app"
+    },
+    "mismatches": {
+      "condition_aliases": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-google-workspace-1-4-approval-required": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected supported sensitive action's multi-party approval configuration in the owning customer",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "approval_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected supported sensitive action's multi-party approval configuration in the owning customer",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "approval_required": true
+      }
+    },
+    "mismatches": {
+      "approval_required": false
+    }
+  },
+  "monitor-google-workspace-2-1-condition-aliases": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The context conditions with a verified IP restriction specifically assigned to the Admin console policy for the approved administrator scope",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "condition_aliases": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The context conditions with a verified IP restriction specifically assigned to the Admin console policy for the approved administrator scope",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "condition_aliases": [
+          "scopeA"
+        ]
+      },
+      "assignment_target": "admin-console",
+      "ip_condition_verified": true
+    },
+    "mismatches": {
+      "condition_aliases": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-google-workspace-3-1-app-access": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The configured third-party OAuth client access classification for the approved user scope",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "app_access": "Blocked"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The configured third-party OAuth client access classification for the approved user scope",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "app_access": "Blocked"
+      }
+    },
+    "mismatches": {
+      "app_access": "Limited"
+    }
+  },
+  "monitor-google-workspace-3-2-asp-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The count of app-specific password entries in a complete authorized Directory ASP list for one account",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "asp_count": 0
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The count of app-specific password entries in a complete authorized Directory ASP list for one account",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "asp_count": 0
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "asp_count": 1
+    }
+  },
+  "monitor-google-workspace-3-3-installation-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved Chrome ExtensionSettings installation_mode for one extension on one managed browser cohort",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "installation_mode": "blocked"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved Chrome ExtensionSettings installation_mode for one extension on one managed browser cohort",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "installation_mode": "blocked"
+      }
+    },
+    "mismatches": {
+      "installation_mode": "allowed"
+    }
+  },
+  "monitor-google-workspace-4-2-block-external": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The reviewed Drive-scoped DLP rule's Block external sharing action",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "block_external": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The reviewed Drive-scoped DLP rule's Block external sharing action",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "block_external": true
+      }
+    },
+    "mismatches": {
+      "block_external": false
+    }
+  },
+  "monitor-google-workspace-4-3-gemini-service-on": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective Gemini app service status for one approved user cohort",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "gemini_service_on": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective Gemini app service status for one approved user cohort",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "gemini_service_on": false
+      }
+    },
+    "mismatches": {
+      "gemini_service_on": true
+    }
+  },
+  "monitor-google-workspace-5-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete deduplicated count from the Reports activities list for the admin application, one event class and a closed UTC interval",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete deduplicated count from the Reports activities list for the admin application, one event class and a closed UTC interval",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,352 @@
+scope: Rapid7 Command Platform, InsightVM Security Console and engines, and the separately configured InsightIDR integration.
+caveats:
+- Platform SSO and InsightVM console SSO are configured independently. Console, engine, site and SIEM coverage require
+  separate evidence. Customer-managed hosts and Rapid7-hosted consoles have different responsibilities.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or component outside the authorized management boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Independent authentication and role boundaries
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Vulnerability management authority
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Console host, key protection and paired engine
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Console trust
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Assessment scope and audit reconciliation
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Management reporting
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Platform or console identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Administrative infrastructure
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Site or event source
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: A principal retains unintended management access
+    impact: A privileged role can affect sites outside its intended scope.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An infrastructure component falls outside approved management
+    impact: Host or engine configuration can undermine the confidentiality of administrative data.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A configured site or integration appears more complete than its evidence
+    impact: Configuration, compliance and receiver reports can omit eligible assets.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The Command Platform supports SSO through an external IdP.
+    d3fend: []
+    monitoring:
+      source: https://docs.rapid7.com/insight/single-sign-on/
+      configuration: Review platform IdP configuration, assigned audience and authorized fallback accounts.
+      functional: Reconcile existing platform sign-in decisions against the independent identity policy.
+      trigger: At IdP changes and monthly.
+      failure: An eligible platform administrator uses an unauthorized route.
+      unknown: Command Platform enrollment cannot establish Security Console SSO or MFA.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The Security Console maintains a separate SAML configuration.
+    d3fend: []
+    monitoring:
+      source: https://docs.rapid7.com/insightvm/configuring-sso/
+      configuration: For a console still using local SAML, compare the selected SAML authentication source alias.
+        Only one SAML source is supported. Check the separate Command Platform Login migration decision. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile separately retained console sign-in outcomes with expected IdP decisions.
+      trigger: On console SAML changes and monthly.
+      failure: An eligible console account is assigned an unapproved authentication source.
+      unknown: Unknown migration state or a console already using platform login is outside this local SAML check.
+        Platform Login supersedes console authentication sources after the applicable grace period. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-rapid7-1-2-console-saml-source
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Platform MFA supports all users, a selected population or an exclusion list.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://docs.rapid7.com/insight/multi-factor-authentication/
+      configuration: Compare the normalized platform MFA targeting mode; review any exception membership separately.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile eligible platform sign-ins, including any federated route handled at the IdP.
+      trigger: After enrollment or membership changes and monthly.
+      failure: MFA targeting mode differs from the approved policy.
+      unknown: A mode alone cannot prove enrollment, factor strength or actual challenges. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-rapid7-1-3-platform-mfa-scope
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Console access should be limited to authorized management networks and protected transport.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://docs.rapid7.com/insightvm/security-console-best-practices/
+      configuration: Review approved ingress policy and console TLS certificate scope without storing network addresses
+        or certificates.
+      functional: Use independent network-owner and certificate-validity evidence for this console.
+      trigger: After ingress or certificate changes and monthly.
+      failure: A documented reachable management boundary exceeds authorization.
+      unknown: A console configuration alone cannot establish upstream routing or certificate trust.
+      status: gap
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Rapid7 distinguishes product updates from customer-managed operating-system maintenance.
+    d3fend: []
+    monitoring:
+      source: https://docs.rapid7.com/insightvm/security-console-best-practices/
+      configuration: Compare automatic product update selection for the named console; review OS patch ownership separately.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile installed version and host patch attestations against eligibility and deadlines.
+      trigger: At release updates and weekly.
+      failure: Automatic product updates differ from the approved release policy.
+      unknown: A matching selection cannot establish installation or OS security. An incomplete or stale capture is
+        UNKNOWN.
+      status: pack
+      technique: monitor-rapid7-2-2-product-updates
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Standard and reverse console-engine communication determine which side initiates communication.
+    d3fend: []
+    monitoring:
+      source: https://docs.rapid7.com/insightvm/scan-engine-communication-methods/
+      configuration: Compare the normalized communication direction for one approved distributed engine pair. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile approved topology, pairing and separately recorded aggregate connectivity evidence.
+      trigger: After engine or network changes and monthly.
+      failure: The observed direction differs from the approved trust boundary.
+      unknown: Direction alone cannot establish peer authenticity, reachability or secure installation. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-rapid7-2-3-pair-direction
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Rapid7 identifies console keystore, filesystem and backup handling as sensitive administrative boundaries.
+    d3fend: []
+    monitoring:
+      source: https://docs.rapid7.com/insightvm/security-console-best-practices/
+      configuration: Review independent filesystem protection and integrity policy attestations without accessing
+        keys, certificates or backups.
+      functional: Require a prior, dated integrity-review attestation; keep file contents and paths outside the fixture.
+      trigger: After host or key changes and monthly.
+      failure: A required protection is missing from the authoritative host attestation.
+      unknown: A host control declaration alone cannot establish key confidentiality or monitored file integrity.
+      status: gap
+  '3.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: InsightVM preset and custom roles combine permissions with site or asset group access.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.rapid7.com/insightvm/managing-users-and-authentication/
+      configuration: Compare one user’s console role and authorized site aliases under the applicable role model.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review overlapping group access; Global Administrator is not constrained by site scope.
+      trigger: After role and site changes and quarterly.
+      failure: A role or site differs from approved delegation.
+      unknown: An unreviewed global role or incomplete scope makes effective reach unknown. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-rapid7-3-1-site-role
+  '3.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Global Administrator authority extends beyond individual site and asset-group grants.
+    d3fend: []
+    monitoring:
+      source: https://docs.rapid7.com/insightvm/managing-users-and-authentication/
+      configuration: Compare the complete visible roster of global administrators against the approved privileged
+        identity register using aliases. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Review separately any built-in maintenance access and emergency exceptions.
+      trigger: After administrator changes and monthly.
+      failure: The complete ordinary global administrator roster differs from approval.
+      unknown: Built-in maintenance identities or partial reader visibility preclude comprehensive privilege assurance.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-rapid7-3-2-global-admin-roster
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: The Security Console has distinct authentication and application logs. Command Platform policy audit is
+      a separate source. https://docs.rapid7.com/insightvm/audit-logs/
+    d3fend: []
+    monitoring:
+      source: https://docs.rapid7.com/insightvm/troubleshooting/
+      configuration: Select an existing complete console authentication window and one event class; retain only the
+        aggregate count. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Compare with independently recorded expected authentication activity. Destination retention and
+        receipt require distinct evidence.
+      trigger: Daily and after audit changes.
+      failure: The complete count differs from the matched independent register.
+      unknown: An unreadable source, unmatched event meanings or partial interval prevents reconciliation. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-rapid7-3-3-audit-window-count
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A site has an assigned engine or pool; site-scoped credentials are managed separately. https://docs.rapid7.com/insightvm/configuring-site-specific-scan-credentials/
+    d3fend: []
+    monitoring:
+      source: https://docs.rapid7.com/insightvm/selecting-a-scan-engine-for-a-site/
+      configuration: Compare the assigned engine or pool alias for the selected site; retain no target or credential
+        records. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review independently authorized site population, maintenance windows and existing coverage summary.
+      trigger: After site changes and weekly.
+      failure: The assigned engine or pool differs from the site owner’s authorization.
+      unknown: Assignment alone does not establish eligible coverage or successful assessment. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-rapid7-4-1-site-engine
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Configuration assessment depends on policy-capable templates and supported technologies.
+    d3fend: []
+    monitoring:
+      source: https://docs.rapid7.com/insightvm/performing-configuration-assessment/
+      configuration: Compare the set of policy-check and version pairs selected in the approved configuration-assessment
+        template. A later library release does not automatically upgrade the template. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Require an independent eligible population and recent complete assessment summary.
+      trigger: At benchmark changes and after each review period.
+      failure: A completed assessment used the wrong benchmark or omitted required eligible systems.
+      unknown: Template existence without eligibility and assessment records leaves compliance unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-rapid7-4-2-template-policy-versions
+  '4.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Rapid7 documents a separate InsightVM integration that exposes asset risk context in InsightIDR.
+    d3fend: []
+    monitoring:
+      source: https://docs.rapid7.com/insightidr/integrate-insightvm/
+      configuration: Review configured console source and receiver scope, without endpoints, credentials or asset
+        data.
+      functional: Reconcile independent counts of eligible assets with current risk context for the same review interval.
+      trigger: On credential or integration changes and weekly.
+      failure: A complete receiver inventory omits expected eligible risk context.
+      unknown: Populated source settings do not establish receiver freshness or generic console audit forwarding.
+      status: gap
+guide_gaps:
+- Rapid7 documents a separate database tune assistant for console maintenance; database tuning ownership and scheduling
+  have no separately numbered guide control. https://docs.rapid7.com/insightvm/security-console-best-practices/

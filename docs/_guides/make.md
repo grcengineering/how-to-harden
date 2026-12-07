@@ -6,9 +6,9 @@ slug: "make"
 tier: "3"
 category: "Productivity"
 description: "Make workflows connect accounts, credentials and sensitive execution data"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Make.com production organizations; Enterprise-only controls are labeled
@@ -68,6 +68,8 @@ Enterprise organization admin, IdP and DNS owners, approved namespace and recove
 Source: [Vendor configuration reference](https://help.make.com/single-sign-on).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="make" section="1.1" %}
 
 Domain claim and SSO policy require Console/IdP evidence; no automated configuration is included.
 
@@ -161,6 +163,8 @@ Scenario owner, synthetic input, downstream troubleshooting plan and change appr
 Source: [Vendor configuration reference](https://help.make.com/scenario-settings).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="make" section="2.2" %}
 
 Use Console and synthetic runtime verification. No inferred blueprint setting is used.
 
@@ -258,6 +262,7 @@ The Make API scripts default to read-only and never run a scenario. Restrict eac
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

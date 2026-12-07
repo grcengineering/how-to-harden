@@ -1,0 +1,61 @@
+<link rel="stylesheet" href="{{ '/assets/css/threat-control-model.css' | relative_url }}">
+<dialog id="tm-dialog" aria-labelledby="tm-title" data-guide="{{ page.slug | escape }}"
+        data-model="{{ threat_model | jsonify | escape }}"
+        data-taxonomy="{{ site.data.threat_control_taxonomy.techniques | jsonify | escape }}">
+  <header class="tm-header">
+    <div>
+      <span class="tm-product">{{ page.vendor | escape }}</span>
+      <h2 id="tm-title">Threat &amp; Control Model</h2>
+    </div>
+    <button type="button" id="tm-close" aria-label="Close model" autofocus>Close</button>
+  </header>
+  <div class="tm-body">
+    <p class="tm-scope">{{ threat_model.scope | escape }}</p>
+    <div class="tm-view-bar">
+      <div class="tm-tabs" role="tablist" aria-label="Model view">
+        {% assign model_views = 'Diagram,Matrix,Details' | split: ',' %}
+        {% for view in model_views %}
+        <button type="button" role="tab" id="tm-tab-{{ view }}" aria-controls="tm-{{ view }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" tabindex="{% if forloop.first %}0{% else %}-1{% endif %}">{{ view }}</button>
+        {% endfor %}
+      </div>
+      <button type="button" id="tm-all" aria-pressed="true">Whole model</button>
+    </div>
+    <div class="tm-toolbar">
+      {% assign pickers = 'threat,control' | split: ',' %}
+      {% for picker in pickers %}
+      <div class="tm-picker">
+        <label for="tm-{{ picker }}">{{ picker | capitalize }}</label>
+        <div>
+          <button type="button" aria-label="Previous {{ picker }}" data-picker="{{ picker }}" data-step="-1">&#8249;</button>
+          <select id="tm-{{ picker }}"><option value="">Choose {{ picker }}</option></select>
+          <button type="button" aria-label="Next {{ picker }}" data-picker="{{ picker }}" data-step="1">&#8250;</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <p id="tm-selection" aria-live="polite" aria-atomic="true"></p>
+    <section id="tm-Diagram" role="tabpanel" aria-labelledby="tm-tab-Diagram" tabindex="0">
+      <div class="tm-diagram-layout">
+        <div class="tm-drawing">
+          <div class="tm-canvas" tabindex="0" role="region" aria-label="Scrollable architecture diagram">
+            <svg id="tm-graph" role="img" aria-labelledby="tm-graph-title tm-graph-desc"></svg>
+          </div>
+          <button id="tm-zoom" type="button" aria-pressed="false">Enlarge diagram</button>
+        </div>
+        <aside id="tm-diagram-caption" aria-label="Diagram key and selection"></aside>
+      </div>
+    </section>
+    <section id="tm-Matrix" role="tabpanel" aria-labelledby="tm-tab-Matrix" tabindex="0" hidden></section>
+    <section id="tm-Details" role="tabpanel" aria-labelledby="tm-tab-Details" tabindex="0" hidden></section>
+    <details class="tm-notes">
+      <summary>Scope and mapping caveats</summary>
+      <p>Blocks, limits and detects are proposed coverage judgments. Review the evidence and scope for each control. Suggested review intervals can be adapted to local requirements.</p>
+      <ul>{% for note in threat_model.caveats %}<li>{{ note | escape }}</li>{% endfor %}</ul>
+      {% if threat_model.guide_gaps.size > 0 %}
+      <h3>Gaps in this guide</h3>
+      <ul>{% for gap in threat_model.guide_gaps %}<li>{{ gap | escape }}</li>{% endfor %}</ul>
+      {% endif %}
+    </details>
+  </div>
+</dialog>
+<script src="{{ '/assets/js/threat-control-model.js' | relative_url }}" defer></script>

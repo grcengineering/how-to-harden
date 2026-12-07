@@ -1,0 +1,155 @@
+{
+  "monitor-freshservice-1-2-agent-roles": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": [
+        {
+          "role_id": 7,
+          "assignment_scope": "member_groups"
+        }
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.freshservice.com/api/v2/agents/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "agent": {
+          "id": 12345,
+          "roles": [
+            {
+              "role_id": 7,
+              "assignment_scope": "member_groups"
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "agent",
+      "roles",
+      0,
+      "assignment_scope"
+    ],
+    "fail": "entire_helpdesk"
+  },
+  "monitor-freshservice-3-1-ticket-group": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": 17,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.freshservice.com/api/v2/tickets/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "ticket": {
+          "id": 12345,
+          "group_id": 17
+        }
+      }
+    },
+    "at": [
+      "ticket",
+      "group_id"
+    ],
+    "fail": 42
+  },
+  "monitor-freshservice-3-2-change-approval": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "id": 81,
+        "group": 4,
+        "status": 1
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.freshservice.com/api/v2/changes/12345/approvals",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "approvals": [
+          {
+            "id": 81,
+            "approval_group": {
+              "id": 4
+            },
+            "approval_status": {
+              "id": 1
+            }
+          }
+        ]
+      }
+    },
+    "at": [
+      "approvals",
+      0,
+      "approval_status",
+      "id"
+    ],
+    "fail": 2
+  },
+  "monitor-freshservice-4-1-agent-audit-action": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "time": "2026-12-05T11:45:00Z",
+        "workspace_id": 2,
+        "action": "Updated"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.freshservice.com/api/v2/audit_logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "data": [
+          {
+            "time": "2026-12-05T11:45:00Z",
+            "what_changed": "Agent",
+            "action": "Updated"
+          }
+        ],
+        "next_page_token": null
+      },
+      "request_parameters": {
+        "since": "2026-12-05T11:40:00Z",
+        "before": "2026-12-05T11:50:00Z",
+        "filters": {
+          "type": [
+            "agent"
+          ],
+          "agent_id": 12345,
+          "workspace_display_id": 2
+        }
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "action"
+    ],
+    "fail": "Deleted"
+  }
+}

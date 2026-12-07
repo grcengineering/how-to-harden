@@ -6,9 +6,9 @@ slug: "kernel"
 tier: "3"
 category: "AI/ML Platform"
 description: "Cloud browser infrastructure security hardening for API key scoping, project isolation, managed-auth credential protection, Chrome policy enforcement, egress control, and audit log streaming"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-11"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Developer, Hobbyist, Start-Up, Enterprise
@@ -582,6 +582,10 @@ Instead of storing raw credentials in Kernel, connect a 1Password service accoun
 2. Where multiple items match a domain, note that the first match wins — keep one item per domain in the agent vault
 
 **Time to Complete:** ~20 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="kernel" section="3.3" %}
 
 #### Validation & Testing
 
@@ -1234,6 +1238,7 @@ All other controls in this guide (key scoping/rotation, projects, limits, secret
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 3.3. | Codex |
 | 2026-08-11 | 0.1.0 | ai-drafted | Initial guide: 19 controls across API key scoping, project isolation, credential/profile protection, browser execution hardening, and audit — all sourced from fetch-verified Kernel first-party documentation | Claude Code (Opus 5) |
 
 ---

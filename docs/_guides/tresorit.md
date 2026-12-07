@@ -6,9 +6,9 @@ slug: "tresorit"
 tier: "3"
 category: "Productivity"
 description: "Harden Tresorit subscription roles, device and sharing policies, and monitoring."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -62,6 +62,10 @@ Limit Owner, Co-Owner and Co-Admin grants and require two-step verification or e
 2. In Admin Center → Users, review role assignments. In Policies, check the applicable template’s two-step verification and SSO settings. Document recovery and approve any Advanced Control decision separately.
 
 **Automation:** No public tenant-policy API was verified. The S3-compatible storage API does not administer subscription policy.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="tresorit" section="1.1" %}
 
 #### Validation & Testing
 
@@ -168,5 +172,7 @@ These mappings support control design; they are not evidence of certification or
 - [Sentinel event schema](https://support.tresorit.com/hc/en-us/articles/36913629530002-Microsoft-Sentinel-event-schema)
 
 ## Changelog
+
+- **0.1.1 (2026-12-05):** Link offline monitoring checks for 1.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

@@ -6,9 +6,9 @@ slug: "beyondtrust"
 tier: "1"
 category: "Identity"
 description: "Remote access security for PRA, session monitoring, and credential injection"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -441,6 +441,10 @@ Record all privileged sessions for forensic analysis and compliance.
 2. Configure secure storage location
 3. Enable: Tamper-evident logging
 
+#### Code Implementation
+
+{% include pack-code.html vendor="beyondtrust" section="4.1" %}
+
 ---
 
 ### 4.2 Implement Session Approval Workflows
@@ -534,6 +538,10 @@ Export all audit logs to SIEM for correlation and long-term retention.
 - SIEM-based detection rules turn raw audit events into automated alerts on the access patterns seen in the Treasury breach
 
 **Attack Prevented:** Log tampering, anti-forensics, undetected multi-stage attacks, evidence destruction
+
+#### Code Implementation
+
+{% include pack-code.html vendor="beyondtrust" section="5.2" %}
 
 ---
 
@@ -676,6 +684,7 @@ BeyondTrust publishes SOC 2 Type II, ISO/IEC 27001:2022, and ISO/IEC 27701 attes
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 4.1, 5.2. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass. Added five verified CVEs to 6.2 — CVE-2026-40139 (pre-auth authentication bypass, ≤25.3.2, CVSS 9.2 v4.0, 2026-07-06), CVE-2026-40138 (9.2), CVE-2026-40141 (8.5; CNA score used where NVD differs), CVE-2026-1731 (pre-auth RCE, RS ≤25.3.1 / PRA ≤24.3.4, 9.9, 2026-02-06), CVE-2025-5309 (chat SSTI to RCE, 8.6, 2025-06-16) — with the fixed-version line for the July 2026 cluster, all verified against the CVE Program API. Added the vendor patch SLAs (7 days unmitigated critical OS, 90 days if mitigated by hardening, 30 days for BeyondTrust vulnerabilities) and the U-Series CIS Windows Server 2022 L2 / DISA STIG v1.2.3 baseline claims as a labeled vendor-assertion note rather than an independent certification. Corrected the internal APT-attribution contradiction (Overview said "Salt Typhoon suspected" while Appendix A said Silk Typhoon/APT27) — both now read as reported attribution to Silk Typhoon (APT27). Added the Pathfinder platform to the Overview and 1.1: shared SSO and cross-product navigation across BeyondTrust SaaS products changes console-compromise blast radius. Removed the three beyondtrust.com trust-center links and the press-release ISO citation from Appendix A per the repo source standard, and repointed the rotted `www.beyondtrust.com/docs/*` links to `docs.beyondtrust.com` (documentation root, U-Series best practices, Remote Support API guide, Password Safe/BeyondInsight public API) — each fetch-verified. Populated the previously empty "Detection Use Cases" block in 2.3 and the bare "Network Architecture:" label in 3.1. Parser repairs: added **Attack Prevented:** to 1.3 and renamed 2.1's **Attack Scenario:** to **Attack Prevented:** so both render in the cheat sheet. Normalized the inline **CIS Controls:** / **NIST 800-53:** lines across all controls to the Framework/Control table style. **Open question:** whether any of these BeyondTrust CVEs appear in the CISA KEV catalog is unresolved — the KEV surface was not reachable this pass and no claim is made either way; this needs a real-browser check on a later pass. Tier 3/4 not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial guide with Treasury breach lessons | Claude Code (Opus 4.5) |

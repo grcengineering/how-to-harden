@@ -1,0 +1,299 @@
+scope: Abnormal Portal administration, API delegation, posture management and case review.
+caveats:
+- The public API describes selected metadata. Portal federation and upstream factor enforcement need identity-owner evidence.
+  Case timestamps alone say nothing about case disposition.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or integration outside its approved assignment
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Federation and assigned role
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Administrative session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Token permissions and audit custody
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Tenant administration
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Posture and case reconciliation
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Response decision
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Portal login
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Administrative integration
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Security finding
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: An unintended identity gains portal authority
+    impact: A privileged session can change protection settings.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Delegation outlives its approval
+    impact: Administrative activity exceeds the approved integration or escapes review.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A finding remains outside review
+    impact: The security team misses a changed setting or unresolved case.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Abnormal documents Okta support for portal single sign-on. Scope and alternate routes require tenant-specific
+      identity evidence.
+    d3fend: []
+    monitoring:
+      source: https://api.swaggerhub.com/apis/abnormal-security/abx/1.4.3
+      configuration: Portal and identity owners reconcile SAML assignment and exception routes. An authorized reader
+        projects both explicitly returned sign-in flags for the selected user, with no schema defaults or user identifiers.
+        https://abnormal.ai/blog/commitment-security-privacy Require successful API and application status. Missing response
+        provenance is UNKNOWN.
+      functional: Match a prior sign-in decision with the assigned enterprise application.
+      trigger: Monthly and after assignment, federation or factor changes.
+      failure: The user sign-in flags differ from the approved SSO and local-login policy, or a session occurred outside
+        that policy.
+      unknown: The vendor statement does not establish that every tenant sign-in route requires the approved federation
+        policy.
+      status: pack
+      technique: monitor-abnormal-1-1-portal-sso
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A required upstream factor limits reuse of a password on the covered federation route.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://abnormal.ai/blog/commitment-security-privacy
+      configuration: IdP owner reviews the application factor rule and exempt paths.
+      functional: Use a retained sign-in factor decision for that application and time.
+      trigger: Monthly and after assignment, federation or factor changes.
+      failure: A covered sign-in proceeded outside the approved factor policy.
+      unknown: No public portal per-session MFA field was verified.
+      status: gap
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Custom role permissions bound the portal functions a user may administer.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://api.swaggerhub.com/apis/abnormal-security/abx/1.4.3
+      configuration: 'Portal owner checks each selected role and its permission definitions. Vendor configuration reference:
+        https://abnormal.ai/platform/whats-new/expansion-of-abnormal-rbac-with-user-management-for-custom-roles Offline
+        input: Users / selected resource_permissions row in one explicit user grant. Require successful API and application
+        status. Missing response provenance is UNKNOWN.'
+      functional: Reconcile a past management decision to the then-effective role.
+      trigger: Monthly and after assignment, federation or factor changes.
+      failure: A portal role grants an unapproved management function.
+      unknown: Role names omit permission detail or inherited access. The reviewer needs a complete, successful capture
+        with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-abnormal-2-1-resource-permissions
+  '2.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Delegating user management can reduce the number of full administrators.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://api.swaggerhub.com/apis/abnormal-security/abx/1.4.3
+      configuration: 'Portal owner reconciles holders of management authority with approved duties. Vendor configuration
+        reference: https://abnormal.ai/platform/whats-new/expansion-of-abnormal-rbac-with-user-management-for-custom-roles
+        Offline input: Users / selected UserSwagger.role.id in one tenant. Compare the selected tenant-local numeric
+        role identifier with its independent role assignment. Resolve its name and privileges in the same tenant. Require
+        successful API and application status. Missing response provenance is UNKNOWN.'
+      functional: Match a prior user-management change to its authorization.
+      trigger: Monthly and after assignment, federation or factor changes.
+      failure: A principal retained administration after its approved term.
+      unknown: The role inventory alone cannot establish which permissions were exercised. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-abnormal-2-2-assigned-role
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The token inventory distinguishes active, expired and revoked credentials.
+    d3fend: []
+    monitoring:
+      source: https://api.swaggerhub.com/apis/abnormal-security/abx/1.4.3
+      configuration: 'API owner reconciles one token alias, status, permissions and expiry to its retirement case. Offline
+        input: Token inventory / selected token status. Require successful API and application status. Missing response
+        provenance is UNKNOWN.'
+      functional: Match a retirement approval to its later inventory status and dependent workload review.
+      trigger: Weekly and after issuance, revocation or receiver changes.
+      failure: A token approved for revocation remains active.
+      unknown: A missing inventory row cannot distinguish pagination, removal or scope error. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-abnormal-3-1-retired-token-status
+  '4.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Audit rows expose a result and an event timestamp for receiver reconciliation.
+    d3fend: []
+    monitoring:
+      source: https://api.swaggerhub.com/apis/abnormal-security/abx/1.4.3
+      configuration: 'Logging owner records the selected tenant, receiver and original event window. Offline input: Receiver
+        copy of one Abnormal AuditLog / event result.'
+      functional: Compare the receiver copy of a known audit event with the independent event result and time.
+      trigger: Weekly and after issuance, revocation or receiver changes.
+      failure: The known event has a contrary result or missed its delivery deadline.
+      unknown: A source event alone gives no receiver or completeness evidence. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-abnormal-4-1-audit-result
+  '5.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Posture evaluations include status and last evaluation time.
+    d3fend: []
+    monitoring:
+      source: https://api.swaggerhub.com/apis/abnormal-security/abx/1.4.3
+      configuration: 'Posture owner records the targeted posture, platform and required evaluation interval. Offline
+        input: SPM v2 / selected automatic posture evaluation.'
+      functional: Review a prior evaluated finding and its subsequent triage record.
+      trigger: Daily and after posture or response workflow changes.
+      failure: The selected automatic posture was evaluated NON_COMPLIANT or the resulting triage missed its deadline.
+      unknown: Pending evaluation, insufficient permissions, manual origin, stale evaluation and absent assessment are
+        UNKNOWN. A compliant result covers one posture at the original evaluation time.
+      status: pack
+      technique: monitor-abnormal-5-1-posture-evaluation
+  '5.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Session settings report the tenant inactivity timeout separately from maximum session duration.
+    d3fend: []
+    monitoring:
+      source: https://api.swaggerhub.com/apis/abnormal-security/abx/1.4.3
+      configuration: 'Portal owner reviews the recorded inactivity timeout in minutes and absolute timeout for the tenant.
+        Offline input: SecuritySettingsDataSwagger / session_settings. Require successful API and application status.
+        Missing response provenance is UNKNOWN.'
+      functional: Review an existing session-expiry decision and the policy in effect at that time.
+      trigger: Daily and after posture or response workflow changes.
+      failure: The returned inactivity timeout conflicts with the approved setting.
+      unknown: A null timeout or a setting without a session decision cannot establish expiry in operation. The reviewer
+        needs a complete, successful capture with matching case and scope inside the approved freshness window. The inactivity
+        value is only one of the two documented timeouts.
+      status: pack
+      technique: monitor-abnormal-5-2-inactivity-timeout
+  '5.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Vendor-case details distinguish first observation from last modification.
+    d3fend: []
+    monitoring:
+      source: https://api.swaggerhub.com/apis/abnormal-security/abx/1.4.3
+      configuration: Case owner reconciles a known vendor-case alias with the review queue without retaining the domain.
+      functional: Compare case modification time with a dated disposition in the internal queue.
+      trigger: Daily and after posture or response workflow changes.
+      failure: A known open vendor case exceeded its review deadline.
+      unknown: A recent modification may reflect an edit rather than completed investigation.
+      status: gap
+  '5.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: The AI Security Mailbox triages user reports and supports response workflows.
+    d3fend: []
+    monitoring:
+      source: https://abnormal.ai/platform/ai-security-mailbox
+      configuration: Mailbox owner checks the licensed workflow and responsibility for unanalysed reports.
+      functional: Reconcile a prior redacted report classification and disposition with its review deadline.
+      trigger: Daily and after posture or response workflow changes.
+      failure: A report that required human review remained unassigned beyond the deadline.
+      unknown: A classification alone does not establish coaching, remediation or reporter feedback.
+      status: gap
+guide_gaps:
+- The API also exposes absolute session duration. A distinct numbered baseline for maximum session lifetime is absent.
+  https://api.swaggerhub.com/apis/abnormal-security/abx/1.4.3

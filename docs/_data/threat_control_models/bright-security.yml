@@ -1,0 +1,159 @@
+scope: Bright organization, roles, project access and administrative audit.
+caveats:
+- Organization, personal and project API keys have different scope boundaries. An administrative inventory says nothing
+  about application testing or assessment outcomes.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside approved Bright project scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Authentication and assigned scopes
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Project authorization
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Project and actor-class reconciliation
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Governance evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Project inventory or administrative action
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: An account gains unintended project access
+    impact: Projects or settings become visible outside the intended team.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Unreviewed changes disappear into an incomplete inventory
+    impact: Owners may overlook unexpected projects or administrative activity.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The organization can require 2FA after administrative users have enrolled.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://docs.brightsec.com/docs/manage-your-organization
+      configuration: Record the organization-wide requirement separately from enrollment and SAML settings. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare aggregate sign-in outcomes and permitted exception routes independently.
+      trigger: After identity changes and monthly.
+      failure: The organization policy differs from its required state.
+      unknown: Unverified organization scope or missing sign-in evidence leaves effective coverage unresolved. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-bright-security-1-1-organization-2fa
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Scopes determine allowed operations; available scopes depend on key type or role.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.brightsec.com/docs/manage-access-scopes
+      configuration: Compare the scope names for one approved key class or custom role, excluding key material. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile separate group memberships, ownership and any other active grants.
+      trigger: On grant changes and monthly.
+      failure: The scope set differs from approved permissions.
+      unknown: An unknown principal class or incomplete scope list prevents reconciliation. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-bright-security-1-2-key-scopes
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The project inventory returns projects visible to the selected principal.
+    d3fend: []
+    monitoring:
+      source: https://docs.brightsec.com/docs/integrating-with-the-bright-api
+      configuration: Compare a complete paginated inventory with approved project aliases for that identity. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Determine whether omitted projects are unauthorized, missing or outside reader visibility using
+        an independent owner register.
+      trigger: After project or team changes and weekly.
+      failure: Visible projects differ from the approved portfolio.
+      unknown: Partial pagination or an unknown caller boundary gives no complete inventory. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-bright-security-2-1-visible-projects
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: The audit log distinguishes users and organization or project API-key actors.
+    d3fend: []
+    monitoring:
+      source: https://docs.brightsec.com/docs/managing-audit-log
+      configuration: Select an action and actor class within the organization and retain a count for a known interval.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile with a separate approved change count; omit user, IP and object values.
+      trigger: Daily and after privileged changes.
+      failure: Complete count differs from independent expectations.
+      unknown: Missing actor filters, retention or completeness leaves the interval unresolved. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-bright-security-2-2-audit-window-count
+guide_gaps:
+- Bright documents organization restrictions on authorized hosts. The guide has no numbered control for administration
+  of that boundary. https://docs.brightsec.com/docs/manage-your-organization

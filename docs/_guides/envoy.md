@@ -6,9 +6,9 @@ slug: "envoy"
 tier: "1"
 category: "IT Operations"
 description: "Harden the Envoy workplace tenant supporting Envoy Visitors."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -65,6 +65,10 @@ Global admin, IdP administrator, pilot identities and tested recovery access.
 2. Verify that SAML NameID matches the intended employee directory email. Pilot optional federation before enabling Required.
 3. Identify global admins who retain a password sign-in path. Protect those credentials separately and minimize and review their holders.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="envoy" section="1.1" %}
+
 #### Validation & Testing
 
 Verify employee and location-admin sign-ins use the intended IdP, and separately verify the known approved global-admin recovery path.
@@ -106,6 +110,10 @@ Authorized global admin and approved location/role reviewers.
 1. Open Manage > Roles, review global roles and where local or custom roles can replace them.
 2. Review the Access sensitive fields permission for applicable custom roles and validate the expected walk-up exception.
 3. Review actual admin assignments and remove unnecessary global or multi-site grants.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="envoy" section="1.2" %}
 
 #### Validation & Testing
 
@@ -150,6 +158,10 @@ Privacy, legal and data owner approval, documented holds and plan-specific impac
 1. Go to Manage > Location settings > Data and privacy > Visitor data retention policy and review current retention.
 2. Review each intended sign-in flow and eligible fields, including employee registration or Workplace effects under your plan.
 3. If shortening would purge records, stop before confirmation until legal holds, scope and irreversible effect are approved.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="envoy" section="2.1" %}
 
 #### Validation & Testing
 
@@ -230,6 +242,7 @@ Read-only location evidence is sampled from the v1 endpoint using a preissued sc
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

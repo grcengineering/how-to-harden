@@ -6,11 +6,11 @@
 # HTH Guide Excerpt: begin cli-github-actions-oidc
 # Configure JWT auth for GitHub Actions
 vault auth enable -path=github-actions jwt
-
+# Bind the auth mount to the GitHub issuer.
 vault write auth/github-actions/config \
     oidc_discovery_url="https://token.actions.githubusercontent.com" \
     bound_issuer="https://token.actions.githubusercontent.com"
-
+# Restrict the role to the expected repository and ref.
 vault write auth/github-actions/role/deploy \
     role_type="jwt" \
     bound_audiences="https://github.com/your-org" \

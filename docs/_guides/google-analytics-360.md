@@ -6,9 +6,9 @@ slug: "google-analytics-360"
 tier: "2"
 category: "Marketing"
 description: "Harden Analytics 360 GA4 property access, event-data retention and web stream redaction."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -60,6 +60,10 @@ Limit account-level and property-level grants to the minimum needed. A more rest
 2. Review broad groups and unneeded access with the corresponding owner. Before removal, preserve an authorized administrator and verify required integration jobs.
 
 **Automation:** Google publishes [access-binding APIs](https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1alpha/accounts.accessBindings), marked alpha. No role-write pack is shipped; account and property inheritance must be evaluated together.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="google-analytics-360" section="1.1" %}
 
 #### Validation & Testing
 
@@ -135,6 +139,10 @@ Configure email and approved query-parameter redaction where applicable. Prevent
 
 **Automation:** ClickOps for this exact setting. No documented Admin API handle for this redaction switch was verified in the reviewed reference.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="google-analytics-360" section="1.3" %}
+
 #### Validation & Testing
 
 Verify the preview and a nonproduction DebugView or telemetry capture. Independently review Measurement Protocol and Data Import mappings.
@@ -159,4 +167,5 @@ Control mappings are not a certification claim.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Analytics 360 access, retention and redaction baseline | Jai |

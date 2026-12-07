@@ -1,0 +1,240 @@
+scope: HumanLayer desktop, remote hosts, workspace configuration, automation sessions and HumanLayer Cloud integrations.
+  Factory administration is outside this scope.
+caveats:
+- A saved desktop preference governs one installation. Host processes, local overrides, external grants and cloud
+  task recipients have independent boundaries.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Host operator, integration identity or task collaborator
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Host and workspace settings
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Repository workspace
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Approved routing and grants
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: External service and cloud tasks
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Approved daemon host
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Workflow or integration
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: Host access outlasts its intended scope
+    impact: A retained session or unintended workspace setup exposes files available to the host.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings: []
+  t2:
+    title: Automation reaches an unintended resource or recipient
+    impact: A broadly scoped integration or host routing decision expands the audience for task data.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Persistent login and temporary launch credentials have different lifetimes.
+    d3fend: []
+    monitoring:
+      source: https://docs.humanlayer.com/explanation/remote-daemons
+      configuration: The owner reviews the host owner's credential mode and retirement evidence for the daemon supervisor,
+        with no credential files included against the signed-off case scope.
+      functional: Reconcile existing stopped-process and supervisor records separately from logout and historical
+        artifacts.
+      trigger: Review monthly and after host enrollment or deployment changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the host owner's credential
+        mode and retirement evidence for the daemon supervisor, with no credential files included.
+      unknown: Stored state removal alone cannot establish revocation of other credentials or sessions.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Disabling the desktop-managed daemon limits availability on that installation.
+    d3fend: []
+    monitoring:
+      source: https://docs.humanlayer.com/guide/local-daemon
+      configuration: From the Local daemon switch in Advanced host settings for one desktop installation, retain only
+        local_daemon_enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Separately verify the managed process stopped, separately launched hosts and update policies.
+      trigger: Review monthly and after host enrollment or deployment changes.
+      failure: The complete observation differs from the approved local_daemon_enabled for this subject.
+      unknown: An off switch following a failed stop does not establish process state. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-humanlayer-1-2-local-daemon-enabled
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Workspace configuration controls whether setup blocks the first session.
+    d3fend: []
+    monitoring:
+      source: https://docs.humanlayer.com/reference/workspace-config
+      configuration: From the resolved setupBlocksFirstSession boolean for the selected checkout after local and shared
+        workspace precedence, retain only setup_blocks_first_session. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Review copied-file classes, built-in globs and actual workspace provenance independently, omitting
+        file contents.
+      trigger: Review monthly and after host enrollment or deployment changes.
+      failure: The complete observation differs from the approved setup_blocks_first_session for this subject.
+      unknown: A shared configuration alone cannot resolve local overrides or prove copied data was permissible. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-humanlayer-2-1-setup-blocks-first-session
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Automation sessions can run without interactive approval and can remain available for follow-up.
+    d3fend: []
+    monitoring:
+      source: https://docs.humanlayer.com/guide/automation-sessions
+      configuration: From the resolved shutdown-on mode from the reviewed automation job definition including the
+        documented default, omitting all arguments and workflow content, retain only shutdown_on. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile past job completion and session closure independently of the job definition.
+      trigger: Review after each automation or integration change and monthly.
+      failure: The complete observation differs from the approved shutdown_on for this subject.
+      unknown: The definition establishes the intended shutdown behavior only. Effective permissions and actual termination
+        need separate records. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-humanlayer-2-2-shutdown-on
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Codex gateway routing is configured on each host and differs from Claude routing.
+    d3fend: []
+    monitoring:
+      source: https://docs.humanlayer.com/guide/llm-gateways
+      configuration: From the resolved Codex gateway destination on the selected daemon host mapped to an approved
+        alias, omitting authentication material, retain only gateway_alias. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Existing gateway-side metadata and restart evidence are needed to establish actual routing.
+      trigger: Review after each automation or integration change and monthly.
+      failure: The complete observation differs from the approved gateway_alias for this subject.
+      unknown: Inherited environment, unresolved proxy rules or ambiguity about the upstream agent leaves route unknown.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-humanlayer-3-1-gateway-alias
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Selected repositories narrow the GitHub integration's accessible resource set.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.humanlayer.com/guide/github-integration
+      configuration: From the complete selected repository grant for the approved GitHub app installation after reconciliation
+        with HumanLayer, retain only selected_repositories. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review retained Linear and Jira grants at each provider and reconcile disabled workflows separately.
+      trigger: Review after each automation or integration change and monthly.
+      failure: The complete observation differs from the approved selected_repositories for this subject.
+      unknown: All-repository mode, unresolved installation or partial selection cannot establish this scoped grant.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-humanlayer-3-2-selected-repositories
+  '3.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: HumanLayer configures destinations and events for Slack notifications.
+    d3fend: []
+    monitoring:
+      source: https://docs.humanlayer.com/guide/slack-integration
+      configuration: From the complete set of notification channels configured for one connected Slack workspace,
+        with channel identifiers aliased, retain only notification_channels. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Review channel membership, event filters and previously delivered messages' audience using metadata
+        only.
+      trigger: Review after each automation or integration change and monthly.
+      failure: The complete observation differs from the approved notification_channels for this subject.
+      unknown: A channel alias alone does not establish private membership or task authorization. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-humanlayer-3-3-notification-channels
+  '4.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Tasks group sessions and related artifacts with task-level sharing.
+    d3fend: []
+    monitoring:
+      source: https://docs.humanlayer.com/explanation/tasks
+      configuration: The owner reviews the task owner's review of collaborators, task access and synchronized artifact
+        classes without task or artifact content against the signed-off case scope.
+      functional: Reconcile collaborator changes and separately retained copies with the data owner.
+      trigger: Review after each automation or integration change and monthly.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the task owner's review of
+        collaborators, task access and synchronized artifact classes without task or artifact content.
+      unknown: Default audience, retention guarantees and an enforceable organization policy are unverified.
+      status: gap
+guide_gaps:
+- HumanLayer lists separate production and beta outbound service destinations for the daemon itself. The guide reviews
+  model gateway routing but has no control for the daemon's own environment-specific egress. https://docs.humanlayer.com/explanation/remote-daemons

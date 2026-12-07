@@ -1,0 +1,290 @@
+scope: Tableau Cloud site and tenant administration, published workbooks, data connections and event evidence.
+caveats:
+- Separate site permissions, tenant administration and identity-provider policy. Tableau Server trusted tickets are deployment-specific.
+  Tenant events do not establish site log delivery.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside the intended site audience
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Authentication and role assignment
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Administrative site access
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Connection identity and row entitlements
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Underlying data rows
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Project and connected app restrictions
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Published workbook content
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Review and event collection
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Administrative audit history
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Site or tenant sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Published workbook request
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: View or embed request
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Site or tenant activity
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: An account retains excess administrative reach
+    impact: A user can act beyond the site or tenant role approved for them.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A workbook reveals data outside its audience
+    impact: A permitted workbook user can see records beyond their approved data scope.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Published views reach unintended audiences
+    impact: Loose project permissions or embedding scope broaden access to visualizations.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: Material activity escapes review
+    impact: Missing activity records leave access changes and unusual traffic unexplained.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: An approved authentication configuration routes a site member to the intended identity provider.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_users_and_groups.htm
+      configuration: Site admin records the authentication configuration ID for one member and the IdP owner's factor
+        requirement.
+      functional: Match an ordinary historical sign-in to its IdP policy decision and phishing-resistant method.
+      trigger: On authentication changes and weekly.
+      failure: The assigned configuration differs from the approved ID or a known session used an excluded method.
+      unknown: A configured provider alone cannot identify the factor in a session.
+      status: pack
+      technique: monitor-tableau-1-1-user-auth-configuration
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A site role caps the capabilities available through content permissions.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_users_and_groups.htm
+      configuration: Site admin compares one user's siteRole with the approved role for that site.
+      functional: Review effective workbook permissions and a recorded use for that user.
+      trigger: On assignment and weekly.
+      failure: Site role differs or a recorded operation exceeds the approved duties.
+      unknown: Group grants, project rules or the correct site cannot be reconciled.
+      status: pack
+      technique: monitor-tableau-1-2-member-site-role
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Separate review of Cloud Administrator changes limits unnoticed tenant-level authority.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.tableau.com/current/online/en-us/activity_log_tenant_schema.htm
+      configuration: Cloud Administrator records the tenant roster, request and independently approved change.
+      functional: Reconcile the scoped update_user_tenant_role outcome with the affected user and resulting roster.
+      trigger: Each role change and monthly.
+      failure: A known role operation has an unexpected outcome or the roster contains an unapproved admin.
+      unknown: One matching tenant event leaves other assignments and current membership unresolved.
+      status: pack
+      technique: monitor-tableau-1-3-tenant-role-outcome
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An approved data connection identity bounds the grants used by a published workbook.
+    d3fend: []
+    monitoring:
+      source: https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_workbooks_and_views.htm
+      configuration: Data owner records the workbook, connection ID and consistently pseudonymized database user.
+      functional: Reconcile a prior refresh with the database audit actor and actual grants.
+      trigger: After republishing or credential changes and weekly.
+      failure: The configured user differs or the database records excessive access.
+      unknown: The connector omits the username or the database cannot corroborate use.
+      status: pack
+      technique: monitor-tableau-2-1-connection-user
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: User filters or data policies constrain rows according to the effective viewer identity.
+    d3fend: []
+    monitoring:
+      source: https://help.tableau.com/current/server/en-us/rls_options_overview.htm
+      configuration: Data steward records the published policy version, identity rule and subject-to-row entitlement
+        baseline.
+      functional: Compare prior authorized observations for different viewer entitlements with the expected rows without
+        retaining row contents.
+      trigger: After publishing or entitlement changes and monthly.
+      failure: A reviewed result includes rows outside the viewer entitlement.
+      unknown: No approved paired viewer evidence or portable per-view effective-row export was established.
+      status: gap
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Locked project permissions restrict owner overrides for published content.
+    d3fend: []
+    monitoring:
+      source: https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_projects.htm
+      configuration: Project leader captures one project's contentPermissions and its approved project hierarchy.
+      functional: Review effective download rights, inherited capabilities and extract protection for a published workbook.
+      trigger: After project or workbook moves and monthly.
+      failure: Project permission mode differs or a workbook permits an unapproved download.
+      unknown: Lock mode alone cannot establish inherited grants or encryption.
+      status: pack
+      technique: monitor-tableau-3-1-project-lock
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Connected app embedding restrictions narrow eligible origins.
+    d3fend: []
+    monitoring:
+      source: https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_connected_app.htm
+      configuration: App owner records the connected application ID, unrestrictedEmbedding value and separately approved
+        domain safelist.
+      functional: Reconcile historical embedded sessions to permitted origins and project scope.
+      trigger: After app changes and weekly.
+      failure: Unrestricted mode differs from approval or a session originated outside the list.
+      unknown: Flag alone does not establish actual allowed domains or Server trusted-ticket behavior.
+      status: pack
+      technique: monitor-tableau-3-2-embedding-scope
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Site Status administrative views make traffic available to a site administrator for review.
+    d3fend: []
+    monitoring:
+      source: https://help.tableau.com/current/online/en-us/to_adminview_section.htm
+      configuration: Site admin records selected built-in views, time range and review owner.
+      functional: Correlate a known view interaction with site traffic and a dated reviewer disposition.
+      trigger: Weekly and after a traffic anomaly.
+      failure: Known in-window use remains missing after documented refresh, or the review was missed.
+      unknown: Admin Views are embedded dashboards. A generic view counter cannot establish a scoped review.
+      status: gap
+  '4.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Collecting scoped activity records preserves evidence for incident review.
+    d3fend: []
+    monitoring:
+      source: https://help.tableau.com/current/online/en-us/activity_log_tenant_schema.htm
+      configuration: 'Cloud admin records entitled site log delivery and tenant-event collection separately with destination
+        and retention owner. Vendor configuration reference: https://help.tableau.com/current/online/en-us/activity_log_overview.htm'
+      functional: Reconcile a known tenant event and separately match a site event to the retained destination.
+      trigger: Daily and on collection changes.
+      failure: A known event differs from the administrative record or is missing after verified delivery latency.
+      unknown: One tenant event cannot establish completeness, site delivery, or downstream retention.
+      status: pack
+      technique: monitor-tableau-4-2-tenant-event-type
+guide_gaps:
+- Tenant events separately cover unified access token revocation. The guide has no dedicated numbered revocation control.
+  https://help.tableau.com/current/online/en-us/activity_log_tenant_schema.htm

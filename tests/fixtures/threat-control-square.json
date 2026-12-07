@@ -1,0 +1,271 @@
+{
+  "monitor-square-1-1-business-sso": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Enterprise OIDC / verified-domain business",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "SSO enabled": true
+          }
+        ]
+      },
+      "artifact": "Enterprise OIDC / verified-domain business",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "SSO enabled"
+    ],
+    "fail": false
+  },
+  "monitor-square-1-2-team-two-step": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Team two-step verification / selected business",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "team requirement enabled": true
+          }
+        ]
+      },
+      "artifact": "Team two-step verification / selected business",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "team requirement enabled"
+    ],
+    "fail": false
+  },
+  "monitor-square-2-1-shared-pos-access": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Custom permission set / access points",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Shared points of sale": false,
+            "set alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Custom permission set / access points",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Shared points of sale"
+    ],
+    "fail": true
+  },
+  "monitor-square-2-2-assigned-locations": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "location-a"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "TeamMember.assigned_locations / complete explicit assignment",
+      "parent": "parent-example",
+      "qualifiers": {
+        "assignment_type": "EXPLICIT_LOCATIONS"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "assignment_type": "EXPLICIT_LOCATIONS",
+            "location_ids": [
+              "location-a"
+            ],
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "TeamMember.assigned_locations / complete explicit assignment",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "location_ids"
+    ],
+    "fail": [
+      "location-b"
+    ]
+  },
+  "monitor-square-2-3-full-access": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Permission set / selected business",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Full access": false,
+            "permission set alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Permission set / selected business",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Full access"
+    ],
+    "fail": true
+  },
+  "monitor-square-3-1-device-location": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "location-a",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Device management / selected device",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "location": "location-a",
+            "device alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Device management / selected device",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "location"
+    ],
+    "fail": "location-b"
+  },
+  "monitor-square-3-2-oauth-scopes": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "MERCHANT_PROFILE_READ"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "OAuth token status / scoped merchant",
+      "parent": "parent-example",
+      "qualifiers": {
+        "client_id": "app-example"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "client_id": "app-example",
+            "scopes": [
+              "MERCHANT_PROFILE_READ"
+            ],
+            "merchant_id": "object-example"
+          }
+        ]
+      },
+      "artifact": "OAuth token status / scoped merchant",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "scopes"
+    ],
+    "fail": [
+      "MERCHANT_PROFILE_READ",
+      "PAYMENTS_READ"
+    ]
+  }
+}

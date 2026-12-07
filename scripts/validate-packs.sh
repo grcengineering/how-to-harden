@@ -42,7 +42,8 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # else still prints, so the debt stays visible instead of silently growing.
 #
 # Implemented as a self re-exec so the 17 checks below need no filtering logic.
-if [ "${1:-}" = "--touched" ]; then
+if [ "${1:-}" = "--touched" ] || [ "${1:-}" = "--staged" ]; then
+  mode=$1
   base=""
   for ref in "${GITHUB_BASE_REF:+origin/$GITHUB_BASE_REF}" origin/main main; do
     [ -n "$ref" ] || continue
@@ -55,29 +56,43 @@ if [ "${1:-}" = "--touched" ]; then
     echo "▸ --touched: no merge base found (shallow clone?) — falling back to full corpus"
     exec bash "$0" --all
   fi
-  touched="$(git -C "${REPO_ROOT}" diff --name-only "$base"...HEAD -- packs docs/_guides docs/_data/packs || true)"
+  diff_args=("$base...HEAD")
+  if [ "$mode" = "--staged" ]; then
+    # Pre-publication check. The corpus scanner reads the working tree.
+    untracked="$(git -C "$REPO_ROOT" ls-files --others --exclude-standard)" || exit 2
+    if ! git -C "$REPO_ROOT" diff --quiet || [ -n "$untracked" ]; then
+      echo "❌ CANNOT RUN: staged verification needs an exact checkout of the index"
+      exit 2
+    fi
+    diff_args=(--cached "$base")
+  fi
+  touched="$(git -C "$REPO_ROOT" diff --name-only "${diff_args[@]}" -- packs docs/_guides docs/_data/packs)" || exit 2
   if [ -z "$touched" ]; then
     echo "▸ --touched: this branch changes no packs or guides — nothing to gate."
     exit 0
   fi
-  echo "▸ --touched: gating on $(echo "$touched" | wc -l | tr -d ' ') changed file(s)"
+  echo "▸ $mode: gating on $(echo "$touched" | wc -l | tr -d ' ') changed file(s)"
   echo ""
+  # A large PR's paths or report can exceed Linux's single-variable exec limit.
+  evidence_dir="$(mktemp -d)" || exit 2
+  trap 'rm -rf "$evidence_dir"' EXIT
+  printf '%s\n' "$touched" > "$evidence_dir/touched"
   set +e
-  report="$(bash "$0" --all 2>&1)"          # bash "$0": the file need not be +x
+  bash "$0" --all > "$evidence_dir/report" 2>&1
   raw_exit=$?
   set -e
-  echo "$report"
-  if [ $raw_exit -eq 2 ]; then exit 2; fi   # a check could not run — never mask that
+  cat "$evidence_dir/report"
+  if [ $raw_exit -gt 1 ]; then exit 2; fi   # a check could not run — never mask that
   # Fail CLOSED on a malformed inner run. Without this, an inner failure that
   # produced no output would yield an empty finding list and a green verdict —
   # the filter would report "no failures in your files" having seen no report at
   # all. A gate that passes when it cannot see is worse than no gate.
-  if ! echo "$report" | grep -q "═══════"; then
+  if ! grep -q "═══════" "$evidence_dir/report"; then
     echo "❌ CANNOT RUN: inner --all run produced no recognisable report (exit ${raw_exit})"
     exit 2
   fi
   echo ""
-  echo "═══ --touched verdict ═══"
+  echo "═══ $mode verdict ═══"
   # Split touched guides into body-changed vs frontmatter-only: only the former
   # inherits its vendor's pack findings (see the note in the filter below).
   # Strip frontmatter AND the trailing "## Changelog" section before comparing.
@@ -104,13 +119,16 @@ if [ "${1:-}" = "--touched" ]; then
     fi
   done
 
-  TOUCHED="$touched" BODY_CHANGED="$body_changed" REPORT="$report" python3 << 'PYEOF' || exit 1
+  printf '%s' "$body_changed" > "$evidence_dir/guides"
+  EVIDENCE_DIR="$evidence_dir" python3 << 'PYEOF' || exit 1
 import os, re, sys
+from pathlib import Path
 
-touched = [p for p in os.environ["TOUCHED"].splitlines() if p.strip()]
+evidence = Path(os.environ["EVIDENCE_DIR"])
+touched = [p for p in (evidence / "touched").read_text().splitlines() if p.strip()]
 # Guides whose content (not just YAML frontmatter) changed on this branch.
 BODY_CHANGED_GUIDES = set(
-    p for p in os.environ.get("BODY_CHANGED", "").splitlines() if p.strip()
+    p for p in (evidence / "guides").read_text().splitlines() if p.strip()
 )
 # A finding is "yours" when it names a file you changed, or that file's vendor
 # directory. Findings are printed either inline on the FAIL line or as indented
@@ -151,7 +169,7 @@ def matches_key(line, key):
     return key in line
 
 mine, in_fail = [], None
-for line in os.environ["REPORT"].splitlines():
+for line in (evidence / "report").read_text().splitlines():
     m = re.match(r'\s*FAIL: (.*)', line)
     if m:
         in_fail = m.group(1)
@@ -226,6 +244,7 @@ TYPE_EXT = {
     "api":       {".sh"},
     "cli":       {".sh", ".yml"},
     "sdk":       {".py", ".ps1", ".js", ".go", ".groovy", ".rb"},
+    "monitoring": {".py"},
     "db":        {".sql", ".kql", ".dax"},
     "siem":      {".spl", ".kql"},
     "sigma":     {".yml"},
@@ -300,7 +319,7 @@ def normalize(sec):
 def detect_type(relpath):
     parts = relpath.split(os.sep)
     if "sigma" in parts:   return "sigma"
-    for t in ("terraform", "api", "cli", "sdk", "db", "config", "siem", "controls", "scripts"):
+    for t in ("terraform", "api", "cli", "sdk", "db", "config", "siem", "monitoring", "controls", "scripts"):
         if t in parts:     return t
     return "other"
 

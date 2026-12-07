@@ -1,0 +1,114 @@
+{
+  "monitor-pipedrive-1-1-sso-enforced": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Security Center / company SSO enforcement state",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "enforced": true
+          }
+        ]
+      },
+      "artifact": "Security Center / company SSO enforcement state",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "enforced"
+    ],
+    "fail": false
+  },
+  "monitor-pipedrive-1-2-personal-token-permission": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Global regular permission set / Tools and setup",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Access their own API token": false
+          }
+        ]
+      },
+      "artifact": "Global regular permission set / Tools and setup",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Access their own API token"
+    ],
+    "fail": true
+  },
+  "monitor-pipedrive-1-3-company-and-principal": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "company-approved",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Users me / successful selected integration identity",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "principal_alias": "principal-approved"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "company_id": "company-approved",
+            "id": "principal-approved"
+          }
+        ],
+        "success": true
+      },
+      "artifact": "Users me / successful selected integration identity",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "company_id"
+    ],
+    "fail": "company-other"
+  }
+}

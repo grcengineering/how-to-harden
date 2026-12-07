@@ -1,0 +1,410 @@
+scope: Mimecast Email Security Cloud Gateway, Targeted Threat Protection, administrator access and Event Push.
+caveats:
+- Policy definitions require a matching active policy, order, scope and licensed service. Admin IP restrictions apply
+  to the console; OAuth API access has a separate boundary.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Sender or administrator outside the approved trust boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: MX, authentication and secure delivery
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Trusted gateway traffic
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Targeted Threat Protection policy
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Recipient protection
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Role, authentication profile and network boundary
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Gateway administration
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Event Push and analyst review
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Security oversight
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Mail route
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Message classification
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Administrative identity
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Security event
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: Mail follows an unintended route or trust decision
+    impact: The intended gateway or transport policy misses part of the domain.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings: []
+  t2:
+    title: A covered threat class receives a weaker decision
+    impact: URL, attachment, internal or impersonation protections omit a class of recipients.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: An unintended administrator retains access
+    impact: Protection policy can change outside approved duties.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings:
+    - T1078.004
+  t4:
+    title: A policy exception escapes review
+    impact: A missing event or unreviewed exception delays response.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: MX publication points a domain at the assigned inbound gateway.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000376433811-Connect-Process-Steps
+      configuration: 'DNS owner compares the entire captured exchange set and preferences to the assigned region. Offline
+        input: DNS custodian / all distinct MX exchange hostnames for one owner. Normalize each DNS exchange to lowercase
+        without its final dot; omit unrelated record types.'
+      functional: Review historical aggregate ingress counts and exceptions for every intended route.
+      trigger: Weekly and after DNS, routing or TLS changes.
+      failure: A published exchange is outside the approved gateway set.
+      unknown: The host set alone omits preference, propagation and routes that bypass MX. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-mimecast-1-1-mx-exchanges
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: DNS authentication definitions govern the handling of inbound SPF, DKIM and DMARC results.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000340541587-Policies-Configuring-DNS-Authentication-Definition
+      configuration: Gateway owner reviews the definition, matching policy, result actions and domain alignment.
+      functional: Compare historical aggregate authentication dispositions to the active definition.
+      trigger: Weekly and after DNS, routing or TLS changes.
+      failure: A failing result is accepted outside an approved exception.
+      unknown: Published DNS records alone do not establish Mimecast policy or receiver actions.
+      status: gap
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Secure Delivery definitions distinguish opportunistic from required transport protection.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000434595091-Policies-Secure-Delivery-Configuration
+      configuration: Mail owner checks the matched destination policy, TLS mode and certificate requirements.
+      functional: Review retained transport outcome metadata for the intended route.
+      trigger: Weekly and after DNS, routing or TLS changes.
+      failure: A route requiring encryption allowed a weaker transport or certificate policy.
+      unknown: An assigned TLS definition without a matching transaction leaves negotiation unknown.
+      status: gap
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: URL Protect definitions choose inspection and handling for links.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000589915155-Targeted-Threat-Protection-URL-Protect-Configuring-URL-Protect-Definitions
+      configuration: Security owner checks the licensed definition, linked policy, exclusions and action.
+      functional: Review aggregate prior URL-protection decisions and the matching policy version.
+      trigger: Weekly and after rule, group or license changes.
+      failure: An in-scope link class bypasses the approved handling.
+      unknown: Definition presence cannot establish policy precedence or coverage of every link.
+      status: gap
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Attachment Protect definitions choose handling for eligible attachments.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000700758675-Targeted-Threat-Protection-Attachment-Protect-Definitions
+      configuration: Gateway owner reviews sandbox or transcribe settings, policy assignments and exceptions.
+      functional: Review an existing aggregate attachment disposition for the affected class.
+      trigger: Weekly and after rule, group or license changes.
+      failure: The matched disposition is weaker than its approval.
+      unknown: No per-class telemetry means actual attachment coverage is unresolved.
+      status: gap
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Internal Email Protect extends protection to supported internal mail flows.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000728653843-Targeted-Threat-Protection-Overview
+      configuration: Messaging owner checks entitlement, integration health and internal route coverage.
+      functional: Review retained internal-flow detection counts and disposition for the approved interval.
+      trigger: Weekly and after rule, group or license changes.
+      failure: A documented internal route is unprotected or its integration stopped reporting.
+      unknown: External gateway traffic alone cannot demonstrate internal coverage.
+      status: gap
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An Impersonation Protect definition determines what indicators and actions apply.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000716013203-Impersonation-Protect-Impersonation-Protection-Definitions
+      configuration: Policy owner reviews indicator thresholds, selected action and active policy scope.
+      functional: Review historical aggregate impersonation dispositions under that definition.
+      trigger: Weekly and after rule, group or license changes.
+      failure: A required impersonation rule is absent or assigned a weaker action.
+      unknown: Threshold settings alone do not establish detection accuracy.
+      status: gap
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Impersonation protection can be scoped to selected names and groups.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000716013203-Impersonation-Protect-Impersonation-Protection-Definitions
+      configuration: Directory owner reconciles the protected group aliases, assignment and exceptions.
+      functional: Review a dated group change and corresponding protection policy scope.
+      trigger: Weekly and after rule, group or license changes.
+      failure: An approved high-value identity is outside the protected group.
+      unknown: An identity list alone gives no evidence of policy action.
+      status: gap
+  '3.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Advanced BEC separates monitoring from enforcement.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000463827091-Advanced-BEC-Protection
+      configuration: 'Gateway owner reviews enablement, Monitor Mode and sensitivity for the licensed deployment. Offline
+        input: Advanced BEC / Monitor Mode toggle (custodian transcription).'
+      functional: Review an existing ABEC disposition relative to the configured operating mode.
+      trigger: Weekly and after rule, group or license changes.
+      failure: Monitor Mode remains on where enforcement was approved.
+      unknown: Disabling Monitor Mode does not establish enablement or detection efficacy. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-mimecast-3-3-bec-monitor-mode
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Administration roles distinguish protected and security permissions.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000745394963
+      configuration: Security owner reviews named roles, permission classes and assigned administrative duties.
+      functional: Reconcile a prior policy change to approved role authority.
+      trigger: Weekly and after identity, role or network changes.
+      failure: A principal holds unapproved protected or security permissions.
+      unknown: Counting administrators cannot show effective role permissions.
+      status: gap
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Two-step authentication requires both an authentication profile and an applicable binding.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000822265619
+      configuration: Identity owner checks profile factor requirements and Application Settings precedence.
+      functional: Review historical factor outcome for an administrator in that binding.
+      trigger: Weekly and after identity, role or network changes.
+      failure: A covered admin sign-in proceeded without an approved factor or exception.
+      unknown: A profile without binding or sign-in evidence leaves enforcement uncertain.
+      status: gap
+  '4.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Directory synchronization maintains eligible users and groups.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000349489171-Directory-Synchronization-Overview
+      configuration: Directory owner checks active integrations and authorized removals for the correct directory.
+      functional: Match a prior leaver event to its later Mimecast access disposition.
+      trigger: Weekly and after identity, role or network changes.
+      failure: A departed identity retained access beyond its retirement deadline.
+      unknown: A successful sync may omit destructive actions when another integration is disabled.
+      status: gap
+  '4.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Admin IP lists restrict console access and exclude the public API boundary.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000359768083-Account-Settings
+      configuration: 'Network owner reviews approved console egress ranges, exceptions and expiry. Offline input: Account
+        Settings / complete Admin IP Ranges for this account.'
+      functional: Review prior console access decisions against the approved origin class.
+      trigger: Weekly and after identity, role or network changes.
+      failure: A console authorization occurred outside approved ranges without exception.
+      unknown: No console observation establishes OAuth API origin enforcement. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-mimecast-4-4-console-origin-ranges
+  '4.5':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A backup administrator supports recovery from loss of primary access.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/48467143796499-Roles-Backup-Administrator-Account
+      configuration: Identity owner reconciles independent backup holders, highest-role assignment and factor coverage.
+      functional: Review a prior approved recovery or access review record without exercising the account.
+      trigger: Weekly and after identity, role or network changes.
+      failure: The only available backup lacks the required role or protected authentication.
+      unknown: Inventory cannot establish present recoverability or credential custody.
+      status: gap
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Audit events and Event Push provide separate source and receiver observations.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/46464059376147-API-Integrations-Event-Push-Integration-Nov-2025
+      configuration: Logging owner reviews enabled event classes, destination and delivery health.
+      functional: Compare a known event class and window at source and receiver with counts only.
+      trigger: Daily for telemetry and quarterly for policy review; also after receiver changes.
+      failure: An expected event class or known delivery window is absent at the receiver.
+      unknown: A configured subscription alone cannot demonstrate delivery.
+      status: gap
+  '5.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Gateway policy definitions and precedence provide the inventory for periodic review.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000376923795-Policies-Gateway-Policies-Overview
+      configuration: Policy owner records the quarter, covered policies and owners of expiring exceptions.
+      functional: Reconcile the review record with subsequent closure of a selected exception.
+      trigger: Daily for telemetry and quarterly for policy review; also after receiver changes.
+      failure: A policy exception expires without review or disposition.
+      unknown: A policy listing does not establish quarterly review completion.
+      status: gap
+  '5.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: The Analysis and Response dashboard groups security observations for investigation.
+    d3fend: []
+    monitoring:
+      source: https://mimecastsupport.zendesk.com/hc/en-us/articles/40587731449747-Analysis-Response-Dashboard
+      configuration: SOC owner reviews licensed dashboard scope and assigned review interval.
+      functional: Match an existing dashboard finding to a dated analyst disposition.
+      trigger: Daily for telemetry and quarterly for policy review; also after receiver changes.
+      failure: A known escalatable finding missed the review deadline.
+      unknown: No dashboard activity cannot differentiate a quiet period from missing telemetry.
+      status: gap
+guide_gaps:
+- Continuity event activation and termination are documented separately and have no numbered control here. https://mimecastsupport.zendesk.com/hc/en-us/articles/34000495517203-Continuity-Continuity-Events

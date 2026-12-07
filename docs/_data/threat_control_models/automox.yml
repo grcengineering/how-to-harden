@@ -1,0 +1,168 @@
+scope: Automox account and global role administration, organization API keys, custom Worklet policy assignment and
+  organization activity extracts. Windows signing evidence has its own device and enrollment boundary.
+caveats:
+- An account administrator and a full administrator have distinct authorities. Organization key scope and the issuing
+  user's privileges must both be reviewed. A Worklet inventory cannot establish which devices installed signing certificates.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Operator or API identity outside its assigned organization
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Account roles and organization assignments
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Managed organization resources
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Change review and activity evidence
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Managed device groups
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Console user or integration key
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Worklet policy assignment
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: A privileged identity crosses the intended organization boundary
+    impact: A cloud account or its integration identity can retain access beyond its approved duties.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An unapproved policy assignment goes undetected
+    impact: Deployment of an unapproved policy can affect devices outside the reviewed change scope.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Comparing the rosters separately reveals unapproved cross-organization or account management grants.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.automox.com/product/Product_Documentation/Global_Access_Management/Roles_and_Permissions.htm
+      configuration: From the complete separate Full Administrator and Account Administrator assignments in Manage
+        Orgs and Users, aliased by person, retain only full_administrators, account_administrators. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review custom roles, Worklets permissions and inherited organization authority for the same people.
+      trigger: Review at administrator, organization or integration-owner changes and weekly.
+      failure: The complete observation differs from the approved full_administrators, account_administrators for
+        this subject.
+      unknown: A single global-role list or unresolved account identity is unknown. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-automox-1-1-full-administrators-account-administrators
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: An organization key limits the organization scope of this integration.
+    d3fend: []
+    monitoring:
+      source: https://docs.automox.com/product/Product_Documentation/Settings/Managing_Keys.htm
+      configuration: From the reviewed integration key's placement in the Organization API Keys or Global API Keys
+        inventory, bound to its owning account, retain only key_scope. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Review the issuer's privileges, expiration, dependency inventory and retained usage separately.
+      trigger: Review at administrator, organization or integration-owner changes and weekly.
+      failure: The complete observation differs from the approved key_scope for this subject.
+      unknown: Agent enrollment keys and labels alone cannot establish API key scope. Key material is excluded. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-automox-1-2-key-scope
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Comparing target groups can reveal an unapproved change to deployment scope.
+    d3fend: []
+    monitoring:
+      source: https://help.automox.com/hc/en-us/articles/31578714760724-How-to-Create-a-Worklet-through-API
+      configuration: From one approved custom Worklet policy's server_groups from the policy inventory, projected
+        to case-local group aliases, retain only assigned_groups. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review other targeting filters, the approved revision, Windows signing prerequisites and existing
+        device certificate status separately.
+      trigger: Review each deployment change and daily for activity evidence.
+      failure: The complete observation differs from the approved assigned_groups for this subject.
+      unknown: The group list alone cannot establish effective fleet membership, execution or signing. No script content
+        is accepted. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-automox-2-1-assigned-groups
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Reconciling known operations can expose missing evidence or unexpected activity for that scope.
+    d3fend: []
+    monitoring:
+      source: https://help.automox.com/hc/en-us/articles/40735766296340-Auditing-Console-and-API-Activity
+      configuration: From the completed organization API Activity Data Extract projected to the count of independently
+        approved actor and policy events in one closed interval, retain only count. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Review how the actor was attributed and how human and automated activity are distinguished.
+      trigger: Review each deployment change and daily for activity evidence.
+      failure: The complete observation differs from the approved count for this subject.
+      unknown: Unresolved IDs, a partial extract or an unknown independent expectation yield UNKNOWN. A complete empty
+        extract fails against known activity. The daily Audit Events API is separate. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-automox-2-2-audit-window-count
+guide_gaps:
+- Console authentication policy, including two-factor authentication, lacks a dedicated numbered control in this guide.
+  https://docs.automox.com/product/Product_Documentation/Settings/Security.htm

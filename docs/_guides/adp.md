@@ -6,9 +6,9 @@ slug: "adp"
 tier: "3"
 category: "HR/Finance"
 description: "Payroll platform security for federated SSO, security roles, registration codes, third-party delegations, and security reporting"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -134,6 +134,10 @@ ADP's Security Management Service defines a fixed hierarchy of security roles ra
 - Require dual approval for large payrolls
 - Keep the security-administration tier (Security Master / Security Administrator) separate from the people who run payroll, so no single person can both grant themselves access and move money
 
+#### Code Implementation
+
+{% include pack-code.html vendor="adp" section="1.2" %}
+
 #### Validation & Testing
 - Pull the current role assignments from **People → User Security Roles** and confirm the Security Master / Security Administrator list matches your documented privileged-user register
 - Confirm no ordinary payroll or HR practitioner holds either of the top two roles
@@ -217,6 +221,10 @@ Confirm and document ADP's account lockout, inactivity-suspension, deletion, and
 **Step 3: Close the Gap at the Identity Provider**
 1. Where the documented ADP password rules are weaker than your corporate standard, enforce the stronger standard at the identity provider ([1.1](#11-enforce-mfa-at-the-identity-provider-via-federated-sso))
 2. Monitor administrator password resets as privileged activity
+
+#### Code Implementation
+
+{% include pack-code.html vendor="adp" section="1.4" %}
 
 #### Validation & Testing
 - Confirm your dormant-account review interval is shorter than the applicable suspension window
@@ -332,6 +340,10 @@ Run ADP's built-in security reports on a schedule, export them promptly, and ret
 1. Diff each run against the previous one and investigate new or removed privileged users, new delegations ([2.1](#21-govern-third-party-delegated-access)), and unexpected registration activity ([1.3](#13-require-personal-registration-codes-and-identity-verification))
 2. Assign a named reviewer — an unread report is not a control
 
+#### Code Implementation
+
+{% include pack-code.html vendor="adp" section="4.1" %}
+
 #### Validation & Testing
 - Confirm the most recent export is newer than the retention window
 - Confirm a named owner signs off each review cycle
@@ -379,6 +391,7 @@ Run ADP's built-in security reports on a schedule, export them promptly, and ret
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 1.4, 4.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass and expansion against ADP's administrator documentation on support.adp.com. Corrected 1.1: the "Require MFA for all users" toggle this guide previously instructed administrators to enable does not appear in ADP's administrator documentation — MFA is enforced at the identity provider through federated SSO, and the console is the ADP Security Management Service at netsecure.adp.com. Replaced invented console paths throughout with the documented ones (People → Manage Users, People → Personal Registration Codes, People → User Security Roles, Setup → Profile, Setup → Delegations, Reports → Run & View Reports). Replaced 1.2's invented role table with ADP's six-role security model and identified the two roles that can create administrators, reset passwords, and add third-party delegates. Added 1.3 (personal registration codes and identity verification) and 1.4 (lockout, suspension, deletion, and password defaults). Rewrote 2.1 around Delegations and Delegated Service Profiles, replacing an OAuth-scope framing that does not match ADP, and tied it to the 2024 BSH partner compromise. Rewrote 4.1: ADP's audit surface here is scheduled security reporting with limited report retention, not a SIEM event stream — the prior "forward logs to your SIEM" instruction had no basis in ADP's documentation. Purged the adp.com marketing security links from Appendix B in favour of the fetch-verified support.adp.com administrator PDFs. Tier 2 bodies (CIS, DISA STIG, CISA SCuBA) confirmed to publish no ADP baseline; Tier 3/4 research not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial ADP hardening guide | Claude Code (Opus 4.5) |

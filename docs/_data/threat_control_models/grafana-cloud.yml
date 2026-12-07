@@ -1,0 +1,94 @@
+scope: "Grafana Cloud portal authentication, Cloud Access Policies and service accounts in a particular stack."
+caveats:
+  - "Portal roles, regional Cloud Access Policies and stack roles have distinct scopes. Social-only portal accounts need upstream MFA evidence."
+  - "For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable."
+zones: ["Caller","Identity and policy","Cloud resources"]
+nodes:
+  actor: {label: "Outside approval", kind: actor, zone: "Caller"}
+  portal: {label: "Portal sign-in", kind: entry, zone: "Identity and policy"}
+  policy: {label: "Cloud access policy", kind: boundary, zone: "Identity and policy"}
+  workload: {label: "Stack service account", kind: identity, zone: "Identity and policy"}
+  org: {label: "Portal administration", kind: asset, zone: "Cloud resources"}
+  stack: {label: "Stack resources", kind: asset, zone: "Cloud resources"}
+edges:
+  actor-portal: ["actor","portal"]
+  portal-org: ["portal","org"]
+  actor-policy: ["actor","policy"]
+  policy-stack: ["policy","stack"]
+  actor-workload: ["actor","workload"]
+  workload-stack: ["workload","stack"]
+threats:
+  t1:
+    title: "Unprotected organization administration"
+    impact: "An improperly protected portal identity can administer Grafana Cloud organization resources."
+    target: "org"
+    path: ["actor-portal","portal-org"]
+    mappings: ["T1078.004"]
+  t2:
+    title: "Excess telemetry access"
+    impact: "A token assigned a broad realm or scope can access telemetry outside the approved stack or task."
+    target: "stack"
+    path: ["actor-policy","policy-stack"]
+    mappings: ["T1550.001"]
+  t3:
+    title: "Overprivileged stack automation"
+    impact: "A stack service account with a wider role than its task can affect other Grafana resources."
+    target: "stack"
+    path: ["actor-workload","workload-stack"]
+    mappings: ["T1078.004"]
+controls:
+  '1.1':
+    at: [portal]
+    coverage: {t1: limits}
+    basis: "Portal MFA limits password-only portal sign-in for covered accounts."
+    d3fend: ["D3-MFA"]
+    monitoring:
+      source: https://grafana.com/docs/grafana-cloud/platform/security-and-account-management/security-and-access/authentication-and-permissions/mfa/
+      configuration: "The Grafana Cloud administrator records the portal MFA requirement and inventories accounts whose upstream sign-in handles authentication."
+      functional: "Match a prior portal sign-in to its native or upstream MFA outcome."
+      trigger: "On sign-in method or organization policy changes."
+      failure: "A covered portal account has an unapproved single-factor route."
+      unknown: "Portal enforcement does not establish MFA for passwordless social-only accounts."
+      status: gap
+  '1.2':
+    at: [policy]
+    coverage: {t2: limits}
+    basis: "The Cloud Access Policy realm and scopes bound where a token works and which operations it can authorize."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://grafana.com/docs/grafana-cloud/platform/security-and-account-management/security-and-access/authentication-and-permissions/access-policies/create-access-policies/
+      configuration: "The Grafana Cloud administrator compares stack realm, region, task scopes and applicable source restrictions with the approved integration."
+      functional: "Reconcile an existing telemetry workload result with its intended stack and policy assignment."
+      trigger: "On realm, region, token or integration changes."
+      failure: "A policy grants a stack or operation outside the workload approval."
+      unknown: "A token that works for one stack does not establish its maximum scope."
+      status: gap
+  '1.3':
+    at: [workload]
+    coverage: {t3: limits}
+    basis: "Dedicated stack identities allow independent revocation and role assignment. The check covers the approved active viewer's basic role."
+    d3fend: ["D3-UAP"]
+    monitoring:
+      source: https://grafana.com/docs/grafana-cloud/learn-and-build/developer-resources/api-reference/http-api/api-legacy/serviceaccount/
+      configuration: "The Grafana Cloud administrator compares the selected stack origin, orgId, service account ID, role and isDisabled flag with an independently approved active Viewer assignment."
+      functional: "The workload owner reconciles token ownership and a prior task outcome with this account. Review additional RBAC grants separately."
+      trigger: "On workload signup, role change or account retirement."
+      failure: "The expected active Viewer service account is disabled or has a different basic role."
+      unknown: "An unmatched stack or organization, absent fields or stale record prevents comparison. Sharing and additional RBAC grants require independent evidence."
+      status: pack
+      technique: monitor-grafana-cloud-1-3-stack-viewer
+  '1.4':
+    at: [org]
+    coverage: {t1: limits}
+    basis: "Separate portal and stack administrator assignments limit who can manage the organization."
+    d3fend: ["D3-UAP"]
+    monitoring:
+      source: https://grafana.com/docs/grafana-cloud/platform/security-and-account-management/security-and-access/authentication-and-permissions/plan-access-management/
+      configuration: "The Grafana Cloud administrator compares named portal administrators and individual stack administrators against separate approved rosters."
+      functional: "Review a dated administrative action in each plane with its effective role assignment."
+      trigger: "On administrator transfer or stack creation."
+      failure: "An administrative role in either plane lacks approval for that plane."
+      unknown: "A caller's own stack-role summary cannot establish the portal administrator roster."
+      status: gap
+guide_gaps:
+  - "The published controls stop at identity and authority. Telemetry retention and data-source-level exposure need separate assessment."

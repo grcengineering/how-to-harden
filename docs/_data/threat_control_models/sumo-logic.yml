@@ -1,0 +1,173 @@
+scope: Organization SAML recovery, login/API allowlisting and Audit Index assurance.
+caveats:
+- Login/API and dashboard allowlists use independent switches. Audit Index and Audit Event Index have different coverage.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal or reviewer outside the approved organization scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: SAML enforcement and password exceptions
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Organization session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Login and API network policy
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Organization services
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Audit Index coverage
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Evidence review
+    kind: asset
+    zone: Product
+  entry-1:
+    label: User login
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Service request
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Organization change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: A password exception bypasses intended SAML
+    impact: Unapproved exceptions can retain an alternate path to the organization.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Requests reach services outside approved networks
+    impact: An inactive or overly broad service allowlist weakens the intended perimeter.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A known change has no accountable history
+    impact: Missing or incomplete audit history can obscure administrative drift.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SAML can be required with a separately managed password-access allowlist for recovery.
+    d3fend: []
+    monitoring:
+      source: https://www.sumologic.com/help/docs/manage/security/saml/set-up-saml/
+      configuration: Identity owner retains required SAML sign-in setting and reconciles all password exceptions by
+        case alias. Project only the required sign-in option. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review prior recovery evidence and independent coverage of the federated population. The vendor
+        recommends retaining a recovery user.
+      trigger: Monthly and after federation or exception changes.
+      failure: SAML is optional contrary to approval or an unapproved password exception exists.
+      unknown: An unknown exception set or missing recovery evidence prevents a complete assurance verdict. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-sumo-logic-1-1-saml-required
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The Login / API Allowlist switch applies to login and APIs. Dashboard access uses a separate control.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://www.sumologic.com/help/docs/manage/security/create-allowlist-ip-cidr-addresses/
+      configuration: For an IPv4-only case, the owner projects the Login / API switch and complete permitted range
+        list as canonical CIDRs (single addresses as /32). Unrecognized address families or incomplete lists are UNKNOWN.
+        Fixtures use documentation networks. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Review all enabled ranges and independent access-policy assurance for the intended services. Dashboard
+        state cannot substitute for login/API evidence.
+      trigger: Weekly and after allowlist changes.
+      failure: The login/API switch is off or a permitted range is outside approved egress.
+      unknown: Missing CIDRs or unresolved service scope leaves the effective perimeter unknown. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-sumo-logic-1-2-login-api-allowlist
+  '1.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Sumo Logic Auditing must be enabled for the Audit Index. It records at five-minute intervals without backfill.
+    d3fend: []
+    monitoring:
+      source: https://www.sumologic.com/help/docs/manage/security/audit-indexes/audit-index/
+      configuration: Audit owner retains the Auditing enablement, closed window after activation and category. Review
+        the distinct Audit Event Index separately. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Compare a minimized complete aggregate from the settled Audit Index window to independently known
+        in-scope activity. Count agreement does not prove individual attribution.
+      trigger: Weekly and after auditing changes; allow the documented publication interval.
+      failure: The index is disabled or a complete eligible interval differs from its independently expected count.
+      unknown: A pre-enable window, open delivery interval or absent baseline cannot prove an event was missing. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-sumo-logic-1-3-audit-window-count
+guide_gaps:
+- Temporary support-account enablement, custody and access expiry have no numbered control. https://www.sumologic.com/help/docs/manage/security/enable-support-account/

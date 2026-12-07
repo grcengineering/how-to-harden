@@ -1,0 +1,218 @@
+{
+  "monitor-humanlayer-1-2-local-daemon-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Local daemon switch in Advanced host settings for one desktop installation",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "local_daemon_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Local daemon switch in Advanced host settings for one desktop installation",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "local_daemon_enabled": false
+      },
+      "surface": "desktop-managed"
+    },
+    "mismatches": {
+      "local_daemon_enabled": true
+    }
+  },
+  "monitor-humanlayer-2-1-setup-blocks-first-session": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved setupBlocksFirstSession boolean for the selected checkout after local and shared workspace precedence",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "setup_blocks_first_session": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved setupBlocksFirstSession boolean for the selected checkout after local and shared workspace precedence",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "setup_blocks_first_session": true
+      },
+      "local_override_resolved": true,
+      "workspace_enabled": true
+    },
+    "mismatches": {
+      "setup_blocks_first_session": false
+    }
+  },
+  "monitor-humanlayer-2-2-shutdown-on": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved shutdown-on mode from the reviewed automation job definition including the documented default, omitting all arguments and workflow content",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "shutdown_on": "stop"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved shutdown-on mode from the reviewed automation job definition including the documented default, omitting all arguments and workflow content",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "shutdown_on": "stop"
+      },
+      "job_revision_bound": true,
+      "shutdown_option_resolved": true
+    },
+    "mismatches": {
+      "shutdown_on": "inactivity"
+    }
+  },
+  "monitor-humanlayer-3-1-gateway-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved Codex gateway destination on the selected daemon host mapped to an approved alias, omitting authentication material",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "gateway_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The resolved Codex gateway destination on the selected daemon host mapped to an approved alias, omitting authentication material",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "gateway_alias": [
+          "scopeA"
+        ]
+      },
+      "agent": "Codex",
+      "host_environment_resolved": true,
+      "proxy_route_reviewed": true
+    },
+    "mismatches": {
+      "gateway_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-humanlayer-3-2-selected-repositories": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete selected repository grant for the approved GitHub app installation after reconciliation with HumanLayer",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "selected_repositories": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete selected repository grant for the approved GitHub app installation after reconciliation with HumanLayer",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "selected_repositories": [
+          "scopeA"
+        ]
+      },
+      "selection": "selected-repositories",
+      "installation_reconciled": true
+    },
+    "mismatches": {
+      "selected_repositories": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-humanlayer-3-3-notification-channels": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete set of notification channels configured for one connected Slack workspace, with channel identifiers aliased",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "notification_channels": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete set of notification channels configured for one connected Slack workspace, with channel identifiers aliased",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "notification_channels": [
+          "scopeA"
+        ]
+      },
+      "workspace_binding_resolved": true,
+      "all_channels_reviewed": true
+    },
+    "mismatches": {
+      "notification_channels": [
+        "scopeB"
+      ]
+    }
+  }
+}

@@ -6,9 +6,9 @@ slug: "veeva-vault"
 tier: "2"
 category: "Productivity"
 description: "Harden Veeva Vault administrative access and verify scoped control evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -57,6 +57,10 @@ Source: [Veeva Vault documentation](https://platform.veevavault.help/en/lr/1985/
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="veeva-vault" section="1.1" %}
+
 #### Validation & Testing
 
 Test the assigned policy with a synthetic user and verify an approved independent recovery path before broad rollout. Review eSignature identity separately.
@@ -84,6 +88,10 @@ In Admin → Users & Groups, compare Security Profiles and Permission Sets. Keep
 Source: [Veeva Vault documentation](https://platform.veevavault.help/en/lr/23647/) (checked 2026-11-27).
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="veeva-vault" section="1.2" %}
 
 #### Validation & Testing
 
@@ -140,4 +148,5 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

@@ -1,0 +1,51 @@
+{
+  "monitor-clickup-3-1-authorized-workspaces": {
+    "unknown": [
+      {
+        "path": [
+          "authorization_kind"
+        ],
+        "value": "personal"
+      },
+      {
+        "path": [
+          "authorization_ref"
+        ],
+        "value": "other"
+      }
+    ],
+    "approval": {
+      "tenant": "301",
+      "subject": "grantA",
+      "workspaces": [
+        "301"
+      ]
+    },
+    "capture": {
+      "tenant": "301",
+      "source_url": "https://api.clickup.com/api/v2/team",
+      "http_status": 200,
+      "current_for_review": true,
+      "authorization_ref": "grantA",
+      "authorization_kind": "oauth",
+      "response": {
+        "teams": [
+          {
+            "id": "301"
+          }
+        ]
+      }
+    },
+    "at": [
+      "teams"
+    ],
+    "fail": [
+      {
+        "id": "301"
+      },
+      {
+        "id": "302"
+      }
+    ]
+  }
+}

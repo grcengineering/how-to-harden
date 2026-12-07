@@ -1,0 +1,154 @@
+{
+  "monitor-gainsight-px-1-1-saml-exceptions": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Gainsight PX subscription SAML mode and allowlist",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mode": "Saml Only",
+        "exceptions": [
+          "approvedA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Gainsight PX subscription SAML mode and allowlist",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mode": "Saml Only",
+        "exceptions": [
+          "approvedA"
+        ]
+      }
+    },
+    "mismatches": {
+      "mode": "Saml And Password",
+      "exceptions": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-gainsight-px-1-2-production-launchers": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Gainsight PX operator role assignment export for production launch",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "launchers": [
+          "approvedA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Gainsight PX operator role assignment export for production launch",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "launchers": [
+          "approvedA"
+        ]
+      }
+    },
+    "mismatches": {
+      "launchers": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-gainsight-px-2-1-sdk-route-filters": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Gainsight PX deployed browser SDK URL filter configuration",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "filterType": "exclude",
+        "patterns": [
+          "approvedA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Gainsight PX deployed browser SDK URL filter configuration",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "filterType": "exclude",
+        "patterns": [
+          "approvedA"
+        ]
+      }
+    },
+    "mismatches": {
+      "filterType": "mask",
+      "patterns": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-gainsight-px-2-2-tracking-preferences": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Gainsight PX existing synthetic user preference read",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "trackUsage": false,
+        "trackEmailAnalytics": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Gainsight PX existing synthetic user preference read",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "trackUsage": false,
+        "trackEmailAnalytics": false
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "trackUsage": true,
+      "trackEmailAnalytics": true
+    }
+  }
+}

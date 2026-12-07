@@ -1,0 +1,162 @@
+{
+  "monitor-sharefile-1-1-population-mfa": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Account MFA drawer / Required checkbox for employee and client populations",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example",
+      "other_settings": {
+        "client_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "employee_required": true,
+            "client_required": true
+          }
+        ]
+      },
+      "artifact": "Account MFA drawer / Required checkbox for employee and client populations",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "employee_required"
+    ],
+    "fail": false
+  },
+  "monitor-sharefile-1-2-employee-management": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Employee permissions / Manage Employees checkbox",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Manage Employees": false
+          }
+        ]
+      },
+      "artifact": "Employee permissions / Manage Employees checkbox",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Manage Employees"
+    ],
+    "fail": true
+  },
+  "monitor-sharefile-2-1-public-audience-options": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Account share settings / both public access options selectable",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example",
+      "other_settings": {
+        "public_with_name_email_allowed": false
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "public_allowed": false,
+            "public_with_name_email_allowed": false
+          }
+        ]
+      },
+      "artifact": "Account share settings / both public access options selectable",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "public_allowed"
+    ],
+    "fail": true
+  },
+  "monitor-sharefile-2-2-remediation-scenario": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Security Policy / Auto-remediation / Impossible travel",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "enabled": true
+          }
+        ]
+      },
+      "artifact": "Security Policy / Auto-remediation / Impossible travel",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  }
+}

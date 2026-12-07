@@ -9,9 +9,9 @@ product: "Claude Enterprise (claude.ai)"
 tier: "1"
 category: "AI/ML Platform"
 description: "Harden Claude Enterprise Security Center reviews, effective settings, Cowork, Desktop, connectors, plugins, remote access and data governance."
-version: "0.3.2"
+version: "0.3.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-12"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -84,6 +84,8 @@ Verify your domains and enforce SAML 2.0/OIDC single sign-on for the claude.ai o
 
 #### Code Implementation
 
+{% include pack-code.html vendor="claude-enterprise" section="1.1" %}
+
 The effective-settings read in [2.4](#24-assess-effective-settings-against-an-explicit-baseline) can assess an explicit SSO baseline where that row is available; member enumeration alone does not prove SSO or IdP MFA. Identity-provider enforcement and recovery remain separate checks.
 
 #### Validation & Testing
@@ -131,6 +133,8 @@ Provision claude.ai members via SCIM directory sync rather than just-in-time (JI
 **Time to Complete:** ~45 minutes
 
 #### Code Implementation
+
+{% include pack-code.html vendor="claude-enterprise" section="1.2" %}
 
 The effective-settings read in [2.4](#24-assess-effective-settings-against-an-explicit-baseline) exposes documented provisioning mode where available. Reconcile directory sync and offboarding evidence in the IdP; an absent row is not proof SCIM is off.
 
@@ -529,6 +533,8 @@ Enable the Enterprise protection that prevents services on your verified domains
 
 #### Code Implementation
 
+{% include pack-code.html vendor="claude-enterprise" section="3.2" %}
+
 Use [2.4](#24-assess-effective-settings-against-an-explicit-baseline) to read documented effective settings where available. A native write/Domain Guard verification handle was not verified in the inspected interfaces; use the evidenced console procedure and an approved test organization.
 
 #### Validation & Testing
@@ -578,6 +584,8 @@ Treat the Claude in Chrome browser extension as a deliberate enablement decision
 
 #### Code Implementation
 
+{% include pack-code.html vendor="claude-enterprise" section="3.3" %}
+
 Use [2.4](#24-assess-effective-settings-against-an-explicit-baseline) for available Chrome settings. Review actual extension policy and user/site permissions separately; native write enforcement for every site rule was not verified.
 
 #### Validation & Testing
@@ -620,9 +628,9 @@ Review Cowork and unified chat/Cowork as separate capabilities. Bound cloud exec
 
 #### Code Implementation
 
-The settings assessment can read returned capability rows; it cannot set these switches or validate per-tool policy:
+{% include pack-code.html vendor="claude-enterprise" section="3.4" %}
 
-{% include pack-code.html vendor="claude-enterprise" section="2.4" %}
+The [settings assessment in control 2.4](#24-assess-effective-settings-against-an-explicit-baseline) can read returned capability rows. Per-tool policy requires separate evidence.
 
 #### Validation & Testing
 1. Check `chat_cowork_unified_enabled`, `code_execution_enabled`, `code_execution_network_egress_enabled` and `connector_tools_default_always_allow` where returned; the latter does not prove per-tool approval policy.
@@ -667,6 +675,10 @@ Control cloud library sources, security scanning and publishing independently. A
 4. Review exceptions: Owners/library managers’ own submissions bypass manual review; older org-wide shares can reappear without new review when publishing is re-enabled. Per-person/group shares are separate. Treat Code marketplace policies and host-executable plugins separately (Code 2.2).
 
 **Automation:** Unverified — no write handle verified for this setting in the inspected public Admin/Compliance references. Configure it on the documented surface; the effective-settings read pack in [Enterprise 2.4](/guides/claude-enterprise/#24-assess-effective-settings-against-an-explicit-baseline) covers only rows actually returned, not device policy or manual attestations.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="claude-enterprise" section="3.5" %}
 
 #### Validation & Testing
 1. Use a harmless approved pilot upload/edit to check scan and publication behavior, including member role and reviewer exception.
@@ -759,9 +771,7 @@ Where local Cowork VM visibility is required, pilot the beta integration for an 
 
 #### Code Implementation
 
-The optional EDR fields in the Desktop payload emitter use an already supplied signed package; emitting a payload neither downloads nor installs it:
-
-{% include pack-code.html vendor="claude-enterprise" section="3.6" %}
+The [Desktop payload emitter in control 3.6](#36-deploy-a-separate-desktop-device-policy) accepts optional EDR fields for an already supplied signed package. Installation needs separate evidence.
 
 #### Validation & Testing
 1. Correlate an approved harmless local-VM test event with the EDR console, and verify the sensor is healthy after restart/update.
@@ -851,6 +861,10 @@ Treat an outbound MCP tunnel and enterprise-managed connector authentication as 
 
 **Automation:** Unverified — no write handle verified for this setting in the inspected public Admin/Compliance references. Configure it on the documented surface; the effective-settings read pack in [Enterprise 2.4](/guides/claude-enterprise/#24-assess-effective-settings-against-an-explicit-baseline) covers only rows actually returned, not device policy or manual attestations.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="claude-enterprise" section="3.9" %}
+
 #### Validation & Testing
 1. Test allowed/blocked tools and a user outside the pilot role. Review the downstream audit record for the actual principal and dataset.
 2. Confirm current beta/research-preview eligibility from setup docs; absence of tenant access is not evidence that a tunnel capability is unsupported.
@@ -895,6 +909,10 @@ Review specialized Claude products and integration surfaces as their own data/cr
 5. Record that Science session duration and IP allowlisting have partial coverage; local/SSH/Modal/custom-connector traffic is not uniformly covered. Local data is not erased by offboarding. Review M365 add-ins, Design/artifacts, hosted Security and Code Review before granting their separate capabilities or repository/provider permissions.
 
 **Automation:** Unverified — no write handle verified for this setting in the inspected public Admin/Compliance references. Configure it on the documented surface; the effective-settings read pack in [Enterprise 2.4](/guides/claude-enterprise/#24-assess-effective-settings-against-an-explicit-baseline) covers only rows actually returned, not device policy or manual attestations.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="claude-enterprise" section="3.10" %}
 
 #### Validation & Testing
 1. Reconcile returned `claude_in_slack_enabled` and `claude_science_*` fields with actual role membership and the product’s effective controls; a boolean does not prove downstream least privilege.
@@ -995,6 +1013,10 @@ Choose retention for chats, projects and artifacts explicitly, then map local se
 
 **Automation:** Unverified — no write handle verified for this setting in the inspected public Admin/Compliance references. Configure it on the documented surface; the effective-settings read pack in [Enterprise 2.4](/guides/claude-enterprise/#24-assess-effective-settings-against-an-explicit-baseline) covers only rows actually returned, not device policy or manual attestations.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="claude-enterprise" section="5.1" %}
+
 #### Validation & Testing
 1. Read `data_retention_periods` where returned; a missing type means no administrator-configured period, not zero retention.
 2. Verify representative standalone chat, project chat, artifact and session behavior against the current product docs; no live deletion is needed for this guide refresh.
@@ -1037,6 +1059,10 @@ Use CMEK only when its confidentiality and control benefits justify feature rest
 3. Verify narrowly scoped key access, cloud-provider audit logging and a tested key-availability/recovery process. Do not delete a key or revoke Anthropic access as an audit check.
 
 **Automation:** Unverified — no write handle verified for this setting in the inspected public Admin/Compliance references. Configure it on the documented surface; the effective-settings read pack in [Enterprise 2.4](/guides/claude-enterprise/#24-assess-effective-settings-against-an-explicit-baseline) covers only rows actually returned, not device policy or manual attestations.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="claude-enterprise" section="5.2" %}
 
 #### Validation & Testing
 1. Read organization `cmek_enabled` where returned and reconcile it with the eligible product/workspace coverage; the org flag does not prove every record or endpoint is encrypted under that key.
@@ -1082,6 +1108,10 @@ Limit sharing and persistent context to the intended audience, and use organizat
 5. At **Organization settings → Organization and access → Organization instructions**, set concise classification/handling context, protected-data restrictions and an escalation contact (up to 3,000 characters, up to an hour propagation). Keep technical enforcement in connector, device, sandbox and inference-hook controls.
 
 **Automation:** Unverified — no write handle verified for this setting in the inspected public Admin/Compliance references. Configure it on the documented surface; the effective-settings read pack in [Enterprise 2.4](/guides/claude-enterprise/#24-assess-effective-settings-against-an-explicit-baseline) covers only rows actually returned, not device policy or manual attestations.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="claude-enterprise" section="5.3" %}
 
 #### Validation & Testing
 1. Read the returned sharing, memory, feedback and artifact capability rows and reconcile each with an actual policy and affected audience.
@@ -1129,6 +1159,7 @@ Per-control compliance mappings appear inside each control above. For organizati
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.3.3 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 3.2, 3.3, 3.4, 3.5, 3.9, 3.10, 5.1, 5.2, 5.3. | Codex |
 | 2026-11-12 | 0.3.2 | ai-drafted | Reconciled Pluto Office/artifact findings with current beta Compliance capture and independent external-sharing controls/individual exceptions; added publication-source review. | Codex |
 | 2026-11-11 | 0.3.1 | ai-drafted | Link dedicated Claude Tag guide and distinguish its identity, retention and network boundaries. | OpenAI Codex |
 | 2026-11-05 | 0.3.0 | ai-drafted | Security Center workflow and explicit unknown native checklist; operator-baselined effective-settings assessment; guarded incident response, native API/CLI/SDK evidence, Desktop/EDR, unified rollout, plugin publishing, remote/private connectors and product-specific data handling. Reconciled dated PDF recommendations with current sources. | Codex |

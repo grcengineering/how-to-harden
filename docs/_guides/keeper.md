@@ -6,9 +6,9 @@ slug: "keeper"
 tier: "2"
 category: "Identity"
 description: "Enterprise password manager hardening for Keeper Security including role enforcement, MFA, and admin console security"
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -127,6 +127,10 @@ Restrict admin access to approved IP addresses to prevent unauthorized administr
 2. Test access from allowed IPs
 3. Verify blocked from other IPs
 
+#### Code Implementation
+
+{% include pack-code.html vendor="keeper" section="1.2" %}
+
 ---
 
 ### 1.3 Enable Administrative Event Alerts
@@ -209,6 +213,10 @@ Configure master password requirements through role enforcement policies.
 1. Apply policy to all user roles
 2. Allow grace period for compliance
 3. Monitor compliance dashboard
+
+#### Code Implementation
+
+{% include pack-code.html vendor="keeper" section="2.1" %}
 
 ---
 
@@ -298,6 +306,10 @@ Control how records can be shared and exported from Keeper.
 2. Configure:
    - **Allow export:** Disable for L2+ environments
    - **Allow printing:** Disable if not needed
+
+#### Code Implementation
+
+{% include pack-code.html vendor="keeper" section="2.3" %}
 
 ---
 
@@ -429,6 +441,10 @@ Use Keeper's **Platform Restriction** enforcement policies to control which Keep
 1. Notify affected users before enforcing, so a blocked client is a policy outcome and not a help-desk incident
 2. Review platform restrictions when roles change
 
+#### Code Implementation
+
+{% include pack-code.html vendor="keeper" section="2.6" %}
+
 #### Validation & Testing
 1. Attempt to sign in with a disabled client as a member of the restricted role and confirm access is refused
 2. Confirm Commander SDK/CLI access is limited to the intended role only
@@ -510,6 +526,10 @@ Configure account recovery deliberately — and in SSO organizations, disable it
 1. For non-SSO roles — including the Master Password administrator retained under [1.1](#11-protect-keeper-administrator-accounts-ensure-an-administrator-exists-outside-of-sso) — keep recovery configured but controlled
 2. Require verification steps and an approval workflow before recovery completes
 3. Log and review all recovery events
+
+#### Code Implementation
+
+{% include pack-code.html vendor="keeper" section="3.2" %}
 
 #### Validation & Testing
 1. As a test SSO user, confirm the account-recovery option is not offered
@@ -595,6 +615,10 @@ Use role enforcement policies to bound how long a vault session lives, whether a
 **Step 3: Bound Data at Rest on the Endpoint and in the Vault**
 1. Set a short **Clipboard Expiration** so copied secrets clear automatically
 2. Set **Retention of Deleted Records** to a period that balances accidental-deletion recovery against leaving rotated secrets recoverable indefinitely
+
+#### Code Implementation
+
+{% include pack-code.html vendor="keeper" section="3.4" %}
 
 #### Validation & Testing
 1. Confirm a session ends at the configured logout timer and that "stay logged in" is not offered
@@ -687,6 +711,10 @@ Configure automatic user provisioning through SSO.
 1. For automated lifecycle management
 2. Configure SCIM endpoint
 3. Integrate with IdP SCIM
+
+#### Code Implementation
+
+{% include pack-code.html vendor="keeper" section="4.2" %}
 
 ---
 
@@ -899,6 +927,7 @@ Enable BreachWatch to detect compromised credentials.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.1, 2.3, 2.6, 3.2, 3.4, 4.2. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Add Keeper Commander CLI Code Packs: 2.2 (REQUIRE_TWO_FACTOR role enforcement), 2.5 (transfer-user offboarding + action-report bulk transfer), 5.1 (audit-log SIEM export + audit-report review), 5.2 (security-audit-report + user-report) — all commands verified against Commander enterprise-management and reporting command references | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Add Account Transfer (2.5), Platform Restriction incl. Commander SDK (2.6), passkey biometric login (3.3), and session/offline/clipboard hardening (3.4); correct 3.2 — Keeper recommends DISABLING account recovery for SSO orgs; sharpen 1.1 to "ensure an administrator exists outside of SSO"; name the BreachWatch SIEM enforcement policy in 5.3; add browser built-in password manager disabling to 2.4; add missing Attack Prevented lines; drop Trust Center and marketing-page references | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

@@ -6,9 +6,9 @@ slug: "zendesk"
 tier: "4"
 category: "Productivity"
 description: "Support platform security for API tokens, app marketplace, and ticket redaction"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -74,6 +74,10 @@ Require SAML single sign-on and two-factor authentication for all Zendesk accoun
 2. Enable: **Require two-factor authentication**
 3. Configure backup codes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="zendesk" section="1.1" %}
+
 ---
 
 ### 1.2 Implement Role-Based Access
@@ -109,6 +113,10 @@ Define custom roles and grant each agent the minimum permissions their job requi
 2. Create custom roles
 3. Assign minimum permissions
 
+#### Code Implementation
+
+{% include pack-code.html vendor="zendesk" section="1.2" %}
+
 ---
 
 ### 1.3 Configure IP Restrictions
@@ -134,6 +142,10 @@ Restrict Zendesk Admin Center and agent access to an allowlist of trusted corpor
 1. Navigate to: **Admin Center → Account → Security → Advanced**
 2. Configure: **IP restrictions**
 3. Add allowed IP ranges
+
+#### Code Implementation
+
+{% include pack-code.html vendor="zendesk" section="1.3" %}
 
 ---
 
@@ -179,6 +191,10 @@ Authenticate Zendesk API integrations with OAuth access tokens, and treat existi
 
 Source: [Security and authentication](https://developer.zendesk.com/api-reference/introduction/security-and-auth/)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="zendesk" section="2.1" %}
+
 ---
 
 ### 2.2 Marketplace App Security
@@ -217,6 +233,10 @@ Review installed Zendesk Marketplace apps and integrations, require admin approv
 
 Source: [Security and authentication](https://developer.zendesk.com/api-reference/introduction/security-and-auth/)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="zendesk" section="2.2" %}
+
 ---
 
 ## 3. Data Security
@@ -250,6 +270,10 @@ Enable automatic redaction of sensitive data such as credit card numbers in tick
 2. Configure attachment deletion
 3. Enable GDPR deletion workflows
 
+#### Code Implementation
+
+{% include pack-code.html vendor="zendesk" section="3.1" %}
+
 ---
 
 ### 3.2 Secure Attachments
@@ -280,6 +304,10 @@ Control ticket attachment file types and sizes, enable malware scanning, and req
 1. Require authentication for attachments
 2. Configure secure attachment URLs
 3. Set expiration on attachment links
+
+#### Code Implementation
+
+{% include pack-code.html vendor="zendesk" section="3.2" %}
 
 ---
 
@@ -339,6 +367,10 @@ The Audit Logs API supports filtering, and those filters are the query surface a
 4. **Off-hours administration** — `action` in (`create`, `update`, `destroy`) with `created_at` outside business hours for the actor's region
 5. **Login anomalies** — `action=login` from an unexpected `ip_address`, especially for accounts holding admin roles or belonging to outsourced support providers
 
+#### Code Implementation
+
+{% include pack-code.html vendor="zendesk" section="4.1" %}
+
 ---
 
 ## Appendix A: Edition Compatibility
@@ -383,6 +415,7 @@ The Audit Logs API supports filtering, and those filters are the query surface a
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 2.1, 2.2, 3.1, 3.2, 4.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: invert 2.1 to OAuth-first and mark API tokens deprecated, non-expiring, and impersonation-capable; add TLS 1.2 minimum and the Developer Terms credential-sharing prohibition to 2.1/2.2; expand 4.1 with the Enterprise-only Audit Logs API (endpoints, filters, export rate limit, indefinite retention) and populate the empty Detection Focus heading; remove the 404 account-security-best-practices link, annotate two sign-in-walled help articles, and re-source the compliance mapping honestly. Tier 3/4 sources not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial Zendesk hardening guide | Claude Code (Opus 4.5) |

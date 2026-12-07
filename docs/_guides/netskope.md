@@ -6,9 +6,9 @@ slug: "netskope"
 tier: "1"
 category: "Security"
 description: "Security hardening for Netskope CASB, SWG, and ZTNA deployment"
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -137,6 +137,10 @@ Apply Netskope's recommended tenant hardening configurations.
 
 > **Note:** There is no separate "Tenant Settings" page for these controls. IP allowlisting, idle timeout, and password expiration are all configured under **Settings** → **Administration**, per Netskope's [Secure Tenant Configuration and Hardening](https://docs.netskope.com/en/secure-tenant-configuration-and-hardening/) guide.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="netskope" section="1.2" %}
+
 ---
 
 ### 1.3 Harden Admin Login Controls
@@ -177,6 +181,10 @@ Limit failed admin login attempts, prevent concurrent admin sessions, and enable
 
 **Step 3: Verify Coverage**
 1. Confirm every admin account either authenticates through SSO with IdP-enforced MFA (see [1.1](#11-secure-admin-console-access)) or carries native Multi-Factor Auth set to **Enabled**
+
+#### Code Implementation
+
+{% include pack-code.html vendor="netskope" section="1.3" %}
 
 ---
 
@@ -272,6 +280,10 @@ Configure real-time protection policies to control access to cloud applications 
 
 **Time to Complete:** ~1 hour
 
+#### Code Implementation
+
+{% include pack-code.html vendor="netskope" section="2.2" %}
+
 ---
 
 ### 2.3 Configure API Protection
@@ -316,6 +328,10 @@ Configure API-enabled protection to scan and protect data at rest in sanctioned 
    - Quarantine sensitive files
    - Revoke external sharing
    - Notify owner
+
+#### Code Implementation
+
+{% include pack-code.html vendor="netskope" section="2.3" %}
 
 ---
 
@@ -371,6 +387,10 @@ Configure Data Loss Prevention profiles to detect and protect sensitive data acr
 
 **Time to Complete:** ~1 hour
 
+#### Code Implementation
+
+{% include pack-code.html vendor="netskope" section="3.1" %}
+
 ---
 
 ### 3.2 Apply DLP to Policies
@@ -408,6 +428,10 @@ Apply DLP profiles to real-time protection and API protection policies.
 1. Edit API data protection policy
 2. Select DLP profile for scanning
 3. Configure remediation actions
+
+#### Code Implementation
+
+{% include pack-code.html vendor="netskope" section="3.2" %}
 
 ---
 
@@ -547,6 +571,10 @@ Configure Netskope Client steering to ensure traffic is properly routed through 
 
 **Time to Complete:** ~30 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="netskope" section="5.1" %}
+
 ---
 
 ### 5.2 Deploy Netskope Client
@@ -627,6 +655,10 @@ Protect the Netskope Client's configuration files and resources on the endpoint,
 **Step 4: Keep Clients Current**
 1. Confirm client auto-upgrade is enabled so endpoints pick up fixes for Client vulnerabilities without manual redeployment
 
+#### Code Implementation
+
+{% include pack-code.html vendor="netskope" section="5.3" %}
+
 ---
 
 ### 5.4 Harden Netskope Client Enrollment
@@ -666,6 +698,10 @@ Control how endpoints enroll into the tenant by choosing a hardened enrollment m
 **Step 3: Validate**
 1. Attempt an enrollment without a valid token and confirm it is rejected
 2. Confirm enrolled devices appear in the tenant with the expected user identity
+
+#### Code Implementation
+
+{% include pack-code.html vendor="netskope" section="5.4" %}
 
 ---
 
@@ -717,6 +753,10 @@ Configure comprehensive logging and alerting for security monitoring.
    - Azure Sentinel
    - Generic syslog/CEF
 3. Select log types to export
+
+#### Code Implementation
+
+{% include pack-code.html vendor="netskope" section="6.1" %}
 
 ---
 
@@ -795,6 +835,10 @@ Require users to re-authenticate against the identity provider at a fixed interv
 
 **Step 3: Validate**
 1. Establish a private-app session, wait past the configured interval, and confirm the user is prompted to re-authenticate through the IdP
+
+#### Code Implementation
+
+{% include pack-code.html vendor="netskope" section="8.1" %}
 
 ---
 
@@ -886,6 +930,7 @@ The NVD catalogs 22 CVEs affecting Netskope products, 19 of them in the **Netsko
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 1.3, 2.2, 2.3, 3.1, 3.2, 5.1, 5.3, 5.4, 6.1, 8.1. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Cheat-sheet cell repair: added missing Attack Prevented line(s) to §1.1, §2.1, §3.1, §5.1 (no content-facts changed) | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Correct 1.2 console paths to Settings > Administration (IP Allowlist, Admins > Settings); add 1.3 admin login hardening, 5.3 Client tamper protection, 5.4 hardened Client enrollment, and section 8 Private Access & Publisher hardening; replace the "no incidents" claim in Appendix B with the NVD Netskope Client CVE record | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

@@ -1,0 +1,141 @@
+{
+  "monitor-armis-centrix-1-1-identity-scopes": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Centrix integration identity permission set",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "permissions": [
+          "PERMISSION.SETTINGS.INTEGRATION.READ"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Centrix integration identity permission set",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "permissions": [
+          "PERMISSION.SETTINGS.INTEGRATION.READ"
+        ]
+      }
+    },
+    "mismatches": {
+      "permissions": [
+        "PERMISSION.SETTINGS.INTEGRATION.MANAGE"
+      ]
+    }
+  },
+  "monitor-armis-centrix-1-2-integration-state": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Armis integration operational state",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "state": "ACTIVE"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Armis integration operational state",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "state": "ACTIVE"
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "state": "PAUSED"
+    }
+  },
+  "monitor-armis-centrix-2-1-policy-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Armis policy by approved alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "is_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Armis policy by approved alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "is_enabled": true
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "is_enabled": false
+    }
+  },
+  "monitor-armis-centrix-2-2-policy-action-types": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Armis policy action types",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "types": [
+          "notify-only"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Armis policy action types",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "types": [
+          "notify-only"
+        ]
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "types": [
+        "unapproved-action"
+      ]
+    }
+  }
+}

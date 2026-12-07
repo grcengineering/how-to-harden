@@ -1,0 +1,379 @@
+scope: Slack workspace and Enterprise organization identity, app approvals, communications, retained content and audit
+  evidence.
+caveats:
+- Enterprise admin and Audit Logs surfaces require eligible plans and authorized readers. Each method fixture is bound
+  to its independently identified request subject, including POST form arguments for read methods. Remove message content
+  and app secrets.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Outside approved scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Member sign-in and session
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Workspace membership
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Conversation governance
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Messages and files
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: App and AI authorization
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Delegated workspace data
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Organization audit reader
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Administrative history
+    kind: asset
+    zone: Product
+edges:
+  cross-1:
+  - actor
+  - boundary-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - boundary-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - boundary-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - boundary-4
+  reach-4:
+  - boundary-4
+  - asset-4
+threats:
+  t1:
+    title: An unmanaged member retains access
+    impact: A stale or overprivileged account can read or administer its assigned workspaces.
+    target: asset-1
+    path:
+    - cross-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Content outlives its approved audience or duration
+    impact: Partner access, retention or content-processing permissions can expose protected communications.
+    target: asset-2
+    path:
+    - cross-2
+    - reach-2
+    mappings: []
+  t3:
+    title: An integration receives unapproved access
+    impact: An app or agent can receive workspace data outside its intended grant.
+    target: asset-3
+    path:
+    - cross-3
+    - reach-3
+    mappings: []
+  t4:
+    title: A privileged change lacks evidence
+    impact: Incomplete audit delivery can obscure a changed integration.
+    target: asset-4
+    path:
+    - cross-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Required SSO channels workforce sign-in through the approved provider.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/
+      configuration: 'The responsible administrator reviews SSO mode, domain and owner recovery exceptions. Vendor configuration
+        reference: https://slack.com/help/articles/220403548-Manage-single-sign-on-settings'
+      functional: Reconcile a workforce login with its IdP decision.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when an unapproved alternative login remains enabled.
+      unknown: Evidence is insufficient when an IdP assignment alone cannot establish required Slack sign-in.
+      status: pack
+      technique: monitor-slack-1-1-sso-setting-change
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SCIM deactivation limits continued access for departed members.
+    d3fend: []
+    monitoring:
+      source: https://docs.slack.dev/reference/scim-api/
+      configuration: The responsible administrator reviews the selected SCIM user active flag against the directory assignment.
+      functional: Reconcile a prior termination with subsequent workspace membership and session disposition.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the sampled active flag differs.
+      unknown: Evidence is insufficient when an active flag cannot establish session termination across workspaces.
+      status: pack
+      technique: monitor-slack-1-2-scim-active
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Restricting workspace administration limits changes outside a member’s duties.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.slack.dev/reference/methods/users.info/
+      configuration: The responsible administrator reviews the selected member’s is_admin flag, owner status and assigned
+        system roles.
+      functional: Reconcile an earlier administrative action with the effective delegation.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the sampled admin flag differs.
+      unknown: Evidence is insufficient when workspace admin status does not enumerate system roles.
+      status: pack
+      technique: monitor-slack-1-3-member-admin
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Per-user session settings bound continued use of Slack clients.
+    d3fend: []
+    monitoring:
+      source: https://docs.slack.dev/reference/methods/admin.users.session.getSettings/
+      configuration: The responsible administrator reviews the selected user’s session duration and desktop quit policy.
+      functional: Reconcile a past idle or expired session with subsequent reauthentication.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the sampled quit setting differs.
+      unknown: Evidence is insufficient when a desktop quit flag does not measure actual session duration.
+      status: pack
+      technique: monitor-slack-1-4-desktop-quit
+  '1.5':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Enterprise barriers can restrict communication between designated groups.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.slack.dev/reference/methods/admin.barriers.list/
+      configuration: The responsible administrator reviews the named barrier, restricted communication subjects and both
+        group assignments.
+      functional: Reconcile a prior barrier decision with the affected group memberships.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the barrier’s set of restricted communication types differs.
+      unknown: Evidence is insufficient when one barrier cannot establish effective group membership.
+      status: pack
+      technique: monitor-slack-1-5-barrier-subjects
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The Enterprise access allowlist restricts covered connections by network origin.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://slack.com/help/articles/55052468755347-Manage-access-to-Slack-with-IP-allowlists
+      configuration: The responsible administrator reviews the organization list, enforcement scope and approved network
+        exceptions.
+      functional: Reconcile a prior network admission decision with the approved origin class.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when an unapproved origin reaches a covered workspace.
+      unknown: Evidence is insufficient when an application token IP restriction is a different policy.
+      status: gap
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: App approval constrains which integrations members may install.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/
+      configuration: The responsible administrator reviews the approval requirement and approved apps in the workspace.
+      functional: Reconcile a prior restriction decision with its app_restricted event.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when a restricted app remains approved or the identified event records another action.
+      unknown: Evidence is insufficient when a single restriction event does not establish all installation settings.
+      status: pack
+      technique: monitor-slack-3-1-app-restricted
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Partner review bounds which organizations share Slack Connect conversations.
+    d3fend: []
+    monitoring:
+      source: https://docs.slack.dev/reference/methods/team.externalTeams.list/
+      configuration: The responsible administrator reviews the selected external organization’s connection status against
+        partner approval.
+      functional: Reconcile an existing shared channel with its sponsoring partner.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the recorded connection status differs.
+      unknown: Evidence is insufficient when one organization entry cannot establish the audience of each shared channel.
+      status: pack
+      technique: monitor-slack-3-2-partner-status
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: An organization allowlist limits which third-party app MCP servers are approved.
+    d3fend: []
+    monitoring:
+      source: https://docs.slack.dev/reference/methods/admin.apps.mcp.servers.list/
+      configuration: The responsible administrator reviews the approved servers and separately granted tools for each
+        app.
+      functional: Reconcile a previously recorded invocation with the allowed server, tool and user.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when a server or granted tool lacks an approval.
+      unknown: Evidence is insufficient when the documented allowlist includes uninstalled apps; the verified reference
+        does not establish live tool access.
+      status: gap
+  '3.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Token rotation bounds continued use of access tokens on installations that actually rotate.
+    d3fend: []
+    monitoring:
+      source: https://docs.slack.dev/reference/methods/apps.manifest.export/
+      configuration: The responsible administrator reviews the selected app’s manifest token_rotation_enabled and the
+        inventory of older installations.
+      functional: Reconcile a known installation’s refresh history with the approved rotation window, without token values.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the flag differs or an installation still uses an unapproved legacy grant.
+      unknown: Evidence is insufficient when the app manifest cannot establish rotation on existing installations.
+      status: pack
+      technique: monitor-slack-3-4-manifest-rotation
+  '4.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A DLP action records a decision about content matching an applicable rule.
+    d3fend: []
+    monitoring:
+      source: https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/
+      configuration: The responsible administrator reviews the enabled DLP rules and covered conversation types.
+      functional: Reconcile a previous rule decision with its native_dlp_rule_action_applied record.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the expected action differs from the captured event.
+      unknown: Evidence is insufficient when one action cannot establish scan coverage or rule accuracy.
+      status: pack
+      technique: monitor-slack-4-1-native-dlp-rule-action-applied
+  '4.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Channel retention limits how long ordinary messages remain available.
+    d3fend: []
+    monitoring:
+      source: https://docs.slack.dev/reference/methods/admin.conversations.getCustomRetention/
+      configuration: The responsible administrator reviews the selected channel’s custom policy and approved duration.
+      functional: Reconcile an eligible historical message disposition with retention policies and any legal hold.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the enabled policy differs in duration from approval.
+      unknown: Evidence is insufficient when a channel override cannot prove deletion or determine legal-hold scope.
+      status: pack
+      technique: monitor-slack-4-2-custom-retention
+  '4.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Customer-controlled key decisions can restrict decryption of protected content.
+    d3fend: []
+    monitoring:
+      source: https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/
+      configuration: The responsible administrator reviews the EKM entitlement and KMS key policy for the applicable
+        workspace.
+      functional: Reconcile a prior adverse key decision with the corresponding ekm_access_denied event.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the historical decision differs from its expected audit action.
+      unknown: Evidence is insufficient when one denial cannot establish key coverage for every channel or file.
+      status: pack
+      technique: monitor-slack-4-3-ekm-access-denied
+  '4.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: AI feature permissions limit which members may use a specific capability.
+    d3fend: []
+    monitoring:
+      source: https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/
+      configuration: 'The responsible administrator reviews each feature’s organization permission and exceptions. Vendor
+        configuration reference: https://slack.com/help/articles/28244420881555-Manage-access-to-AI-features-in-Slack'
+      functional: Reconcile a previous feature-use record with the approved membership.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the enabled population exceeds the approved feature audience.
+      unknown: Evidence is insufficient when an org setting alone does not establish which content entered a response.
+      status: pack
+      technique: monitor-slack-4-4-ai-file-summary-change
+  '4.5':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Conversation and object exclusions restrict AI use of designated sensitive resources.
+    d3fend: []
+    monitoring:
+      source: https://slack.com/help/articles/47421816860947-Restrict-AI-access-to-certain-channels-canvases-and-lists
+      configuration: The responsible administrator reviews the actual exclusion for each selected channel, canvas and
+        list.
+      functional: Reconcile a historical object exclusion decision with the sensitive-resource inventory.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when an approved exclusion is missing from the resource.
+      unknown: Evidence is insufficient when a bulk setter receipt does not prove current object-level exclusions.
+      status: gap
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: The organization audit log supports reconciliation of privileged changes.
+    d3fend: []
+    monitoring:
+      source: https://docs.slack.dev/reference/audit-logs-api/methods-actions-reference/
+      configuration: The responsible administrator reviews the authorized audit reader and collection coverage.
+      functional: Reconcile an independently identified installation with its app_installed event.
+      trigger: After a related policy or assignment change and monthly.
+      failure: Investigate when the selected event records a different action.
+      unknown: Evidence is insufficient when one delivered record cannot establish continuous collection.
+      status: pack
+      technique: monitor-slack-5-1-app-installed
+guide_gaps:
+- The third-party MCP allowlist and per-app tool grants are separate from whether an app is installed. The guide has
+  no separate control for reconciling stale server approvals after uninstallation.

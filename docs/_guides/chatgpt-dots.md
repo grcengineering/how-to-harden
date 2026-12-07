@@ -9,9 +9,9 @@ product: "ChatGPT Dots"
 tier: "1"
 category: "AI/ML Platform"
 description: "Security hardening for ChatGPT dots, OpenAI's always-on personal agents (launched 2026-09-29): dots enablement and RBAC, owner-account protection, connected apps and Slack participation, shared cloud-computer capabilities, local computer access, custom rules and Agent Security orchestrator policy, memory and residency limits, Compliance API coverage, and the revoke, pause and reset sequence."
-version: "0.4.0"
+version: "0.4.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-14"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -93,6 +93,10 @@ Keep Use dots off in the workspace default and grant it through an approved cust
 
 **Automation:** The current console/source-service controls are documented. The current ChatGPT Admin/policy API schema was not verified in this run; no API Platform operation or historical event schema is substituted for it.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-dots" section="1.1" %}
+
 #### Validation & Testing
 
 Compare an approved member with an unapproved member and inspect all effective grants. Record current entitlement and UI labels; this run did not access a tenant.
@@ -171,6 +175,10 @@ Limit workspace apps/actions and source-account permissions before enabling dots
 
 **Automation:** The current console/source-service controls are documented. The current ChatGPT Admin/policy API schema was not verified in this run; no API Platform operation or historical event schema is substituted for it.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-dots" section="2.1" %}
+
 #### Validation & Testing
 
 Use a disposable document and recipient. Confirm both a permitted read and a denied/unapproved write, then verify the receiving service rather than relying only on a proposed tool call.
@@ -208,6 +216,10 @@ Treat a dot’s messaging identity and its owner’s Slack plugin connection as 
 3. Review the dot’s Slack/Teams connection status in **Admin Console > Dots** and inspect the separate member Slack plugin/account. On removal, revoke both paths and any browser session.
 
 **Automation:** The current console/source-service controls are documented. The current ChatGPT Admin/policy API schema was not verified in this run; no API Platform operation or historical event schema is substituted for it.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-dots" section="2.2" %}
 
 #### Validation & Testing
 
@@ -247,6 +259,10 @@ Treat delegation as a new execution boundary. A dot's permitted request must not
 4. Save and publish/republish reviewed changes, replace running environments where required, and start a new test task. Limit source-service roles separately; an allowed domain is not an authorization policy.
 
 **Automation:** Unverified — the fetched public environment guide documents configuration and permission controls, but this pass did not verify a current public administration write schema. No API Platform key/role endpoint is substituted for ChatGPT environment administration (checked 2026-11-12).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-dots" section="2.3" %}
 
 #### Validation & Testing
 
@@ -294,6 +310,10 @@ Review shared cloud-browser and desktop capabilities for dots, Work Cloud and te
 
 **Automation:** The current console/source-service controls are documented. The current ChatGPT Admin/policy API schema was not verified in this run; no API Platform operation or historical event schema is substituted for it.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-dots" section="3.1" %}
+
 #### Validation & Testing
 
 Verify both denied and allowed populations in each enabled environment. Cloud-browser per-site rules remain in development in the current dots security page; local rules do not substitute for them.
@@ -332,6 +352,10 @@ Disable cloud command/shell internet access when it is unnecessary. Allow networ
 
 **Automation:** The current console/source-service controls are documented. The current ChatGPT Admin/policy API schema was not verified in this run; no API Platform operation or historical event schema is substituted for it.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-dots" section="3.2" %}
+
 #### Validation & Testing
 
 Use harmless approved and denied destinations through each active route, and record residual access. Check the destination logs as well as available Compliance records.
@@ -369,6 +393,10 @@ Keep Use password manager off unless there is an approved need. Private sign-in 
 3. Inventory saved sessions. End access by revoking source-service sessions where supported and clearing the site’s cloud-browser cookies.
 
 **Automation:** The current console/source-service controls are documented. The current ChatGPT Admin/policy API schema was not verified in this run; no API Platform operation or historical event schema is substituted for it.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-dots" section="3.3" %}
 
 #### Validation & Testing
 
@@ -453,6 +481,10 @@ Disable Use custom rules for dots outside an approved population. When disabled,
 3. Test the effect on saved rules, and separately configure plugin action approvals and mandatory enterprise requirements.
 
 **Automation:** The current console/source-service controls are documented. The current ChatGPT Admin/policy API schema was not verified in this run; no API Platform operation or historical event schema is substituted for it.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-dots" section="4.1" %}
 
 #### Validation & Testing
 
@@ -773,6 +805,10 @@ Monitor effective workspace roles, shared cloud capabilities, plugin actions, ma
 
 **Automation:** The current console/source-service controls are documented. The current ChatGPT Admin/policy API schema was not verified in this run; no API Platform operation or historical event schema is substituted for it.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-dots" section="6.2" %}
+
 #### Validation & Testing
 
 For an authorized harmless admin change, correlate the console state with the actual ChatGPT record and actor. The current public Admin API schema could not be loaded in this run; no new event-name/field Sigma claims are published.
@@ -931,6 +967,7 @@ Wallet is separately scoped in control 4.5; do not apply its personal-Pro rollou
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.4.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 2.2, 2.3, 3.1, 3.2, 3.3, 4.1, 6.2. | Codex |
 | 2026-11-14 | 0.4.0 | ai-drafted | Added personal Wallet enrollment, approval/outcome separation and recurring-charge lifecycle; documented source conflict and unverified automation. No live validation or placeholder packs. | Codex |
 | 2026-11-12 | 0.3.0 | ai-drafted | Reconciled Pluto guidance: added delegated-environment least privilege, local denied-read pack, future-action denial, retained browser-session cleanup and split telemetry/reviewer validation. No live tenant validation. | Codex |
 | 2026-11-05 | 0.2.0 | ai-drafted | Corrected individual admin lifecycle, DOTS attribution, eligibility and retention; separated runtime/integration containment; replaced unverified historical API/Sigma assumptions with current exporter and native TOML. Original control headings retained; no live validation. | Codex |

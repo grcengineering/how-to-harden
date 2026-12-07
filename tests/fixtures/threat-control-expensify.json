@@ -1,0 +1,109 @@
+{
+  "monitor-expensify-1-1-required-saml": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Verified domain / SAML settings",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Required for login": true,
+            "domain alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Verified domain / SAML settings",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Required for login"
+    ],
+    "fail": false
+  },
+  "monitor-expensify-1-2-self-approval-setting": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Workspace Workflows / Advanced",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Prevent self-approvals": true
+          }
+        ]
+      },
+      "artifact": "Workspace Workflows / Advanced",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Prevent self-approvals"
+    ],
+    "fail": false
+  },
+  "monitor-expensify-1-3-workspace-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "user",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Integration Server policyList / selected workspace",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "role": "user",
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Integration Server policyList / selected workspace",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "role"
+    ],
+    "fail": "admin"
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "monitor-lastpass-1-1-native-mfa-required": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "LastPass Business administrative policy and reporting / Record whether this native MFA policy is enabled for the scoped native account group",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "native_mfa_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "LastPass Business administrative policy and reporting / Record whether this native MFA policy is enabled for the scoped native account group",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "native_mfa_required": true
+      }
+    },
+    "mismatches": {
+      "native_mfa_required": false
+    }
+  },
+  "monitor-lastpass-1-3-trusted-devices": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "LastPass Business administrative policy and reporting / Complete aliases of trusted devices in one approved user account. The vendor documents reviewing this list; it does not establish organization-wide trust policy",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "trusted_devices": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "LastPass Business administrative policy and reporting / Complete aliases of trusted devices in one approved user account. The vendor documents reviewing this list; it does not establish organization-wide trust policy",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "trusted_devices": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "trusted_devices": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-lastpass-2-1-minimum-length": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "LastPass Business administrative policy and reporting / Record the minimum length for the approved non-federated policy branch",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "minimum_length": 16
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "LastPass Business administrative policy and reporting / Record the minimum length for the approved non-federated policy branch",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "minimum_length": 16
+      }
+    },
+    "mismatches": {
+      "minimum_length": 15
+    }
+  },
+  "monitor-lastpass-2-2-shared-folders-only": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "LastPass Business administrative policy and reporting / Record whether Prohibit Sharing Except for Shared Folders is enabled for the scoped population",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "shared_folders_only": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "LastPass Business administrative policy and reporting / Record whether Prohibit Sharing Except for Shared Folders is enabled for the scoped population",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "shared_folders_only": true
+      }
+    },
+    "mismatches": {
+      "shared_folders_only": false
+    }
+  },
+  "monitor-lastpass-2-4-reset-admins": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "LastPass Business administrative policy and reporting / Compare designated reset-admin aliases to the approved population when the reset policy is enabled",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "reset_admins": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "LastPass Business administrative policy and reporting / Compare designated reset-admin aliases to the approved population when the reset policy is enabled",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "reset_admins": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "reset_admins": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-lastpass-4-2-lockout-notification": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "LastPass Business administrative policy and reporting / Record whether the lockout notification policy is enabled for the reviewed account",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "lockout_notification": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "LastPass Business administrative policy and reporting / Record whether the lockout notification policy is enabled for the reviewed account",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "lockout_notification": true
+      }
+    },
+    "mismatches": {
+      "lockout_notification": false
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "monitor-freshdesk-1-2-agent-access": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "ticket_scope": 2,
+        "role_ids": [
+          7
+        ],
+        "group_ids": [
+          20
+        ]
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://org-example.freshdesk.com/api/v2/agents/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "id": 12345,
+        "ticket_scope": 2,
+        "role_ids": [
+          7
+        ],
+        "group_ids": [
+          20
+        ]
+      }
+    },
+    "at": [
+      "ticket_scope"
+    ],
+    "fail": 1
+  }
+}

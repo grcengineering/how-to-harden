@@ -1,0 +1,343 @@
+scope: Google Workspace Chat app permissions, space boundaries, retention and moderation.
+caveats:
+- A Cloud Identity policy observation needs an authorized policy reader and an explicit customer and OU. Confirm inherited
+  policies and edition separately. Current native setting names take precedence over older examples in the guide.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Member or integration beyond its approved sharing boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Installation and sharing restrictions
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Conversation boundary
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: History, deletion and archiving rules
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Retained conversation records
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Detection, reporting and moderator authority
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Response queue
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Chat app or external participant
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Conversation lifecycle
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Content incident
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: An unintended participant or app receives access
+    impact: Workspace information can reach an unapproved audience.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings: []
+  t2:
+    title: Conversation retention exceeds or falls short of approval
+    impact: Records may disappear early or remain accessible past their intended lifetime.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: An incident falls outside review
+    impact: Reports may lack an authorized reviewer or a covered detection signal.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Chat app installation and incoming webhooks have separate controls.
+    d3fend: []
+    monitoring:
+      source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
+      configuration: 'Workspace owner reviews the webhook switch, app installation policy and approved Marketplace apps.
+        Vendor configuration reference: https://knowledge.workspace.google.com/admin/chat/allow-users-to-install-chat-apps
+        Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
+        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
+        or inherited-only row is insufficient.'
+      functional: Review an existing app assignment or webhook policy decision for the affected OU.
+      trigger: Weekly and after Marketplace, OU or external sharing changes.
+      failure: Incoming webhooks or app installs remain available outside approval.
+      unknown: The webhook flag cannot establish installed app scopes or Marketplace approvals. The reviewer needs a
+        complete, successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-google-chat-1-1-chat-apps-access
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: External chat and external spaces have distinct trust boundaries.
+    d3fend: []
+    monitoring:
+      source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
+      configuration: 'Chat owner reviews external chat permission, trusted-domain exceptions and separate space restrictions.
+        Vendor configuration reference: https://knowledge.workspace.google.com/admin/chat/control-external-chat-and-spaces-chat-options
+        Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
+        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
+        or inherited-only row is insufficient.'
+      functional: Match an existing external membership change to the relevant domain approval using aliases.
+      trigger: Weekly and after Marketplace, OU or external sharing changes.
+      failure: External chat or space membership is enabled outside the approved boundary.
+      unknown: A chat flag leaves space settings and existing membership unresolved. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-google-chat-2-1-external-chat-restriction
+  '2.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: External and internal file sharing have separate options.
+    d3fend: []
+    monitoring:
+      source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
+      configuration: 'Chat owner records the external file-sharing enum and the internal policy separately. Vendor configuration
+        reference: https://knowledge.workspace.google.com/admin/chat/control-file-sharing-in-chat Offline input: Cloud
+        Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy reader must bind
+        the explicit setting.type and value to the selected customer and organizational unit. An absent or inherited-only
+        row is insufficient.'
+      functional: Review a retained attachment-policy decision class for the matching conversation boundary.
+      trigger: Weekly and after Marketplace, OU or external sharing changes.
+      failure: The external file option allows more than the approved file classes.
+      unknown: The file-sharing enum cannot establish link or Drive access. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-google-chat-2-2-chat-file-sharing
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: User modification, default history, space history and Vault retention operate independently.
+    d3fend: []
+    monitoring:
+      source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
+      configuration: 'Records owner checks history default, user override, space history and Vault scope. Vendor configuration
+        reference: https://knowledge.workspace.google.com/admin/chat/turn-chat-history-on-or-off-for-an-organization
+        Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
+        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
+        or inherited-only row is insufficient.'
+      functional: Reconcile one existing retention or hold decision with its scope and date.
+      trigger: Monthly and after retention, Vault or archive changes.
+      failure: Users can override mandatory history or the applicable retention floor was missed.
+      unknown: An override flag does not prove history was on or that Vault retained records. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-google-chat-2-3-chat-history
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Chat auto-deletion scope differs by conversation type. Only the direct-message interval supports OU-specific
+      configuration.
+    d3fend: []
+    monitoring:
+      source: https://knowledge.workspace.google.com/admin/chat/automatically-delete-chat-messages-for-your-organization
+      configuration: Records owner checks direct-message auto-deletion by OU and the organization-wide periods for group
+        and space messages, separately from applicable Vault holds.
+      functional: Review a dated aggregate expiration record against the intended class and interval.
+      trigger: Monthly and after retention, Vault or archive changes.
+      failure: A conversation class has the wrong period or an unauthorized exception.
+      unknown: Vault holds and missing deletion telemetry prevent inference from the configured interval.
+      status: gap
+  '2.5':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Chat DLP rules can audit, warn or block covered content classes.
+    d3fend: []
+    monitoring:
+      source: https://knowledge.workspace.google.com/admin/security/prevent-data-leaks-from-chat-messages-and-attachments
+      configuration: DLP owner checks licensed rule scope, supported attachments and selected action without storing
+        content.
+      functional: Review an existing deidentified rule outcome and its disposition.
+      trigger: Weekly and after Marketplace, OU or external sharing changes.
+      failure: A required rule only audits a class approved for blocking.
+      unknown: Rule existence cannot establish detector coverage or the disposition for all attachments.
+      status: gap
+  '2.6':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: New spaces inherit a default access type.
+    d3fend: []
+    monitoring:
+      source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
+      configuration: 'Chat owner checks the configured default and scoped exceptions. Vendor configuration reference:
+        https://knowledge.workspace.google.com/admin/chat/set-up-space-access-for-chat Offline input: Cloud Identity
+        Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy reader must bind the explicit
+        setting.type and value to the selected customer and organizational unit. An absent or inherited-only row is insufficient.'
+      functional: Review prior space creation metadata and subsequent access changes.
+      trigger: Weekly and after Marketplace, OU or external sharing changes.
+      failure: New spaces default to an unapproved target audience.
+      unknown: A restricted default does not establish existing space membership. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-google-chat-2-6-chat-space-access-default
+  '2.7':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Third-party archiving has an enable flag and a separately configured destination.
+    d3fend: []
+    monitoring:
+      source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
+      configuration: 'Records owner compares the switch and authorized destination out of band, without storing addresses.
+        Vendor configuration reference: https://knowledge.workspace.google.com/admin/chat/integrate-chat-with-a-third-party-archiving-solution
+        Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
+        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
+        or inherited-only row is insufficient.'
+      functional: Reconcile an existing scheduled archive receipt for the expected window when archiving is required.
+      trigger: Monthly and after retention, Vault or archive changes.
+      failure: Archiving is enabled without approval or a scheduled receipt is missing.
+      unknown: A flag gives no destination, delivery, history or retention assurance. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-google-chat-2-7-chat-third-party-archiving
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Content reporting options vary by conversation type and edition.
+    d3fend: []
+    monitoring:
+      source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
+      configuration: 'Moderation owner checks direct-message reporting separately from group, space and audit settings.
+        Vendor configuration reference: https://knowledge.workspace.google.com/admin/chat/set-up-content-moderation-for-chat
+        Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
+        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
+        or inherited-only row is insufficient.'
+      functional: Review an existing report disposition and matching receiver window with identifiers removed.
+      trigger: Weekly and after reporting, role or policy changes.
+      failure: Required reporting is off or a known report lacks a timely disposition.
+      unknown: The direct-message enum does not cover group or space reporting or audit completeness. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-google-chat-3-1-content-reporting
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Google documents different protection coverage for internal conversations, external exchanges and files.
+    d3fend: []
+    monitoring:
+      source: https://knowledge.workspace.google.com/admin/chat/chat-content-protection
+      configuration: Security owner records which traffic classes have native scanning and where additional review is
+        required.
+      functional: Review prior aggregate detection evidence within a documented supported class.
+      trigger: Weekly and after reporting, role or policy changes.
+      failure: An operational coverage claim includes an unsupported internal-only class.
+      unknown: No finding in a reporting window cannot demonstrate scanning effectiveness.
+      status: gap
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Moderation privileges can be delegated to designated administrators.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://knowledge.workspace.google.com/admin/chat/set-up-content-moderation-for-chat
+      configuration: Workspace owner reconciles the moderator privilege, assignment scope and approved reviewer roster.
+      functional: Review one retained moderation decision against the actor's role at the time.
+      trigger: Weekly and after reporting, role or policy changes.
+      failure: An unapproved role holder disposed of a report.
+      unknown: Current assignment alone cannot establish historical authority.
+      status: gap
+  '3.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: The Policy API documents named configuration fields that can be reconciled individually.
+    d3fend: []
+    monitoring:
+      source: https://docs.cloud.google.com/identity/docs/concepts/supported-policy-api-settings
+      configuration: 'Policy owner records explicit OU policy rows, reviewed settings and uncovered or inherited scope.
+        Offline input: Cloud Identity Policy / explicit setting.value for selected OU. An authorized Cloud Identity policy
+        reader must bind the explicit setting.type and value to the selected customer and organizational unit. An absent
+        or inherited-only row is insufficient.'
+      functional: Reconcile a prior policy change with a dated drift finding and reviewer disposition.
+      trigger: Weekly and after reporting, role or policy changes.
+      failure: A required space-history setting differs from the approved state or drift went unreviewed.
+      unknown: One sampled row does not attest collection, completeness or precedence of all policies. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-google-chat-3-4-space-history
+guide_gaps:
+- Google documents a distinct restriction on creating messages and spaces. It has no dedicated numbered control here.
+  https://knowledge.workspace.google.com/admin/getting-started/editions/set-up-chat-restrictions

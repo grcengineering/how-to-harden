@@ -6,9 +6,9 @@ slug: "shopify"
 tier: "2"
 category: "Productivity"
 description: "E-commerce platform hardening for Shopify Plus including SAML SSO, staff permissions, and store security"
-version: "0.3.0"
+version: "0.3.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-09-25"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -152,6 +152,10 @@ Require 2FA for all Shopify staff accounts.
 
 **Automation:** ClickOps only — Shopify exposes no write interface for this setting ([Managing additional user security features](https://help.shopify.com/en/manual/your-account/users/security/advanced-security-features), 2026-09-24). The Admin GraphQL `StaffMember` object has no two-step or MFA field, and none of the 470 mutations in API version 2026-07 sets the requirement. The Shopify CLI adds nothing, because it runs those same Admin API operations. Confirm the requirement and each user's enrollment in the console.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="shopify" section="1.2" %}
+
 ---
 
 ### 1.3 Configure Login Services
@@ -288,6 +292,10 @@ Implement least privilege for staff accounts using Shopify **roles** — predefi
 
 **Automation:** ClickOps only — Shopify exposes no write interface for this setting ([Migrate to roles](https://help.shopify.com/en/manual/your-account/users/roles/migrate-to-roles), 2026-09-24). The Admin GraphQL API in version 2026-07 has no staff role object and no mutation that assigns a staff role. The `companyContact…Role` mutations govern B2B customer roles, not staff. The only staff permissions field, `StaffMemberPrivateData.permissions`, is deprecated. Review roles and Legacy access badges in the console.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="shopify" section="2.1" %}
+
 ---
 
 ### 2.2 Configure Store Access
@@ -319,6 +327,10 @@ Control access to individual stores.
 3. Audit cross-store access
 
 **Automation:** ClickOps only — Shopify exposes no write interface for this setting ([GraphQL Admin API](https://shopify.dev/docs/api/admin-graphql/latest), 2026-09-24). The Admin API works on one store at a time and cannot see which other stores in the organization a user can reach. Its only staff-assignment mutations, `companyLocationAssignStaffMembers` and `companyLocationRemoveStaffMembers`, scope B2B company locations, not store access.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="shopify" section="2.2" %}
 
 ---
 
@@ -404,6 +416,10 @@ On Shopify Plus, use **user groups** to grant roles by membership rather than as
 2. Prefer moving direct assignments into groups so future reviews cover them automatically
 
 **Automation:** ClickOps only — Shopify exposes no write interface for this setting ([User groups](https://help.shopify.com/en/manual/your-account/users/groups), 2026-09-24). No Admin GraphQL object or mutation in API version 2026-07 manages staff user groups, and the Shopify CLI runs only those same Admin API operations.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="shopify" section="2.4" %}
 
 ---
 
@@ -551,6 +567,7 @@ Configure secure checkout settings.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.3.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.1, 2.2, 2.4. | Codex |
 | 2026-09-25 | 0.3.0 | ai-drafted | Fix pass from a validate-hth-guide run (Phase 5). **Code Packs landed for the first time**, all read-only: `api/` 1.1 (staff sign-in type: SAML vs Shopify credentials), `api/` 2.3 and `cli/` 2.3 (store owner and staff-access inventory, the CLI one via `shopify store execute`), and `api/` 3.1 (a token's granted scopes compared with an expected list). Each was transcribed from the Admin GraphQL 2026-07 reference and the Shopify CLI command reference. None was executed against a store. **Every control now carries an automation verdict.** A census of all 470 Admin GraphQL 2026-07 mutations, the Shopify CLI, and the Terraform Registry (no Shopify provider) found no write interface for SAML, two-step authentication, login methods, SCIM, staff roles, store access, user groups, third-party app removal, or checkout fraud/CAPTCHA settings. 1.2, 1.3, 1.4, 2.1, 2.2, 2.4 and 3.2 state that as `**Automation:** ClickOps only`, and 1.1, 2.3 and 3.1 pair it with their read packs. 3.1 also names the delegate and Storefront access-token mutations, which the first census missed. The three `api/` packs treat an `errors` member of any shape as a failure and exit 2. **Citations:** the SAML and user-security help pages moved a second time, and 1.1, 1.4 and Appendix A now point at `/manual/your-account/users/security/advanced-security-features`. Appendix A drops "App Developer Tools & SDKs", which now redirects to the Admin API Reference already listed. **No live exercise:** Shopify sign-in was not available to the run, so no console path was walked, no pack was run, and the maturity set is unchanged. | Claude Code (Opus 5.5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: rewrite 2.1 around roles after the May 1 2025 retirement of custom permission groups (Legacy access badge) and add the 2026-07-07 payments/payouts/disputes/tax-document permissions; repoint SAML docs to the current canonical URL; document the three SAML enforcement levels and the verified-domain prerequisite; add 1.4 SCIM user management and 2.4 user groups; add passkeys, security keys, and recovery-code handling to 1.2; add the protected customer data Level 1/Level 2 requirements to 3.1; remove the Trust Center and compliance-reports marketing links from Appendix A. Tier 3/4 sources not surveyed this pass. | Claude Code (Opus 5) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO and permissions | Claude Code (Opus 4.5) |

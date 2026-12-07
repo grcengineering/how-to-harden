@@ -6,9 +6,9 @@ slug: "segment"
 tier: "2"
 category: "Data"
 description: "Customer data platform hardening for Segment including SAML SSO, workspace access, and data governance"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -228,6 +228,10 @@ Implement least privilege using Segment roles.
 3. Withhold the PII Access role by default so sensitive fields stay masked for users who do not need them
 4. Run regular access reviews
 
+#### Code Implementation
+
+{% include pack-code.html vendor="segment" section="2.1" %}
+
 ---
 
 ### 2.2 Configure Source/Destination Access
@@ -263,6 +267,10 @@ Control access to specific sources and destinations.
 2. Limit destination configuration
 3. Review destination connections
 
+#### Code Implementation
+
+{% include pack-code.html vendor="segment" section="2.2" %}
+
 ---
 
 ### 2.3 Limit Admin Access
@@ -297,6 +305,10 @@ Minimize and protect administrator accounts.
 1. Limit admin to 2-3 users
 2. Require 2FA for admins
 3. Monitor admin activity
+
+#### Code Implementation
+
+{% include pack-code.html vendor="segment" section="2.3" %}
 
 ---
 
@@ -339,6 +351,10 @@ Secure source write keys.
 1. Establish rotation schedule
 2. Update applications after rotation
 3. Monitor for unauthorized usage
+
+#### Code Implementation
+
+{% include pack-code.html vendor="segment" section="3.1" %}
 
 ---
 
@@ -391,6 +407,10 @@ The **Privacy Portal** is available on **all Segment plans**, not only Business,
 2. Support GDPR/CCPA requests
 3. Document deletion processes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="segment" section="3.2" %}
+
 ---
 
 ### 3.3 Configure Destination Security
@@ -425,6 +445,10 @@ Secure destination connections and credentials.
 1. Use OAuth when available
 2. Rotate API keys regularly
 3. Audit destination access
+
+#### Code Implementation
+
+{% include pack-code.html vendor="segment" section="3.3" %}
 
 ---
 
@@ -477,6 +501,10 @@ Audit Forwarding is the retention control given the 90-day cap — it streams au
 2. Source/destination changes
 3. Permission modifications
 4. Data deletions
+
+#### Code Implementation
+
+{% include pack-code.html vendor="segment" section="4.1" %}
 
 ---
 
@@ -564,6 +592,7 @@ Configure alerts for security events.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.1, 2.2, 2.3, 3.1, 3.2, 3.3, 4.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass. **1.1:** SAML paths corrected to Settings > Authentication > Connections > Add new Connection, domain verification at > Domains (verification tokens expire 14 days after verification), and enforcement at > Advanced Settings; multiple IdP connections noted; Business-tier requirement confirmed. **New 1.3:** SCIM provisioning and deprovisioning — JIT provisions read-only on first login but does not deprovision, so SCIM is the separate documented capability that removes access. **2.1:** the non-existent "Workspace Admin" role removed; global roles corrected to Workspace Owner, Workspace Member, Source Admin, Function Admin, and Function Read-only, with the Business-tier product-scoped roles and the PII Access role enumerated. **3.2:** Privacy Portal rewritten — free on all plans, 35+ default exact and fuzzy matchers, custom Golang-regex matchers capped at 100 per workspace, red/yellow/green classification, Red masked without PII Access and blocked under Standard Controls, classification committed via Privacy Inbox > Add to Inventory. **4.1:** Audit Trail relocated to Settings > Admin, Workspace Owner and Business plan required, retention corrected to a fixed non-configurable 90 days, and Audit Forwarding added as the retention control (event-streams source, HTTP API source recommended, plus CSV export). **Framework tables:** CIS column relabelled "CIS Controls v8" — these are the Critical Security Controls, not a Segment product benchmark. **Appendix A:** segment.com/docs citations migrated to the fetch-verified twilio.com/docs/segment equivalents, and the segment.com/security marketing page removed. Not surveyed this pass: Tier 3/4 research, and the Segment Public API surface | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, access controls, and data governance | Claude Code (Opus 4.5) |

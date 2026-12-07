@@ -6,9 +6,9 @@ slug: "slack"
 tier: "1"
 category: "Productivity"
 description: "Enterprise security hardening for Slack workspaces, SSO, DLP, and data governance"
-version: "0.4.0"
+version: "0.4.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-14"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -796,7 +796,11 @@ Deploy Slack Enterprise Key Management to use your own AWS KMS keys for encrypti
 2. On enrollment, existing data is encrypted with your customer-controlled keys
 3. Confirm what EKM covers before relying on it: messages, canvases, snippets, files, and the search index use your keys, while member profiles, channel names, and file names stay under Slack-controlled keys
 
-**Automation:** ClickOps only — Slack exposes no write interface for EKM configuration; its only EKM Web API method, `admin.conversations.ekm.listOriginalConnectedChannelInfo`, is read-only ([Slack Enterprise Key Management](https://slack.com/help/articles/360019110974-Slack-Enterprise-Key-Management), [admin.conversations.ekm.listOriginalConnectedChannelInfo](https://docs.slack.dev/reference/methods/admin.conversations.ekm.listOriginalConnectedChannelInfo), 2026-09-24).
+**Configuration:** ClickOps only — Slack exposes no write interface for EKM configuration; its only EKM Web API method, `admin.conversations.ekm.listOriginalConnectedChannelInfo`, is read-only ([Slack Enterprise Key Management](https://slack.com/help/articles/360019110974-Slack-Enterprise-Key-Management), [admin.conversations.ekm.listOriginalConnectedChannelInfo](https://docs.slack.dev/reference/methods/admin.conversations.ekm.listOriginalConnectedChannelInfo), 2026-09-24).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="slack" section="4.3" %}
 
 ---
 
@@ -848,9 +852,13 @@ Decide deliberately which Slack AI features are available in your workspace rath
 2. Assign an owner responsible for evaluating new AI capabilities before they are left enabled
 3. Pair with channel-level restrictions (see [4.5](#45-restrict-slack-ai-access-to-sensitive-channels-canvases-and-lists)) where the plan supports it
 
-**Automation:** ClickOps only — Slack exposes no write interface for this setting ([Manage access to AI features in Slack](https://slack.com/help/articles/28244420881555-Manage-access-to-AI-features-in-Slack); no AI feature-access method among the [Web API methods](https://docs.slack.dev/reference/methods), 2026-09-24).
+**Configuration:** ClickOps only — Slack exposes no write interface for this setting ([Manage access to AI features in Slack](https://slack.com/help/articles/28244420881555-Manage-access-to-AI-features-in-Slack); no AI feature-access method among the [Web API methods](https://docs.slack.dev/reference/methods), 2026-09-24).
 
 **Time to Complete:** ~30 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="slack" section="4.4" %}
 
 #### Validation & Testing
 **How to verify the control is working:**
@@ -1141,6 +1149,7 @@ As of **August 17, 2025**, Slack's plan lineup is **Free, Pro, Business+, and En
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.4.1 | ai-drafted | Link offline monitoring Code Packs for sections 4.3, 4.4. | Codex |
 | 2026-11-14 | 0.4.0 | ai-drafted | Add Enterprise OAuth token-rotation policy, legacy-installation caveat, owned-app manifest config and API/CLI reads; bounded source and Trust Center reconciliation, no live tenant validation. | Codex |
 | 2026-09-25 | 0.3.0 | ai-drafted | validate-hth-guide run (doc drift + pack execution; no live Slack session, so 0 surfaces VERIFIED-LIVE and the maturity set is unchanged): console paths in 1.1-1.4, 2.1, 3.1-3.3, 4.1-4.3 and 5.1 corrected against Slack's current help articles (retired "Enterprise Grid Admin" breadcrumb; undocumented settings removed from 1.3, 1.4, 2.1, 4.3, 5.1); new read-only API packs for 1.3, 1.4, 1.5, 3.2, 3.3, 4.2 and a mutating one for 4.5; 1.2, 3.1 and 5.1 packs read their token from the environment, paginate and fail closed (3.1 moved api/ to sdk/); every cursor-paginated pack exits non-zero on a repeated cursor instead of looping, and the 3.3 pack no longer reports a response with no data fields as an empty MCP allowlist; 1.1 Terraform declares okta/okta; 4.1 DLP patterns cover Mastercard 2-series and no longer match commit SHAs; Automation lines for 1.4, 2.1, 4.2, 4.3, 4.4; SCIM and custom retention plan gates corrected; 3.1 rate-limit carve-out corrected; dead Appendix B links replaced; changelog re-sorted (2026-06-29 entry renumbered 0.1.1 to 0.1.2: the page's frontmatter first read 0.1.1 at that commit, but the changelog had already given 0.1.1 to the 2026-02-19 entry, so keeping versions unique and ascending makes it the next free number, 0.1.2; initial entry dated to its 2026-02-05 commit) | Claude Code (Opus 5.5) |
 | 2026-08-08 | 0.2.1 | ai-drafted | Cheat-sheet cell repair: added missing Attack Prevented line(s) to §1.3, §3.2, §4.1, §4.2, §5.1 (no content-facts changed) | Claude Code (Fable 5) |

@@ -6,9 +6,9 @@ slug: "articulate-360"
 tier: "2"
 category: "Productivity"
 description: "Harden Articulate 360 authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -123,6 +123,10 @@ Articulate 360 AI Teams account owner or designated admin, with an approved role
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="articulate-360" section="1.2" %}
+
 #### Validation & Testing
 
 Confirm the new role on the target identity and verify normal creators do not gain broader team administration rights.
@@ -219,6 +223,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

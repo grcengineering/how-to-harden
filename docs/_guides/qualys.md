@@ -6,9 +6,9 @@ slug: "qualys"
 tier: "2"
 category: "Security"
 description: "Vulnerability management platform hardening for Qualys VMDR including user access, scanning configuration, and policy compliance"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -90,6 +90,10 @@ Configure SAML SSO to centralize authentication for Qualys platform.
 
 **Time to Complete:** ~1 hour
 
+#### Code Implementation
+
+{% include pack-code.html vendor="qualys" section="1.1" %}
+
 ---
 
 ### 1.2 Enforce Multi-Factor Authentication
@@ -128,6 +132,10 @@ Require MFA for all users, especially administrators.
 1. Review user MFA status
 2. Follow up with non-compliant users
 3. Document exceptions
+
+#### Code Implementation
+
+{% include pack-code.html vendor="qualys" section="1.2" %}
 
 ---
 
@@ -214,6 +222,10 @@ Restrict Qualys access to approved IP addresses.
 2. Apply stricter restrictions to admins
 3. Test access restrictions
 
+#### Code Implementation
+
+{% include pack-code.html vendor="qualys" section="1.4" %}
+
 ---
 
 ### 1.5 Govern API External IDs for Programmatic Access
@@ -254,6 +266,10 @@ Assign and govern the per-user **API External ID**, the field that maps a Qualys
 2. Re-verify External ID values against the IdP during access reviews — a stale or mistyped mapping either breaks the integration or silently binds it to the wrong identity
 3. Clear the External ID and disable the account when the integration is retired
 
+#### Code Implementation
+
+{% include pack-code.html vendor="qualys" section="1.5" %}
+
 ---
 
 ### 1.6 Monitor Activity and Change Logs
@@ -293,6 +309,10 @@ Review the Qualys Activity Log for authentication events and the QID change log 
 1. Export or stream Activity Log data to your SIEM for retention beyond the console's window
 2. Alert on failed-login bursts, logins from unexpected source IPs or user agents, role changes, and API user creation
 3. Re-verify the export after any subscription or user-management change
+
+#### Code Implementation
+
+{% include pack-code.html vendor="qualys" section="1.6" %}
 
 ---
 
@@ -438,6 +458,10 @@ Securely configure Qualys Cloud Agents.
 2. Alert on disconnected agents
 3. Investigate failed deployments
 
+#### Code Implementation
+
+{% include pack-code.html vendor="qualys" section="2.3" %}
+
 ---
 
 ## 3. Policy Compliance
@@ -482,6 +506,10 @@ Configure Policy Compliance or Policy Audit to assess systems against CIS Benchm
 2. Review compliance reports
 3. Prioritize remediation
 
+#### Code Implementation
+
+{% include pack-code.html vendor="qualys" section="3.1" %}
+
 ---
 
 ### 3.2 Configure DISA STIG Assessments
@@ -525,6 +553,10 @@ Configure DISA STIG assessments for government compliance.
 2. Generate compliance reports
 3. Track remediation progress
 
+#### Code Implementation
+
+{% include pack-code.html vendor="qualys" section="3.2" %}
+
 ---
 
 ### 3.3 Configure Security Configuration Assessment
@@ -563,6 +595,10 @@ Use Qualys SCA for automated configuration assessment.
 1. Review configuration findings
 2. Prioritize by severity
 3. Track hardening progress
+
+#### Code Implementation
+
+{% include pack-code.html vendor="qualys" section="3.3" %}
 
 ---
 
@@ -692,6 +728,10 @@ Configure approval workflows for automated remediation.
 2. Configure escalation
 3. Set timeout actions
 
+#### Code Implementation
+
+{% include pack-code.html vendor="qualys" section="4.3" %}
+
 ---
 
 ## 5. Compliance Quick Reference
@@ -744,6 +784,7 @@ Configure approval workflows for automated remediation.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.4, 1.5, 1.6, 2.3, 3.1, 3.2, 3.3, 4.3. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: Enterprise TruRisk Platform / Policy Audit naming; new 1.5 API External ID and 1.6 activity and change logging; On-Host Script Execution changed-default callout in 2.2; corrected credential-vault list in 2.1; removed unsourced claims and added Attack Prevented in 3.1, 1.2, 2.1; dropped compliance-badge reference. Tier 3/4 research sweep out of scope this pass | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with access controls, scanning, and policy compliance | Claude Code (Opus 4.5) |

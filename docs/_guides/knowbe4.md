@@ -6,9 +6,9 @@ slug: "knowbe4"
 tier: "2"
 category: "Security"
 description: "Security awareness training platform hardening for KnowBe4 including SAML SSO, admin access, and campaign security"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -102,6 +102,10 @@ Configure SAML SSO for KSAT console access and disable the non-SAML login paths,
 
 **Time to Complete:** ~1-2 hours
 
+#### Code Implementation
+
+{% include pack-code.html vendor="knowbe4" section="1.1" %}
+
 #### Validation & Testing
 - From a private browser session, visit the console login page and `/ui/users/login` and confirm the password path is refused (or, if intentionally retained for admins, that it challenges for MFA).
 - Attempt a SAML login as an identity with no KSAT account and confirm no account is auto-created.
@@ -145,6 +149,10 @@ Enable MFA account-wide for the KSAT console, and obtain phishing-resistant fact
 1. Native KSAT MFA offers TOTP only; do not treat it as phishing-resistant
 2. Enforce FIDO2/WebAuthn or platform passkeys in the IdP and route console access through SAML SSO
 3. Keep at least one admin able to authenticate — **the console must retain at least one admin**, so never remove or lock out the final administrative account
+
+#### Code Implementation
+
+{% include pack-code.html vendor="knowbe4" section="1.2" %}
 
 #### Validation & Testing
 - Attempt a console login as a test user without an enrolled factor and confirm enrollment is compelled.
@@ -203,6 +211,10 @@ Grant the KSAT admin toggle to as few users as possible, and use Security Roles 
 2. Confirm departures have lost both the admin toggle and their group memberships
 3. Cross-check changes against the Audit Log ([4.1](#41-review-and-export-the-ksat-audit-log))
 
+#### Code Implementation
+
+{% include pack-code.html vendor="knowbe4" section="2.1" %}
+
 #### Validation & Testing
 - Sign in as a member of a scoped Security Role group and confirm restricted tabs are genuinely unavailable.
 - Confirm the admin-toggle list matches the documented set of approved administrators.
@@ -242,6 +254,10 @@ Minimize and protect admin accounts.
 1. Limit owners to 2-3 users
 2. Require MFA for all admins
 3. Monitor admin activity
+
+#### Code Implementation
+
+{% include pack-code.html vendor="knowbe4" section="2.2" %}
 
 ---
 
@@ -324,6 +340,10 @@ Manage the reporting API key and the ADI Sync and SCIM provisioning tokens as fi
 1. Watch for anomalous bulk pulls of user or results data
 2. Investigate provisioning changes that do not correspond to a known directory event
 
+#### Code Implementation
+
+{% include pack-code.html vendor="knowbe4" section="3.2" %}
+
 #### Validation & Testing
 - Confirm no API key, ADI Sync Token, or SCIM Token appears in source control, CI variables, or documentation.
 - Confirm each credential has a recorded owner and a rotation date inside the agreed interval.
@@ -379,6 +399,10 @@ Use the KSAT Audit Log to review admin, agent, and Security Role changes, and ex
 3. Alert on Security Role and group-assignment changes
 
 > **Known logging gaps.** The KSAT Audit Log does not track password changes or API key changes. Cover API and provisioning-token rotation ([3.2](#32-secure-api-and-provisioning-tokens)) in your own change-management record — absence of an entry here is not evidence that no change occurred.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="knowbe4" section="4.1" %}
 
 #### Validation & Testing
 - Make a benign, reversible admin change and confirm it appears in the Audit Log with the expected actor and timestamp.
@@ -448,6 +472,7 @@ Use the KSAT Audit Log to review admin, agent, and Security Role changes, and ex
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1, 2.2, 3.2, 4.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: scope guide explicitly to the KSAT console (Egress-derived products noted out of scope); correct 1.1 (SAML needs no Platinum/Diamond tier; add real Account Integrations settings and the public bypass-URL warning), 1.2 (account-wide and per-user MFA paths, TOTP-only — no native FIDO2), 2.1 (admin is an all-or-nothing per-user toggle; least privilege comes from group-assigned Security Roles, tier-gated), and 3.2 (API now under Account Integrations; add ADI Sync and SCIM token rotation). Add section 4 Monitoring & Auditing with 4.1 KSAT Audit Log (180-day retention, 1,000-row CSV cap, no password/API-key coverage). Purge Trust Center and marketing security page from references. Tier 3/4 research sweep out of scope for this pass (search budget) | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO and campaign security | Claude Code (Opus 4.5) |
 

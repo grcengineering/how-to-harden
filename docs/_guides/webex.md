@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "2"
 category: "Productivity"
 description: "Enterprise collaboration hardening for Cisco Webex including meeting security, SSO configuration, and admin controls"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -93,6 +93,10 @@ Configure SAML SSO to centralize authentication for Webex applications.
 
 **Time to Complete:** ~1 hour
 
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="1.1" %}
+
 ---
 
 ### 1.2 Enforce Multi-Factor Authentication
@@ -128,6 +132,10 @@ Require MFA for all Webex users.
 1. Enable MFA in your identity provider
 2. All SSO users subject to IdP MFA policies
 3. Use phishing-resistant methods for admins
+
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="1.2" %}
 
 ---
 
@@ -170,6 +178,10 @@ Configure automatic user provisioning and deprovisioning.
 1. Create test user in IdP
 2. Verify user appears in Webex
 3. Test deprovisioning
+
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="1.3" %}
 
 ---
 
@@ -218,6 +230,10 @@ Require passwords for all Webex meetings, and extend that requirement to the two
 3. Apply to PMR meetings
 
 Source: [Cisco Webex best practices for secure meetings: Site Administration](https://help.webex.com/en-us/article/v5rgi1/Cisco-Webex-Best-Practices-for-Secure-Meetings:-Site-Administration)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="2.1" %}
 
 ---
 
@@ -272,6 +288,10 @@ Webex classifies who is waiting in the lobby into three groups, and each group's
 2. Require sign-in for external participants where the meeting content warrants it ([2.3](#23-require-authentication-for-meetings))
 3. Configure lobby hold time and host notification so waiting participants are actually vetted rather than silently queued
 
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="2.2" %}
+
 ---
 
 ### 2.3 Require Authentication for Meetings
@@ -306,6 +326,10 @@ Require users to sign in before joining meetings.
 1. Require hosts to be signed in
 2. Require attendees to be signed in (L3)
 3. Allow exceptions for external guests if needed
+
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="2.3" %}
 
 ---
 
@@ -351,6 +375,10 @@ Control what content can be shared in meetings.
 1. Disable third-party virtual camera support for macOS clients at the site level
 2. Where a team needs it, scope the exception rather than leaving the default in place organization-wide
 
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="2.4" %}
+
 ---
 
 ### 2.5 Enable CAPTCHA on Personal Room Meetings
@@ -385,6 +413,10 @@ Require a CAPTCHA before a participant can join a Personal Room meeting, configu
 2. Encourage hosts to lock their Personal Room when in use rather than relying on the CAPTCHA alone
 
 Source: [Cisco Webex best practices for secure meetings: Site Administration](https://help.webex.com/en-us/article/v5rgi1/Cisco-Webex-Best-Practices-for-Secure-Meetings:-Site-Administration)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="2.5" %}
 
 #### Validation & Testing
 1. From a signed-out browser, attempt to join a Personal Room and confirm the CAPTCHA is presented before entry
@@ -434,6 +466,10 @@ Block Webex audio callback ("Call Me") to the countries associated with toll fra
 1. Review telephony charges for callback activity to unexpected destinations; a spike is a fraud indicator, not a usage trend
 
 Source: [Cisco Webex best practices for secure meetings: Site Administration](https://help.webex.com/en-us/article/v5rgi1/Cisco-Webex-Best-Practices-for-Secure-Meetings:-Site-Administration)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="2.6" %}
 
 #### Validation & Testing
 1. Attempt a callback to a blocked destination from a test meeting and confirm it is refused
@@ -488,6 +524,10 @@ Reduce how easily a meeting can be found and joined by someone who was never inv
 1. Enable the setting that hides the meeting link from the in-meeting information panel, so the link cannot be read off a shared screen
 
 Source: [Cisco Webex best practices for secure meetings: Site Administration](https://help.webex.com/en-us/article/v5rgi1/Cisco-Webex-Best-Practices-for-Secure-Meetings:-Site-Administration)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="2.7" %}
 
 #### Validation & Testing
 1. Confirm the site meeting list does not display meetings marked unlisted
@@ -548,6 +588,10 @@ Minimize administrator accounts to reduce risk.
 2. Remove departed employees
 3. Document business justification
 
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="3.1" %}
+
 ---
 
 ### 3.2 Configure Enterprise Mobility Management
@@ -584,6 +628,10 @@ Configure EMM for mobile device security.
 1. Prevent copy/paste from Webex app
 2. Prevent screenshots
 3. Control file sharing destinations
+
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="3.2" %}
 
 ---
 
@@ -626,6 +674,10 @@ Enable and monitor administrative audit logs.
 - User provisioning/deprovisioning
 - Security setting modifications
 
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="3.3" %}
+
 ---
 
 ### 3.4 Enforce Account Password, Lockout, and Deactivation Policies
@@ -664,6 +716,10 @@ Configure the site's account policies — password composition and change requir
 2. Reconcile the deactivation window against your offboarding SLA — deactivation is the backstop for accounts offboarding missed, so it should be shorter than the interval between access reviews
 
 Source: [Cisco Webex best practices for secure meetings: Site Administration](https://help.webex.com/en-us/article/v5rgi1/Cisco-Webex-Best-Practices-for-Secure-Meetings:-Site-Administration)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="3.4" %}
 
 #### Validation & Testing
 1. Attempt repeated failed sign-ins against a test account and confirm lockout triggers
@@ -723,6 +779,10 @@ Verify and configure encryption for data protection.
 1. Enable end-to-end encryption for meetings
 2. Note: Some features may be limited with E2E
 
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="4.1" %}
+
 ---
 
 ### 4.2 Configure Data Loss Prevention
@@ -763,6 +823,10 @@ Configure DLP controls for data protection.
 2. Configure eDiscovery access
 3. Enable legal holds
 
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="4.2" %}
+
 ---
 
 ### 4.3 Configure Pro Pack Features
@@ -800,6 +864,10 @@ Configure Pro Pack for advanced security controls.
 1. Enable eDiscovery
 2. Configure extended retention
 3. Enable compliance exports
+
+#### Code Implementation
+
+{% include pack-code.html vendor="webex" section="4.3" %}
 
 ---
 
@@ -859,6 +927,7 @@ Configure Pro Pack for advanced security controls.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2, 3.3, 3.4, 4.1, 4.2, 4.3. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against Cisco's secure-meeting best-practice articles: add 2.5 Personal Room CAPTCHA, 2.6 audio-callback country restriction, 2.7 meeting discoverability controls, and 3.4 account password/lockout/deactivation policy; document the auto-lock, lobby, and locked-meeting defaults and the three-way lobby participant classification in 2.2; extend 2.1 password enforcement to phone and video-system join paths; add the macOS third-party virtual camera default callout to 2.4; replace placeholder rationales in 2.1, 3.1, and 4.2 with real threat statements plus Attack Prevented lines; annotate 4.1 E2EE as undocumented in current articles; drop Trust Portal references and re-source the compliance mapping honestly. Tier 3/4 sources not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, meeting security, and data protection | Claude Code (Opus 4.5) |

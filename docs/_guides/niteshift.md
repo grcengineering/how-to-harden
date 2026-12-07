@@ -6,9 +6,9 @@ slug: "niteshift"
 tier: "2"
 category: "AI/ML Platform"
 description: "Harden Niteshift cloud coding environments, GitHub access, previews, agent extensions, secrets, and automations."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-18"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -66,6 +66,10 @@ Install the Niteshift GitHub App for selected repositories only. Review related 
 2. Review the [documented product behavior](https://docs.niteshift.dev/interfaces/github) before applying the change.
 
 **Automation:** No Niteshift admin write pack for this control. The linked source documents the procedure but does not establish a supported admin REST, GraphQL, SDK or Terraform operation for it.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="niteshift" section="1.1" %}
 
 #### Validation & Testing
 
@@ -144,6 +148,10 @@ Review setup, resume, settings and services as executable configuration. Use a s
 2. Review the [documented product behavior](https://docs.niteshift.dev/environment-configuration/overview) before applying the change.
 
 **Automation:** No Niteshift admin write pack for this control. The linked source documents the procedure but does not establish a supported admin REST, GraphQL, SDK or Terraform operation for it.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="niteshift" section="2.1" %}
 
 #### Validation & Testing
 
@@ -301,6 +309,10 @@ Install only approved plugins and narrowly scoped MCP tools. Vet dependencies an
 
 **Automation:** No Niteshift admin write pack for this control. The linked source documents the procedure but does not establish a supported admin REST, GraphQL, SDK or Terraform operation for it.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="niteshift" section="3.1" %}
+
 #### Validation & Testing
 
 Start a synthetic task and compare its loaded tools and plugins with the approved inventory; check that its service identity cannot do writes that were not approved.
@@ -423,6 +435,7 @@ Trace a pilot task to its source, actor, commit and checks without storing token
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 3.1. | Codex |
 | 2026-11-18 | 0.1.0 | ai-drafted | Initial guide and Code Packs. | Codex |
 
 ## Contributing

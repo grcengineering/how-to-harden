@@ -6,9 +6,9 @@ slug: "coda"
 tier: "2"
 category: "Productivity"
 description: "Harden Superhuman Docs (Coda) authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -72,6 +72,10 @@ Enterprise organization admin, correctly verified domains and tested IdP metadat
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="coda" section="1.1" %}
+
 #### Validation & Testing
 
 Test with a member in a managed domain; sample a guest outside it and a second workspace. Confirm IdP MFA and tenant membership separately.
@@ -125,6 +129,10 @@ Enterprise org admin with an approved trusted-domain list and recorded exception
 [Vendor instructions](https://help.coda.io/hc/en-us/articles/39555789441805-Control-sharing-of-docs-and-Packs)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="coda" section="2.1" %}
 
 #### Validation & Testing
 
@@ -222,6 +230,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

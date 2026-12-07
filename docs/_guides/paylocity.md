@@ -6,9 +6,9 @@ slug: "paylocity"
 tier: "2"
 category: "HR/Finance"
 description: "HCM platform hardening for Paylocity including SAML SSO configuration, MFA enforcement, and role-based access controls"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -230,6 +230,10 @@ Implement least privilege using Paylocity's security-role model, assigning each 
 2. Define granular permissions
 3. Document role purposes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="paylocity" section="2.1" %}
+
 ---
 
 ### 2.2 Limit Admin Access
@@ -351,6 +355,10 @@ Treat Paylocity API client credentials as privileged secrets: obtain them only t
 2. Generate the replacement secret through the developer portal's create-new-client-secret endpoint
 3. Deploy the new secret, verify the integration authenticates, then retire the previous one
 4. Rotate immediately and out of cycle whenever a secret may have been exposed
+
+#### Code Implementation
+
+{% include pack-code.html vendor="paylocity" section="2.4" %}
 
 #### Validation & Testing
 - Confirm a token request negotiated below TLS 1.2 fails rather than falling back
@@ -549,6 +557,7 @@ Configure controls for regulatory compliance.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.1, 2.4. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass. Added 2.4 (API integration credential governance) from the Paylocity Developer Portal — OAuth 2.0 client-credentials grant, mandatory TLS 1.2, ~1-hour bearer tokens, and the required 365-day client-secret rotation. Repaired the cheat-parser contract on 1.2 and 2.1 (missing `Attack Prevented`, placeholder rationale bullets). Purged Trust Center, "Protecting Our Clients", contact-page, and marketing learning-center links from Appendix A; the developer portal is now the only cited first-party source. Documented in the Overview and in the affected controls that Paylocity publishes no public administrator documentation (help host does not resolve; admin help is in-product only), so all console paths and the SSO-enablement process reflect last verification and are not externally re-verifiable. Tier 2 bodies surveyed with zero coverage confirmed: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline exists for Paylocity. Tier 3/4 product-specific research not surveyed this pass. Maturity held at draft because of the documentation gap. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, RBAC, and data protection | Claude Code (Opus 4.5) |

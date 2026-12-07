@@ -1,0 +1,445 @@
+{
+  "monitor-asana-1-1-saml-request": {
+    "approval": {
+      "tenant": "103",
+      "subject": "210",
+      "resource": "728",
+      "at": "2026-12-01T15:00:00Z"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/workspaces/103/audit_log_events",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "gid": "210",
+            "event_type": "saml_request_generated",
+            "created_at": "2026-12-01T15:00:00Z",
+            "resource": {
+              "resource_type": "user",
+              "gid": "728"
+            }
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "event_type"
+    ],
+    "fail": "user_login_failed"
+  },
+  "monitor-asana-1-2-factor-policy": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "data",
+          0,
+          "resource",
+          "gid"
+        ],
+        "value": "918"
+      }
+    ],
+    "approval": {
+      "tenant": "103",
+      "subject": "210",
+      "resource": "103",
+      "at": "2026-12-01T15:00:00Z"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/workspaces/103/audit_log_events",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "gid": "210",
+            "event_type": "workspace_require_two_factor_auth_enabled",
+            "created_at": "2026-12-01T15:00:00Z",
+            "resource": {
+              "resource_type": "workspace",
+              "gid": "103"
+            }
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "event_type"
+    ],
+    "fail": "workspace_require_two_factor_auth_disabled"
+  },
+  "monitor-asana-2-4-ip-denial": {
+    "approval": {
+      "tenant": "103",
+      "subject": "210",
+      "resource": "728",
+      "at": "2026-12-01T15:00:00Z"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/workspaces/103/audit_log_events",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "gid": "210",
+            "event_type": "user_access_denied",
+            "created_at": "2026-12-01T15:00:00Z",
+            "resource": {
+              "resource_type": "user",
+              "gid": "728"
+            }
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "event_type"
+    ],
+    "fail": "user_login_succeeded"
+  },
+  "monitor-asana-2-5-app-revocation": {
+    "approval": {
+      "tenant": "103",
+      "subject": "210",
+      "resource": "728",
+      "at": "2026-12-01T15:00:00Z"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/workspaces/103/audit_log_events",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "gid": "210",
+            "event_type": "user_app_revoked",
+            "created_at": "2026-12-01T15:00:00Z",
+            "resource": {
+              "resource_type": "user",
+              "gid": "728"
+            }
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "event_type"
+    ],
+    "fail": "user_app_authorized"
+  },
+  "monitor-asana-2-1-member-admin": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "data",
+          "workspace",
+          "gid"
+        ],
+        "value": "other"
+      }
+    ],
+    "approval": {
+      "tenant": "103",
+      "subject": "210"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/workspace_memberships/210",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "gid": "210",
+          "workspace": {
+            "gid": "103"
+          },
+          "is_active": true,
+          "is_admin": false
+        }
+      }
+    },
+    "at": [
+      "data",
+      "is_admin"
+    ],
+    "fail": true
+  },
+  "monitor-asana-2-2-org-domains": {
+    "approval": {
+      "tenant": "103",
+      "subject": "103",
+      "domains": [
+        "example.invalid"
+      ]
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/workspaces/103",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "gid": "103",
+          "is_organization": true,
+          "email_domains": [
+            "example.invalid"
+          ]
+        }
+      }
+    },
+    "at": [
+      "data",
+      "email_domains"
+    ],
+    "fail": [
+      "other.invalid"
+    ]
+  },
+  "monitor-asana-2-3-leaver-state": {
+    "approval": {
+      "tenant": "103",
+      "subject": "210"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/scim/Users/210",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": "210",
+        "active": false
+      }
+    },
+    "at": [
+      "active"
+    ],
+    "fail": true
+  },
+  "monitor-asana-3-1-link-permission": {
+    "approval": {
+      "tenant": "103",
+      "subject": "210"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/roles/210",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "gid": "210",
+          "workspace": {
+            "gid": "103"
+          },
+          "permissions": {
+            "create_read_only_link": false
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "permissions",
+      "create_read_only_link"
+    ],
+    "fail": true
+  },
+  "monitor-asana-3-2-export-permission": {
+    "approval": {
+      "tenant": "103",
+      "subject": "210"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/roles/210",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "gid": "210",
+          "workspace": {
+            "gid": "103"
+          },
+          "permissions": {
+            "export_project_data": false
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "permissions",
+      "export_project_data"
+    ],
+    "fail": true
+  },
+  "monitor-asana-3-3-mobile-permission": {
+    "approval": {
+      "tenant": "103",
+      "subject": "210"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/roles/210",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "gid": "210",
+          "workspace": {
+            "gid": "103"
+          },
+          "permissions": {
+            "download_mobile_attachments": false
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "permissions",
+      "download_mobile_attachments"
+    ],
+    "fail": true
+  },
+  "monitor-asana-3-4-studio-seat": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "data",
+          0,
+          "state"
+        ],
+        "value": "revoked"
+      }
+    ],
+    "approval": {
+      "tenant": "103",
+      "subject": "210",
+      "division": "604",
+      "license": "ai_studio_plus"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/workspaces/103/ai_studio/seats?state=active&division_gid=604",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "user": {
+              "gid": "210"
+            },
+            "license": "ai_studio_plus",
+            "state": "active"
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "license"
+    ],
+    "fail": "ai_studio_pro"
+  },
+  "monitor-asana-2-7-service-event": {
+    "approval": {
+      "tenant": "103",
+      "subject": "210",
+      "expected": "service_account_created"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/workspaces/103/audit_log_events",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "gid": "210",
+            "event_type": "service_account_created"
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "event_type"
+    ],
+    "fail": "service_account_deleted"
+  },
+  "monitor-asana-4-1-audit-event": {
+    "approval": {
+      "tenant": "103",
+      "subject": "210",
+      "expected": "user_login_succeeded"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/workspaces/103/audit_log_events",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "gid": "210",
+            "event_type": "user_login_succeeded"
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "event_type"
+    ],
+    "fail": "service_account_created"
+  },
+  "monitor-asana-4-2-security-event": {
+    "approval": {
+      "tenant": "103",
+      "subject": "210",
+      "expected": "user_workspace_admin_role_changed"
+    },
+    "capture": {
+      "tenant": "103",
+      "source_url": "https://app.asana.com/api/1.0/workspaces/103/audit_log_events",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "gid": "210",
+            "event_type": "user_workspace_admin_role_changed"
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "event_type"
+    ],
+    "fail": "service_account_created"
+  }
+}

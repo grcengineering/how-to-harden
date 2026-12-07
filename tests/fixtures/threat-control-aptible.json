@@ -1,0 +1,73 @@
+{
+  "monitor-aptible-1-1-sso-enforcement": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Organization SSO enforcement setting",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enforced": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Organization SSO enforcement setting",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enforced": true
+      }
+    },
+    "mismatches": {
+      "enforced": false
+    }
+  },
+  "monitor-aptible-1-2-endpoint-filter": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Application Endpoint IP Filtering settings",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled": true,
+        "networks": [
+          "192.0.2.0/24"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Application Endpoint IP Filtering settings",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled": true,
+        "networks": [
+          "192.0.2.0/24"
+        ]
+      }
+    },
+    "mismatches": {
+      "enabled": false,
+      "networks": [
+        "198.51.100.0/24"
+      ]
+    }
+  }
+}

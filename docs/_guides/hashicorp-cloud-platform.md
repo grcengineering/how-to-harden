@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "2"
 category: "IaC"
 description: "Harden HCP organization sign-in, scoped project authorization and audit delivery."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -73,6 +73,10 @@ Configure SAML or OIDC with the approved central IdP and use its supported MFA p
 2. Use SCIM where approved after confirming group mapping. Verify any federation default role is no broader than required. Keep a protected organization-owner recovery path until all sign-in conditions are verified.
 
 **Automation:** The reviewed CLI policy operations do not set SSO. Use the documented Portal workflow.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="hashicorp-cloud-platform" section="1.1" %}
 
 #### Validation & Testing
 
@@ -172,4 +176,5 @@ These mappings describe control intent, not certification.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial HCP organization and project baseline | Jai |

@@ -1,0 +1,81 @@
+{
+  "monitor-google-cloud-1-1-effective-key-constraints": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Effective project policies for creation and upload normalized to enforced booleans",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "creation_enforced": true,
+        "upload_enforced": true
+      },
+      "constraints": {
+        "creation": "iam.managed.disableServiceAccountKeyCreation",
+        "upload": "iam.disableServiceAccountKeyUpload"
+      },
+      "policy_view": "effective-unconditional"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Effective project policies for creation and upload normalized to enforced booleans",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "creation_enforced": true,
+        "upload_enforced": true
+      },
+      "constraints": {
+        "creation": "iam.managed.disableServiceAccountKeyCreation",
+        "upload": "iam.disableServiceAccountKeyUpload"
+      },
+      "policy_view": "effective-unconditional"
+    },
+    "mismatches": {
+      "creation_enforced": false,
+      "upload_enforced": false
+    }
+  },
+  "monitor-google-cloud-2-1-organization-sink": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API organization sink settings",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "disabled": false,
+        "includeChildren": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API organization sink settings",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "disabled": false,
+        "includeChildren": true
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "disabled": true,
+      "includeChildren": false
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "monitor-blueshift-1-1-active-admins": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete active Admin roster in Blueshift User Management, with each account mapped to a case alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "active_admins": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete active Admin roster in Blueshift User Management, with each account mapped to a case alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "active_admins": [
+          "scopeA"
+        ]
+      },
+      "user_state": "active"
+    },
+    "mismatches": {
+      "active_admins": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-blueshift-2-1-policy-percentage": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A retained exact-domain DNS observation with one unambiguous DMARC1 record, projecting its p policy and effective pct",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "policy": "reject",
+        "percentage": 100
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A retained exact-domain DNS observation with one unambiguous DMARC1 record, projecting its p policy and effective pct",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "policy": "reject",
+        "percentage": 100
+      },
+      "owner_match": "exact-from-domain",
+      "dmarc_records": 1,
+      "tags_unambiguous": true
+    },
+    "mismatches": {
+      "policy": "quarantine",
+      "percentage": 50
+    }
+  }
+}

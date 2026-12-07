@@ -1,0 +1,386 @@
+scope: Pendo organization authentication, subscription and app roles, integration keys, replay and Agent Analytics.
+caveats:
+- Subscription rights, app roles and independent permissions combine. Current replay documentation permits changing
+  the starting privacy level. Controls and evidence never require visitor metadata, prompts or recordings.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Subscription member, integration or analytics client outside approval
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: SAML, IdP and provisioning
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Subscription session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Scoped roles and app permissions
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Administrative capabilities
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Subscription key custody
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Integration authority
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Capture, privacy and viewer controls
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Collected analytics
+    kind: asset
+    zone: Product
+  boundary-5:
+    label: Signed metadata verification
+    kind: boundary
+    zone: Control boundary
+  asset-5:
+    label: Visitor attribution
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization login
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Subscription membership
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Integration consumer
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Client telemetry
+    kind: entry
+    zone: Control boundary
+  entry-5:
+    label: Application identity
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  cross-5:
+  - actor
+  - entry-5
+  reach-5:
+  - boundary-5
+  - asset-5
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+  apply-5:
+  - entry-5
+  - boundary-5
+threats:
+  t1:
+    title: A former or unintended member obtains a session
+    impact: Product analytics remain accessible beyond the identity approval.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An assignment crosses an application boundary
+    impact: A member receives unauthorized administration or analytics access.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A key survives its workload
+    impact: The holder retains subscription-wide programmatic access.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: An unapproved surface is captured or visible
+    impact: Replay or agent data is accessible beyond its intended audience.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+  t5:
+    title: Unverified metadata is attributed to a visitor
+    impact: Analytics or targeting reflects the wrong identity.
+    target: asset-5
+    path:
+    - cross-5
+    - apply-5
+    - reach-5
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Optional SAML allows a local password route. Organization enforcement changes the accepted sign-in route.
+    d3fend: []
+    monitoring:
+      source: https://support.pendo.io/hc/en-us/articles/360032953392
+      configuration: An organization administrator records the SAML requirement for the covered login population and
+        compares its IdP assignment. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Reconcile a retained successful decision to the applicable organization and SAML route.
+      trigger: Weekly and after IdP or domain changes.
+      failure: The requirement differs from approval or local sign-in remains available to a covered account.
+      unknown: A configured connection does not prove mandatory SAML or factor policy. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-pendo-1-1-required-saml
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Pendo documents two-factor authentication through the selected SAML or Google identity provider.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://support.pendo.io/hc/en-us/articles/360031862372-Security-and-privacy-in-Pendo
+      configuration: The identity owner reviews factor policy and exemptions for the Pendo relying party.
+      functional: Reconcile a retained sign-in with its actual factor claim and covered member.
+      trigger: After IdP or authentication policy changes.
+      failure: A covered population lacks the required factor decision.
+      unknown: The vendor page does not establish a native all-user factor flag. Effective IdP rules need separate
+        evidence.
+      status: gap
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The organization SCIM connection and each subscription’s provisioning setting have distinct effects.
+    d3fend: []
+    monitoring:
+      source: https://support.pendo.io/hc/en-us/articles/4412768395803
+      configuration: An organization and subscription admin reconcile both toggles for the selected subscription and
+        review group assignments. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Match an existing removal to the endpoint subscription membership and current role.
+      trigger: After group changes and each leaver event.
+      failure: One of the switches differs from approval or a removed identity retains the grant.
+      unknown: Connection enablement does not establish synchronization, another subscription or a successful removal.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-pendo-1-3-scim-settings
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Subscription-level permissions can be delegated independently of application roles.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.pendo.io/hc/en-us/articles/360058639932-Roles-and-permissions
+      configuration: A subscription Admin records the selected user’s Configure Data Sync permission and compares
+        its approval. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review a prior export-management decision with the effective permission and application access.
+      trigger: After delegation changes and monthly.
+      failure: The specific permission differs from approval or an export decision lacks authority.
+      unknown: Other independent permissions, roles and applications remain unresolved. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-pendo-2-1-data-sync-permission
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Each application can grant multiple additive roles to a user.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.pendo.io/hc/en-us/articles/360058639932-Roles-and-permissions
+      configuration: Compare the complete built-in role set for the selected application/member pair to an independent
+        assignment approval. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile a historical app-level decision against all roles and subscription privileges.
+      trigger: After membership or app changes.
+      failure: The role set differs or privileges extend to an unapproved app.
+      unknown: A custom or unknown role is outside this comparison. Other applications require separate evidence.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-pendo-2-2-app-roles
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The Subscription Admin and App Admin grants apply at different boundaries.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.pendo.io/hc/en-us/articles/360058639932-Roles-and-permissions
+      configuration: Record the subscription grant and selected app’s Admin assignment for one reviewed member. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile administrative changes and review the complete privileged roster independently.
+      trigger: After role changes and weekly.
+      failure: Either grant differs from approval or a privileged change is unaccounted for.
+      unknown: A selected member does not establish the full administrative roster. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-pendo-2-3-admin-grants
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Integration keys grant access across the subscription and are displayed at creation.
+    d3fend: []
+    monitoring:
+      source: https://support.pendo.io/hc/en-us/articles/9491198203547-Pendo-integration-keys
+      configuration: The integration owner reconciles out-of-band custody, approved purpose, replacement and retirement
+        records without retaining any key material.
+      functional: Review a previous retirement record against continuing workload ownership and independent usage
+        evidence.
+      trigger: At creation, rotation and owner changes.
+      failure: An active key lacks an owner or a superseded key lacks retirement evidence.
+      unknown: The documentation does not offer recoverable values or a complete readback for custody. No discoverable
+        secret inventory is inferred.
+      status: gap
+  '3.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Pendo documents an IP and geolocation collection switch at subscription scope and excludeAllText at web
+      application scope.
+    d3fend: []
+    monitoring:
+      source: https://support.pendo.io/hc/en-us/articles/17541315915035
+      configuration: The subscription admin records the IP address and geolocation switch, and the web release owner
+        supplies the deployed explicit excludeAllText option from the same subscription and application. Retain no
+        visitor, address or element data. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Reconcile a prior release privacy review to the deployed configuration, omitting user data.
+      trigger: On instrumentation and application changes.
+      failure: Either collection option differs from approval, or a release privacy review identifies prohibited attributes.
+      unknown: A missing install setting or uncertain parent subscription gives UNKNOWN. allowedText exceptions, HTML
+        attributes and previously collected data remain separate. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-pendo-3-2-collection-settings
+  '3.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: The starting level and selector overrides jointly govern web replay privacy.
+    d3fend: []
+    monitoring:
+      source: https://support.pendo.io/hc/en-us/articles/18049064847515-Session-Replay-privacy
+      configuration: An app admin records the selected web replay privacy level and reviews selector exceptions separately.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile the release with an approved historical masking review without opening any replay.
+      trigger: Before activation, after level or selector changes and on app release.
+      failure: The baseline differs from approval or an exception reveals a prohibited surface.
+      unknown: Current documentation permits changing the level later. Previously captured data, selectors and other
+        apps remain outside this observation. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-pendo-3-3-web-replay-privacy
+  '3.4':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: RS256 signed metadata requires the application setting and a configured JWKS endpoint.
+    d3fend: []
+    monitoring:
+      source: https://support.pendo.io/hc/en-us/articles/52224691240859-Send-signed-metadata-with-public-keys-RS256
+      configuration: For an entitled app the owner checks Use signed metadata with public keys and separately confirms
+        the approved JWKS registration. Never retain key material or signed records. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile existing verification outcome metadata with the trusted application and signing-key rotation
+        record.
+      trigger: At app releases or key rotation.
+      failure: The setting differs from approval or existing verification evidence shows untrusted attribution.
+      unknown: The switch alone cannot establish key availability, validation or identity binding. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-pendo-3-4-signed-metadata
+  '3.5':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Subscription admins and app AI Agent Admins can see raw conversation text. Other roles can see aggregated
+      activity.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.pendo.io/hc/en-us/articles/41103184012315-Data-collection-and-security-for-Agent-Analytics
+      configuration: Compare these two role assignments for a selected principal under a case alias. Review SDK version
+        and app redaction policy separately. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile a past sensitive-data access review against the two role boundaries without retrieving
+        any conversation.
+      trigger: After app role, SDK or redaction changes and weekly.
+      failure: Either role differs from approval or an unapproved viewer remains.
+      unknown: A role check does not establish content sanitization. Current redaction also depends on the SDK version
+        and configuration. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-pendo-3-5-agent-viewer-grants
+guide_gaps:
+- Subscription data retention beyond replay has no dedicated numbered control. https://support.pendo.io/hc/en-us/articles/360051268732-Subscription-data-retention

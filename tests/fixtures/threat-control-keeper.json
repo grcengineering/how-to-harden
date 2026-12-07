@@ -1,0 +1,293 @@
+{
+  "monitor-keeper-1-2-networks": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Compare approved network aliases to the complete IP allow list for the designated admin role",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "networks": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Compare approved network aliases to the complete IP allow list for the designated admin role",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "networks": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "networks": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-keeper-2-1-minimum-length": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record the configured minimum password length for the selected role",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "minimum_length": 18
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record the configured minimum password length for the selected role",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "minimum_length": 18
+      }
+    },
+    "mismatches": {
+      "minimum_length": 17
+    }
+  },
+  "monitor-keeper-2-2-two-factor-required": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record whether two-factor authentication is required for the role",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "two_factor_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record whether two-factor authentication is required for the role",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "two_factor_required": true
+      }
+    },
+    "mismatches": {
+      "two_factor_required": false
+    }
+  },
+  "monitor-keeper-2-3-export-restricted": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record whether export is restricted for the designated role",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "export_restricted": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record whether export is restricted for the designated role",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "export_restricted": true
+      }
+    },
+    "mismatches": {
+      "export_restricted": false
+    }
+  },
+  "monitor-keeper-2-5-transfer-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record whether the transfer enforcement is enabled for the source role",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "transfer_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record whether the transfer enforcement is enabled for the source role",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "transfer_enabled": true
+      }
+    },
+    "mismatches": {
+      "transfer_enabled": false
+    }
+  },
+  "monitor-keeper-2-6-restricted-platforms": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Complete aliases of restricted client platforms on one role",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "restricted_platforms": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Complete aliases of restricted client platforms on one role",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "restricted_platforms": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "restricted_platforms": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-keeper-3-2-recovery-allowed": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record whether account recovery is permitted by the scoped role",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "recovery_allowed": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record whether account recovery is permitted by the scoped role",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "recovery_allowed": false
+      }
+    },
+    "mismatches": {
+      "recovery_allowed": true
+    }
+  },
+  "monitor-keeper-3-4-offline-allowed": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record whether offline access is permitted for the specified role and client context",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "offline_allowed": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record whether offline access is permitted for the specified role and client context",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "offline_allowed": false
+      }
+    },
+    "mismatches": {
+      "offline_allowed": true
+    }
+  },
+  "monitor-keeper-4-2-jit-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record whether JIT provisioning is enabled for one SSO node",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "jit_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Keeper Enterprise vault administration / Record whether JIT provisioning is enabled for one SSO node",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "jit_enabled": true
+      }
+    },
+    "mismatches": {
+      "jit_enabled": false
+    }
+  }
+}

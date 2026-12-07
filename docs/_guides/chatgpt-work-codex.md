@@ -9,9 +9,9 @@ product: "ChatGPT Work and Codex"
 tier: "1"
 category: "AI/ML Platform"
 description: "Managed identity, local and cloud execution, browser and computer permissions, integrations, data and security tooling for Work and Codex"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-23"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -116,6 +116,10 @@ Use ChatGPT workspace service accounts for eligible pay-as-you-go automation. Th
 
 **Automation:** Current service-account read/write API routes are described in prose, but the current public Admin schema did not load during this review. UI implementation is verified; API pagination and writes remain unverified. Do not substitute API project service-account calls.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-work-codex" section="1.2" %}
+
 #### Validation & Testing
 
 Test denied token/configuration operations for the opposite role and confirm disabled accounts lose access. Re-enabling requires new tokens; preserve inventory before irreversible deletion.
@@ -153,6 +157,10 @@ Inventory the devices that can control a connected computer, separately from the
 3. For SSH projects, use trusted SSH keys and a least-privilege remote account. Review remote Codex authentication, requirements and filesystem access independently. Do not expose app-server transports on public/shared networks.
 
 **Automation:** Current setup and remote-host behavior are documented; a public pairing-management API/CLI contract was not verified. SSH and device policy require their own supported administration tools. Do not use a local login status as evidence that every paired device was revoked.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-work-codex" section="1.3" %}
 
 #### Validation & Testing
 
@@ -399,6 +407,10 @@ Use supported admin MCP hooks as additional telemetry and explicit deny checks. 
 
 **Automation:** Native managed hook TOML is documented; a reusable callback identity and event set depend on the deployment. The existing Dots 4.3 emitter illustrates that exact conditional surface. Current policy API/provider contract remains unverified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-work-codex" section="2.6" %}
+
 #### Validation & Testing
 
 Record which events arrive for each runtime and how each failure behaves. Do not pass a rollout whose required deny policy depends on an observed fail-open condition.
@@ -478,6 +490,10 @@ Treat the published environment filesystem, setup scripts, repository connector,
 3. Choose restricted internet destinations and review package-manager presets, additional domains, network-secret targets and VPNs. Republish after changes; existing tasks retain their saved state and are not automatically remediated.
 
 **Automation:** Environment setup/native configuration is documented, but a current public admin API/provider contract for every environment security setting was not verified. Apply in the documented console; do not confuse the API Platform project environment with Codex Cloud.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-work-codex" section="3.1" %}
 
 #### Validation & Testing
 
@@ -715,6 +731,10 @@ Keep built-in desktop updates enabled unless an established deployment process p
 
 **Automation:** Native features.in_app_updates requirement is verified. Do not deploy a false snippet merely to obtain a pack; the recommended default is timely updates, with an organization-specific deployment exception.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="chatgpt-work-codex" section="4.3" %}
+
 #### Validation & Testing
 
 Verify installed and embedded versions and policy behavior after a complete restart. The updater requirement is for supported macOS/Windows desktop builds, not Linux distribution packages, mobile, CLI or IDE updates.
@@ -773,5 +793,6 @@ The code packs cover 10 controls with native configuration or read-only CLI chec
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.1.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 1.3, 2.6, 3.1, 4.3. | Codex |
 | 2026-11-23 | 0.1.1 | ai-drafted | Clarify draft policy selection versus enforced behavior and separate desktop app, command and environment egress requirements. No live validation. | Codex |
 | 2026-11-05 | 0.1.0 | ai-drafted | Initial source-first coverage for Work, Codex runtimes, Codex Security, device requirements, cloud state and integration boundaries; native snippets and read-only checks. No live validation. | Codex |

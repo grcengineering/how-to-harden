@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "2"
 category: "AI/ML Platform"
 description: "Limit Ramp Inspect agent, connector, repository, workload-identity, automation, approval, and audit exposure using documented controls and reviewable Code Packs."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-23"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -82,6 +82,10 @@ Limit the people and identity providers allowed to join the Inspect organization
 
 **Automation:** ClickOps configuration. No matching administration endpoint or complete native configuration contract was found in the reviewed [public API reference](https://docs.inspect.com/api) and linked [OpenAPI schema](https://docs.inspect.com/api/openapi.json) on 2026-11-17. This is a bounded documentation result, not proof that no private interface exists; see the source ledger for other surfaces.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="inspect" section="1.1" %}
+
 #### Validation & Testing
 
 Verify allowed users can sign in and out-of-scope identities cannot join. Check the corresponding sign-in policy/provider events in Organization → Audit logs.
@@ -127,6 +131,10 @@ Give each integration a distinct Inspect API key and keep keys in a secret manag
 
 **Automation:** ClickOps configuration. No matching administration endpoint or complete native configuration contract was found in the reviewed [public API reference](https://docs.inspect.com/api) and linked [OpenAPI schema](https://docs.inspect.com/api/openapi.json) on 2026-11-17. This is a bounded documentation result, not proof that no private interface exists; see the source ledger for other surfaces.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="inspect" section="1.2" %}
+
 #### Validation & Testing
 
 Verify a retained integration authenticates without printing the key. Confirm revoked credentials fail and review api_key lifecycle events. Never put a real key in test fixtures.
@@ -171,6 +179,10 @@ Turn off Inspect email initiation when the organization has no approved email wo
 **Sources:** [settings/email](https://docs.inspect.com/settings/email) (checked 2026-11-17).
 
 **Automation:** ClickOps configuration. No matching administration endpoint or complete native configuration contract was found in the reviewed [public API reference](https://docs.inspect.com/api) and linked [OpenAPI schema](https://docs.inspect.com/api/openapi.json) on 2026-11-17. This is a bounded documentation result, not proof that no private interface exists; see the source ledger for other surfaces.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="inspect" section="1.3" %}
 
 #### Validation & Testing
 
@@ -312,6 +324,10 @@ Mark connectors private when their data or authorization must not be visible in 
 **Sources:** [customize/connectors](https://docs.inspect.com/customize/connectors), [security/connectors](https://docs.inspect.com/security/connectors) (checked 2026-11-17).
 
 **Automation:** ClickOps configuration. No matching administration endpoint or complete native configuration contract was found in the reviewed [public API reference](https://docs.inspect.com/api) and linked [OpenAPI schema](https://docs.inspect.com/api/openapi.json) on 2026-11-17. This is a bounded documentation result, not proof that no private interface exists; see the source ledger for other surfaces.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="inspect" section="2.3" %}
 
 #### Validation & Testing
 
@@ -498,6 +514,10 @@ Store sensitive environment values as Secret and select only their necessary Bui
 
 **Automation:** ClickOps configuration. No matching administration endpoint or complete native configuration contract was found in the reviewed [public API reference](https://docs.inspect.com/api) and linked [OpenAPI schema](https://docs.inspect.com/api/openapi.json) on 2026-11-17. This is a bounded documentation result, not proof that no private interface exists; see the source ledger for other surfaces.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="inspect" section="3.1" %}
+
 #### Validation & Testing
 
 Verify variable names, types and scopes without dumping values. Check build/runtime availability using a nonsecret test value. Review environment_variable events; secret values are not logged.
@@ -543,6 +563,10 @@ Limit shared setup scripts to required repositories and keep credentials out of 
 **Sources:** [settings/repositories/build](https://docs.inspect.com/settings/repositories/build), [settings/repositories/environment-variables](https://docs.inspect.com/settings/repositories/environment-variables), [settings/sandbox-workload-identity](https://docs.inspect.com/settings/sandbox-workload-identity) (checked 2026-11-17).
 
 **Automation:** ClickOps configuration. No matching administration endpoint or complete native configuration contract was found in the reviewed [public API reference](https://docs.inspect.com/api) and linked [OpenAPI schema](https://docs.inspect.com/api/openapi.json) on 2026-11-17. This is a bounded documentation result, not proof that no private interface exists; see the source ledger for other surfaces.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="inspect" section="3.2" %}
 
 #### Validation & Testing
 
@@ -639,6 +663,10 @@ Enable private networking only for approved tasks and narrow tunnel identities a
 **Sources:** [settings/private-networking](https://docs.inspect.com/settings/private-networking) (checked 2026-11-17).
 
 **Automation:** ClickOps configuration. No matching administration endpoint or complete native configuration contract was found in the reviewed [public API reference](https://docs.inspect.com/api) and linked [OpenAPI schema](https://docs.inspect.com/api/openapi.json) on 2026-11-17. This is a bounded documentation result, not proof that no private interface exists; see the source ledger for other surfaces.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="inspect" section="3.4" %}
 
 #### Validation & Testing
 
@@ -833,6 +861,10 @@ Set finite soft and hard session limits and a Review agent cost limit appropriat
 
 **Automation:** ClickOps configuration. No matching administration endpoint or complete native configuration contract was found in the reviewed [public API reference](https://docs.inspect.com/api) and linked [OpenAPI schema](https://docs.inspect.com/api/openapi.json) on 2026-11-17. This is a bounded documentation result, not proof that no private interface exists; see the source ledger for other surfaces.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="inspect" section="4.4" %}
+
 #### Validation & Testing
 
 Use a controlled inexpensive test or observed limit event to confirm the pause/stop behavior. Confirm API prompts are rejected for sessions past their limit; inspect the transcript and owner notification.
@@ -927,6 +959,10 @@ Review and export Inspect administrative audit events to a controlled archive wi
 **Sources:** [security/audit-logs](https://docs.inspect.com/security/audit-logs), [settings/private-networking](https://docs.inspect.com/settings/private-networking) (checked 2026-11-17).
 
 **Automation:** The audit-log documentation mentions an administrator-only API but does not specify its endpoint or schema in the reviewed public reference. No guessed audit API collector is supplied. CSV export is documented; continuous forwarding and scheduled export are explicitly unavailable. A downstream SIEM rule requires a defined ingestion/normalization contract.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="inspect" section="5.1" %}
 
 #### Validation & Testing
 
@@ -1025,6 +1061,7 @@ The mappings are implementation relationships, not certification claims or evide
 
 | Version | Date | Maturity | Changes | Author |
 |---------|------|----------|---------|--------|
+| 0.1.1 | 2026-12-07 | ai-drafted | Link offline monitoring checks for 1.1, 1.2, 1.3, 2.3, 3.1, 3.2, 3.4, 4.4, 5.1. | Codex |
 | 0.1.0 | 2026-11-23 | ai-drafted | Initial Inspect controls, source-boundary research, and documented automation surfaces. No live tenant validation. | OpenAI Codex |
 
 ## Contributing

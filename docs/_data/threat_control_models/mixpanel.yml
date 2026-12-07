@@ -1,0 +1,342 @@
+scope: Mixpanel organization identity, project authority, service accounts, classified data and audit evidence.
+caveats:
+- Organization and project roles can add permissions through teams. A matched direct role cannot establish the effective
+  union. SSO-required users depend on the IdP for MFA.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Organization member or service account beyond approved duties
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: SSO and 2FA policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Organization session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Organization and project roles
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Project analysis
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Service-account authorization
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: API authority
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Classification and data views
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Sensitive analysis
+    kind: asset
+    zone: Product
+  boundary-5:
+    label: Audit history and export
+    kind: boundary
+    zone: Control boundary
+  asset-5:
+    label: Review evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Access request or assignment
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Workload identity
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Classified property
+    kind: entry
+    zone: Control boundary
+  entry-5:
+    label: Organization change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  cross-5:
+  - actor
+  - entry-5
+  reach-5:
+  - boundary-5
+  - asset-5
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+  apply-5:
+  - entry-5
+  - boundary-5
+threats:
+  t1:
+    title: A session escapes intended authentication
+    impact: Members enter without the required assurance.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An unapproved principal gains project rights
+    impact: Analytics and administrative actions exceed the approved scope.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A service identity outlives its purpose
+    impact: A retired integration retains project privileges.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: A property remains broadly visible
+    impact: Unapproved viewers can analyze restricted attributes.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+  t5:
+    title: A project change loses its audit trail
+    impact: Investigation cannot reconstruct its authorization.
+    target: asset-5
+    path:
+    - cross-5
+    - apply-5
+    - reach-5
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Mixpanel supports SAML and distinguishes optional from required SSO.
+    d3fend: []
+    monitoring:
+      source: https://docs.mixpanel.com/docs/access-security/single-sign-on
+      configuration: An organization owner records Require Single Sign-On and the separate requirement for administrators.
+        Admins and Owners can otherwise retain email/password or magic-link access. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Match a retained sign-in decision to the applicable SAML assignment.
+      trigger: Weekly and after federation changes.
+      failure: The requirement differs from approval or a covered member used local sign-in.
+      unknown: A configured IdP does not establish enforcement across members. IdP assignments, recovery and actual
+        sign-in decisions require separate review. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-mixpanel-1-1-sso-requirement
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Organization 2FA applies to local and optional SSO users. Required SSO users depend on the IdP.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://docs.mixpanel.com/docs/access-security/two-factor-authentication
+      configuration: Record the organization Two Factor Authentication switch and review the IdP factor policy separately.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile existing sign-in decisions for one account on each applicable route.
+      trigger: After login policy changes and weekly.
+      failure: The switch differs from approval or a covered login lacks its required factor.
+      unknown: This flag cannot establish enrollment or MFA on a required SSO route. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-mixpanel-1-2-organization-factor
+  '1.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Mixpanel publishes a provider data source for organization request-access settings.
+    d3fend: []
+    monitoring:
+      source: https://registry.terraform.io/providers/mixpanel/mixpanel/latest/docs/data-sources/org_request_access_settings
+      configuration: The organization owner reconciles the request settings with the approved reviewer route and eventual
+        membership decision.
+      functional: Match one retained request, its approver and resulting project grant.
+      trigger: After request-policy changes and monthly.
+      failure: Access is granted without its required approval or in the wrong project.
+      unknown: The vendor provider passes through a settings payload. A stable typed approval-route field was not
+        established. Manual evidence required.
+      status: gap
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Organization privileges depend on the assigned organization role.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.mixpanel.com/docs/orgs-and-projects/roles-and-permissions
+      configuration: The organization owner compares one direct organization role to its independent authorization.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile a prior member-management action with the effective authority and owner approval.
+      trigger: At role changes and monthly.
+      failure: The organization assignment differs from approval or permitted broader administration than intended.
+      unknown: Project roles and team grants are separate. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-mixpanel-2-1-organization-role
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Project Owner, Admin, Analyst and Consumer roles confer different project rights.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.mixpanel.com/docs/orgs-and-projects/roles-and-permissions
+      configuration: A project owner records one direct project role and the parent project. Review team membership
+        separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile the effective union of direct, team and organization roles to the authorized scope.
+      trigger: After team or project membership changes.
+      failure: The direct assignment differs from approval or another grant broadens access.
+      unknown: A narrower direct role cannot remove additive permissions. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-mixpanel-2-2-project-role
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Org Owners and Admins have different assignment authority, including who may assign Owner.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.mixpanel.com/docs/orgs-and-projects/roles-and-permissions
+      configuration: A reviewer checks the complete roster of organization and project privileged assignments against
+        named approvals.
+      functional: Reconcile a retained privilege change to its authorized actor and project.
+      trigger: Weekly and at administrator handoff.
+      failure: An elevated assignment remains outside approval.
+      unknown: One principal or roster count omits additive grants and distinct Owner authority. Full review is manual.
+      status: gap
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A listed service account can carry an expiration. Its organizational and project assignments need separate
+      review.
+    d3fend: []
+    monitoring:
+      source: https://docs.mixpanel.com/reference/list-service-accounts
+      configuration: An authorized organization reader selects the service account under an alias and compares the
+        explicit UTC expiry with a dated approval. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Reconcile a retired integration with subsequent status and remaining project access.
+      trigger: Weekly and at workload transfer or retirement.
+      failure: The expiry differs from approval or a retired account retains authority.
+      unknown: An absent or non-expiring value cannot establish a bounded lifetime. Expiry does not prove credential
+        rotation. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-mixpanel-3-1-account-expiry
+  '3.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Classified-property visibility depends on marking and viewer permissions.
+    d3fend: []
+    monitoring:
+      source: https://docs.mixpanel.com/docs/data-governance/data-views-and-classification
+      configuration: A project steward records whether the selected governed property is marked classified, without
+        retaining its name or values. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Reconcile a retained viewer permission review, including data views and classified-data visibility.
+      trigger: When classifications, data views or roles change.
+      failure: The marking differs from approval or an unauthorized audience can analyze the property.
+      unknown: Marking alone does not prove who can view the property. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-mixpanel-3-2-property-classification
+  '4.1':
+    at:
+    - boundary-5
+    coverage:
+      t5: detects
+    basis: Organization and project audit logs have different visibility and retention.
+    d3fend: []
+    monitoring:
+      source: https://docs.mixpanel.com/docs/access-security/audit-log-reference
+      configuration: The log reader selects one independently identified NDJSON audit entry for the approved organization
+        and project. Minimize it to service and http_status, using the original created UTC instant as the event time.
+        Exclude the entity, headers, request URL, IP and identity. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Confirm arrival in the intended archive and retention through the approved period.
+      trigger: Daily and after plan or export changes.
+      failure: The recorded service or response code differs from the known action, or an independent receiver lacks
+        its expected copy.
+      unknown: Ambiguous case identity or an incomplete search is unknown. One matching entry cannot establish period
+        completeness, staff attribution or archive retention. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-mixpanel-4-1-audit-event-origin
+guide_gaps:
+- Continuous audit log streaming to a customer-controlled destination has no dedicated configuration control. https://docs.mixpanel.com/docs/access-security/audit-log-streaming

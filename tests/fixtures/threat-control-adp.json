@@ -1,0 +1,101 @@
+{
+  "monitor-adp-1-2-reported-security-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "User Master",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Admin User Status / normalized user and role",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Security Role": "User Master",
+            "User ID": "object-example"
+          }
+        ]
+      },
+      "artifact": "Admin User Status / normalized user and role",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Security Role"
+    ],
+    "fail": "Security Master"
+  },
+  "monitor-adp-1-4-suspended-account": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Suspended",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "User Information / normalized user status",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Status": "Suspended",
+            "User ID": "object-example"
+          }
+        ]
+      },
+      "artifact": "User Information / normalized user status",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Status"
+    ],
+    "fail": "Active"
+  },
+  "monitor-adp-4-1-retained-role-evidence": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Security Administrator",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Retained Admin User Status / scoped historical role",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Security Role": "Security Administrator",
+            "User ID": "object-example"
+          }
+        ]
+      },
+      "artifact": "Retained Admin User Status / scoped historical role",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Security Role"
+    ],
+    "fail": "Security Master"
+  }
+}

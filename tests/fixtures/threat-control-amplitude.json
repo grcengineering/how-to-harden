@@ -1,0 +1,137 @@
+{
+  "monitor-amplitude-2-2-effective-project-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "role-approved",
+        "scope_1": "user",
+        "scope_2": 17
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Amplitude effective project access data row",
+      "scope": {
+        "organization": "organization-example",
+        "project": "project-example",
+        "member": "member-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "principalId": "12345",
+            "principalType": "user",
+            "appId": 17,
+            "role": {
+              "uuid": "role-approved"
+            }
+          }
+        ]
+      },
+      "artifact": "Amplitude effective project access data row",
+      "scope": {
+        "organization": "organization-example",
+        "project": "project-example",
+        "member": "member-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "role",
+      "uuid"
+    ],
+    "fail": "role-other"
+  },
+  "monitor-amplitude-3-2-taxonomy-event-state": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true,
+        "scope_1": "17",
+        "scope_2": "event"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Amplitude get event taxonomy entry data object",
+      "scope": {
+        "organization": "organization-example",
+        "project": "project-example",
+        "branch": "branch-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "project_id": "17",
+            "object": "event",
+            "is_active": true
+          }
+        ]
+      },
+      "artifact": "Amplitude get event taxonomy entry data object",
+      "scope": {
+        "organization": "organization-example",
+        "project": "project-example",
+        "branch": "branch-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "is_active"
+    ],
+    "fail": false
+  },
+  "monitor-amplitude-4-1-audit-action": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "update",
+        "scope_1": "2026-12-05T11:44:00Z"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Amplitude audit export labeled fields",
+      "scope": {
+        "organization": "organization-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Target": "12345",
+            "Timestamp": "2026-12-05T11:44:00Z",
+            "Action": "update"
+          }
+        ]
+      },
+      "artifact": "Amplitude audit export labeled fields",
+      "scope": {
+        "organization": "organization-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "Action"
+    ],
+    "fail": "delete"
+  }
+}

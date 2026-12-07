@@ -6,9 +6,9 @@ slug: "automox"
 tier: "1"
 category: "IT Operations"
 description: "Automox is a hosted patch and endpoint automation control plane."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -67,6 +67,10 @@ Full or Account Administrator, accurate roster, and separately verified emergenc
 
 **Automation:** API and role management surfaces exist; this guide does not claim complete effective-RBAC data.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="automox" section="1.1" %}
+
 #### Validation & Testing
 
 Sign in as a scoped test operator. Confirm normal tasks work in its organization without cross-organization access or unrelated global user-management capabilities. Allow for vendor-documented propagation lag.
@@ -110,6 +114,10 @@ An approved integration owner, role rights to create keys, and protected secret 
 3. Keep enrollment Agent Access Keys separate from API keys and restrict who can create or modify each.
 
 **Automation:** No key creation, secret decryption or revocation automation is provided.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="automox" section="1.2" %}
 
 #### Validation & Testing
 
@@ -203,6 +211,10 @@ Approved reporting permissions and an expected event or change record.
 
 **Automation:** Automox documents a separate Audit Trail API; the scoped pack does not automate audit log collection.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="automox" section="2.2" %}
+
 #### Validation & Testing
 
 Confirm the expected operation, time and actor are identifiable. Verify Audit Trail API collection separately if used; a one-day query does not prove broad coverage.
@@ -236,6 +248,7 @@ The starter pack reads policy metadata, not Worklet bodies. Automox documents ac
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

@@ -1,0 +1,154 @@
+{
+  "monitor-dockerhub-1-4-desktop-organizations": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "approved-org"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Managed Docker Desktop registry.json",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "allowedOrgs": [
+              "approved-org"
+            ]
+          }
+        ]
+      },
+      "artifact": "Managed Docker Desktop registry.json",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "allowedOrgs"
+    ],
+    "fail": [
+      "other-org"
+    ]
+  },
+  "monitor-dockerhub-2-5-sbom-predicate": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "https://spdx.dev/Document",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "BuildKit image attestation / selected in-toto SBOM statement",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "predicateType": "https://spdx.dev/Document"
+          }
+        ]
+      },
+      "artifact": "BuildKit image attestation / selected in-toto SBOM statement",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "predicateType"
+    ],
+    "fail": "https://slsa.dev/provenance/v1"
+  },
+  "monitor-dockerhub-2-7-immutability-enabled": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Hub Get Repository / immutable_tags_settings subobject",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "enabled": true
+          }
+        ]
+      },
+      "artifact": "Hub Get Repository / immutable_tags_settings subobject",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-dockerhub-3-1-repository-privacy": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Hub Get Repository / selected namespace and repository",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "is_private": true
+          }
+        ]
+      },
+      "artifact": "Hub Get Repository / selected namespace and repository",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "is_private"
+    ],
+    "fail": false
+  }
+}

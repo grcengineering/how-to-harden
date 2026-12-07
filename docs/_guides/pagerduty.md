@@ -6,9 +6,9 @@ slug: "pagerduty"
 tier: "2"
 category: "IT Operations"
 description: "Incident management platform hardening for PagerDuty including SSO configuration, user provisioning, and access controls"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -202,6 +202,10 @@ Set an idle session timeout and an absolute session timeout for the account so P
 2. Set the idle and absolute session timeout values for the account
 3. Record the configured values in your control evidence — since there is no console page, the API response is the only proof of the setting
 
+#### Code Implementation
+
+{% include pack-code.html vendor="pagerduty" section="1.4" %}
+
 #### Validation & Testing
 - Read the session-timeout settings back through the API and confirm they match the intended values
 - Leave a session idle past the idle timeout and confirm re-authentication is required
@@ -244,6 +248,10 @@ Configure automatic user provisioning via SSO.
 1. Configure IdP to send email, name, role
 2. Note: Attributes only used at initial creation
 3. Changes in IdP don't sync to PagerDuty
+
+#### Code Implementation
+
+{% include pack-code.html vendor="pagerduty" section="2.1" %}
 
 ---
 
@@ -433,6 +441,10 @@ Inventory and constrain PagerDuty API credentials — account-level API access k
 1. PagerDuty provides no in-place rotation — create a replacement key, cut the integration over, then delete the old key
 2. Schedule rotation and treat any key exposure as requiring immediate deletion
 
+#### Code Implementation
+
+{% include pack-code.html vendor="pagerduty" section="3.3" %}
+
 #### Validation & Testing
 - Confirm every key in the API Access Keys list maps to a documented integration and owner
 - Confirm read-only keys fail on a write call
@@ -476,6 +488,10 @@ Monitor administrative and security events.
 2. Integrate with SIEM
 
 **Source:** [PagerDuty audit trail reporting](https://support.pagerduty.com/main/docs/audit-trail-reporting)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="pagerduty" section="4.1" %}
 
 ---
 
@@ -522,6 +538,10 @@ Decide deliberately whether PagerDuty Advance is enabled, which teams may use it
 1. Review the available data-source connections, including GitHub and Amazon Q
 2. Enable only the sources with a documented need, and record who approved each connection
 3. Re-review connected sources whenever the connected system's scope changes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="pagerduty" section="4.2" %}
 
 #### Validation & Testing
 - Confirm the enablement state in **AI → AI Settings** matches your approved policy
@@ -605,6 +625,7 @@ SCIM is documented as available on all plans and is configured in the identity p
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.4, 2.1, 3.3, 4.1, 4.2. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Correct base roles to the documented set (Global Admin, Restricted Access, Stakeholder tiers — "Admin" and "Limited User" do not exist); correct SCIM to all-plans and IdP-configured with a standard API key; correct plan names and Advanced Permissions/Observer availability to Professional+; add 1.4 session timeouts (API-only), 3.3 API access keys, 4.2 PagerDuty Advance AI governance; fix audit-doc link; add Attack Prevented to 1.1 and 1.2; drop the marketing security page. No native-MFA control added — PagerDuty documents none | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, user management, and access controls | Claude Code (Opus 4.5) |
 

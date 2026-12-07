@@ -6,9 +6,9 @@ slug: "sourcegraph-cody"
 tier: "3"
 category: "AI/ML Platform"
 description: "Sourcegraph announced Cody reaches end of life on January 31, 2027"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 **Product Editions Covered:** Existing Sourcegraph Enterprise Cody deployments on Sourcegraph Cloud and self-hosted
@@ -115,6 +115,8 @@ Source: [Vendor configuration reference](https://sourcegraph.com/docs/cody/clien
 
 #### Code Implementation
 
+{% include pack-code.html vendor="sourcegraph-cody" section="1.2" %}
+
 Role verification remains administrative; the retirement fragment does not assess effective assignments.
 
 #### Validation & Testing
@@ -162,6 +164,8 @@ Source: [Vendor configuration reference](https://sourcegraph.com/docs/cody/enter
 
 #### Code Implementation
 
+{% include pack-code.html vendor="sourcegraph-cody" section="2.1" %}
+
 The IDE runtime/token setting has no supported CLI policy management verified for this guide.
 
 #### Validation & Testing
@@ -206,6 +210,7 @@ The native fragment is a configuration-as-code example, not a tenant write scrip
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

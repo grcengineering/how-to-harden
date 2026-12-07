@@ -1,0 +1,305 @@
+{
+  "monitor-auth0-1-1-brute-force-enabled": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Management API / attack-protection / brute-force-protection",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "enabled": true
+          }
+        ]
+      },
+      "artifact": "Management API / attack-protection / brute-force-protection",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-auth0-1-2-throttling-enabled": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Management API / attack-protection / suspicious-ip-throttling",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "enabled": true
+          }
+        ]
+      },
+      "artifact": "Management API / attack-protection / suspicious-ip-throttling",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-auth0-1-3-detection-enabled": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Management API / attack-protection / breached-password-detection",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "enabled": true
+          }
+        ]
+      },
+      "artifact": "Management API / attack-protection / breached-password-detection",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-auth0-4-1-connection-strategy": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "auth0",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Management API / connections / selected connection",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "strategy": "auth0",
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Management API / connections / selected connection",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "strategy"
+    ],
+    "fail": "samlp"
+  },
+  "monitor-auth0-4-2-registered-callbacks": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "https://approved.example/cb"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Management API / clients / selected client",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "callbacks": [
+              "https://approved.example/cb"
+            ],
+            "client_id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Management API / clients / selected client",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "callbacks"
+    ],
+    "fail": [
+      "https://other.example/cb"
+    ]
+  },
+  "monitor-auth0-5-1-stream-state": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "active",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Management API / log-streams / selected stream",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "status": "active",
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Management API / log-streams / selected stream",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "status"
+    ],
+    "fail": "suspended"
+  },
+  "monitor-auth0-2-1-connection-strength": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Excellent",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Auth0 database connection / Password Policy",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Password Policy": "Excellent"
+          }
+        ]
+      },
+      "artifact": "Auth0 database connection / Password Policy",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Password Policy"
+    ],
+    "fail": "Good"
+  },
+  "monitor-auth0-2-2-mfa-requirement": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Always",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Auth0 tenant / Require Multi-factor Auth",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Require Multi-factor Auth": "Always"
+          }
+        ]
+      },
+      "artifact": "Auth0 tenant / Require Multi-factor Auth",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Require Multi-factor Auth"
+    ],
+    "fail": "Never"
+  }
+}

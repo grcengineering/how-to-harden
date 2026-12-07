@@ -9,9 +9,9 @@ product: "Acrobat Sign"
 tier: "2"
 category: "Productivity"
 description: "Harden commercial Acrobat Sign signer authentication, scope and completed agreement evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 This is a product guide in the [Adobe platform](/guides/adobe-admin-console/). Shared identity controls do not configure each product’s separate security settings.
@@ -62,6 +62,10 @@ Source: [Adobe documentation](https://helpx.adobe.com/sign/web/administers/user-
 
 **Automation:** No role policy mutation is packaged.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="adobe-acrobat-sign" section="1.1" %}
+
 #### Validation & Testing
 
 Use an approved test user to verify intended group administration works and cannot change unrelated settings. Review overrides against the current account baseline.
@@ -89,6 +93,10 @@ In **Account Settings → Send Settings → Signer Identification Options**, ena
 Source: [Adobe documentation](https://helpx.adobe.com/sign/web/settings-configuration/send-settings/overview.html) (checked 2026-11-27).
 
 **Automation:** The sample API pack validates a known agreement's returned evidence identity; it does not write signer policy.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="adobe-acrobat-sign" section="1.2" %}
 
 #### Validation & Testing
 
@@ -176,4 +184,5 @@ These mappings support control objectives. They are not claims of certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1 and 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer configuration and read-only evidence pack. No live tenant verification. |

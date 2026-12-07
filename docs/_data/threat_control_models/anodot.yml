@@ -1,0 +1,186 @@
+scope: Anodot cloud anomaly monitoring. Workforce sign-in, stream and channel RBAC, public dashboard distribution
+  and upstream collector authority have different owners.
+caveats:
+- Group membership at the stream, alert and destination can differ. The share dialog offers link creation and revocation
+  actions, without attesting to the current reachability of every historical link.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Unapproved reader or integration identity
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: SAML and account privileges
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Monitoring administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Stream groups and sharing boundaries
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Operational metrics and dashboards
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workforce session
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Connected data source
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: A cloud account outside the approved group retains authority
+    impact: An account can continue to administer monitors and access operational information.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Monitoring data reaches an unintended audience
+    impact: The audience can expand through streams, notification destinations, dashboard links or an overprivileged
+      source connection.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Requiring federation for administrators reduces access through alternate sign-in.
+    d3fend: []
+    monitoring:
+      source: https://support.anodot.com/docs/saml-sso-authentication
+      configuration: From the saved SAML selection and enforce-for-administrators checkbox in this account's Authentication
+        settings, retain only saml_selected, admin_enforcement. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile existing IdP decision evidence, signed assertions, MFA and timeout against the approved
+        populations.
+      trigger: Review on federation, administrator or group changes and weekly.
+      failure: The complete observation differs from the approved saml_selected, admin_enforcement for this subject.
+      unknown: An IdP application or a configured certificate alone cannot establish Anodot enforcement. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-anodot-1-1-saml-selected-admin-enforcement
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: An exact membership review identifies an unexpected administrator even when the count stays constant.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.anodot.com/docs/managing-users-and-groups
+      configuration: From the complete active Administrator roster from Users and Groups, with each person represented
+        by a case-local alias, retain only admin_members. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Check effective access groups and reassigned ownership for departed accounts separately.
+      trigger: Review on federation, administrator or group changes and weekly.
+      failure: The complete observation differs from the approved admin_members for this subject.
+      unknown: Filtered or partially classified membership leaves privilege coverage unknown. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-anodot-1-2-admin-members
+  '1.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Restricting the ingestion boundary limits which groups can see the stream.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://support.anodot.com/docs/role-based-access-control-rbac
+      configuration: From the sensitive stream's Access settings, including the all-users selection and complete assigned
+        group roster, retain only stream_open_to_all, stream_groups. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Reconcile alert ownership, channel access and destination permissions independently.
+      trigger: Review at each stream, channel, dashboard or source change and monthly.
+      failure: The complete observation differs from the approved stream_open_to_all, stream_groups for this subject.
+      unknown: Unknown group mapping or a channel inventory alone cannot determine the stream's audience. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-anodot-1-3-stream-open-to-all-stream-groups
+  '1.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Revoking old public links reduces continued exposure outside authenticated distribution.
+    d3fend: []
+    monitoring:
+      source: https://support.anodot.com/docs/managing-your-dashboard-and-tiles
+      configuration: The owner reviews the dashboard owner's internal distribution choice and existing evidence that
+        previous public links were revoked against the signed-off case scope.
+      functional: Review historical shares and independent retained revocation evidence without storing or opening
+        links.
+      trigger: Review at each stream, channel, dashboard or source change and monthly.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the dashboard owner's internal
+        distribution choice and existing evidence that previous public links were revoked.
+      unknown: Choosing Internal Share for a new link does not enumerate or invalidate older links. No authoritative
+        active-link inventory was established.
+      status: gap
+  '1.5':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A narrowly scoped source identity limits what a connected collector can read.
+    d3fend: []
+    monitoring:
+      source: https://support.anodot.com/docs/updating-source-credentials-for-existing-sources
+      configuration: The owner reviews the collector owner's documented source credential type, rotation record and
+        upstream service role against the signed-off case scope.
+      functional: Reconcile old and new source assignments with approved streams and independent upstream privilege
+        evidence.
+      trigger: Review at each stream, channel, dashboard or source change and monthly.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the collector owner's documented
+        source credential type, rotation record and upstream service role.
+      unknown: The Snowflake user-key update path does not cover every source. Rotation alone cannot attest to the
+        old credential's retirement or upstream access.
+      status: gap
+guide_gaps:
+- The Activity Log records changes to supported assets. Reviewing those changes independently of the current access
+  roster has no dedicated numbered control. https://support.anodot.com/docs/anodot-activity-log

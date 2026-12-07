@@ -6,9 +6,9 @@ slug: "lovable"
 tier: "3"
 category: "AI/ML Platform"
 description: "Security and privacy hardening for Lovable workspaces and the apps they publish — SSO/SCIM, workspace access governance, AI-agent and MCP surface controls, Lovable Cloud data protection (RLS, secrets, storage), security scanning gates, AI training opt-out, and audit logging."
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-09-25"
+last_updated: "2026-12-07"
 ---
 
 **Plans Covered:** Free, Pro, Business, Enterprise (settings are heavily plan-gated; each control notes its gate)
@@ -90,6 +90,10 @@ Domain verification (DNS TXT record) is the prerequisite for every serious ident
 **Time to Complete:** ~30 minutes plus DNS propagation
 
 **Automation:** ClickOps only — Lovable exposes no write interface for this setting, and its REST API has no verified-domain endpoint ([Lovable API](https://docs.lovable.dev/integrations/lovable-api), 2026-09-24).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="lovable" section="1.1" %}
 
 #### Validation & Testing
 1. The domain shows **Verified** under Settings → Access → Identity
@@ -234,6 +238,10 @@ Lovable 2FA enrollment is **per-account**. Only Enterprise workspaces can requir
 
 **Automation:** ClickOps only — Lovable exposes no write interface for this setting, and its members API reports no 2FA status ([List workspace members](https://docs.lovable.dev/api-reference/members-access/list-workspace-members), 2026-09-24).
 
+#### Code Implementation
+
+{% include pack-code.html vendor="lovable" section="1.4" %}
+
 #### Validation & Testing
 1. Sign-in on a fresh session prompts for the TOTP code
 2. Confirm two methods are enrolled per the lockout guidance
@@ -325,6 +333,10 @@ Three settings govern how people get in: **Restrict workspace invitations** (Ent
 3. Same page → **Workspace discovery** → disable; also review **Public member profiles** (Enterprise, default disabled — keep it off)
 
 **Automation:** ClickOps only — Lovable exposes no write interface for these settings, and none of the four is in the workspace read model ([Get workspace](https://docs.lovable.dev/api-reference/workspaces/get-workspace), 2026-09-24).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="lovable" section="2.2" %}
 
 #### Validation & Testing
 1. A non-admin editor cannot generate an email invite or an invite link
@@ -564,6 +576,10 @@ Three Privacy & security toggles govern Model Context Protocol reach into the wo
 
 **Automation:** ClickOps only — Lovable exposes no write interface for these toggles, and none is in the workspace read model ([Get workspace](https://docs.lovable.dev/api-reference/workspaces/get-workspace), 2026-09-24).
 
+#### Code Implementation
+
+{% include pack-code.html vendor="lovable" section="3.2" %}
+
 #### Validation & Testing
 1. An external MCP client's OAuth connection attempt fails while the toggle is off
 2. Members cannot attach new remote/local MCP servers to projects
@@ -605,6 +621,10 @@ Workspace knowledge (**Settings → Knowledge**) is included in **every project'
 2. **Settings → Knowledge** → review workspace knowledge; **Settings → Skills** → review workspace skills and which have **Automatic use** enabled. Editing both is owner/admin-only by design — log changes through your change process (audit-log Projects/workspace-management events cover this on Enterprise)
 
 **Automation:** ClickOps only for scripted packs — the Lovable REST API exposes no knowledge or skills endpoint ([Lovable API](https://docs.lovable.dev/integrations/lovable-api), 2026-09-24); the Lovable MCP server can read and write workspace knowledge and skills but accepts interactive OAuth only ([MCP server](https://docs.lovable.dev/integrations/lovable-mcp-server), 2026-09-24). Cross-project sharing has no programmatic surface.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="lovable" section="3.3" %}
 
 #### Validation & Testing
 1. A member cannot pull implementation context from a sibling project while sharing is off
@@ -692,6 +712,10 @@ Project secrets live at **More → Cloud → Secrets** (project toolbar): encryp
 2. **More → Cloud → Storage** → inventory buckets; any public bucket needs a documented owner and reason (bucket names are immutable; deletion requires an empty bucket and is irreversible)
 
 **Automation:** ClickOps only — Lovable exposes no write interface for this setting, and **Block public storage buckets** is not in the workspace read model ([Get workspace](https://docs.lovable.dev/api-reference/workspaces/get-workspace), 2026-09-24).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="lovable" section="4.2" %}
 
 #### Validation & Testing
 1. Creating a public bucket as a non-admin fails while the block is on
@@ -785,6 +809,10 @@ Four Enterprise/Business boundary settings finish the data story: **Code downloa
 3. Same page → **Abandoned projects** → enable marking; enable auto-delete with a grace period only after your export runbook exists (**More → Cloud → Overview → Advanced settings → Export project data**)
 
 **Automation:** ClickOps only — Lovable exposes no write interface for these settings, and none of the four is in the workspace read model ([Get workspace](https://docs.lovable.dev/api-reference/workspaces/get-workspace), 2026-09-24).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="lovable" section="4.4" %}
 
 #### Validation & Testing
 1. An editor cannot download a source zip or transfer a project out
@@ -882,6 +910,10 @@ For apps on Lovable Cloud, end-user authentication is configured at **More → C
 
 **Automation:** ClickOps only — Lovable exposes no write interface for these settings; Cloud auth settings and **App login methods** are not in the REST API ([Lovable API](https://docs.lovable.dev/integrations/lovable-api), 2026-09-24).
 
+#### Code Implementation
+
+{% include pack-code.html vendor="lovable" section="5.2" %}
+
 #### Validation & Testing
 1. A breached-list password is rejected at sign-up; unverified emails cannot sign in
 2. An unlisted redirect URL is refused during OAuth
@@ -972,6 +1004,10 @@ Production apps should serve from a custom domain (**Project → Settings → Do
 
 **Automation:** ClickOps only — Lovable exposes no write interface for this setting; the API's deploy group covers publish, unpublish, publish settings, and publish status, with no domain endpoint ([Lovable API](https://docs.lovable.dev/integrations/lovable-api), 2026-09-24).
 
+#### Code Implementation
+
+{% include pack-code.html vendor="lovable" section="5.4" %}
+
 #### Validation & Testing
 1. The app serves on the custom domain with a valid certificate; TLS 1.1 handshakes fail
 2. Brand-monitoring alerts cover lovable.app lookalikes
@@ -1017,6 +1053,10 @@ From **September 9, 2026**, Free and Pro customer content — "prompts (includin
 
 **Automation:** ClickOps only — Lovable exposes no write interface for this setting; the training opt-out is in neither the workspace nor the member read model ([Get workspace](https://docs.lovable.dev/api-reference/workspaces/get-workspace), 2026-09-24).
 
+#### Code Implementation
+
+{% include pack-code.html vendor="lovable" section="6.1" %}
+
 #### Validation & Testing
 1. Each member's account toggle reads disabled (on Business/Enterprise it is disabled and locked)
 2. New-member onboarding includes the check
@@ -1059,6 +1099,10 @@ Three low-visibility channels expose project content or user data: **public prev
 3. Per published app: **Project settings → General → Publishing → Visitor analytics** → align with your privacy notice
 
 **Automation:** ClickOps only — Lovable exposes no write interface for these settings; `PATCH /v1/projects/{project_id}` only "Updates project sharing or the human-readable name", and preview links, public remixing, and visitor analytics are not exposed ([Update project](https://docs.lovable.dev/api-reference/projects/update-project), 2026-09-24).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="lovable" section="6.2" %}
 
 #### Validation & Testing
 1. The **Share preview** button is gone (Enterprise, disabled), or every active link carries the expiry (and, on Business/Enterprise, the password) your policy requires
@@ -1151,6 +1195,10 @@ Enterprise audit logs (**Settings → Security → Audit logs**) capture members
 3. If you need streaming, raise SIEM integration with your account team — do not build against undocumented endpoints
 
 **Automation:** ClickOps only — Lovable exposes no write interface for this setting and no audit-log endpoint; export is a manual JSONL download ([Lovable API](https://docs.lovable.dev/integrations/lovable-api), [Audit logs](https://docs.lovable.dev/features/audit-logs), 2026-09-24). Events triggered through the API carry the calling key's `api_key_id`.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="lovable" section="7.1" %}
 
 #### Validation & Testing
 1. Exported JSONL files land in your store on schedule and parse cleanly
@@ -1289,6 +1337,7 @@ Mappings in this guide therefore reference CIS Controls v8 (the general framewor
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.4, 2.2, 3.2, 3.3, 4.2, 4.4, 5.2, 5.4, 6.1, 6.2, 7.1. | Codex |
 | 2026-09-25 | 0.2.0 | ai-drafted | `validate-hth-guide` run, Phases 4–5. The console was signed out, so no surface came back VERIFIED-LIVE and the guide stays `ai-drafted`. Automation story corrected for Lovable's public REST API (GA 2026-09-11): seven read-only audit packs (1.2, 2.1, 2.3, 2.4, 4.3, 5.3, 7.2) plus a SQL-editor RLS audit (5.1), each exercised offline against documented response shapes, and an evidenced **Automation:** line on the other 16 controls; the SCIM pack (1.3) now fails closed. Doc-drift fixes: Enterprise's Require two-factor authentication (1.2, 1.4); Settings → Workspace for the default member credit limit (2.1); connector sharing labels (3.1); MCP toggle plan gates (3.2); Settings → Knowledge and Settings → Skills (3.3); More → Cloud paths (4.1, 4.2, 4.4, 5.1, 5.2); Quick scan and "Block publishing with critical issues" naming (5.1, 5.3, 7.2); no workspace training toggle on Business/Enterprise (6.1); preview-link settings (6.2); privacy floor re-derived from the 2026-09-15 policy plus Extended-retention models (6.3). | Claude Code (Opus 5.5) |
 | 2026-08-15 | 0.1.0 | ai-drafted | Initial guide: 25 controls across identity (SSO/SCIM/2FA/verified domains), workspace access governance (roles, invitations, project access, publishing, GitHub), AI-agent surfaces (connectors with the not-enforced-after-publishing boundary, MCP toggles, workspace knowledge), data protection (secrets, storage, DLP, data boundaries), published-app security (RLS/CVE-2025-48757, app auth, scan gates, custom domains/VibeScamming), privacy (training opt-out deadline 2026-09-09, passive channels, non-configurable floor), and monitoring (audit-log export cadence, Security Center). Honest automation story: no admin API/CLI exists; SCIM is the sole programmatic surface (one pack). Tier 2 negatives (no CIS/STIG/SCuBA) cited. Authored by Claude Code (Opus 5). | Claude Code (Opus 5) |
 

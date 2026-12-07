@@ -1,0 +1,112 @@
+{
+  "monitor-jumpcloud-1-1-admin-mfa-requirement": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Required",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Admin Portal / Administrators / MFA requirement",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "MFA: Requirement": "Required"
+          }
+        ]
+      },
+      "artifact": "Admin Portal / Administrators / MFA requirement",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "MFA: Requirement"
+    ],
+    "fail": "Not Required"
+  },
+  "monitor-jumpcloud-1-2-administrator-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Read Only",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Admin Portal / selected administrator",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Role": "Read Only"
+          }
+        ]
+      },
+      "artifact": "Admin Portal / selected administrator",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Role"
+    ],
+    "fail": "Administrator"
+  },
+  "monitor-jumpcloud-5-1-directory-event-result": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Directory Insights API / selected organization and event",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "success": true,
+            "timestamp": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "Directory Insights API / selected organization and event",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "success"
+    ],
+    "fail": false
+  }
+}

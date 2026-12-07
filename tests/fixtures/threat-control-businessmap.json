@@ -1,0 +1,110 @@
+{
+  "monitor-businessmap-1-1-sso-only": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved Businessmap login mode, normalized to whether only SSO login is applied for all users",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "sso_only": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved Businessmap login mode, normalized to whether only SSO login is applied for all users",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "sso_only": true
+      }
+    },
+    "mismatches": {
+      "sso_only": false
+    }
+  },
+  "monitor-businessmap-2-1-default-role-api-access": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The API access checkbox on the tenant's actual default role",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "default_role_api_access": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The API access checkbox on the tenant's actual default role",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "default_role_api_access": false
+      },
+      "role_kind": "default"
+    },
+    "mismatches": {
+      "default_role_api_access": true
+    }
+  },
+  "monitor-businessmap-2-2-paths": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The tenant-specific retained OpenAPI document's paths map, projecting the candidate Users paths and their HTTP method names with empty operation objects after stripping all details",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "paths": {
+          "/users": {
+            "get": {}
+          }
+        }
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The tenant-specific retained OpenAPI document's paths map, projecting the candidate Users paths and their HTTP method names with empty operation objects after stripping all details",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "paths": {
+          "/users": {
+            "get": {}
+          }
+        }
+      },
+      "specification": "OpenAPI-3",
+      "paths_projection_complete": true
+    },
+    "mismatches": {
+      "paths": {
+        "/users": {
+          "post": {}
+        }
+      }
+    }
+  }
+}

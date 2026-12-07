@@ -9,9 +9,9 @@ product: "Devin CLI"
 tier: "2"
 category: "AI/ML Platform"
 description: "Harden Devin CLI with enterprise identity policy, organization permissions, sandboxing, workspace trust, MCP governance, import controls, credential protection, and plugin review."
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -507,6 +507,10 @@ Network/endpoint administrator and an authenticated enterprise host/account base
 
 **Automation:** The commercial native proxy emitter/auditor is [CLI 1.1](/guides/devin-cli/#11-pin-device-identity). OS CA deployment is external endpoint management, not a Devin certificate API. The fetched commercial CLI reference did not establish a supported per-user custom-CA writer or security-event SIEM schema.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="devin-cli" section="4.2" %}
+
 #### Validation & Testing
 
 On an authorized pilot test normal authentication/update traffic and expected denial with the wrong CA. Inspect startup proxy-conflict messages. Roll back the specific reviewed proxy/CA change through endpoint management; never add a trust-all workaround.
@@ -677,6 +681,7 @@ Original references were fetched on 2026-10-29; the [November source-first ledge
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 4.2. | Codex |
 | 2026-11-05 | 0.2.0 | ai-drafted | Added Local Hands, SSH/forward boundaries, proxy/CA trust and diagnostic/state retention; recorded version-specific hook failure conflict. No client enrollment or live settings changes. | Codex (GPT-6) |
 | 2026-10-30 | 0.1.0 | ai-drafted | Initial eight-control local CLI guide; eleven config/CLI packs; offline fixtures and mocked dispatch only. | Codex |
 

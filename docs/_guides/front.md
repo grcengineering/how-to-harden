@@ -6,9 +6,9 @@ slug: "front"
 tier: "2"
 category: "Productivity"
 description: "Harden Front authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -71,6 +71,10 @@ Front company admin and an IdP administrator; vendor documents latest Profession
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="front" section="1.1" %}
+
 #### Validation & Testing
 
 Verify approved IdP sign-in and denial for a test user without assignment. Handle existing sessions separately if the change is incident-driven.
@@ -122,6 +126,10 @@ Front company admin with access to **Audit log** and an approved evidence retent
 [Vendor instructions](https://help.front.com/en/articles/2925696)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="front" section="1.2" %}
 
 #### Validation & Testing
 
@@ -220,6 +228,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

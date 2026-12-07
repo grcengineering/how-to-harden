@@ -1,0 +1,226 @@
+{
+  "monitor-buildkite-2-2-team-pipeline-access": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "read_only",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Teams REST / selected team pipeline association",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "access_level": "read_only"
+          }
+        ]
+      },
+      "artifact": "Teams REST / selected team pipeline association",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "access_level"
+    ],
+    "fail": "manage_build_and_read"
+  },
+  "monitor-buildkite-3-2-pipeline-cluster": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "cluster-approved",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Pipelines REST / pipeline cluster assignment",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "cluster_id": "cluster-approved",
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Pipelines REST / pipeline cluster assignment",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "cluster_id"
+    ],
+    "fail": "cluster-other"
+  },
+  "monitor-buildkite-3-9-checkout-mode": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "strict",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Agent configuration / effective checkout setting",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "checkout-override-mode": "strict"
+          }
+        ]
+      },
+      "artifact": "Agent configuration / effective checkout setting",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "checkout-override-mode"
+    ],
+    "fail": "from-job"
+  },
+  "monitor-buildkite-1-1-member-sso-mode": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "required",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Organization members GET / one visible membership",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "sso_mode": "required",
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Organization members GET / one visible membership",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "sso_mode"
+    ],
+    "fail": "optional"
+  },
+  "monitor-buildkite-2-3-organization-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "member",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Organization members GET / one membership",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "role": "member",
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Organization members GET / one membership",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "role"
+    ],
+    "fail": "admin"
+  },
+  "monitor-buildkite-2-4-provider-forks": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Pipeline GET / provider settings for a supported repository provider",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "build_pull_request_forks": false
+          }
+        ]
+      },
+      "artifact": "Pipeline GET / provider settings for a supported repository provider",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "build_pull_request_forks"
+    ],
+    "fail": true
+  }
+}

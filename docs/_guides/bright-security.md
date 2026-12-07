@@ -6,9 +6,9 @@ slug: "bright-security"
 tier: "1"
 category: "Security"
 description: "Harden the Bright cloud organization, roles, project inventory and audit access."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -65,6 +65,10 @@ Organization administrator, enrolled admins and tested recovery. The vendor docu
 2. For SAML, configure the authorized IdP and verify a pilot login before requiring SSO.
 3. When ready, apply the organization 2FA policy for the applicable users. Independently verify MFA in the IdP for federated access.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="bright-security" section="1.1" %}
+
 #### Validation & Testing
 
 Verify authorized pilot logins and recovery. Do not assume SSO enablement alone enforces MFA.
@@ -106,6 +110,10 @@ Approved role map and access to organization/project settings.
 1. Review organization members, Groups and Roles and compare custom scopes against approved duties.
 2. Reconcile personal, project and organization API keys and remove unnecessary write grants.
 3. Provide a dedicated key with projects:read for the documented inventory workflow; avoid scan-related scopes for this collector.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="bright-security" section="1.2" %}
 
 #### Validation & Testing
 
@@ -197,6 +205,10 @@ Authorized audit role and restricted evidence storage.
 2. Filter on event timing, object, action, and human or API-key actor as appropriate.
 3. Preserve event IDs and redacted evidence from a known authorized change.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="bright-security" section="2.2" %}
+
 #### Validation & Testing
 
 Confirm a known configuration change is present and attributed correctly; investigate discrepancies without retrieving underlying findings.
@@ -230,6 +242,7 @@ The pack calls only the documented read-only project list on the default Bright 
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

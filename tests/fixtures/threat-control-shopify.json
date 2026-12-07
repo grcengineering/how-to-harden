@@ -1,0 +1,251 @@
+{
+  "monitor-shopify-1-1-saml-required": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected user or verified domain's required SAML setting in one Plus organization",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "saml_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected user or verified domain's required SAML setting in one Plus organization",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "saml_required": true
+      },
+      "plan": "Plus",
+      "enforcement_subject_resolved": true
+    },
+    "mismatches": {
+      "saml_required": false
+    }
+  },
+  "monitor-shopify-1-2-two-step-required": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Plus administrator's two-step requirement for one eligible staff account",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "two_step_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Plus administrator's two-step requirement for one eligible staff account",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "two_step_required": true
+      },
+      "plan": "Plus",
+      "eligible_staff": true
+    },
+    "mismatches": {
+      "two_step_required": false
+    }
+  },
+  "monitor-shopify-2-1-assigned-roles": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete direct merchant-role assignments of one admin user in the current role system",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "assigned_roles": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete direct merchant-role assignments of one admin user in the current role system",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "assigned_roles": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "assigned_roles": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-shopify-2-2-assigned-stores": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The store assignments attached to one selected staff role assignment",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "assigned_stores": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The store assignments attached to one selected staff role assignment",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "assigned_stores": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "assigned_stores": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-shopify-2-3-is-shop-owner": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One complete StaffMember.isShopOwner observation bound to its store and selected staff member",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "is_shop_owner": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One complete StaffMember.isShopOwner observation bound to its store and selected staff member",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "is_shop_owner": false
+      },
+      "store_subject_resolved": true,
+      "graphql_errors_absent": true
+    },
+    "mismatches": {
+      "is_shop_owner": true
+    }
+  },
+  "monitor-shopify-2-4-group-roles": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete role list assigned to one eligible merchant user group",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "group_roles": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete role list assigned to one eligible merchant user group",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "group_roles": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "group_roles": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-shopify-3-1-granted-scopes": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete accessScopes handles for one authorized AppInstallation, projected to case-local scope aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "granted_scopes": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete accessScopes handles for one authorized AppInstallation, projected to case-local scope aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "granted_scopes": [
+          "scopeA"
+        ]
+      },
+      "installation_resolved": true,
+      "graphql_errors_absent": true
+    },
+    "mismatches": {
+      "granted_scopes": [
+        "scopeB"
+      ]
+    }
+  }
+}

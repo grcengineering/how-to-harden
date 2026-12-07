@@ -1,0 +1,113 @@
+{
+  "monitor-microsoft-power-platform-1-1-environment-type": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The identified environment's administrative type from the owning tenant",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "environment_type": "Production"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The identified environment's administrative type from the owning tenant",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "environment_type": "Production"
+      }
+    },
+    "mismatches": {
+      "environment_type": "Sandbox"
+    }
+  },
+  "monitor-microsoft-power-platform-1-2-classification": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected connector's classification in one data policy assigned to the environment",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "classification": "Blocked"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected connector's classification in one data policy assigned to the environment",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "classification": "Blocked"
+      }
+    },
+    "mismatches": {
+      "classification": "Business"
+    }
+  },
+  "monitor-microsoft-power-platform-2-1-isolation-enabled-inbound-exceptions-outbound-exceptions": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The tenant isolation switch and both complete directional exception lists using the reserved alias ALL_TENANTS for a wildcard",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "isolation_enabled": true,
+        "inbound_exceptions": [
+          "inboundTenant"
+        ],
+        "outbound_exceptions": [
+          "outboundTenant"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The tenant isolation switch and both complete directional exception lists using the reserved alias ALL_TENANTS for a wildcard",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "isolation_enabled": true,
+        "inbound_exceptions": [
+          "inboundTenant"
+        ],
+        "outbound_exceptions": [
+          "outboundTenant"
+        ]
+      }
+    },
+    "mismatches": {
+      "isolation_enabled": false,
+      "inbound_exceptions": [
+        "scopeB"
+      ],
+      "outbound_exceptions": [
+        "scopeB"
+      ]
+    }
+  }
+}

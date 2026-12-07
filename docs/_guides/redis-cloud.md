@@ -6,9 +6,9 @@ slug: "redis-cloud"
 tier: "2"
 category: "Data"
 description: "Harden managed Redis database TLS, CIDR restrictions and named access."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -150,7 +150,11 @@ Evaluate plan support for data RBAC, enumerate workload commands and key/channel
 
 **Source:** [Vendor administration documentation](https://redis.io/docs/latest/operate/rc/security/access-control/data-access-control/configure-acls/).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Monitoring:** The Code Pack evaluates an existing, minimized capture offline. Evidence collection requires an authorized custodian.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="redis-cloud" section="1.3" %}
 
 #### Validation & Testing
 
@@ -182,4 +186,5 @@ Changing ACLs may interrupt background workers and monitoring. Preserve an appro
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.3. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

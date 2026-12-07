@@ -1,0 +1,293 @@
+{
+  "monitor-oracle-hcm-1-2-assigned-data-roles": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM identity assigned data roles",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "data_roles": [
+          "approvedA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM identity assigned data roles",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "data_roles": [
+          "approvedA"
+        ]
+      }
+    },
+    "mismatches": {
+      "data_roles": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-oracle-hcm-1-3-person-security-profile": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM data role person security profile binding",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "profile_alias": [
+          "approvedA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM data role person security profile binding",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "profile_alias": [
+          "approvedA"
+        ]
+      }
+    },
+    "mismatches": {
+      "profile_alias": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-oracle-hcm-2-1-client-resource-scopes": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle Fusion HCM confidential client authorized resource scopes",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "scopes": [
+          "approvedA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle Fusion HCM confidential client authorized resource scopes",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "scopes": [
+          "approvedA"
+        ]
+      }
+    },
+    "mismatches": {
+      "scopes": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-oracle-hcm-2-2-loader-access-options": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM Data Loader role-based and security-related business object restrictions",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "role_based": true,
+        "restrict_security_objects": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM Data Loader role-based and security-related business object restrictions",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "role_based": true,
+        "restrict_security_objects": true
+      }
+    },
+    "mismatches": {
+      "role_based": false,
+      "restrict_security_objects": false
+    }
+  },
+  "monitor-oracle-hcm-3-1-redwood-identifier-privileges": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM Redwood role hierarchy national identifier aggregate privileges",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "view": false,
+        "manage": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM Redwood role hierarchy national identifier aggregate privileges",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "view": false,
+        "manage": false
+      }
+    },
+    "mismatches": {
+      "view": true,
+      "manage": true
+    }
+  },
+  "monitor-oracle-hcm-3-2-removal-process-result": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM Remove Person Information completed process summary",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mode": "Remove",
+        "status": "Success"
+      },
+      "period_start": "2026-12-06T08:00:00Z",
+      "due_at": "2026-12-06T10:30:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM Remove Person Information completed process summary",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mode": "Remove",
+        "status": "Success"
+      },
+      "submitted_at": "2026-12-06T10:00:00Z"
+    },
+    "mismatches": {
+      "mode": "Report",
+      "status": "Error"
+    }
+  },
+  "monitor-oracle-hcm-4-1-hcm-audit-selection": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM application audit level and selected object attributes",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "auditing": true,
+        "attributes": [
+          "approvedA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM application audit level and selected object attributes",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "auditing": true,
+        "attributes": [
+          "approvedA"
+        ]
+      }
+    },
+    "mismatches": {
+      "auditing": false,
+      "attributes": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-oracle-hcm-4-2-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM View Extract Results instances for one extract definition and closed interval",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Oracle HCM View Extract Results instances for one extract definition and closed interval",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

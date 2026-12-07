@@ -1,0 +1,112 @@
+{
+  "monitor-clari-3-1-audit-actor-class": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "USER",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Clari audit events / selected event metadata",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "actorType": "USER",
+            "eventTimestamp": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "Clari audit events / selected event metadata",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "actorType"
+    ],
+    "fail": "JOB"
+  },
+  "monitor-clari-2-2-forecast-submitter-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Individual Contributor",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "User Management / Forecast submitter role for one opted-in user",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "submitter role": "Individual Contributor"
+          }
+        ]
+      },
+      "artifact": "User Management / Forecast submitter role for one opted-in user",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "submitter role"
+    ],
+    "fail": "Forecast Manager"
+  },
+  "monitor-clari-2-4-admin-profile": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Read-only Ops",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Clari Studio User Management / Admin Permission column",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Admin Permission": "Read-only Ops"
+          }
+        ]
+      },
+      "artifact": "Clari Studio User Management / Admin Permission column",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Admin Permission"
+    ],
+    "fail": "Advanced Ops"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "monitor-greenhouse-1-1-sso-status": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Configured",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Dev Center / single sign-on Status capture",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Status": "Configured"
+          }
+        ]
+      },
+      "artifact": "Dev Center / single sign-on Status capture",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Status"
+    ],
+    "fail": "In testing"
+  },
+  "monitor-greenhouse-1-2-recruiting-level": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Basic",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Users page / selected recruiting user",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "permission level": "Basic",
+            "user alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Users page / selected recruiting user",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "permission level"
+    ],
+    "fail": "Site Admin"
+  },
+  "monitor-greenhouse-1-3-harvest-event": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "harvest_access",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Harvest v3 Audit Log / minimized event",
+      "parent": "parent-example",
+      "qualifiers": {
+        "organization_id": 123
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "organization_id": 123,
+            "event.type": "harvest_access",
+            "request.id": "object-example",
+            "event_time": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "Harvest v3 Audit Log / minimized event",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "event.type"
+    ],
+    "fail": "action"
+  }
+}

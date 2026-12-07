@@ -1,0 +1,152 @@
+{
+  "monitor-envoy-1-1-saml-required": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Envoy Directory Settings SAML Required",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Envoy Directory Settings SAML Required",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled": true
+      }
+    },
+    "mismatches": {
+      "enabled": false
+    }
+  },
+  "monitor-envoy-1-2-local-admin-sites": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Envoy location administrator assigned locations",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "sites": [
+          "approvedA"
+        ]
+      },
+      "assignment_kind": "location-admin"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Envoy location administrator assigned locations",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "sites": [
+          "approvedA"
+        ]
+      },
+      "assignment_kind": "location-admin"
+    },
+    "mismatches": {
+      "sites": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-envoy-2-1-flow-fields": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Envoy field-level retention policy for one enabled visitor flow",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "fields": [
+          "approvedA"
+        ]
+      },
+      "retention_mode": "field-level-finite"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Envoy field-level retention policy for one enabled visitor flow",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "fields": [
+          "approvedA"
+        ]
+      },
+      "retention_mode": "field-level-finite"
+    },
+    "mismatches": {
+      "fields": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-envoy-2-2-visible-locations": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Envoy complete visible location inventory",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "sites": [
+          "approvedA"
+        ]
+      },
+      "inventory_filter": "unfiltered-locations.read"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Envoy complete visible location inventory",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "sites": [
+          "approvedA"
+        ]
+      },
+      "inventory_filter": "unfiltered-locations.read",
+      "http_status": 200,
+      "terminal_page": true
+    },
+    "mismatches": {
+      "sites": [
+        "otherB"
+      ]
+    }
+  }
+}

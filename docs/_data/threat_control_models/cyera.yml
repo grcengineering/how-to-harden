@@ -1,0 +1,156 @@
+scope: Cyera DSPM source authorization, discovery coverage and downstream metadata access.
+caveats:
+- Public product material illustrates capabilities. Connector-specific IAM grants and detailed DataPort authorization
+  require deployment-specific evidence.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or datastore outside approved DSPM scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Source authorization and inventory reconciliation
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Datastore visibility
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Workflow and client authorization
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Classification and remediation metadata
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Cloud connector assignment
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Metadata consumer
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: Incomplete or excessive DSPM discovery
+    impact: An unowned source grant or an unaccounted datastore can invalidate a coverage assessment.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings: []
+  t2:
+    title: Unapproved downstream access
+    impact: Metadata or remediation authority may extend beyond its approved recipient or owner.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: DSPM discovery uses connected data environments. The authorization boundary depends on the particular connector.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://www.cyera.com/platform/dspm
+      configuration: Compare the source-side grant, approved datastore inventory and accountable owner for that connector.
+      functional: Reconcile existing discovery evidence against approved resources and review unused privilege separately.
+      trigger: At onboarding, after grant changes and monthly.
+      failure: The observed grant or discovered scope exceeds the owner's approval.
+      unknown: Public platform material does not establish a universal read-only role or its effective permissions.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: detects
+    basis: Cyera illustrates datastore scan status and progress. One displayed percentage describes a single datastore.
+    d3fend: []
+    monitoring:
+      source: https://www.cyera.com/platform/dspm
+      configuration: Identify one approved datastore and record its displayed scan progress as a minimized integer
+        percentage. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile all expected datastore aliases to completed, current status with failure and exclusion
+        reasons retained separately.
+      trigger: Daily after scheduled discovery and after adding a source.
+      failure: The recorded progress at the review deadline differs from the approved completion target or a required
+        datastore is absent from a complete inventory.
+      unknown: Unidentified datastore, ambiguous unit or missing completion timestamp prevents a freshness or fleet-wide
+        coverage conclusion. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-cyera-1-2-scan-progress
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: DSPM findings can drive remediation and integrations. Approval and destination controls must be evidenced
+      for the chosen workflow.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://www.cyera.com/platform/dspm
+      configuration: Review the remediation owner, workflow permissions and approved destination aliases for one integration.
+      functional: Reconcile an existing completed action with its approval and minimized destination receipt.
+      trigger: At each workflow change and weekly for completed actions.
+      failure: An observed remediation or destination falls outside its recorded approval.
+      unknown: Public documentation does not establish a common approval-state or export-enforcement field across
+        integrations.
+      status: gap
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Cyera describes MCP access to security context. Read access to metadata still needs a defined consumer
+      and scope.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://www.cyera.com/blog/cyera-mcp
+      configuration: Inventory enabled clients and approved DataPort or MCP authorization, retaining no result contents.
+      functional: Use existing authorized access-review records to establish which consumer actually accessed the
+        scoped metadata surface.
+      trigger: On client enrollment or removal and monthly.
+      failure: An enabled consumer or reviewed authorization has no corresponding approval.
+      unknown: Product overview does not establish per-client effective scope, log coverage or a public field suitable
+        for a check.
+      status: gap
+guide_gaps:
+- Guide gap for verifying revocation of downstream metadata access on client retirement. Public MCP material describes
+  the access surface but leaves revocation evidence unresolved. https://www.cyera.com/blog/cyera-mcp

@@ -6,9 +6,9 @@ slug: "notion"
 tier: "2"
 category: "Productivity"
 description: "Collaboration platform hardening for Notion including SAML SSO, workspace security, DLP, AI and MCP connection governance, and audit logging"
-version: "0.2.2"
+version: "0.2.3"
 maturity: ["ai-drafted", "ai-validated"]
-last_updated: "2026-10-04"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -192,10 +192,14 @@ Configure SCIM for automated user lifecycle management.
 
 **Replace SCIM tokens BEFORE de-provisioning the admin who created them.** A token created by a workspace owner is automatically revoked when that owner leaves or changes role — Notion then notifies the remaining owners to replace it. If you offboard an admin first, provisioning breaks silently at exactly the moment you are relying on it to remove access. Sequence the change: issue a replacement token, repoint the IdP, verify a test sync, then de-provision the admin. Source: [Provision users and groups with SCIM](https://www.notion.com/help/provision-users-and-groups-with-scim).
 
+#### Code Implementation
+
+{% include pack-code.html vendor="notion" section="1.3" %}
+
 #### Validation & Testing
 Deactivate a test user in the IdP and confirm the Notion account is deprovisioned. After any admin change, run a sync and confirm it still succeeds rather than assuming it does.
 
-**Automation:** ClickOps only — the SCIM API provisions users and groups once configured, but enabling SCIM and generating its token is console-only: "Only Enterprise Plan organization owners can generate and view SCIM API tokens" ([Provision users and groups with SCIM](https://www.notion.com/help/provision-users-and-groups-with-scim), 2026-10-04).
+**Configuration:** ClickOps only — the SCIM API provisions users and groups once configured, but enabling SCIM and generating its token is console-only: "Only Enterprise Plan organization owners can generate and view SCIM API tokens" ([Provision users and groups with SCIM](https://www.notion.com/help/provision-users-and-groups-with-scim), 2026-10-04).
 
 
 ---
@@ -657,10 +661,14 @@ On Enterprise, restrict which API connections members may install, maintain an a
 1. For each connection, select the specific pages it may access
 2. Choose whether **all workspace owners and members** or only **Workspace owners** can manage that connection's page access — prefer owners-only for connections touching sensitive content
 
+#### Code Implementation
+
+{% include pack-code.html vendor="notion" section="3.7" %}
+
 #### Validation & Testing
 As a member, attempt to install a connection outside the approved list and confirm it is blocked. Then confirm an approved connection can only reach the pages you selected. Source: [Add and manage connections with the API](https://www.notion.com/help/add-and-manage-connections-with-the-api).
 
-**Automation:** ClickOps only — Notion exposes no API to list or restrict workspace connections: Notion's public API covers blocks, pages, databases, data sources, comments, views, file uploads, search, users, custom emojis and agents, and no workspace or organization settings ([API reference](https://developers.notion.com/reference/intro), 2026-10-04).
+**Configuration:** ClickOps only — Notion exposes no API to list or restrict workspace connections: Notion's public API covers blocks, pages, databases, data sources, comments, views, file uploads, search, users, custom emojis and agents, and no workspace or organization settings ([API reference](https://developers.notion.com/reference/intro), 2026-10-04).
 
 
 ---
@@ -756,8 +764,11 @@ Use analytics to monitor workspace activity.
 2. Monitor sharing activity
 3. Identify unusual behavior
 
-**Automation:** ClickOps only — Notion exposes no analytics API: Notion's public API covers blocks, pages, databases, data sources, comments, views, file uploads, search, users, custom emojis and agents, and no workspace or organization settings ([API reference](https://developers.notion.com/reference/intro), 2026-10-04).
+Enterprise organizations with access to the Admin API analytics beta can review an existing content-pages report. The monitoring pack checks its workspace, reporting interval and generation status. Keep the signed download link and report contents out of the capture. [Notion analytics reports](https://developers.notion.com/reference/admin/analytics-reports)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="notion" section="4.2" %}
 
 ---
 
@@ -841,6 +852,7 @@ Use analytics to monitor workspace activity.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.3 | ai-drafted · ai-validated | Link offline monitoring Code Packs for sections 1.3, 3.7 and 4.2. Update 4.2 for the Enterprise Admin API analytics beta. | Codex |
 | 2026-10-04 | 0.2.2 | ai-drafted · ai-validated | validate-hth-guide run against a live Notion workspace (Business Trial): Settings walked read-only in a real browser across all 15 controls; 1 surface came back VERIFIED-LIVE (2.3 ClickOps, Step 1 only — Settings → People owner inventory; the Step 2 role selector was not opened), every other surface was corrected to the live console, is plan-gated (Enterprise), or awaits a credential. Corrected console paths and labels in 1.1, 1.2, 1.3, 2.1, 2.2, 3.1, 3.2 (label is "Disable duplicating pages to other workspaces"), 3.3 ("Disable exports"), 3.4, 3.5 (removed the nonexistent "Require confirmation for web requests"; Meeting notes retention moved to Settings → Meeting notes), 3.6 (Settings → Notion MCP → Manage workspace clients; "Enable ‘Skip all approvals’"), 3.7, 4.1 (Settings → Audit log; org path Manage organization → Data & Compliance) and 4.2; Appendix A now marks 2.2 teamspace security, 3.1 public-link disable, 3.2, 3.3 and 4.2 analytics Enterprise-only as the console gates them; evidenced `**Automation:** ClickOps only` verdicts added to 12 pack-less controls; new read-only SCIM pack 2.03 inventories workspace owners through the SCIM `role` attribute (Enterprise; Bearer auth per Notion's IdP setup article; not run against this Business Trial); packs 2.01/3.01 rewritten from Python to bash+curl (api/ type) and made fail-closed — 3.01 previously printed PASS after scanning zero pages | Claude Code (Opus 5.5) |
 | 2026-08-08 | 0.2.1 | ai-drafted | Add first Code Packs (api, Notion REST API): 2.1 workspace-membership audit flagging members outside allowed email domains (GET /v1/users, requires user information capability), 3.1 published-page audit via the page object's public_url field (POST /v1/search) — both verified against developers.notion.com; wire Code Implementation includes into 2.1 and 3.1. SCIM pack skipped: base URL/endpoints/pagination are documented in the SCIM help article but the auth header mechanics are not, failing the verification bar; audit-log pull skipped: no documented REST endpoint (webhook streaming only) | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: corrected the audit log path to Settings → Admin → Audit log with 365-day retention and no pre-upgrade backfill (was "Organization Settings → Analytics"), corrected 3.2 to the real setting name "Disable moving or duplicating pages to other workspaces", and replaced the stale "guests cannot use SAML SSO" note with the Enterprise "Require SAML SSO authorization for workspace access" option; added 3.4 DLP provider connections, 3.5 Notion AI admin settings, 3.6 agent/MCP connection governance, 3.7 API connection governance; added Workers audit events and SIEM webhook streaming to 4.1, guest disablement to 3.1, and SCIM token-hygiene sequencing to 1.3; rebuilt Appendix A and removed Trust Center / marketing sources from Appendix B (HIPAA claim rehomed to Notion's HIPAA configuration guidance). Notion's Privacy & Security category lists further articles (prompt-injection protections, custom-agent security, data residency, dormant accounts) not yet cited — their slugs must be discovered before citing, as a guessed slug 404'd. Tier 2: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline exists for Notion (confirmed zero). Tier 3/4: not surveyed in this pass. | Claude Code (Opus 5) |

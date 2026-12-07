@@ -1,0 +1,389 @@
+scope: NetSuite account access, integration records, SuiteApp deployment, custom-field permissions and native audit evidence.
+caveats:
+- Account, role and sandbox or production are independent review scopes. Oracle describes 2027.1 requirements prospectively.
+  Check live release status at publication; no runtime or transaction was exercised.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal outside approved NetSuite duties
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Role, network and sign-in requirements
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Financial system session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Token and OAuth registration
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: SuiteTalk or RESTlet access
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Installation approval and execution audience
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Custom application behavior
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Field access and audit review
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Restricted records and audit evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Account sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Integration identity
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: SuiteApp or script deployment
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Financial record or login change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: An account reaches an unintended financial role
+    impact: Sensitive records can become accessible beyond authorization.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An integration retains unauthorized account access
+    impact: A client can reach financial resources beyond its intended lifecycle.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1550.001
+  t3:
+    title: An unapproved version or audience gains execution authority
+    impact: Custom functionality can run outside the approved change boundary.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: A sensitive change is visible to the wrong role or missed in review
+    impact: Financial information or evidence of its use can fall outside intended controls.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: NetSuite mandates 2FA for administrator and highly privileged roles; other roles require their own review.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1532968056.html
+      configuration: Account security owner identifies mandatory roles and reviews selected additional roles and authentication
+        exceptions.
+      functional: Match a prior privileged interactive login to the applicable factor decision and role.
+      trigger: After role or identity-provider changes and monthly.
+      failure: A covered interactive sign-in has affirmative evidence of missing required authentication.
+      unknown: A privileged role name alone does not establish sign-in context or the treatment of nonprivileged roles.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Permissions in a customized role have individually assigned access levels.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_N326209.html
+      configuration: Role owner compares the level of one named permission on the selected role with approved duties;
+        review restrictions separately.
+      functional: Compare a historical action and its subsidiary scope with effective role permissions.
+      trigger: On role changes and quarterly.
+      failure: The permission level differs or effective access exceeds duties.
+      unknown: One permission omits other grants and subsidiary constraints.
+      status: pack
+      technique: monitor-netsuite-1-2-role-permission-level
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The IP Address Rules feature enables company or employee-level restrictions.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1535043532.html
+      configuration: Administrator compares the feature checkbox with approval and separately reviews actual rules and
+        applicable exceptions.
+      functional: Inspect a historical access decision for the scoped role and network class without retaining IP addresses.
+      trigger: On network or role changes and monthly.
+      failure: The feature differs or a known disallowed origin was admitted.
+      unknown: The feature flag alone gives no rule list or enforcement result.
+      status: pack
+      technique: monitor-netsuite-1-3-ip-rules-feature
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Login Notification can present a message and record acknowledgement in the Login Audit Trail.
+    d3fend: []
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_56135727646.html
+      configuration: Account owner compares the Login Notification feature setting and separately verifies the approved
+        notification revision.
+      functional: Match a prior login to its acknowledgement and applicable notification revision, retaining no message
+        body.
+      trigger: After notification changes and monthly.
+      failure: The feature differs or a known eligible login lacks its required acknowledgement.
+      unknown: A feature switch cannot verify the content or that a specific user acknowledged it.
+      status: pack
+      technique: monitor-netsuite-1-4-login-notification
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Revoking a TBA token is permanent; a merely inactive token can later be enabled.
+    d3fend: []
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/bridgehead_4249078810.html
+      configuration: Integration owner compares the Revoked disposition for a retired token with its independent retirement
+        decision. Keep only an alias.
+      functional: Reconcile the prior retirement with integration activity after the cutoff.
+      trigger: At retirement and weekly.
+      failure: A token due for revocation is only inactive or remains unrevoked.
+      unknown: Inactive status in a list view cannot distinguish permanent revocation.
+      status: pack
+      technique: monitor-netsuite-2-1-retired-tba-revoked
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Integration records select OAuth grant flows for a specific application.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_157771733782.html
+      configuration: App owner compares Authorization Code Grant for an identified interactive integration to approval
+        and separately inventories machine grants and TBA.
+      functional: Reconcile a retained integration login with the method and role used after migration.
+      trigger: At migration or registration edits and monthly.
+      failure: The approved grant setting differs or legacy TBA use persists after retirement.
+      unknown: A selected grant cannot establish universal TBA retirement or exclusive OAuth use.
+      status: pack
+      technique: monitor-netsuite-2-2-oauth-grant-setting
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: PKCE binds an authorization-code exchange to the initiating application.
+    d3fend: []
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_160855585734.html
+      configuration: Integration owner reviews approved client configuration and its expected challenge method, retaining
+        no challenge, verifier, code or URL query.
+      functional: Compare the challenge-method label from a previous scoped authorization request with the client's approved
+        method.
+      trigger: On client releases and monthly.
+      failure: The recorded method differs from the approved method.
+      unknown: The method label alone cannot prove verifier validation, completeness of other requests or future release
+        behavior.
+      status: pack
+      technique: monitor-netsuite-2-3-pkce-method
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Client-credentials mappings bind application, entity, role and certificate within one account environment.
+    d3fend: []
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_162686838198.html
+      configuration: Integration owner compares the role alias on one certificate mapping with the approved app and entity,
+        and tracks expiry and retirement separately.
+      functional: Match a prior rollover to use of the replacement and retirement of the old mapping.
+      trigger: Before expiry, after rotation and monthly.
+      failure: The mapped role differs or an expired or superseded mapping is still relied upon.
+      unknown: One mapping cannot establish key custody, inventory completeness or successful rollover.
+      status: pack
+      technique: monitor-netsuite-2-4-certificate-mapping-role
+  '2.5':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An integration record may contain multiple redirect URIs. Dynamic registration and consent have separate settings.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_157771733782.html
+      configuration: Registration owner compares the complete registered callback aliases with independently approved
+        exact URIs and reviews registration authority separately.
+      functional: Review an existing authorization decision for the expected integration and destination.
+      trigger: After registration or callback changes and monthly.
+      failure: The callback set differs or an unapproved destination appears in retained decisions.
+      unknown: An alias must represent one exact URI including path; a host-only capture cannot establish a match.
+      status: pack
+      technique: monitor-netsuite-2-5-redirect-uri-set
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The marketplace lists the installed SuiteApp version for the selected account.
+    d3fend: []
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1539797977.html
+      configuration: Change owner compares Installed Version for a named SuiteApp with its approved release and publisher.
+      functional: Reconcile a historical installation or update with independent approval and effective deployment.
+      trigger: After installation or update and monthly.
+      failure: The installed version differs or changes lack approval.
+      unknown: Version alone cannot establish code assurance or approval history.
+      status: pack
+      technique: monitor-netsuite-3-1-installed-suiteapp-version
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A RESTlet script deployment has audience controls. Role, employee and other audience fields can interact.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/chapter_N2999041.html
+      configuration: SuiteScript owner compares role selection on the deployed RESTlet with the approved role set and
+        reviews departments, other audience criteria and deployment status separately.
+      functional: Reconcile an existing execution log with the deployment revision and caller's effective audience.
+      trigger: At deployment and monthly.
+      failure: An audience grant or recorded execution falls outside approved scope.
+      unknown: A role-only list cannot establish effective audience across users, groups and context.
+      status: pack
+      technique: monitor-netsuite-3-2-restlet-audience-roles
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Custom-field access distinguishes ordinary access from search and reporting levels.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_1106091633.html
+      configuration: Data owner compares the selected role's Level for Search/Reporting on one field with its approved
+        reporting access.
+      functional: Review an existing report-field visibility result for that role and subsidiary without retaining field
+        values.
+      trigger: After field or role changes and quarterly.
+      failure: The reporting level differs or the restricted field appears outside its intended audience.
+      unknown: A single role row cannot establish defaults, edit permissions or precedence across restrictions.
+      status: pack
+      technique: monitor-netsuite-4-1-field-search-level
+  '4.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: System Notes and the Transaction Audit Trail expose changes within their supported record and reviewer scopes.
+    d3fend: []
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_159232884029.html
+      configuration: Audit owner records record types, audit surfaces, reviewer permissions and retention.
+      functional: Match the dated actor alias for a known historical record change to an independent change record. Omit
+        amounts and before/after field values.
+      trigger: After audit-scope changes and at close.
+      failure: A confirmed eligible change is missing from a complete reviewed interval.
+      unknown: Visibility varies by role and record type. A sample cannot establish complete financial history.
+      status: pack
+      technique: monitor-netsuite-4-2-transaction-change-actor
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: A saved search can notify selected recipients on record creation or update where supported.
+    d3fend: []
+    monitoring:
+      source: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_N681962.html
+      configuration: Security owner compares the email-alert option on a supported security saved search and separately
+        reviews its filters, recipients and schedule.
+      functional: Match an eligible historical change to actual alert receipt; assess login searches separately where
+        event-driven email is unavailable.
+      trigger: After search edits and weekly.
+      failure: The configured alert option differs or a known qualifying event missed its expected notification.
+      unknown: A saved search flag cannot establish delivery, every login event or the use of scheduled alternatives.
+      status: pack
+      technique: monitor-netsuite-5-1-search-email-alert
+guide_gaps:
+- The integration record has a separate consent policy, including administrator autoapproval. No dedicated numbered control
+  reconciles consent exceptions. https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_157771733782.html

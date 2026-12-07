@@ -6,9 +6,9 @@ slug: "datadog"
 tier: "1"
 category: "Security"
 description: "Observability platform hardening for Datadog including SAML SSO, role-based access control, sensitive data redaction, cloud integration security, and organization security settings"
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -270,6 +270,10 @@ Minimize and protect administrator accounts.
 2. Remove unnecessary admin access
 3. Use custom roles for specific needs
 
+#### Code Implementation
+
+{% include pack-code.html vendor="datadog" section="2.2" %}
+
 ---
 
 ### 2.3 Restrict Access with the IP Allowlist
@@ -320,6 +324,10 @@ Restrict access to your Datadog organization to a defined set of IP ranges using
 **Step 4: Review on a Schedule**
 1. Re-review the allowlist quarterly and after any network change (new office, VPN migration, cloud region addition)
 2. Remove ranges tied to decommissioned offices, retired VPN endpoints, or terminated vendors
+
+#### Code Implementation
+
+{% include pack-code.html vendor="datadog" section="2.3" %}
 
 #### Validation & Testing
 1. From an allowlisted network, sign in to the Datadog UI and confirm normal access
@@ -541,6 +549,10 @@ Configure the Sensitive Data Scanner to identify and redact, hash, or partially 
 2. Investigate services with unexpectedly high match counts — a service redacting thousands of card numbers per minute is telling you about a logging defect that should be fixed at the source
 3. Re-review rules whenever new services onboard
 
+#### Code Implementation
+
+{% include pack-code.html vendor="datadog" section="5.1" %}
+
 #### Validation & Testing
 1. Send a test log containing a synthetic value matching each configured rule (for example a test card number and a fake API key) and confirm the indexed event shows the redacted or hashed form, not the original
 2. Query Log Explorer for the original plaintext value and confirm zero results — this is the check that proves nothing sensitive reached the index
@@ -619,6 +631,10 @@ Connect the Datadog AWS integration using cross-account IAM role delegation with
 1. Re-review the role's attached policy quarterly and remove permissions for services you no longer monitor
 2. Remove trust relationships for Datadog organizations or AWS accounts that are no longer in use
 
+#### Code Implementation
+
+{% include pack-code.html vendor="datadog" section="6.1" %}
+
 #### Validation & Testing
 1. Inspect the IAM role's trust policy and confirm the external ID condition is present — a trust policy naming the Datadog account without an external ID condition is the failure mode to look for
 2. Confirm the Datadog AWS integration page shows the account connected and metrics arriving
@@ -693,6 +709,10 @@ Connect the Datadog Google Cloud integration using service account impersonation
 2. Migrate them to impersonation, then delete the corresponding service account keys in Google Cloud so the retired credential cannot be reused
 3. Deleting the key in Google Cloud is the step that actually revokes it — removing it from Datadog alone leaves the key valid
 
+#### Code Implementation
+
+{% include pack-code.html vendor="datadog" section="6.2" %}
+
 #### Validation & Testing
 1. In the Google Cloud console, confirm the Datadog service account has zero user-managed keys — any key present is a credential that can leak
 2. Confirm the IAM policy shows the Datadog principal granted impersonation on the service account
@@ -759,6 +779,10 @@ Remote Configuration lets Datadog push configuration changes from the platform d
 1. Where Remote Configuration is required, restrict the `org_management` permission to the minimum set of administrators
 2. Create a monitor against the audit trail alerting on changes to Remote Configuration state and on remote configuration pushes
 3. Re-review the decision on your regular access review cycle
+
+#### Code Implementation
+
+{% include pack-code.html vendor="datadog" section="6.3" %}
 
 #### Validation & Testing
 1. Load **Organization Settings** → **Remote Configuration** and confirm the state matches your documented decision rather than the platform default
@@ -853,6 +877,7 @@ Remote Configuration lets Datadog push configuration changes from the platform d
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 2.2, 2.3, 5.1, 6.1, 6.2, 6.3. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Cheat-sheet cell repair: added missing Attack Prevented line(s) to §1.1 (no content-facts changed) | Claude Code (Fable 5) |
 | 2026-08-03 | 0.2.0 | ai-drafted | Add IP Allowlist (2.3), Data Protection section with Sensitive Data Scanner (5.1), Integration & Agent Security section with AWS role delegation (6.1), GCP service account impersonation (6.2), and Remote Configuration review (6.3); extend RBAC with Logs Restriction Queries and application keys with service accounts and authorization scopes | Claude Code (Sonnet 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

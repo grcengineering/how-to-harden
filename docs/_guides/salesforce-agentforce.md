@@ -9,9 +9,9 @@ product: "Agentforce"
 tier: "2"
 category: "AI/ML Platform"
 description: "Harden Salesforce Agentforce execution identities, exposed actions and release evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 This is a product guide in the [Salesforce platform](/guides/salesforce/). Apply the CRM baseline first and verify agent controls separately.
@@ -62,6 +62,10 @@ Source: [Salesforce Agentforce documentation](https://help.salesforce.com/s/arti
 
 **Automation:** This guide does not automate edits to permissions or substitute a metadata inventory for effective access testing.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="salesforce-agentforce" section="1.1" %}
+
 #### Validation & Testing
 
 In a sandbox, exercise normal tasks with synthetic records, then verify an unrelated record and field remain outside the approved identity's reach. Confirm which identity executed each test.
@@ -89,6 +93,10 @@ In the agent builder, review the configured business topics or subagents and act
 Source: [Salesforce Agentforce documentation](https://help.salesforce.com/s/articleView?id=005315874&language=en_US&type=1) (checked 2026-11-27).
 
 **Automation:** Agentforce DX supports authoring and publication, but this guide does not automate live policy edits.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="salesforce-agentforce" section="1.2" %}
 
 #### Validation & Testing
 
@@ -147,4 +155,5 @@ These mappings support control objectives; they are not claims of certification 
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial controls and evidence pack; no live tenant verification. |

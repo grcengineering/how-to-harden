@@ -6,9 +6,9 @@ slug: "lastpass"
 tier: "2"
 category: "Identity"
 description: "Enterprise password manager hardening for LastPass Business including MFA policies, admin controls, and security dashboard"
-version: "0.1.2"
+version: "0.1.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -96,6 +96,10 @@ Require MFA for all users accessing their LastPass vault.
 
 **Time to Complete:** ~20 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="lastpass" section="1.1" %}
+
 ---
 
 ### 1.2 Configure SSO Integration
@@ -180,6 +184,10 @@ Configure trusted device policies to control vault access.
    - Specific OS versions
    - Corporate networks only (L3)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="lastpass" section="1.3" %}
+
 ---
 
 ## 2. Admin Policies
@@ -221,6 +229,10 @@ Configure master password requirements for all LastPass users.
 2. Modern guidance suggests strong passwords without forced rotation
 3. Require change if compromise suspected
 
+#### Code Implementation
+
+{% include pack-code.html vendor="lastpass" section="2.1" %}
+
 ---
 
 ### 2.2 Configure Sharing Restrictions
@@ -260,6 +272,10 @@ Control how credentials can be shared within and outside the organization.
    - Allow/disallow emergency access
    - Set wait period (if allowed)
    - Require admin approval
+
+#### Code Implementation
+
+{% include pack-code.html vendor="lastpass" section="2.2" %}
 
 ---
 
@@ -345,6 +361,10 @@ Implement least privilege for LastPass administration.
 1. Quarterly review of admin access
 2. Remove unnecessary privileges
 3. Document changes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="lastpass" section="2.4" %}
 
 ---
 
@@ -555,6 +575,10 @@ Enable alerts for suspicious login activity.
 2. Configure escalation for critical alerts
 3. Test alert delivery
 
+#### Code Implementation
+
+{% include pack-code.html vendor="lastpass" section="4.2" %}
+
 ---
 
 ### 4.3 Implement Geofencing
@@ -674,6 +698,7 @@ Following the 2022 LastPass security incidents, consider:
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.1.3 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3, 2.1, 2.2, 2.4, 4.2. | Codex |
 | 2026-08-08 | 0.1.2 | ai-drafted | Document the vendor conflict in 2.3 (LastPass recommends allowing personal account linking; this guide keeps the stricter prohibition, with the risk delta and a compatibility path); name the literal "Prohibit Sharing Except for Shared Folders" policy in 2.2; add missing Attack Prevented line to 1.1; record the Tier 1 source-unreachability scope limitation in the Overview; annotate support.lastpass.com references as manually-verifiable-only; drop Trust Center, Compliance Center, and marketing references | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with MFA, policies, and security dashboard | Claude Code (Opus 4.5) |

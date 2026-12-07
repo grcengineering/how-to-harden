@@ -6,9 +6,9 @@ slug: "coralogix"
 tier: "2"
 category: "Security"
 description: "Harden team login policies, network restrictions, and team-scoped access in Coralogix."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -106,7 +106,11 @@ SECURE-LOGIN:MANAGE permission, working IdP configuration, and one tested recove
 
 **Source:** [Vendor administration documentation](https://coralogix.com/docs/user-guides/account-management/user-management/login-access-policy/).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Monitoring:** The Code Pack evaluates an existing, minimized capture offline. Evidence collection requires an authorized custodian.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="coralogix" section="1.2" %}
 
 #### Validation & Testing
 
@@ -182,4 +186,5 @@ Revoking access can break telemetry. Switch consumers to a verified replacement 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.2. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

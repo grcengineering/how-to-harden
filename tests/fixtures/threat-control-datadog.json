@@ -1,0 +1,446 @@
+{
+  "monitor-datadog-1-1-saml-enabled": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.datadoghq.com/api/v1/org/org-example",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "org": {
+          "public_id": "org-example",
+          "settings": {
+            "saml": {
+              "enabled": true
+            }
+          }
+        }
+      }
+    },
+    "at": [
+      "org",
+      "settings",
+      "saml",
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-datadog-1-2-saml-strict-mode-enabled": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.datadoghq.com/api/v1/org/org-example",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "org": {
+          "public_id": "org-example",
+          "settings": {
+            "saml_strict_mode": {
+              "enabled": true
+            }
+          }
+        }
+      }
+    },
+    "at": [
+      "org",
+      "settings",
+      "saml_strict_mode",
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-datadog-2-1-user-roles": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": [
+        "role-read"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.datadoghq.com/api/v2/users/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "data": {
+          "id": "12345",
+          "type": "users",
+          "relationships": {
+            "org": {
+              "data": {
+                "id": "org-example",
+                "type": "orgs"
+              }
+            },
+            "roles": {
+              "data": [
+                {
+                  "id": "role-read",
+                  "type": "roles"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "relationships",
+      "roles",
+      "data",
+      0,
+      "id"
+    ],
+    "fail": "role-admin"
+  },
+  "monitor-datadog-2-2-admin-role-members": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": [
+        "member-a"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.datadoghq.com/api/v2/roles/12345/users?page%5Bsize%5D=100",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "data": [
+          {
+            "id": "member-a",
+            "type": "users"
+          }
+        ],
+        "meta": {
+          "page": {
+            "total_count": 1
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "id"
+    ],
+    "fail": "member-b"
+  },
+  "monitor-datadog-2-3-allowed-networks": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "enabled": true,
+        "networks": [
+          "192.0.2.0/24"
+        ]
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.datadoghq.com/api/v2/ip_allowlist",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "data": {
+          "type": "ip_allowlist",
+          "attributes": {
+            "enabled": true,
+            "entries": [
+              {
+                "data": {
+                  "type": "ip_allowlist_entry",
+                  "attributes": {
+                    "cidr_block": "192.0.2.0/24"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "attributes",
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-datadog-3-1-key-last-use": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "2026-12-01T00:00:00Z",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.datadoghq.com/api/v2/api_keys/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "data": {
+          "id": "12345",
+          "type": "api_keys",
+          "attributes": {
+            "date_last_used": "2026-12-05T10:00:00Z"
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "attributes",
+      "date_last_used"
+    ],
+    "fail": "2026-11-01T00:00:00Z"
+  },
+  "monitor-datadog-3-2-application-scopes": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": [
+        "dashboards_read"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.datadoghq.com/api/v2/application_keys/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "data": {
+          "id": "12345",
+          "type": "application_keys",
+          "attributes": {
+            "scopes": [
+              "dashboards_read"
+            ]
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "attributes",
+      "scopes"
+    ],
+    "fail": [
+      "dashboards_write"
+    ]
+  },
+  "monitor-datadog-4-1-audit-event": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "dashboards",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.datadoghq.com/api/v2/audit/events",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "data": [
+          {
+            "id": "12345",
+            "type": "audit",
+            "attributes": {
+              "service": "dashboards",
+              "timestamp": "2026-12-05T11:45:00Z"
+            }
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "attributes",
+      "service"
+    ],
+    "fail": "monitors"
+  },
+  "monitor-datadog-5-1-scanner-rule": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "enabled": true,
+        "action": "hash"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.datadoghq.com/api/v2/sensitive-data-scanner/config",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "included": [
+          {
+            "id": "12345",
+            "type": "sensitive_data_scanner_rule",
+            "attributes": {
+              "is_enabled": true,
+              "text_replacement": {
+                "type": "hash"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "at": [
+      "included",
+      0,
+      "attributes",
+      "text_replacement",
+      "type"
+    ],
+    "fail": "none"
+  },
+  "monitor-datadog-6-1-aws-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "account": "000000000017",
+        "role": "TelemetryRole"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.datadoghq.com/api/v2/integration/aws/accounts/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "data": {
+          "id": "12345",
+          "type": "account",
+          "attributes": {
+            "aws_account_id": "000000000017",
+            "auth_config": {
+              "role_name": "TelemetryRole"
+            }
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "attributes",
+      "auth_config",
+      "role_name"
+    ],
+    "fail": "OtherRole"
+  },
+  "monitor-datadog-6-2-gcp-sts-account": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "sample@project-example.iam.gserviceaccount.com",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.datadoghq.com/api/v2/integration/gcp/accounts",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "data": [
+          {
+            "id": "12345",
+            "type": "gcp_service_account",
+            "attributes": {
+              "client_email": "sample@project-example.iam.gserviceaccount.com"
+            }
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "attributes",
+      "client_email"
+    ],
+    "fail": "other@project-example.iam.gserviceaccount.com"
+  },
+  "monitor-datadog-6-3-key-remote-config": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.datadoghq.com/api/v2/api_keys/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "data": {
+          "id": "12345",
+          "type": "api_keys",
+          "attributes": {
+            "remote_config_read_enabled": false
+          }
+        }
+      }
+    },
+    "at": [
+      "data",
+      "attributes",
+      "remote_config_read_enabled"
+    ],
+    "fail": true
+  }
+}

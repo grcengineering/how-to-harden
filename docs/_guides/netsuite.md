@@ -6,9 +6,9 @@ slug: "netsuite"
 tier: "2"
 category: "Data"
 description: "ERP security for role-based access, SuiteScript controls, and integration hardening"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -120,6 +120,10 @@ Configure NetSuite roles with least-privilege access to financial data.
 - Separate journal entry creation from posting
 - Document and monitor conflicting roles
 
+#### Code Implementation
+
+{% include pack-code.html vendor="netsuite" section="1.2" %}
+
 ---
 
 ### 1.3 Configure IP Address Rules
@@ -152,6 +156,10 @@ Restrict NetSuite access to known IP addresses.
 2. For sensitive roles (Administrator, Financial Controller):
    - Configure specific IP restrictions
 
+#### Code Implementation
+
+{% include pack-code.html vendor="netsuite" section="1.3" %}
+
 ---
 
 ### 1.4 Display a Login Notification and Track Acknowledgements
@@ -183,6 +191,10 @@ Use the Login Notification feature introduced in NetSuite 2026.1 to present a co
 3. Retain the audit trail export alongside your other access-control evidence
 
 > **Availability:** Login Notification ships in NetSuite 2026.1. Confirm your account is on 2026.1 or later before writing this control into a runbook. ([NetSuite 2026.1 Release Notes — Authentication](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_158921905537.html))
+
+#### Code Implementation
+
+{% include pack-code.html vendor="netsuite" section="1.4" %}
 
 ---
 
@@ -236,6 +248,10 @@ Harden Token-Based Authentication (TBA) for API integrations.
 2. Review: **Token-Based Authentication**
 3. Limit: Who can create tokens (Administrators only)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="netsuite" section="2.1" %}
+
 ---
 
 ### 2.2 OAuth 2.0 for SuiteApps
@@ -269,6 +285,10 @@ For existing TBA integrations:
 2. Schedule each one for OAuth 2.0 migration ahead of 2027.1, prioritising integrations that touch financial or payment data
 3. Retire the TBA tokens once the OAuth 2.0 path is verified in production
 
+#### Code Implementation
+
+{% include pack-code.html vendor="netsuite" section="2.2" %}
+
 ---
 
 ### 2.3 Require PKCE on the OAuth 2.0 Authorization Code Flow
@@ -295,6 +315,10 @@ Implement PKCE (Proof Key for Code Exchange) parameters on every OAuth 2.0 autho
 4. Re-test each integration end to end before 2027.1 rather than after
 
 > **Effective 2027.1 for newly created integrations.** Existing integrations are not retroactively broken, but any integration created after the cutover must supply PKCE parameters. ([NetSuite 2026.1 Release Notes — Authentication](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_158921905537.html))
+
+#### Code Implementation
+
+{% include pack-code.html vendor="netsuite" section="2.3" %}
 
 ---
 
@@ -331,6 +355,10 @@ Govern the client credentials certificates attached to each integration record �
 
 > **Availability:** the five active certificates per integration record limit and the Client Credentials Certificate Rotation Endpoint both ship in NetSuite 2026.1. ([NetSuite 2026.1 Release Notes — Authentication](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_158921905537.html))
 
+#### Code Implementation
+
+{% include pack-code.html vendor="netsuite" section="2.4" %}
+
 ---
 
 ### 2.5 Govern Dynamic Client Registration and Redirect URIs
@@ -364,6 +392,10 @@ Restrict who may register OAuth 2.0 clients now that NetSuite 2026.1 supports Dy
 1. Monitor for newly created integration records and treat an unexpected one as a security event, not a housekeeping item (see [5.1](#51-security-alerts))
 
 > **Availability:** Dynamic Client Registration and support for multiple redirect URIs both ship in NetSuite 2026.1. ([NetSuite 2026.1 Release Notes — Authentication](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_158921905537.html))
+
+#### Code Implementation
+
+{% include pack-code.html vendor="netsuite" section="2.5" %}
 
 ---
 
@@ -406,6 +438,10 @@ Before installing any SuiteApp:
 1. Limit bundle installation to Administrators
 2. Require change management approval
 3. Document all installations
+
+#### Code Implementation
+
+{% include pack-code.html vendor="netsuite" section="3.1" %}
 
 ---
 
@@ -463,6 +499,10 @@ Restrict access to sensitive financial fields.
    - Hide from unauthorized roles
    - Enable encryption where available
 
+#### Code Implementation
+
+{% include pack-code.html vendor="netsuite" section="4.1" %}
+
 ---
 
 ### 4.2 Audit Trail Configuration
@@ -490,6 +530,10 @@ Enable comprehensive audit trails for financial transactions.
 **Step 2: Configure Login Audit Trail**
 1. Navigate to: **Setup → Company → Enable Features → SuiteCloud**
 2. Enable: **Login Audit Trail**
+
+#### Code Implementation
+
+{% include pack-code.html vendor="netsuite" section="4.2" %}
 
 ---
 
@@ -521,6 +565,10 @@ Configure NetSuite saved searches to alert on suspicious activity such as failed
 **Step 2: Route the Alerts**
 1. Configure each saved search to email or notify a monitored security address on a schedule
 2. Assign an owner for each alert and define what a real response looks like — an unowned alert is not detection
+
+#### Code Implementation
+
+{% include pack-code.html vendor="netsuite" section="5.1" %}
 
 ---
 
@@ -567,6 +615,7 @@ Configure NetSuite saved searches to alert on suspicious activity such as failed
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 4.1, 4.2, 5.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | 2026.1/2027.1 currency pass: TBA end-of-support callout in 2.1 and 2.2 promoted to L1 as the required path for new integrations; new controls 1.4 (Login Notification), 2.3 (PKCE), 2.4 (integration certificate limits and rotation endpoint), 2.5 (Dynamic Client Registration and redirect URIs); multiple-sessions 2FA callout in 1.1; fixed 2.1's Rationale so the control renders in the cheat sheet again; populated the empty 1.2 role-design and 5.1 detection steps; replaced the 404 Security Best Practices link with the Authentication book and removed Trust Center/marketing references. Tier 2: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline covers NetSuite — the scope of the CIS Oracle Cloud/SaaS Applications work relative to NetSuite remains unresolved and is worth re-checking next pass. Tier 3/4 not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial NetSuite hardening guide | Claude Code (Opus 4.5) |

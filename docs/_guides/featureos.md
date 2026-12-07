@@ -6,9 +6,9 @@ slug: "featureos"
 tier: "2"
 category: "Productivity"
 description: "Harden FeatureOS authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -71,6 +71,10 @@ FeatureOS admin with an approved customer and board-member list.
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="featureos" section="1.1" %}
+
 #### Validation & Testing
 
 Test a clean signed-out browser, a permitted customer and a signed-in customer without a private board grant. Check any embedded surfaces independently.
@@ -122,6 +126,10 @@ Business plan or legacy Fly High for authentication-method controls; verify the 
 [Vendor instructions](https://help.featureos.app/en/articles/configuring-authentication-methods)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="featureos" section="1.2" %}
 
 #### Validation & Testing
 
@@ -220,6 +228,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

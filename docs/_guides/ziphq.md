@@ -6,9 +6,9 @@ slug: "ziphq"
 tier: "5"
 category: "HR/Finance"
 description: "Zip procurement identity, permissions, network restrictions, integrations, approval integrity, AI governance, and audit hardening"
-version: "0.3.0"
+version: "0.3.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-08"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -210,6 +210,10 @@ Entra P1 or higher for Conditional Access, appropriate administrator role, regis
 **Sources:** [Microsoft MFA policy guidance](https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-mfa-strength) and [authentication strengths](https://learn.microsoft.com/en-us/azure/active-directory/authentication/concept-authentication-strengths). The stricter strength is an HTH recommendation; the baseline article recommends the less restrictive MFA strength.
 
 **Automation:** IdP-managed, not a Zip API. Microsoft documents Graph/PowerShell and Terraform policy management; use the [Entra authentication-strength and Conditional Access controls](/guides/microsoft-entra-id/) rather than mistaking a Zip SAML collector for an MFA evaluator. No Zip-specific effective-policy evaluator is supplied.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="ziphq" section="1.3" %}
 
 #### Validation & Testing
 
@@ -1353,6 +1357,10 @@ Access to the Zip enterprise application provisioning status/logs and an operati
 
 **Automation:** The read-only §1.4 job collector supplies Entra job state, not Zip audit events or alert delivery. Use §4.2 for the documented native audit API. Retention guarantees and a deployed SIEM mapping remain unverified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ziphq" section="4.1" %}
+
 #### Validation & Testing
 
 Use a planned test-account lifecycle change and confirm it appears in the provisioning logs with the expected outcome. Verify the responsible team can see the failure path without breaking production synchronization. Reconcile the observed Zip account state with the event, not just the job status.
@@ -2135,6 +2143,7 @@ No fabricated edition grid is supplied. Verify contracted SKU, enabled feature g
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.3.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.3, 4.1. | Codex |
 | 2026-11-08 | 0.3.0 | ai-drafted | Added authenticated Help-based native security, sandbox, export, EKM, workflow/payment and AI controls; corrected default and permission-boundary gaps. Eight read-only evidence packs; no live tenant validation. | Codex |
 | 2026-11-08 | 0.2.0 | ai-drafted | Added seven controls and five native read collectors after authenticated review of all current API operations/guides; retained Help/Trust, UI, version and live-validation gaps. | Codex |
 | 2026-11-08 | 0.1.0 | ai-drafted | Initial bounded public-source guide: eight controls, three Entra-only read collectors, supplier/buyer separation, and explicit gated-documentation gaps. No live tenant validation. | Codex |

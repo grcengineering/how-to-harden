@@ -9,9 +9,9 @@ product: "Microsoft Intune"
 tier: "1"
 category: "IT Operations"
 description: "Endpoint management hardening for Microsoft Intune — defending against admin-plane abuse, credential theft, and destructive wipe attacks"
-version: "0.4.0"
+version: "0.4.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-12"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -783,6 +783,10 @@ Each Multi Admin Approval access policy carries an **Exclusions** list of enterp
 
 **Time to Complete:** ~1 hour (initial inventory), 30 minutes per quarterly review
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-intune" section="4.2" %}
+
 #### Validation & Testing
 **How to verify the control is working:**
 1. Confirm every entry on every policy's **Exclusions** tab appears in your inventory with a named owner and expiry date
@@ -1386,6 +1390,7 @@ Alert when multiple RBAC role assignments are modified within a short time windo
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.4.1 | ai-drafted | Link offline monitoring Code Packs for sections 4.2. | Codex |
 | 2026-11-12 | 0.4.0 | ai-drafted | Added 3.3 browser-extension lifecycle controls after Pluto research reconciliation; separate installation, permissions, sensitive-host access and reporting. No live validation claimed. | Jai |
 | 2026-08-08 | 0.3.0 | ai-drafted | Platform breakout: reframed as a product guide under the Microsoft Common Controls hub (platform frontmatter, hub pointer, moved-controls note). Admin-plane Conditional Access consolidated into the Entra ID guide — former 2.2 (admin portals, with its PowerShell pack migrated to Entra 2.3) and former 2.3 (device code flow, merged into Entra 2.6) deleted here with pointers. 2.1 slimmed to the Intune-scoped MFA application (mandatory-MFA phase table moved to the hub), 3.1 slimmed to the Intune role set (break-glass guidance moved to the hub), 7.1 framed as the third audit plane. 15 controls → 13 | Claude Code (Opus 4.8) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: MAA now enforces on Graph app-auth calls and requires only Intune Plan 1 (4.1 corrected); added 4.2 MAA exclusion governance and 2.3 device code flow block; replaced unimplementable Token Protection mechanism in 6.1 with documented admin-plane replay defenses; remapped 6.2 to Microsoft's Token Theft Playbook; corrected audit-log retention and diagnostics paths (5.2, 7.1); covered built-in wipe-capable roles (1.1, 5.1); refreshed legacy `/mem/intune/` links | `Claude Code (Opus 4.8)` |

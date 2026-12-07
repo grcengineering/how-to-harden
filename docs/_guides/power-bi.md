@@ -10,9 +10,9 @@ platform_baseline_label: "Microsoft Common Controls guide"
 tier: "5"
 category: "Data"
 description: "Microsoft BI security for tenant settings, gateway credentials, and embed controls"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -84,6 +84,10 @@ Require Microsoft Entra ID Conditional Access policies (MFA and device complianc
 
 Power BI's tenant administration now lives in the **Microsoft Fabric admin portal** — Power BI is one workload inside Fabric, and every tenant setting referenced in this guide is reached the same way ([Fabric admin overview](https://learn.microsoft.com/en-us/fabric/admin/admin-overview)).
 
+#### Code Implementation
+
+{% include pack-code.html vendor="power-bi" section="1.1" %}
+
 ---
 
 ### 1.2 Workspace Access Controls
@@ -118,6 +122,10 @@ Assign least-privilege workspace roles (Admin, Member, Contributor, Viewer) per 
 1. Create workspaces per team
 2. Assign minimum required roles
 3. Limit external sharing
+
+#### Code Implementation
+
+{% include pack-code.html vendor="power-bi" section="1.2" %}
 
 ---
 
@@ -175,6 +183,10 @@ Each export path is an independent tenant setting under **Export and sharing set
 1. Set each export setting to **Disabled**, or **Enabled for a specific security group**, per your data-handling policy
 2. Audit export activity in the unified audit log (see [4.1](#41-activity-log))
 
+#### Code Implementation
+
+{% include pack-code.html vendor="power-bi" section="2.1" %}
+
 ---
 
 ### 2.2 Embed Security
@@ -205,6 +217,10 @@ Secure embedded analytics by using the app-owns-data pattern with a service prin
 1. Navigate to: **[Fabric admin portal](https://app.fabric.microsoft.com) → Settings (gear) → Admin portal → Tenant settings → Developer settings**
 2. Scope **Embed content in apps** to the specific security groups that own embedding workloads
 3. Restrict service principal API access as described in [2.3](#23-restrict-service-principal-api-access)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="power-bi" section="2.2" %}
 
 ---
 
@@ -240,6 +256,10 @@ Scope the Fabric developer tenant settings that grant service principals access 
 **Step 2: Scope Resource Creation and Profiles**
 1. For **Service principals can create workspaces, connections, and deployment pipelines**, confirm it is disabled or scoped to a named security group (it is disabled by default)
 2. For **Service principals can access read-only admin APIs** and the service principal profile settings, apply the same security-group scoping (SCuBA MS.POWERBI.4.2v1)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="power-bi" section="2.3" %}
 
 #### Validation & Testing
 Re-open each developer tenant setting and confirm it reads **Enabled for a specific security group** with an explicit group list — not **Enabled for the entire organization**. Then confirm an application registration outside those groups receives an authorization failure when it calls a Fabric API.
@@ -282,6 +302,10 @@ Block ResourceKey-based authentication, the key-only path used by streaming and 
 2. Enable: **Block ResourceKey Authentication**
 
 > **Organization-wide only:** this setting applies to the entire organization and cannot be scoped to a security group ([Developer tenant settings](https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-developer)). If a streaming or PUSH dataset genuinely requires ResourceKey authentication, that exception is tenant-wide — document it and compensate by restricting who can create streaming datasets.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="power-bi" section="2.4" %}
 
 #### Validation & Testing
 Attempt an API call against a streaming dataset using only its resource key and confirm it is rejected. Re-check the tenant setting after any Fabric release that touches developer settings.
@@ -334,6 +358,10 @@ Disable — or scope to named security groups — the five Fabric tenant setting
 1. In the **[Microsoft Entra admin center](https://entra.microsoft.com)**, confirm external collaboration settings restrict who may invite guests
 2. Ensure Conditional Access policies covering the Power BI Service also apply to guest and external user types
 
+#### Code Implementation
+
+{% include pack-code.html vendor="power-bi" section="2.5" %}
+
 #### Validation & Testing
 Sign in as a test B2B guest and confirm the guest cannot browse Fabric content, cannot discover items in the catalog, and cannot consume shared semantic models from a second tenant. Re-run after any Fabric release that adds a guest-facing setting.
 
@@ -380,6 +408,10 @@ Restrict the Fabric tenant settings that let users share OneLake data outward ac
 
 > **No baseline coverage:** external data sharing postdates the current CISA ScubaGear Power BI baseline, which contains no policy for it. Treat this control as vendor-documented guidance ([Export and sharing tenant settings](https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-export-sharing)) rather than a baseline requirement.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="power-bi" section="2.6" %}
+
 #### Validation & Testing
 Confirm the tenant setting reads **Disabled** or **Enabled for a specific security group**, then attempt to create an external share as a user outside those groups and confirm the option is unavailable.
 
@@ -422,6 +454,10 @@ Limit on-premises data gateway administrators, review stored data source credent
 1. Use service accounts
 2. Limit database permissions
 3. Rotate credentials periodically
+
+#### Code Implementation
+
+{% include pack-code.html vendor="power-bi" section="3.1" %}
 
 ---
 
@@ -565,6 +601,7 @@ CISA publishes a Secure Configuration Baseline for Power BI as part of the M365 
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass. **Admin surface:** every tenant-setting path re-pointed to the Microsoft Fabric admin portal (app.fabric.microsoft.com → Settings → Admin portal → Tenant settings). **1.1:** Azure AD renamed to Microsoft Entra ID throughout with the Entra admin center path; sensitivity labels re-pathed to Fabric. **2.1:** stale setting names corrected — "Share content externally" is now "Users can invite guest users to collaborate through item sharing and permissions", and the non-existent "Allow external users to edit" replaced with "Guest users can browse and access Fabric content"; export controls expanded into the full enumerated table of export tenant settings; stray `Attack Scenario` normalized into the rationale block. **2.2:** developer settings re-pathed. **New 2.3:** service principal API access, including the enabled-by-default "Service principals can call Fabric public APIs" setting. **New 2.4:** Block ResourceKey Authentication (org-wide only). **New 2.5:** Entra B2B guest access — the five named guest tenant settings. **New 2.6:** external data sharing (OneLake), flagged as postdating the baseline. **4.1:** audit search corrected to the Microsoft Purview portal. **New §5 Compliance Quick Reference:** all eight CISA SCuBA Power BI baseline policies mapped, with MS.POWERBI.6.1v1 (Python/R interactions) recorded as an open gap. **Appendix B:** Microsoft Trust Center and the powerbi.microsoft.com security marketing page removed; Fabric admin, export/sharing, developer-settings, and ScubaGear baseline docs added. Still owed and NOT asserted this pass: the shipping ScubaGear baseline revision string (the published document carries no unambiguous version identifier) and whether CIS Microsoft 365 Foundations v7.0.0 contains a Power BI section. Not surveyed: Tier 3/4 research | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial Power BI hardening guide | Claude Code (Opus 4.5) |

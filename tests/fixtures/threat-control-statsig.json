@@ -1,0 +1,342 @@
+{
+  "monitor-statsig-1-1-strict-sso": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Project Strict SSO setting",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "strict_sso": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Project Strict SSO setting",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "strict_sso": true
+      }
+    },
+    "mismatches": {
+      "strict_sso": false
+    }
+  },
+  "monitor-statsig-1-2-project-visibility": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Console API project settings visibility",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "visibility": "CLOSED"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Console API project settings visibility",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "visibility": "CLOSED"
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "visibility": "OPEN"
+    }
+  },
+  "monitor-statsig-2-1-key-boundaries": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Console API list keys selected metadata",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "type": "CLIENT",
+        "scopes": [],
+        "environments": [
+          "production"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Console API list keys selected metadata",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "type": "CLIENT",
+        "scopes": [],
+        "environments": [
+          "production"
+        ]
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "type": "CONSOLE",
+      "scopes": [
+        "client_download_config_specs"
+      ],
+      "environments": [
+        "staging"
+      ]
+    }
+  },
+  "monitor-statsig-2-2-web-sdk-options": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Pre-consent JavaScript SDK configuration",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "disableStorage": true,
+        "loggingEnabled": "disabled"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Pre-consent JavaScript SDK configuration",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "disableStorage": true,
+        "loggingEnabled": "disabled"
+      }
+    },
+    "mismatches": {
+      "disableStorage": false,
+      "loggingEnabled": "browser-only"
+    }
+  },
+  "monitor-statsig-3-1-review-requirement": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Project require reviews setting",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "reviews_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Project require reviews setting",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "reviews_required": true
+      }
+    },
+    "mismatches": {
+      "reviews_required": false
+    }
+  },
+  "monitor-statsig-3-2-webhook-workflows": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Project pre-commit validation settings",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled": true,
+        "validate_creations": true,
+        "validate_edits": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Project pre-commit validation settings",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled": true,
+        "validate_creations": true,
+        "validate_edits": true
+      }
+    },
+    "mismatches": {
+      "enabled": false,
+      "validate_creations": false,
+      "validate_edits": false
+    }
+  },
+  "monitor-statsig-4-1-replay-baseline": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Project Analytics and Session Replay privacy baseline",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "baseline": "Maximum"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Project Analytics and Session Replay privacy baseline",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "baseline": "Maximum"
+      }
+    },
+    "mismatches": {
+      "baseline": "Passwords"
+    }
+  },
+  "monitor-statsig-4-2-mcp-maximum": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Enterprise-managed Statsig maximum MCP access",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "maximum": "Read only"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Enterprise-managed Statsig maximum MCP access",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "maximum": "Read only"
+      }
+    },
+    "mismatches": {
+      "maximum": "Read and write"
+    }
+  },
+  "monitor-statsig-5-1-audit-action": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Console API project audit selected change metadata",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "actionType": "gate_create"
+      },
+      "event_after": "2026-12-05T10:30:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Console API project audit selected change metadata",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "actionType": "gate_create"
+      },
+      "http_status": 200,
+      "event_at": "2026-12-05T10:40:00Z"
+    },
+    "mismatches": {
+      "actionType": "config_remove_tag"
+    }
+  },
+  "monitor-statsig-5-2-deletion-outcome": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Overdue existing Enterprise user-deletion request status",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "status": "COMPLETE"
+      },
+      "due_at": "2026-12-05T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Overdue existing Enterprise user-deletion request status",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "status": "COMPLETE"
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "status": "PENDING"
+    }
+  }
+}

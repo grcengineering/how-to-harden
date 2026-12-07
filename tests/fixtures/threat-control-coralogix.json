@@ -1,0 +1,76 @@
+{
+  "monitor-coralogix-1-1-ip-row-active": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "IP and endpoint access selected IPv4 row",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enabled": true,
+        "approved_network": [
+          "192.0.2.0/24"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "IP and endpoint access selected IPv4 row",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enabled": true,
+        "approved_network": [
+          "192.0.2.0/24"
+        ]
+      }
+    },
+    "mismatches": {
+      "enabled": false,
+      "approved_network": [
+        "198.51.100.0/24"
+      ]
+    }
+  },
+  "monitor-coralogix-1-2-team-login-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Team login policy normalized requirements",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "sso_required": true,
+        "second_factor_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Team login policy normalized requirements",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "sso_required": true,
+        "second_factor_required": true
+      }
+    },
+    "mismatches": {
+      "sso_required": false,
+      "second_factor_required": false
+    }
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "monitor-assembled-wfm-1-1-restricted-sites": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete Restricted sites list on one approved external workforce person's record, including intended child sites as distinct aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "restricted_sites": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete Restricted sites list on one approved external workforce person's record, including intended child sites as distinct aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "restricted_sites": [
+          "scopeA"
+        ]
+      },
+      "list_kind": "restricted-sites"
+    },
+    "mismatches": {
+      "restricted_sites": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-assembled-wfm-1-2-restrict-reports-queue-filter-team-filter": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The role's report data restriction and its queue and team options",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "restrict_reports": true,
+        "queue_filter": true,
+        "team_filter": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The role's report data restriction and its queue and team options",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "restrict_reports": true,
+        "queue_filter": true,
+        "team_filter": true
+      },
+      "permission_area": "all-reports"
+    },
+    "mismatches": {
+      "restrict_reports": false,
+      "queue_filter": false,
+      "team_filter": false
+    }
+  },
+  "monitor-assembled-wfm-1-3-can-publish": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The role's effective Publish schedules option normalized to whether publication is permitted",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "can_publish": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The role's effective Publish schedules option normalized to whether publication is permitted",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "can_publish": false
+      }
+    },
+    "mismatches": {
+      "can_publish": true
+    }
+  },
+  "monitor-assembled-wfm-2-1-export-state": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One identified recurring export's Active or Paused state in Edit recurring exports",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "export_state": "paused"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One identified recurring export's Active or Paused state in Edit recurring exports",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "export_state": "paused"
+      },
+      "export_kind": "recurring-Google-Sheets"
+    },
+    "mismatches": {
+      "export_state": "active"
+    }
+  },
+  "monitor-assembled-wfm-2-2-tracking-enabled-approved-sites": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The extension's Track approved websites toggle and complete approved website list, with distinct subdomains mapped to aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "tracking_enabled": false,
+        "approved_sites": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The extension's Track approved websites toggle and complete approved website list, with distinct subdomains mapped to aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "tracking_enabled": false,
+        "approved_sites": [
+          "scopeA"
+        ]
+      },
+      "client": "Assembled-Chrome-extension"
+    },
+    "mismatches": {
+      "tracking_enabled": true,
+      "approved_sites": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-assembled-wfm-3-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "An existing complete event-changes capture for the approved schedule, deduplicated by change ID and matched to independently recorded changes in the API's creation-time interval",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "An existing complete event-changes capture for the approved schedule, deduplicated by change ID and matched to independently recorded changes in the API's creation-time interval",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "feed": "event-changes",
+      "terminal_page": true
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "monitor-cognism-1-2-workspace-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Workspace Manager",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "User management / assigned role of selected delegate",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "role": "Workspace Manager"
+          }
+        ]
+      },
+      "artifact": "User management / assigned role of selected delegate",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "role"
+    ],
+    "fail": "Admin"
+  },
+  "monitor-cognism-1-3-restriction-lists": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "GB"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Connect compliance settings / complete account configuration",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "geo_expected": [
+        "France"
+      ]
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "dncRestrictedCountries": [
+              "GB"
+            ],
+            "geoRestrictedCountries": [
+              "France"
+            ]
+          }
+        ]
+      },
+      "artifact": "Connect compliance settings / complete account configuration",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "dncRestrictedCountries"
+    ],
+    "fail": [
+      "US"
+    ]
+  }
+}

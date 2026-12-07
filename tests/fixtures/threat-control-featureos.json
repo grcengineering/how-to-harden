@@ -1,0 +1,124 @@
+{
+  "monitor-featureos-1-1-organization-private": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Organization Privacy toggle for one feedback portal",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "organization_private": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Organization Privacy toggle for one feedback portal",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "organization_private": true
+      },
+      "surface": "organization-privacy"
+    },
+    "mismatches": {
+      "organization_private": false
+    }
+  },
+  "monitor-featureos-1-2-methods": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "All enabled portal authentication methods after SSO and any additional toggles are saved",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "methods": [
+          "SSO"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "All enabled portal authentication methods after SSO and any additional toggles are saved",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "methods": [
+          "SSO"
+        ]
+      },
+      "toggles_complete": true
+    },
+    "mismatches": {
+      "methods": [
+        "Email"
+      ]
+    }
+  },
+  "monitor-featureos-2-1-actor-organization-alias-member-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "An existing successful session_info response obtained with posts:read and independently aliased organization.id and user.id",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "actor": "app",
+        "organization_alias": [
+          "scopeA"
+        ],
+        "member_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "An existing successful session_info response obtained with posts:read and independently aliased organization.id and user.id",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "actor": "app",
+        "organization_alias": [
+          "scopeA"
+        ],
+        "member_alias": [
+          "scopeA"
+        ]
+      },
+      "http_status": 200,
+      "response_success": true,
+      "endpoint": "session_info"
+    },
+    "mismatches": {
+      "actor": "self",
+      "organization_alias": [
+        "scopeB"
+      ],
+      "member_alias": [
+        "scopeB"
+      ]
+    }
+  }
+}

@@ -1,0 +1,404 @@
+scope: Falcon console and API administration, Windows policy settings, sensor and content update groups, and monitoring.
+caveats:
+- Falcon modules, platform support and policy precedence vary. A policy definition, even when enabled, cannot establish
+  sensor installation, coverage or incident response.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or policy outside the approved Falcon scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Administrative roles and sign-in controls
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Falcon tenant settings
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Group assignment and policy precedence
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Endpoint protection configuration
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Ring assignment and recovery decision
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Fleet availability
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Exclusion scope and forwarding visibility
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Security oversight
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Falcon identity or API client
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Sensor or response policy
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Sensor and content release policy
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Detection review or stream
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: A principal reaches unintended administration
+    impact: Roles, location or client scopes may permit unapproved changes.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A host group receives an unintended policy
+    impact: The intended prevention or response policy may miss part of the fleet.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A release reaches the wrong cohort
+    impact: An unreviewed rollout or rollback can affect service availability.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: Tuning or forwarding gaps obscure coverage
+    impact: The security team can overestimate available detection evidence.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Falcon distinguishes console two-factor authentication from IP allowlisting.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://www.crowdstrike.com/wp-content/uploads/2023/12/csu-falcon-200-course-syllabus.pdf
+      configuration: Review console authentication route, exception scope and IdP requirements where federated. https://learn.microsoft.com/en-us/entra/identity/saas-apps/crowdstrike-falcon-platform-tutorial
+      functional: Reconcile eligible administrator sign-in outcomes by route.
+      trigger: After identity changes and monthly.
+      failure: An administrative route lacks the approved second factor.
+      unknown: The syllabus confirms the capability but does not define a current export schema.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Falcon user management exposes role grants for a user and customer scope.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developer.crowdstrike.com/api-reference/collections/user-management/
+      configuration: Compare complete redacted role aliases for one principal and CID. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review separate effective grants across delegated CIDs.
+      trigger: On role changes and quarterly.
+      failure: Observed grants differ from the approved CID role set.
+      unknown: Partial grants or cross-CID ambiguity leave effective entitlement unknown. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-crowdstrike-1-2-user-role-grants
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Console IP allowlisting narrows acceptable sign-in origins.
+    d3fend: []
+    monitoring:
+      source: https://www.crowdstrike.com/wp-content/uploads/2023/12/csu-falcon-200-course-syllabus.pdf
+      configuration: Review the approved CID network policy, administrative routes and exceptions without retaining
+        addresses.
+      functional: Compare an independently reviewed aggregate of allowed and excepted routes.
+      trigger: At network changes and monthly.
+      failure: An unapproved location or exception is present in a complete review.
+      unknown: The training syllabus does not verify current allowlist fields or applicability to API clients.
+      status: gap
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: API clients carry explicit scopes and access levels.
+    d3fend: []
+    monitoring:
+      source: https://developer.crowdstrike.com/falcon-mcp/getting-started/credentials/
+      configuration: Compare complete aliases for each scope and access-level pair, excluding client identifiers and
+        credentials. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile client ownership and permitted operations independently.
+      trigger: On client creation or scope changes and monthly.
+      failure: A scope or access level differs from the integration's approved grants.
+      unknown: Missing read versus write qualifiers prevent interpretation. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-crowdstrike-2-1-client-scope-grants
+  '2.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: detects
+    basis: Falcon SDK response metadata can indicate rate pressure; tenant-defined quotas are unverified.
+    d3fend: []
+    monitoring:
+      source: https://developer.crowdstrike.com/sdks/python/responses/
+      configuration: Review the integration's approved handling for documented rate-limit responses.
+      functional: Use a pre-existing aggregate review of quota responses and retry behavior for the same integration.
+      trigger: At integration changes and weekly.
+      failure: Known quota responses are not handled as approved.
+      unknown: A response header cannot establish a tenant quota or application-wide handling.
+      status: gap
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Windows sensor update policies expose uninstall protection separately from prevention-policy tamper settings.
+    d3fend: []
+    monitoring:
+      source: https://raw.githubusercontent.com/CrowdStrike/terraform-provider-crowdstrike/main/docs/resources/sensor_update_policy.md
+      configuration: Compare enabled and uninstall_protection for the selected policy; review maintenance exceptions
+        separately. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Verify independent aggregate policy assignment and reporting for eligible Windows devices.
+      trigger: After policy changes and weekly.
+      failure: The policy is disabled or uninstall protection differs from the approved baseline.
+      unknown: Unknown precedence or maintenance exceptions leave effective uninstall protection unresolved. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-crowdstrike-3-1-uninstall-policy
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Falcon Windows prevention policy has distinct tamper protection and on-write quarantine settings.
+    d3fend: []
+    monitoring:
+      source: https://raw.githubusercontent.com/CrowdStrike/terraform-provider-crowdstrike/main/docs/resources/prevention_policy_windows.md
+      configuration: Capture the approved prevention settings for one Windows policy. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review independent assigned and reporting counts; neither field establishes real detection performance.
+      trigger: On prevention changes and weekly.
+      failure: A selected prevention setting differs from its approved value.
+      unknown: Unsupported sensor versions or unavailable assignment data leave effective coverage unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-crowdstrike-3-2-prevention-settings
+  '3.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Static and dynamic host groups derive membership differently.
+    d3fend: []
+    monitoring:
+      source: https://raw.githubusercontent.com/CrowdStrike/terraform-provider-crowdstrike/main/docs/resources/host_group.md
+      configuration: Record the group type without hostnames, IDs, membership filters or host records. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile aggregate membership and overlap with approved cohorts.
+      trigger: When group criteria change and weekly.
+      failure: Configured group type differs from the approved grouping scheme.
+      unknown: Matching type cannot establish current membership or policy precedence. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-crowdstrike-3-3-host-group-type
+  '3.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Installation-token policy limits enrollment into the selected customer scope.
+    d3fend: []
+    monitoring:
+      source: https://developer.crowdstrike.com/api-reference/collections/installation-tokens/
+      configuration: Use only tokens_required from a successful existing customer-settings-read observation for the
+        reviewed CID. Exclude all installation token records. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile approved enrollment population and aggregate installation coverage independently.
+      trigger: At deployment changes and monthly.
+      failure: A required enrollment restriction is recorded as disabled.
+      unknown: An inventory of token objects alone cannot prove enforcement. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-crowdstrike-3-4-installation-policy
+  '3.5':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: RTR response policies bound response functions available for covered groups.
+    d3fend: []
+    monitoring:
+      source: https://developer.crowdstrike.com/api-reference/collections/response-policies/
+      configuration: For one response policy, review its enabled flag and complete set of group aliases from an existing
+        successful policy read. Review responder grants separately. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review pre-existing authorization attestations for in-scope responders and groups.
+      trigger: On responder grants or policy changes and monthly.
+      failure: The recorded policy or grant permits unapproved response authority.
+      unknown: An enabled policy does not identify who can exercise it. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-crowdstrike-3-5-rtr-policy-scope
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A sensor update policy associates a build and schedule with target groups.
+    d3fend: []
+    monitoring:
+      source: https://raw.githubusercontent.com/CrowdStrike/terraform-provider-crowdstrike/main/docs/resources/sensor_update_policy.md
+      configuration: Retain the selected policy's enabled flag and redacted host-group set for one rollout stage.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Separately reconcile aggregate installed versions and eligibility before promotion.
+      trigger: At every stage change.
+      failure: A stage includes groups outside the approved rollout cohort.
+      unknown: Unknown group overlap or installation status leaves progression unresolved. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-crowdstrike-4-1-sensor-stage
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Falcon distinguishes sensor releases from rapid response content; recovery evidence must identify the affected
+      release type.
+    d3fend: []
+    monitoring:
+      source: https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/
+      configuration: Review the approved rollback decision, owner and available support path for that release class.
+      functional: Require a dated independent recovery attestation for comparable systems; no rollback is exercised
+        here.
+      trigger: At release changes and quarterly.
+      failure: A known release class lacks an approved recovery owner or decision path.
+      unknown: A sensor rollback plan cannot establish recovery from content or host availability failures.
+      status: gap
+  '4.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Content ring assignments control release timing separately from sensor build policies.
+    d3fend: []
+    monitoring:
+      source: https://raw.githubusercontent.com/CrowdStrike/terraform-provider-crowdstrike/main/docs/resources/content_update_policy.md
+      configuration: Review ring_assignment for the rapid_response content category in the chosen policy. Other content
+        categories have different allowed values. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Compare separate aggregate content rollout status for eligible groups.
+      trigger: At each category or ring change.
+      failure: The observed category ring differs from the approved stage.
+      unknown: An unmatched category or unknown precedence leaves rollout scope unresolved. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-crowdstrike-4-3-content-ring
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: IOA exclusion records define exceptions to a detection boundary.
+    d3fend: []
+    monitoring:
+      source: https://developer.crowdstrike.com/api-reference/collections/ioa-exclusions/
+      configuration: Review approved exception inventory, rule ownership and scoped groups without retaining expressions.
+      functional: Require independent periodic review of expiry and the magnitude of affected coverage.
+      trigger: On exclusion changes and monthly.
+      failure: An exception exceeds the approved scope or lacks a current owner.
+      unknown: The exclusion configuration does not establish detection efficacy.
+      status: gap
+  '5.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Falcon event streams provide a distinct forwarding surface.
+    d3fend: []
+    monitoring:
+      source: https://developer.crowdstrike.com/api-reference/collections/event-streams/
+      configuration: Review approved stream subscription scope and independent destination ownership without connection
+        data.
+      functional: Compare pre-existing aggregate producer and receiver counts for a matched interval and event class.
+      trigger: Daily and after forwarding changes.
+      failure: A complete known source interval lacks its expected receiver evidence.
+      unknown: Subscription settings alone cannot establish delivery, retention or completeness.
+      status: gap
+guide_gaps:
+- Bulk maintenance mode is a separate sensor update policy setting relevant to uninstall assurance; it has no independent
+  numbered control. https://raw.githubusercontent.com/CrowdStrike/terraform-provider-crowdstrike/main/docs/resources/sensor_update_policy.md

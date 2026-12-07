@@ -6,9 +6,9 @@ slug: "dochub"
 tier: "3"
 category: "Productivity"
 description: "Harden DocHub organization administration, document sharing and sign-request workflows."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -102,6 +102,10 @@ Keep organization ownership and privileged roles assigned to accountable users o
 
 **Automation:** No supported public Org admin API was verified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="dochub" section="1.2" %}
+
 #### Validation & Testing
 
 Use a standard test member to confirm organization settings and privileged actions are restricted.
@@ -139,6 +143,10 @@ Avoid public links for sensitive documents and use direct, least-privilege shari
 
 **Automation:** Use the sharing UI; no bulk write or document API replay is included.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="dochub" section="2.1" %}
+
 #### Validation & Testing
 
 Verify view and edit separately with benign content and confirm anonymous denial when a document should be private.
@@ -174,6 +182,10 @@ Use appropriate signer access-code and expiration controls where available and p
 
 **Automation:** Apply this per workflow through DocHub. No organization-level signing policy API was verified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="dochub" section="2.2" %}
+
 #### Validation & Testing
 
 With a test request, confirm the signer receives the intended workflow, verify code and expiry behavior, and review the generated audit evidence.
@@ -196,5 +208,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.2 | Constrain sign requests and retain evidence | IA-5, AU-12 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.2, 2.1, 2.2.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

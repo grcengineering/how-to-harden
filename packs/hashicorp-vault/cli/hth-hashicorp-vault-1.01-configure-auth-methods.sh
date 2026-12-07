@@ -1,68 +1,50 @@
 #!/usr/bin/env bash
-# HTH HashiCorp Vault Control 1.1: Configure Auth Methods (ClickOps CLI)
-# Profile: L1 | NIST: IA-2, IA-5, AC-2 | SOC 2: CC6.1
-# https://howtoharden.com/guides/hashicorp-vault/#11-implement-least-privilege-auth-methods
-
+# HashiCorp Vault §1.1. Use a read-capable session for the intended namespace.
+# HTH Pack Contract: v1
+#   control: hashicorp-vault-1.1
+#   guide: https://howtoharden.com/guides/hashicorp-vault/#11-implement-least-privilege-auth-methods
+#   profile: L1
+#   mode: mutating
+#   requires: Vault CLI, jq, approved namespace and session with read access to auth mounts; optional provisioning requires write access to the selected mount
+# The oidc and approle assessments are read-only; provisioning is opt-in.
+# https://developer.hashicorp.com/vault/docs/commands/auth/list
 set -euo pipefail
 
-# HTH Guide Excerpt: begin cli-revoke-root-token
-# After initial configuration, revoke root token
-vault token revoke <root-token>
-
-# Create admin policy for emergency use
-vault policy write admin-emergency - <<EOF
-path "*" {
-  capabilities = ["create", "read", "update", "delete", "list", "sudo"]
-}
-EOF
-
-# Create emergency token with TTL
-vault token create -policy=admin-emergency -ttl=1h -use-limit=5
-# HTH Guide Excerpt: end cli-revoke-root-token
-
 # HTH Guide Excerpt: begin cli-configure-oidc
-# Enable OIDC auth method
-vault auth enable oidc
-
-# Configure OIDC with your IdP
-vault write auth/oidc/config \
-    oidc_discovery_url="https://your-idp.okta.com" \
-    oidc_client_id="$CLIENT_ID" \
-    oidc_client_secret="$CLIENT_SECRET" \
-    default_role="default"
-
-# Create role mapping
-vault write auth/oidc/role/default \
-    bound_audiences="$CLIENT_ID" \
-    allowed_redirect_uris="https://vault.company.com/ui/vault/auth/oidc/oidc/callback" \
-    allowed_redirect_uris="http://localhost:8250/oidc/callback" \
-    user_claim="email" \
-    groups_claim="groups" \
-    policies="default"
+# Optional provisioning on an already enabled mount. Pipe an independently
+# reviewed JSON object to stdin. Keep the OIDC secret out of shell arguments.
+if [[ ${1:-} == configure-oidc && $# == 1 ]]; then
+  exec vault write auth/oidc/config -
+fi
 # HTH Guide Excerpt: end cli-configure-oidc
 
 # HTH Guide Excerpt: begin cli-configure-approle
-# Enable AppRole
-vault auth enable approle
-
-# Create role with limited TTL
-vault write auth/approle/role/jenkins \
-    token_policies="jenkins-secrets" \
-    token_ttl=1h \
-    token_max_ttl=4h \
-    secret_id_ttl=24h \
-    secret_id_num_uses=10
-
-# Bind to specific CIDR (L2)
-vault write auth/approle/role/jenkins \
-    token_bound_cidrs="10.0.0.0/8" \
-    secret_id_bound_cidrs="10.0.0.0/8"
+# For role configuration, provide the approved role name and pipe its complete
+# JSON document to stdin (policies/TTLs/CIDRs or OIDC audience/redirects).
+case "${1:-}" in
+  configure-approle-role|configure-oidc-role)
+    [[ $# == 2 && $2 =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || exit 2
+    if [[ $1 == configure-approle-role ]]; then mount=approle; else mount=oidc; fi
+    exec vault write "auth/$mount/role/$2" -
+    ;;
+esac
 # HTH Guide Excerpt: end cli-configure-approle
 
 # HTH Guide Excerpt: begin cli-monitor-auth
-# Monitor auth method usage
-vault read sys/auth
-
-# Check token counts by auth method
-vault read sys/internal/counters/tokens
+# Usage: bash hth-hashicorp-vault-1.01-configure-auth-methods.sh oidc
+# Compare an expected auth type to enabled mounts. This does not prove login,
+# root-token revocation, role bindings, or emergency access.
+[[ $# == 1 ]] || { echo "Supply one expected auth type" >&2; exit 2; }
+case "${1:-}" in
+  oidc|approle) expected=$1 ;;
+  *) echo "Supply an expected auth type: oidc or approle" >&2; exit 2 ;;
+esac
+mounts=$(vault auth list -format=json) || { echo "UNKNOWN: cannot read mounts" >&2; exit 2; }
+jq -e 'type == "object" and length > 0 and all(.[]; (.type | type) == "string")' \
+  <<< "$mounts" >/dev/null || { echo "UNKNOWN: invalid inventory"; exit 2; }
+if jq -e --arg expected "$expected" 'any(.[]; .type == $expected)' <<< "$mounts" >/dev/null; then
+  echo "PRESENT: expected auth type is enabled"
+else
+  echo "ABSENT: expected auth type is missing"; exit 1
+fi
 # HTH Guide Excerpt: end cli-monitor-auth

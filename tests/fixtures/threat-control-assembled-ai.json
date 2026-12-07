@@ -1,0 +1,374 @@
+{
+  "monitor-assembled-ai-1-1-connector-permission": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Tools and connectors permission on one named role in AI agent configuration",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "connector_permission": "view"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Tools and connectors permission on one named role in AI agent configuration",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "connector_permission": "view"
+      }
+    },
+    "mismatches": {
+      "connector_permission": "edit"
+    }
+  },
+  "monitor-assembled-ai-2-1-internal-knowledge-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The specific public chat agent's Knowledge access choice, normalized to whether internal articles are included",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "internal_knowledge_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The specific public chat agent's Knowledge access choice, normalized to whether internal articles are included",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "internal_knowledge_enabled": false
+      },
+      "scope_kind": "chat-agent"
+    },
+    "mismatches": {
+      "internal_knowledge_enabled": true
+    }
+  },
+  "monitor-assembled-ai-2-2-signed-data-only": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected chat agent's saved requirement for signed user data",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "signed_data_only": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected chat agent's saved requirement for signed user data",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "signed_data_only": true
+      },
+      "scope_kind": "chat-widget"
+    },
+    "mismatches": {
+      "signed_data_only": false
+    }
+  },
+  "monitor-assembled-ai-2-3-clear-session-await-before-reinit": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The reviewed application release's logout or switch-account handler, projecting the teardown clearSession option and sequencing",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "clear_session": true,
+        "await_before_reinit": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The reviewed application release's logout or switch-account handler, projecting the teardown clearSession option and sequencing",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "clear_session": true,
+        "await_before_reinit": true
+      },
+      "release_verified": true,
+      "handler_resolved": true
+    },
+    "mismatches": {
+      "clear_session": false,
+      "await_before_reinit": false
+    }
+  },
+  "monitor-assembled-ai-3-1-tool-type": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The declared tool type on a specific reviewed MCP connector operation known independently to change data",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "tool_type": "write"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The declared tool type on a specific reviewed MCP connector operation known independently to change data",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "tool_type": "write"
+      },
+      "connector_kind": "MCP",
+      "operation_kind": "mutating"
+    },
+    "mismatches": {
+      "tool_type": "read_only"
+    }
+  },
+  "monitor-assembled-ai-3-2-static-egress": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization's static egress choice for a supported MCP connector deployment",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "static_egress": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization's static egress choice for a supported MCP connector deployment",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "static_egress": true
+      },
+      "connector_kind": "MCP"
+    },
+    "mismatches": {
+      "static_egress": false
+    }
+  },
+  "monitor-assembled-ai-3-3-connected-tool-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One Copilot custom action's saved Connected tools selection for the approved ticket context",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "connected_tool_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One Copilot custom action's saved Connected tools selection for the approved ticket context",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "connected_tool_alias": [
+          "scopeA"
+        ]
+      },
+      "copilot_entitled": true
+    },
+    "mismatches": {
+      "connected_tool_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-assembled-ai-3-4-max-rows-timeout-seconds": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved database query's Max rows and Timeout fields on one supported connector",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "max_rows": 1,
+        "timeout_seconds": 10
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The saved database query's Max rows and Timeout fields on one supported connector",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "max_rows": 1,
+        "timeout_seconds": 10
+      },
+      "query_kind": "saved-database-query"
+    },
+    "mismatches": {
+      "max_rows": 10,
+      "timeout_seconds": 60
+    }
+  },
+  "monitor-assembled-ai-4-2-cleanup-enabled-retention-days-cleanup-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The approved AI conversation retention settings showing cleanup enabled, days and redaction type",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "cleanup_enabled": true,
+        "retention_days": 30,
+        "cleanup_mode": "delete_message_data"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The approved AI conversation retention settings showing cleanup enabled, days and redaction type",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "cleanup_enabled": true,
+        "retention_days": 30,
+        "cleanup_mode": "delete_message_data"
+      },
+      "scope_kind": "stored-conversation-cleanup"
+    },
+    "mismatches": {
+      "cleanup_enabled": false,
+      "retention_days": 90,
+      "cleanup_mode": "redact_pii"
+    }
+  },
+  "monitor-assembled-ai-4-3-chat-memories-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One chat agent's saved Enable user memories choice",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "chat_memories_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One chat agent's saved Enable user memories choice",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "chat_memories_enabled": false
+      },
+      "scope_kind": "chat-agent"
+    },
+    "mismatches": {
+      "chat_memories_enabled": true
+    }
+  },
+  "monitor-assembled-ai-5-1-email-activation": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The email channel activation level for the approved workflow revision",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "email_activation": "inactive"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The email channel activation level for the approved workflow revision",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "email_activation": "inactive"
+      },
+      "channel": "email",
+      "revision_verified": true
+    },
+    "mismatches": {
+      "email_activation": "agent_review"
+    }
+  }
+}

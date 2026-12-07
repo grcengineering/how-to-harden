@@ -6,9 +6,9 @@ slug: "jupiterone"
 tier: "1"
 category: "Security"
 description: "Harden the JupiterOne hosted workspace."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -65,6 +65,10 @@ JupiterOne Administrators membership, authorized IdP admin, and tested recovery 
 2. For Enterprise SAML, stage and test SP-initiated login and group mapping with the IdP; use phishing-resistant MFA in the IdP where available.
 3. Review local users and enable Require MFA for non-SSO users if local access is retained. Verify required recovery accounts separately.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="jupiterone" section="1.1" %}
+
 #### Validation & Testing
 
 Verify expected privileges for pilot admin, standard user and local recovery identities without sharing assertion contents.
@@ -106,6 +110,10 @@ Administrator, documented egress for browser/API clients, tested way to recover.
 1. Open Security & Access in the target account and review its IP allowlist.
 2. Inventory authorized egress for users, automation and recovery before narrowing access.
 3. Use an approved change window, verify both browser and API traffic, and roll back if either required path fails.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="jupiterone" section="1.2" %}
 
 #### Validation & Testing
 
@@ -230,6 +238,7 @@ The GraphQL pack uses a fixed query, not a mutation, and reads one bounded page 
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

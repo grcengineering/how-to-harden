@@ -1,0 +1,409 @@
+scope: Docker Hub organizations, publisher permissions, Docker Desktop governance and BuildKit image metadata.
+caveats:
+- DCT retirement, Desktop enforcement and organization token support are product-specific. A registry metadata observation
+  cannot establish successful image verification or a deployed image identity.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal or artifact outside the approved publisher boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Organization membership and credential scope
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Publisher authority
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Digest, signing and attestation checks
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Published release image
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Namespace visibility and build policy
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Private image content
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Activity logging and release reconciliation
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Publisher audit record
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Account or automation identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Image or tag selected for release
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Build input or repository request
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Repository operation
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: A cloud identity receives unintended publishing authority
+    impact: An unapproved principal may access or publish organization images.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An unverified image is treated as an approved release
+    impact: Consumers may deploy a different artifact than the one reviewed.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1195
+  t3:
+    title: Image data or build credentials reach an unintended destination
+    impact: Protected material may be available beyond the approved audience.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: An image publication lacks accountable release evidence
+    impact: Unrecognized pushes may escape review.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SSO organization enforcement and IdP MFA govern different parts of publisher authentication.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://docs.docker.com/security/authentication/single-sign-on/connect/
+      configuration: Organization owner reviews organization SSO requirement, verified domains, IdP factor rules and
+        exceptions.
+      functional: Reconcile a prior publisher login to its IdP decision and assigned role.
+      trigger: After IdP, token or Desktop policy changes and monthly.
+      failure: An eligible publisher used an unapproved route or lacked required assurance.
+      unknown: SSO settings do not establish the factor used or token access.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: User-owned PATs have independently assigned access and lifecycle metadata.
+    d3fend: []
+    monitoring:
+      source: https://docs.docker.com/security/access-tokens/
+      configuration: Organization owner reviews active PAT owners, permissions, expiry and retirement approvals without
+        values.
+      functional: Compare prior automation use and owner offboarding with retirement evidence.
+      trigger: After IdP, token or Desktop policy changes and monthly.
+      failure: A token remained active outside its approved purpose or lifetime.
+      unknown: A token listing cannot show storage or consumer migration.
+      status: gap
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Organization access tokens can be scoped to selected repositories and permissions.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.docker.com/security/access-tokens/organization-access-tokens/
+      configuration: Organization owner reviews repository assignments, access level, expiry and accountable owner of
+        the selected OAT.
+      functional: Compare an existing registry operation with its authorized token scope.
+      trigger: After IdP, token or Desktop policy changes and monthly.
+      failure: An OAT permits or performs a publication outside its approved repository.
+      unknown: Repository access alone cannot identify the token used historically.
+      status: gap
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Managed Docker Desktop sign-in can restrict membership to configured organizations.
+    d3fend: []
+    monitoring:
+      source: https://docs.docker.com/desktop/enterprise/enforce-sign-in/methods/
+      configuration: 'Organization owner reviews allowedOrgs from the selected managed registry.json and the platform''s
+        higher-precedence management settings. Offline input: Managed Docker Desktop registry.json.'
+      functional: Trace a retained Desktop admission decision to a permitted organization.
+      trigger: After IdP, token or Desktop policy changes and monthly.
+      failure: The organization set differs or an unmanaged identity was accepted.
+      unknown: A local file alone cannot establish deployment to every device. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-dockerhub-1-4-desktop-organizations
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Scout analysis produces image-specific vulnerability insights.
+    d3fend: []
+    monitoring:
+      source: https://docs.docker.com/docker-hub/repos/manage/vulnerability-scanning/
+      configuration: Release owner reviews Scout repository enrollment, analysis coverage and reviewed image digest.
+      functional: Match a retained analysis to that digest, advisory data date and remediation decision.
+      trigger: At publication, base-image change and weekly.
+      failure: A covered release lacks timely analysis or a confirmed issue missed triage.
+      unknown: An empty finding list is inconclusive without evidence of a completed analysis.
+      status: gap
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Docker documents retirement of DCT and the scheduled shutdown of its hosted Notary v1 service on 8 December
+      2026.
+    d3fend: []
+    monitoring:
+      source: https://docs.docker.com/engine/security/trust
+      configuration: Release owner reviews remaining DCT dependencies, covered image references and migration ownership.
+      functional: Review retained verification evidence for the actual release and its replacement signing process.
+      trigger: At publication, base-image change and weekly.
+      failure: A protected release was accepted without its required verification or depends on a retired service.
+      unknown: Legacy DCT metadata cannot prove a replacement verifier accepts the intended signer.
+      status: gap
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A digest identifies immutable image content while tags can move.
+    d3fend: []
+    monitoring:
+      source: https://docs.docker.com/reference/cli/docker/image/pull/
+      configuration: Release owner reviews approved digest reference and platform selection for a release input.
+      functional: Reconcile the digest used in an earlier deployment with the reviewed image or index.
+      trigger: At publication, base-image change and weekly.
+      failure: The deployed digest differs from the release approval.
+      unknown: A tag or a child manifest from another platform cannot establish equality.
+      status: gap
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Cosign verification is meaningful only relative to the expected publisher identity or trusted key and image
+      digest.
+    d3fend: []
+    monitoring:
+      source: https://docs.docker.com/dhi/how-to/verify/
+      configuration: Release owner reviews verification policy, approved signer and artifact digest; confirm the matching
+        Docker signing scheme.
+      functional: Match a retained verification result with the publisher, digest and trust policy used.
+      trigger: At publication, base-image change and weekly.
+      failure: An image was released without successful verification under the approved trust root.
+      unknown: The DHI signing example cannot establish the signing scheme of unrelated images.
+      status: gap
+  '2.5':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: BuildKit stores in-toto statements with a predicate type and subject digest.
+    d3fend: []
+    monitoring:
+      source: https://docs.docker.com/build/metadata/attestations/attestation-storage/
+      configuration: 'Release owner reviews the SBOM statement predicateType in an existing image attestation and the
+        separately captured provenance statement. Offline input: BuildKit image attestation / selected in-toto SBOM statement.'
+      functional: Reconcile the statement subject and builder evidence with the reviewed output digest.
+      trigger: At publication, base-image change and weekly.
+      failure: The selected SBOM has the wrong predicate or a required attestation is missing from a complete release
+        record.
+      unknown: A predicate type alone cannot prove authenticity, package completeness or provenance. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-dockerhub-2-5-sbom-predicate
+  '2.6':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Docker Hardened Images have vendor-specific provenance and supported variants.
+    d3fend: []
+    monitoring:
+      source: https://docs.docker.com/dhi/
+      configuration: Release owner reviews base-image publisher, digest, variant and support entitlement.
+      functional: Compare the build's resolved base digest with the approved DHI record and update history.
+      trigger: At publication, base-image change and weekly.
+      failure: An unapproved base or unsupported variant entered the release.
+      unknown: A repository name or minimal image size cannot establish DHI origin.
+      status: gap
+  '2.7':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Repository immutability settings govern which tag updates are permitted.
+    d3fend: []
+    monitoring:
+      source: https://docs.docker.com/reference/api/hub/latest/operations/GetRepository/
+      configuration: 'Release owner reviews enabled in immutable_tags_settings and the rules covering the intended release
+        tags. Offline input: Hub Get Repository / immutable_tags_settings subobject.'
+      functional: Compare earlier tag history for a covered tag with the applicable rule and manifest digest.
+      trigger: At publication, base-image change and weekly.
+      failure: The flag differs or a covered immutable tag changed digest.
+      unknown: An enabled flag omits pattern scope and historic configuration. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-dockerhub-2-7-immutability-enabled
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Repository visibility determines whether anonymous readers can access content.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.docker.com/reference/api/hub/latest/operations/GetRepository/
+      configuration: 'Registry owner reviews is_private on the selected namespace repository and its team grants. Offline
+        input: Hub Get Repository / selected namespace and repository.'
+      functional: Reconcile an approved sharing decision with effective membership and retained access evidence.
+      trigger: On repository or build-policy changes and monthly.
+      failure: Visibility differs or an unintended team retained private access.
+      unknown: Private status alone does not establish team least privilege. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-dockerhub-3-1-repository-privacy
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: BuildKit secret mounts provide short-lived inputs without embedding a secret in the build instructions as
+      an argument.
+    d3fend: []
+    monitoring:
+      source: https://docs.docker.com/build/building/secrets/
+      configuration: Registry owner reviews the use of secret mounts, stage boundaries and build context exclusions without
+        content.
+      functional: Review an existing release inspection for unintended sensitive content, retaining only its disposition.
+      trigger: On repository or build-policy changes and monthly.
+      failure: A confirmed credential was included in the image or build metadata.
+      unknown: A mount declaration alone cannot establish how later stages handled its input.
+      status: gap
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Desktop namespace access control limits personal-namespace publishing on supported managed clients.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.docker.com/desktop/enterprise/hardened-desktop/namespace-access/
+      configuration: Registry owner reviews applicable subscription, managed client policy and separate registry and
+        image-type restrictions.
+      functional: Compare a prior publishing or pull decision with the client's effective policy.
+      trigger: On repository or build-policy changes and monthly.
+      failure: A managed client published or pulled outside its approved boundary.
+      unknown: Desktop policy does not establish server-side controls on unmanaged clients.
+      status: gap
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Hub audit records distinguish the event action and original timestamp.
+    d3fend: []
+    monitoring:
+      source: https://docs.docker.com/reference/api/hub/latest/schemas/AuditLog/
+      configuration: Audit owner reviews organization log entitlement, event types, export interval and destination.
+      functional: Compare an identified audit action and event time with the independently retained operation.
+      trigger: After export changes and daily.
+      failure: A known operation has the wrong action or missed its delivery window.
+      unknown: A single event cannot establish complete publisher activity.
+      status: gap
+  '4.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Activity logs support reconciliation of image publication to independent release evidence.
+    d3fend: []
+    monitoring:
+      source: https://docs.docker.com/accounts/organization/activity-logs/
+      configuration: Audit owner reviews covered publisher repositories, audit retention and release inventory.
+      functional: Match a recorded push to its source revision, build record and artifact digest where retained.
+      trigger: After export changes and daily.
+      failure: A confirmed publication lacks an approved release record after reconciliation.
+      unknown: Tag or actor alone cannot establish artifact provenance.
+      status: gap
+guide_gaps:
+- Repository webhook destinations and their ownership lack a dedicated numbered review. https://docs.docker.com/docker-hub/repos/manage/webhooks/

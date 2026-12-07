@@ -9,9 +9,9 @@ product: "Grok Build"
 tier: "1"
 category: "AI/ML Platform"
 description: "Harden Grok Build identity, native system policy, permissions, sandboxing, MCP and extension authority, local data lifecycle, and the separate hosted Build-mode privacy boundary"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -475,6 +475,10 @@ Before publishing or attaching sensitive information, obtain verified product-sp
 
 **Automation:** **Unverified** — no hosted Build publishing/secret/auth administration API, CLI, SDK, Terraform resource/data source or native policy schema was verified in the sources fetched on 2026-11-05. The local `grok` CLI packs do not administer hosted Build apps.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-build" section="6.1" %}
+
 #### Validation & Testing
 
 Confirm the actual data-control choice in the intended web/mobile account. With an authorized test app, independently verify audience access from an unintended account and inspect published code/data for secrets before release. Verify documented unpublish and deletion behavior with the vendor before relying on them. No hosted app or data-control setting was touched in this research pass.
@@ -529,6 +533,7 @@ The enterprise network table still lists `code.grok.com` for remote sync and sha
 
 | Date | Version | Change |
 |------|---------|--------|
+| 2026-12-06 | 0.1.1 | Link offline monitoring checks for 6.1. |
 | 2026-11-05 | 0.1.0 | Initial source-first guide: native identity/policy, approvals, sandbox, MCP/extensions, runtime/data, lifecycle and separate hosted Build privacy/publishing gap; review-only config and CLI inventory packs; no live validation |
 
 ### Contributing

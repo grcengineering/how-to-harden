@@ -6,9 +6,9 @@ slug: "notta"
 tier: "3"
 category: "AI/ML Platform"
 description: "Notta workspaces contain recording and transcription data"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Notta Business and Enterprise workspaces, with tier gates per control
@@ -67,6 +67,8 @@ Enterprise owner, IdP admin, verified domain, vendor recovery contact and change
 Source: [Vendor configuration reference](https://support.notta.ai/hc/en-us/articles/19844526077211-How-to-configure-SAML-SSO).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="notta" section="1.1" %}
 
 Support-coordinated configuration; no public policy writer is asserted.
 
@@ -161,6 +163,8 @@ Source: [Vendor configuration reference](https://support.notta.ai/hc/en-us/artic
 
 #### Code Implementation
 
+{% include pack-code.html vendor="notta" section="2.1" %}
+
 Console-only baseline for public sharing.
 
 #### Validation & Testing
@@ -205,6 +209,8 @@ Source: [Vendor configuration reference](https://support.notta.ai/hc/en-us/artic
 
 #### Code Implementation
 
+{% include pack-code.html vendor="notta" section="2.2" %}
+
 Console-only baseline for internal sharing.
 
 #### Validation & Testing
@@ -248,6 +254,8 @@ Enterprise owner, privacy and records approval, necessary exports and a syntheti
 Source: [Vendor configuration reference](https://support.notta.ai/hc/en-us/articles/23725420144667-Automatic-file-deletion-settings).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="notta" section="2.3" %}
 
 No automated deletion or backend policy inference is included.
 
@@ -296,6 +304,7 @@ The local roster verifier is not a live account check. The Enterprise operation 
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 2.2, 2.3. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

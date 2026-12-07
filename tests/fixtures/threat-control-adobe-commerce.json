@@ -1,0 +1,110 @@
+{
+  "monitor-adobe-commerce-1-1-native-admin-providers": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Commerce native non-IMS Admin required 2FA providers",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "providers": [
+          "approvedA"
+        ]
+      },
+      "admin_route": "native-non-IMS"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Commerce native non-IMS Admin required 2FA providers",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "providers": [
+          "approvedA"
+        ]
+      },
+      "admin_route": "native-non-IMS"
+    },
+    "mismatches": {
+      "providers": [
+        "otherB"
+      ]
+    }
+  },
+  "monitor-adobe-commerce-1-2-paas-project-roles": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Commerce cloud infrastructure project and production environment-type assignments",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "project_role": "viewer",
+        "production_role": "none"
+      },
+      "environment_type": "production-PaaS"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Commerce cloud infrastructure project and production environment-type assignments",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "project_role": "viewer",
+        "production_role": "none"
+      },
+      "environment_type": "production-PaaS"
+    },
+    "mismatches": {
+      "project_role": "admin",
+      "production_role": "viewer"
+    }
+  },
+  "monitor-adobe-commerce-1-3-integration-resource-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Commerce native integration Resource Access selection",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mode": "Custom"
+      },
+      "deployment": "native-Commerce-integration"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Commerce native integration Resource Access selection",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mode": "Custom"
+      },
+      "deployment": "native-Commerce-integration"
+    },
+    "mismatches": {
+      "mode": "All"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "monitor-grammarly-1-1-unreconciled-users": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete unreconciled-member inventory from the Provisioning report for one Enterprise subscription using SAML and SCIM",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "unreconciled_users": []
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete unreconciled-member inventory from the Provisioning report for one Enterprise subscription using SAML and SCIM",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "unreconciled_users": []
+      },
+      "edition": "Enterprise",
+      "saml_and_scim": true,
+      "report_complete": true
+    },
+    "mismatches": {
+      "unreconciled_users": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grammarly-2-1-blocked-applications": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete organization-wide blocklist of application filenames for the selected desktop OS, mapped to distinct case aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "blocked_applications": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete organization-wide blocklist of application filenames for the selected desktop OS, mapped to distinct case aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "blocked_applications": [
+          "scopeA"
+        ]
+      },
+      "target_os": "macOS",
+      "rule_scope": "Entire organization"
+    },
+    "mismatches": {
+      "blocked_applications": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-grammarly-2-2-token-shape": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A custodian's value-free classification of GrammarlyEnrollmentToken in the com.grammarly.ProjectLlama preference for the selected macOS deployment",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "token_shape": "uuid_string"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "A custodian's value-free classification of GrammarlyEnrollmentToken in the com.grammarly.ProjectLlama preference for the selected macOS deployment",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "token_shape": "uuid_string"
+      },
+      "preference_domain": "com.grammarly.ProjectLlama",
+      "client": "macOS-desktop"
+    },
+    "mismatches": {
+      "token_shape": "missing"
+    }
+  }
+}

@@ -6,9 +6,9 @@ slug: "nintex-ce-platform"
 tier: "2"
 category: "DevOps"
 description: "Govern production workflows, external connections, and component workflow tokens."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -62,7 +62,11 @@ An authorized Automation administrator and approved publisher/approver groups.
 
 **Source:** [Vendor administration documentation](https://help.nintex.com/en-us/nwc/content/Settings/Workflow%20settings.htm).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Automation:** The read-only monitoring pack compares captured production publisher and reviewer groups with the approved assignments. An administrator captures the settings separately.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="nintex-ce-platform" section="1.1" %}
 
 #### Validation & Testing
 
@@ -104,7 +108,11 @@ An administrator with a current list of connections, workflows and intended grou
 
 **Source:** [Vendor administration documentation](https://help.nintex.com/en-us/nwc/Content/Settings/ConnectionSettings.htm).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Automation:** The read-only monitoring pack compares the permitted creator roles for one connection type with the approved roles. An administrator reviews existing connection sharing and downstream permissions separately.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="nintex-ce-platform" section="1.2" %}
 
 #### Validation & Testing
 
@@ -180,4 +188,5 @@ Regeneration can invalidate the previous token within the documented transition 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-07 | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

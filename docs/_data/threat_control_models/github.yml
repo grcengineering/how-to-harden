@@ -1,0 +1,1280 @@
+scope: GitHub.com organizations and repositories, with explicit Enterprise Cloud, Actions, Secret Protection and Code
+  Security prerequisites where applicable.
+caveats:
+- Public, private and internal repositories, enterprise-managed users, inherited organization policies and externally
+  administered services have different evidence boundaries. A recorded branch requirement does not enumerate its bypasses.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Contributor, service or administrator
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Organization identity and privileges
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Repository administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Effective branch and repository policy
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Protected repository state
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Job approval and runner boundary
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Workflow execution authority
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Dependency review and provenance checks
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Published build output
+    kind: asset
+    zone: Product
+  boundary-5:
+    label: Repository grants and secret protection
+    kind: boundary
+    zone: Control boundary
+  asset-5:
+    label: Protected credentials and data
+    kind: asset
+    zone: Product
+  boundary-6:
+    label: Coverage selection and audit delivery
+    kind: boundary
+    zone: Control boundary
+  asset-6:
+    label: Security review queue
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Member session
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Proposed change
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Workflow event
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Build input
+    kind: entry
+    zone: Control boundary
+  entry-5:
+    label: App or workflow identity
+    kind: entry
+    zone: Control boundary
+  entry-6:
+    label: Security event
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  cross-5:
+  - actor
+  - entry-5
+  reach-5:
+  - boundary-5
+  - asset-5
+  cross-6:
+  - actor
+  - entry-6
+  reach-6:
+  - boundary-6
+  - asset-6
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+  apply-5:
+  - entry-5
+  - boundary-5
+  apply-6:
+  - entry-6
+  - boundary-6
+threats:
+  t1:
+    title: Member access outlives the approved role
+    impact: An unapproved identity can retain administrative access to repositories.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A change reaches a protected ref outside approval
+    impact: Unreviewed changes or releases can be accepted where the effective policy is weaker than intended.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A job receives authority beyond its trust level
+    impact: A job may use resources unavailable to the person who supplied its inputs.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: An unreviewed dependency is trusted in a release
+    impact: Consumers can receive a build with a different origin or dependency set than the one approved.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings:
+    - T1195
+  t5:
+    title: A delegated identity receives unintended access
+    impact: An application or workflow can reach data beyond its approved repository or environment.
+    target: asset-5
+    path:
+    - cross-5
+    - apply-5
+    - reach-5
+    mappings:
+    - T1550.001
+  t6:
+    title: A security-relevant change escapes review
+    impact: Missing scope or interrupted delivery can leave maintainers unaware of changes requiring action.
+    target: asset-6
+    path:
+    - cross-6
+    - apply-6
+    - reach-6
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Requiring a second factor limits reuse of a member password.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://docs.github.com/en/rest/orgs/orgs#get-an-organization
+      configuration: Organization two-factor requirement for the selected organization. The responsible organization
+        or repository administrator records the named scope and the revision or review time; retain only redacted
+        metadata. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review membership and the applicable IdP authentication record, including exceptions for managed
+        users.
+      trigger: Review weekly and after organization identity or membership changes.
+      failure: The required organization-wide 2FA setting is off where the approved policy requires it.
+      unknown: An enrolled user alone cannot establish the organization requirement. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-github-1-1-two-factor-requirement-enabled
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Restricting member deletion and transfer limits destructive member privileges. Base repository permission
+      and repository creation are separate settings.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.github.com/en/rest/orgs/orgs#get-an-organization
+      configuration: 'Organization members_can_delete_repositories boolean from an authorized organization response.
+        The responsible organization or repository administrator records the named scope and the revision or review
+        time; retain only redacted metadata. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject. Compare both default_repository_permission and members_can_delete_repositories.
+        The independently approved deletion baseline must require restriction. Privilege scope: https://docs.github.com/en/enterprise-cloud@latest/organizations/managing-organization-settings/setting-permissions-for-deleting-or-transferring-repositories'
+      functional: Review repository policies and enterprise overrides plus an independently recorded decision for
+        the applicable role.
+      trigger: Review weekly and after organization identity or membership changes.
+      failure: Either the base permission differs from its approved value or the organization permits member deletion
+        or transfer despite the approved blanket restriction.
+      unknown: A missing boolean, restricted response or evidence about creation alone leaves the blanket policy unknown.
+        A false value does not establish every user's effective access. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-1-2-org-member-policy
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Federation and lifecycle provisioning limit continuing access outside the workforce directory.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/enterprise-cloud@latest/admin/managing-iam/using-saml-for-enterprise-iam
+      configuration: Enterprise or organization SAML enforcement and the IdP provisioning assignment for that same
+        identity population. The responsible organization or repository administrator records the named scope and
+        the revision or review time; retain only redacted metadata. Manual evidence review. Verify enterprise-managed-user
+        versus personal-account SAML and the documented SCIM scope before comparing assignments.
+      functional: Correlate a prior deprovisioning record with loss of the corresponding GitHub entitlement.
+      trigger: Review weekly and after organization identity or membership changes.
+      failure: The administrator confirms an in-scope identity can retain organization membership after its IdP entitlement
+        has been withdrawn beyond the approved interval.
+      unknown: Manual reconciliation needs the actual IdP, organization type and separate SCIM lifecycle evidence.
+      status: gap
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Restricting owners limits who can change the organization's administrative policies.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.github.com/en/organizations/managing-peoples-access-to-your-organization-with-roles/roles-in-an-organization
+      configuration: Complete organization-owner roster as returned to an authorized owner, represented by case-local
+        aliases. The responsible organization or repository administrator records the named scope and the revision
+        or review time; retain only redacted metadata. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Review team-maintainer authority, enterprise owners and recent privileged role changes separately.
+      trigger: Review weekly and after organization identity or membership changes.
+      failure: The complete organization-owner roster contains an unapproved identity or omits a required recovery
+        owner.
+      unknown: A team maintainer or custom role can hold delegated privileges outside this owner roster. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-1-4-owner-aliases
+  '1.5':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: An enforced boundary narrows the sources that may access protected organization resources.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-allowed-ip-addresses-for-your-organization
+      configuration: Whether the Enterprise Cloud IP allow list is enabled at the applicable enterprise boundary.
+        The responsible organization or repository administrator records the named scope and the revision or review
+        time; retain only redacted metadata. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile inherited entries, app exceptions and prior access decisions within the claimed network
+        scope.
+      trigger: Review weekly and after organization identity or membership changes.
+      failure: The enterprise IP boundary is disabled despite the approved restriction.
+      unknown: Enabled state alone does not establish the contents or coverage of the effective list. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-1-5-ip-allow-list-enabled
+  '1.7':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Approval limits repository access requested through new fine-grained tokens.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/setting-a-personal-access-token-policy-for-your-organization
+      configuration: Whether the organization requires owner approval for fine-grained personal access tokens. The
+        responsible organization or repository administrator records the named scope and the revision or review time;
+        retain only redacted metadata. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Review active grants, lifetimes, owner exceptions and enterprise policy separately.
+      trigger: Review weekly and after organization identity or membership changes.
+      failure: New fine-grained token grants can proceed without the required owner approval.
+      unknown: Classic tokens and existing approvals have separate semantics. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-1-7-fine-grained-approval-required
+  '1.8':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: An explicit membership boundary limits residual service access after reassignment.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/orgs/members
+      configuration: For the service identity, compare membership and repository grants across the named organizations.
+        The responsible organization or repository administrator records the named scope and the revision or review
+        time; retain only redacted metadata. Manual evidence review.
+      functional: Reconcile membership with team, app and external grants in each independently authorized organization.
+      trigger: Review weekly and after organization identity or membership changes.
+      failure: A reviewed service identity retains an organization or repository grant outside its approved assignment.
+      unknown: A single organization's roster cannot establish cross-organization scope.
+      status: gap
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Required review and status checks constrain which changes can reach critical refs.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch
+      configuration: Critical branch inventory and the active rules applicable to each branch. The responsible organization
+        or repository administrator records the named scope and the revision or review time; retain only redacted
+        metadata. Manual evidence review.
+      functional: Review a previous merge's applicable decisions, including permitted bypass actors.
+      trigger: Review weekly and after a branch, ruleset or repository protection change.
+      failure: A designated critical branch lacks an approved review or status-check requirement, or permits an unapproved
+        bypass.
+      unknown: A protected flag does not identify the required checks, and one branch cannot stand for the full inventory.
+      status: gap
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Enabled scanning can surface credential exposure for review.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/repos/repos#get-a-repository
+      configuration: Repository security_and_analysis.secret_scanning.status for an entitled repository. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Examine a prior redacted alert through resolution and review code scanning and Dependabot separately.
+      trigger: Review weekly and after a branch, ruleset or repository protection change.
+      failure: Secret scanning is explicitly disabled for an entitled repository where the baseline requires it.
+      unknown: An omitted security_and_analysis property is unknown. A setting does not establish scan completion
+        or alert triage. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-2-2-secret-scanning-status
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An active matching ruleset can limit changes to protected refs.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset
+      configuration: Selected branch ruleset enforcement mode for its repository and target. The responsible organization
+        or repository administrator records the named scope and the revision or review time; retain only redacted
+        metadata. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile target conditions, inherited rules and bypasses with a recorded change decision.
+      trigger: Review weekly and after a branch, ruleset or repository protection change.
+      failure: The selected branch ruleset's enforcement mode differs from the approved mode.
+      unknown: An active definition can exclude the branch under review. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-2-3-enforcement
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A branch signature requirement constrains admissible commits on the applicable default branch.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch
+      configuration: 'Resolved repository default branch, its metadata, explicit classic required-signatures response
+        and all pages of effective branch rules. The responsible organization or repository administrator records
+        the named scope and the revision or review time; retain only redacted metadata. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject. Retain matching
+        default-branch aliases and its boolean protected metadata, the explicit classic enabled value (null if unavailable),
+        and a terminal-page summary of the active rules for that branch. A protected flag is scope metadata only.
+        Classic reference: https://docs.github.com/en/rest/branches/branch-protection#get-commit-signature-protection'
+      functional: Review a prior policy decision and all bypass actors separately. A verified sample commit establishes
+        only that commit's signature.
+      trigger: Review weekly and after a branch, ruleset or repository protection change.
+      failure: The default branch is resolved, the classic policy explicitly reports false, and a complete effective-rule
+        listing has no required_signatures rule.
+      unknown: An inaccessible classic policy and no applicable ruleset evidence is unknown. A protected flag, sign-off,
+        evaluate-only ruleset or signed sample cannot supply a verdict. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-2-4-default-branch-signatures
+  '2.5':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: File restrictions can limit prohibited content at the push boundary.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
+      configuration: Push ruleset enforcement for the selected repository or fork network. The responsible organization
+        or repository administrator records the named scope and the revision or review time; retain only redacted
+        metadata. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile the actual file restrictions, bypass list and prior ruleset decision.
+      trigger: Review weekly and after a branch, ruleset or repository protection change.
+      failure: The selected push ruleset is disabled or in evaluation when active enforcement is required.
+      unknown: A branch ruleset, an evaluation-only definition or unsupported plan cannot establish enforced push
+        restrictions. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-2-5-enforcement
+  '2.6':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Delegated review limits who may authorize an exception.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/code-security/concepts/secret-security/delegated-bypass
+      configuration: Configured bypass reviewers for the applicable secret scanning push-protection policy. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Manual evidence review.
+      functional: Inspect a redacted bypass request and decision for this repository and secret type.
+      trigger: Review weekly and after a branch, ruleset or repository protection change.
+      failure: A configured exception reviewer or bypass actor falls outside the approved set.
+      unknown: Reviewer membership, bypass exemptions and detection eligibility require separate records.
+      status: gap
+  '2.7':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Immutability restricts post-publication changes to covered releases.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/enterprise-cloud%40latest/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes
+      configuration: Repository release immutability setting for future releases. The responsible organization or
+        repository administrator records the named scope and the revision or review time; retain only redacted metadata.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Check an already published release's own immutable state and provenance.
+      trigger: Review weekly and after a branch, ruleset or repository protection change.
+      failure: The repository explicitly permits mutable future releases despite the immutability requirement.
+      unknown: Earlier releases and drafts cannot be inferred from today's repository setting. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-2-7-immutable-releases-enabled
+  '2.8':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A private reporting channel limits unnecessary disclosure during triage.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository
+      configuration: Private vulnerability reporting enabled for the selected public repository. The responsible organization
+        or repository administrator records the named scope and the revision or review time; retain only redacted
+        metadata. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review an existing minimized acknowledgment and handoff from the security team.
+      trigger: Review weekly and after a branch, ruleset or repository protection change.
+      failure: The eligible public repository has private vulnerability reporting disabled against the approved baseline.
+      unknown: An enabled reporting channel says nothing about acknowledgment time or private repositories. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-2-8-reporting-enabled
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: An explicit publisher policy limits eligible external actions.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/actions/permissions
+      configuration: Organization selected-actions policy flag allowing Marketplace actions by verified creators.
+        The responsible organization or repository administrator records the named scope and the revision or review
+        time; retain only redacted metadata. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile the allowed-actions mode, GitHub-owned actions and additional patterns with a workflow's
+        resolved dependencies.
+      trigger: Review weekly and after a workflow, permissions or runner change.
+      failure: The selected-actions policy's verified-creator flag differs from the approved selection.
+      unknown: Publisher verification does not prove action safety. The flag is meaningful only in selected-actions
+        mode. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-3-1-verified-allowed
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A restrictive default limits implicit workflow token authority.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.github.com/en/rest/actions/permissions
+      configuration: Repository default workflow token permission mode. The responsible organization or repository
+        administrator records the named scope and the revision or review time; retain only redacted metadata. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Inspect job-level permissions, reusable workflows and the actor/event context of an earlier run.
+      trigger: Review weekly and after a workflow, permissions or runner change.
+      failure: The repository workflow token defaults to write where the approved default is read.
+      unknown: A repository default alone does not establish the actual token scope of every job. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-3-2-default-workflow-permissions
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Contributor approval can delay unreviewed external jobs until an authorized maintainer acts.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/actions/permissions
+      configuration: Selected repository approval policy for workflows from public fork pull requests. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review the triggering contributor class and a recorded approval before the workflow ran.
+      trigger: Review weekly and after a workflow, permissions or runner change.
+      failure: The configured fork-contributor approval class is less restrictive than the approved class.
+      unknown: Private forks and other triggers require separate evidence. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-3-3-approval-policy
+  '3.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Limiting runner group access restricts which repositories may schedule work on shared infrastructure.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/actions/self-hosted-runner-groups
+      configuration: Selected self-hosted runner group's repository visibility. The responsible organization or repository
+        administrator records the named scope and the revision or review time; retain only redacted metadata. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Confirm repository selections, workflow restrictions and the assigned runner on a prior job.
+      trigger: Review weekly and after a workflow, permissions or runner change.
+      failure: Repository visibility on the runner group differs from the approved scope.
+      unknown: Group visibility does not demonstrate host isolation or clean state. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-github-3-4-visibility
+  '3.5':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Verifying provenance ties a specific artifact to an expected producer.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/concepts/security/artifact-attestations
+      configuration: Attestation subject digest, generating workflow identity and independent artifact digest. The
+        responsible organization or repository administrator records the named scope and the revision or review time;
+        retain only redacted metadata. Manual evidence review.
+      functional: Verify the earlier attestation's signature, trust root and subject match in the consumer's recorded
+        verification.
+      trigger: Review weekly and after a dependency, workflow or release change.
+      failure: An independently verified attestation identifies a different producer or artifact digest than the approved
+        release.
+      unknown: A workflow declaration or an attestation count cannot establish signature validity.
+      status: gap
+  '3.6':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Binding more specific identity claims limits unintended cloud federation.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/actions/oidc
+      configuration: Ordered claim keys in the organization OIDC subject customization template. The responsible organization
+        or repository administrator records the named scope and the revision or review time; retain only redacted
+        metadata. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile repository opt-in, actual subject and the cloud provider's trust conditions in reviewed
+        metadata.
+      trigger: Review weekly and after a workflow, permissions or runner change.
+      failure: The OIDC subject template claim sequence differs from its approved order or membership.
+      unknown: The organization template alone cannot establish that any repository or cloud role requires it. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-3-6-include-claim-keys
+  '3.7':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Reviewing tool authority limits the effects of unapproved workflow dependencies.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/reference/security/secure-use
+      configuration: Reviewed workflow revisions and the declared permissions and provenance of the selected external
+        analysis tools. The responsible organization or repository administrator records the named scope and the revision
+        or review time; retain only redacted metadata. Manual evidence review.
+      functional: Inspect existing bounded tool results and evidence of triage for the tool actually adopted.
+      trigger: Review weekly and after a workflow, permissions or runner change.
+      failure: A tool in a privileged job lacks the required adoption review or has greater permissions than approved.
+      unknown: GitHub does not certify the guide's suggested third-party tool set or supply one authoritative effectiveness
+        verdict.
+      status: gap
+  '3.8':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Separating untrusted review inputs from privileged jobs limits unintended execution authority.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/reference/security/secure-use
+      configuration: Workflow event, ref provenance, permissions and execution boundary for a pull request target
+        workflow. The responsible organization or repository administrator records the named scope and the revision
+        or review time; retain only redacted metadata. Manual evidence review.
+      functional: Review the recorded workflow revision and trusted ref for an earlier job.
+      trigger: Review weekly and after a workflow, permissions or runner change.
+      failure: Review confirms that a privileged job can execute content outside the approved ref and trust boundary.
+      unknown: Event name by itself cannot establish the trust of checkout or transitively called steps.
+      status: gap
+  '3.9':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Isolating job environments limits cross-job access to retained state.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/reference/security/secure-use
+      configuration: Runner scope and operator-maintained process, filesystem and network separation policy. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Manual evidence review.
+      functional: Correlate runner lifecycle and network policy records for the same prior job.
+      trigger: Review weekly and after a workflow, permissions or runner change.
+      failure: The runner operator confirms that an untrusted job shares persistent state or connectivity prohibited
+        by the isolation baseline.
+      unknown: GitHub runner registration does not establish operating-system or network isolation.
+      status: gap
+  '3.10':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Pinning an immutable action revision limits unexpected changes behind a moving tag.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/reference/security/secure-use
+      configuration: Full commit reference of a reviewed external action at a named workflow revision. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Reconcile the pin to the reviewed upstream commit and inspect transitive actions.
+      trigger: Review weekly and after a dependency, workflow or release change.
+      failure: The full action commit reference differs from the reviewed revision.
+      unknown: A digest proves identity of a revision, not publisher trust or safety. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-github-3-10-action-revision
+  '3.11':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Required owner review restricts changes to sensitive workflow definitions.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/branches/branch-protection#get-commit-signature-protection
+      configuration: Classic branch protection requires code owner reviews on the named critical branch. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review an earlier pull request for the resolved owners, review and bypass decision.
+      trigger: Review weekly and after a branch, ruleset or repository protection change.
+      failure: The explicit classic branch policy does not require code-owner reviews where the baseline requires
+        that setting.
+      unknown: The file alone cannot prove required review, write access or valid owner resolution. An incomplete
+        or stale capture is UNKNOWN. If only a ruleset supplies the review requirement, evaluate it independently;
+        missing classic evidence yields UNKNOWN for this check.
+      status: pack
+      technique: monitor-github-3-11-require-code-owner-reviews
+  '3.12':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Restricting job authority limits the effect of untrusted text reaching an assistant.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/reference/security/secure-use
+      configuration: Inputs to an AI-assisted job, its tool permissions and the human review boundary. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Manual evidence review.
+      functional: Review an existing redacted approval and the effective tool permissions of the same job.
+      trigger: Review weekly and after a workflow, permissions or runner change.
+      failure: The AI-assisted job can authorize a sensitive action without the required independent review.
+      unknown: GitHub documents workflow trust boundaries. No universal GitHub setting establishes third-party model
+        behavior.
+      status: gap
+  '3.13':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Separating data from executable text limits accidental interpretation of external input.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/concepts/security/script-injections
+      configuration: Workflow revision with untrusted context values separated from executable script text. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Manual evidence review.
+      functional: Review the resolved reusable actions and the actual data boundary for the job.
+      trigger: Review weekly and after a workflow, permissions or runner change.
+      failure: Review finds external context interpolated into executable text outside the approved data boundary.
+      unknown: A field name or simple pattern match cannot establish safety across all interpreters.
+      status: gap
+  '3.14':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: An adoption review limits use of unapproved software in trusted builds.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/reference/security/secure-use
+      configuration: Reviewed action publisher, immutable revision and requested access at adoption. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Manual evidence review.
+      functional: Compare the resolved action revision to the recorded human decision.
+      trigger: Review weekly and after a dependency, workflow or release change.
+      failure: The resolved action revision or its requested privileges differ from the approved adoption record.
+      unknown: Marketplace status and a pinned revision cannot establish the quality of a review.
+      status: gap
+  '3.15':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Narrow trigger conditions limit which events can initiate a sensitive job.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+      configuration: Declared trigger events, branch filters, actor restrictions and approval gates for a reviewed
+        workflow. The responsible organization or repository administrator records the named scope and the revision
+        or review time; retain only redacted metadata. Manual evidence review.
+      functional: Reconcile the triggering event and permissions from an earlier run.
+      trigger: Review weekly and after a workflow, permissions or runner change.
+      failure: A privileged workflow admits an event or ref outside the authorized trigger policy.
+      unknown: One event filter does not describe all reusable or externally dispatched routes.
+      status: gap
+  '3.16':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Separating cache trust scopes limits reuse of unreviewed build inputs.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
+      configuration: Cache key, ref scope, restore prefixes and trust levels of producer and consumer jobs. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Manual evidence review.
+      functional: Review the resolved cache match and originating scope for a prior trusted build.
+      trigger: Review weekly and after a dependency, workflow or release change.
+      failure: An untrusted producer can supply a cache consumed by the reviewed privileged job contrary to policy.
+      unknown: A key prefix alone cannot establish cache contents or trusted origin.
+      status: gap
+  '4.1':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Requiring approval narrows apps that can access organization resources.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/organizations/restricting-access-to-your-organizations-data/about-oauth-app-access-restrictions
+      configuration: Organization policy restricting third-party OAuth app access. The responsible organization or
+        repository administrator records the named scope and the revision or review time; retain only redacted metadata.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review existing approvals and retained access for the app under review.
+      trigger: Review weekly and after an app grant, environment or secret-policy change.
+      failure: The organization permits unrestricted OAuth app access despite its approved restriction.
+      unknown: App restrictions differ from a user's consent or the effective scope of an existing grant. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-4-1-oauth-app-restrictions-enabled
+  '4.2':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Selecting repositories limits the installation's potential reach.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.github.com/en/rest/apps/apps#list-app-installations-for-an-organization
+      configuration: GitHub App installation repository selection mode in the selected organization. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review the selected repository inventory, installation permissions and token scope separately.
+      trigger: Review weekly and after an app grant, environment or secret-policy change.
+      failure: The installation can access all repositories where only selected repositories were approved.
+      unknown: Selection mode alone cannot prove a least-privilege permission grant. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-github-4-2-repository-selection
+  '4.3':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Reviewing each grant limits excessive programmatic authority.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/managing-requests-for-personal-access-tokens-in-your-organization
+      configuration: An approved fine-grained token request's owner, target repositories, lifetime and requested permissions.
+        The responsible organization or repository administrator records the named scope and the revision or review
+        time; retain only redacted metadata. Manual evidence review.
+      functional: Reconcile active access and revocation with a prior request decision.
+      trigger: Review weekly and after an app grant, environment or secret-policy change.
+      failure: An active token's repository access, permissions or expiry exceeds its approval record.
+      unknown: Pending or empty request lists do not establish the permissions of active tokens.
+      status: gap
+  '5.1':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Independent review can restrict release of environment secrets to a job.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/deployments/environments
+      configuration: Prevent-self-review setting for a required-reviewers rule on the selected deployment environment.
+        The responsible organization or repository administrator records the named scope and the revision or review
+        time; retain only redacted metadata. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Check a previous deployment's approval, bypass and access timing.
+      trigger: Review weekly and after an app grant, environment or secret-policy change.
+      failure: The applicable required-reviewers rule permits self-review despite the approved separation of duties.
+      unknown: Missing protection rules or unavailable environment features cannot be read as an explicit value. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-5-1-prevent-self-review
+  '5.2':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Federation with scoped trust limits reliance on long-lived cloud keys.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/reference/security/oidc
+      configuration: Workflow OIDC permissions and the cloud trust policy's expected subject and audience. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Manual evidence review.
+      functional: Review an earlier federated grant and the provider's effective session permissions.
+      trigger: Review weekly and after an app grant, environment or secret-policy change.
+      failure: The cloud role trusts a subject or audience outside the approved workload identity boundary.
+      unknown: A token permission in workflow YAML does not demonstrate the absence of static keys or correct provider
+        trust.
+      status: gap
+  '5.3':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Push protection can limit publication of supported secrets before review.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/code-security/concepts/secret-security/delegated-bypass
+      configuration: Repository push protection state and authorized bypass routes. The responsible organization or
+        repository administrator records the named scope and the revision or review time; retain only redacted metadata.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review an existing redacted bypass decision and whether delegated review was required.
+      trigger: Review weekly and after an app grant, environment or secret-policy change.
+      failure: Repository push protection is explicitly disabled where the approved policy requires it.
+      unknown: Scanner coverage and authorized exceptions prevent a universal prevention claim. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-5-3-secret-scanning-push-protection-status
+  '5.4':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Publishing a reviewed custom pattern extends coverage to organization-specific secret formats.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/code-security/how-tos/secure-your-secrets/customize-leak-detection/manage-custom-patterns
+      configuration: Custom pattern scope, published state and dry-run review. The responsible organization or repository
+        administrator records the named scope and the revision or review time; retain only redacted metadata. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review a prior dry-run summary and subsequent alert disposition without retaining matching text.
+      trigger: Review weekly and after an app grant, environment or secret-policy change.
+      failure: A required custom pattern is still a draft or is outside the approved publication scope.
+      unknown: A draft pattern or dry-run result alone does not establish deployed coverage. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-5-4-pattern-published
+  '5.5':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Explicit secret bindings limit the number of caller secrets a reusable job can receive.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax
+      configuration: For a named reusable workflow call, whether its secrets argument uses inheritance. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Inspect each downstream call and effective environment scope separately.
+      trigger: Review weekly and after an app grant, environment or secret-policy change.
+      failure: The reviewed call inherits secrets where explicit bindings were approved.
+      unknown: One call site cannot establish the transitive secret graph. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-5-5-inherits-secrets
+  '5.6':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: A classification property can scope organization policy when a consuming rule uses it.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/orgs/custom-properties
+      configuration: Complete effective multi-select classification value of one named custom property for the selected
+        repository. The responsible organization or repository administrator records the named scope and the revision
+        or review time; retain only redacted metadata. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Verify the property's effective value and the targeting decision of its consuming ruleset.
+      trigger: Review weekly and after an app grant, environment or secret-policy change.
+      failure: The effective classification set differs from that repository's approved values.
+      unknown: The presence of a property alone does not enforce any rule. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-5-6-classification-aliases
+  '5.7':
+    at:
+    - boundary-5
+    coverage:
+      t5: detects
+    basis: Public monitoring can identify eligible publicly exposed credentials for triage.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/code-security/how-tos/secure-at-scale/configure-enterprise-security/manage-your-coverage/enabling-public-monitoring-for-your-enterprise
+      configuration: Enterprise public monitoring configuration and approved monitored organizations or patterns.
+        The responsible organization or repository administrator records the named scope and the revision or review
+        time; retain only redacted metadata. Manual evidence review.
+      functional: Review a redacted prior detection and its ownership and remediation record.
+      trigger: Review weekly and after an app grant, environment or secret-policy change.
+      failure: An eligible public-monitoring scope required by the enterprise baseline is explicitly excluded.
+      unknown: Eligibility, enterprise enrollment and pattern coverage require explicit confirmation.
+      status: gap
+  '5.8':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Reviewing external collaborators limits unmanaged repository access.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/orgs/outside-collaborators
+      configuration: Complete paginated outside-collaborator roster for the organization represented by local aliases.
+        The responsible organization or repository administrator records the named scope and the revision or review
+        time; retain only redacted metadata. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile repository grants, expiry and previous removal for each reviewed collaborator.
+      trigger: Review weekly and after an app grant, environment or secret-policy change.
+      failure: The complete outside-collaborator roster differs from the independently approved membership.
+      unknown: One page, invitation list or concealed repository scope cannot establish complete membership. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-5-8-collaborator-aliases
+  '6.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Review can identify disallowed dependency changes before merge.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review
+      configuration: Dependency review workflow, comparison base and required check on protected pull requests. The
+        responsible organization or repository administrator records the named scope and the revision or review time;
+        retain only redacted metadata. Manual evidence review.
+      functional: Inspect an earlier comparison and resulting check decision.
+      trigger: Review weekly and after a dependency, workflow or release change.
+      failure: An applicable pull request can merge without the required dependency-review decision.
+      unknown: An installed action or passing job unrelated to the change is insufficient.
+      status: gap
+  '6.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Pinning limits drift between reviewed and resolved dependencies.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/actions/reference/security/secure-use
+      configuration: Lockfile integrity metadata or a full immutable dependency reference for the selected build input.
+        The responsible organization or repository administrator records the named scope and the revision or review
+        time; retain only redacted metadata. Manual evidence review.
+      functional: Reconcile the actual build input and verification result with the approved digest.
+      trigger: Review weekly and after a dependency, workflow or release change.
+      failure: The release resolves a dependency digest other than the one approved for that build input.
+      unknown: A mutable version range or a pin without review cannot establish dependency integrity.
+      status: gap
+  '6.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: An explicit security-update group helps schedule eligible fixes for review.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+      configuration: Reviewed Dependabot group applies-to setting for the named package ecosystem and directory. The
+        responsible organization or repository administrator records the named scope and the revision or review time;
+        retain only redacted metadata. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Inspect a prior grouped security update and its dependency resolution.
+      trigger: Review weekly and after a dependency, workflow or release change.
+      failure: The named group is configured for version updates where security updates were approved.
+      unknown: Version-update groups do not establish grouping for security fixes. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-github-6-3-applies-to
+  '6.4':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Verifiable provenance helps a consumer identify an unexpected package producer.
+    d3fend: []
+    monitoring:
+      source: https://docs.npmjs.com/trusted-publishers/
+      configuration: Package provenance statement, source repository and publishing workflow identity for an eligible
+        registry release. The responsible organization or repository administrator records the named scope and the
+        revision or review time; retain only redacted metadata. Manual evidence review.
+      functional: Review the consumer's prior signature verification and match to the published package digest.
+      trigger: Review weekly and after a dependency, workflow or release change.
+      failure: The registry provenance for the reviewed package digest identifies a producer outside the approved
+        publishing workflow.
+      unknown: A trusted publisher configuration alone cannot establish that a specific release has verifiable provenance.
+      status: gap
+  '6.5':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Central requirements can limit merges without the designated dependency review.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
+      configuration: Organization ruleset requiring the dependency-review workflow on intended repositories. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Manual evidence review.
+      functional: Reconcile repository targeting, bypass permissions and the actual required workflow result.
+      trigger: Review weekly and after a dependency, workflow or release change.
+      failure: A repository inside the approved target set can merge without the required dependency-review workflow.
+      unknown: A named workflow in a ruleset definition cannot establish applicability to all branches.
+      status: gap
+  '6.6':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Coordinated response limits continued trust in affected build outputs.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/code-security/reference/security-incident-response/investigation-tools
+      configuration: Incident case coverage for affected workflow revisions, credentials, releases and retained audit
+        evidence. The responsible organization or repository administrator records the named scope and the revision
+        or review time; retain only redacted metadata. Manual evidence review.
+      functional: Review completed revocations, corrected releases and documented restoration decisions.
+      trigger: Review weekly and after a dependency, workflow or release change.
+      failure: A scoped compromised credential or release remains trusted past the incident owner's recovery deadline.
+      unknown: There is no single GitHub field demonstrating incident containment or recovery.
+      status: gap
+  '6.7':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: A cooldown delays eligible newly released versions entering automated version updates.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+      configuration: Dependabot cooldown default-days for the selected version-update ecosystem and directory. The
+        responsible organization or repository administrator records the named scope and the revision or review time;
+        retain only redacted metadata. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject. The local comparison accepts an explicit 0–3650 day window. Unresolved
+        defaults, unsupported ecosystems and larger values require manual review.
+      functional: Compare a prior eligible update against release time, exceptions and effective rules.
+      trigger: Review weekly and after a dependency, workflow or release change.
+      failure: The explicit default cooldown for the named version-update configuration differs from the approved
+        interval.
+      unknown: Cooldown for version updates does not delay security updates or every dependency installation. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-6-7-default-days
+  '6.8':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: A policy on the actual package path can restrict unapproved dependencies.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/enterprise-cloud%40latest/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/protecting-endpoints-with-package-firewall
+      configuration: Dependency firewall enrollment, supported client coverage and the package policy on the installation
+        path. The responsible organization or repository administrator records the named scope and the revision or
+        review time; retain only redacted metadata. Manual evidence review.
+      functional: Review a recorded decision for the enrolled client and package ecosystem.
+      trigger: Review weekly and after a dependency, workflow or release change.
+      failure: A covered package client can resolve dependencies outside the approved firewall policy.
+      unknown: Availability and client enforcement are separate. A repository dependency graph does not demonstrate
+        either. GitHub endpoint package firewall and an externally operated registry proxy are different products.
+        The cited source does not validate the guide’s third-party proxy configuration.
+      status: gap
+  '7.1':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Feature policy limits which Copilot capabilities the organization permits.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-organization/manage-policies
+      configuration: Copilot organization policy for a named feature under the applicable enterprise policy. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Manual evidence review.
+      functional: Review license assignment, enterprise inheritance and effective client behavior separately.
+      trigger: Review weekly and after an app grant, environment or secret-policy change.
+      failure: A Copilot feature is effectively allowed for a population that policy excludes.
+      unknown: A license or one organization preference cannot establish effective policy across all features.
+      status: gap
+  '7.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: A reviewed custom role limits delegated authority to named duties.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.github.com/en/rest/orgs/custom-roles
+      configuration: Selected custom repository role base and additional permissions. The responsible organization
+        or repository administrator records the named scope and the revision or review time; retain only redacted
+        metadata. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile effective repository assignments, inherited grants and role use.
+      trigger: Review weekly and after organization identity or membership changes.
+      failure: The custom role's base or additional permission set differs from its approved definition.
+      unknown: The role definition by itself cannot establish the population or actual effective access. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-github-7-2-base-role
+  '7.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An applicable workflow requirement limits merging unreviewed changes.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets
+      configuration: Active organization ruleset requiring the selected workflow for the matching repository and branch.
+        The responsible organization or repository administrator records the named scope and the revision or review
+        time; retain only redacted metadata. Manual evidence review.
+      functional: Inspect an earlier ruleset evaluation and required workflow conclusion including bypass.
+      trigger: Review weekly and after a branch, ruleset or repository protection change.
+      failure: The required workflow is absent from active rules for an intended branch.
+      unknown: An evaluate-only rule or unmatched repository is insufficient.
+      status: gap
+  '8.1':
+    at:
+    - boundary-6
+    coverage:
+      t6: detects
+    basis: A reviewed audit stream enables independent detection of organization changes.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/enterprise-cloud@latest/admin/monitoring-activity-in-your-enterprise/reviewing-audit-logs-for-your-enterprise/streaming-the-audit-log-for-your-enterprise
+      configuration: Enterprise audit stream configuration for a named provider and destination. The responsible organization
+        or repository administrator records the named scope and the revision or review time; retain only redacted
+        metadata. Manual evidence review.
+      functional: Reconcile closed-window event delivery with the receiving system and last confirmed ingestion time.
+      trigger: Review weekly and after an audit destination or repository-coverage change.
+      failure: The receiver confirms a required audit interval was missed beyond the approved delivery tolerance.
+      unknown: Stored stream configuration cannot establish current ingestion, continuity or retention.
+      status: gap
+  '8.2':
+    at:
+    - boundary-6
+    coverage:
+      t6: detects
+    basis: Reviewing eligible repositories helps identify unresolved security findings.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/code-security/security-overview/about-security-overview
+      configuration: Security overview visibility, repository filter, alert class and reporting interval. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Manual evidence review.
+      functional: Reconcile dashboard findings to a scoped triage record and explicit exclusions.
+      trigger: Review weekly and after an audit destination or repository-coverage change.
+      failure: A repository within the review scope was excluded from triage or a known finding passed its handling
+        deadline.
+      unknown: Zero visible alerts can reflect viewer scope, product entitlement or filters.
+      status: gap
+  '8.3':
+    at:
+    - boundary-6
+    coverage:
+      t6: limits
+    basis: An applied security configuration can reduce missed feature enablement.
+    d3fend: []
+    monitoring:
+      source: https://docs.github.com/en/rest/code-security/configurations#list-repositories-associated-with-a-code-security-configuration
+      configuration: Security configuration attachment and applied status for a selected repository. The responsible
+        organization or repository administrator records the named scope and the revision or review time; retain only
+        redacted metadata. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review the actual enabled features and recent scan/alert outcomes for that repository.
+      trigger: Review weekly and after an audit destination or repository-coverage change.
+      failure: The recorded repository attachment status differs from the approved stable status.
+      unknown: An organization default for new repositories cannot establish application to an existing one. An incomplete
+        or stale capture is UNKNOWN. Attaching and updating are transitional states and return UNKNOWN.
+      status: pack
+      technique: monitor-github-8-3-status
+guide_gaps:
+- GitHub documents separate bypass modes and actors on a ruleset. No numbered control maintains a standalone inventory
+  of bypass owners and their review dates across inherited rulesets. https://docs.github.com/en/rest/repos/rules#get-a-repository-ruleset

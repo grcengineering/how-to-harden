@@ -6,9 +6,9 @@ slug: "miro"
 tier: "4"
 category: "Productivity"
 description: "Visual collaboration security for board sharing, app governance, classification guardrails, and AI controls"
-version: "0.3.0"
+version: "0.3.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-09-25"
+last_updated: "2026-12-05"
 ---
 
 
@@ -206,7 +206,11 @@ Configure SCIM between your identity provider and Miro so accounts and group mem
 2. Enable provisioning, updates, and **deactivation** — deactivation is the control that matters here
 3. Optionally link IdP groups to Miro user groups for sharing and @mentions
 
-**Automation:** ClickOps only — Miro exposes no write interface for this setting ([SCIM](https://help.miro.com/hc/en-us/articles/37593868431378-SCIM), [Miro REST API reference](https://developers.miro.com/reference), 2026-09-24). SCIM is enabled and its token generated in the console. Miro's SCIM API is the protocol your IdP calls to provision users. It does not switch SCIM on.
+**Configuration:** ClickOps only — Miro exposes no write interface for this setting ([SCIM](https://help.miro.com/hc/en-us/articles/37593868431378-SCIM), [Miro REST API reference](https://developers.miro.com/reference), 2026-09-24). SCIM is enabled and its token generated in the console. Miro's SCIM API is the protocol your IdP calls to provision users. It does not switch SCIM on.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="miro" section="1.4" %}
 
 #### Validation & Testing
 Deactivate a test user in the IdP and confirm the corresponding Miro account loses access. Note Miro's SCIM email-change guardrails: updates are rejected with a 400 error when the current or target domain is claimed by a different organization. Source: [SCIM](https://help.miro.com/hc/en-us/articles/37593868431378-SCIM) (content verified via the vendor's help-center API, 2026-08).
@@ -493,7 +497,11 @@ Use the Miro AI admin controls in the Admin Console to decide which AI capabilit
 **Step 3: Pair with Classification**
 1. Where boards are classified, use the **Block Miro AI usage** guardrail (see 2.3) so classified content is excluded from AI interaction regardless of the capability scope
 
-**Automation:** ClickOps only — Miro exposes no write interface for this setting ([Miro REST API reference](https://developers.miro.com/reference), 2026-09-24). The only AI endpoint, `GET /v2/orgs/{org_id}/ai-interaction-logs` (Enterprise Guard, scope `aiinteractionlogs:read`), reads interaction logs. It configures nothing.
+**Configuration:** ClickOps only — Miro exposes no write interface for this setting ([Miro REST API reference](https://developers.miro.com/reference), 2026-09-24). The only AI endpoint, `GET /v2/orgs/{org_id}/ai-interaction-logs` (Enterprise Guard, scope `aiinteractionlogs:read`), reads interaction logs. It configures nothing.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="miro" section="3.3" %}
 
 #### Validation & Testing
 As a member of a team excluded from a capability, confirm the corresponding AI entry point is unavailable on a board. Sources: [Miro AI admin controls](https://help.miro.com/hc/en-us/articles/32486862599442-Miro-AI-admin-controls), [Miro AI granular admin controls](https://help.miro.com/hc/en-us/articles/27016283682578-Miro-AI-granular-admin-controls) (content verified via the vendor's help-center API, 2026-08).
@@ -625,6 +633,7 @@ Miro's help center returns HTTP 403 to non-browser fetchers. Every `help.miro.co
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.3.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.4, 3.3. | Codex |
 | 2026-09-25 | 0.3.0 | ai-drafted | validate-hth-guide run, fix phase. **No live surface was exercised (0 VERIFIED-LIVE):** the Miro console was behind a sign-in wall, and no credential or tenant was available. Maturity is unchanged. **New Code Packs:** six read-only `api/` audit packs, for 1.2 (team roles and invitation policy), 2.1 (team sharing policy), 2.2 (copy access), 2.3 (data classification), 3.2 (token scope review) and 4.1 (audit-log pull to NDJSON). Each follows the documented Enterprise REST endpoints and fails closed on any non-200, an empty listing or a truncated pull. They were tested offline against schema-shaped fixtures, not against a tenant. **Automation verdicts:** 1.1, 1.3, 1.4, 3.1 and 3.3 now carry an evidenced ClickOps-only line, and the Scope section records the automation surface. **Corrections:** 1.1 SSO path (Single sign-on, toggle **SSO/SAML**, per-plan breadcrumbs), multi-IdP is a private beta, 2FA enforcement paths per plan (Starter, Business, Enterprise) and its magic-link-only coverage, the SSO quote now lists magic link where it said password, and unverified-domain users sign in by magic link or social account (Miro removed password sign-in). 2.1 real path **Company settings → Security → Sharing**, toggle **Boards can be shared publicly** (Enterprise), plus allowed domains, the team-level override and link expiry/passwords. 3.2 heading renamed to ClickOps Implementation, **Your apps** and **Team settings → Apps & Integrations** replace the undocumented "Profile → Apps & integrations", and "personal access tokens", a term Miro does not use, is gone. 4.1 console path cited, **Export to CSV**, and the retention **Settings** tab, and Detection Focus names SCIM token generation (a logged event) in place of personal-token creation. The stale "last 90 days" API quote is replaced: the endpoint now covers the configured retention period, 180 days by default. Appendix A adds 2FA, sharing-policy and REST API rows. **After an independent audit of the run:** 1.2 Step 2 cites Miro's per-plan invitation paths and covers who can invite, guests and the team invite link. 1.4 names **Company settings → Enterprise integrations → SCIM Provisioning** and token rotation. The Scope section records the SIEM surface and why no detection-rule pack ships. The 3.2 pack now fails closed when a scope comparison errors (it had reported OK) and accepts comma-space scope lists, and 1.2's role counts fail closed the same way. | Claude Code (Opus 5.5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: corrected SAML SSO to Business+Enterprise (multi-IdP Enterprise-only), corrected 2.2 to the real Copying Content control (no "Export restrictions" setting exists), corrected 3.1 app governance plan split (no allowlist below Enterprise), corrected plan tiers (no "Team" plan; domain control Enterprise-only); added 1.3 Idle Session Timeout, 1.4 SCIM, 2.3 classification + Intelligent Guardrails, 3.3 Miro AI admin controls; added 90-day audit-API window and Detection Focus content; added expiring-OAuth-token guidance and high-impact scope table; rebuilt Appendix A and removed Trust Center / marketing sources from Appendix B. help.miro.com articles 403 non-browser fetchers and were content-verified via Miro's first-party help-center API. Tier 2: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline exists for Miro (confirmed zero). Tier 3/4: not surveyed in this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

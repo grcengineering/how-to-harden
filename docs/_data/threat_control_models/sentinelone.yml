@@ -1,0 +1,365 @@
+scope: Singularity endpoint console administration, licensed policy and rule scope, and deployment oversight.
+caveats:
+- Platform, license and policy inheritance affect coverage. Public product descriptions substantiate capabilities
+  but often omit current administrative export schemas. No telemetry or endpoints are used.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or assigned policy outside the authorized site
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Interactive authentication and service authority
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Singularity administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Platform eligibility and policy choices
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Protection coverage
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Rule scope and response selection
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Detection and response oversight
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Agent health, notification and release review
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Operational assurance
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Console or integration identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Endpoint policy assignment
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Detection rule or exemption
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Deployment and monitoring inventory
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: An identity has excessive site authority
+    impact: A principal can change configuration outside its intended scope.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Assigned protection differs from the approved policy
+    impact: A site may report coverage for devices or capabilities outside the selected policy.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Exceptions or rule settings reduce visibility
+    impact: Alerts or authorized responses can differ from the security team's expectations.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: Unreported devices or missing notifications look healthy
+    impact: The expected service population can lose oversight.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SentinelOne describes SSO and two-factor authentication for console access.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://www.sentinelone.com/blog/a-seamless-onboarding-experience-plan-pilot-deploy-celebrate/
+      configuration: Review scoped console identity routes, MFA policy and approved fallback exceptions.
+      functional: Compare aggregate administrator authentication results for each available route.
+      trigger: Monthly and at identity changes.
+      failure: An eligible administrator route lacks the approved second factor.
+      unknown: The onboarding article does not establish a tenant-wide export or exception field.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Service-user role and scope govern the documented integration identity.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://raw.githubusercontent.com/Sentinel-One/ai-siem/main/plugins/s1-secops-skills/docs/credentials.md
+      configuration: Compare approved service role and account or site aliases; exclude token values. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review independent service owner, expiry and revocation evidence.
+      trigger: At integration changes and monthly.
+      failure: Assigned role or scope exceeds the authorization register.
+      unknown: An incomplete hierarchy leaves effective permissions unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-sentinelone-1-2-service-user-scope
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Detect and Protect are distinct policy modes selectable for specific confidence levels.
+    d3fend: []
+    monitoring:
+      source: https://www.sentinelone.com/blog/decrypting-sentinelones-detection-an-in-depth-look-at-our-real-time-cwpp-static-ai-engine/
+      configuration: Compare the displayed mode for one approved product, policy and confidence class. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile eligible reporting devices separately. One class does not cover the other confidence class.
+      trigger: On mode changes and weekly.
+      failure: The captured class is in a different mode from the approved policy.
+      unknown: Unknown class, policy inheritance or unsupported platform prevents an effective coverage inference.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-sentinelone-2-1-confidence-mode
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Static AI and behavioral engines have different detection boundaries; the cited example is a CWPP agent.
+    d3fend: []
+    monitoring:
+      source: https://www.sentinelone.com/blog/decrypting-sentinelones-detection-an-in-depth-look-at-our-real-time-cwpp-static-ai-engine/
+      configuration: Review engine entitlement and documented settings for the actual agent family.
+      functional: Review aggregate supported and assessed devices by platform independently.
+      trigger: After license or platform changes and monthly.
+      failure: A required supported engine lacks its approved configuration.
+      unknown: CWPP engine documentation cannot establish identical endpoint settings or a universal enable flag.
+      status: gap
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Rollback is a platform- and package-dependent response capability.
+    d3fend: []
+    monitoring:
+      source: https://www.sentinelone.com/platform-packages/
+      configuration: Record supported OS and purchased package plus the approved rollback policy scope.
+      functional: Require independently retained recovery assurance for the eligible population without reading backups.
+      trigger: After entitlement or platform changes and quarterly.
+      failure: A required eligible population lacks its approved recovery capability.
+      unknown: Entitlement alone cannot show a usable restore point or effective recovery.
+      status: gap
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Singularity Control adds firewall management for supported operating systems.
+    d3fend: []
+    monitoring:
+      source: https://www.sentinelone.com/platform/singularity-control/
+      configuration: Record approved firewall policy, scope and available platform-specific entitlement.
+      functional: Review aggregate assignment and reporting coverage for each eligible platform.
+      trigger: After firewall changes and monthly.
+      failure: Approved target groups have a conflicting or missing firewall policy.
+      unknown: A package description does not verify current per-OS fields or installed enforcement.
+      status: gap
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: SentinelOne documents exclusions that can change protection within a policy.
+    d3fend: []
+    monitoring:
+      source: https://www.sentinelone.com/blog/announcing-2-5-bahamas-release/
+      configuration: Review approved exception scope, owner, purpose and expiry; keep expressions out of the capture.
+      functional: Review aggregate affected assignments and independent exception expiry decisions.
+      trigger: On exception changes and monthly.
+      failure: An active exception exceeds approved scope or lifetime.
+      unknown: A release description does not establish the current exclusion schema.
+      status: gap
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: STAR rules can generate detections within their selected scope.
+    d3fend: []
+    monitoring:
+      source: https://www.sentinelone.com/press/sentinelone-unveils-storyline-active-response-star-to-transform-xdr/
+      configuration: Review rule ownership, authorized groups and the intended alert disposition without retaining
+        query expressions.
+      functional: Review an independently recorded aggregate assessment for the intended population.
+      trigger: After rule changes and monthly.
+      failure: A published rule's scope or disposition differs from approved detection coverage.
+      unknown: Rule existence does not establish evidence of matching activity or detection quality.
+      status: gap
+  '3.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Local Upgrade Authorization is documented for Windows agents; installation defaults depend on deployment
+      history.
+    d3fend: []
+    monitoring:
+      source: https://www.sentinelone.com/blog/protection-against-local-upgrade-technique-described-in-aon-research/
+      configuration: Capture the selected Windows policy setting for local upgrade authorization. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Separately reconcile reporting Windows agents, version eligibility and inherited policy.
+      trigger: At Windows policy changes and weekly.
+      failure: The displayed authorization setting differs from the approved Windows policy.
+      unknown: Another platform or missing policy provenance leaves local upgrade protection unassessed. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-sentinelone-3-3-local-upgrade-authorization
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: STAR supports alerts and optional response actions; authority and selected action need separate review.
+    d3fend: []
+    monitoring:
+      source: https://www.sentinelone.com/press/sentinelone-unveils-storyline-active-response-star-to-transform-xdr/
+      configuration: Review the rule's approved response disposition and the site assignment, excluding rule bodies.
+      functional: Verify previous disposition reviews through aggregate records only; no response is executed.
+      trigger: After response changes and monthly.
+      failure: A rule permits a response outside the approved disposition.
+      unknown: No independently scoped outcome evidence means the rule's operation is unknown.
+      status: gap
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Threat Center provides intelligence context for investigations.
+    d3fend: []
+    monitoring:
+      source: https://www.sentinelone.com/blog/feature-spotlight-gain-intelligence-insight-with-threat-center/
+      configuration: Review approved intelligence sources, edition and the analyst team's review process.
+      functional: Require separately dated evidence of review or feed receipt for each claimed integration.
+      trigger: After source changes and monthly.
+      failure: A required source has no current review or documented exception.
+      unknown: Threat Center access does not establish machine ingestion or a custom-feed contract.
+      status: gap
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Operations Center centralizes triage; configured notifications need their own delivery evidence.
+    d3fend: []
+    monitoring:
+      source: https://www.sentinelone.com/blog/singularity-operations-center-unified-security-operations-for-rapid-triage/
+      configuration: Review approved alert classes and notification ownership without retaining destinations.
+      functional: Compare existing aggregate delivery receipts for known nonempty intervals.
+      trigger: Daily and after routing changes.
+      failure: An independently recorded qualifying class lacks expected receipt.
+      unknown: The public triage description does not establish notification-channel delivery fields.
+      status: gap
+  '5.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: Onboarding distinguishes a deployment pilot from fleet-wide rollout.
+    d3fend: []
+    monitoring:
+      source: https://www.sentinelone.com/blog/a-seamless-onboarding-experience-plan-pilot-deploy-celebrate/
+      configuration: Review the independently approved eligible population and the freshness window for agent status.
+      functional: Reconcile reporting, overdue and unassessed counts against that population.
+      trigger: Daily and after onboarding changes.
+      failure: A complete reconciled inventory shows overdue agents beyond the approved interval.
+      unknown: Missing denominator, agent status or a trustworthy observation time precludes a health verdict.
+      status: gap
+  '5.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: The vendor upgrade role distinguishes deployment parameters from installed agent versions.
+    d3fend: []
+    monitoring:
+      source: https://raw.githubusercontent.com/Sentinel-One/ansible_collection_s1agents/main/roles/s1_agent_upgrade/README.md
+      configuration: Review the approved upgrade cohort, platform and release selection without executing the role.
+      functional: Compare independently reported aggregate versions and unreported devices after the deadline.
+      trigger: At every release and after the approved rollout deadline.
+      failure: An eligible reporting cohort remains on an unapproved version past deadline.
+      unknown: A desired release or completed deployment request does not establish installed coverage.
+      status: gap
+guide_gaps:
+- Device control is a distinct licensed Singularity Control capability without a numbered removable-device policy
+  in this guide. https://www.sentinelone.com/platform/singularity-control/

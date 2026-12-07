@@ -1,0 +1,194 @@
+scope: Document360 project portal administration, v3 credentials, knowledge base visibility and team auditing.
+caveats:
+- Portal and content roles are separate from reader-group access. Credential versions have different scoping capabilities.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal outside approved editorial or reader scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Project role and content scope
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Knowledge base administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Site visibility and reader grants
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Restricted knowledge base content
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Audit configuration
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Project change evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Editorial or service identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Reader request
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Team change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: Excess editorial authority
+    impact: A team account or integration can administer more content than approved.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings: []
+  t2:
+    title: Unintended reader access
+    impact: A public or mixed site can expose content beyond the approved readership.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Unrecorded editorial change
+    impact: A disabled event category can leave a relevant change outside the audit record.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Document360 assigns separate portal and content roles to a team account.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.document360.com/docs/user-overview
+      configuration: Retain aliases for the single assigned portal role and content role of an approved editor in
+        one project. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review group permissions and workspace, language and category scope before concluding effective
+        authoring rights.
+      trigger: After team and role changes and monthly.
+      failure: Either dimension differs from the authorized editorial assignment.
+      unknown: Reader-only evidence, unresolved group membership or unknown category restrictions leaves effective
+        access unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-document360-1-1-editor-roles
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The regional v3 project list establishes which project IDs the selected key can see. Portal and content
+      role settings are documented separately at https://docs.document360.com/docs/api-keys.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://apidocs.document360.com/apidocs/introduction
+      configuration: From an existing successful project-list response, confirm region, key binding and full pagination.
+        Retain only stable aliases for visible projects. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review approved workspace, language and category reach and an existing integration decision; project
+        visibility alone cannot establish allowed operations.
+      trigger: After key issuance or grant changes and weekly.
+      failure: The complete visible project set differs from the separately approved scope.
+      unknown: A legacy token, unknown content restriction or incomplete project list leaves effective scope unresolved.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-document360-1-2-visible-projects
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Site access distinguishes public, private and mixed knowledge bases.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.document360.com/help/docs/site-access
+      configuration: Retain the selected site's access mode without reader identities, article text or attachments.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review independent access-decision evidence for restricted articles and attachments, including mixed-site
+        inheritance.
+      trigger: After visibility or group changes and weekly.
+      failure: The configured mode differs from the project owner's approved visibility.
+      unknown: A mixed site or a reader group without resolved article rules leaves content-level reach unknown. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-document360-2-1-site-visibility
+  '2.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Audit configuration selects which categories of team action are recorded.
+    d3fend: []
+    monitoring:
+      source: https://docs.document360.com/docs/team-auditing
+      configuration: Project the full set of enabled audit categories for one project from Audit configuration. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare an existing retained event to an independently authorized change in that category and review
+        export continuity.
+      trigger: After audit configuration changes and weekly.
+      failure: The selected categories differ from the approved event coverage.
+      unknown: A configured category without a retained event leaves actual logging and retention unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-document360-2-2-audit-categories
+guide_gaps:
+- Signed drive-asset URL validity on enhanced keys has its own setting, separate from key expiry and site visibility.
+  https://docs.document360.com/docs/api-keys

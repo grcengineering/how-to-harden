@@ -6,9 +6,9 @@ slug: "mongodb-atlas"
 tier: "1"
 category: "Data"
 description: "Database-as-a-Service security hardening for MongoDB Atlas network access, authentication, and encryption"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -345,6 +345,10 @@ Require MFA for all users accessing the MongoDB Atlas console.
 
 Reference: [Atlas multi-factor authentication](https://www.mongodb.com/docs/atlas/security-multi-factor-authentication/)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="mongodb-atlas" section="2.2" %}
+
 ---
 
 ### 2.3 Configure X.509 Certificate Authentication
@@ -441,6 +445,10 @@ Configure granular roles for Atlas console access at organization and project le
 
 References: [Atlas user roles](https://www.mongodb.com/docs/atlas/reference/user-roles/)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="mongodb-atlas" section="2.4" %}
+
 ---
 
 ### 2.5 Harden Administration API Access
@@ -489,6 +497,10 @@ Access the Atlas Administration API with service accounts using OAuth 2.0 client
 2. Rotate immediately on any suspected exposure, and whenever a person with access to the secret leaves
 
 Reference: [Configure Atlas Administration API access](https://www.mongodb.com/docs/atlas/configure-api-access/)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="mongodb-atlas" section="2.5" %}
 
 #### Validation & Testing
 1. Confirm no legacy API keys remain in **Access Manager** for production organizations
@@ -662,6 +674,10 @@ Enable Backup Compliance Policy on Dedicated (M10+) clusters to make cloud backu
 3. Confirm the policy applies to the projects and clusters you intended
 
 References: [Backup Compliance Policy](https://www.mongodb.com/docs/atlas/backup/cloud-backup/backup-compliance-policy/)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="mongodb-atlas" section="3.4" %}
 
 ---
 
@@ -846,6 +862,7 @@ References: [Free cluster limitations](https://www.mongodb.com/docs/atlas/refere
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.2, 2.4, 2.5, 3.4. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass. Repaired the cheat-sheet parser contract by adding missing Attack Prevented lines to 1.1, 1.2, 2.1, 3.2, and 3.3. New controls: 1.3 Atlas Resource Policies, 2.5 Administration API hardening, 3.4 Backup Compliance Policy (section 3 retitled Encryption & Data Protection to host it). Corrected 2.2 for SMS deprecation and the current factor list, 2.1 for the MongoDB 8.0 LDAP deprecation plus OIDC Workforce/Workload Identity Federation, and 2.4 with the full org/project role tables and the Project Access Manager escalation path. Added AWS public-IPv4 rotation and M10/M20 connection-rate callouts, expanded 4.1 log push destinations, rewrote Appendix A for the Free/Flex/Dedicated tier model, removed Trust Center and compliance-report-request references, and re-cited CIS as the MongoDB 8 Benchmark v1.0.0 with an Atlas scope note. Tier 3/4 research not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with network, authentication, and encryption controls | Claude Code (Opus 4.5) |

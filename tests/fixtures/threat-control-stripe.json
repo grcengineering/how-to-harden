@@ -1,0 +1,384 @@
+{
+  "monitor-stripe-1-1-sso-login-mode": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Required",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Account SAML settings",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "SSO login": "Required"
+          }
+        ]
+      },
+      "artifact": "Account SAML settings",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "SSO login"
+    ],
+    "fail": "Optional"
+  },
+  "monitor-stripe-1-2-team-factor-requirement": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Account Team settings",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "require two-step authentication": true
+          }
+        ]
+      },
+      "artifact": "Account Team settings",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "require two-step authentication"
+    ],
+    "fail": false
+  },
+  "monitor-stripe-1-4-synced-group-members": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "member-a"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "SCIM synced group / complete direct membership",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "members": [
+              "member-a"
+            ],
+            "group alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "SCIM synced group / complete direct membership",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "members"
+    ],
+    "fail": [
+      "member-b"
+    ]
+  },
+  "monitor-stripe-2-1-direct-team-roles": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "Analyst"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Account team / direct role assignment",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "roles": [
+              "Analyst"
+            ],
+            "member alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Account team / direct role assignment",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "roles"
+    ],
+    "fail": [
+      "Administrator"
+    ]
+  },
+  "monitor-stripe-2-2-super-admin-assignment": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Account team / selected member",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Super Administrator": false,
+            "member alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Account team / selected member",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Super Administrator"
+    ],
+    "fail": true
+  },
+  "monitor-stripe-3-1-integration-key-class": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Restricted",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "API keys / selected service and mode",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "key class": "Restricted",
+            "key alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "API keys / selected service and mode",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "key class"
+    ],
+    "fail": "Secret"
+  },
+  "monitor-stripe-3-2-subscribed-events": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "customer.created"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Webhook endpoint / enabled live-mode endpoint",
+      "parent": "parent-example",
+      "qualifiers": {
+        "livemode": true,
+        "status": "enabled"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "livemode": true,
+            "status": "enabled",
+            "enabled_events": [
+              "customer.created"
+            ],
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Webhook endpoint / enabled live-mode endpoint",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled_events"
+    ],
+    "fail": [
+      "*"
+    ]
+  },
+  "monitor-stripe-3-3-restricted-resource-permission": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Read",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Restricted API key / selected resource",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "permission": "Read",
+            "resource alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Restricted API key / selected resource",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "permission"
+    ],
+    "fail": "Write"
+  },
+  "monitor-stripe-3-4-access-policy-attachment": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "policy-a",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Live-mode API key / assigned access policy",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "policy alias": "policy-a",
+            "key alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Live-mode API key / assigned access policy",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "policy alias"
+    ],
+    "fail": "policy-b"
+  },
+  "monitor-stripe-4-1-key-change-event": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "api_key_created",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Activity log / selected account event",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "type": "api_key_created",
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "Activity log / selected account event",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "event_observed_at": "2026-12-05T11:45:00Z"
+    },
+    "at": [
+      "rows",
+      0,
+      "type"
+    ],
+    "fail": "api_key_deleted"
+  }
+}

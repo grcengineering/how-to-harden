@@ -1,0 +1,614 @@
+{
+  "monitor-databricks-1-2-principal-state": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": false
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Workspace service principal / approved identity",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "active": false
+          }
+        ]
+      },
+      "artifact": "Workspace service principal / approved identity",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "active"
+    ],
+    "fail": true
+  },
+  "monitor-databricks-1-3-access-list-state": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true,
+        "scope_1": "ALLOW"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Workspace IP access list / approved list type",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "list_id": "12345",
+            "list_type": "ALLOW",
+            "enabled": true
+          }
+        ]
+      },
+      "artifact": "Workspace IP access list / approved list type",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-databricks-2-1-catalog-grants": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": [
+          "SELECT"
+        ]
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Unity Catalog grants / named securable and principal",
+      "scope": {
+        "metastore": "metastore-example",
+        "securable": "securable-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "principal": "12345",
+            "privileges": [
+              "SELECT"
+            ]
+          }
+        ]
+      },
+      "artifact": "Unity Catalog grants / named securable and principal",
+      "scope": {
+        "metastore": "metastore-example",
+        "securable": "securable-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "privileges"
+    ],
+    "fail": [
+      "SELECT",
+      "MODIFY"
+    ]
+  },
+  "monitor-databricks-2-2-column-mask": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "cat.policy.redact"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Unity Catalog table columns / approved table",
+      "scope": {
+        "metastore": "metastore-example",
+        "table": "table-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "name": "12345",
+            "mask": {
+              "function_name": "cat.policy.redact"
+            }
+          }
+        ]
+      },
+      "artifact": "Unity Catalog table columns / approved table",
+      "scope": {
+        "metastore": "metastore-example",
+        "table": "table-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "mask",
+      "function_name"
+    ],
+    "fail": "cat.policy.other"
+  },
+  "monitor-databricks-2-3-data-audit-action": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "getTable",
+        "scope_1": "scope-example",
+        "scope_2": "unityCatalog"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "system.access.audit / data event",
+      "scope": {
+        "region": "region-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "event_id": "12345",
+            "workspace_id": "scope-example",
+            "service_name": "unityCatalog",
+            "action_name": "getTable",
+            "event_time": "2026-12-05T11:44:00Z"
+          }
+        ]
+      },
+      "artifact": "system.access.audit / data event",
+      "scope": {
+        "region": "region-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "action_name"
+    ],
+    "fail": "updateTable"
+  },
+  "monitor-databricks-3-1-policy-runtime": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "approved-runtime"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Get compute policy / captured definition JSON",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "policy_id": "12345",
+            "definition": "{\"spark_version\":{\"type\":\"fixed\",\"value\":\"approved-runtime\"}}"
+          }
+        ]
+      },
+      "artifact": "Get compute policy / captured definition JSON",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "definition"
+    ],
+    "fail": "{\"spark_version\":{\"type\":\"fixed\",\"value\":\"other-runtime\"}}"
+  },
+  "monitor-databricks-3-2-workspace-network": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "network-approved"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Account workspace / AWS network association",
+      "scope": {
+        "account": "account-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "workspace_id": 12345,
+            "network_id": "network-approved"
+          }
+        ]
+      },
+      "artifact": "Account workspace / AWS network association",
+      "scope": {
+        "account": "account-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "network_id"
+    ],
+    "fail": "network-other"
+  },
+  "monitor-databricks-3-3-compliance-profile": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Workspace compliance security profile setting",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "compliance_security_profile_workspace": {
+              "is_enabled": true
+            }
+          }
+        ]
+      },
+      "artifact": "Workspace compliance security profile setting",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "compliance_security_profile_workspace",
+      "is_enabled"
+    ],
+    "fail": false
+  },
+  "monitor-databricks-3-4-legacy-dbfs": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Workspace disable legacy DBFS setting",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "disable_legacy_dbfs": {
+              "value": true
+            }
+          }
+        ]
+      },
+      "artifact": "Workspace disable legacy DBFS setting",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "disable_legacy_dbfs",
+      "value"
+    ],
+    "fail": false
+  },
+  "monitor-databricks-3-5-serverless-egress": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "RESTRICTED_ACCESS"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Account network policy / serverless egress",
+      "scope": {
+        "account": "account-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "network_policy_id": "12345",
+            "egress": {
+              "network_access": {
+                "restriction_mode": "RESTRICTED_ACCESS"
+              }
+            }
+          }
+        ]
+      },
+      "artifact": "Account network policy / serverless egress",
+      "scope": {
+        "account": "account-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "egress",
+      "network_access",
+      "restriction_mode"
+    ],
+    "fail": "FULL_ACCESS"
+  },
+  "monitor-databricks-4-1-scope-acl": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "READ"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Secret scope ACL / named scope and principal",
+      "scope": {
+        "workspace": "workspace-example",
+        "secret_scope": "secret_scope-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "principal": "12345",
+            "permission": "READ"
+          }
+        ]
+      },
+      "artifact": "Secret scope ACL / named scope and principal",
+      "scope": {
+        "workspace": "workspace-example",
+        "secret_scope": "secret_scope-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "permission"
+    ],
+    "fail": "MANAGE"
+  },
+  "monitor-databricks-4-2-scope-backend": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "AZURE_KEYVAULT"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Azure workspace / list secret scopes",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "name": "12345",
+            "backend_type": "AZURE_KEYVAULT"
+          }
+        ]
+      },
+      "artifact": "Azure workspace / list secret scopes",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "backend_type"
+    ],
+    "fail": "DATABRICKS"
+  },
+  "monitor-databricks-4-3-managed-services-key": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "key-approved"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "AWS workspace / managed-services key assignment",
+      "scope": {
+        "account": "account-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "workspace_id": 12345,
+            "managed_services_customer_managed_key_id": "key-approved"
+          }
+        ]
+      },
+      "artifact": "AWS workspace / managed-services key assignment",
+      "scope": {
+        "account": "account-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "managed_services_customer_managed_key_id"
+    ],
+    "fail": "key-other"
+  },
+  "monitor-databricks-5-1-security-audit-service": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "unityCatalog",
+        "scope_1": "scope-1"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "system.access.audit / retained security event",
+      "scope": {
+        "region": "region-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "event_id": "12345",
+            "workspace_id": "scope-1",
+            "service_name": "unityCatalog",
+            "event_time": "2026-12-05T11:44:00Z"
+          }
+        ]
+      },
+      "artifact": "system.access.audit / retained security event",
+      "scope": {
+        "region": "region-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "service_name"
+    ],
+    "fail": "jobs"
+  },
+  "monitor-databricks-5-2-assessment-schedule": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "UNPAUSED"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Get job / independently identified SAT job",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "job_id": 12345,
+            "settings": {
+              "schedule": {
+                "pause_status": "UNPAUSED"
+              }
+            }
+          }
+        ]
+      },
+      "artifact": "Get job / independently identified SAT job",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "settings",
+      "schedule",
+      "pause_status"
+    ],
+    "fail": "PAUSED"
+  }
+}

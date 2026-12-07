@@ -1,0 +1,213 @@
+{
+  "monitor-assembled-1-2-privileged-members": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete People management roster assigned the specific privileged role, with people mapped to case aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "privileged_members": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete People management roster assigned the specific privileged role, with people mapped to case aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "privileged_members": [
+          "scopeA"
+        ]
+      },
+      "roster_complete": true
+    },
+    "mismatches": {
+      "privileged_members": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-assembled-1-3-sync-state": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Directory sync panel's status and the last completion time derived from its displayed age at capture for the intended WorkOS-backed directory",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "sync_state": "synced"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Directory sync panel's status and the last completion time derived from its displayed age at capture for the intended WorkOS-backed directory",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "sync_state": "synced"
+      },
+      "last_success_at": "2026-12-06T10:55:00Z",
+      "sync_source": "WorkOS-directory-sync"
+    },
+    "mismatches": {
+      "sync_state": "error"
+    }
+  },
+  "monitor-assembled-3-1-key-inventory": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The full Configure Assembled API key list, with each purpose-specific key entry aliased without its value",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "key_inventory": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The full Configure Assembled API key list, with each purpose-specific key entry aliased without its value",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "key_inventory": [
+          "scopeA"
+        ]
+      },
+      "inventory": "company-api-keys"
+    },
+    "mismatches": {
+      "key_inventory": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-assembled-3-2-connected-integrations": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The company's complete connected third-party integration cards, aliased per connection",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "connected_integrations": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The company's complete connected third-party integration cards, aliased per connection",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "connected_integrations": [
+          "scopeA"
+        ]
+      },
+      "inventory": "third-party-integrations"
+    },
+    "mismatches": {
+      "connected_integrations": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-assembled-3-3-mcp-access": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The reviewed role's Assembled MCP permission normalized to no access, company-wide read or company-wide read/write",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mcp_access": "none"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The reviewed role's Assembled MCP permission normalized to no access, company-wide read or company-wide read/write",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mcp_access": "none"
+      },
+      "surface": "external-client-MCP-server"
+    },
+    "mismatches": {
+      "mcp_access": "read_all"
+    }
+  },
+  "monitor-assembled-5-1-sync-status": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One identified data sync row on its connected integration card, normalized from green or red",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "sync_status": "syncing"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One identified data sync row on its connected integration card, normalized from green or red",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "sync_status": "syncing"
+      },
+      "backfill_complete": true
+    },
+    "mismatches": {
+      "sync_status": "error"
+    }
+  }
+}

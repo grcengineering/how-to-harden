@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "2"
 category: "HR/Finance"
 description: "Travel and expense management platform hardening for SAP Concur including SAML SSO enforcement, sign-in settings, API and integration security, expense policies, and audit controls"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -101,6 +101,10 @@ Configure SAML SSO to centralize authentication for Concur users, then set the *
 
 **Time to Complete:** ~2 hours
 
+#### Code Implementation
+
+{% include pack-code.html vendor="concur" section="1.1" %}
+
 #### Validation & Testing
 - Attempt a native username/password sign-in with a known-good legacy credential; under **SSO Required** it must be rejected
 - Confirm the **SSO Setting** value in **Authentication Admin** reads **SSO Required**, not **SSO Optional**
@@ -187,6 +191,10 @@ Configure the session timeout on the Sign-In Settings page so idle Concur sessio
 2. Open the **Sign-In Settings** page and configure the session timeout
 3. Balance security with usability, and set the shortest interval your approver and finance populations can work with
 
+#### Code Implementation
+
+{% include pack-code.html vendor="concur" section="1.3" %}
+
 #### Validation & Testing
 - Leave an authenticated session idle past the configured interval and confirm re-authentication is required
 - Confirm the value is reviewed alongside the password and lockout settings on the same page ([1.4](#14-set-password-policy-and-lockout-threshold))
@@ -270,6 +278,10 @@ Make an explicit accept-or-disable decision about SAP Concur's QR-code sign-in, 
 1. If your mobile access model depends on IdP conditional access or device compliance, verify those controls still gate the session created via QR sign-in
 2. If they do not, or the verification is inconclusive, disable the setting
 3. Record the decision and its rationale in your baseline so the default is not silently re-adopted
+
+#### Code Implementation
+
+{% include pack-code.html vendor="concur" section="1.5" %}
 
 #### Validation & Testing
 - Attempt a QR-code sign-in from an unmanaged device and confirm the outcome matches your intended policy
@@ -358,6 +370,10 @@ Implement least privilege using Concur's role model.
 2. Separate employee and approver roles
 3. Limit admin access
 
+#### Code Implementation
+
+{% include pack-code.html vendor="concur" section="2.1" %}
+
 ---
 
 ### 2.2 Limit Admin Access
@@ -435,6 +451,10 @@ Control delegate access for expense management.
 2. Review delegate assignments
 3. Regular access reviews
 
+#### Code Implementation
+
+{% include pack-code.html vendor="concur" section="2.3" %}
+
 ---
 
 ### 2.4 Automate Provisioning and Deprovisioning
@@ -470,6 +490,10 @@ Provision and deprovision Concur users automatically from your authoritative ide
 
 **Step 3: Reconcile**
 1. Periodically compare the Concur user list against the authoritative source and investigate every account that exists only in Concur
+
+#### Code Implementation
+
+{% include pack-code.html vendor="concur" section="2.4" %}
 
 #### Validation & Testing
 - Terminate a test identity in the authoritative source and confirm the Concur account is disabled within the expected sync interval
@@ -517,6 +541,10 @@ Configure expense policies for compliance.
 2. Set up notifications
 3. Enable automated checks
 
+#### Code Implementation
+
+{% include pack-code.html vendor="concur" section="3.1" %}
+
 ---
 
 ### 3.2 Configure Approval Workflows
@@ -552,6 +580,10 @@ Configure expense approval workflows.
 2. Configure multi-level approval
 3. Enable audit trail
 
+#### Code Implementation
+
+{% include pack-code.html vendor="concur" section="3.2" %}
+
 ---
 
 ### 3.3 Configure Receipt Requirements
@@ -586,6 +618,10 @@ Require receipts for expense documentation.
 1. Enable receipt imaging
 2. Configure OCR validation
 3. Flag missing receipts
+
+#### Code Implementation
+
+{% include pack-code.html vendor="concur" section="3.3" %}
 
 ---
 
@@ -624,6 +660,10 @@ Enable and monitor audit logs.
 2. Approval actions
 3. Policy violations
 4. Admin changes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="concur" section="4.1" %}
 
 ---
 
@@ -740,6 +780,10 @@ Request only the SAP Concur API scopes each application genuinely needs, using t
 **Step 3: Re-review on Change**
 1. Re-derive required scopes whenever an integration's functionality changes, and remove scopes that are no longer used
 
+#### Code Implementation
+
+{% include pack-code.html vendor="concur" section="5.2" %}
+
 #### Validation & Testing
 - Compare each application's granted scopes against its documented operation list and remove any scope with no corresponding operation
 - Attempt an operation outside the granted scope and confirm rejection
@@ -820,6 +864,7 @@ SAP publishes an identified set of security recommendations for SAP Concur — e
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3, 1.5, 2.1, 2.3, 2.4, 3.1, 3.2, 3.3, 4.1, 5.2. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against help.sap.com and developer.concur.com. Corrected 1.1 to require setting the SSO Setting to **SSO Required** — the prior "enable for all users" step left tenants on SSO Optional, where every native password (TMCs, admins, web services users) stays live. Corrected 1.2: SAP Concur ships native admin-enabled two-factor authentication, so the IdP-only framing was wrong. Corrected 1.3: session timeout lives on the Sign-In Settings page under Authentication Admin, not Company Admin. Added 1.4 (password policy and lockout threshold, with documented ranges and defaults), 1.5 (QR-code sign-in, live 2026-07-30 and on by default), 1.6 (certificate and IdP metadata rotation), 2.4 (provisioning/deprovisioning via SAP Cloud Identity Services), and a new Section 5 (API & Integration Security: credential/grant/token governance and scope minimization) — compliance moved to Section 6. Added the SSO Manager role to 2.2. Mapped SAP's identified security-recommendations baseline and corrected its title to "Protect Your SAP Concur Cloud". Purged SAP Trust Center and concur.com marketing links from Appendix A. Flagged the Joule agent surface inside SAP Concur as unmapped — no Tier 1 admin disable/scope page located this pass. Tier 2 bodies (CIS, DISA STIG, CISA SCuBA) confirmed to publish no SAP Concur baseline; Tier 3/4 research not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, RBAC, and expense policies | Claude Code (Opus 4.5) |

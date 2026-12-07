@@ -1,0 +1,164 @@
+scope: Qodo hosted code review and organization portal settings. Deployment entitlement, repository overrides and
+  source-control branch protections must be reviewed separately.
+caveats:
+- Qodo’s hosted configuration and the separate open-source PR-Agent do not share a configuration contract. Rule approval
+  and remediation each require their own scope.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Unapproved identity or review input
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Configured IdP connection
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Hosted Qodo organization
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Rule approval and remediation policy
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Pull request content and source branch
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization login
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Contributed review rule or finding
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: An unapproved identity retains organization access
+    impact: A cloud account can reach review resources outside its approved assignment.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An unreviewed input changes repository work
+    impact: Repository-sourced instructions can influence automated review and changes beyond the author's intent.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - AML.T0051.001
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The organization binding directs sign-in to the approved provider.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.qodo.ai/account-management/single-sign-on-sso
+      configuration: From the completed Qodo organization SSO connection’s identity-provider binding, using one case-local
+        alias, retain only idp_alias. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review IdP app assignments, MFA decisions and an existing organization sign-in record.
+      trigger: Review at SSO changes and quarterly.
+      failure: The complete observation differs from the approved idp_alias for this subject.
+      unknown: A pending setup or an IdP application without the matching Qodo connection is unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-qodo-1-1-idp-alias
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Requiring approval limits activation of unreviewed review instructions.
+    d3fend: []
+    monitoring:
+      source: https://docs.qodo.ai/configuration/context
+      configuration: From the resolved review-standard choices for non-admin suggestions, repository-imported rules
+        and Rule Miner in the applicable organization/repository scope, retain only auto_user_rules, auto_repo_rules,
+        auto_mined_rules. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Check the prior approval and active revision of each rule used in a retained review.
+      trigger: Review on each portal, repository or remediation-policy change and monthly.
+      failure: The complete observation differs from the approved auto_user_rules, auto_repo_rules, auto_mined_rules
+        for this subject.
+      unknown: A pending queue alone cannot show which rules were already active. An incomplete or stale capture is
+        UNKNOWN.
+      status: pack
+      technique: monitor-qodo-2-1-auto-user-rules-auto-repo-rules-auto-mined-rules
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Disabling the agent narrows the path from a finding to a generated fix.
+    d3fend: []
+    monitoring:
+      source: https://docs.qodo.ai/configuration/remediation
+      configuration: From the resolved Remediation agent toggle in the eligible portal configuration, retain only
+        remediation_enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: For an approved pilot, review Auto fix, Open a fix PR and existing branch protection decisions separately.
+      trigger: Review on each portal, repository or remediation-policy change and monthly.
+      failure: The complete observation differs from the approved remediation_enabled for this subject.
+      unknown: Disabling one preview setting does not establish all integrations lack write access. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-qodo-2-2-remediation-enabled
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Comment mode preserves separation between the author's description and the generated summary.
+    d3fend: []
+    monitoring:
+      source: https://docs.qodo.ai/configuration/configuration-and-command-reference
+      configuration: From the effective qodo_describe_agent.publish_mode for the review scope, retain only publish_mode.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Check retained change metadata for the actual PR publication location.
+      trigger: Review on each portal, repository or remediation-policy change and monthly.
+      failure: The complete observation differs from the approved publish_mode for this subject.
+      unknown: A configuration from another provider, open-source PR-Agent or an overridden level is unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-qodo-2-3-publish-mode
+guide_gaps:
+- Web search grounding can introduce an external context source. The Context tab documents a distinct setting without
+  a numbered guide control. https://docs.qodo.ai/configuration/context

@@ -1,0 +1,433 @@
+{
+  "monitor-slack-1-2-scim-active": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.slack.com/scim/v1/Users/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "active": false,
+        "id": "12345"
+      }
+    },
+    "at": [
+      "active"
+    ],
+    "fail": true
+  },
+  "monitor-slack-1-3-member-admin": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://slack.com/api/users.info?user=12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "user": {
+          "is_admin": false,
+          "id": "12345",
+          "team_id": "org-example"
+        },
+        "ok": true
+      }
+    },
+    "at": [
+      "user",
+      "is_admin"
+    ],
+    "fail": true
+  },
+  "monitor-slack-1-4-desktop-quit": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://slack.com/api/admin.users.session.getSettings",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "ok": true,
+        "session_settings": [
+          {
+            "user_id": "12345",
+            "desktop_app_browser_quit": true
+          }
+        ]
+      }
+    },
+    "at": [
+      "session_settings",
+      0,
+      "desktop_app_browser_quit"
+    ],
+    "fail": false
+  },
+  "monitor-slack-1-5-barrier-subjects": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": [
+        "im",
+        "mpim"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://slack.com/api/admin.barriers.list",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "ok": true,
+        "barriers": [
+          {
+            "id": "12345",
+            "restricted_subjects": [
+              "im",
+              "mpim"
+            ]
+          }
+        ]
+      }
+    },
+    "at": [
+      "barriers",
+      0,
+      "restricted_subjects"
+    ],
+    "fail": [
+      "im"
+    ]
+  },
+  "monitor-slack-3-1-app-restricted": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "app_restricted",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.slack.com/audit/v1/logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "entries": [
+          {
+            "id": "12345",
+            "context": {
+              "location": {
+                "id": "org-example"
+              }
+            },
+            "date_create": 1796471520,
+            "action": "app_restricted"
+          }
+        ]
+      }
+    },
+    "at": [
+      "entries",
+      0,
+      "action"
+    ],
+    "fail": "app_approved"
+  },
+  "monitor-slack-3-2-partner-status": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "CONNECTED",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://slack.com/api/team.externalTeams.list",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "ok": true,
+        "organizations": [
+          {
+            "team_id": "12345",
+            "connection_status": "CONNECTED"
+          }
+        ]
+      }
+    },
+    "at": [
+      "organizations",
+      0,
+      "connection_status"
+    ],
+    "fail": "DISCONNECTED"
+  },
+  "monitor-slack-3-4-manifest-rotation": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://slack.com/api/apps.manifest.export",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "manifest": {
+          "settings": {
+            "token_rotation_enabled": true
+          }
+        },
+        "ok": true
+      },
+      "request_parameters": {
+        "app_id": "12345"
+      }
+    },
+    "at": [
+      "manifest",
+      "settings",
+      "token_rotation_enabled"
+    ],
+    "fail": false
+  },
+  "monitor-slack-4-1-native-dlp-rule-action-applied": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "native_dlp_rule_action_applied",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.slack.com/audit/v1/logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "entries": [
+          {
+            "id": "12345",
+            "context": {
+              "location": {
+                "id": "org-example"
+              }
+            },
+            "date_create": 1796471520,
+            "action": "native_dlp_rule_action_applied"
+          }
+        ]
+      }
+    },
+    "at": [
+      "entries",
+      0,
+      "action"
+    ],
+    "fail": "app_approved"
+  },
+  "monitor-slack-4-2-custom-retention": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": 30,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://slack.com/api/admin.conversations.getCustomRetention",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "ok": true,
+        "is_policy_enabled": true,
+        "duration_days": 30
+      },
+      "request_parameters": {
+        "channel_id": "12345"
+      }
+    },
+    "at": [
+      "duration_days"
+    ],
+    "fail": 90
+  },
+  "monitor-slack-4-3-ekm-access-denied": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "ekm_access_denied",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.slack.com/audit/v1/logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "entries": [
+          {
+            "id": "12345",
+            "context": {
+              "location": {
+                "id": "org-example"
+              }
+            },
+            "date_create": 1796471520,
+            "action": "ekm_access_denied"
+          }
+        ]
+      }
+    },
+    "at": [
+      "entries",
+      0,
+      "action"
+    ],
+    "fail": "app_approved"
+  },
+  "monitor-slack-5-1-app-installed": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "app_installed",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.slack.com/audit/v1/logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "entries": [
+          {
+            "id": "12345",
+            "context": {
+              "location": {
+                "id": "org-example"
+              }
+            },
+            "date_create": 1796471520,
+            "action": "app_installed"
+          }
+        ]
+      }
+    },
+    "at": [
+      "entries",
+      0,
+      "action"
+    ],
+    "fail": "app_approved"
+  },
+  "monitor-slack-1-1-sso-setting-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "pref.sso_setting_changed",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.slack.com/audit/v1/logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "entries": [
+          {
+            "id": "12345",
+            "context": {
+              "location": {
+                "id": "org-example"
+              }
+            },
+            "date_create": 1796471520,
+            "action": "pref.sso_setting_changed"
+          }
+        ]
+      }
+    },
+    "at": [
+      "entries",
+      0,
+      "action"
+    ],
+    "fail": "app_approved"
+  },
+  "monitor-slack-4-4-ai-file-summary-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "pref.slack_ai_allow_file_summaries_changed",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.slack.com/audit/v1/logs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "entries": [
+          {
+            "id": "12345",
+            "context": {
+              "location": {
+                "id": "org-example"
+              }
+            },
+            "date_create": 1796471520,
+            "action": "pref.slack_ai_allow_file_summaries_changed"
+          }
+        ]
+      }
+    },
+    "at": [
+      "entries",
+      0,
+      "action"
+    ],
+    "fail": "app_approved"
+  }
+}

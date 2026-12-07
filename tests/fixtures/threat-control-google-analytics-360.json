@@ -1,0 +1,122 @@
+{
+  "monitor-google-analytics-360-1-1-account-binding": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API account access binding roles",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "roles": [
+          "predefinedRoles/viewer"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API account access binding roles",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "roles": [
+          "predefinedRoles/viewer"
+        ]
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "roles": [
+        "predefinedRoles/admin"
+      ]
+    }
+  },
+  "monitor-google-analytics-360-1-2-retention-settings": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API property DataRetentionSettings",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "eventDataRetention": "TWO_MONTHS",
+        "userDataRetention": "TWO_MONTHS",
+        "resetUserDataOnNewActivity": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API property DataRetentionSettings",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "eventDataRetention": "TWO_MONTHS",
+        "userDataRetention": "TWO_MONTHS",
+        "resetUserDataOnNewActivity": false
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "eventDataRetention": "FOURTEEN_MONTHS",
+      "userDataRetention": "FOURTEEN_MONTHS",
+      "resetUserDataOnNewActivity": true
+    }
+  },
+  "monitor-google-analytics-360-1-3-stream-redaction": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API web stream DataRedactionSettings",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "emailRedactionEnabled": true,
+        "queryParameterRedactionEnabled": true,
+        "queryParameterKeys": [
+          "example_ref"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API web stream DataRedactionSettings",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "emailRedactionEnabled": true,
+        "queryParameterRedactionEnabled": true,
+        "queryParameterKeys": [
+          "example_ref"
+        ]
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "emailRedactionEnabled": false,
+      "queryParameterRedactionEnabled": false,
+      "queryParameterKeys": [
+        "example_other"
+      ]
+    }
+  }
+}

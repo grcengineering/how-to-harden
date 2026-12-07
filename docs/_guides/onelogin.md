@@ -6,9 +6,9 @@ slug: "onelogin"
 tier: "1"
 category: "Identity"
 description: "Identity provider hardening for OneLogin including MFA policies, user security, and SmartFactor Authentication"
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -89,6 +89,10 @@ Configure password policies to enforce strong authentication requirements for On
 
 **Time to Complete:** ~20 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="onelogin" section="1.1" %}
+
 ---
 
 ### 1.2 Configure Session Controls
@@ -124,6 +128,10 @@ Configure session timeout and activity controls to limit exposure from idle sess
 1. Enable **Single session enforcement** if required
 2. Configure re-authentication for sensitive operations
 3. Enable session termination on logout
+
+#### Code Implementation
+
+{% include pack-code.html vendor="onelogin" section="1.2" %}
 
 ---
 
@@ -169,6 +177,10 @@ Configure secure self-service password reset to reduce helpdesk burden while mai
 2. Configure custom security questions
 3. Require unique answers
 
+#### Code Implementation
+
+{% include pack-code.html vendor="onelogin" section="1.3" %}
+
 ---
 
 ### 1.4 Enable Compromised Credential Checking
@@ -203,6 +215,10 @@ Enable OneLogin's compromised credential checks so users cannot set or reset a p
 1. Apply to all user policies, starting with policies covering administrators
 2. Prepare help-desk messaging: users will be refused at set/reset time and need to know why
 3. Confirm the policy is assigned to every user group, not just the default policy
+
+#### Code Implementation
+
+{% include pack-code.html vendor="onelogin" section="1.4" %}
 
 #### Validation & Testing
 1. Attempt to set a well-known breached password on a test account and confirm it is refused
@@ -430,6 +446,10 @@ Choose the user policy's login flow deliberately. OneLogin documents three order
 
 1. Apply **Brute-Force Defense** or **Passwordless** to administrator policies first
 2. Pilot with one group before broad rollout — the changed prompt order is visible to users
+
+#### Code Implementation
+
+{% include pack-code.html vendor="onelogin" section="2.4" %}
 
 #### Validation & Testing
 1. Sign in as a member of the policy and confirm the prompts appear in the expected order
@@ -677,6 +697,10 @@ Configure account lockout and brute force protection.
 2. Configure alerts for repeated failures
 3. Block known malicious IPs
 
+#### Code Implementation
+
+{% include pack-code.html vendor="onelogin" section="4.2" %}
+
 ---
 
 ### 4.3 Configure Device Trust
@@ -711,6 +735,10 @@ Implement device trust policies to verify device security posture.
    - Domain-joined devices
    - Certificate validation
    - Managed devices only
+
+#### Code Implementation
+
+{% include pack-code.html vendor="onelogin" section="4.3" %}
 
 ---
 
@@ -863,6 +891,7 @@ Configure alerts for security-relevant events.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 1.4, 2.4, 4.2, 4.3. | Codex |
 | 2026-08-08 | 0.2.1 | ai-drafted | Add REST API Code Packs: 3.3 (Roles v2 admin inventory + privileged-user resolution), 3.4 (Users v2 last_login_until dormant-account and never-logged-in detection), 5.1 (Events v1 SIEM export with cursor pagination) — endpoints, params, and auth header formats verified against developers.onelogin.com | Claude Code (Fable 5) |
 | 2026-08-08 | 0.2.0 | ai-drafted | Correct 1.1 and 4.2 — the "reset counter after 15 minutes" setting does not exist (real settings are Maximum Invalid Login Attempts and Lock effective period); add compromised credential checking (1.4), remaining user policy hardening (1.5), login flow selection incl. Brute-Force Defense (2.4), and automatic suspension of inactive users (3.4); note the policy-level "Smart MFA" label in 2.2; add reCAPTCHA on account recovery to 1.3; add missing Attack Prevented lines to 2.1 and 2.2; drop compliance marketing references | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |

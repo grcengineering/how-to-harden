@@ -1,0 +1,123 @@
+{
+  "monitor-docuware-1-1-sso-enforcement": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud organization Security tab / Enforce single sign-on authentication for all users",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "enforced": true
+          }
+        ]
+      },
+      "artifact": "Cloud organization Security tab / Enforce single sign-on authentication for all users",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "enforced"
+    ],
+    "fail": false
+  },
+  "monitor-docuware-1-2-cabinet-profile-assignment": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "User management / selected file cabinet profile Use checkbox",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Use": false
+          }
+        ]
+      },
+      "artifact": "User management / selected file cabinet profile Use checkbox",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Use"
+    ],
+    "fail": true
+  },
+  "monitor-docuware-2-1-organization-audit-count": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 1,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Organization audit report CSV / matched configuration-change row count",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example",
+      "window_start": "2026-12-04T12:00:00Z",
+      "window_end": "2026-12-05T10:00:00Z",
+      "filter_ref": "selection-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "matched_rows": 1,
+            "total_rows": 7,
+            "window_start": "2026-12-04T12:00:00Z",
+            "window_end": "2026-12-05T10:00:00Z",
+            "filter_ref": "selection-example"
+          }
+        ]
+      },
+      "artifact": "Organization audit report CSV / matched configuration-change row count",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "matched_rows"
+    ],
+    "fail": 0
+  }
+}

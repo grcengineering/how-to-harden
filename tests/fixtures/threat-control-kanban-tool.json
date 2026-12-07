@@ -1,0 +1,113 @@
+{
+  "monitor-kanban-tool-1-1-privileged-members": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The full People roster holding one approved special privilege in the selected account, with identities aliased",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "privileged_members": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The full People roster holding one approved special privilege in the selected account, with identities aliased",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "privileged_members": [
+          "scopeA"
+        ]
+      },
+      "privilege": "Account owner",
+      "roster_complete": true
+    },
+    "mismatches": {
+      "privileged_members": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-kanban-tool-1-2-two-factor-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One privileged user's My profile two-factor authentication status, with all factor and recovery details discarded",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "two_factor_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One privileged user's My profile two-factor authentication status, with all factor and recovery details discarded",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "two_factor_enabled": true
+      },
+      "surface": "My-profile",
+      "privileged_subject_reconciled": true
+    },
+    "mismatches": {
+      "two_factor_enabled": false
+    }
+  },
+  "monitor-kanban-tool-2-1-identity-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The id from a successful v3 current-user response on the approved account subdomain mapped to one case-local alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "identity_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The id from a successful v3 current-user response on the approved account subdomain mapped to one case-local alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "identity_alias": [
+          "scopeA"
+        ]
+      },
+      "http_status": 200,
+      "account_subdomain_bound": true
+    },
+    "mismatches": {
+      "identity_alias": [
+        "scopeB"
+      ]
+    }
+  }
+}

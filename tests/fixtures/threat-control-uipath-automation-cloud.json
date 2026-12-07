@@ -1,0 +1,119 @@
+{
+  "monitor-uipath-automation-cloud-1-1-saml-provider-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization's configured SAML identity provider alias from the admin's federation settings",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "saml_provider_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization's configured SAML identity provider alias from the admin's federation settings",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "saml_provider_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "saml_provider_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-uipath-automation-cloud-1-2-trusted-ranges": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete approved case-local CIDR aliases in one eligible organization's enabled IP restriction",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "trusted_ranges": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete approved case-local CIDR aliases in one eligible organization's enabled IP restriction",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "trusted_ranges": [
+          "scopeA"
+        ]
+      },
+      "entitled": true,
+      "access_mode": "trusted-IPs-only",
+      "cidr_alias_mapping_complete": true
+    },
+    "mismatches": {
+      "trusted_ranges": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-uipath-automation-cloud-1-3-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete count for one onboarded source and event type in an authorized closed organization-audit window",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 4
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete count for one onboarded source and event type in an authorized closed organization-audit window",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 4
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "audit_experience": "unified",
+      "source_onboarded": true,
+      "terminal_page": true
+    },
+    "mismatches": {
+      "count": 2
+    }
+  }
+}

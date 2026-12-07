@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "1"
 category: "DevOps"
 description: "AI code editor security hardening for code privacy, MCP security, agent sandboxing, API key management, and workspace trust"
-version: "0.7.1"
+version: "0.7.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-12"
+last_updated: "2026-12-06"
 ---
 
 
@@ -140,6 +140,10 @@ Require all developers to authenticate with a Cursor account instead of using th
 
 **Time to Complete:** ~5 minutes per user
 
+#### Code Implementation
+
+{% include pack-code.html vendor="cursor" section="1.1" %}
+
 #### Validation & Testing
 1. Attempt to use Cursor features without authentication
 2. Verify AI features require authenticated account
@@ -266,6 +270,10 @@ Integrate Cursor with your identity provider (IdP) via SAML 2.0 or OIDC for cent
 **Automation:** ClickOps only — SSO is configured through the dashboard wizard and the Admin API documents no SSO route ([SSO](https://cursor.com/docs/account/teams/sso), [Admin API](https://cursor.com/docs/account/teams/admin-api), 2026-09-24).
 
 **Time to Complete:** ~30 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="cursor" section="1.3" %}
 
 #### Validation & Testing
 1. Verify SSO login flow completes without errors
@@ -692,6 +700,10 @@ Review public/shared conversations and canvases independently of Privacy Mode. U
 
 **Automation:** The fetched references establish the configuration path above. A setting-specific REST/GraphQL/provider/CLI/SDK or managed-policy write was not established; no field is inferred from a similarly named product. This is a bounded automation gap, not verified global absence.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="cursor" section="2.5" %}
+
 #### Validation & Testing
 Verify an expired pilot transcript link stops working, then review current canvases/share links separately; the documented policy is for shared transcripts, not every stored object. A signed-in dashboard was unavailable during research. No live tenant was exercised; unobserved enforcement remains unverified.
 
@@ -728,6 +740,10 @@ Keep the Cyber option off unless a narrowly approved Organization Group requires
 [Current first-party configuration](https://cursor.com/docs/account/enterprise/cyber-safeguards), fetched 2026-11-05.
 
 **Automation:** The fetched references establish the configuration path above. A setting-specific REST/GraphQL/provider/CLI/SDK or managed-policy write was not established; no field is inferred from a similarly named product. This is a bounded automation gap, not verified global absence.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="cursor" section="2.6" %}
 
 #### Validation & Testing
 Confirm which users and model requests use Cyber and reconcile them to the approved data-handling exception. Generic Privacy Mode audit evidence cannot close this check. No live tenant was exercised; unobserved enforcement remains unverified.
@@ -1099,6 +1115,10 @@ Apply native per-server network policy as well as the MCP allowlist and tool lis
 
 **Automation:** The fetched references establish the configuration path above. A setting-specific REST/GraphQL/provider/CLI/SDK or managed-policy write was not established; no field is inferred from a similarly named product. This is a bounded automation gap, not verified global absence.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="cursor" section="4.3" %}
+
 #### Validation & Testing
 Use a benign pilot server to verify allowed/denied tool names and destinations. Confirm server type and effective policy, including stdio subprocesses; do not treat a URL match as a universal egress firewall. No live tenant was exercised; unobserved enforcement remains unverified.
 
@@ -1402,6 +1422,8 @@ Require mandatory code review for any changes to AI rules files (`.cursorrules`,
 **Time to Complete:** ~15 minutes
 
 #### Code Implementation
+
+{% include pack-code.html vendor="cursor" section="6.2" %}
 
 The enforcement for this control lives on the Git host, not in Cursor. For GitHub, the GitHub guide's CODEOWNERS pack enforces code-owner review with the `github_branch_protection` Terraform resource and audits that a CODEOWNERS file exists (see [GitHub 3.11](/guides/github/#311-require-codeowners-approval-for-workflow-changes)); it is reused here, not re-validated by this guide:
 
@@ -2130,6 +2152,10 @@ Inject the documented tenant header on managed traffic when policy requires Curs
 
 **Automation:** Native HTTP-header configuration at the organization’s proxy; no Cursor GUI/REST/GraphQL/provider/CLI write controls this policy. Proxy configuration depends on the deployed product and is not invented here. A malformed/blank header is refused; an absent header is permitted by this mechanism.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="cursor" section="11.4" %}
+
 #### Validation & Testing
 Test allowed and disallowed pilot accounts through both desktop/CLI API and website paths. Check the documented tenant_restriction_violation result, including refresh responses that can be HTTP 200 with shouldLogout. Recheck off-network exposure separately. Documentation and offline checks do not establish live tenant enforcement.
 
@@ -2318,6 +2344,7 @@ Plan names and tiers follow [cursor.com/pricing](https://cursor.com/pricing) and
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.7.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3, 2.5, 2.6, 4.3, 6.2, 11.4. | Codex |
 | 2026-11-12 | 0.7.1 | ai-drafted | Reconcile Pluto extension-import research: verify cross-registry publisher/code provenance and remove popularity/branding-based trust heuristics; clarify inventory versus authenticity checks. | OpenAI |
 | 2026-11-11 | 0.7.0 | ai-drafted | Add 2.7 reviewed model/inference-host allowlists, preview API enforcement with explicit apply and read-back, stricter 2.2 audit, group/BYOK and feature limits, and offline safety regressions. Correct client-egress versus server-side hosting distinction. Tier 0+1 only; no live validation | Codex |
 | 2026-11-05 | 0.6.0 | ai-drafted | Source-first current family/product map with explicit admin-plane inheritance; new extension cooldown/signature, request-local tenant restriction, shared transcript retention, Cyber model retention exception, per-MCP egress and skill publication/sync controls; current SpaceXSI display name with stable URL/anchors; five separate new native-plane guides plus refreshed Bot. Tier 0+1 only; no live validation | Codex |

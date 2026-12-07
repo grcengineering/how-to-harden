@@ -1,0 +1,188 @@
+scope: Cisco Secure Access Internet access, private access and administrative reporting.
+caveats:
+- A profile inventory cannot establish the rule selected for an individual request.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Request outside the approved access policy
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Profile and rule binding
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Internet policy decision
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Rule precedence and posture
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Private resource
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Audit report review
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Change accountability
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Internet access request
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Private application request
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Administrative policy change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: Unintended Internet policy selection
+    impact: A request can receive broader Internet access or less inspection than intended.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings: []
+  t2:
+    title: Unapproved private access scope
+    impact: An eligible client may reach a resource beyond its approved assignment.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Unreconciled policy change
+    impact: A policy change may persist beyond the review window without an accountable owner.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Cisco lists security profiles, including the default designation. Rule bindings are reviewed separately.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://developer.cisco.com/docs/cloud-security/list-security-profiles/
+      configuration: Capture the selected profile's isDefault flag from the complete profile inventory. Retain rule
+        references separately. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Correlate an existing policy event to its actual matched rule and profile.
+      trigger: Weekly and after changes to a default profile.
+      failure: Default designation or a reviewed rule binding differs from approval.
+      unknown: An absent profile page or unresolved rule reference prevents an assignment conclusion. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-cisco-secure-access-1-1-default-profile
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: An Internet access profile groups controls applied through Internet access rules.
+    d3fend:
+    - D3-OTF
+    monitoring:
+      source: https://developer.cisco.com/docs/cloud-security/listsecurityprofilesresponse/
+      configuration: Retain one existing Internet access profile response and project fileInspectionSettingGroupId
+        to a single local alias. Keep inspection contents, rule assignment and activation evidence separate. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review already-recorded Internet access verdicts for the intended pilot population and exceptions.
+      trigger: At each staged promotion and weekly until rollout closes.
+      failure: A promoted rule uses an unapproved profile or a recorded verdict contradicts approved treatment.
+      unknown: Missing group reference, unknown profile binding or an unresolved pilot population prevents an effective
+        inspection conclusion. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-cisco-secure-access-1-2-inspection-reference
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Private access decisions depend on matching rules, resource scope and eligible clients.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://www.cisco.com/c/en/us/td/docs/security/secure-access/secure-access-help/CiscoSecureAccessHelp/private-access-rules-intro/troubleshoot_private_access_rules.html
+      configuration: Compare ordered private access rules, assigned resources, identities and posture conditions with
+        the approved scope.
+      functional: Review an existing private application decision with the evaluated identity, client type and matched
+        rule minimized to aliases.
+      trigger: After rule or posture edits and weekly.
+      failure: A higher-priority match admits a resource or population outside approval.
+      unknown: Missing client eligibility or rule-match evidence prevents an effective posture conclusion.
+      status: gap
+  '2.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: The administrative audit report records configuration activity. Traffic reports answer a different question.
+    d3fend: []
+    monitoring:
+      source: https://www.cisco.com/c/en/us/td/docs/security/secure-access/secure-access-help/CiscoSecureAccessHelp/admin-audit-log-intro/admin_audit_log_report.html
+      configuration: Confirm the authorized report, timezone and report interval for this organization. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile an independently known positive count of approved administrative changes with the complete
+        audit report in the same interval.
+      trigger: Daily and after a material policy change.
+      failure: The complete window count differs from the independently reconciled administrative change count.
+      unknown: A silent interval without known changes or an incomplete export gives no assurance about reporting.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-cisco-secure-access-2-2-audit-window-count
+guide_gaps:
+- Residual review gap for private-access rule precedence across client types. Cisco documents troubleshooting per
+  matched rule. https://www.cisco.com/c/en/us/td/docs/security/secure-access/secure-access-help/CiscoSecureAccessHelp/private-access-rules-intro/troubleshoot_private_access_rules.html

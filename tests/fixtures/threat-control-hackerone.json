@@ -1,0 +1,119 @@
+{
+  "monitor-hackerone-1-1-verified-domains": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The set of domains with Verified status in the full organization domain list, mapped to distinct aliases before review",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "verified_domains": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The set of domains with Verified status in the full organization domain list, mapped to distinct aliases before review",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "verified_domains": [
+          "scopeA"
+        ]
+      },
+      "surface": "Verified-Domains",
+      "full_status_list": true
+    },
+    "mismatches": {
+      "verified_domains": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-hackerone-1-2-program-members": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete membership list from an existing successful Program Members response for one authorized program, with member identifiers aliased",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "program_members": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete membership list from an existing successful Program Members response for one authorized program, with member identifiers aliased",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "program_members": [
+          "scopeA"
+        ]
+      },
+      "http_status": 200,
+      "terminal_page": true
+    },
+    "mismatches": {
+      "program_members": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-hackerone-2-2-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The count of independently reconciled changes in one complete filtered organization or program audit interval",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The count of independently reconciled changes in one complete filtered organization or program audit interval",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "log_scope": "program",
+      "selected_event_class_bound": true
+    },
+    "mismatches": {
+      "count": 2
+    }
+  }
+}

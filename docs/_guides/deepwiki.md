@@ -9,9 +9,9 @@ product: "DeepWiki"
 tier: "2"
 category: "AI/ML Platform"
 description: "Security configuration for Cognition DeepWiki: public/private repository boundaries, indexing scope, credential-free public MCP, isolated research clients, and reviewed wiki configuration."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -84,6 +84,10 @@ Use the public DeepWiki service only for information approved for public disclos
 The public/private product split is documented by [Cognition](https://cognition.com/blog/deepwiki-mcp-server); Enterprise grant semantics and navigation are documented in [Git Integrations](https://docs.devin.ai/enterprise/integrations/git-integrations).
 
 **Automation:** The human data-classification decision is not a DeepWiki API setting. Repository authorization is administered and audited through the [Devin common controls](/guides/devin/), not a fabricated DeepWiki SSO or ACL API. [Public MCP documentation](https://docs.devin.ai/work-with-devin/deepwiki-mcp), checked 2026-10-29, documents public research tools only.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="deepwiki" section="1.1" %}
 
 #### Validation & Testing
 - In a non-production test, confirm that an approved user can access the intended private repository and an unapproved user or organization cannot. Use harmless test content; never test by submitting real secrets publicly.
@@ -334,6 +338,7 @@ The public DeepWiki endpoint is `https://mcp.deepwiki.com/mcp`, with three crede
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.1.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-05 | 0.1.1 | ai-drafted | Clarified credential-free public MCP versus authenticated management/session authority, Ask Devin and deprecated SSE; retained five stable controls. Documentation refresh only. | Codex (GPT-6) |
 | 2026-10-30 | 0.1.0 | ai-drafted | Initial five-control guide; public/private boundary, indexing inventory, five API, Terraform, and configuration packs, and offline tests. No live tenant validation. | Codex |
 

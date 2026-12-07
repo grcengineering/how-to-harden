@@ -6,9 +6,9 @@ slug: "crowdin-enterprise"
 tier: "2"
 category: "Productivity"
 description: "Harden Crowdin Enterprise authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -72,6 +72,10 @@ Crowdin Enterprise organization administrator; identify any external supplier en
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="crowdin-enterprise" section="1.1" %}
+
 #### Validation & Testing
 
 Test with an uninvited synthetic identity, verify that the approved invitation flow remains usable, and check existing project roles.
@@ -125,6 +129,10 @@ Organization administrator and an inventory of existing integrations and their m
 [Vendor instructions](https://support.crowdin.com/enterprise/security/)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="crowdin-enterprise" section="2.1" %}
 
 #### Validation & Testing
 
@@ -222,6 +230,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

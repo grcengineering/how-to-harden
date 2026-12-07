@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "2"
 category: "Productivity"
 description: "Secure the organization directory, SAML configuration, workload access to directory records, and audit review."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -70,6 +70,10 @@ Configure a trusted IdP for the assigned organization groups. Require approved M
 3. For native sign-ins, use the applicable Zoho Security Policies workflow. The [documented MFA path](https://help.zoho.com/portal/en/kb/one/admin-guide/security/security-1-0/articles/zohoone-configure-mfa) is specifically Security 1.0; confirm your current rollout before applying it.
 
 **Automation:** No supported policy-write handle for this control was verified. Do not repurpose the directory users API.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="zoho-one" section="1.1" %}
 
 #### Validation & Testing
 
@@ -145,6 +149,10 @@ Correlate security-relevant directory changes with approved actor, time and targ
 
 **Automation:** ClickOps on this scope. A documented organization audit-log API was not verified in this pass.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="zoho-one" section="1.3" %}
+
 #### Validation & Testing
 
 Make an approved change to a synthetic user and verify the expected record appears before counting this as operational evidence.
@@ -169,4 +177,5 @@ These are implementation mappings, not certification claims.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and read-only Code Pack | Jai |

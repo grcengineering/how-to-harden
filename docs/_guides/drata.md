@@ -6,9 +6,9 @@ slug: "drata"
 tier: "2"
 category: "Security"
 description: "Compliance automation platform hardening for Drata including access controls, integration security, and monitoring configuration"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -85,6 +85,10 @@ Enable the Drata SSO connection so every login — including administrators — 
 3. Test an administrator login through the IdP, then confirm the non-SSO email-code path no longer grants access
 
 **Time to Complete:** ~1 hour
+
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="1.1" %}
 
 #### Validation & Testing
 - From a private browser session, attempt a login as an administrator: authentication must redirect to the IdP.
@@ -191,6 +195,10 @@ Assign Drata's function-scoped roles so each user holds only the permissions the
 2. Confirm departures in the IdP have propagated to Drata role removal
 3. Document access decisions and exceptions
 
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="1.3" %}
+
 #### Validation & Testing
 - Export the user list from **Settings** → **Role administration** and reconcile every additive role combination against the documented baseline.
 - Remove a test user from a mapped IdP group and confirm the corresponding Drata role is revoked.
@@ -236,6 +244,10 @@ Follow CIS Control recommendations for admin privilege management.
 2. Set up alerts for sensitive admin actions
 3. Document and analyze admin activities
 
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="1.4" %}
+
 ---
 
 ### 1.5 Govern Drata Support Remote Access
@@ -278,6 +290,10 @@ Grant Drata Support access to your workspace only for the duration of an open ti
 1. After the ticket closes, return to **Settings** → **Organization** → **Account access**
 2. Confirm the setting reads **No access**
 3. Review the Events page ([4.1](#41-review-and-export-the-events-audit-trail)) for actions taken during the window
+
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="1.5" %}
 
 #### Validation & Testing
 - Spot-check **Account access** on a schedule; any state other than **No access** without a matching open ticket is a finding.
@@ -366,6 +382,10 @@ Securely configure cloud provider (AWS, GCP, Azure) integrations.
 2. Address connection issues promptly
 3. Rotate credentials if required
 
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="2.2" %}
+
 ---
 
 ### 2.3 Secure Identity Provider Integration
@@ -404,6 +424,10 @@ Securely configure identity provider integrations for user sync and compliance m
 1. Ensure Drata can read MFA status
 2. Configure alerts for MFA compliance
 3. Review MFA coverage reports
+
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="2.3" %}
 
 ---
 
@@ -446,6 +470,10 @@ Authenticate programmatic access to the Drata API with short-lived, per-resource
 1. Review OAuth applications and any remaining API keys quarterly
 2. Delete applications whose consumer is decommissioned
 3. Migrate remaining long-lived API-key consumers onto scoped applications
+
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="2.4" %}
 
 #### Validation & Testing
 - Attempt an out-of-scope API call with the issued token and confirm it is rejected.
@@ -497,6 +525,10 @@ Restrict the scopes granted to AI clients connecting through Drata's remote MCP 
 1. Connect the MCP client as a user whose Drata role is already least-privileged, since access is the intersection of scope and role
 2. Avoid connecting MCP clients as **Admin** or **Information Security Lead**
 
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="2.5" %}
+
 #### Validation & Testing
 - Review **Settings** → **MCP OAuth Configuration** quarterly; every entry must have a named owner, an expiration date, and a justified scope set.
 - With a read-only configuration, attempt a write through the MCP client and confirm it is refused.
@@ -545,6 +577,10 @@ Properly manage policy templates and maintain version control.
 2. Configure review schedules
 3. Track acknowledgments
 
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="3.1" %}
+
 ---
 
 ### 3.2 Configure Control Monitoring
@@ -583,6 +619,10 @@ Configure continuous control monitoring for real-time compliance visibility.
 1. Assign control owners
 2. Configure exception workflows
 3. Set remediation deadlines
+
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="3.2" %}
 
 ---
 
@@ -674,6 +714,10 @@ Use Drata's top-level Events page as the audit trail for workspace activity, and
 - Account access grants to Drata Support ([1.5](#15-govern-drata-support-remote-access))
 - OAuth application and MCP configuration creation or scope changes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="4.1" %}
+
 #### Validation & Testing
 - Make a benign configuration change and confirm it appears in Events with the expected actor, category, and result.
 - Confirm the API export job has run inside its expected window and that a gap in collection raises an alert.
@@ -717,6 +761,10 @@ Configure alerts for compliance and security events.
 2. Configure escalation paths
 3. Integrate with Slack/Teams
 
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="4.2" %}
+
 ---
 
 ### 4.3 Monitor Compliance Dashboard
@@ -755,6 +803,10 @@ Regularly monitor compliance dashboard for drift and issues.
 1. Use evidence collection
 2. Export audit packages
 3. Review auditor access
+
+#### Code Implementation
+
+{% include pack-code.html vendor="drata" section="4.3" %}
 
 ---
 
@@ -816,6 +868,7 @@ Regularly monitor compliance dashboard for drift and issues.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3, 1.4, 1.5, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 4.1, 4.2, 4.3. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: correct 1.1 (SSO is a WorkOS-brokered Connections-page connection requiring a prior IdP connection; enforcement is implicit), 1.2 (no local MFA toggle — non-SSO login is a passwordless email code, MFA lives at the IdP), 1.3 (New Experience additive role model replacing Owner/Admin/Compliance Manager/Viewer, plus IdP group mapping), and 4.1 (top-level Events page; export via per-event PDF/TXT or read-scoped public API — no native SIEM streaming). Add 1.5 support remote-access governance, 2.4 scoped OAuth applications, 2.5 MCP OAuth scope governance. Purge Trust Center and marketing security page from references. Tier 3/4 research sweep out of scope for this pass (search budget) | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with access controls, integrations, and monitoring | Claude Code (Opus 4.5) |
 

@@ -6,9 +6,9 @@ slug: "braze"
 tier: "2"
 category: "Marketing"
 description: "Customer engagement platform hardening for Braze including SAML SSO, permission sets, and API security"
-version: "0.1.2"
+version: "0.1.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -92,6 +92,10 @@ Configure SAML SSO to centralize authentication for Braze users.
 
 **Time to Complete:** ~1-2 hours
 
+#### Code Implementation
+
+{% include pack-code.html vendor="braze" section="1.1" %}
+
 ---
 
 ### 1.2 Enforce Two-Factor Authentication
@@ -127,6 +131,10 @@ Require 2FA for all Braze users.
 2. Users configure in profile settings
 3. Generate backup codes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="braze" section="1.2" %}
+
 ---
 
 ### 1.3 Configure IP Allowlisting
@@ -161,6 +169,10 @@ Restrict dashboard access to approved IP ranges.
 1. Verify access from allowed IPs
 2. Test blocking from non-allowed IPs
 3. Document allowed ranges
+
+#### Code Implementation
+
+{% include pack-code.html vendor="braze" section="1.3" %}
 
 ---
 
@@ -208,6 +220,10 @@ Implement least privilege using Braze permission sets.
 2. Regular access reviews
 3. Document permission assignments
 
+#### Code Implementation
+
+{% include pack-code.html vendor="braze" section="2.1" %}
+
 ---
 
 ### 2.2 Configure Workspace Access
@@ -243,6 +259,10 @@ Control access to workspaces and app groups.
 2. Limit cross-workspace access
 3. Separate production and test data
 
+#### Code Implementation
+
+{% include pack-code.html vendor="braze" section="2.2" %}
+
 ---
 
 ### 2.3 Limit Admin Access
@@ -277,6 +297,10 @@ Minimize and protect administrator accounts.
 1. Limit admin to 2-3 users
 2. Require 2FA for admins
 3. Monitor admin activity
+
+#### Code Implementation
+
+{% include pack-code.html vendor="braze" section="2.3" %}
 
 ---
 
@@ -320,6 +344,10 @@ Secure API keys and access tokens.
 2. Never commit to repositories
 3. Audit key usage
 
+#### Code Implementation
+
+{% include pack-code.html vendor="braze" section="3.1" %}
+
 ---
 
 ### 3.2 Configure API IP Allowlisting
@@ -354,6 +382,10 @@ Restrict API access to approved IP ranges.
 1. Review API access logs
 2. Alert on unauthorized attempts
 3. Regular access reviews
+
+#### Code Implementation
+
+{% include pack-code.html vendor="braze" section="3.2" %}
 
 ---
 
@@ -392,6 +424,10 @@ Enable and monitor activity logs.
 2. Campaign changes
 3. API key creation
 4. Permission changes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="braze" section="4.1" %}
 
 ---
 
@@ -479,6 +515,7 @@ Configure data retention policies.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.1.3 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 2.1, 2.2, 2.3, 3.1, 3.2, 4.1. | Codex |
 | 2026-08-08 | 0.1.2 | ai-drafted | Currency pass — **scope limited: braze.com refused all connections from this network path, so no Tier 1 doc could be re-verified**. Structural changes only: removed the Trust & Security marketing link from Appendix A (hardening-source standard), added a source-verification note to the Overview. No control content was changed, because no control claim could be confirmed or refuted this pass. Tier 2 survey found no CIS Benchmark, DISA STIG, or CISA SCuBA baseline for Braze; Tier 3/4 research not surveyed this pass | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, permissions, and API security | Claude Code (Opus 4.5) |

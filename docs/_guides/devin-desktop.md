@@ -9,9 +9,9 @@ product: "Devin Desktop"
 tier: "2"
 category: "AI/ML Platform"
 description: "Harden Devin Desktop (formerly Windsurf): distinguish Cascade and Devin Local, enforce editor policies, restrict extensions and integrations, protect source context, and verify managed-device settings."
-version: "0.2.1"
+version: "0.2.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-12"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -93,6 +93,10 @@ Teams or Enterprise administrator; a test member using Cascade.
 
 **Automation:** ClickOps only for this team setting — no documented write interface was identified in the [complete Desktop admin controls reference](https://docs.devin.ai/desktop/controls) and [admin API inventory](https://docs.devin.ai/desktop/guide-for-admins) (2026-10-29). Do not substitute an internal dashboard endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="devin-desktop" section="1.1" %}
+
 #### Validation & Testing
 
 1. Ask Cascade to run a harmless command in a test workspace; it must wait for approval. Cancel it.
@@ -139,6 +143,10 @@ Teams or Enterprise; inspect the actual workspace roots, including multi-root wo
 **Source:** [Official configuration documentation](https://docs.devin.ai/desktop/controls) (checked 2026-10-29).
 
 **Automation:** ClickOps only for this team setting — no documented write interface was identified in the [complete Desktop admin controls reference](https://docs.devin.ai/desktop/controls) and [admin API inventory](https://docs.devin.ai/desktop/guide-for-admins) (2026-10-29). Do not substitute an internal dashboard endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="devin-desktop" section="1.2" %}
 
 #### Validation & Testing
 
@@ -394,6 +402,10 @@ Teams/Enterprise administrator; approved server inventory and least-privilege cr
 
 **Automation:** ClickOps only for this team setting — no documented write interface was identified in the [complete Desktop admin controls reference](https://docs.devin.ai/desktop/controls) and [admin API inventory](https://docs.devin.ai/desktop/guide-for-admins) (2026-10-29). Do not substitute an internal dashboard endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="devin-desktop" section="3.1" %}
+
 #### Validation & Testing
 
 1. On a test account, verify a non-allowlisted server and a changed command/argument configuration are blocked.
@@ -440,6 +452,10 @@ Teams/Enterprise administrator; review any existing preview deployments separate
 **Source:** [Official configuration documentation](https://docs.devin.ai/desktop/cascade/app-deploys) (checked 2026-10-29).
 
 **Automation:** ClickOps only for this team setting — no documented write interface was identified in the [complete Desktop admin controls reference](https://docs.devin.ai/desktop/controls) and [admin API inventory](https://docs.devin.ai/desktop/guide-for-admins) (2026-10-29). Do not substitute an internal dashboard endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="devin-desktop" section="3.2" %}
 
 #### Validation & Testing
 
@@ -881,6 +897,7 @@ The pack emitters do not install policy. JSONC examples are reviewed templates: 
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 3.1, 3.2. | Codex |
 | 2026-11-12 | 0.2.1 | ai-drafted | Reconcile Pluto importer research with extension allowlist/gallery controls; require destination-registry publisher and package approval without assuming historical import behavior remains current. | OpenAI |
 | 2026-11-05 | 0.2.0 | ai-drafted | Added source-conditional Windsurf Plugin identity/MCP coverage, separate native state path and applicability limits; linked Federal and current source ledger. Offline only. | Codex (GPT-6) |
 | 2026-10-30 | 0.1.0 | ai-drafted | Initial Desktop guide; agent-specific boundaries, managed policy packs, offline verification, and explicit plan/validation limits | Codex |

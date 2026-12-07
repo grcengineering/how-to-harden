@@ -6,9 +6,9 @@ slug: "hackerone"
 tier: "1"
 category: "Security"
 description: "Harden the HackerOne customer organization and its bug bounty or vulnerability disclosure program administration."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -64,6 +64,10 @@ Organization administrator, domain verification, IdP administrator and documente
 1. Review Verified Domains under Organization Settings > Authentication.
 2. In Authentication > SAML (SSO), add or review the provider for the intended verified domain.
 3. Validate a pilot login and group assignment before migrating users; track signing certificate expiry and test replacement before removing the old certificate.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="hackerone" section="1.1" %}
 
 #### Validation & Testing
 
@@ -197,6 +201,10 @@ Authorized organization/program auditors and approved evidence handling.
 2. Review approved intervals for group, invitation and integration changes.
 3. Record only necessary event identifiers, timestamps and owning teams in restricted evidence storage.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="hackerone" section="2.2" %}
+
 #### Validation & Testing
 
 Correlate a known approved membership change with a corresponding available audit record.
@@ -230,6 +238,7 @@ The pack uses the documented program member endpoint, excludes system users, ret
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

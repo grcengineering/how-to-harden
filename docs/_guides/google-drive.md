@@ -9,9 +9,9 @@ product: "Google Drive"
 tier: "1"
 category: "Productivity"
 description: "Security hardening for Google Drive — external sharing restrictions, trust rules, general access defaults, shared drive lockdown, DLP for Drive, Drive SDK and Drive for desktop controls, ransomware detection, and Drive log monitoring."
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -216,6 +216,10 @@ The five documented options, from most restrictive to least:
 
 **Time to Complete:** ~15 minutes plus up to 24 hours propagation
 
+#### Code Implementation
+
+{% include pack-code.html vendor="google-drive" section="1.2" %}
+
 #### Validation & Testing
 1. After propagation, create a new Doc as a standard user and open its sharing dialog — general access should read as restricted to the owner
 2. From a second internal account, search for the new file by exact title and confirm it is not discoverable
@@ -283,6 +287,10 @@ Replace the single organization-wide external-sharing switch with trust rules: n
 
 **Time to Complete:** ~2 hours for an initial rule set
 
+#### Code Implementation
+
+{% include pack-code.html vendor="google-drive" section="1.3" %}
+
 #### Validation & Testing
 1. From an account inside each governed population, attempt a share to an approved external domain and confirm the expected allow/warn behavior
 2. Attempt a share to an unapproved external domain and confirm the block
@@ -341,6 +349,10 @@ Set Access Checker to **Recipients only**, so that when a user attaches or links
 
 **Time to Complete:** ~10 minutes
 
+#### Code Implementation
+
+{% include pack-code.html vendor="google-drive" section="1.4" %}
+
 #### Validation & Testing
 1. As a standard user, attach a Drive file to a Gmail message addressed to someone without access and confirm the only offered remedy is granting that recipient access
 2. Repeat as a user in each organizational unit, including any unit that overrides the setting
@@ -397,6 +409,10 @@ Turn off visitor sharing so Drive items cannot be shared with people who have no
 2. Confirm **Warn when files owned by users or shared drives in your organization are shared outside of your organization** remains checked so the remaining external shares are still surfaced to the sharer
 
 **Time to Complete:** ~15 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="google-drive" section="1.5" %}
 
 #### Validation & Testing
 1. As a standard user, attempt to share a file with an email address that has no Google Account and confirm the option is unavailable
@@ -461,6 +477,10 @@ Decide deliberately whether users may enable offline access for Docs, Sheets, an
 > Offline access is supported in Google Chrome and Microsoft Edge only; there is no offline surface to govern in other browsers.
 
 **Time to Complete:** ~20 minutes
+
+#### Code Implementation
+
+{% include pack-code.html vendor="google-drive" section="1.6" %}
 
 #### Validation & Testing
 1. As a standard user in a restricted organizational unit, confirm the offline toggle is unavailable in Drive settings
@@ -536,6 +556,10 @@ Configure the five **Shared drive creation** checkboxes so that shared drives in
 3. Confirm no drive relies on a manager override that no longer exists
 
 **Time to Complete:** ~45 minutes including the existing-drive review
+
+#### Code Implementation
+
+{% include pack-code.html vendor="google-drive" section="2.1" %}
 
 #### Validation & Testing
 1. Create a test shared drive and confirm its per-drive settings panel no longer offers manager overrides
@@ -617,6 +641,10 @@ Create Data Protection rules scoped to Drive that inspect file content and metad
 
 **Time to Complete:** ~2 hours per data class, including tuning
 
+#### Code Implementation
+
+{% include pack-code.html vendor="google-drive" section="3.1" %}
+
 #### Validation & Testing
 1. Upload a test file containing a synthetic pattern matching a predefined detector and attempt an external share — confirm the block
 2. As a viewer on a matching file, confirm download, print, and copy are unavailable
@@ -686,6 +714,10 @@ Uncheck **Allow users to access Google Drive with the Drive SDK API** so third-p
 
 **Time to Complete:** ~2 hours including the integration inventory
 
+#### Code Implementation
+
+{% include pack-code.html vendor="google-drive" section="4.1" %}
+
 #### Validation & Testing
 1. As a standard user, attempt to authorize a non-admin-installed third-party app requesting Drive scopes and confirm it fails
 2. Confirm each admin-installed Marketplace app still functions
@@ -746,6 +778,10 @@ Either disable Google Drive for desktop entirely, or allow it only on authorized
 2. Establish an ongoing process to add and remove devices as the estate changes — a stale list either blocks legitimate work or authorizes retired hardware
 
 **Time to Complete:** ~1 hour plus device-list population
+
+#### Code Implementation
+
+{% include pack-code.html vendor="google-drive" section="4.2" %}
 
 #### Validation & Testing
 1. Install Drive for desktop on an unauthorized device with valid credentials and confirm sync is refused
@@ -810,6 +846,10 @@ Confirm the default-on ransomware detection setting stays enabled: Drive automat
 2. Confirm the notification path — affected users receive an email alert and an in-Drive notification, and administrators see alerts in the Admin console
 
 **Time to Complete:** ~20 minutes to verify; ~1 hour to build the alert and document the restore
+
+#### Code Implementation
+
+{% include pack-code.html vendor="google-drive" section="5.1" %}
 
 #### Validation & Testing
 1. Confirm the setting is enabled in every organizational unit
@@ -883,6 +923,10 @@ Build saved investigations over Drive log events for the exfiltration-relevant e
 > **Documented coverage gap.** Google states that not all activities in Drive are logged. Named exclusions include: print events for files in Google native formats (Docs, Sheets, Slides, Drawings, Forms); downloads via Google Takeout, offline browser caches, Google Photos, and Gmail attachments; and item-content-access events when files are viewed in Drive for web, mobile, or desktop apps. Treat Drive log events as a strong but incomplete sensor and compensate with DLP ([3.1](#31-build-dlp-for-drive-rules-with-content-aware-blocking)) and endpoint telemetry.
 
 **Time to Complete:** ~2 hours
+
+#### Code Implementation
+
+{% include pack-code.html vendor="google-drive" section="6.1" %}
 
 #### Validation & Testing
 1. Perform a controlled bulk download as a test user and confirm the events appear in the investigation tool
@@ -998,6 +1042,7 @@ The [SCuBA Drive and Docs baseline](https://github.com/cisagov/ScubaGoggles/blob
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 1.3, 1.4, 1.5, 1.6, 2.1, 3.1, 4.1, 4.2, 5.1, 6.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | First substantive currency pass: expanded from 1 control to 12 across six sections (sharing and access control, shared drives, DLP, third-party and client access, ransomware, monitoring). Corrected control 1.1's non-existent "Link sharing default" step to the real **General access default** setting and extended it with the inbound-sharing, warning, external-highlight, and Forms toggles; added trust rules, general access default, access checker, visitor sharing, offline access, shared drive lockdown, DLP for Drive, Drive SDK, Drive for desktop, ransomware detection, and Drive log events. Added the full CISA SCuBA `GWS.DRIVEDOCS` baseline mapping (16 of 17 policies) and removed the unverifiable "CIS Google Workspace 3.1" citation. | Claude Code (Opus 4.8) † |
 | 2026-05-29 | 0.1.0 | ai-drafted | Initial Google Drive product guide — split from the Google Workspace guide (control 1.1 external sharing restrictions; DLP-for-Drive cross-references the platform DLP engine). Part of the multi-product platform restructure. | Jai (PAI) |
 

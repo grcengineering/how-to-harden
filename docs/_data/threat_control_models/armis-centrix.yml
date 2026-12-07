@@ -1,0 +1,159 @@
+scope: Armis Centrix API identity, integration inventory and policy-management scopes.
+caveats:
+- Collector health and policy visibility are separate signals. An action listed on a policy does not establish that
+  it was approved or executed.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal or integration outside the approved Centrix boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Authorized scopes and integration collection
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Integration visibility
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Enablement and action review
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Detection and change governance
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Centrix API identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Policy definition
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: A principal or collection integration reaches beyond delegated scope
+    impact: An inventory can expose unrelated assets or silently lose coverage.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A policy diverges from its approved purpose
+    impact: Expected visibility or oversight of disruptive actions can be lost.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Armis requires authorized access tokens with permissions specific to the API operation. https://dev.armis.com/docs/integration-management
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://dev.armis.com/docs/authentication
+      configuration: Compare granted permission names for one integration identity to its approved duty, without any
+        credential. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review separately the licensed API, organization visibility and independent revocation evidence.
+      trigger: On credential or integration changes and monthly.
+      failure: The grant set differs from approved permissions.
+      unknown: Unknown identity type, grants or tenant boundary prevent comparison. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-armis-centrix-1-1-identity-scopes
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: detects
+    basis: Integration state and health have different meanings. IDLE can be normal between scheduled runs.
+    d3fend: []
+    monitoring:
+      source: https://dev.armis.com/docs/integration-management
+      configuration: Compare ACTIVE or PAUSED configuration for one integration, keeping collector identity in the
+        case only. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review separate aggregate successful collection intervals and the approved eligible population.
+      trigger: On changes and after the expected collection interval.
+      failure: The captured operational state differs from the authorized integration state.
+      unknown: A healthy status alone cannot establish source completeness or ingestion freshness. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-armis-centrix-1-2-integration-state
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: Policy inventory exposes is_enabled for each visible policy.
+    d3fend: []
+    monitoring:
+      source: https://dev.armis.com/docs/policy-management
+      configuration: Capture is_enabled for the required policy within its owning tenant. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review previous scoped evaluations and independently known eligible coverage.
+      trigger: After policy edits and weekly.
+      failure: The recorded enablement differs from approval.
+      unknown: Missing permission, partial pagination or an unknown policy identity leaves coverage unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-armis-centrix-2-1-policy-enabled
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A policy definition includes action types with different operational consequences.
+    d3fend: []
+    monitoring:
+      source: https://dev.armis.com/docs/policy-management
+      configuration: Compare the complete set of action-type aliases to the owner-approved action register. Omit parameters
+        and destinations. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: A separate dated authorization record is needed for any disruptive disposition.
+      trigger: Before policy promotion and after action changes.
+      failure: The policy includes an action not on its approved list.
+      unknown: An action list alone cannot establish a two-person approval gate. An incomplete or stale capture is
+        UNKNOWN.
+      status: pack
+      technique: monitor-armis-centrix-2-2-policy-action-types
+guide_gaps:
+- Integration collector or broker assignment is a separate boundary. No numbered control specifically governs changes
+  to that assignment. https://dev.armis.com/docs/integration-management

@@ -6,9 +6,9 @@ slug: "bamboohr"
 tier: "5"
 category: "HR/Finance"
 description: "HR platform security for OAuth integrations, API keys, access levels, webhooks, and sensitive field protection"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -111,6 +111,10 @@ Define granular access levels and field-level permissions so each role (Admin, H
 2. Create custom access levels
 3. Configure field-level visibility
 
+#### Code Implementation
+
+{% include pack-code.html vendor="bamboohr" section="1.2" %}
+
 ---
 
 ## 2. API Security
@@ -156,6 +160,10 @@ Build and re-platform BambooHR integrations on OAuth 2.0 with explicitly request
 2. Create separate keys per integration and document key purpose and owner
 3. Rotate keys on a fixed schedule and immediately on staff departure or suspected exposure
 
+#### Code Implementation
+
+{% include pack-code.html vendor="bamboohr" section="2.1" %}
+
 #### Validation & Testing
 - For each active key, confirm the owning user's access level in **Settings → Access Levels** and verify it excludes fields the integration does not need (SSN, compensation, bank details)
 - Confirm no integration authenticates via `POST /api/v1/login` or `oidcLogin`
@@ -191,6 +199,10 @@ Review, approve, and periodically audit third-party apps and marketplace integra
 1. Require admin approval for new apps
 2. Review OAuth scopes
 3. Audit app access quarterly
+
+#### Code Implementation
+
+{% include pack-code.html vendor="bamboohr" section="2.2" %}
 
 ---
 
@@ -269,6 +281,10 @@ Create Permissioned Webhooks under a monitored, non-personal service account and
 1. Alert on delivery gaps and on unexpected null/missing fields in received payloads
 2. Re-verify the payload field set after any access-level change
 
+#### Code Implementation
+
+{% include pack-code.html vendor="bamboohr" section="2.4" %}
+
 #### Validation & Testing
 - Compare a current payload's field set against the documented expected schema after every access-level change to the owning account
 - Confirm the owning account appears in offboarding runbooks with an explicit "do not deactivate without cutover" note
@@ -306,6 +322,10 @@ Identify the most sensitive employee fields (SSN, compensation, and bank account
 1. Configure SSN masking
 2. Limit bank account visibility
 3. Audit sensitive data access
+
+#### Code Implementation
+
+{% include pack-code.html vendor="bamboohr" section="3.1" %}
 
 ---
 
@@ -413,6 +433,7 @@ Edition names and availability below reflect the last verification against the p
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.1, 2.2, 2.4, 3.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against documentation.bamboohr.com: rewrote 2.1 to lead with OAuth 2.0 (primary since Mar 2025) and demote API keys to a legacy, owner-scoped fallback, with callouts for the `POST /api/v1/login` (May 2025) and `oidcLogin` (Apr 2025) deprecations and the Mar 2025 admin-only restriction on `/v1/meta/users/`; added 2.3 (webhook signature verification) and 2.4 (Permissioned Webhook ownership); added console-path verifiability note (help.bamboohr.com is an identical-shell SPA); replaced Trust Center and marketing security-page references with fetch-verified developer documentation and an honest compliance note; filled the empty Detection Focus heading in 4.1. Also noted for operators: the API base URL was restructured to `{companyDomain}.bamboohr.com/api/` in Jul 2025, which matters for egress allowlisting. Tier 2 bodies (CIS, DISA STIG, CISA SCuBA) confirmed to publish no BambooHR baseline; Tier 3/4 research not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial BambooHR hardening guide | Claude Code (Opus 4.5) |

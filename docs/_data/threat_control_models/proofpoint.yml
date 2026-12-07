@@ -1,0 +1,247 @@
+scope: Proofpoint on Demand administrative access, email policy and licensed Threat Insight reporting.
+caveats:
+- On Demand, Essentials and Threat Insight have different administration surfaces. Essentials sources describe only that
+  edition. The public TAP reports do not establish a shared admin audit schema, native MFA policy or entitlement for
+  another product.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or sender outside intended authority
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Federation and administrative delegation
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Email protection administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Email protection and VIP policy
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Covered recipients
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Audit capture and reconciliation
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Change history
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Portal identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Mail classification
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Administrative change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: A principal retains unapproved authority
+    impact: Mail protection settings can change outside approved duties.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A protected group receives weaker filtering
+    impact: An exception or omission changes the handling of mail for sensitive roles.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A management change escapes review
+    impact: The organization cannot attribute an unexpected policy change.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The Entra integration documents SAML for the Proofpoint on Demand application.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/proofpoint-ondemand-tutorial
+      configuration: Identity owner reviews application assignment, SAML binding and exception register for the specific
+        deployment.
+      functional: Correlate a retained app sign-in and provider-side session decision without user identifiers.
+      trigger: Monthly and after identity, credential or assignment changes.
+      failure: An unapproved identity received an administrative session.
+      unknown: Microsoft documents its integration; proof of exclusive federation or other Proofpoint editions is unavailable.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: An IdP factor rule can protect the federated route covered by the published integration.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/proofpoint-ondemand-tutorial
+      configuration: Identity owner checks the app factor requirement plus local or recovery exceptions.
+      functional: Match an existing administrator sign-in to its IdP factor decision and policy version.
+      trigger: Monthly and after identity, credential or assignment changes.
+      failure: A covered session lacks a required factor or approved exception.
+      unknown: The SAML integration alone does not establish a Proofpoint-native MFA setting.
+      status: gap
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Essentials documents distinct user profiles and organization administration.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://www.proofpoint.com/sites/default/files/essentials-getting_started_guide_us2-cm.pdf
+      configuration: Product owner reconciles actual deployed edition, assigned admin permissions and approved job duties.
+      functional: Review an existing administrative decision against the assigned role at that time.
+      trigger: Monthly and after identity, credential or assignment changes.
+      failure: A role grants privileges beyond approved responsibilities.
+      unknown: Essentials profiles cannot be assumed to match enterprise console roles.
+      status: gap
+  '2.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Separating administrators from ordinary users limits the population with management authority.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://www.proofpoint.com/sites/default/files/essentials-getting_started_guide_us2-cm.pdf
+      configuration: Product owner reconciles admin holders and role expiry with the approved roster for the deployed
+        edition.
+      functional: Review a prior departure against its later removal record.
+      trigger: Monthly and after identity, credential or assignment changes.
+      failure: An unapproved or departed administrator retains access.
+      unknown: A current profile snapshot alone omits historical and inherited grants.
+      status: gap
+  '2.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Threat Insight APIs use service credentials distinct from interactive sign-in.
+    d3fend: []
+    monitoring:
+      source: https://help.proofpoint.com/Threat_Insight_Dashboard/API_Documentation/Threat_API
+      configuration: Integration owner reconciles credential aliases, service owner, secret custody and rotation date
+        without retaining values.
+      functional: Match a past retirement approval to its secret-manager disposition and workload handover.
+      trigger: Monthly and after identity, credential or assignment changes.
+      failure: A service credential remains assigned beyond its approved retirement date.
+      unknown: Public API documentation supplies no verified complete credential inventory or revocation readback here.
+      status: gap
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Essentials documents mail-flow scanning and filter order, which affect which policy acts.
+    d3fend: []
+    monitoring:
+      source: https://help.proofpoint.com/Essentials/Support/Support_Knowledge_Base/Email_Security/KB_Mail_Flow_Scanning_and_Filters_Order_of_Processing
+      configuration: Gateway owner records product edition, ordered policy and exceptions for the selected recipient
+        class.
+      functional: Compare an existing aggregate filtering outcome with the effective rule for that class.
+      trigger: Weekly and after policy or protected roster changes.
+      failure: A matched exception produces a weaker disposition than approved.
+      unknown: An Essentials processing order cannot establish another edition's precedence.
+      status: gap
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Threat Insight reports include a VIP classification for selected users in report scope.
+    d3fend: []
+    monitoring:
+      source: https://help.proofpoint.com/Threat_Insight_Dashboard/API_Documentation/Reports_API
+      configuration: 'Security owner reconciles one approved VIP alias to a matching report row and separately checks
+        actual protection policy. Offline input: Threat Insight Reports API / users[].vip for a known scoped report row.
+        The Threat Insight report owner verifies the subject and reporting interval before removing identifiers. Only
+        a report with that user in scope can be evaluated.'
+      functional: Review historical aggregate VIP-targeting and disposition under the approved policy.
+      trigger: Weekly and after policy or protected roster changes.
+      failure: The known report row marks an approved VIP as ordinary or the active policy excludes that class.
+      unknown: An absent report row may reflect a quiet interval. A VIP flag gives no enforcement assurance. The reviewer
+        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-proofpoint-3-2-report-vip-flag
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: The TAP SIEM API documents threat telemetry. Administrative change auditing requires its own source.
+    d3fend: []
+    monitoring:
+      source: https://help.proofpoint.com/Threat_Insight_Dashboard/API_Documentation/SIEM_API
+      configuration: Audit owner identifies the licensed administrative audit source, covered console and receiver separately
+        from TAP events.
+      functional: Match a known prior configuration change to a retained admin event and receiver receipt.
+      trigger: Daily and after receiver or administrator changes.
+      failure: A known administrative change has no receipt after the agreed deadline.
+      unknown: No edition-matched public admin audit schema was verified; message threat telemetry cannot substitute.
+      status: gap
+guide_gaps:
+- Proofpoint Essentials documents an Emergency Inbox for continuity. No numbered continuity control exists and its licensing
+  cannot be inferred for Enterprise. https://www.proofpoint.com/sites/default/files/ppe_emergency_inbox_customer-a4-cm.pdf

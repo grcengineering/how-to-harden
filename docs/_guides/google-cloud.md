@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "3"
 category: "IT Operations"
 description: "Harden the Google Cloud organization hierarchy, workload credentials and central evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -153,6 +153,10 @@ Route relevant evidence from covered projects to a destination managed by the lo
 
 **Automation:** No sink or Data Access setting is modified.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="google-cloud" section="2.1" %}
+
 #### Validation & Testing
 
 Trace an approved child-project test operation to the destination, including source and caller, and verify a sample workload data access event when required.
@@ -174,5 +178,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Protect organization audit and log routing | AU-9, AU-12 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-05):** Link offline monitoring checks for 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

@@ -6,9 +6,9 @@ slug: "mixpanel"
 tier: "2"
 category: "Data"
 description: "Product analytics platform hardening for Mixpanel including SAML SSO, project access controls, and data governance"
-version: "0.1.2"
+version: "0.1.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -92,6 +92,10 @@ Configure SAML SSO to centralize authentication for Mixpanel users.
 
 **Time to Complete:** ~1-2 hours
 
+#### Code Implementation
+
+{% include pack-code.html vendor="mixpanel" section="1.1" %}
+
 ---
 
 ### 1.2 Enforce Two-Factor Authentication
@@ -125,6 +129,10 @@ Require 2FA for all Mixpanel users.
 **Step 2: Configure via IdP**
 1. Enable MFA in identity provider
 2. Use phishing-resistant methods for admins
+
+#### Code Implementation
+
+{% include pack-code.html vendor="mixpanel" section="1.2" %}
 
 ---
 
@@ -197,6 +205,10 @@ Implement least privilege using Mixpanel roles.
 2. Assign projects to teams
 3. Regular access reviews
 
+#### Code Implementation
+
+{% include pack-code.html vendor="mixpanel" section="2.1" %}
+
 ---
 
 ### 2.2 Configure Project Access
@@ -234,6 +246,10 @@ Control access to specific projects.
 1. Separate production and test data
 2. Restrict sensitive project access
 3. Audit project membership
+
+#### Code Implementation
+
+{% include pack-code.html vendor="mixpanel" section="2.2" %}
 
 ---
 
@@ -307,6 +323,10 @@ Secure Mixpanel service accounts and API tokens.
 2. Apply least privilege
 3. Rotate credentials regularly
 
+#### Code Implementation
+
+{% include pack-code.html vendor="mixpanel" section="3.1" %}
+
 ---
 
 ### 3.2 Configure Data Governance
@@ -341,6 +361,10 @@ Implement data governance controls.
 1. Enable PII classification
 2. Configure data masking
 3. Support deletion requests (GDPR/CCPA)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="mixpanel" section="3.2" %}
 
 ---
 
@@ -379,6 +403,10 @@ Enable and monitor activity logs.
 2. Permission changes
 3. Project modifications
 4. Data exports
+
+#### Code Implementation
+
+{% include pack-code.html vendor="mixpanel" section="4.1" %}
 
 ---
 
@@ -428,6 +456,7 @@ Enable and monitor activity logs.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.1.3 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.1, 2.2, 3.1, 3.2, 4.1. | Codex |
 | 2026-08-08 | 0.1.2 | ai-drafted | Currency pass: removed vendor security-marketing page from all reference positions; annotated 1.1 plan gating as unverified. Mixpanel documentation hosts (docs.mixpanel.com, developer.mixpanel.com) were unreachable to automated tooling this pass, so no Tier 1 claim could be re-verified — no control content was changed on that basis. Tier 3/4 research not surveyed. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, access controls, and data governance | Claude Code (Opus 4.5) |

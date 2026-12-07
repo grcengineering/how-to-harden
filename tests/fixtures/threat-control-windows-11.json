@@ -1,0 +1,500 @@
+{
+  "monitor-windows-11-1-2-credential-guard-running": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Credential Guard running status from one eligible device's virtualization-based security report",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "credential_guard_running": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Credential Guard running status from one eligible device's virtualization-based security report",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "credential_guard_running": true
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "credential_guard_running": false
+    }
+  },
+  "monitor-windows-11-2-1-secure-boot-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One successful Confirm-SecureBootUEFI boolean result from the selected device",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "secure_boot_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One successful Confirm-SecureBootUEFI boolean result from the selected device",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "secure_boot_enabled": true
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "secure_boot_enabled": false
+    }
+  },
+  "monitor-windows-11-2-2-memory-integrity-running": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The running HVCI service indication in a supported device's Device Guard runtime report",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "memory_integrity_running": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The running HVCI service indication in a supported device's Device Guard runtime report",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "memory_integrity_running": true
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "memory_integrity_running": false
+    }
+  },
+  "monitor-windows-11-2-3-smart-app-control": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One eligible consumer device's Smart App Control state from Windows Security",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "smart_app_control": "on"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One eligible consumer device's Smart App Control state from Windows Security",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "smart_app_control": "on"
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "smart_app_control": "evaluation"
+    }
+  },
+  "monitor-windows-11-3-1-tamper-protection-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Defender Antivirus tamper-protection status on the selected eligible endpoint",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "tamper_protection_enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Defender Antivirus tamper-protection status on the selected eligible endpoint",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "tamper_protection_enabled": true
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "tamper_protection_enabled": false
+    }
+  },
+  "monitor-windows-11-3-2-rule-action": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective configured action for one specifically identified supported ASR rule",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "rule_action": "block"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective configured action for one specifically identified supported ASR rule",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "rule_action": "block"
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "rule_action": "audit"
+    }
+  },
+  "monitor-windows-11-3-3-folder-protection-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected device's documented Controlled Folder Access mode",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "folder_protection_mode": "enabled"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected device's documented Controlled Folder Access mode",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "folder_protection_mode": "enabled"
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "folder_protection_mode": "audit"
+    }
+  },
+  "monitor-windows-11-4-1-volume-protection": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The BitLocker protection status of the operating system volume from an existing authorized status report",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "volume_protection": "on"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The BitLocker protection status of the operating system volume from an existing authorized status report",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "volume_protection": "on"
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "volume_protection": "off"
+    }
+  },
+  "monitor-windows-11-5-1-diagnostic-level": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective supported diagnostic data level of one identified edition and build",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "diagnostic_level": "off"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective supported diagnostic data level of one identified edition and build",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "diagnostic_level": "off"
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "diagnostic_level": "required"
+    }
+  },
+  "monitor-windows-11-5-3-activity-feed-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective EnableActivityFeed policy for one supported Windows device",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "activity_feed_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective EnableActivityFeed policy for one supported Windows device",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "activity_feed_enabled": false
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "activity_feed_enabled": true
+    }
+  },
+  "monitor-windows-11-5-4-snapshot-saving-allowed": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective Recall snapshot-saving policy on one supported Copilot+ device",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "snapshot_saving_allowed": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective Recall snapshot-saving policy on one supported Copilot+ device",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "snapshot_saving_allowed": false
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "snapshot_saving_allowed": true
+    }
+  },
+  "monitor-windows-11-6-1-firewall-enabled-inbound-default": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The active effective Windows Firewall profile's enablement and default inbound action",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "firewall_enabled": true,
+        "inbound_default": "block"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The active effective Windows Firewall profile's enablement and default inbound action",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "firewall_enabled": true,
+        "inbound_default": "block"
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "firewall_enabled": false,
+      "inbound_default": "allow"
+    }
+  },
+  "monitor-windows-11-6-2-smb-signing-required": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective signing requirement on the scoped SMB client",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "smb_signing_required": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective signing requirement on the scoped SMB client",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "smb_signing_required": true
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "smb_signing_required": false
+    }
+  },
+  "monitor-windows-11-6-3-delivery-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The supported Delivery Optimization download mode for the selected device and build",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "delivery_mode": 0
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The supported Delivery Optimization download mode for the selected device and build",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "delivery_mode": 0
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "delivery_mode": 1
+    }
+  },
+  "monitor-windows-11-7-1-audit-success": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective success auditing state for the Process Creation subcategory",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "audit_success": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective success auditing state for the Process Creation subcategory",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "audit_success": true
+      },
+      "build_and_edition_verified": true,
+      "applicable_hardware_and_scope": true
+    },
+    "mismatches": {
+      "audit_success": false
+    }
+  }
+}

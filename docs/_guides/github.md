@@ -6,9 +6,9 @@ slug: "github"
 tier: "1"
 category: "DevOps"
 description: "Comprehensive source control and CI/CD security hardening for GitHub organizations, Actions, supply chain protection, and Enterprise Cloud/Server"
-version: "0.8.1"
+version: "0.8.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 
@@ -205,7 +205,7 @@ Set default organization member permissions to minimal access. Members should on
 
 {% include pack-code.html vendor="github" section="1.2" %}
 {% include pack-code.html vendor="github" section="1.3" %}
-{% include pack-code.html vendor="github" section="1.4" %}
+{% include pack-code.html vendor="github" native_section="1.4" %}
 **Deletion and transfer automation:** Use ClickOps for the organization blanket setting. The API and GitHub CLI packs read the documented organization policy; they do not update creation, base permissions, or deletion settings. An omitted field or denied read is unknown, not a pass. Review inherited and targeted policies separately. The Sigma rule detects deletion events; it does not verify prevention. [Organization API](https://docs.github.com/en/rest/orgs/orgs#get-an-organization)
 
 {% include pack-code.html vendor="github" section="1.6" %}
@@ -337,6 +337,8 @@ Implement least privilege for organization and enterprise administrators. Limit 
 
 #### Code Implementation
 
+{% include pack-code.html vendor="github" section="1.4" monitoring_only=true %}
+
 {% include pack-code.html vendor="github" section="1.8" %}
 
 #### Validation & Testing
@@ -407,7 +409,9 @@ Restrict enterprise access to approved IP addresses using IP allow lists. This l
 
 #### Code Implementation
 
-{% include pack-code.html vendor="github" section="1.7" %}
+{% include pack-code.html vendor="github" section="1.5" monitoring_only=true %}
+
+{% include pack-code.html vendor="github" native_section="1.7" %}
 
 #### Validation & Testing
 1. Access GitHub from an allowed IP (should succeed)
@@ -480,6 +484,8 @@ Enforce fine-grained personal access token policies at the organization and ente
 **Time to Complete:** ~10 minutes
 
 #### Code Implementation
+
+{% include pack-code.html vendor="github" section="1.7" monitoring_only=true %}
 
 {% include pack-code.html vendor="github" section="1.12" %}
 
@@ -630,14 +636,14 @@ Rulesets are now the primary mechanism for branch protection, replacing legacy b
 
 #### Code Implementation
 
-{% include pack-code.html vendor="github" section="3.10" %}
-{% include pack-code.html vendor="github" section="3.1" %}
-{% include pack-code.html vendor="github" section="3.6" %}
+{% include pack-code.html vendor="github" native_section="3.10" %}
+{% include pack-code.html vendor="github" native_section="3.1" %}
+{% include pack-code.html vendor="github" native_section="3.6" %}
 {% include pack-code.html vendor="github" section="3.7" %}
 
 **Related repository hygiene settings** (disable unused wikis, delete merged branches):
 
-{% include pack-code.html vendor="github" section="5.1" %}
+{% include pack-code.html vendor="github" native_section="5.1" %}
 {% include pack-code.html vendor="github" section="5.2" %}
 
 #### Validation & Testing
@@ -724,8 +730,8 @@ Enable GitHub's native security features to detect vulnerabilities, secrets, and
 
 {% include pack-code.html vendor="github" section="2.1" %}
 {% include pack-code.html vendor="github" section="2.2" %}
-{% include pack-code.html vendor="github" section="2.3" %}
-{% include pack-code.html vendor="github" section="2.4" %}
+{% include pack-code.html vendor="github" native_section="2.3" %}
+{% include pack-code.html vendor="github" native_section="2.4" %}
 {% include pack-code.html vendor="github" section="3.5" %}
 
 #### Secret Scanning Push Protection
@@ -743,7 +749,7 @@ For organizations requiring deeper code analysis, configure CodeQL with custom q
 
 #### Monitoring Alerts
 
-{% include pack-code.html vendor="github" section="2.7" %}
+{% include pack-code.html vendor="github" native_section="2.7" %}
 
 #### Compliance Mappings
 - **SOC 2:** CC7.2 (System monitoring)
@@ -800,7 +806,9 @@ Configure organization-wide repository rulesets to enforce consistent branch pro
 
 #### Code Implementation
 
-{% include pack-code.html vendor="github" section="2.5" %}
+{% include pack-code.html vendor="github" section="2.3" monitoring_only=true %}
+
+{% include pack-code.html vendor="github" native_section="2.5" %}
 
 #### Validation & Testing
 1. Verify ruleset is active and applies to target branches
@@ -879,13 +887,15 @@ Gitsign eliminates key management entirely by using Sigstore's Fulcio CA to issu
 
 **Developer Setup (local git config):**
 
-{% include pack-code.html vendor="github" section="2.8" %}
+{% include pack-code.html vendor="github" section="2.4" monitoring_only=true %}
+
+{% include pack-code.html vendor="github" native_section="2.8" %}
 
 {% include pack-code.html vendor="github" section="3.7" %}
 
 **Web commit sign-off (organization setting):**
 
-{% include pack-code.html vendor="github" section="1.5" %}
+{% include pack-code.html vendor="github" native_section="1.5" %}
 
 #### Validation & Testing
 1. Create an unsigned commit and attempt to push (should fail if required)
@@ -952,6 +962,8 @@ Configure push rules within repository rulesets to restrict file types, file siz
 **Time to Complete:** ~10 minutes
 
 #### Code Implementation
+
+{% include pack-code.html vendor="github" section="2.5" monitoring_only=true %}
 
 {% include pack-code.html vendor="github" section="2.9" %}
 
@@ -1082,6 +1094,8 @@ Per repository instead: **Repository Settings** -> **General** -> "Releases" -> 
 
 #### Code Implementation
 
+{% include pack-code.html vendor="github" section="2.7" monitoring_only=true %}
+
 {% include pack-code.html vendor="github" section="2.12" %}
 
 #### Validation & Testing
@@ -1134,6 +1148,8 @@ Enable private vulnerability reporting on your public repositories so security r
 **Time to Complete:** ~10 minutes
 
 #### Code Implementation
+
+{% include pack-code.html vendor="github" section="2.8" monitoring_only=true %}
 
 {% include pack-code.html vendor="github" section="2.11" %}
 
@@ -1196,14 +1212,16 @@ Prevent use of arbitrary third-party Actions by restricting to GitHub-verified c
    - Under **Allow or block specified actions and reusable workflows**, add specific allow-listed actions (see allowed list in Code Pack below)
 4. Click **"Save"**
 
+{% include pack-code.html vendor="github" section="3.1" monitoring_only=true %}
+
 {% include pack-code.html vendor="github" section="3.12" %}
 
 **Time to Complete:** ~5 minutes
 
 #### Code Implementation
 
-{% include pack-code.html vendor="github" section="3.2" %}
-{% include pack-code.html vendor="github" section="3.3" %}
+{% include pack-code.html vendor="github" native_section="3.2" %}
+{% include pack-code.html vendor="github" native_section="3.3" %}
 
 #### Best Practices for Action Selection
 
@@ -1235,7 +1253,7 @@ Prevent use of arbitrary third-party Actions by restricting to GitHub-verified c
 
 **Automated SHA updates with Dependabot:**
 
-{% include pack-code.html vendor="github" section="3.11" %}
+{% include pack-code.html vendor="github" native_section="3.11" %}
 
 #### Monitoring & Maintenance
 
@@ -1310,6 +1328,8 @@ In each workflow file, explicitly declare required permissions. See the workflow
 
 #### Code Implementation
 
+{% include pack-code.html vendor="github" section="3.2" monitoring_only=true %}
+
 {% include pack-code.html vendor="github" section="3.31" %}
 
 #### Legacy write-all Audit
@@ -1364,6 +1384,8 @@ Require manual approval before running workflows triggered by first-time contrib
 3. Click **Save**
 
 #### Code Implementation
+
+{% include pack-code.html vendor="github" section="3.3" monitoring_only=true %}
 
 {% include pack-code.html vendor="github" section="3.16" %}
 
@@ -1424,6 +1446,8 @@ Secure self-hosted runners to prevent compromise of build environment. Self-host
 Source: [GitHub Changelog, 2026-06-12](https://github.blog/changelog/2026-06-12-github-actions-minimum-version-enforcement-timeline-for-self-hosted-runners).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="github" section="3.4" monitoring_only=true %}
 
 {% include pack-code.html vendor="github" section="3.9" %}
 
@@ -1560,6 +1584,8 @@ Customize GitHub Actions OIDC subject claims to include repository, environment,
 **Time to Complete:** ~20 minutes + cloud provider policy updates
 
 #### Code Implementation
+
+{% include pack-code.html vendor="github" section="3.6" monitoring_only=true %}
 
 {% include pack-code.html vendor="github" section="3.21" %}
 
@@ -1899,6 +1925,8 @@ Detect and prevent attacks where an adversary force-pushes Git tags in an action
 
 #### Code Implementation
 
+{% include pack-code.html vendor="github" section="3.10" monitoring_only=true %}
+
 {% include pack-code.html vendor="github" section="3.24" %}
 
 #### Validation & Testing
@@ -1967,9 +1995,11 @@ Enforce CODEOWNERS-based review for `.github/workflows/`, `.github/actions/`, an
 
 #### Code Implementation
 
+{% include pack-code.html vendor="github" section="3.11" monitoring_only=true %}
+
 {% include pack-code.html vendor="github" section="3.30" %}
 
-{% include pack-code.html vendor="github" section="3.6" %}
+{% include pack-code.html vendor="github" native_section="3.6" %}
 
 #### Validation & Testing
 1. CODEOWNERS file exists with rules covering `.github/workflows/` and `.github/actions/`
@@ -2205,7 +2235,7 @@ Before adopting any new Action, evaluate:
 
 #### Code Implementation
 
-{% include pack-code.html vendor="github" section="3.4" %}
+{% include pack-code.html vendor="github" native_section="3.4" %}
 {% include pack-code.html vendor="github" section="3.12" %}
 
 #### Validation & Testing
@@ -2421,6 +2451,8 @@ Review all OAuth apps and GitHub Apps with access to your organization. Revoke u
 
 **Automation:** ClickOps only for the OAuth app approval list in organizations without SAML SSO — GitHub exposes no REST endpoint listing the OAuth apps an organization has approved; with SAML SSO (GitHub Enterprise Cloud) the credential-authorizations endpoint lists authorized OAuth credentials, which the packs below read (https://docs.github.com/en/enterprise-cloud@latest/rest/orgs/orgs, 2026-09-24).
 
+{% include pack-code.html vendor="github" section="4.1" monitoring_only=true %}
+
 {% include pack-code.html vendor="github" section="4.4" %}
 
 {% include pack-code.html vendor="github" section="4.6" %}
@@ -2488,6 +2520,8 @@ Audit all installed GitHub Apps in the organization, review their granted permis
 **Time to Complete:** ~20 minutes
 
 #### Code Implementation
+
+{% include pack-code.html vendor="github" section="4.2" monitoring_only=true %}
 
 {% include pack-code.html vendor="github" section="4.7" %}
 
@@ -2618,7 +2652,9 @@ Store sensitive credentials in GitHub Actions secrets (not hardcoded in code). U
 
 #### Code Implementation
 
-{% include pack-code.html vendor="github" section="5.5" %}
+{% include pack-code.html vendor="github" section="5.1" monitoring_only=true %}
+
+{% include pack-code.html vendor="github" native_section="5.5" %}
 
 #### Best Practices
 
@@ -2716,7 +2752,7 @@ Use GitHub Actions OIDC provider to get short-lived cloud credentials instead of
 
 #### Code Implementation
 
-{% include pack-code.html vendor="github" section="5.6" %}
+{% include pack-code.html vendor="github" native_section="5.6" %}
 
 #### Compliance Mappings
 - **SLSA:** Build L3 (Short-lived credentials)
@@ -2768,6 +2804,8 @@ Enable push protection to block commits containing secrets before they reach the
 
 #### Code Implementation
 
+{% include pack-code.html vendor="github" section="5.3" monitoring_only=true %}
+
 {% include pack-code.html vendor="github" section="5.10" %}
 
 **Note:** No Terraform provider support exists for delegated bypass configuration at this time.
@@ -2818,6 +2856,8 @@ Define organization-level custom secret scanning patterns to detect internal API
 **Time to Complete:** ~15 minutes per pattern
 
 #### Code Implementation
+
+{% include pack-code.html vendor="github" section="5.4" monitoring_only=true %}
 
 {% include pack-code.html vendor="github" section="5.11" %}
 
@@ -2875,6 +2915,8 @@ Prohibit the use of `secrets: inherit` when calling reusable workflows. Instead,
 
 The pack below shows the anti-patterns to eliminate and the explicit-passing pattern to adopt:
 
+{% include pack-code.html vendor="github" section="5.5" monitoring_only=true %}
+
 {% include pack-code.html vendor="github" section="5.20" validated_types="config" mark_status="ai-validated" mark_evidence="Final pack 5.20 dispatched on a live repo with a test callee; only the two explicitly passed secrets reached it" mark_date="2026-09-24" %}
 
 #### Validation & Testing
@@ -2927,6 +2969,8 @@ Define organization-level repository custom properties (for example a required `
 **Time to Complete:** ~45 minutes initial classification
 
 #### Code Implementation
+
+{% include pack-code.html vendor="github" section="5.6" monitoring_only=true %}
 
 {% include pack-code.html vendor="github" section="5.12" %}
 
@@ -3106,8 +3150,8 @@ Automatically block pull requests that introduce vulnerable or malicious depende
 
 {% include pack-code.html vendor="github" section="6.1" %}
 
-{% include pack-code.html vendor="github" section="4.1" %}
-{% include pack-code.html vendor="github" section="4.2" %}
+{% include pack-code.html vendor="github" native_section="4.1" %}
+{% include pack-code.html vendor="github" native_section="4.2" %}
 
 #### Compliance Mappings
 - **SLSA:** Build L2 (Dependency pinning)
@@ -3383,7 +3427,7 @@ Establish an incident response playbook for when a GitHub Action or CI/CD depend
 
 #### Code Implementation
 
-{% include pack-code.html vendor="github" section="6.7" %}
+{% include pack-code.html vendor="github" native_section="6.7" %}
 
 #### Validation & Testing
 1. IR playbook is documented and accessible to the security team
@@ -3456,6 +3500,8 @@ Configure dependency update tooling to enforce a minimum cool-down period before
 #### Code Implementation
 
 **Dependabot (default path):**
+
+{% include pack-code.html vendor="github" section="6.7" monitoring_only=true %}
 
 {% include pack-code.html vendor="github" section="6.21" %}
 
@@ -3621,7 +3667,7 @@ Configure Copilot governance policies including content exclusions to prevent Co
 
 #### Code Implementation
 
-{% include pack-code.html vendor="github" section="7.2" %}
+{% include pack-code.html vendor="github" native_section="7.2" %}
 
 **Note:** No Terraform provider support exists for Copilot policies at this time.
 
@@ -3674,6 +3720,8 @@ Create custom repository roles to define fine-grained permission sets beyond the
 **Time to Complete:** ~10 minutes per role
 
 #### Code Implementation
+
+{% include pack-code.html vendor="github" section="7.2" monitoring_only=true %}
 
 {% include pack-code.html vendor="github" section="7.3" %}
 
@@ -3779,7 +3827,7 @@ Stream GitHub audit logs to your SIEM (Splunk, Datadog, AWS Security Lake) for c
 #### Code Implementation
 
 {% include pack-code.html vendor="github" section="5.7" %}
-{% include pack-code.html vendor="github" section="5.3" %}
+{% include pack-code.html vendor="github" native_section="5.3" %}
 
 **Note:** No Terraform provider support exists for audit log streaming configuration at this time.
 
@@ -4115,6 +4163,7 @@ Before allowing any third-party integration access to GitHub, assess risk:
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.8.2 | ai-drafted | Link scoped offline monitoring and distinguish default-branch signature requirements from individual signed commits. | Codex |
 | 2026-12-05 | 0.8.1 | ai-drafted | Correct the deletion and transfer guidance and replace unrelated write packs with read-only organization policy verification. | OpenAI |
 | 2026-11-12 | 0.8.0 | ai-drafted | [BREAKING] Pluto reconciliation: bind attestation verification to approved signer/ref/commit, correct provenance guarantees, and protect executable agent/IDE/MCP configuration with non-destructive CODEOWNERS generation. Narrowed guide maturity after substantive unvalidated changes. | OpenAI |
 | 2026-09-24 | 0.7.2 | ai-drafted · ai-validated | validate-hth-guide run (live Phase 4 by four section agents, then fix and re-validate) against a disposable GitHub Free organization and its public repository: 36 of 112 surfaces came back VERIFIED-LIVE (34 ClickOps, 2 Code) and each carries a mark (an independent audit withdrew three marks the run had over-claimed: 8.3 ClickOps, whose GitHub-recommended step was never seen live, and the 3.13 and 3.16 Code audits, which only ran against repos with nothing risky to find); no Code pack that needs a token was executed, because none could be minted (GitHub sudo re-authentication is operator-held), and the Enterprise Cloud trial was never activated, so enterprise-only steps stay unexercised. Corrected console paths and labels in the 28 controls whose ClickOps failed against the live console, plus smaller path fixes in 4.2 and 7.1 (Advanced Security replaces Code security and analysis; People tab and its 2FA and Membership filters; Third-party Access; PAT policy tabs; rulesets path and plan gates; Actions Policies, OIDC, runner groups and Actions policies; release immutability; environments; custom properties); replaced the retired OpenSSF-hosted Allstar app in 3.7 with the self-hosted setup. Fixed Code Packs that could not work: nonexistent REST endpoints and body fields, gh `{org}` placeholders, a GraphQL-only IP allow list, fail-open packs that reported success when every API call failed, two local workflow audits (3.25, 3.33) whose here-string loops could silently read nothing and report zero findings, a 3.33 trigger check that missed the inline and list forms of `on: pull_request_target`, Terraform schema errors and repository packs that would create a repository, an unpinned deprecated provider, invalid workflow files, unpinned or credential-persisting actions, a broken expression-injection audit, a Renovate rule that dropped the cool-down for every patch; added packs for immutable releases (2.7), default GITHUB_TOKEN permissions (3.2), Actions policies (3.15), cache-poisoning audit (3.16) and Dependabot cooldown (6.7); added Automation verdicts to 1.1, 1.8, 4.1, 4.3, 5.7 and 6.8; resolved the 5.8/8.3 pack collision and moved misplaced pack includes | Claude Code (Opus 5.5) |

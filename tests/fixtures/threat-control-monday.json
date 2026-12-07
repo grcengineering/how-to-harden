@@ -1,0 +1,196 @@
+{
+  "monitor-monday-3-3-installed-scopes": {
+    "approval": {
+      "tenant": "305",
+      "subject": "601",
+      "scopes": [
+        "boards:read"
+      ]
+    },
+    "capture": {
+      "tenant": "305",
+      "source_url": "https://api.monday.com/v2",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "app_installs": [
+            {
+              "app_id": 601,
+              "app_install_account": {
+                "id": 305
+              },
+              "permissions": {
+                "approved_scopes": [
+                  "boards:read"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "data",
+      "app_installs",
+      0,
+      "permissions",
+      "approved_scopes"
+    ],
+    "fail": [
+      "boards:read",
+      "boards:write"
+    ]
+  },
+  "monitor-monday-2-3-member-kind": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "data",
+          "users",
+          0,
+          "account_id"
+        ],
+        "value": "other"
+      }
+    ],
+    "approval": {
+      "tenant": "305",
+      "subject": "617"
+    },
+    "capture": {
+      "tenant": "305",
+      "source_url": "https://api.monday.com/v2",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "account": {
+            "id": "305"
+          },
+          "users": [
+            {
+              "id": "617",
+              "account_id": "305",
+              "kind": "member"
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "data",
+      "users",
+      0,
+      "kind"
+    ],
+    "fail": "admin"
+  },
+  "monitor-monday-3-2-guest-kind": {
+    "approval": {
+      "tenant": "305",
+      "subject": "617"
+    },
+    "capture": {
+      "tenant": "305",
+      "source_url": "https://api.monday.com/v2",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "account": {
+            "id": "305"
+          },
+          "users": [
+            {
+              "id": "617",
+              "account_id": "305",
+              "kind": "guest"
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "data",
+      "users",
+      0,
+      "kind"
+    ],
+    "fail": "admin"
+  },
+  "monitor-monday-3-1-board-kind": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "data",
+          "boards"
+        ],
+        "value": []
+      }
+    ],
+    "approval": {
+      "tenant": "305",
+      "subject": "617"
+    },
+    "capture": {
+      "tenant": "305",
+      "source_url": "https://api.monday.com/v2",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": {
+          "account": {
+            "id": "305"
+          },
+          "boards": [
+            {
+              "id": "617",
+              "board_kind": "private"
+            }
+          ]
+        }
+      }
+    },
+    "at": [
+      "data",
+      "boards",
+      0,
+      "board_kind"
+    ],
+    "fail": "share"
+  },
+  "monitor-monday-4-1-audit-action": {
+    "approval": {
+      "tenant": "305",
+      "subject": "617",
+      "domain": "review-example",
+      "at": "2026-12-01T10:00:00Z",
+      "expected": "delete-board"
+    },
+    "capture": {
+      "tenant": "305",
+      "source_url": "https://review-example.monday.com/audit-api/get-logs",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "account_id": 305,
+            "user_id": 617,
+            "timestamp": "2026-12-01T10:00:00Z",
+            "event": "delete-board"
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "event"
+    ],
+    "fail": "download-attachment"
+  }
+}

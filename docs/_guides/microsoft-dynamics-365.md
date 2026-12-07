@@ -9,9 +9,9 @@ product: "Microsoft Dynamics 365"
 tier: "3"
 category: "Productivity"
 description: "Harden Dataverse-backed Dynamics 365 Online application access and audit settings."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -146,6 +146,10 @@ Use named application users with separate credentials, ownership and scoped Data
 
 **Automation:** No authentication grant, token issuance, or user modification is included.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="microsoft-dynamics-365" section="2.1" %}
+
 #### Validation & Testing
 
 Verify an approved workload action and expected denial against representative non-sensitive test records. Reconcile all environment copies separately.
@@ -167,5 +171,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Constrain Dynamics integration identities | AC-6, IA-5 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-06):** Link offline monitoring checks for 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

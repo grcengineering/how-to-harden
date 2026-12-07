@@ -1,0 +1,368 @@
+scope: Auth0 database connections, tenant administrators, applications, extensibility and log streams.
+caveats:
+- Management API observations use independently scoped redacted extracts. Login-flow compatibility, exceptions and destination
+  receipt require separate evidence.
+- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of
+  the path require separate review.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside the approved application or tenant scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Attack protection and connection policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Application session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Membership and environment separation
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Production identity configuration
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Client, connection and Action bindings
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Application trust decisions
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Log stream and destination review
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Authentication audit trail
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Login request
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Tenant administration
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Application authorization
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Identity event
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: Unexpected sign-in to a protected application
+    impact: An unapproved identity can receive application access.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An administrative change crosses the intended tenant boundary
+    impact: Production authentication settings may change outside change control.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1078.004
+  t3:
+    title: Application trust differs from the approved deployment
+    impact: A client may accept an unintended identity or redirect destination.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: Authentication events do not reach review
+    impact: An unexpected identity decision can go uninvestigated.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Brute-force settings determine whether protection is active.
+    d3fend: []
+    monitoring:
+      source: https://auth0.com/docs/api/management/v2/attack-protection/get-brute-force-settings
+      configuration: Tenant owner reviews enabled, shields, thresholds and exclusions for this tenant.
+      functional: Reconcile a retained blocking disposition with the applicable shield and account scope.
+      trigger: After protection changes and weekly.
+      failure: Protection is disabled or a documented in-scope decision contradicts policy.
+      unknown: Enabled alone does not show blocking or coverage of exclusions.
+      status: pack
+      technique: monitor-auth0-1-1-brute-force-enabled
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: IP throttling constrains repeated requests from a source subject to the configured thresholds.
+    d3fend: []
+    monitoring:
+      source: https://auth0.com/docs/api/management/v2/attack-protection/get-suspicious-ip-throttling-settings
+      configuration: Tenant owner reviews enabled, login thresholds and allowlist on the selected tenant.
+      functional: Reconcile a historical throttling event with its traffic class and exclusions.
+      trigger: After threshold changes and weekly.
+      failure: The flag differs or a covered traffic class escaped an approved throttle.
+      unknown: Source aggregation and allowlisting limit inference from one sample.
+      status: pack
+      technique: monitor-auth0-1-2-throttling-enabled
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Breached-password detection can respond to known compromised passwords in supported flows.
+    d3fend: []
+    monitoring:
+      source: https://auth0.com/docs/api/management/v2/attack-protection/get-breached-password-detection-settings
+      configuration: Connection owner reviews enabled and the response shields by stage.
+      functional: Review a retained detection and its disposition for one applicable database connection.
+      trigger: After connection edits and weekly.
+      failure: The setting differs or the required response was absent on confirmed detection.
+      unknown: A positive flag does not establish coverage of every password or identity provider.
+      status: pack
+      technique: monitor-auth0-1-3-detection-enabled
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Bot detection can challenge high-risk traffic in supported login experiences.
+    d3fend: []
+    monitoring:
+      source: https://auth0.com/docs/secure/attack-protection/bot-detection
+      configuration: Login owner records response settings and login experience for the selected flow.
+      functional: Compare a retained challenge disposition with its risk classification.
+      trigger: After experience or challenge changes and monthly.
+      failure: A covered high-risk transaction received a response contrary to policy.
+      unknown: No eligible transaction or unsupported flow leaves effectiveness unknown.
+      status: gap
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The database connection password policy constrains accepted new passwords.
+    d3fend: []
+    monitoring:
+      source: https://auth0.com/docs/authenticate/database-connections/password-options
+      configuration: Directory owner reviews the selected strength for the database connection and exceptions.
+      functional: Review existing password-change policy dispositions for this connection without password material.
+      trigger: After connection policy edits and quarterly.
+      failure: The configured strength or an observed in-scope decision conflicts with approval.
+      unknown: A database policy cannot attest to a federated IdP or existing passwords.
+      status: pack
+      technique: monitor-auth0-2-1-connection-strength
+  '2.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Enabled factors and a tenant MFA requirement jointly govern prompting.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://auth0.com/docs/secure/multi-factor-authentication/enable-mfa
+      configuration: Identity owner records the tenant policy, enabled factors and Action-based exceptions.
+      functional: Review an eligible sign-in record and its completed factor under the assigned policy.
+      trigger: After changes and monthly.
+      failure: An eligible login lacked the required second factor.
+      unknown: Enrollment or factor availability alone cannot establish prompting.
+      status: pack
+      technique: monitor-auth0-2-2-mfa-requirement
+  '2.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Adaptive MFA evaluates documented risk signals in supported flows.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://auth0.com/docs/secure/multi-factor-authentication/adaptive-mfa
+      configuration: Identity owner records entitlement, adaptive policy, factor availability and flow applicability.
+      functional: Compare a previous high-risk assessment and its challenge disposition.
+      trigger: After policy or plan changes and monthly.
+      failure: A covered high-risk assessment was accepted contrary to policy.
+      unknown: No risk assessment, unsupported flow or remembered session prevents attribution.
+      status: gap
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Tenant member roles constrain dashboard administrative duties.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.auth0.com/center/s/article/How-to-add-new-tenant-members
+      configuration: 'Tenant owner compares the membership roster and role for one production tenant with the approvals.
+        Review dashboard MFA separately: https://auth0.com/docs/get-started/manage-dashboard-access/add-change-remove-mfa'
+      functional: Match a retained administrative change to the actor's approved role and MFA evidence.
+      trigger: After membership changes and monthly.
+      failure: An unapproved member or role can administer this tenant.
+      unknown: Roster evidence excludes separately managed organization access and session history.
+      status: gap
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Distinct tenants separate development and production identity configuration.
+    d3fend: []
+    monitoring:
+      source: https://auth0.com/docs/get-started/auth0-overview/create-tenants/set-up-multiple-environments
+      configuration: Platform owner reconciles tenant identifiers and deployment targets against the environment inventory.
+      functional: Trace a previously approved deployment to the intended tenant and configuration revision.
+      trigger: On tenant creation or deployment changes and quarterly.
+      failure: An approved nonproduction deployment targeted production.
+      unknown: An environment tag alone cannot establish isolation.
+      status: gap
+  '3.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Global client secret rotation changes a sensitive tenant credential.
+    d3fend: []
+    monitoring:
+      source: https://support.auth0.com/center/s/article/rotate-the-global-client-secret-in-auth0
+      configuration: Tenant owner records rotation approval, scope and credential version reference only.
+      functional: Reconcile an existing post-rotation client operation and retirement evidence for the superseded version.
+      trigger: On rotation, suspected exposure and quarterly.
+      failure: An unapproved consumer or overdue retirement is confirmed.
+      unknown: No version attribution or retained rotation record leaves retirement unknown.
+      status: gap
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A connection's strategy identifies the trust mechanism requiring review.
+    d3fend: []
+    monitoring:
+      source: https://auth0.com/docs/api/management/v2/connections/get-connections-by-id
+      configuration: Connection owner compares the selected connection strategy and separately reviews enabled clients
+        and upstream issuer.
+      functional: Trace a prior login to the approved upstream identity and client binding.
+      trigger: After connection or issuer changes and monthly.
+      failure: The strategy or observed trust relationship differs from approval.
+      unknown: Strategy alone cannot establish client isolation or certificate verification.
+      status: pack
+      technique: monitor-auth0-4-1-connection-strategy
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Registered callback destinations constrain redirects for a client.
+    d3fend: []
+    monitoring:
+      source: https://auth0.com/docs/api/management/v2/clients/get-clients-by-id
+      configuration: Application owner compares the complete callbacks list from one client with the approved destinations;
+        use consistent redacted aliases.
+      functional: Reconcile a retained authorization outcome with the intended redirect registration and grant type.
+      trigger: After application changes and monthly.
+      failure: Callback membership differs or a redirect violated the approved client boundary.
+      unknown: A list match cannot establish application-side redirect handling.
+      status: pack
+      technique: monitor-auth0-4-2-registered-callbacks
+  '4.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: An Action must be deployed and bound to its trigger to affect a flow.
+    d3fend: []
+    monitoring:
+      source: https://support.auth0.com/center/s/article/Action-says-Deployed-but-it-s-not-being-executed
+      configuration: Extensibility owner compares trigger bindings and deployed Action versions with the release record
+        and inventories residual Rules and Hooks.
+      functional: Match a retained eligible transaction to the intended Action execution and disposition.
+      trigger: On deployment or migration and weekly.
+      failure: An approved Action was absent from the trigger or an obsolete binding still ran.
+      unknown: Deployment status alone omits execution and legacy dependencies. An execution trace does not establish
+        safe Action code or error handling.
+      status: gap
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: A tenant log stream has a status independent of event receipt at its destination.
+    d3fend: []
+    monitoring:
+      source: https://auth0.com/docs/api/management/v2/log-streams/get-log-streams
+      configuration: Logging owner compares status of one approved stream and separately records its event filters.
+      functional: Reconcile a retained source event with its arrival and review at the approved destination.
+      trigger: On stream edits and daily.
+      failure: Stream state differs or an expected eligible event missed the delivery window.
+      unknown: An active stream does not establish complete delivery or review.
+      status: pack
+      technique: monitor-auth0-5-1-stream-state
+guide_gaps:
+- Separate review of stream filtering and sensitive-data handling lacks a dedicated numbered control. https://auth0.com/docs/customize/log-streams

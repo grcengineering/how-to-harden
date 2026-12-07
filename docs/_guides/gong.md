@@ -6,9 +6,9 @@ slug: "gong"
 tier: "2"
 category: "Productivity"
 description: "Revenue intelligence platform hardening for Gong including SAML SSO, data access controls, and recording security"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -89,6 +89,10 @@ Configure SAML SSO for Gong access.
 
 **Time to Complete:** ~1-2 hours
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gong" section="1.1" %}
+
 #### Validation & Testing
 - Attempt an email-and-password sign-in after enforcement and confirm it is refused
 - Confirm the session behavior matches expectations for your chosen method (see 1.3) — the session lifetime attached to each sign-in method is itself a security property
@@ -122,6 +126,10 @@ Require MFA for all Gong users.
 1. Enable MFA in identity provider
 2. All SSO users subject to IdP MFA
 3. Use phishing-resistant methods for admins
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gong" section="1.2" %}
 
 ---
 
@@ -159,6 +167,10 @@ Choose the sign-in method deliberately, because Gong's session lifetime is a pro
 **Step 3: Audit the IdP Side**
 1. Where users sign in through a common identity provider, review that provider's session policy directly — Gong inherits it, so a 90-day IdP session is a 90-day Gong session
 2. Align the IdP session policy with the exposure you accepted when you set the Gong timeout
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gong" section="1.3" %}
 
 #### Validation & Testing
 - Leave a session idle past the configured interval and confirm re-authentication is required
@@ -247,6 +259,10 @@ Provision and deprovision Gong users automatically from the identity provider so
 1. Create, modify, and disable a test user in the IdP and confirm each change propagates to Gong
 2. Pair deprovisioning with the session facts in 1.3 — a revoked user may still hold a live session, so verify the session outcome rather than assuming it
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gong" section="1.5" %}
+
 #### Validation & Testing
 - Disable a test IdP account and confirm the corresponding Gong user is deactivated, not merely blocked from new logins
 - Reconcile the Gong user list against the directory periodically; a drift count above zero means provisioning is not authoritative
@@ -293,6 +309,10 @@ Assign Gong's permission profiles on a least-privilege basis, starting from the 
 2. Control who sees which calls
 3. Apply team boundaries
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gong" section="2.1" %}
+
 #### Validation & Testing
 - Export the profile assignment list and confirm every **Business admin** and **Technical administrator** is intentional (see 2.3)
 - Spot-check a **Collaborator** account and confirm it cannot reach recordings outside its intended scope
@@ -332,6 +352,10 @@ Control access to call recordings.
 2. Restrict access appropriately
 3. Audit access patterns
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gong" section="2.2" %}
+
 ---
 
 ### 2.3 Limit Admin Access
@@ -366,6 +390,10 @@ Minimize and protect the accounts holding administrative permission profiles.
 1. Limit administrative profiles to required personnel
 2. Require MFA (1.2) and ensure every admin authenticates through SSO, not a local password (1.3, 1.4)
 3. Monitor admin activity through the audit logs API (4.1)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gong" section="2.3" %}
 
 #### Validation & Testing
 - Re-run the profile inventory on a fixed cadence and diff it against the previous run; unexplained additions are the signal
@@ -410,6 +438,10 @@ Set an explicit retention period for recorded conversations, and make sure the p
 **Step 3: Account for Workspace Differences**
 1. Where workspaces are in use (3.4), confirm the retention period configured for each — retention is set per workspace, so a policy applied in one does not cover the others
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gong" section="3.1" %}
+
 #### Validation & Testing
 - Confirm the library toggle is on; this is the single most commonly missed setting in this control
 - Verify calls older than the retention period are actually gone, including at least one library call
@@ -452,6 +484,10 @@ Secure third-party integrations.
 **Step 3: Cover API Credentials Separately**
 1. API keys and OAuth applications are managed elsewhere and have their own lifecycle — see 3.3
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gong" section="3.2" %}
+
 ---
 
 ### 3.3 Manage API Credentials
@@ -490,6 +526,10 @@ Issue and track Gong API credentials deliberately, and compensate in process for
 1. Record every key's owner, purpose, and issue date
 2. Act on renewal notifications rather than letting them lapse silently
 3. Document, in your risk register, that a documented on-demand revocation procedure does not exist — and escalate to Gong support if a key must be invalidated urgently
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gong" section="3.3" %}
 
 #### Validation & Testing
 - Reconcile issued API keys and OAuth applications against the approved integration inventory
@@ -538,6 +578,10 @@ Use Gong's data protection controls — exclusion lists, redaction, workspace se
 **Step 4: Handle DSAR Deletion Carefully**
 1. Use DSAR deletion for subject-rights requests
 2. Require approval before execution — deletion is **irreversible** and there is no undo
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gong" section="3.4" %}
 
 #### Validation & Testing
 - Schedule a test meeting matching an exclusion rule and confirm it is not recorded
@@ -593,6 +637,10 @@ Pull Gong's audit log types through the `/v2/logs` API on a schedule and retain 
 **Step 3: Alert on the Exfiltration Signals**
 1. Build detections on `ExternallySharedCallAccess` and `ExternallySharedCallPlay` for volume anomalies and for access to calls flagged sensitive (2.2)
 2. Correlate `UserCallPlay` volume against role — a **Collaborator** working through hundreds of recordings is not normal behavior
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gong" section="4.1" %}
 
 #### Validation & Testing
 - Confirm each scheduled export completed by checking record counts, not just job exit status; a successful call returning zero rows is the failure mode to catch
@@ -655,6 +703,7 @@ Pull Gong's audit log types through the `/v2/logs` API on a schedule and retain 
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.3, 1.5, 2.1, 2.2, 2.3, 3.1, 3.2, 3.3, 3.4, 4.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against Tier 1 Gong Help Center, which publishes an `llms.txt` index and serves clean markdown at `/docs/{slug}.md` — the documentation is fully reachable, correcting this guide's earlier assumption that it was partially gated. Corrected console paths throughout to the **Admin center** structure (authentication, permission profiles, data protection & privacy) and replaced the invented Admin/Manager/Team member role model in 2.1 with Gong's actual built-in permission profiles (Business admin, Standard team member, Collaborator, Forecast variants, Technical administrator). Corrected 3.1 with the real default (lesser of three years and customer tenure) and the library exemption trap. New controls: 1.3 session lifetimes by sign-in method (email/password sessions last two weeks — the argument for SSO), 1.4 password policy and lockout, 1.5 SCIM provisioning, 3.3 API credential management (including the undocumented revocation path), 3.4 data protection settings (exclusion lists, redaction, workspaces, BYOK, consent, DSAR). Added new section 4 Monitoring & Audit with the `/v2/logs` audit API and its 14-day `AccessLog` retention limit; the compliance reference section moved from 4 to 5. Pruned Trust Center and marketing security pages from References and replaced the tenant-authenticated API doc link with the public one. Note for future passes: Gong's "IP allow list" page documents Gong's **egress** IPs for customer firewall rules — it is not an inbound access restriction, and no inbound IP-restriction control was added on its basis. Tier 2 (CIS/DISA/CISA) and Tier 3/4 expert sources not surveyed this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO and access controls | Claude Code (Opus 4.5) |

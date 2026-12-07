@@ -1,0 +1,374 @@
+{
+  "monitor-zoom-1-1-linked-signin-types": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": [
+        101
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.zoom.us/v2/users/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "id": "12345",
+        "account_id": "org-example",
+        "login_types": [
+          101
+        ]
+      }
+    },
+    "at": [
+      "login_types"
+    ],
+    "fail": [
+      100
+    ]
+  },
+  "monitor-zoom-1-2-member-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "2",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.zoom.us/v2/users/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "role_id": "2",
+        "account_id": "org-example",
+        "id": "12345"
+      }
+    },
+    "at": [
+      "role_id"
+    ],
+    "fail": "1"
+  },
+  "monitor-zoom-1-3-observed-client-build": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": [
+        "win_6.2.0"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.zoom.us/v2/metrics/client_versions",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "client_versions": [
+          {
+            "client_version": "win_6.2.0",
+            "total_count": 7
+          }
+        ]
+      }
+    },
+    "at": [
+      "client_versions",
+      0,
+      "client_version"
+    ],
+    "fail": "win_5.1.1697.0821"
+  },
+  "monitor-zoom-2-1-meeting-waiting-room": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.zoom.us/v2/meetings/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "settings": {
+          "waiting_room": true
+        },
+        "id": 12345
+      }
+    },
+    "at": [
+      "settings",
+      "waiting_room"
+    ],
+    "fail": false
+  },
+  "monitor-zoom-2-2-meeting-encryption": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "e2ee",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.zoom.us/v2/meetings/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "settings": {
+          "encryption_type": "e2ee"
+        },
+        "id": 12345
+      }
+    },
+    "at": [
+      "settings",
+      "encryption_type"
+    ],
+    "fail": "enhanced_encryption"
+  },
+  "monitor-zoom-2-3-voicemail-encryption": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.zoom.us/v2/phone/account_settings",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "advanced_encryption": {
+          "enable": true
+        }
+      }
+    },
+    "at": [
+      "advanced_encryption",
+      "enable"
+    ],
+    "fail": false
+  },
+  "monitor-zoom-4-2-recording-authentication": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.zoom.us/v2/accounts/org-example/settings",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "recording": {
+          "recording_authentication": true
+        }
+      }
+    },
+    "at": [
+      "recording",
+      "recording_authentication"
+    ],
+    "fail": false
+  },
+  "monitor-zoom-4-3-external-join-approval": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.zoom.us/v2/zoomchat/external_connections/accounts",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "external_accounts": [
+          {
+            "external_account_ref": "12345",
+            "uses_custom_account_settings": true,
+            "external_account_settings": {
+              "require_admin_approval_for_our_users_to_join_this_external_account_channels": true
+            }
+          }
+        ]
+      }
+    },
+    "at": [
+      "external_accounts",
+      0,
+      "external_account_settings",
+      "require_admin_approval_for_our_users_to_join_this_external_account_channels"
+    ],
+    "fail": false
+  },
+  "monitor-zoom-5-1-operation-category": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "time": "2026-12-05T11:50:00Z",
+        "category": "Account"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.zoom.us/v2/report/operationlogs",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "operation_logs": [
+          {
+            "time": "2026-12-05T11:50:00Z",
+            "category_type": "Account"
+          }
+        ]
+      }
+    },
+    "at": [
+      "operation_logs",
+      0,
+      "category_type"
+    ],
+    "fail": "User"
+  },
+  "monitor-zoom-2-4-remote-control-disabled": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "disabled-and-locked",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.zoom.us/v2/accounts/org-example/settings",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "in_meeting": {
+          "remote_control": false
+        }
+      },
+      "lock_capture": {
+        "tenant": "org-example",
+        "http_status": 200,
+        "captured_at": "2026-12-05T11:55:00Z",
+        "source_url": "https://api.zoom.us/v2/accounts/org-example/lock_settings",
+        "response": {
+          "in_meeting": {
+            "remote_control": true
+          }
+        }
+      }
+    },
+    "at": [
+      "in_meeting",
+      "remote_control"
+    ],
+    "fail": true
+  },
+  "monitor-zoom-3-1-app-request-status": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "user": "user-a",
+        "time": "2026-12-05T11:52:00Z",
+        "status": "approved"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.zoom.us/v2/marketplace/apps/12345/requests?status=approved",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "requests": [
+          {
+            "request_user_id": "user-a",
+            "request_date_time": "2026-12-05T11:52:00Z",
+            "status": "approved"
+          }
+        ]
+      },
+      "status_filter": "approved"
+    },
+    "at": [
+      "requests",
+      0,
+      "status"
+    ],
+    "fail": "rejected"
+  },
+  "monitor-zoom-3-2-app-permission-names": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": [
+        "Devices"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.zoom.us/v2/marketplace/apps/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "app_id": "12345",
+        "app_permissions": [
+          {
+            "permissions": [
+              {
+                "name": "Devices"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "at": [
+      "app_permissions",
+      0,
+      "permissions",
+      0,
+      "name"
+    ],
+    "fail": "Other permission"
+  }
+}

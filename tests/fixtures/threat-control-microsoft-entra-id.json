@@ -1,0 +1,262 @@
+{
+  "monitor-microsoft-entra-id-2-1-policy-state": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Review the state of the named legacy-client block policy once client types, grant and exclusions are independently identified",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "policy_state": "enabled"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Review the state of the named legacy-client block policy once client types, grant and exclusions are independently identified",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "policy_state": "enabled"
+      }
+    },
+    "mismatches": {
+      "policy_state": "disabled"
+    }
+  },
+  "monitor-microsoft-entra-id-2-2-policy-state": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Review whether the specified MFA policy is enabled for the independently scoped population",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "policy_state": "enabled"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Review whether the specified MFA policy is enabled for the independently scoped population",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "policy_state": "enabled"
+      }
+    },
+    "mismatches": {
+      "policy_state": "disabled"
+    }
+  },
+  "monitor-microsoft-entra-id-2-5-policy-state": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Record the state of one identified Microsoft-managed policy",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "policy_state": "enabled"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Record the state of one identified Microsoft-managed policy",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "policy_state": "enabled"
+      }
+    },
+    "mismatches": {
+      "policy_state": "disabled"
+    }
+  },
+  "monitor-microsoft-entra-id-2-6-policy-state": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Review the state of the policy whose documented flow condition is device code and grant is block",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "policy_state": "enabled"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Review the state of the policy whose documented flow condition is device code and grant is block",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "policy_state": "enabled"
+      }
+    },
+    "mismatches": {
+      "policy_state": "disabled"
+    }
+  },
+  "monitor-microsoft-entra-id-3-1-activation-hours": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Record the maximum activation duration in hours for one Microsoft Entra role",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "activation_hours": 4
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Record the maximum activation duration in hours for one Microsoft Entra role",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "activation_hours": 4
+      }
+    },
+    "mismatches": {
+      "activation_hours": 3
+    }
+  },
+  "monitor-microsoft-entra-id-3-3-restricted-management": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Review the unit's restricted-management setting for one designated unit",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "restricted_management": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Review the unit's restricted-management setting for one designated unit",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "restricted_management": true
+      }
+    },
+    "mismatches": {
+      "restricted_management": false
+    }
+  },
+  "monitor-microsoft-entra-id-4-1-grant-policies": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Complete set of permission-grant policy references applicable to the default user role, using aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "grant_policies": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Complete set of permission-grant policy references applicable to the default user role, using aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "grant_policies": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "grant_policies": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-microsoft-entra-id-5-1-log-categories": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Complete set of enabled category aliases for one tenant diagnostic setting and destination",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "log_categories": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Microsoft Entra tenant / Complete set of enabled category aliases for one tenant diagnostic setting and destination",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "log_categories": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "log_categories": [
+        "aliasB"
+      ]
+    }
+  }
+}

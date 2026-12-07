@@ -1,0 +1,142 @@
+scope: One AlertMedia subscription and its approved Entra application binding.
+caveats:
+- The Entra enterprise application and AlertMedia incident roles have separate owners. No recipient, incident or notification
+  data is needed.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside the approved incident team
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: SAML binding and team assignment
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: AlertMedia account
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Incident role and directory authority
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Emergency communication administration
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Enterprise application
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Incident operator
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: Wrong application admits or strands a workforce identity
+    impact: A changed directory binding can misdirect sign-in or leave the intended team without access.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Operational access exceeds the approved duty
+    impact: Directory changes made outside the approved owner group could affect whom the organization reaches.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Entra documents tenant-specific SAML values supplied by AlertMedia and just-in-time account creation.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/alertmedia-tutorial
+      configuration: Retain the verified issuer, reply binding and recovery owner in the SSO change record without
+        assertion contents.
+      functional: Review an existing federated sign-in disposition and a separate recovery sign-off from the service
+        owner.
+      trigger: After domain or certificate changes and quarterly.
+      failure: The approved service and recorded sign-in destination disagree.
+      unknown: A directory configuration alone cannot confirm vendor-side enforcement or recovery.
+      status: gap
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: AlertMedia documents incident roles and ownership; public material does not establish a directory-write
+      permissions matrix.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://www.alertmedia.com/products/incident-management/
+      configuration: Keep the admin-reviewed assignment and vendor-confirmed permissions for the operator's edition
+        in the case.
+      functional: Reconcile retained approvals for prior directory changes with the designated directory owner.
+      trigger: On duty rotation and after entitlement changes.
+      failure: A confirmed directory privilege exceeds the approved incident role.
+      unknown: Without edition-specific rights or decision evidence record UNKNOWN; the marketing feature list is
+        insufficient.
+      status: gap
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The Graph service-principal read exposes appId and appRoleAssignmentRequired on a specific directory object.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://learn.microsoft.com/graph/api/serviceprincipal-get
+      configuration: Use a retained successful Graph service-principal read bound to the approved object and independent
+        application alias. Project all reply URLs and identifier names to stable aliases, retaining unexpected entries.
+        Exclude literal URLs. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Review actual assignments and vendor-side sign-in and incident role outcomes separately.
+      trigger: On enterprise app changes and weekly.
+      failure: Application, reply or issuer aliases or the assignment requirement differ from the independently approved
+        standard binding.
+      unknown: An unresolved object, custom federation setup or unconfirmed domain is insufficient. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-alertmedia-1-3-entra-binding
+guide_gaps:
+- Microsoft documents JIT and automated provisioning. The numbered app binding does not reconcile existing accounts
+  after worker removal. https://learn.microsoft.com/en-us/entra/identity/saas-apps/alertmedia-provisioning-tutorial

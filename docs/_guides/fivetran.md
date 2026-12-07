@@ -6,9 +6,9 @@ slug: "fivetran"
 tier: "2"
 category: "Data"
 description: "Data integration platform hardening for Fivetran including SSO configuration, role-based access, and connector security"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -474,6 +474,10 @@ Secure network access for Fivetran connections.
 2. Require encrypted connections
 3. Verify certificate validation
 
+#### Code Implementation
+
+{% include pack-code.html vendor="fivetran" section="3.2" %}
+
 ---
 
 ### 3.3 Configure Destination Security
@@ -566,6 +570,10 @@ Store connector and destination credentials in your own secret manager instead o
 1. Once a connector is sourcing from the vault, remove or rotate the credential value that was previously stored in Fivetran
 2. Verify the connector still syncs after the change
 
+#### Code Implementation
+
+{% include pack-code.html vendor="fivetran" section="3.4" %}
+
 #### Validation & Testing
 - Rotate a secret in the vault and confirm the connector picks up the new value without a Fivetran-side edit
 - Revoke Fivetran's read access to a test secret and confirm the connector fails closed rather than falling back to a cached credential
@@ -617,6 +625,10 @@ Inventory, credential-rotate, and retire the Hybrid Deployment agents that run p
 **Step 4: Harden the Agent Host**
 1. Run the agent on a dedicated, patched host or namespace with least-privilege network egress
 2. Apply your standard container hardening and monitoring to the agent workload
+
+#### Code Implementation
+
+{% include pack-code.html vendor="fivetran" section="3.5" %}
 
 #### Validation & Testing
 - Confirm the registered-agent list in the dashboard matches your running workloads exactly
@@ -837,6 +849,7 @@ Implement data governance controls for sensitive data.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 3.2, 3.4, 3.5. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against Fivetran docs: corrected 2.3 (SCIM does NOT map IdP groups to teams/roles; IdP becomes the only user-management path), 1.1/1.3 (Single Sign-On page name, mandatory email NameID and RSA-SHA256 assertion signing), 1.2 (named Google OAuth as a third login path to close), 4.1 (real external logging destination list, one service per destination, Enterprise/Business Critical gate, all-plans Platform Connector alternative), 4.3 (primary keys cannot be blocked or hashed, one-way per-destination-salted hashing, blocking does not reduce MAR, Magic Folder exception), 3.2 (prefer hostname over IP allowlisting; IPs may change without notice), 2.1 (custom roles are Enterprise/Business Critical; role names softened pending a resolvable roles doc); added 3.4 External Secrets Managers (private preview) and 3.5 Hybrid Deployment agent governance; added missing Attack Prevented lines to 1.1 and 3.1; pruned Trust Center, /security marketing, compliance-badge, and whitepaper links from Appendix B and added the IP, logs, SCIM, secrets-manager, hybrid-agent, and column-blocking docs. Tier 2 survey found no CIS Benchmark, DISA STIG, or CISA SCuBA baseline for Fivetran; Tier 3/4 not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, access controls, and connector security | Claude Code (Opus 4.5) |
 

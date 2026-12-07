@@ -1,0 +1,116 @@
+{
+  "monitor-sap-ariba-1-1-realm-saml-status": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Enabled",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "ICM Configure SAML authentication / production realm",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "status": "Enabled"
+          }
+        ]
+      },
+      "artifact": "ICM Configure SAML authentication / production realm",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "status"
+    ],
+    "fail": "Disabled"
+  },
+  "monitor-sap-ariba-1-2-direct-group-roster": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "member-a"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "SCIM Group / complete direct member aliases",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "members.value": [
+              "member-a"
+            ],
+            "id": "object-example"
+          }
+        ]
+      },
+      "artifact": "SCIM Group / complete direct member aliases",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "members.value"
+    ],
+    "fail": [
+      "member-b"
+    ]
+  },
+  "monitor-sap-ariba-1-3-user-management-event": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "User Management",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Procurement audit export / selected change and principal",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Event Type": "User Management",
+            "Effective User": "object-example",
+            "Date": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "Procurement audit export / selected change and principal",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Event Type"
+    ],
+    "fail": "Other"
+  }
+}

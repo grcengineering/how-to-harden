@@ -1,0 +1,353 @@
+scope: Privileged Remote Access (PRA), BeyondInsight and Password Safe. Evidence is specific to the named deployment
+  and product.
+caveats:
+- PRA Cloud, Pathfinder, appliances and Password Safe have distinct administrative planes. Scope-check the product and
+  version before crediting any observation.
+- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of
+  the path require separate review.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal or change outside the approved privileged-access boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Group policy and network restrictions
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Privileged administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: API registration and consumption policy
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Privileged integration operations
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Jump infrastructure and access policy
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Managed endpoint
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Collection and maintenance review
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Operational evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Administrative sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Integration request
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Remote session
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Appliance event or release
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: Access exceeds the approved identity or network boundary
+    impact: Privileged settings could be changed outside assigned duties.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An application token is used outside its authorized integration
+    impact: Privileged data or service capacity may be affected.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1550.001
+  t3:
+    title: A remote session falls outside authorized oversight
+    impact: Sensitive resources may be reached without required approval or recording.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: Unexpected privileged activity or an affected release goes unreviewed
+    impact: Investigators may lack timely evidence of exposure.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Pathfinder PRA groups can require TOTP or FIDO2 for group members.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://docs.beyondtrust.com/pra/docs/pf-group-policies
+      configuration: Identity owner examines the winning authentication policy and external provider requirements for
+        each principal class.
+      functional: Compare a prior covered login with factor completion under that provider.
+      trigger: On provider changes and monthly.
+      failure: An in-scope login did not meet its approved authentication requirement.
+      unknown: Group settings cannot establish coverage for other PRA editions or API authentication.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: PRA Cloud group memberships and policy priority determine the permissions that can take precedence.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.beyondtrust.com/pra/docs/cloud-group-policies
+      configuration: Access owner compares the Policy Members roster, priority and override rules with approved duties.
+      functional: Reconcile an existing effective permission and session record for a member with competing memberships.
+      trigger: After group edits and quarterly.
+      failure: An effective permission exceeds the role or remains after removal.
+      unknown: Membership in a single group does not resolve policy precedence.
+      status: gap
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: On-premises appliance network restrictions can apply to the admin, console and API surfaces.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://docs.beyondtrust.com/pra/docs/on-prem-security-settings
+      configuration: Appliance owner reviews allowed networks, restriction mode and the named interface.
+      functional: Compare retained access decisions and source zones for covered interfaces.
+      trigger: On network changes and monthly.
+      failure: A previously recorded out-of-scope source was accepted contrary to policy.
+      unknown: A reverse proxy or unclassified source prevents attribution.
+      status: gap
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: PRA Cloud API accounts have an enablement flag and individually assigned permissions; regenerating a secret
+      invalidates associated OAuth tokens.
+    d3fend: []
+    monitoring:
+      source: https://docs.beyondtrust.com/pra/docs/cloud-api-configuration
+      configuration: API owner compares Enabled for the selected retired account and reviews rotation and reporting permissions
+        separately.
+      functional: Reconcile historical post-retirement account activity with its retirement record.
+      trigger: After account or secret changes and weekly.
+      failure: Account remains enabled against approval or confirmed post-retirement use occurred.
+      unknown: Disabled state does not date rotation or prove all consumers migrated.
+      status: pack
+      technique: monitor-beyondtrust-2-1-retired-api-account
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: BeyondTrust documents a version-specific SCIM throttling change. Applicability to a general PRA API rate setting
+      is unverified.
+    d3fend: []
+    monitoring:
+      source: https://docs.beyondtrust.com/bips/changelog/beyondinsight-and-password-safe-26-2-2-release-notes
+      configuration: Integration owner identifies product, release, endpoint and any independently managed gateway ceiling.
+      functional: Review a retained capacity or throttling outcome against the policy for that interface.
+      trigger: When interface, release or gateway changes and monthly.
+      failure: A known applicable ceiling is exceeded without the required response.
+      unknown: The cited Password Safe SCIM release cannot establish a configurable PRA-wide limit.
+      status: gap
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: PRA syslog identifies changes to API accounts separately from session activity.
+    d3fend: []
+    monitoring:
+      source: https://docs.beyondtrust.com/pra/docs/events
+      configuration: SOC owner reviews which PRA API events reach the approved destination.
+      functional: Match an existing API account change to its approval and investigation record.
+      trigger: After event routing edits and daily.
+      failure: A known change recorded at source is missing after the approved delivery window.
+      unknown: Account administration events do not enumerate every API request or its rate.
+      status: gap
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A Jumpoint provides a route into its network segment; segmentation also depends on external network policy.
+    d3fend: []
+    monitoring:
+      source: https://docs.beyondtrust.com/pra/v25.2/docs/installation-windows
+      configuration: Network owner reviews connector location, allowed routes and firewall evidence for the selected
+        zone.
+      functional: Reconcile prior authorized flow records against intended zone boundaries.
+      trigger: After routing changes and quarterly.
+      failure: A confirmed route crosses an unauthorized segment.
+      unknown: Installation evidence alone omits firewall and endpoint enforcement.
+      status: gap
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A Jump Client's group and policy determine how administrators organize and govern endpoint access.
+    d3fend: []
+    monitoring:
+      source: https://docs.beyondtrust.com/pra/docs/jump-clients
+      configuration: PRA owner compares Jump group, policy and entitlement to the approved asset inventory.
+      functional: Review a previously recorded Jump session for its endpoint, operator and access policy.
+      trigger: After endpoint reassignment and monthly.
+      failure: An endpoint or operator falls outside the intended Jump group.
+      unknown: A Jump Client assignment does not establish every Jumpoint or direct-access route. Completion requires
+        the designated jump server and any alternate route to be reconciled separately.
+      status: gap
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Screen sharing recording covers a specific PRA Cloud session medium.
+    d3fend: []
+    monitoring:
+      source: https://docs.beyondtrust.com/pra/docs/cloud-configuration
+      configuration: Session owner compares Enable screen sharing recording with approved settings and checks other media
+        separately.
+      functional: Reconcile one previous eligible session with a retrievable recording reference, without recording content.
+      trigger: After logging changes and weekly.
+      failure: The flag differs or a known eligible recording is missing.
+      unknown: This flag cannot establish keystroke, tunnel, playback or retention coverage.
+      status: pack
+      technique: monitor-beyondtrust-4-1-screen-sharing-recording
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: A Jump Policy can require approval before the associated Jump is available.
+    d3fend: []
+    monitoring:
+      source: https://docs.beyondtrust.com/pra/v25.3/docs/cloud-jump-policies
+      configuration: PRA owner reviews approval requirement, approvers, time window and assigned Jump items.
+      functional: Reconcile a completed session with prior independent approval for that scope and time.
+      trigger: On policy edits and weekly.
+      failure: An eligible session started without its required approval.
+      unknown: A ticket identifier alone cannot establish authorization.
+      status: gap
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: BeyondInsight SMTP configuration enables delivery for supported email notifications.
+    d3fend: []
+    monitoring:
+      source: https://docs.beyondtrust.com/bips/docs/configuration
+      configuration: SOC owner reviews recipient routing and applicable subscribed events in BeyondInsight.
+      functional: Trace a retained notification to its recipient system and acknowledgement.
+      trigger: After SMTP or recipient changes and weekly.
+      failure: A known subscribed event missed the alert window.
+      unknown: Configured transport alone cannot establish triggering or receipt.
+      status: gap
+  '5.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: PRA supports forwarding its event records through syslog.
+    d3fend: []
+    monitoring:
+      source: https://docs.beyondtrust.com/pra/docs/syslog
+      configuration: 'Logging owner reviews the appliance, destination and configured transport. Syslog message fields:
+        https://docs.beyondtrust.com/pra/docs/message-format'
+      functional: Reconcile a retained PRA event at the source and destination with receipt time.
+      trigger: On collector changes and daily.
+      failure: An independently identified event missed the delivery window.
+      unknown: A current destination setting cannot establish historical continuity.
+      status: pack
+      technique: monitor-beyondtrust-5-2-forwarded-login
+  '6.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: BeyondTrust advisories identify affected products and remediation by release.
+    d3fend: []
+    monitoring:
+      source: https://www.beyondtrust.com/trust-center/security-advisories
+      configuration: Release owner compares deployed product and version inventory with the applicable advisory.
+      functional: Correlate an earlier maintenance record with a subsequent component version inventory.
+      trigger: On advisory publication or release and weekly.
+      failure: An affected in-scope build remains past the approved remediation date.
+      unknown: Missing component inventory or ambiguous advisory applicability prevents a verdict.
+      status: gap
+guide_gaps:
+- Review of group policy priority and explicit non-overridable permissions is a dependency without a dedicated control.
+  https://docs.beyondtrust.com/pra/docs/cloud-group-policies

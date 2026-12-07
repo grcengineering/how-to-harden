@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "2"
 category: "HR/Finance"
 description: "Harden Ramp identity, roles, integrations, AI connections, financial approval policies, card data, and audit collection with documented controls and reviewable Code Packs."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-23"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -91,6 +91,10 @@ Ramp Administrator or IT Admin; an eligible IdP account and verified company ema
 
 **Automation:** ClickOps configuration. No matching configuration write/read endpoint was found in the [reviewed public OpenAPI catalog](https://docs.ramp.com/openapi/developer-api.json) on 2026-11-08. The [surface census](https://github.com/grcengineering/how-to-harden/blob/main/docs/research/ramp-source-coverage.md#automation-surface-census) records the bounded API result and the distinct CLI, Alpha SDK, and unverified partner capabilities; it is not a claim of global absence.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="1.1" %}
+
 #### Validation & Testing
 
 1. Test allowed and disallowed methods for each role and domain using nonprivileged test users.
@@ -139,6 +143,10 @@ Individual user access to Ramp web settings and a supported authenticator. Estab
 **Source:** [MFA overview](https://support.ramp.com/multi-factor-authentication-mfa-overview/), [passkeys](https://support.ramp.com/logging-in-with-passkeys/) (checked 2026-11-08).
 
 **Automation:** ClickOps configuration. No matching configuration write/read endpoint was found in the [reviewed public OpenAPI catalog](https://docs.ramp.com/openapi/developer-api.json) on 2026-11-08. The [surface census](https://github.com/grcengineering/how-to-harden/blob/main/docs/research/ramp-source-coverage.md#automation-surface-census) records the bounded API result and the distinct CLI, Alpha SDK, and unverified partner capabilities; it is not a claim of global absence.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="1.2" %}
 
 #### Validation & Testing
 
@@ -338,6 +346,10 @@ Ramp Plus and permission to manage users. Review guest need and sponsor before m
 
 **Automation:** Read verification is provided by the user inventory in control 1.4. Scheduled deactivation writes are documented in the Users API but are not automated here because account ownership and additive privileges require operator review.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="1.6" %}
+
 #### Validation & Testing
 
 1. Verify every active Guest has a sponsor and explicit end-date decision.
@@ -388,6 +400,10 @@ Authorized business Admin/Owner and an approved integration design. Creating cre
 **Source:** [Authorization and credential safety](https://docs.ramp.com/developer-api/v1/authorization), [Developer API quickstart](https://docs.ramp.com/developer-api/v1/getting-started) (checked 2026-11-08).
 
 **Automation:** Console configuration plus documented OAuth token APIs. No app-policy inventory/write endpoint is present in the reviewed public OpenAPI schema. Packs consume an existing scoped token; they do not create credentials, expand grants, or claim to prove the entire grant set.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="2.1" %}
 
 #### Validation & Testing
 
@@ -541,6 +557,10 @@ Admin access for company settings and individual user access for personal mercha
 **Source:** [Employee mailbox integration](https://support.ramp.com/employee-mailbox-integration/), [receipt auto-capture](https://support.ramp.com/receipt-auto-capture/), [extension security brief](https://support.ramp.com/ramp-chrome-extension-receipt-fetching-security-brief/) (checked 2026-11-08).
 
 **Automation:** ClickOps for these business-wide controls. The public API has receipt-integration per-email opt-out endpoints, but they are not documented as equivalent to disabling mailbox access or deleting merchant credentials. No misleading equivalence pack is supplied.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="2.4" %}
 
 #### Validation & Testing
 
@@ -748,6 +768,10 @@ Vendor-approval administrator; Owner to change separation of duties. Confirm fal
 
 **Automation:** ClickOps configuration. No matching configuration write/read endpoint was found in the [reviewed public OpenAPI catalog](https://docs.ramp.com/openapi/developer-api.json) on 2026-11-08. The [surface census](https://github.com/grcengineering/how-to-harden/blob/main/docs/research/ramp-source-coverage.md#automation-surface-census) records the bounded API result and the distinct CLI, Alpha SDK, and unverified partner capabilities; it is not a claim of global absence.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="3.2" %}
+
 #### Validation & Testing
 
 1. Test future vendor creation and each covered edit source using a controlled vendor, without making a payment. Changes should remain pending until the required review.
@@ -795,6 +819,10 @@ Vendor-approval administrator and an approved decision on which suppliers should
 **Source:** [Vendor Network behavior and controls](https://support.ramp.com/ramp-vendor-network/) (checked 2026-11-08).
 
 **Automation:** ClickOps configuration. No matching configuration write/read endpoint was found in the [reviewed public OpenAPI catalog](https://docs.ramp.com/openapi/developer-api.json) on 2026-11-08. The [surface census](https://github.com/grcengineering/how-to-harden/blob/main/docs/research/ramp-source-coverage.md#automation-surface-census) records the bounded API result and the distinct CLI, Alpha SDK, and unverified partner capabilities; it is not a claim of global absence.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="3.3" %}
 
 #### Validation & Testing
 
@@ -844,6 +872,10 @@ Bill Pay policy permissions; Owner for separation of duties; Plus and at least t
 
 **Automation:** ClickOps configuration. No matching configuration write/read endpoint was found in the [reviewed public OpenAPI catalog](https://docs.ramp.com/openapi/developer-api.json) on 2026-11-08. The [surface census](https://github.com/grcengineering/how-to-harden/blob/main/docs/research/ramp-source-coverage.md#automation-surface-census) records the bounded API result and the distinct CLI, Alpha SDK, and unverified partner capabilities; it is not a claim of global absence.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="3.4" %}
+
 #### Validation & Testing
 
 1. Use workflow testing and a controlled unpaid bill; do not approve or release a real payment for validation.
@@ -892,6 +924,10 @@ Admin for workflow editing; Owner for separation of duties. Plus for additional 
 
 **Automation:** ClickOps configuration. No matching configuration write/read endpoint was found in the [reviewed public OpenAPI catalog](https://docs.ramp.com/openapi/developer-api.json) on 2026-11-08. The [surface census](https://github.com/grcengineering/how-to-harden/blob/main/docs/research/ramp-source-coverage.md#automation-surface-census) records the bounded API result and the distinct CLI, Alpha SDK, and unverified partner capabilities; it is not a claim of global absence.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="3.5" %}
+
 #### Validation & Testing
 
 1. Test a new request on each branch and a requester who is also an approver.
@@ -939,6 +975,10 @@ Ramp Banking enabled; Owner for separation of duties and appropriate approval-po
 **Source:** [Banking approvals](https://support.ramp.com/ramp-banking-approvals/) (checked 2026-11-08).
 
 **Automation:** ClickOps configuration. No matching configuration write/read endpoint was found in the [reviewed public OpenAPI catalog](https://docs.ramp.com/openapi/developer-api.json) on 2026-11-08. The [surface census](https://github.com/grcengineering/how-to-harden/blob/main/docs/research/ramp-source-coverage.md#automation-surface-census) records the bounded API result and the distinct CLI, Alpha SDK, and unverified partner capabilities; it is not a claim of global absence.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="3.6" %}
 
 #### Validation & Testing
 
@@ -990,6 +1030,10 @@ Ramp Plus, multiple entities, and permission to administer entity access. Eligib
 
 **Automation:** ClickOps configuration. No matching configuration write/read endpoint was found in the [reviewed public OpenAPI catalog](https://docs.ramp.com/openapi/developer-api.json) on 2026-11-08. The [surface census](https://github.com/grcengineering/how-to-harden/blob/main/docs/research/ramp-source-coverage.md#automation-surface-census) records the bounded API result and the distinct CLI, Alpha SDK, and unverified partner capabilities; it is not a claim of global absence.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="4.1" %}
+
 #### Validation & Testing
 
 1. Test an allowed entity and a disallowed entity with a controlled finance user.
@@ -1038,6 +1082,10 @@ Only applicable to approved card-integration developers. Embedded/Vault access a
 **Source:** [Virtual Cards: Embedded Cards and Vault API](https://docs.ramp.com/developer-api/v1/virtual-cards) (checked 2026-11-08).
 
 **Automation:** Documented API integration surface exists, but this guide deliberately supplies no PAN/CVV retrieval or token-creation example. Origin approval and safe rendering require the approved application context; read-only audit packs are not a substitute.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="4.2" %}
 
 #### Validation & Testing
 
@@ -1190,6 +1238,10 @@ Permission to maintain company security settings and an approved active contact.
 
 **Automation:** ClickOps configuration. No matching configuration write/read endpoint was found in the [reviewed public OpenAPI catalog](https://docs.ramp.com/openapi/developer-api.json) on 2026-11-08. The [surface census](https://github.com/grcengineering/how-to-harden/blob/main/docs/research/ramp-source-coverage.md#automation-surface-census) records the bounded API result and the distinct CLI, Alpha SDK, and unverified partner capabilities; it is not a claim of global absence.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ramp" section="5.3" %}
+
 #### Validation & Testing
 
 1. Confirm the saved contact is current and the person or monitored destination can receive security notices. Use an approved benign notification test if the tenant offers one; no universal test button is documented.
@@ -1245,6 +1297,7 @@ No guaranteed retention, customer-managed encryption keys, network allowlisting 
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.1.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 1.6, 2.1, 2.4, 3.2, 3.3, 3.4, 3.5, 3.6, 4.1, 4.2, 5.3. | Codex |
 | 2026-11-23 | 0.1.1 | ai-drafted | Clarify the separate Inspect product guide and avoid transferring financial-platform controls or certifications. | OpenAI Codex |
 | 2026-11-08 | 0.1.0 | ai-drafted | Initial source-backed guide, read-only API/CLI, opt-in browser policy, and Sigma packs, source-first coverage ledger, plan limitations, and offline safety tests. No live tenant exercised. | OpenAI Codex |
 

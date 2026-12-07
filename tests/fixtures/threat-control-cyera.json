@@ -1,0 +1,33 @@
+{
+  "monitor-cyera-1-2-scan-progress": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Cyera Datastores Scan Status selected datastore progress percent",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "progress_percent": 100
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Cyera Datastores Scan Status selected datastore progress percent",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "progress_percent": 100
+      }
+    },
+    "mismatches": {
+      "progress_percent": 75
+    }
+  }
+}

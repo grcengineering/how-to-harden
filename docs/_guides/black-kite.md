@@ -6,9 +6,9 @@ slug: "black-kite"
 tier: "1"
 category: "Security"
 description: "Harden the customer side of the Black Kite third-party cyber risk portal."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -195,6 +195,10 @@ Authorized Bridge reviewer and a record of review and retention requirements.
 2. Associate the outreach history with the internal risk record, evidence owner and follow-up date.
 3. Require independent remediation evidence before closing the underlying risk item.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="black-kite" section="2.2" %}
+
 #### Validation & Testing
 
 A known outreach record shows the expected status and ownership; verify related evidence in the approved system without exporting the entire portfolio.
@@ -228,6 +232,7 @@ The public Swagger UI did not expose a readable customer role/credential audit s
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and verification guidance | How to Harden Community |
 
 ## Contributing

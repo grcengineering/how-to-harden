@@ -1,0 +1,40 @@
+{
+  "monitor-informatica-address-verification-1-3-test-pool-production-pool": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The distinct TEST and PRODUCTION PoolType presence for one transaction type in a successful EU transaction-details response",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "test_pool": true,
+        "production_pool": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The distinct TEST and PRODUCTION PoolType presence for one transaction type in a successful EU transaction-details response",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "test_pool": true,
+        "production_pool": true
+      },
+      "report_region": "EU",
+      "status": "Ok",
+      "transaction_type": "BATCH",
+      "all_pool_types_recognized": true
+    },
+    "mismatches": {
+      "test_pool": false,
+      "production_pool": false
+    }
+  }
+}

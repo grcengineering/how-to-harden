@@ -6,9 +6,9 @@ slug: "sharefile"
 tier: "3"
 category: "Productivity"
 description: "Harden ShareFile sign-in policy, employee privilege and document delivery."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -62,6 +62,10 @@ Require appropriate MFA methods for employees and client contacts; distinguish S
 2. Open Account settings → Security → Sign in policy → Multi-Factor authentication → Edit. Review the permitted methods and verify Required for each applicable user type. Confirm the IdP policy and account-owner recovery process separately.
 
 **Automation:** No documented MFA policy write handle was verified in the public REST reference; use the administration UI.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sharefile" section="1.1" %}
 
 #### Validation & Testing
 
@@ -139,6 +143,10 @@ Restrict share links to signed-in intended audiences and set a finite maximum va
 
 **Automation:** The public Accounts listing and user SDK examples do not establish a supported account-wide sharing policy write contract.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sharefile" section="2.1" %}
+
 #### Validation & Testing
 
 Confirm an expected signed-in test recipient can open a benign document link and an anonymous browser session cannot. Review existing links separately.
@@ -174,6 +182,10 @@ On Enterprise or VDR, review enabled threat scenarios, their automatic effects, 
 
 **Automation:** No public write API for Security Center policy was verified in this guide. No auto-remediation pack is included.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sharefile" section="2.2" %}
+
 #### Validation & Testing
 
 Validate expected event visibility and tracking on an authorized benign sandbox event; do not trigger detections by testing abusive behavior. Verify configured policy separately from any remediation result.
@@ -200,5 +212,7 @@ These mappings support control design; they are not evidence of certification or
 - [OData REST feeds](https://api.sharefile.com/gettingstarted/odata)
 
 ## Changelog
+
+- **0.1.1 (2026-12-05):** Link offline monitoring checks for 1.1, 2.1, 2.2.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

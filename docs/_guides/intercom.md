@@ -6,9 +6,9 @@ slug: "intercom"
 tier: "2"
 category: "Marketing"
 description: "Customer messaging platform hardening for Intercom including SAML SSO, workspace security, and data protection"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -107,6 +107,10 @@ Configure SAML SSO to centralize authentication for Intercom teammates, then dis
 **Time to Complete:** ~1-2 hours
 
 **Sources:** [Protect your account with 2FA, Google Sign-on or SAML SSO](https://www.intercom.com/help/en/articles/181-protect-your-account-with-2fa-google-sign-on-or-saml-sso)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="intercom" section="1.1" %}
 
 ---
 
@@ -273,6 +277,10 @@ Automate teammate provisioning and deprovisioning from your identity provider us
 2. Remove the test teammate from the IdP group and confirm the deletion and item-reassignment behaviour matches your expectations
 3. Document the removal procedure for whoever runs offboarding, including the permanence of the deletion
 
+#### Code Implementation
+
+{% include pack-code.html vendor="intercom" section="1.5" %}
+
 #### Validation & Testing
 - Confirm a newly provisioned teammate receives the correct role automatically
 - Confirm removal in the IdP results in loss of Intercom access
@@ -330,6 +338,10 @@ Implement least privilege using Intercom's granular per-teammate permissions, pa
 1. Re-review role membership on a defined cadence and after every offboarding wave
 2. Use the Security Health Check ([4.2](#42-run-the-workspace-security-health-check)) to surface issues in the Authentication & Access area
 
+#### Code Implementation
+
+{% include pack-code.html vendor="intercom" section="2.1" %}
+
 #### Validation & Testing
 - Confirm every teammate is assigned via a Custom Role rather than ad-hoc permissions
 - Enumerate who holds teammate-management, workspace-settings, and export permissions and confirm each is justified
@@ -374,6 +386,10 @@ Scope which conversations each teammate can see using the per-teammate **Convers
 1. Limit who can create API tokens for the workspace
 2. Apply the REST API IP allowlist ([5.1](#51-restrict-rest-api-access-by-ip-allowlist)) so a leaked token is unusable from arbitrary networks
 
+#### Code Implementation
+
+{% include pack-code.html vendor="intercom" section="2.2" %}
+
 #### Validation & Testing
 - Sign in as a scoped teammate and confirm out-of-scope conversations are not visible in the inbox, reports, or mobile app
 - Confirm the workspace's API tokens are inventoried and IP-restricted, since they are the path this control does not cover
@@ -415,6 +431,10 @@ Minimize and protect administrator accounts.
 2. Require 2FA for admins
 3. Monitor admin activity
 
+#### Code Implementation
+
+{% include pack-code.html vendor="intercom" section="2.3" %}
+
 ---
 
 ## 3. Data Protection
@@ -451,6 +471,10 @@ Control data export capabilities.
 1. Define data handling policies
 2. Configure retention settings
 3. Document compliance requirements
+
+#### Code Implementation
+
+{% include pack-code.html vendor="intercom" section="3.1" %}
 
 ---
 
@@ -552,6 +576,10 @@ Review Intercom's teammate activity logs, and pull them into your own monitoring
 1. **CSV download** for point-in-time review and evidence
 2. **Activity Logs API** for scheduled collection into your SIEM, and for events older than the ~1 year UI window
 3. **Webhook subscriptions** for real-time delivery — this is the option that supports alerting rather than after-the-fact review
+
+#### Code Implementation
+
+{% include pack-code.html vendor="intercom" section="4.1" %}
 
 #### Validation & Testing
 - Confirm the events above appear in the log after you perform them
@@ -730,6 +758,7 @@ Restrict which source IP addresses may call the Intercom REST API, so a leaked A
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.5, 2.1, 2.2, 2.3, 3.1, 4.1. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | **Deadline added: Intercom is rotating its SAML certificate and identity providers must carry the new certificate before 2026-12-12 or SAML logins will fail — bolded callout leads control 1.1.** Currency pass against intercom.com/help. Corrections: SAML SSO is Enterprise-only, not Enterprise-or-Pro (1.1, with a per-plan authentication matrix); 1.1 gains Intercom's own instruction to disable email/password logins after requiring SSO; 2.1 rewritten — Intercom uses granular per-teammate permissions and Custom Roles, not an Owner/Admin/Teammate ladder; 2.2 rewritten around the per-teammate Conversation access setting, and now states that the REST API continues to allow full conversation access regardless of that scoping; 3.2 rewritten around the two real features, opt-in Luhn-checked PAN redaction (irreversible, false-positive risk on long identifiers) and up to 10 custom regex redaction rules; 4.1 corrected — activity logs live at Settings → Workspace → Teammates → Activity logs, are available on all plans, retain ~1 year in the UI with older events via the API, and support CSV, Activity Logs API, and webhooks. Changed default: web sessions last 4 days of activity (1.3), shortened via the re-authentication setting. New controls: 1.4 workspace IP restrictions (web + mobile; REST API exempt), 1.5 SCIM provisioning (IdP removal permanently deletes the teammate), 4.2 workspace Security Health Check, and a new section 5 API Security with 5.1 REST API IP allowlist (launched 2026-03-13; fail-open — off or empty list permits all IPs; IPv4/CIDR only; 403 for non-allowlisted; changes logged in Teammate activity). Compliance Quick Reference renumbered 5 → 6 to accommodate the new section; no control was renumbered. Also: Workspace level added to all Settings → Security navigation paths; dead SAML article 2729674 replaced; Trust Center, /security, and legal/security-policy links dropped from Appendix A per the hardening-source standard, with compliance claims re-sourced honestly; deprecation notice added for Messenger Identity Verification in favour of JWT-based Messenger authentication. Tier 2 survey found no CIS Benchmark, DISA STIG, or CISA SCuBA baseline for Intercom; Tier 3/4 research not surveyed this pass | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO, roles, and data protection | Claude Code (Opus 4.5) |

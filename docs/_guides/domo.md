@@ -6,9 +6,9 @@ slug: "domo"
 tier: "2"
 category: "Data"
 description: "Control Domo analytics roles, personalized data permissions, API clients and audit evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -117,6 +117,10 @@ Source: [Domo documentation](https://domo-support.domo.com/minasan/s/article/000
 
 **Automation:** No matching API-client policy write handle was verified in the reviewed public developer materials.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="domo" section="1.3" %}
+
 #### Validation & Testing
 
 Compare the owner and scope inventory to the integration approval. Test a harmless permitted operation under the new client and verify old integrations are inactive before revocation.
@@ -145,6 +149,10 @@ Source: [Domo documentation](https://domo-support.domo.com/minasan/s/article/360
 
 **Automation:** The existing read pack is a role lookup, not a collection of activity log records.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="domo" section="1.4" %}
+
 #### Validation & Testing
 
 Reconcile an approved test event to the displayed date, actor, type and object. Recheck filters if it is missing, and verify a separate schedule if using DomoStats.
@@ -172,4 +180,5 @@ These relationships support the named control objectives. They are not certifica
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.3, 1.4. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer controls and a read-only evidence pack; no live tenant validation. |

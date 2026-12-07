@@ -6,9 +6,9 @@ slug: "blueshift"
 tier: "2"
 category: "Marketing"
 description: "Harden Blueshift authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -70,6 +70,10 @@ Blueshift account admin and an IdP administrator with an approved role inventory
 [Vendor instructions](https://support-blueshift.blueconic.com/en/articles/809459-users-user-roles)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="blueshift" section="1.1" %}
 
 #### Validation & Testing
 
@@ -168,6 +172,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

@@ -1,0 +1,114 @@
+{
+  "monitor-adobe-acrobat-sign-1-1-group-authority": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "group": "group-example",
+        "admin": false
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Adobe Acrobat Sign connector GetAllUserGroups result"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "groupInfoList": [
+          {
+            "id": "group-example",
+            "isGroupAdmin": false
+          }
+        ]
+      },
+      "request_parameters": {
+        "userId": "12345"
+      },
+      "artifact": "Adobe Acrobat Sign connector GetAllUserGroups result"
+    },
+    "at": [
+      "groupInfoList",
+      0,
+      "isGroupAdmin"
+    ],
+    "fail": true
+  },
+  "monitor-adobe-acrobat-sign-1-2-recipient-method": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "member": "recipient-example",
+        "method": "ADOBE_SIGN"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Acrobat Sign trusted delivery archive"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "event": "AGREEMENT_CREATED",
+        "eventDate": "2026-12-05T11:45:00Z",
+        "agreement": {
+          "id": "12345",
+          "participantSetsInfo": {
+            "participantSets": [
+              {
+                "role": "SIGNER",
+                "memberInfos": [
+                  {
+                    "id": "recipient-example",
+                    "securityOption": {
+                      "authenticationMethod": "ADOBE_SIGN"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "artifact": "Acrobat Sign trusted delivery archive"
+    },
+    "at": [
+      "agreement",
+      "participantSetsInfo",
+      "participantSets",
+      0,
+      "memberInfos",
+      0,
+      "securityOption",
+      "authenticationMethod"
+    ],
+    "fail": "NONE"
+  },
+  "monitor-adobe-acrobat-sign-1-4-agreement-status": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "SIGNED",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.na1.adobesign.com/api/rest/v6/agreements/12345",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "id": "12345",
+        "status": "SIGNED"
+      }
+    },
+    "at": [
+      "status"
+    ],
+    "fail": "OUT_FOR_SIGNATURE"
+  }
+}

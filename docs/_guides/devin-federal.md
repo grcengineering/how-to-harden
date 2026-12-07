@@ -9,9 +9,9 @@ product: "Devin Federal"
 tier: "2"
 category: "AI/ML Platform"
 description: "Harden the separate federal portal and air-gapped beta: SSO, group/model limits, signed licenses, host OIDC, inference credentials, CA/proxy trust and structured local audit."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -313,6 +313,10 @@ Approved CA bundle, endpoint/network administrator and access to installed air-g
 
 **Automation:** Native CA-file/env and system-proxy policy are documented; the [CLI system policy pack](/guides/devin-cli/#11-pin-device-identity) covers the shared proxy schema, while [Federal 2.2 diagnostics](#22-protect-offline-licenses-and-verified-release-bundles) run first-party doctor. No CA trust-disable key, cloud API or SDK setter is invented.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="devin-federal" section="3.2" %}
+
 #### Validation & Testing
 
 On an authorized pilot run airgap doctor and test expected endpoint trust. Treat invalid-bundle warnings, `CFG004` or conflicting proxies as a failed deployment. Do not remove TLS checks to hide the failure.
@@ -452,6 +456,7 @@ The [November source-first inventory](/research/cognition-source-coverage-2026-1
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 3.2. | Codex |
 | 2026-11-05 | 0.1.0 | ai-drafted | Initial source-first 8-control guide with separate identity/deployment boundaries and offline-tested packs; live product verification unavailable. | Codex (GPT-6) |
 
 ## Contributing

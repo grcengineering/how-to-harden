@@ -6,9 +6,9 @@ slug: "crowdstrike"
 tier: "1"
 category: "Security"
 description: "EDR platform hardening for API security, update policies, and RTR access"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -142,6 +142,10 @@ See the CLI pack below for the recommended role structure.
 2. Edit user → Assign appropriate role
 3. Remove default Administrator role from non-admin users
 
+#### Code Implementation
+
+{% include pack-code.html vendor="crowdstrike" section="1.2" %}
+
 ---
 
 ### 1.3 Configure IP-Based Access Controls
@@ -232,6 +236,10 @@ For each integration, create dedicated client with minimal scopes:
 | SIEM/SOAR | Quarterly |
 | Development | Monthly |
 | One-time scripts | Immediately after use |
+
+#### Code Implementation
+
+{% include pack-code.html vendor="crowdstrike" section="2.1" %}
 
 ---
 
@@ -440,6 +448,10 @@ Turn on the "tokens required" setting so a sensor cannot be installed against yo
 2. Use the audit trail to check which tokens are actually being used — an unused token is a liability, not a spare
 3. Restore a revoked token only through the same change process that would create a new one
 
+#### Code Implementation
+
+{% include pack-code.html vendor="crowdstrike" section="3.4" %}
+
 ---
 
 ### 3.5 Govern Real Time Response Access
@@ -485,6 +497,10 @@ Real Time Response (RTR) gives an operator a remote shell on managed endpoints. 
 1. Pull the real-time-response audit data on a cadence and reconcile sessions against incident tickets
 2. Alert on RTR sessions against host groups where response work is not expected, and on sessions outside change windows
 3. Forward the audit data to your SIEM alongside the event stream in [5.2](#52-forward-events-to-siem), so RTR activity is retained outside the console
+
+#### Code Implementation
+
+{% include pack-code.html vendor="crowdstrike" section="3.5" %}
 
 ---
 
@@ -642,6 +658,10 @@ Content Update Policies are a distinct policy type from Sensor Update Policies. 
 1. The operation `performContentUpdatePoliciesAction` supports **override-pause** and **override-revert** — pausing content advancement and reverting to the prior version respectively
 2. Rehearse both against a non-production group so the procedure is known before an incident, and document who is authorized to invoke them
 3. Define the re-enable criteria up front; a paused ring that nobody un-pauses is a detection gap that accrues quietly
+
+#### Code Implementation
+
+{% include pack-code.html vendor="crowdstrike" section="4.3" %}
 
 ---
 
@@ -839,6 +859,7 @@ Stream Falcon events to SIEM for correlation and long-term retention.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.1, 3.4, 3.5, 4.3. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Corrected the "no staged deployment for content updates" claim — Content Update Policies now exist as a first-class policy type — reframing section 4 and Appendix B lesson 2, and added control 4.3 (rings, per-category version pinning, pause/revert, precedence). Added 3.4 (installation tokens required for sensor deployment) and 3.5 (RTR governance via Response Policies, with an honest caveat on non-enumerable toggles). Corrected 3.1 maintenance-token mechanics (revealUninstallToken with MAINTENANCE, incrementUninstallToken rotation, Sensor Update Policy scope). Removed the stray authoring artifact in 1.1 and rewrote 1.3's opening; added missing **Attack Prevented:** lines to 2.1 and 3.1 and normalized all inline framework lines to framework tables. Repointed developer links to developer.crowdstrike.com/api-reference and /sdks/python and removed the Trust Center reference. Console paths remain as of the last authenticated review. Tier 3/4 research sweep out of scope this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial guide with July 2024 lessons | Claude Code (Opus 4.5) |

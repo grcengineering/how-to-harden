@@ -1,0 +1,757 @@
+scope: Ona organization identity, agent policy, environment lifecycle, provider integrations, runner infrastructure
+  and audit. Enterprise controls, user settings and external-provider controls are scoped separately.
+caveats:
+- A policy record does not attest all runner versions, effective session behavior, cloud trust, third-party grants
+  or an operating security sensor. The model does not inherit controls from other OpenAI products.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Organization member or delegated automation identity
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Membership and delegated authority
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Organization administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Agent capability and execution policy
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Authorized work environment
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Admission, configuration and lifecycle policy
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Development environment
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Resource grant and workload trust
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Cloud and source resources
+    kind: asset
+    zone: Product
+  boundary-5:
+    label: Deployment and state custody
+    kind: boundary
+    zone: Control boundary
+  asset-5:
+    label: Source code and infrastructure state
+    kind: asset
+    zone: Product
+  boundary-6:
+    label: Event acquisition and verification
+    kind: boundary
+    zone: Control boundary
+  asset-6:
+    label: Operational evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Agent session or scheduled automation
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Environment request
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Project identity or integration
+    kind: entry
+    zone: Control boundary
+  entry-5:
+    label: Runner or local client
+    kind: entry
+    zone: Control boundary
+  entry-6:
+    label: Administrative change or webhook
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  cross-5:
+  - actor
+  - entry-5
+  reach-5:
+  - boundary-5
+  - asset-5
+  cross-6:
+  - actor
+  - entry-6
+  reach-6:
+  - boundary-6
+  - asset-6
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+  apply-5:
+  - entry-5
+  - boundary-5
+  apply-6:
+  - entry-6
+  - boundary-6
+threats:
+  t1:
+    title: Identity remains authorized beyond its assignment
+    impact: An account retains organization or administrative access outside the approved population.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Agent capabilities exceed their approved remit
+    impact: An automation can exercise resources outside its intended task boundary.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: An environment remains exposed beyond its authorized scope
+    impact: Network access, initialization or persistence can outlast the owner's approval.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: A project identity receives excessive authority
+    impact: A provider credential or integration grants access outside its intended project.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings:
+    - T1550.001
+  t5:
+    title: Sensitive execution state crosses its custody boundary
+    impact: Source or configuration can persist on unapproved infrastructure.
+    target: asset-5
+    path:
+    - cross-5
+    - apply-5
+    - reach-5
+    mappings: []
+  t6:
+    title: Operators rely on incomplete or unauthenticated evidence
+    impact: A gap in the audit record obscures an administrative change.
+    target: asset-6
+    path:
+    - cross-6
+    - apply-6
+    - reach-6
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Domain verification enables discovery of OIDC SSO. Other login providers may remain active.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/sso/overview.md
+      configuration: From the Enterprise Login domains verification inventory for one organization, restricted to
+        confirmed domains, retain only verified_domains. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review actual sign-in route and IdP claims for the intended population.
+      trigger: Review monthly and following provisioning, role, domain or service identity changes.
+      failure: The complete observation differs from the approved verified_domains for this subject.
+      unknown: Verified domains do not prove universal SSO enforcement. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-1-1-verified-domains
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The setting restricts membership creation to provisioned users within its documented scope.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/organizations/policies/scim-account-restriction.md
+      configuration: From the Enterprise restriction on account creation for an organization with configured SCIM,
+        retain only restrict_creation_to_scim. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Compare IdP provisioning and actual membership after departures or account creation.
+      trigger: Review monthly and following provisioning, role, domain or service identity changes.
+      failure: The complete observation differs from the approved restrict_creation_to_scim for this subject.
+      unknown: Existing users and delayed synchronization require separate reconciliation. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-1-2-restrict-creation-to-scim
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Organization roles delegate specific management capabilities to groups.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://ona.com/docs/ona/organizations/organization-roles.md
+      configuration: From the delegated organization roles assigned to one selected group, retain only assigned_org_roles.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Resolve current group membership, role contents and other roles independently.
+      trigger: Review monthly and following provisioning, role, domain or service identity changes.
+      failure: The complete observation differs from the approved assigned_org_roles for this subject.
+      unknown: One assignment cannot attest aggregate member permissions. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-1-3-assigned-org-roles
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Service accounts and personal access tokens have distinct owners and lifecycles.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/organizations/service-accounts.md
+      configuration: From one explicitly dated service account's recorded expiration date in the service-account list,
+        normalized to a calendar date in the approved review timezone, retain only expiration_date. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile expiry, revocation, owner and actual permitted use independently for each class.
+      trigger: Review monthly and following provisioning, role, domain or service identity changes.
+      failure: The complete observation differs from the approved expiration_date for this subject.
+      unknown: An undated or unresolvable entry is unknown. A service-account expiration date does not attest personal-token
+        revocation or effective external grants. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-1-4-expiration-date
+  '1.5':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Domain-based admission and invitation links are separate entry points.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/organizations/manage-members.md
+      configuration: From the organization's domain-based joining list, excluding domains used only for SSO discovery,
+        retain only auto_admit_domains. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile active membership, suspensions and outstanding invitation link status.
+      trigger: Review monthly and following provisioning, role, domain or service identity changes.
+      failure: The complete observation differs from the approved auto_admit_domains for this subject.
+      unknown: An empty or approved domain list does not prove unused invitations were revoked. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-1-5-auto-admit-domains
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Veto can audit or block specific executable content based on resolved selectors.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/organizations/policies/executable-deny-list.md
+      configuration: From the mode for one resolved Veto executable policy rule on one supported runner population,
+        retain only rule_mode. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing selector resolution and runner enforcement evidence separately.
+      trigger: Review weekly and after policy, integration or automation revisions.
+      failure: The complete observation differs from the approved rule_mode for this subject.
+      unknown: A stored rule cannot establish a match on binaries absent when the policy was resolved. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-2-1-rule-mode
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The agent deny list applies to its documented command surface.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/command-deny-list.md
+      configuration: From the approved command deny list for agent-issued commands with rule definitions mapped to
+        case-local aliases, retain only agent_deny_rules. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review policy activation on new sessions and separately governed interactive execution.
+      trigger: Review weekly and after policy, integration or automation revisions.
+      failure: The complete observation differs from the approved agent_deny_rules for this subject.
+      unknown: Policy contents alone do not attest enforcement in pre-existing sessions. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-ona-2-2-agent-deny-rules
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Organization access policy and the configuration of individual server integrations have distinct scope.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/mcp.md
+      configuration: From the organization's agent MCP access policy as shown in agent settings, retain only mcp_access_enabled.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review available server inventory and actual external authorizations separately.
+      trigger: Review weekly and after policy, integration or automation revisions.
+      failure: The complete observation differs from the approved mcp_access_enabled for this subject.
+      unknown: The policy does not establish an individual server's credential or per-tool grants. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-2-3-mcp-access-enabled
+  '2.4':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: SCM tool availability can be restricted by group or disabled.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/agents/scm-tools.md
+      configuration: From the organization's SCM tool audience selection, retain only scm_tool_access. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile group composition, repository grants and distinct model-provider routes.
+      trigger: Review weekly and after policy, integration or automation revisions.
+      failure: The complete observation differs from the approved scm_tool_access for this subject.
+      unknown: Selecting groups does not prove which users and repositories are effectively reachable. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-2-4-scm-tool-access
+  '2.5':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The limit excludes disabled automations and those pending deletion. Admins have separate limits.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/automations/guardrails.md
+      configuration: From the Enterprise limit on active automations owned by a non-admin member, retain only per_member_max.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare actual active inventory, project scope and concurrency with approved workload bounds.
+      trigger: Review weekly and after policy, integration or automation revisions.
+      failure: The complete observation differs from the approved per_member_max for this subject.
+      unknown: A stored cap cannot demonstrate enforcement for admins or all types of work. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-2-5-per-member-max
+  '2.6':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: An enabled integration configures sensor deployment to supported environments.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/organizations/policies/security-agents.md
+      configuration: From the CrowdStrike Falcon integration enabled setting for a supported deployment, excluding
+        tokens and identifiers, retain only falcon_enabled. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review independent sensor deployment, registration and health evidence for the intended cohort.
+      trigger: Review weekly and after policy, integration or automation revisions.
+      failure: The complete observation differs from the approved falcon_enabled for this subject.
+      unknown: Integration configuration alone cannot prove a running or reporting sensor. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-2-6-falcon-enabled
+  '2.7':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Goal mode is separately configurable from agent availability and model identity.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/agents/codex
+      configuration: From the Enterprise organization's Codex Goal mode switch, retain only goal_mode_enabled. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review provider routing, linked identity and actual session mode separately.
+      trigger: Review weekly and after policy, integration or automation revisions.
+      failure: The complete observation differs from the approved goal_mode_enabled for this subject.
+      unknown: An approved switch cannot establish which identity funded or authorized a session. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-2-7-goal-mode-enabled
+  '2.8':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: General access grants execution authority across the organization alongside individually assigned roles.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/automations/sharing-automations
+      configuration: From the General Access selection on one shared automation, retain only general_access_enabled.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review individual and group assignments and the effective principal of scheduled and interactive
+        executions.
+      trigger: Review weekly and after policy, integration or automation revisions.
+      failure: The complete observation differs from the approved general_access_enabled for this subject.
+      unknown: The setting does not establish which credentials a trigger used. An incomplete or stale capture is
+        UNKNOWN.
+      status: pack
+      technique: monitor-ona-2-8-general-access-enabled
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Effective port access depends on admission, runner capability, organization policy and network controls.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/integrations/ports.md
+      configuration: From the configured admission of one shared port on a runner supporting port authentication,
+        retain only port_audience. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review supported runner version and existing ingress decisions independently.
+      trigger: Review weekly and after runner upgrades or environment policy changes.
+      failure: The complete observation differs from the approved port_audience for this subject.
+      unknown: An older runner can expose a port to everyone despite an intended private audience. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-3-1-port-audience
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Organization policy controls availability of the built-in browser.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/organizations/policies/web-browser.md
+      configuration: From the Enterprise organization's managed environment web-browser policy, retain only browser_enabled.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review actual session and network isolation evidence separately.
+      trigger: Review weekly and after runner upgrades or environment policy changes.
+      failure: The complete observation differs from the approved browser_enabled for this subject.
+      unknown: This setting does not govern every process capable of making an outbound connection. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-3-2-browser-enabled
+  '3.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Strict enforcement prevents restarting a noncompliant environment; force-stop is separate.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/organizations/policies/environment-lifetime.md
+      configuration: From the strict-enforcement switch on an organization with a finite maximum environment lifetime,
+        retain only strict_enforcement. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review stopped or archived environment disposition, idle timeout and storage retention independently.
+      trigger: Review weekly and after runner upgrades or environment policy changes.
+      failure: The complete observation differs from the approved strict_enforcement for this subject.
+      unknown: The switch alone cannot prove an expired running environment stopped or its data was deleted. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-3-3-strict-enforcement
+  '3.4':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The restriction affects non-admin creation from scratch while other configured creation routes remain available.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/organizations/policies/environment-creation.md
+      configuration: From the organization's blank environment creation restriction, retain only blank_creation_admin_only.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review existing environment provenance by creation route and actor role.
+      trigger: Review weekly and after runner upgrades or environment policy changes.
+      failure: The complete observation differs from the approved blank_creation_admin_only for this subject.
+      unknown: An excluded route or administrator requires separate assessment. An incomplete or stale capture is
+        UNKNOWN.
+      status: pack
+      technique: monitor-ona-3-4-blank-creation-admin-only
+  '3.5':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Dotfiles configuration controls which repository supplies personal initialization.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/configuration/dotfiles/overview.md
+      configuration: From the selected user's configured dotfiles repository, projected to an approved repository
+        alias without file contents, retain only dotfiles_repo_alias. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Review the repository's approved revision and actual environment initialization separately.
+      trigger: Review weekly and after runner upgrades or environment policy changes.
+      failure: The complete observation differs from the approved dotfiles_repo_alias for this subject.
+      unknown: A user-specific configuration cannot establish organization-wide coverage or executed content. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-3-5-dotfiles-repo-alias
+  '3.6':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Archived environments and retained storage have lifecycles distinct from a stopped process.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/environments/archive-auto-delete
+      configuration: The owner reviews the runner owner's existing archive, disk and prebuild retention records without
+        disk or snapshot content against the signed-off case scope.
+      functional: Reconcile disposal evidence for disks, snapshots and copied material separately.
+      trigger: Review weekly and after runner upgrades or environment policy changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the runner owner's existing
+        archive, disk and prebuild retention records without disk or snapshot content.
+      unknown: An environment's archived state alone cannot prove all copies have been removed.
+      status: gap
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Ona distinguishes project, personal and organization-scoped secrets.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://ona.com/docs/ona/configuration/secrets/overview.md
+      configuration: From one secret's declared scope from administrative metadata with all names and values removed,
+        retain only secret_scope. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review eligible environments and external provider permissions independently without retrieving
+        a value.
+      trigger: Review monthly and following project, repository or provider grant changes.
+      failure: The complete observation differs from the approved secret_scope for this subject.
+      unknown: Declared scope cannot demonstrate least privilege at the external provider. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-4-1-secret-scope
+  '4.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Workload identity depends on the cloud provider accepting a specific issuer, audience and scoped claims.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/configuration/oidc.md
+      configuration: The owner reviews the cloud owner's reviewed OIDC trust conditions and intended environment identity,
+        without tokens against the signed-off case scope.
+      functional: Review an already recorded provider decision and its assigned permissions separately.
+      trigger: Review monthly and following project, repository or provider grant changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the cloud owner's reviewed
+        OIDC trust conditions and intended environment identity, without tokens.
+      unknown: Ona configuration alone cannot attest external trust conditions or actual access.
+      status: gap
+  '4.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Repository access depends on the runner configuration and provider-side authorization.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/runners/configuring-repository-access.md
+      configuration: The owner reviews the runner's configured SCM connection type and the provider owner's independently
+        reviewed repository grant inventory against the signed-off case scope.
+      functional: Compare chosen identity, allowed repositories and current sharing with the external provider owner.
+      trigger: Review monthly and following project, repository or provider grant changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the runner's configured SCM
+        connection type and the provider owner's independently reviewed repository grant inventory.
+      unknown: No single runner setting demonstrates effective provider permissions across SCM methods.
+      status: gap
+  '4.4':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: An installation identifies the provider-side grant associated with an integration.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/integrations/github-pr-mentions
+      configuration: From the selected repositories for the GitHub App installation linked to one Ona organization,
+        retain only installation_repositories. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review approved repositories, trigger identities and offboarding at both providers.
+      trigger: Review monthly and following project, repository or provider grant changes.
+      failure: The complete observation differs from the approved installation_repositories for this subject.
+      unknown: The selected repository inventory cannot prove the scope of another integration or its effective permissions.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-4-4-installation-repositories
+  '4.5':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Project sharing controls collaboration independently of executable configuration.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://ona.com/docs/ona/projects/project-sharing
+      configuration: From the explicit sharing grants of one project with each principal and role pair represented
+        by a single alias, retain only project_grants. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Resolve inherited grants, repository-controlled configuration and skill precedence separately.
+      trigger: Review monthly and following project, repository or provider grant changes.
+      failure: The complete observation differs from the approved project_grants for this subject.
+      unknown: Sharing metadata does not establish the code or instructions used in an environment. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-4-5-project-grants
+  '5.1':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Runner placement determines whether environment resources run on customer-managed or Ona Cloud infrastructure.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/runners/overview.md
+      configuration: From one project's approved runner selection classified by its documented deployment type, retain
+        only runner_type. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review actual placement, cloud ownership, network controls and residency independently.
+      trigger: Review monthly and after provider, client or runner changes.
+      failure: The complete observation differs from the approved runner_type for this subject.
+      unknown: A selected type does not attest network isolation or particular workload placement. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-5-1-runner-type
+  '5.2':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: The provider documentation identifies sensitive state and destructive changes for managed resources.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/integrations/terraform-provider
+      configuration: The owner reviews the infrastructure owner's records of state storage protections, provider version
+        and planned lifecycle semantics without state contents against the signed-off case scope.
+      functional: Review storage access, retention and destruction approval independently of the declared Terraform
+        configuration.
+      trigger: Review monthly and after provider, client or runner changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the infrastructure owner's
+        records of state storage protections, provider version and planned lifecycle semantics without state contents.
+      unknown: Repository configuration alone cannot establish backend protection or successful deletion.
+      status: gap
+  '5.3':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Ona publishes product changes; the operator also owns local client currency and account custody.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/changelog
+      configuration: The owner reviews the endpoint owner's dated inventory of Ona clients and approved releases with
+        local identity and credential contents excluded against the signed-off case scope.
+      functional: Compare selected platform and release with the installed build and applicable endpoint controls.
+      trigger: Review monthly and after provider, client or runner changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the endpoint owner's dated
+        inventory of Ona clients and approved releases with local identity and credential contents excluded.
+      unknown: A changelog cannot attest installation or the security of a local signed-in session.
+      status: gap
+  '6.1':
+    at:
+    - boundary-6
+    coverage:
+      t6: detects
+    basis: A scoped audit list supports a retrospective count for the selected class.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/api-reference/generated/event/list-audit-logs.md
+      configuration: From the complete sanitized audit-log count for one approved event class, organization and closed
+        window across all result pages, retain only count. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Compare downstream receiver continuity and actual known administrative changes independently.
+      trigger: Review weekly and after audit configuration or receiver changes.
+      failure: The complete observation differs from the approved count for this subject.
+      unknown: A count match cannot establish delivery, ordering, authenticity or complete event coverage. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-ona-6-1-audit-window-count
+  '6.2':
+    at:
+    - boundary-6
+    coverage:
+      t6: detects
+    basis: Webhook integrity depends on the receiver verifying the signature for the received event.
+    d3fend: []
+    monitoring:
+      source: https://ona.com/docs/ona/automations/webhooks.md
+      configuration: The owner reviews the receiver owner's signature-verification configuration, key rotation evidence
+        and minimized processing status without signing keys or payloads against the signed-off case scope.
+      functional: Reconcile receiver-side verification and delivery outcomes in existing records.
+      trigger: Review weekly and after audit configuration or receiver changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the receiver owner's signature-verification
+        configuration, key rotation evidence and minimized processing status without signing keys or payloads.
+      unknown: Source-side configuration cannot establish receiver verification, successful delivery or replay handling.
+      status: gap
+guide_gaps:
+- Ona supports suspending a member separately from deletion or resetting an invitation link. No numbered control separately
+  covers reconciling suspended membership with reactivation approval. https://ona.com/docs/ona/organizations/manage-members.md

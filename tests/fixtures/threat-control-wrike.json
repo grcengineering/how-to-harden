@@ -1,0 +1,109 @@
+{
+  "monitor-wrike-1-1-saml-enablement": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "SamlSSOEnabled",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://www.wrike.com/api/v4/audit_log",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "data": [
+          {
+            "id": "12345",
+            "eventDate": "2026-12-05T11:51:00Z",
+            "operation": "SamlSSOEnabled"
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "operation"
+    ],
+    "fail": "SamlSSODisabled"
+  },
+  "monitor-wrike-1-2-invitation-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "InvitationPolicyChanged",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://www.wrike.com/api/v4/audit_log",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "data": [
+          {
+            "id": "12345",
+            "eventDate": "2026-12-05T11:51:00Z",
+            "operation": "InvitationPolicyChanged"
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "operation"
+    ],
+    "fail": "InvitationSend"
+  },
+  "monitor-wrike-2-1-caller-profile": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "admin": false,
+        "owner": false,
+        "external": false
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://www.wrike.com/api/v4/contacts?me=true",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "kind": "contacts",
+        "data": [
+          {
+            "id": "12345",
+            "me": true,
+            "profiles": [
+              {
+                "accountId": "org-example",
+                "admin": false,
+                "owner": false,
+                "external": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "profiles",
+      0,
+      "admin"
+    ],
+    "fail": true
+  }
+}

@@ -6,9 +6,9 @@ slug: "zscaler"
 tier: "1"
 category: "Security"
 description: "Security hardening for Zscaler ZIA, ZPA, and Client Connector deployment"
-version: "0.1.2"
+version: "0.1.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -145,6 +145,10 @@ Configure granular admin roles in Zscaler to limit access based on job responsib
 | Security Admin | Policy management, reporting |
 | Help Desk | User management, basic troubleshooting |
 | Auditor | Read-only access to logs and configs |
+
+#### Code Implementation
+
+{% include pack-code.html vendor="zscaler" section="1.2" %}
 
 ---
 
@@ -689,6 +693,10 @@ Configure comprehensive logging and integrate with SIEM for security monitoring 
    - Admin changes
    - Authentication failures
 
+#### Code Implementation
+
+{% include pack-code.html vendor="zscaler" section="6.1" %}
+
 ---
 
 ### 6.2 Key Events to Monitor
@@ -775,6 +783,7 @@ Configure comprehensive logging and integrate with SIEM for security monitoring 
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.1.3 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 6.1. | Codex |
 | 2026-08-08 | 0.1.2 | ai-drafted | Link-rot and rationale pass. Appendix B: corrected the ZIA API path to `/legacy-apis/getting-started-zia-api` and the ZPA step-by-step guide to `/zpa/step-step-configuration-guide-private-access`; removed the ZIA step-by-step and ZIA security-policy best-practices links (both absent from the current sitemap, no verifiable replacement); removed the `zscaler.com/compliance/overview` link (301s to `compliance.zscaler.com`, which 403s, and is compliance marketing regardless); annotated the trust.zscaler.com advisories page as JavaScript-rendered. Added the two current Tier 1 leading-practices guides — ZIA SSL Inspection (§5) and ZPA (§3) — as references, with pointers from those sections. All `help.zscaler.com` URLs are sitemap-verified via `help.zscaler.com/sitemap.xml`, since the help host returns HTTP 200 for nonexistent paths and status codes prove nothing there; page content is not renderable to fetchers. Added **Attack Prevented** to 1.1, 1.2, 2.1, 3.1, 4.2, and 5.1. Several apparent doc-surface changes (unified cross-service admin RBAC, a ZIA-API-to-OneAPI migration) were noted but not applied pending content verification — the help host is fetcher-opaque. Tier 3/4 research out of scope for this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with ZIA/ZPA hardening and Client Connector security | Claude Code (Opus 4.5) |

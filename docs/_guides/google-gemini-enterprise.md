@@ -10,9 +10,9 @@ platform_baseline_label: "Google Cloud organization hardening"
 tier: "3"
 category: "AI/ML Platform"
 description: "Google Cloud Gemini Enterprise combines enterprise search, data connectors and app or agent experiences"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 **Product Editions Covered:** Google Cloud Gemini Enterprise apps and data stores in global, US and EU multi-regions
@@ -214,6 +214,8 @@ Source: [Vendor configuration reference](https://docs.cloud.google.com/gemini/en
 
 #### Code Implementation
 
+{% include pack-code.html vendor="google-gemini-enterprise" section="2.2" %}
+
 Connector guide and Console evidence are required. No generic verification of upstream or downstream ACLs is implied.
 
 #### Validation & Testing
@@ -313,6 +315,7 @@ Run these packs only with approved read access, the actual target project and re
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

@@ -1,0 +1,196 @@
+scope: Genesys Cloud organization sign-in, role/division grants, workload authorization and administrative review.
+caveats:
+- A list of role definitions cannot establish a person's division grants. The OAuth client-credentials grant has its
+  own role assignments.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or application outside the approved contact-center scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: SSO and division grants
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Division administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: OAuth role and division assignment
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Organization resources
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Audit Viewer service and time filters
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Change evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Workforce identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Workload authorization
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Administrative change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: Contact-center duties cross an assigned division
+    impact: A valid identity can reach a broader administrative area than its role owner approved.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Integration reaches resources outside its duty
+    impact: A client can retain an unreviewed role or division after the integration changes.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A covered change is missed
+    impact: An incomplete review can conceal a discrepancy with the authorized change register.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Disable Genesys Cloud Login governs password sign-in separately from configuring an IdP.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://help.genesys.cloud/articles/use-sso-instead-of-genesys-cloud-login-credentials/
+      configuration: Project the named organization authentication toggle after confirming the organization and IdP.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review a retained successful federation outcome plus session and recovery evidence from the organization
+        owner.
+      trigger: After SSO changes and monthly.
+      failure: Native login state differs from approved authentication policy.
+      unknown: The toggle cannot establish IdP availability or the state of existing sessions. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-genesys-cloud-cx-1-1-native-login-disabled
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Permissions reside in roles, while division assignments constrain where division-aware permissions apply.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.genesys.cloud/articles/access-control-quick-start-guide/
+      configuration: Capture the complete explicit division aliases of one named user-role grant; retain the all-future-divisions
+        choice separately. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Review the role permissions and division applicability for a representative duty, including group
+        grants.
+      trigger: After role or division changes and monthly.
+      failure: Explicit divisions or the future-division choice differ from the grant approval.
+      unknown: A roles list, unknown inherited grants or a non-division-aware permission leaves effective reach unknown.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-genesys-cloud-cx-1-2-division-grant
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Client Credentials clients have roles associated with divisions; interactive grants have different authorization.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.genesys.cloud/articles/create-an-oauth-client/
+      configuration: For one confirmed client-credentials client and one assigned role, capture its full division
+        alias set from Assign Roles. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Review the role's effective privileges and the workload owner's continuing business requirement
+        separately.
+      trigger: On integration or division changes and monthly.
+      failure: The recorded divisions differ from that client's independent role approval.
+      unknown: A different grant type, a missing role or unresolved division alias is unknown. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-genesys-cloud-cx-2-1-client-role-divisions
+  '2.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Audit Viewer supports review of covered administrative changes.
+    d3fend: []
+    monitoring:
+      source: https://help.mypurecloud.com/wp-content/uploads/2026/02/Hardening-the-Genesys-Cloud-Environment-Customer-Guide.pdf
+      configuration: From a complete settled Audit Viewer result retain the deduplicated count for one supported service,
+        action and closed interval. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Compare to an independent positive change register and review exceptions and their dispositions
+        separately.
+      trigger: Daily after the audit interval settles and following filter changes.
+      failure: A complete count differs from the expected approved changes.
+      unknown: A truncated window, unavailable service or missing independent register is unknown. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-genesys-cloud-cx-2-2-audit-window-count
+guide_gaps:
+- Genesys also recommends reviewing authorized organization pairings. User division grants do not account for cross-organization
+  trust. https://help.mypurecloud.com/wp-content/uploads/2026/02/Hardening-the-Genesys-Cloud-Environment-Customer-Guide.pdf

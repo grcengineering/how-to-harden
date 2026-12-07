@@ -6,9 +6,9 @@ slug: "cognism"
 tier: "2"
 category: "Marketing"
 description: "Harden Cognism administrative access and verify scoped control evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -85,6 +85,10 @@ Source: [Cognism documentation](https://help.cognism.com/hc/en-gb/articles/38961
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="cognism" section="1.2" %}
+
 #### Validation & Testing
 
 Check that a test Workspace Manager can perform the intended work but cannot change Authentication or issue credentials. Inventory and rotate service credentials separately.
@@ -140,4 +144,5 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

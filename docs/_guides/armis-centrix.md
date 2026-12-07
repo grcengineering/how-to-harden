@@ -6,9 +6,9 @@ slug: "armis-centrix"
 tier: "1"
 category: "Security"
 description: "Harden the standalone Armis Centrix cyber exposure management tenant."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -65,6 +65,10 @@ Centrix tenant credentials and app owner; developer Vendor ID and approved secre
 2. Separate monitoring credentials from configuration credentials and request only endpoint-specific OAuth scopes.
 3. Rotate approved legacy credentials in stages and revoke the previous credential after dependent services are confirmed healthy.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="armis-centrix" section="1.1" %}
+
 #### Validation & Testing
 
 Confirm the audit identity can perform its documented read using only the intended scope; validate write scopes are not granted without invoking a write.
@@ -106,6 +110,10 @@ Connector inventory and responsible system owners; optional PERMISSION.SETTINGS.
 1. In Centrix, open the integrations inventory and select configured entries, not just the integration catalog.
 2. Compare expected integrations against source identities, filters and associated collectors or brokers.
 3. Investigate ERROR, WARNING or unexpectedly paused integrations; confirm that source-system credentials have only necessary privileges.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="armis-centrix" section="1.2" %}
 
 #### Validation & Testing
 
@@ -197,6 +205,10 @@ Change approval process, asset owner, operational safety review, and a documente
 2. Keep experimental actions alert-only and verify output with approved historical or synthetic events.
 3. Require explicit per-scope approval before promoting an action that could affect live assets; verify alert targeting and rollback ownership first.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="armis-centrix" section="2.2" %}
+
 #### Validation & Testing
 
 Review recorded approval, matched asset ownership and recovery readiness. Do not exercise isolation or other disruptive actions on production or safety-critical systems.
@@ -230,6 +242,7 @@ Scope is standalone Centrix after the ServiceNow acquisition. [ServiceNow comple
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

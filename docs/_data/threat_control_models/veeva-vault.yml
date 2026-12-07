@@ -1,0 +1,149 @@
+scope: Vault domain authentication policies, per-Vault profiles and User object assignment metadata.
+caveats:
+- Authentication policy applies across a multi-Vault domain. Permission sets and one User object describe narrower
+  boundaries; record-level sharing remains separate.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Account outside approved Vault responsibilities
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Domain authentication policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Vault sign-in
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Security profile and permission sets
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Vault application authority
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Vault identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Vault user assignment
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: Identity uses an unintended authentication policy
+    impact: A valid account can sign in under a different policy from the one approved for its responsibilities.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Privilege exceeds the approved Vault role
+    impact: A profile or permission-set assignment may allow activities beyond the user’s authorized scope.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - T1078.004
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The assigned security policy determines whether the user signs in with a password or SSO across the multi-Vault
+      domain.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://platform.veevavault.help/en/lr/1985/
+      configuration: For one domain user, resolve the assigned policy and record its alias and authentication type.
+        Review recovery identities separately. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile an existing Vault login with the policy and applicable identity provider. Verify recovery
+        coverage from existing assurance records.
+      trigger: Monthly and on policy conversion or domain changes.
+      failure: The assigned policy or authentication type differs from the approved user policy.
+      unknown: System-managed identities, unidentified domains or missing IdP records leave coverage unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-veeva-vault-1-1-domain-login-policy
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A security profile includes permission sets. Broad permissions in a set can affect all users assigned the
+      profile.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://platform.veevavault.help/en/lr/23647/
+      configuration: Review the complete set of permission-set aliases on the selected Vault profile. Check domain
+        administrator grants separately. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Trace one existing authorization review through the profile, permission-set definitions and applicable
+        object sharing rules.
+      trigger: Weekly and after profile or permission-set changes.
+      failure: The permission-set membership differs from approval or a reviewed domain grant exceeds authorization.
+      unknown: Unknown domain privileges or object sharing prevent a conclusion about actual object access. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-veeva-vault-1-2-profile-permission-sets
+  '1.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: A scoped User query can show one profile assignment and record status. It does not report effective permissions.
+    d3fend: []
+    monitoring:
+      source: https://general.veevavault.dev/commercial/vault-api/api-reference/26.2/vault-query-language-vql/submitting-a-query/
+      configuration: From one successful complete query with exactly one matching user__sys record, alias security_profile__sys
+        and retain only the normalized status selection. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile a separately retained effective permission review with this profile, role inheritance
+        and license.
+      trigger: Weekly and on account lifecycle events.
+      failure: The user’s profile or record status differs from its approved assignment.
+      unknown: Missing or multiple records, denied field visibility or absent sharing rules leave the result unknown.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-veeva-vault-1-3-user-profile-status
+guide_gaps:
+- Missing dedicated coverage for security profile management permissions, including who can edit profiles or assign
+  users. A profile roster alone does not review delegation. https://platform.veevavault.help/en/lr/23647/
+- Field provenance for the User object profile reference and status is documented separately from VQL transport. https://platform.veevavault.help/en/lr/26607/

@@ -1,0 +1,194 @@
+scope: Kustomer team authentication, machine-user privileges, support access and audit metadata.
+caveats:
+- Technical support access is distinct from team IP restrictions. On Ultimate, allowed range changes take effect as
+  tokens expire.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside the approved support assignment
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Authentication and support access settings
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Organization workspace
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Machine user roles
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: CRM operations
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Audit query coverage
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Change register
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Team or support identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Integration identity
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Covered organization change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: Support access extends beyond authorization
+    impact: An active sign-in route or support grant can persist past its approval.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A workload retains excessive permissions
+    impact: A key's role set may exceed the integration owner's approved operations.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: An administrative discrepancy goes unreviewed
+    impact: Missing audit records or incomplete pagination can hide a discrepancy in the observed window.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Kustomer documents turning off direct Kustomer login after confirming the SAML route.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://help.kustomer.com/saml-authentication-and-sso-login-rJHxwIUAw
+      configuration: For one SAML-entitled organization retain the SAML and Kustomer login switch states from Authentication.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review the disposition of an existing workforce sign-in and separately confirm the approved recovery
+        owner.
+      trigger: After an identity change and weekly.
+      failure: Either switch differs from the approved sign-in routes.
+      unknown: Plan uncertainty, additional identity providers or unreviewed sessions leave actual access unknown.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-kustomer-1-1-team-login
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Each API key is backed by a machine user with assigned roles.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developer.kustomer.com/docs/get-started/api-keys-and-roles
+      configuration: Project only the complete role set from the existing API Keys administration record for the reviewed
+        machine user. Exclude key values. Compare the minimized capture with a separately approved baseline for the
+        same case, owner, tenant, parent and subject.
+      functional: Review the integration's actual approved duties, last use and owner separately.
+      trigger: On ownership, rotation or integration changes and monthly.
+      failure: The assigned roles differ from the approved workload duties.
+      unknown: Missing key-to-workload binding or incomplete grants prevent comparison. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-kustomer-1-2-machine-roles
+  '2.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Technical Support Access is a separate organization switch from Ultimate team IP restrictions.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://help.kustomer.com/manage-kustomer-access-Sk9na9x_
+      configuration: Project only Technical Support Access for the reviewed organization against an active independently
+        authorized support decision. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Review access events and the separate effective network range policy after token expiry.
+      trigger: At opening and closure of a support case and daily while open.
+      failure: The switch differs from the current support authorization.
+      unknown: A missing support decision or unresolved network policy leaves effective access unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-kustomer-2-1-support-toggle
+  '2.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: The organization audit query is cursor-paginated and documents eventName, publishedAt and retention.
+    d3fend: []
+    monitoring:
+      source: https://developer.kustomer.com/api/core-resources/query-events-associated-with-your-organization
+      configuration: Use an existing authorized complete query covering the retained interval and one event name.
+        Keep only a deduplicated count after pagination. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare the positive expected count from an independent change record and investigate discrepancy
+        or missing downstream delivery separately.
+      trigger: Daily inside retention and following query changes.
+      failure: The complete observed count differs from the expected window total.
+      unknown: One page, expired records, an empty expectation or ambiguous publication times are unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-kustomer-2-2-audit-window-count
+guide_gaps:
+- Kustomer documents separate session lifetime settings. The numbered authentication control does not establish reauthentication
+  intervals. https://help.kustomer.com/kustomer-session-lifetime-settings-rkFtmcwd

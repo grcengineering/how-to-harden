@@ -21,10 +21,11 @@ This file (AGENTS.md) provides **AI-specific guidance only**—it does not dupli
 
 ## Authoring Playbooks — Use These For Core Workflows
 
-Five prescriptive, step-by-step playbooks live in `.claude/skills/`. They auto-load as skills in Claude Code, and they are plain markdown any agent or human can open and follow. **For the tasks below, follow the playbook rather than improvising:**
+The project playbooks live in `.claude/skills/`. They auto-load as skills in Claude Code, and they are plain markdown any agent or human can open and follow. **For the tasks below, follow the playbook rather than improvising:**
 
 | Task | Playbook |
 |------|----------|
+| Authoring or reviewing a Threat & Control Model, monitoring techniques and linked Code Packs | [.claude/skills/threat-control-model/SKILL.md](.claude/skills/threat-control-model/SKILL.md) |
 | New vendor/product guide, platform breakout, de-stubbing | [.claude/skills/create-hth-guide/SKILL.md](.claude/skills/create-hth-guide/SKILL.md) |
 | Currency update, correction, adding a control | [.claude/skills/update-hth-guide/SKILL.md](.claude/skills/update-hth-guide/SKILL.md) |
 | Any Code Pack authoring or wiring | [.claude/skills/create-code-pack/SKILL.md](.claude/skills/create-code-pack/SKILL.md) |
@@ -81,6 +82,7 @@ These are the most common AI mistakes. The rules themselves are defined in [CONT
 | `api/` | bash+curl against documented REST APIs | `.sh` |
 | `cli/` | First-party vendor CLI only (`gh`, `vault`, `databricks`…) — no first-party CLI means no cli/ pack | `.sh`, `.yml`; also `.ps1` for vendors whose [cli-inventory](docs/research/cli-inventory.md) row is `PowerShell-Only` (Microsoft 365, Entra ID, Intune…) |
 | `sdk/` | Official SDK scripts | `.py`, `.ps1`, `.js`, `.go`, `.groovy`, `.rb` |
+| `monitoring/` | Read-only, offline checks of scoped vendor evidence linked from the Threat & Control Model | `.py` |
 | `db/` | Vendor-NATIVE queries only: Snowflake/Databricks SQL, BigQuery log-export SQL, SOQL, DAX | `.sql`, `.kql`, `.dax` |
 | `siem/` | SIEM-resident detections (Splunk SPL, Sentinel KQL) — these run in the SIEM, never file them under db/ | `.spl`, `.kql` |
 | `siem/sigma/` | Sigma rules (the only type allowing multiple files per section) | `.yml` |

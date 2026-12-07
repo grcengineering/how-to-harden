@@ -1,0 +1,78 @@
+scope: "Confluent Cloud service identities, public operation-group IP filters and exported audit events."
+caveats:
+  - "Organization and environment IP filters apply to their documented operation groups. Private connectivity and Kafka permissions need separate evidence."
+  - "For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable."
+zones: ["Caller","Cloud controls","Resources"]
+nodes:
+  actor: {label: "Unapproved caller", kind: actor, zone: "Caller"}
+  principal: {label: "Workload identity", kind: identity, zone: "Cloud controls"}
+  filter: {label: "Public IP filter", kind: boundary, zone: "Cloud controls"}
+  operations: {label: "Cloud operations", kind: service, zone: "Resources"}
+  records: {label: "Kafka resources", kind: asset, zone: "Resources"}
+edges:
+  actor-principal: ["actor","principal"]
+  principal-records: ["principal","records"]
+  actor-filter: ["actor","filter"]
+  filter-operations: ["filter","operations"]
+  principal-operations: ["principal","operations"]
+threats:
+  t1:
+    title: "Workload has excess resource authority"
+    impact: "A shared or overly privileged service account can access resources outside its assigned application."
+    target: "records"
+    path: ["actor-principal","principal-records"]
+    mappings: ["T1078.004"]
+  t2:
+    title: "Public operation from an unapproved network"
+    impact: "A caller with authority can reach a protected public operation group from an unintended egress address."
+    target: "operations"
+    path: ["actor-filter","filter-operations"]
+    mappings: []
+  t3:
+    title: "Unreviewed resource activity"
+    impact: "A consequential change can remain undiscovered if the applicable audit event never reaches its reviewer."
+    target: "operations"
+    path: ["actor-principal","principal-operations"]
+    mappings: []
+controls:
+  '1.1':
+    at: [principal]
+    coverage: {t1: limits}
+    basis: "Distinct service accounts allow resource grants and revocation to be scoped to each workload."
+    d3fend: ["D3-UAP"]
+    monitoring:
+      source: https://docs.confluent.io/cloud/current/security/authenticate/workload-identities/service-accounts/create-service-accounts.html
+      configuration: "The environment owner compares service account IDs, owners and resource bindings or ACLs with application assignments."
+      functional: "Reconcile an existing supported authorization event for the principal and resource with the workload owner."
+      trigger: "After workload transfer or binding changes."
+      failure: "Workloads share a principal contrary to policy or an effective grant exceeds the recorded resource scope."
+      unknown: "A visible service account inventory does not enumerate effective authorization."
+      status: gap
+  '2.1':
+    at: [filter]
+    coverage: {t2: limits}
+    basis: "An IP filter restricts the selected operation group to approved IP groups within its scope."
+    d3fend: ["D3-ITF"]
+    monitoring:
+      source: https://docs.confluent.io/cloud/current/security/access-control/ip-filtering/manage-ip-filters.html
+      configuration: "The environment owner reviews organization and environment filters, operation groups and member IP ranges against approved egress."
+      functional: "Review an existing policy decision with known source egress, scope and applicable public operation."
+      trigger: "After egress, environment or operation-group changes."
+      failure: "An applicable filter permits an unapproved public source for the reviewed operation."
+      unknown: "A private endpoint, unmatched operation or translated egress of unknown origin gives no decision."
+      status: gap
+  '2.2':
+    at: [operations]
+    coverage: {t3: detects}
+    basis: "Preserving the applicable audit category supports later identification of a resource change."
+    d3fend: []
+    monitoring:
+      source: https://docs.confluent.io/cloud/current/monitoring/audit-logging/cloud-audit-log-categories.html
+      configuration: "The environment owner records the enabled event scope, audit-log destination and consumer's retention for the reviewed environment."
+      functional: "Match a known supported resource action to the downstream event, timestamp and review record."
+      trigger: "On audit consumer changes and at each delivery review."
+      failure: "An expected supported event is absent after the agreed delivery window in a complete export."
+      unknown: "An unsupported event category, unproven source activity or missing consumer interval prevents a loss finding."
+      status: gap
+guide_gaps:
+  - "The presence of a service account does not establish its resource bindings. No separate numbered control reconciles all standing grants."

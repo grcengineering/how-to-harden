@@ -9,9 +9,9 @@ product: "Grok"
 tier: "1"
 category: "DevOps"
 description: "Grok account, Business and Enterprise workspace hardening, identity, connector consent and data lifecycle"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -69,6 +69,10 @@ On Grok Enterprise, configure and test organization SSO. Domain-associated users
 
 **Automation:** Unverified — no setting-specific administrative REST, GraphQL, CLI, SDK or native-policy handle was established by the fetched references. Use the documented console path; do not substitute another product’s API.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grok" section="1.1" %}
+
 #### Validation & Testing
 Have an authorized administrator test domain SSO and an external-email account separately; record exceptions without weakening the whole IdP policy. Documentation and offline checks do not prove tenant enforcement.
 
@@ -106,6 +110,10 @@ Use Enterprise SCIM to map IdP groups to teams, permissions and licenses. Review
 
 **Automation:** Unverified — no setting-specific administrative REST, GraphQL, CLI, SDK or native-policy handle was established by the fetched references. Use the documented console path; do not substitute another product’s API.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grok" section="1.2" %}
+
 #### Validation & Testing
 Test joining, group changes and removal using approved test identities. Confirm license and team state in the preview and live console; directory sync is not proof of API-key revocation. Documentation and offline checks do not prove tenant enforcement.
 
@@ -142,6 +150,10 @@ Grant Team Read-Write and Billing Read-Write only to approved operators. Review 
 [First-party configuration reference](https://docs.x.ai/grok/management) (fetched 2026-11-05).
 
 **Automation:** Unverified — no setting-specific administrative REST, GraphQL, CLI, SDK or native-policy handle was established by the fetched references. Use the documented console path; do not substitute another product’s API.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="grok" section="1.3" %}
 
 #### Validation & Testing
 Reconcile active/pending users and license types against the IdP roster; confirm the operator permissions from the current console. Documentation and offline checks do not prove tenant enforcement.
@@ -223,6 +235,10 @@ Review personal Grok data controls and linked sign-in methods separately from en
 
 **Automation:** Unverified — no setting-specific administrative REST, GraphQL, CLI, SDK or native-policy handle was established by the fetched references. Use the documented console path; do not substitute another product’s API.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grok" section="2.2" %}
+
 #### Validation & Testing
 Record the actual current switch state and linked identities on each approved client. Do not infer API ZDR, business retention or Bot privacy from a consumer switch. Documentation and offline checks do not prove tenant enforcement.
 
@@ -262,6 +278,10 @@ Provision only approved Grok Business/Enterprise connectors. Team catalog approv
 
 **Automation:** Unverified — no setting-specific administrative REST, GraphQL, CLI, SDK or native-policy handle was established by the fetched references. Use the documented console path; do not substitute another product’s API.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grok" section="3.1" %}
+
 #### Validation & Testing
 Compare the catalog with approved providers and inspect both team configuration and a member’s actual consent scopes; removing an entry is not evidence of revoking every upstream credential. Documentation and offline checks do not prove tenant enforcement.
 
@@ -298,6 +318,10 @@ For SharePoint, explicitly choose a constrained indexing principal or selected-s
 [First-party configuration reference](https://docs.x.ai/grok/connectors/sharepoint) (fetched 2026-11-05).
 
 **Automation:** Unverified — no setting-specific administrative REST, GraphQL, CLI, SDK or native-policy handle was established by the fetched references. Use the documented console path; do not substitute another product’s API.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="grok" section="3.2" %}
 
 #### Validation & Testing
 Test authorized and unauthorized sites with synthetic files; verify upstream ACL checks and write denial for an unapproved member. Review disconnect/index deletion behavior in the connector-specific reference. Documentation and offline checks do not prove tenant enforcement.
@@ -406,6 +430,7 @@ Mappings are thematic. No product-specific CIS, DISA or SCuBA recommendation/ver
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-06 | Link offline monitoring checks for 1.1, 1.2, 1.3, 2.2, 3.1, 3.2. |
 | 0.1.0 | 2026-11-05 | Initial source-first product coverage; documented control-plane and automation limits |
 
 ## Contributing

@@ -6,9 +6,9 @@ slug: "databricks"
 tier: "2"
 category: "Data"
 description: "Data platform security for workspace access, Unity Catalog, and secrets management"
-version: "0.3.0"
+version: "0.3.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-03"
+last_updated: "2026-12-05"
 ---
 
 
@@ -438,6 +438,10 @@ Turn on the compliance security profile so the workspace runs a CIS-hardened bas
 1. Configure the maintenance window so forced restarts land outside your critical job schedules.
 2. Make jobs restart-tolerant — checkpoint long-running streams rather than assuming a cluster lives forever.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="databricks" section="3.3" %}
+
 #### Validation & Testing
 1. Reopen **Account Console → Workspaces → [workspace] → Security and compliance** and confirm the profile shows as enabled with exactly the standards you intended
 2. Launch a cluster and confirm it starts on a permitted runtime and a Nitro instance type; attempt to launch on a non-Nitro type and confirm it is rejected
@@ -499,6 +503,10 @@ Turn off the legacy platform surfaces that sit outside the Unity Catalog governa
 1. Migrate Hive metastore tables into Unity Catalog and repoint the jobs that read them.
 2. Convert any cluster using the **No isolation shared** access mode to a standard or dedicated access mode.
 3. Set the cluster policies from Section 3.1 to permit only Databricks Runtime 13.3 LTS and above, so new compute cannot select an unsupported runtime even where the account setting does not reach.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="databricks" section="3.4" %}
 
 #### Validation & Testing
 1. Confirm the legacy feature disablement setting reads as enabled under **Account Console → Settings → Feature enablement** (or confirm your account post-dates the cutover and has it off by default)
@@ -562,6 +570,10 @@ Apply an account-level serverless network policy that sets internet access to `R
 **Step 4: Bind the Policy to Every Workspace**
 1. Assign the policy to each workspace running serverless workloads. A workspace with no explicit assignment falls back to the account default, so confirm that default is also restricted.
 2. Add policy assignment to your workspace provisioning checklist so new workspaces do not start with unrestricted egress.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="databricks" section="3.5" %}
 
 #### Validation & Testing
 1. From a serverless notebook, attempt an outbound request to a host that is not allowlisted and confirm it fails
@@ -697,6 +709,10 @@ Supply your own cloud KMS keys for the two encryption scopes Databricks exposes:
 2. Alert on key policy changes and on disable or scheduled-deletion events in your KMS. An attacker who can alter the key policy has neutralised the control.
 3. Confirm the key's rotation schedule matches your cryptographic policy and that rotation does not require a workspace outage.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="databricks" section="4.3" %}
+
 #### Validation & Testing
 1. Confirm the workspace's Encryption page lists both keys with the key identifiers you expect
 2. Create a notebook and a secret, then confirm your KMS key-usage log shows decrypt operations from the Databricks principal
@@ -785,6 +801,10 @@ Deploy the Databricks **Security Analysis Tool (SAT)** as a scheduled job that c
 1. Enable egress testing to validate the classic and serverless network restrictions from 3.2 and 3.5.
 2. Enable per-user permissions analysis to find permissions granted directly to individuals outside your group model.
 3. Enable expanded secret scanning to detect credentials in notebooks that belong in the secret scopes configured in Section 4.1.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="databricks" section="5.2" %}
 
 #### Validation & Testing
 1. Confirm the SAT job completed for the current period and produced a dashboard
@@ -876,6 +896,7 @@ Deploy the Databricks **Security Analysis Tool (SAT)** as a scheduled job that c
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.3.1 | ai-drafted | Link offline monitoring Code Packs for sections 3.3, 3.4, 3.5, 4.3, 5.2. | Codex |
 | 2026-08-03 | 0.3.0 | ai-drafted | Currency update: compliance security profile + enhanced security monitoring, disable-legacy-features toggles, serverless network policies, customer-managed keys, Unity Catalog ABAC, scoped PATs + OAuth-first token guidance, verbose audit logs, Security Analysis Tool baseline | Claude Code (Sonnet 5) |
 | 2026-06-29 | 0.2.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial Databricks hardening guide | Claude Code (Opus 4.5) |

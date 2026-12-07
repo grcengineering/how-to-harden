@@ -6,9 +6,9 @@ slug: "kanban-tool"
 tier: "2"
 category: "Productivity"
 description: "Harden Kanban Tool authentication, access boundaries, and security evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -71,6 +71,10 @@ Account owner or authorized administrator with an approved owner, administrator 
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="kanban-tool" section="1.1" %}
+
 #### Validation & Testing
 
 Independently verify membership and effective visibility for a normal user and privileged test identity. Do not assume a board is private from account owners.
@@ -122,6 +126,10 @@ Each affected user must control their own sign-in and set up the supported facto
 [Vendor instructions](https://kanbantool.com/support/security-and-reliability)
 
 **Automation:** Unverified for this exact policy operation. Use the documented console action; do not substitute an unrelated API or a private endpoint.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="kanban-tool" section="1.2" %}
 
 #### Validation & Testing
 
@@ -219,6 +227,7 @@ The prerequisites in each control identify the validated documentation scope. Co
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and evidence packs | Codex |
 
 ## Contributing

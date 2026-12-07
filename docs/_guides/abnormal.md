@@ -6,9 +6,9 @@ slug: "abnormal"
 tier: "2"
 category: "Security"
 description: "Email security platform hardening for Abnormal AI including SSO configuration, admin access, API token security, audit logging, and posture management"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -91,6 +91,10 @@ Configure SAML SSO for Abnormal portal access.
 
 **Time to Complete:** ~1-2 hours
 
+#### Code Implementation
+
+{% include pack-code.html vendor="abnormal" section="1.1" %}
+
 ---
 
 ### 1.2 Enforce Multi-Factor Authentication
@@ -169,6 +173,10 @@ The Abnormal REST API exposes the role and user inventory read-only, which is en
 
 Authenticate these calls with the Bearer token described in [3.1](#31-secure-and-inventory-api-tokens) — a token used only for read-only review, not for remediation.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="abnormal" section="2.1" %}
+
 ---
 
 ### 2.2 Limit Admin Access
@@ -210,6 +218,10 @@ Automate the admin inventory rather than rebuilding it by hand each quarter:
 1. Call `GET /users` and filter to accounts holding elevated roles returned by `GET /roles`
 2. Store each export and diff successive runs — an admin appearing between two runs without a corresponding change request is the finding you are looking for
 3. Cross-check the admin list against the IdP group that is supposed to grant Abnormal administration, and treat any account present in Abnormal but not in that group as an exception to close
+
+#### Code Implementation
+
+{% include pack-code.html vendor="abnormal" section="2.2" %}
 
 ---
 
@@ -261,6 +273,10 @@ Abnormal's REST API authenticates with a Bearer token generated in the Abnormal 
 2. Reconcile every token against a named owner and a live integration
 3. Revoke anything you cannot account for, and rotate on a defined schedule rather than only after an incident
 
+#### Code Implementation
+
+{% include pack-code.html vendor="abnormal" section="3.1" %}
+
 ---
 
 ## 4. Monitoring & Logging
@@ -305,6 +321,10 @@ Abnormal exposes tenant audit logs through the REST API. Pull them on a schedule
 1. Build detections for administrative changes: role assignment, integration changes, and detection or policy modification
 2. Alert on token creation and on bulk remediation actions
 3. Review the audit stream during access reviews (2.1) so the two controls reinforce each other
+
+#### Code Implementation
+
+{% include pack-code.html vendor="abnormal" section="4.1" %}
 
 ---
 
@@ -351,6 +371,10 @@ Abnormal's Security Posture Management (SPM) surface tracks configuration state 
 2. Reconcile the change against a change request; treat unexplained changes as incidents, not as documentation gaps
 3. Correlate the timing against the audit log stream from [4.1](#41-export-audit-logs-to-your-siem)
 
+#### Code Implementation
+
+{% include pack-code.html vendor="abnormal" section="5.1" %}
+
 ---
 
 ### 5.2 Verify Tenant Security Settings
@@ -389,6 +413,10 @@ The REST API exposes the tenant's own security configuration through `GET /secur
 
 **Step 3: Re-Baseline Deliberately**
 1. Update the stored baseline only through an approved change, never automatically from the latest response — auto-accepting the current state defeats the control
+
+#### Code Implementation
+
+{% include pack-code.html vendor="abnormal" section="5.2" %}
 
 ---
 
@@ -528,6 +556,7 @@ User-reported phishing flows into Abnormal's AI Security Mailbox. Monitor the un
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 2.2, 3.1, 4.1, 5.1, 5.2. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Renamed vendor to Abnormal AI (legacy name retained on first use); rewrote 3.1 as API token hardening (Bearer token storage, vendor-recommended IP allowlisting, EU regional host, `GET /soar/tokens` inventory); added automated access-review steps to 2.1/2.2; added new sections 4 (Monitoring & Logging — audit log export) and 5 (Posture Management — SPM drift, tenant security settings, compromised-vendor cases, AI Security Mailbox governance), renumbering Compliance Quick Reference to 6; softened unverified portal menu paths in 1.1/2.1/3.1; merged duplicate Appendix A/B, promoted the OpenAPI spec (v1.4.1 → current v1.4.3) as the Tier 1 anchor and demoted Trust Center/Security Hub to a compliance-artifacts note. Most additions map previously unmapped API surface rather than post-June product changes. Tier 3/4 research sweep out of scope this pass. | Claude Code (Opus 5) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with SSO and access controls | Claude Code (Opus 4.5) |

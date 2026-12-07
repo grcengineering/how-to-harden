@@ -1,0 +1,225 @@
+scope: "Smartsheet plan membership, external collaboration and sheet-level publication. Distinguish plan security settings, item activity history and the separately entitled Event Reporting API."
+caveats:
+  - "Examples use the US commercial API. Get User requires System Admin visibility for admin and status. Sheet publication has item-level scope. Event Reporting requires the premium add-on for Enterprise or Advanced Work Management."
+  - "The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration and independent outcome. A pack verdict covers only its named capture."
+zones: ["Caller","Plan and sheet boundaries","Work resources"]
+nodes:
+  actor: {label: "Outside approval", kind: actor, zone: "Caller"}
+  login: {label: "Plan sign-in", kind: entry, zone: "Plan and sheet boundaries"}
+  user: {label: "Plan identity", kind: identity, zone: "Plan and sheet boundaries"}
+  share: {label: "Sheet sharing", kind: boundary, zone: "Plan and sheet boundaries"}
+  app: {label: "Authorized connector", kind: identity, zone: "Plan and sheet boundaries"}
+  sheet: {label: "Sheet data", kind: asset, zone: "Work resources"}
+  admin: {label: "Plan administration", kind: asset, zone: "Work resources"}
+edges:
+  actor-login: ["actor","login"]
+  login-user: ["login","user"]
+  user-sheet: ["user","sheet"]
+  actor-user: ["actor","user"]
+  user-admin: ["user","admin"]
+  actor-share: ["actor","share"]
+  share-sheet: ["share","sheet"]
+  actor-app: ["actor","app"]
+  app-sheet: ["app","sheet"]
+threats:
+  t1:
+    title: "Unmanaged access to sheets"
+    impact: "A retained identity or unmanaged login route can reach assigned sheet content."
+    target: sheet
+    path: ["actor-login","login-user","user-sheet"]
+    mappings: ["T1078.004"]
+  t2:
+    title: "Excess plan administration"
+    impact: "A member with unintended system-admin authority can alter plan settings."
+    target: admin
+    path: ["actor-user","user-admin"]
+    mappings: ["T1078.004"]
+  t3:
+    title: "Unapproved publication or release"
+    impact: "Sheet publication, forms or egress settings can expand access beyond the approved audience."
+    target: sheet
+    path: ["actor-share","share-sheet"]
+    mappings: ["T1213"]
+  t4:
+    title: "Unapproved processing"
+    impact: "A connector or enabled AI capability can process sheet information beyond its approved use."
+    target: sheet
+    path: ["actor-app","app-sheet"]
+    mappings: []
+controls:
+  '1.1':
+    at: [login]
+    coverage: {t1: limits}
+    basis: "Requiring a work account with SSO can bring covered users under an IdP factor policy."
+    d3fend: ["D3-MFA"]
+    monitoring:
+      source: https://help.smartsheet.com/articles/2483524-admin-center-configure-require-work-accounts-sso
+      configuration: "Record the required work-account policy, applicable domains, exceptions and IdP MFA rules."
+      functional: "Correlate a previous work-account sign-in with its IdP method and effective Smartsheet access."
+      trigger: "On sign-in policy or domain changes."
+      failure: "A covered user can use an unapproved route outside the required MFA policy."
+      unknown: "Required work accounts alone do not establish the factor actually used."
+      status: gap
+  '1.2':
+    at: [user]
+    coverage: {t2: limits}
+    basis: "System-admin authority is distinct from seat type and sheet-sharing permissions."
+    d3fend: ["D3-UAP"]
+    monitoring:
+      source: https://developers.smartsheet.com/api/smartsheet/openapi/users/get-user
+      configuration: "Check the identified plan user's admin flag against an approved non-admin assignment."
+      functional: "Match a prior role change to the admin register and a dated authorization."
+      trigger: "On promotion, transfer or quarterly review."
+      failure: "The expected ordinary user has system-admin authority."
+      unknown: "A seat classification or a record without caller-visible admin fields cannot establish authority."
+      status: pack
+      technique: monitor-smartsheet-1-2-system-admin
+  '1.3':
+    at: [login]
+    coverage: {t1: limits}
+    basis: "An external-collaborator MFA requirement and its exceptions define the authentication floor for covered collaborators."
+    d3fend: ["D3-MFA"]
+    monitoring:
+      source: https://help.smartsheet.com/articles/2483523-admin-center-configure-require-mfa
+      configuration: "Review plan enforcement and the separate external collaborator exemption list."
+      functional: "Match a previous external sign-in to its challenge or a documented exception."
+      trigger: "On external partner or exception changes."
+      failure: "A covered external collaborator is exempt without approval."
+      unknown: "A native member login or unseen exemption list cannot establish external enforcement."
+      status: gap
+  '1.4':
+    at: [login]
+    coverage: {t1: limits}
+    basis: "Session expiration bounds covered user sessions according to the plan policy."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://help.smartsheet.com/articles/2483618-admin-center-configure-user-session-expiration
+      configuration: "Record configured expiration and any supported alternatives for the plan."
+      functional: "Review a previous timed session expiry and the next authentication outcome."
+      trigger: "On session policy changes."
+      failure: "The plan's configured expiry exceeds the approved maximum."
+      unknown: "A sign-in without prior session timing cannot establish expiry."
+      status: gap
+  '1.5':
+    at: [user]
+    coverage: {t1: limits}
+    basis: "IdP-managed lifecycle and auto-provisioning address different stages of plan access."
+    d3fend: ["D3-UAP"]
+    monitoring:
+      source: https://developers.smartsheet.com/api/smartsheet/openapi/users/get-user
+      configuration: "Reconcile the selected user's returned plan status with the independently expected lifecycle state."
+      functional: "Match a directory change and resulting Smartsheet status to the agreed offboarding timeline."
+      trigger: "On IdP group changes, onboarding or offboarding."
+      failure: "The selected user remains in a documented state contrary to the approved assignment."
+      unknown: "An enabled provisioning connection does not verify membership or identify which process changed it."
+      status: pack
+      technique: monitor-smartsheet-1-5-user-status
+  '2.1':
+    at: [share]
+    coverage: {t3: limits}
+    basis: "Sheet publishing exposes content separately from direct sharing or safe-sharing lists."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://developers.smartsheet.com/api/smartsheet/openapi/sheets/get-sheetpublish
+      configuration: "Compare the selected sheet's four publication flags with a no-publication baseline; inspect direct shares separately."
+      functional: "Review a prior release or withdrawal with the owner and the resulting sheet publication state."
+      trigger: "On publishing changes or release expiry."
+      failure: "Any covered publication mode remains enabled for the named sheet."
+      unknown: "Missing flags or limited sheet access prevent a verdict. Disabled publication does not resolve direct shares."
+      status: pack
+      technique: monitor-smartsheet-2-1-sheet-publication
+  '2.2':
+    at: [share]
+    coverage: {t3: limits}
+    basis: "Plan form security and a particular form's access requirements determine who can submit."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://help.smartsheet.com/articles/2483290-apply-security-settings-forms
+      configuration: "Review the required plan floor and the sensitive form's configured submission audience."
+      functional: "Reconcile a prior submission's authentication context and intended audience without retaining responses."
+      trigger: "On form publication or plan policy changes."
+      failure: "An in-scope form permits a less restrictive submission route than approved."
+      unknown: "Form access alone does not reveal sheet permissions or who can read submissions."
+      status: gap
+  '2.3':
+    at: [share]
+    coverage: {t3: limits}
+    basis: "The entitled data egress policy limits specific export and transfer actions."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://help.smartsheet.com/articles/2482620-data-egress-policy
+      configuration: "Review covered actions, affected user classes and named exception groups."
+      functional: "Compare a dated export decision with the requester's effective exception status."
+      trigger: "On exception or egress-policy changes."
+      failure: "An unapproved user can perform a prohibited covered export."
+      unknown: "Unsupported actions and previously exported files fall outside this observation."
+      status: gap
+  '2.4':
+    at: [sheet]
+    coverage: {t3: limits}
+    basis: "Retention rules reduce the period for which eligible sheets and attachments remain available."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://help.smartsheet.com/articles/2482386-configure-data-retention
+      configuration: "Review the rule's time basis, covered assets and exclusions with the records owner."
+      functional: "Match an existing eligible item's disposition to its due date and hold decision."
+      trigger: "At every scheduled retention review and after policy changes."
+      failure: "An eligible item exceeds its authorized retention without an applicable hold."
+      unknown: "Unknown ownership, exclusions or incomplete disposal records prevent an overdue finding."
+      status: gap
+  '2.5':
+    at: [app]
+    coverage: {t4: limits}
+    basis: "Plan AI controls govern which supported capabilities users can access."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://help.smartsheet.com/articles/2483723-manage-ai-capabilities-admin-center
+      configuration: "Review plan entitlement and approved enabled capabilities with the plan administrator."
+      functional: "Reconcile an existing user's observed feature availability with their assignment without retaining prompts."
+      trigger: "On AI feature or policy changes."
+      failure: "A disallowed capability is available in its covered population."
+      unknown: "A global setting cannot establish the contents of an interaction."
+      status: gap
+  '3.1':
+    at: [app]
+    coverage: {t4: limits}
+    basis: "Plan token expiration and connector ownership limit standing data access."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://developers.smartsheet.com/api/smartsheet/openapi/events/list-events
+      configuration: "Review plan expiry and the intended lifetime for the selected access-token authorization without storing its value."
+      functional: "Compare the expiration timestamp recorded in an independently identified token authorization event with its approved latest expiry."
+      trigger: "On token issue, renewal or connector retirement."
+      failure: "The selected event records expiry beyond its approved cutoff."
+      unknown: "Unidentified authorization, missing expiry or unsupported event coverage cannot demonstrate revocation or current token state."
+      status: pack
+      technique: monitor-smartsheet-3-1-token-expiry
+  '3.2':
+    at: [app]
+    coverage: {t4: limits}
+    basis: "Premium applications have separate entitlements and access assignments."
+    d3fend: ["D3-UAP"]
+    monitoring:
+      source: https://help.smartsheet.com/articles/2476731-access-smartsheet-control-center
+      configuration: "Review approved Control Center program managers and applicable Dynamic View or Data Shuttle audiences with each owner."
+      functional: "Match a previously authorized premium-app operation with the actor, program and covered sheet."
+      trigger: "On premium-app enablement or program-owner changes."
+      failure: "An unapproved user retains an entitled program or workflow grant."
+      unknown: "A general plan user roster does not enumerate premium-app permissions."
+      status: gap
+  '4.1':
+    at: [admin]
+    coverage: {t2: detects}
+    basis: "Item activity histories and plan Event Reporting provide distinct observations of supported changes."
+    d3fend: []
+    monitoring:
+      source: https://developers.smartsheet.com/api/smartsheet/openapi/events/list-events
+      configuration: "Record the entitled plan, event category and review interval. Confirm the current item activity UI separately."
+      functional: "Match a previously identified plan event by eventId, objectType and action to the originating change."
+      trigger: "On collection changes and at the scheduled history review."
+      failure: "The identified event conflicts with its independently recorded object or action."
+      unknown: "A single event cannot establish completeness. The guide's exact Admin Center navigation remains unconfirmed."
+      status: pack
+      technique: monitor-smartsheet-4-1-plan-event
+guide_gaps:
+  - "Event Reporting and individual sheet activity logs have different scope and entitlements. The guide has no separately numbered collector-health control."

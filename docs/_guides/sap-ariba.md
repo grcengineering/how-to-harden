@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "2"
 category: "HR/Finance"
 description: "Harden procurement-realm authentication, user provisioning and administrative evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -60,6 +60,10 @@ In **Intelligent Configuration Manager → Configure SAML authentication**, prep
 Source: [SAP Ariba documentation](https://help.sap.com/docs/ariba/aba524a8b2444714b289cee09bd4c377/323a07fae4224882a004ecae07e32032.html) (checked 2026-11-27).
 
 **Automation:** No public Ariba SCIM operation changes this federation configuration.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="sap-ariba" section="1.1" %}
 
 #### Validation & Testing
 
@@ -121,6 +125,10 @@ Source: [SAP Ariba documentation](https://help.sap.com/docs/ARIBA_PROCUREMENT/e1
 
 **Automation:** No matching public audit export API was verified for this procurement audit category.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="sap-ariba" section="1.3" %}
+
 #### Validation & Testing
 
 During a controlled test in a nonproduction realm, perform an approved benign membership change and confirm it appears with the right actor and time. Treat empty results as a coverage question when an event was expected.
@@ -146,4 +154,5 @@ These mappings support control objectives; they are not claims of certification 
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1, 1.3. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial controls and evidence pack; no live tenant verification. |

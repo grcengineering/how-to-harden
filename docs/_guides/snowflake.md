@@ -6,9 +6,9 @@ slug: "snowflake"
 tier: "1"
 category: "Data"
 description: "Data warehouse security including network policies, MFA enforcement, and access controls"
-version: "0.5.0"
+version: "0.5.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-14"
+last_updated: "2026-12-05"
 ---
 
 
@@ -291,6 +291,10 @@ Ungoverned PATs are simply passwords with a longer name: a token with a multi-ye
 3. Communicate the rotation cadence to integration owners before enforcing — expiring tokens break pipelines that assumed permanence.
 
 **Time to Complete:** ~30 minutes (policy) + integration rotation planning
+
+#### Code Implementation
+
+{% include pack-code.html vendor="snowflake" section="1.4" %}
 
 #### Validation & Testing
 1. Inspect the effective policy: `DESCRIBE AUTHENTICATION POLICY svc_pat_policy;` — confirm the `PAT_POLICY` properties read back as configured.
@@ -752,6 +756,10 @@ Three packages matter here. **Security Essentials** is enabled by default and fr
 
 **Time to Complete:** ~20 minutes to enable, ongoing triage thereafter
 
+#### Code Implementation
+
+{% include pack-code.html vendor="snowflake" section="5.3" %}
+
 #### Validation & Testing
 1. Confirm all three packages show as enabled in the **Scanner Packages** tab.
 2. Confirm the **Findings** tab is populated and shows a recent scan timestamp.
@@ -883,6 +891,7 @@ You do not have to map your account against it by hand. The **CIS Benchmarks sca
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.5.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.4, 5.3. | Codex |
 | 2026-11-14 | 0.5.0 | ai-drafted | Scoped WIF trust-boundary restrictions and independent MPA control; unattached SQL examples and read-only CLI inspection. Corrected WIF overclaims; no live validation. | Codex |
 | 2026-08-08 | 0.4.1 | ai-drafted | Cheat-sheet cell repair: added missing Attack Prevented line(s) to §3.1 (no content-facts changed) | Claude Code (Fable 5) |
 | 2026-08-03 | 0.4.0 | ai-drafted | Replace 1.1 Snowsight MFA toggle with authentication policy enforcement; note mandatory MFA rollout Phase 3 and always-on leaked password protection; require TYPE = 'SERVICE' in 1.2; add 1.4 Programmatic Access Tokens, 1.5 Workload Identity Federation, 5.3 Trust Center scanner packages; reference CIS Snowflake Foundations Benchmark v2.0.0 | Claude Code (Sonnet 5) |

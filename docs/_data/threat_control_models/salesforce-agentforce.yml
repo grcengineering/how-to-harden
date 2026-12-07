@@ -1,0 +1,179 @@
+scope: Agentforce in one Salesforce org, with an approved agent version, subagent, channel and release test inventory.
+caveats:
+- The default service-agent identity, a signed-in employee's authority and the execution context of an action's target
+  can differ. A test definition is separate from its execution result.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Agent or channel participant outside the approved business context
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Agent execution identity
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Salesforce resources
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Subagent tool definitions
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Business action and data
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Reviewed test inventory
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Active agent version
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Channel session
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Agent request
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Release candidate
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: A session operates with an unintended identity
+    impact: Agent identity and its permissions determine which org resources are reachable.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A changed action dependency exposes an unapproved capability
+    impact: A compromised imported action can carry its downstream authority into the released subagent. Checking
+      the declared actions cannot establish the integrity of their targets.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings:
+    - AML.T0010.005
+  t3:
+    title: A release lacks its expected assurance evidence
+    impact: An inventory can identify missing definitions but cannot establish test outcomes.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The default user supplies an authorization context for the service agent.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-blocks.html
+      configuration: From the default_agent_user in the reviewed service agent version's Agent Script access block
+        projected to one case-local alias, retain only principal_alias. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile sharing, field permissions, target execution context and the actual channel identity for
+        the version.
+      trigger: On channel, release or identity changes and weekly.
+      failure: The complete observation differs from the approved principal_alias for this subject.
+      unknown: An employee agent, legacy representation or unspecified version is outside this service-agent observation.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-salesforce-agentforce-1-1-principal-alias
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The action definitions identify targets that the subagent can make available.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-ref-actions.html
+      configuration: From one versioned subagent's complete defined actions from its Agent Script actions block, reduced
+        to scoped aliases, retain only action_aliases. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review reasoning tools, deterministic calls, output visibility, underlying target permissions and
+        the approved grounding source.
+      trigger: On subagent, action, target or grounding changes and weekly.
+      failure: The complete observation differs from the approved action_aliases for this subject.
+      unknown: A list from another subagent or a partial library inventory is unknown. The check excludes data contents.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-salesforce-agentforce-1-2-action-aliases
+  '1.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Inventory reconciliation can reveal a missing expected definition before activation.
+    d3fend: []
+    monitoring:
+      source: https://developer.salesforce.com/docs/platform/salesforce-cli-reference/guide/cli_reference_agent_test_list.html
+      configuration: From the reviewed org's complete list of agent test definitions reduced to the names in the release
+        scope as aliases, retain only test_definitions. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Require a separate timestamped result tied to the intended test, inputs, version and release decision.
+      trigger: Before each activation and on changes to release evidence.
+      failure: The complete observation differs from the approved test_definitions for this subject.
+      unknown: A definition's presence cannot establish execution, success, coverage or approval. Missing release-to-test
+        attribution is unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-salesforce-agentforce-1-3-test-definitions
+guide_gaps:
+- Agent Script exposes enhanced event logging for debugging and monitoring. The three numbered controls omit approval
+  and retention review for these conversation logs. https://developer.salesforce.com/docs/ai/agentforce/guide/ascript-blocks.html

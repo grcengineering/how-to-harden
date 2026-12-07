@@ -1,0 +1,173 @@
+{
+  "monitor-ukg-1-1-entra-saml-method": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Entra UKG Pro enterprise application SSO method",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "method": "SAML"
+      },
+      "identity_provider": "Microsoft-Entra"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Entra UKG Pro enterprise application SSO method",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "method": "SAML"
+      },
+      "identity_provider": "Microsoft-Entra"
+    },
+    "mismatches": {
+      "method": "Password"
+    }
+  },
+  "monitor-ukg-1-4-entra-signing-option": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Entra UKG Pro SAML signing option",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "option": "response-and-assertion"
+      },
+      "identity_provider": "Microsoft-Entra"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Entra UKG Pro SAML signing option",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "option": "response-and-assertion"
+      },
+      "identity_provider": "Microsoft-Entra"
+    },
+    "mismatches": {
+      "option": "response"
+    }
+  },
+  "monitor-ukg-2-1-hcm-console-right": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "UKG Authentication HCM role Developer Console web access right",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "granted": false
+      },
+      "environment": "Pro-HCM-UKG-Authentication"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "UKG Authentication HCM role Developer Console web access right",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "granted": false
+      },
+      "environment": "Pro-HCM-UKG-Authentication"
+    },
+    "mismatches": {
+      "granted": true
+    }
+  },
+  "monitor-ukg-2-2-hcm-admin-right": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "UKG Pro HCM Add/Edit Service Accounts Add permission",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "granted": false
+      },
+      "environment": "Pro-HCM-Webhooks"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "UKG Pro HCM Add/Edit Service Accounts Add permission",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "granted": false
+      },
+      "environment": "Pro-HCM-Webhooks"
+    },
+    "mismatches": {
+      "granted": true
+    }
+  },
+  "monitor-ukg-5-3-console-audience": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "UKG Authentication Developer Console organization audience",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "profile_alias": [
+          "approvedA"
+        ]
+      },
+      "environment": "UKG-Authentication-Developer-Console"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "UKG Authentication Developer Console organization audience",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "profile_alias": [
+          "approvedA"
+        ]
+      },
+      "environment": "UKG-Authentication-Developer-Console"
+    },
+    "mismatches": {
+      "profile_alias": [
+        "otherB"
+      ]
+    }
+  }
+}

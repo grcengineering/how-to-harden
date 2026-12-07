@@ -6,9 +6,9 @@ slug: "gusto"
 tier: "5"
 category: "HR/Finance"
 description: "Payroll security for admin controls, partner integrations, and bank account protection"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 
@@ -30,7 +30,7 @@ Gusto is a payroll and benefits platform for small-medium businesses. REST API a
 
 
 ### Scope
-This guide covers Gusto security configurations including authentication, access controls, API/integration security, and data protection.
+This guide covers authentication, access controls, data protection, and security for integrations that use the Gusto API.
 
 > **Documentation access note (verified 2026-08-08):** Gusto's developer documentation (`docs.gusto.com`) is public and was fetch-verified for this revision. Gusto's admin help center (`support.gusto.com`) blocks automated verification (HTTP 403 to fetchers), so links to it below are cited from prior verification and should be confirmed in a browser.
 
@@ -111,6 +111,10 @@ Define least-privilege Gusto admin roles (Primary Admin, Full Admin, Limited Adm
 2. Limit full admin count
 3. Use limited admin for specific tasks
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gusto" section="1.2" %}
+
 ---
 
 ## 2. API Security
@@ -166,6 +170,10 @@ Sources: [Authentication](https://docs.gusto.com/app-integrations/docs/authentic
 
 See also [2.2](#22-track-api-version-lifecycle), [2.3](#23-scope-integrations-to-a-single-company-with-strict-access), and [2.4](#24-verify-and-deduplicate-webhook-deliveries).
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gusto" section="2.1" %}
+
 ---
 
 ### 2.2 Track API Version Lifecycle
@@ -199,6 +207,10 @@ Track which Gusto API version each integration pins, and migrate off versions ap
 **Step 3: Migrate Before Retirement**
 1. Schedule the version upgrade inside the full-support window
 2. Confirm no production integration returns HTTP 406 after cutover
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gusto" section="2.2" %}
 
 #### Validation & Testing
 1. Confirm every production integration's pinned version is inside its full-support window
@@ -249,6 +261,10 @@ Use Gusto's Strict Access mode so each OAuth grant produces a token reserved for
 **Step 3: Enforce One Grant per Company**
 1. Treat each company as its own authorization, with its own token and its own storage entry
 2. Revoke per-company tokens individually when a company offboards, rather than revoking a shared credential
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gusto" section="2.3" %}
 
 #### Validation & Testing
 1. Attempt to read a second company's data with a strict-access token and confirm the request is refused
@@ -345,6 +361,10 @@ Restrict who can view and modify payroll, SSN, and bank account data, and requir
 2. Enable bank account change verification
 3. Configure payment notifications
 
+#### Code Implementation
+
+{% include pack-code.html vendor="gusto" section="3.1" %}
+
 ---
 
 ### 3.2 Document Security
@@ -370,6 +390,10 @@ Limit access to tax documents such as W-2 and 1099 forms, and control who can vi
 1. Limit who can view tax documents
 2. Restrict W-2/1099 access
 3. Configure download permissions
+
+#### Code Implementation
+
+{% include pack-code.html vendor="gusto" section="3.2" %}
 
 ---
 
@@ -456,6 +480,7 @@ Because webhook payloads carry no documented per-payload signature ([2.4](#24-ve
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.1, 2.2, 2.3, 3.1, 3.2. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass against `docs.gusto.com`: added 2.2 (API version lifecycle — 12-month window, HTTP 406 on retired versions, Deprecation/Sunset/Link headers), 2.3 (Strict Access — single-company token binding, legacy multi-company token migration), and 2.4 (webhook verification handshake, event-UUID idempotency, and the honest statement that no per-payload HMAC signature header is documented). Expanded 2.1 with the `resource:action` scope model, 7,200-second access-token lifetime, System Access Tokens, and `POST /oauth/revoke`. Populated the previously empty Detection Focus in 4.1. Removed Trust Center and security-marketing citations and re-sourced compliance honestly; annotated all `support.gusto.com` references as browser-verify-only (403 to fetchers); replaced the stale "as of February 2026" incident date with a last-reviewed note. Tier 2 status: no CIS Benchmark, DISA STIG, or CISA SCuBA baseline surfaced for Gusto — not an exhaustive sweep. Tier 3/4 product-specific research not surveyed this pass. | Claude Code (Opus 4.8) |
 | 2026-06-29 | 0.1.1 | ai-drafted | Add cheat-sheet Description and Rationale for all controls | Claude Code (Opus 4.8) |
 | 2025-12-14 | 0.1.0 | ai-drafted | Initial Gusto hardening guide | Claude Code (Opus 4.5) |

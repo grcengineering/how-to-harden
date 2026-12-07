@@ -1,0 +1,101 @@
+{
+  "monitor-sourcegraph-cody-1-1-cody-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit cody.enabled value in the retiring self-hosted Enterprise instance\u2019s advanced site configuration",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "cody_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit cody.enabled value in the retiring self-hosted Enterprise instance\u2019s advanced site configuration",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "cody_enabled": false
+      },
+      "product_tier": "Cody Enterprise",
+      "deployment_surface": "self-hosted"
+    },
+    "mismatches": {
+      "cody_enabled": true
+    }
+  },
+  "monitor-sourcegraph-cody-1-2-default-role-cody-access": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Cody Access toggle for the User system role in the same Enterprise instance",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "default_role_cody_access": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Cody Access toggle for the User system role in the same Enterprise instance",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "default_role_cody_access": false
+      },
+      "product_tier": "Cody Enterprise",
+      "role_kind": "User-system",
+      "legacy_flag_absent": true
+    },
+    "mismatches": {
+      "default_role_cody_access": true
+    }
+  },
+  "monitor-sourcegraph-cody-2-1-duration-days": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected Enterprise IDE access-token lifetime in the Administration settings",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "duration_days": 7
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The selected Enterprise IDE access-token lifetime in the Administration settings",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "duration_days": 7
+      },
+      "product_tier": "Cody Enterprise"
+    },
+    "mismatches": {
+      "duration_days": 14
+    }
+  }
+}

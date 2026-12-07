@@ -1,0 +1,315 @@
+{
+  "monitor-segment-2-1-member-role-ids": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": [
+          "approved-role"
+        ]
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Get user / one complete permission projection for member-role-ids"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "permissions": [
+              {
+                "roleId": "approved-role",
+                "resources": [
+                  {
+                    "type": "SOURCE",
+                    "id": "approved-source"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "artifact": "Get user / one complete permission projection for member-role-ids"
+    },
+    "at": [
+      "rows",
+      0,
+      "permissions"
+    ],
+    "fail": [
+      {
+        "roleId": "other-role",
+        "resources": [
+          {
+            "type": "SOURCE",
+            "id": "approved-source"
+          }
+        ]
+      }
+    ]
+  },
+  "monitor-segment-2-2-explicit-resource-ids": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": [
+          "approved-source"
+        ],
+        "role": "approved-role",
+        "resource_type": "SOURCE"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Get user / one complete permission projection for explicit-resource-ids",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "permissions": [
+              {
+                "roleId": "approved-role",
+                "resources": [
+                  {
+                    "type": "SOURCE",
+                    "id": "approved-source"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "artifact": "Get user / one complete permission projection for explicit-resource-ids",
+      "scope": {
+        "workspace": "workspace-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "permissions"
+    ],
+    "fail": [
+      {
+        "roleId": "approved-role",
+        "resources": [
+          {
+            "type": "SOURCE",
+            "id": "other-source"
+          }
+        ]
+      }
+    ]
+  },
+  "monitor-segment-2-3-administrator-roles": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": [
+          "approved-role"
+        ]
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Get user / one complete permission projection for administrator-roles"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "permissions": [
+              {
+                "roleId": "approved-role",
+                "resources": [
+                  {
+                    "type": "SOURCE",
+                    "id": "approved-source"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "artifact": "Get user / one complete permission projection for administrator-roles"
+    },
+    "at": [
+      "rows",
+      0,
+      "permissions"
+    ],
+    "fail": [
+      {
+        "roleId": "other-role",
+        "resources": [
+          {
+            "type": "SOURCE",
+            "id": "approved-source"
+          }
+        ]
+      }
+    ]
+  },
+  "monitor-segment-3-1-retired-source": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": false
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Get source / retirement state"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "enabled": false
+          }
+        ]
+      },
+      "artifact": "Get source / retirement state"
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": true
+  },
+  "monitor-segment-3-2-unplanned-events": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": false
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Source settings / tracking plan bound to approved source",
+      "scope": {
+        "source": "source-example",
+        "tracking_plan": "tracking_plan-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "track": {
+              "allowUnplannedEvents": false
+            }
+          }
+        ]
+      },
+      "artifact": "Source settings / tracking plan bound to approved source",
+      "scope": {
+        "source": "source-example",
+        "tracking_plan": "tracking_plan-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "track",
+      "allowUnplannedEvents"
+    ],
+    "fail": true
+  },
+  "monitor-segment-3-3-destination-state": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": false,
+        "scope_1": "scope-1"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Get destination / route assignment"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "sourceId": "scope-1",
+            "enabled": false
+          }
+        ]
+      },
+      "artifact": "Get destination / route assignment"
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": true
+  },
+  "monitor-segment-4-1-audit-resource": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "resource-example",
+        "scope_1": "scope-1"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Workspace audit event / known change"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "id": "12345",
+            "type": "scope-1",
+            "resourceId": "resource-example",
+            "timestamp": "2026-12-05T11:44:00Z"
+          }
+        ]
+      },
+      "artifact": "Workspace audit event / known change"
+    },
+    "at": [
+      "rows",
+      0,
+      "resourceId"
+    ],
+    "fail": "resource-other"
+  }
+}

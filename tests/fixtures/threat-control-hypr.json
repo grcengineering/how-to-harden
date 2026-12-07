@@ -1,0 +1,156 @@
+{
+  "monitor-hypr-1-1-assigned-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Viewer",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Control Center Users / selected principal",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Role": "Viewer",
+            "user alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Control Center Users / selected principal",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Role"
+    ],
+    "fail": "Admin"
+  },
+  "monitor-hypr-1-2-verification-mode": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Required",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Control Center Admin / FIDO2 Settings",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "User Verification Mode": "Required"
+          }
+        ]
+      },
+      "artifact": "Control Center Admin / FIDO2 Settings",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "User Verification Mode"
+    ],
+    "fail": "Preferred"
+  },
+  "monitor-hypr-2-1-report-permissions": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [
+        "Reporting"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Application Access Tokens / Permission Type",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Permission Type": [
+              "Reporting"
+            ],
+            "token alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Application Access Tokens / Permission Type",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Permission Type"
+    ],
+    "fail": [
+      "Reporting",
+      "User Mgmt"
+    ]
+  },
+  "monitor-hypr-2-2-rp-event": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "WORKSTATION_AUTH_COMPLETE",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Audit Trail / selected relying party and event",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "eventName": "WORKSTATION_AUTH_COMPLETE",
+            "eventTimeInUTC": "2026-12-05T11:45:00Z"
+          }
+        ]
+      },
+      "artifact": "Audit Trail / selected relying party and event",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "eventName"
+    ],
+    "fail": "different-event"
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "monitor-aws-iam-identity-center-1-2-role-minutes": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "AWS IAM Identity Center workforce access / DescribePermissionSet SessionDuration, normalized to whole minutes for one instance and permission set",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "role_minutes": 120
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "AWS IAM Identity Center workforce access / DescribePermissionSet SessionDuration, normalized to whole minutes for one instance and permission set",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "role_minutes": 120
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "role_minutes": 119
+    }
+  },
+  "monitor-aws-iam-identity-center-1-3-attribute-keys": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "AWS IAM Identity Center workforce access / Complete AccessControlAttributes key aliases from a successful describe response with configuration status ENABLED",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "attribute_keys": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "AWS IAM Identity Center workforce access / Complete AccessControlAttributes key aliases from a successful describe response with configuration status ENABLED",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "attribute_keys": [
+          "aliasA"
+        ]
+      },
+      "Status": "ENABLED",
+      "http_status": 200
+    },
+    "mismatches": {
+      "attribute_keys": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-aws-iam-identity-center-3-1-managed-policies": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "AWS IAM Identity Center workforce access / Complete AWS-managed policy aliases from all pages of ListManagedPoliciesInPermissionSet for one instance and permission set",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "managed_policies": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "AWS IAM Identity Center workforce access / Complete AWS-managed policy aliases from all pages of ListManagedPoliciesInPermissionSet for one instance and permission set",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "managed_policies": [
+          "aliasA"
+        ]
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "managed_policies": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-aws-iam-identity-center-3-2-principals": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "AWS IAM Identity Center workforce access / Complete PrincipalId aliases of one PrincipalType across all ListAccountAssignments pages for the approved instance, account and permission set",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "principals": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "AWS IAM Identity Center workforce access / Complete PrincipalId aliases of one PrincipalType across all ListAccountAssignments pages for the approved instance, account and permission set",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "principals": [
+          "aliasA"
+        ]
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "principals": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-aws-iam-identity-center-3-4-account-scope": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "AWS IAM Identity Center workforce access / Presence of sso:account:access in the complete Scopes list for the approved customer managed application",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "account_scope": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "AWS IAM Identity Center workforce access / Presence of sso:account:access in the complete Scopes list for the approved customer managed application",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "account_scope": false
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "account_scope": true
+    }
+  },
+  "monitor-aws-iam-identity-center-4-3-key-type": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "AWS IAM Identity Center workforce access / KeyType in a successful instance description with stable EncryptionStatus; omit key identifiers and status reason",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "key_type": "CUSTOMER_MANAGED_KEY"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "AWS IAM Identity Center workforce access / KeyType in a successful instance description with stable EncryptionStatus; omit key identifiers and status reason",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "key_type": "CUSTOMER_MANAGED_KEY"
+      },
+      "EncryptionStatus": "ENABLED",
+      "http_status": 200
+    },
+    "mismatches": {
+      "key_type": "AWS_OWNED_KMS_KEY"
+    }
+  }
+}

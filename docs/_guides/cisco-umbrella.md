@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "1"
 category: "Security"
 description: "Cisco Umbrella provides cloud DNS and secure internet policy."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -113,7 +113,11 @@ Dashboard Full Admin to configure key scopes; approved secret storage for the is
 2. Use the network read scope for inventory and granular events read for activity evidence. Do not grant management scopes to a collector.
 3. Assign an owner and approved expiration; have a controlled workload obtain its short-lived token rather than pasting secrets into shell command history.
 
-**Automation:** The packs consume an externally acquired OAuth token. Key issuance and a complete key inventory were not verified as REST operations.
+**Automation:** The network and reporting API packs use an externally acquired OAuth token. The monitoring pack below compares a saved scope list with the integration’s approved permissions and requires no token. Key issuance and a complete key inventory were not verified as REST operations.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="cisco-umbrella" section="1.2" %}
 
 #### Validation & Testing
 
@@ -242,6 +246,7 @@ Umbrella documents REST deploy/read and reporting endpoints. Reporting data scop
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 
 ## Contributing

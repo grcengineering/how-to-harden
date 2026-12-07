@@ -1,0 +1,74 @@
+{
+  "monitor-harness-1-2-account-two-factor": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Account Settings / Authentication / account toggle",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Enforce Two Factor Authentication": true
+          }
+        ]
+      },
+      "artifact": "Account Settings / Authentication / account toggle",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Enforce Two Factor Authentication"
+    ],
+    "fail": false
+  },
+  "monitor-harness-3-3-aws-credential-type": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "OidcAuthentication",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "AWS connector YAML / spec.credential subobject",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "type": "OidcAuthentication"
+          }
+        ]
+      },
+      "artifact": "AWS connector YAML / spec.credential subobject",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "type"
+    ],
+    "fail": "ManualConfig"
+  }
+}

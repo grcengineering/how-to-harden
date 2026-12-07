@@ -1,0 +1,269 @@
+scope: Devin Federal connected multi-tenant portal and separately administered air-gapped Desktop and CLI installations.
+caveats:
+- FedStart portal roles, group access and service keys apply to the connected deployment. The air-gapped installation
+  uses locally provisioned release, license, endpoint and optional OIDC configuration.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Operator or service outside its approved federal deployment
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Team role and group policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Connected federal resources
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Release and identity policy
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Local installation
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Local endpoint and state boundary
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Model destinations and evidence
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Federal portal identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Air-gapped client
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Installed federal client
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: A connected identity retains excess access
+    impact: Service-key roles and multi-group model or credit policies require separate reconciliation.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An unapproved build or identity enters the installation
+    impact: An offline license, release and OIDC policy establish different admission conditions.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A local trust or evidence boundary drifts
+    impact: Endpoint selection, trust roots and rotated local events each have a separate owner.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Portal roles and service keys have distinct admission and retirement conditions.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://docs.devin.ai/federal/security
+      configuration: The owner reviews the connected portal owner's role, service-key and authentication review against
+        the signed-off case scope.
+      functional: Review one redacted membership disposition and a service-key retirement receipt without key values.
+      trigger: Weekly and on federal portal group or role changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the connected portal owner's
+        role, service-key and authentication review.
+      unknown: Evidence from an offline license cannot establish portal access.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Empty lists impose no group restriction for that surface.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.devin.ai/federal/api/group-management
+      configuration: From admin API read of one connected federal group's cascade_model_uids and command_model_uids
+        as aliases, retain only cascade_models, command_models. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Reconcile all memberships, individual overrides and the group's ACU contribution against the effective
+        allowance.
+      trigger: Weekly and on federal portal group or role changes.
+      failure: The complete observation differs from the approved cascade_models, command_models for this subject.
+      unknown: One group's fields cannot establish a person's final model or credit limits. An incomplete or stale
+        capture is UNKNOWN.
+      status: pack
+      technique: monitor-devin-federal-1-2-cascade-models-command-models
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: SSO mode adds OIDC admission to the offline license requirement.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://docs.devin.ai/federal/air-gapped/sso
+      configuration: From the resolved air-gapped auth file's mode, retain only mode. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Review issuer, group requirement and a prior revalidation disposition.
+      trigger: On each offline release or admission policy change and weekly.
+      failure: The complete observation differs from the approved mode for this subject.
+      unknown: Missing or unreadable evidence cannot be projected as license mode. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-devin-federal-2-1-mode
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: A portal-approved release can be compared with the installed air-gapped version.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/federal/air-gapped/updates
+      configuration: From the numeric version component from the federal CLI's installed release record, retain only
+        version. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the independent checksum verification receipt, offline license custody and correct platform.
+      trigger: On each offline release or admission policy change and weekly.
+      failure: The complete observation differs from the approved version for this subject.
+      unknown: A numeric version match cannot establish the build revision, package checksum or license ownership.
+        An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-devin-federal-2-2-version
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The file directs inference to configured endpoints.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/federal/air-gapped/models-file
+      configuration: From the resolved models file's complete set of base_url destination aliases, retain only endpoints.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile credential reference ownership and effective model routing without reading credential
+        values.
+      trigger: Weekly and after local environment or audit policy changes.
+      failure: The complete observation differs from the approved endpoints for this subject.
+      unknown: A path override or incomplete destination inventory makes the observation unusable. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-devin-federal-3-1-endpoints
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The optional bundle extends the OS trust store for the federal client.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/federal/air-gapped/network-and-certificates
+      configuration: From the approved private-CA deployment's DEVIN_CA_BUNDLE reference alias, retain only bundle_alias.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the trust-store custodian's prior validation and proxy exception decision.
+      trigger: Weekly and after local environment or audit policy changes.
+      failure: The complete observation differs from the approved bundle_alias for this subject.
+      unknown: A reference does not prove the contents, availability or scope of the CA. An incomplete or stale capture
+        is UNKNOWN.
+      status: pack
+      technique: monitor-devin-federal-3-2-bundle-alias
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Machine and per-user state have different ownership and retention boundaries.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/federal/air-gapped/on-disk-formats
+      configuration: The owner reviews the OS custodian's audit of token, history and Desktop state access policy
+        against the signed-off case scope.
+      functional: Review redacted filesystem permission and disposal records for the same install and user.
+      trigger: Weekly and after local environment or audit policy changes.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the OS custodian's audit of
+        token, history and Desktop state access policy.
+      unknown: A configured location cannot prove effective access or retained copies.
+      status: gap
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Rotation and bounded retention can remove events before review.
+    d3fend: []
+    monitoring:
+      source: https://docs.devin.ai/federal/air-gapped/on-disk-formats
+      configuration: From the federal CLI's complete retained schema-version-1 audit metadata count for one approved
+        event class and closed window, retain only count. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Compare receipt and independent expected event count for the same window and class without exporting
+        raw events.
+      trigger: Weekly and after local environment or audit policy changes.
+      failure: The complete observation differs from the approved count for this subject.
+      unknown: A missing rotation segment, unsupported schema or incomplete window makes the count unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-devin-federal-4-2-audit-window-count
+guide_gaps:
+- Air-gapped OIDC can explicitly allow additional discovery hosts. Issuer selection alone does not review that additional
+  trust boundary as a numbered control. https://docs.devin.ai/federal/air-gapped/sso

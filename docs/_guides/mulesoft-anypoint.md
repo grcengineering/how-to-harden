@@ -9,9 +9,9 @@ product: "MuleSoft Anypoint Platform"
 tier: "3"
 category: "DevOps"
 description: "Harden Anypoint federated access, connected apps and audit coverage."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -148,6 +148,10 @@ Review log visibility in each business group and export records before retention
 
 **Automation:** The vendor documents the Audit Log Query API and Telemetry Exporter. No query or write pack is claimed for tenant-specific log export.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="mulesoft-anypoint" section="2.2" %}
+
 #### Validation & Testing
 
 Reconcile an approved test Access Management event with the appropriate scope, actor, target and timestamp. Confirm retention and verify centralized delivery where configured.
@@ -174,5 +178,7 @@ These mappings support control design; they are not evidence of certification or
 - [Terraform access management resources](https://docs.mulesoft.com/mulesoft-terraform-provider/access-management-resources)
 
 ## Changelog
+
+- **0.1.1 (2026-12-07):** Link offline monitoring checks for 2.2.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

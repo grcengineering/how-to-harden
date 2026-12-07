@@ -6,9 +6,9 @@ slug: "docuware"
 tier: "3"
 category: "Productivity"
 description: "Harden DocuWare Cloud identity enforcement, organization scope, and audit evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -62,6 +62,10 @@ Enforce SSO for managed users and minimize explicit exceptions.
 2. In Organization Settings configure SSO, pilot with an approved test cohort, and verify the version-appropriate callback configuration. Apply enforcement only after a documented recovery sign-in works; review exception assignments and session timeout.
 
 **Automation:** The guide uses the Cloud admin console for policy enforcement.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="docuware" section="1.1" %}
 
 #### Validation & Testing
 
@@ -139,6 +143,10 @@ Collect the appropriate organization and object-level audit evidence.
 
 **Automation:** No log streaming or report completeness claim is made.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="docuware" section="2.1" %}
+
 #### Validation & Testing
 
 Perform a harmless approved administrative action in a test organization and locate the actor, time and action in the relevant report.
@@ -160,5 +168,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Review organization audit reports | AU-6, AU-12 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-05):** Link offline monitoring checks for 1.1, 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

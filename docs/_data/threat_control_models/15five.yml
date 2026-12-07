@@ -1,0 +1,66 @@
+scope: Workforce sign-in, company Public API credentials and one person's account state in a 15Five company.
+caveats:
+  - SAML requires an entitled company and an administrator. The enabled indicator alone does not establish that password sign-in is closed.
+  - A company-wide Public API key is required for the user read. A High Fives-only key and a SCIM credential have different scopes.
+zones: [Caller, Access boundary, 15Five company]
+nodes:
+  actor: {label: Outside approval, kind: actor, zone: Caller}
+  login: {label: Workforce sign-in, kind: entry, zone: Access boundary}
+  key: {label: Integration key, kind: identity, zone: Access boundary}
+  user: {label: Workforce account, kind: identity, zone: 15Five company}
+  records: {label: Employee records, kind: asset, zone: 15Five company}
+  admin: {label: Company settings, kind: asset, zone: 15Five company}
+edges:
+  signin: [actor, login]
+  session: [login, user]
+  view: [user, records]
+  credential: [actor, key]
+  api: [key, records]
+  administer: [user, admin]
+threats:
+  t1: {title: Unmanaged password sign-in, impact: A retained local sign-in route can admit a workforce identity outside its assigned IdP policy., target: records, path: [signin, session, view], mappings: [T1078.004]}
+  t2: {title: Excess integration access, impact: A retained company-wide credential can expose employee data beyond the approved integration purpose., target: records, path: [credential, api], mappings: [T1550.001]}
+  t3: {title: Retained company administrator, impact: A person whose administrative assignment ended can retain authority over company settings., target: admin, path: [signin, session, administer], mappings: [T1078.004]}
+controls:
+  '1.1':
+    at: [login]
+    coverage: {t1: limits}
+    basis: Disabling password sign-in after validating the SAML route reduces routes outside the workforce identity policy.
+    d3fend: [D3-APA]
+    monitoring:
+      source: https://success.15five.com/hc/en-us/articles/50988921314331-Set-up-SAML-Single-Sign-On-SSO-in-15Five
+      configuration: The company administrator records the subdomain, SAML enabled state and Allow Password Sign In setting after rollout.
+      functional: The identity administrator reconciles an existing SAML sign-in outcome with the matching employee's recorded 15Five login.
+      trigger: On IdP, password fallback or certificate changes and at quarterly access review.
+      failure: Password sign-in remains enabled for a company approved for SAML-only workforce access.
+      unknown: Missing entitlement, recovery exception or unmatched login evidence prevents a conclusion for the affected account.
+      status: gap
+  '1.2':
+    at: [key]
+    coverage: {t2: limits}
+    basis: Choosing the narrowest available key scope limits accessible data. Retiring superseded keys shortens their usable lifetime.
+    d3fend: [D3-APA]
+    monitoring:
+      source: https://success.15five.com/hc/en-us/articles/50988716008347-Manage-API-Keys-Expiration-Rotation-and-Security
+      configuration: The administrator records each key's purpose, scope, owner and expiry from the key register without retaining key values.
+      functional: The integration owner reviews existing job outcomes after rotation and reconciles retirement of the old key separately.
+      trigger: At issuance, owner transfer and the vendor's expiry notification.
+      failure: A company-wide key lacks approval for that scope or a superseded credential remains active past its retirement date.
+      unknown: An expiry notice or successful job alone cannot identify which key every consumer used.
+      status: gap
+  '1.3':
+    at: [user]
+    coverage: {t3: detects}
+    basis: Comparing the active and company-admin flags for a named person with an independent access decision reveals assignment drift.
+    d3fend: [D3-UAP]
+    monitoring:
+      source: https://my.15five.com/api/public/coreapi/
+      configuration: The company administrator provides a fresh minimized user read from the expected company subdomain. The access reviewer supplies the approved user ID and both expected flags independently.
+      functional: Reconcile an existing dated login or administrative action with that person's effective assignment at the time. A flag alone does not show use.
+      trigger: On departure, transfer or administrative role change and during quarterly review.
+      failure: Either observed flag differs from the approved state for the selected person.
+      unknown: Wrong company or person, missing flags, stale capture or an unconfirmed approval leaves the comparison unresolved.
+      status: pack
+      technique: monitor-15five-1-3-user-flags
+guide_gaps:
+  - The published user-state control covers a selected person. A company-wide reconciliation of product-specific permissions has no dedicated control here.

@@ -1,0 +1,687 @@
+{
+  "monitor-lovable-1-1-verified-domains": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete verified domain set for one workspace, with organization-managed verification resolved and identifiers aliased",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "verified_domains": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete verified domain set for one workspace, with organization-managed verification resolved and identifiers aliased",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "verified_domains": [
+          "scopeA"
+        ]
+      }
+    },
+    "mismatches": {
+      "verified_domains": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-lovable-1-2-enforce-sso": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The enforce_sso field from an existing successful Get workspace response for one Business or Enterprise workspace with workspaces:read",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enforce_sso": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The enforce_sso field from an existing successful Get workspace response for one Business or Enterprise workspace with workspaces:read",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enforce_sso": true
+      },
+      "http_status": 200,
+      "api_version": "2026-09-11",
+      "read_scope": "workspaces:read",
+      "eligible_plan": true
+    },
+    "mismatches": {
+      "enforce_sso": false
+    }
+  },
+  "monitor-lovable-1-3-default-scim-role": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace-managed Enterprise SCIM default role for a provisioned user with no matching role group, recorded by the identity owner",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "default_scim_role": "viewer"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace-managed Enterprise SCIM default role for a provisioned user with no matching role group, recorded by the identity owner",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "default_scim_role": "viewer"
+      },
+      "plan": "enterprise",
+      "authority": "workspace-managed-SCIM"
+    },
+    "mismatches": {
+      "default_scim_role": "editor"
+    }
+  },
+  "monitor-lovable-1-4-workspace-2fa": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise workspace administrator's Require two-factor authentication scope in a workspace without enforced SSO",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "workspace_2fa": "everyone"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The Enterprise workspace administrator's Require two-factor authentication scope in a workspace without enforced SSO",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "workspace_2fa": "everyone"
+      },
+      "plan": "enterprise",
+      "sso_enforced": false
+    },
+    "mismatches": {
+      "workspace_2fa": "external_collaborators"
+    }
+  },
+  "monitor-lovable-2-1-member-role": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The canonical role of one uniquely matched member in a successful authorized List workspace members capture",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "member_role": "workspace_owner"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The canonical role of one uniquely matched member in a successful authorized List workspace members capture",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "member_role": "workspace_owner"
+      },
+      "http_status": 200,
+      "unique_member_resolved": true
+    },
+    "mismatches": {
+      "member_role": "workspace_admin"
+    }
+  },
+  "monitor-lovable-2-2-invite-links-workspace-discovery": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace administrator's invite link and discovery settings for the eligible workspace",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "invite_links": false,
+        "workspace_discovery": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace administrator's invite link and discovery settings for the eligible workspace",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "invite_links": false,
+        "workspace_discovery": false
+      }
+    },
+    "mismatches": {
+      "invite_links": true,
+      "workspace_discovery": true
+    }
+  },
+  "monitor-lovable-2-3-default-project-visibility": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The non-null default_project_visibility field in a successful authorized Get workspace capture",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "default_project_visibility": "restricted"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The non-null default_project_visibility field in a successful authorized Get workspace capture",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "default_project_visibility": "restricted"
+      },
+      "http_status": 200,
+      "api_version": "2026-09-11",
+      "read_scope": "workspaces:read",
+      "eligible_plan": true
+    },
+    "mismatches": {
+      "default_project_visibility": "workspace_edit"
+    }
+  },
+  "monitor-lovable-2-4-publishing-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The non-null publishing_policy field in a successful authorized Get workspace capture",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "publishing_policy": "workspace_only"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The non-null publishing_policy field in a successful authorized Get workspace capture",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "publishing_policy": "workspace_only"
+      },
+      "http_status": 200,
+      "api_version": "2026-09-11",
+      "read_scope": "workspaces:read",
+      "eligible_plan": true
+    },
+    "mismatches": {
+      "publishing_policy": "org_only"
+    }
+  },
+  "monitor-lovable-3-2-third-party-clients-remote-connectors-local-servers": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective workspace values for third-party MCP clients, remote MCP connectors and local desktop MCP servers on Business or Enterprise",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "third_party_clients": false,
+        "remote_connectors": false,
+        "local_servers": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The effective workspace values for third-party MCP clients, remote MCP connectors and local desktop MCP servers on Business or Enterprise",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "third_party_clients": false,
+        "remote_connectors": false,
+        "local_servers": false
+      }
+    },
+    "mismatches": {
+      "third_party_clients": true,
+      "remote_connectors": true,
+      "local_servers": true
+    }
+  },
+  "monitor-lovable-3-3-cross-project-sharing": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace-wide cross-project sharing setting captured by the workspace owner",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "cross_project_sharing": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace-wide cross-project sharing setting captured by the workspace owner",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "cross_project_sharing": false
+      }
+    },
+    "mismatches": {
+      "cross_project_sharing": true
+    }
+  },
+  "monitor-lovable-4-2-block-public-buckets": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace Block public storage buckets policy for built-in storage",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "block_public_buckets": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace Block public storage buckets policy for built-in storage",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "block_public_buckets": true
+      }
+    },
+    "mismatches": {
+      "block_public_buckets": false
+    }
+  },
+  "monitor-lovable-4-3-enable-pii": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The enable_pii boolean from a successful authorized workspace details response",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "enable_pii": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The enable_pii boolean from a successful authorized workspace details response",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "enable_pii": true
+      },
+      "http_status": 200,
+      "api_version": "2026-09-11",
+      "read_scope": "workspaces:read",
+      "eligible_plan": true
+    },
+    "mismatches": {
+      "enable_pii": false
+    }
+  },
+  "monitor-lovable-4-4-editor-transfers": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace policy controlling editor transfers or remix into another workspace",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "editor_transfers": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace policy controlling editor transfers or remix into another workspace",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "editor_transfers": false
+      }
+    },
+    "mismatches": {
+      "editor_transfers": true
+    }
+  },
+  "monitor-lovable-5-2-auth-providers": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete provider aliases for one deployed project in the Security Center Code analysis projects export",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "auth_providers": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete provider aliases for one deployed project in the Security Center Code analysis projects export",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "auth_providers": [
+          "scopeA"
+        ]
+      },
+      "last_scan_at": "2026-12-06T10:50:00Z",
+      "view": "code-analysis-project-export",
+      "project_resolved": true
+    },
+    "mismatches": {
+      "auth_providers": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-lovable-5-3-block-critical": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace Block publishing with critical issues setting for the target workspace",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "block_critical": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace Block publishing with critical issues setting for the target workspace",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "block_critical": true
+      }
+    },
+    "mismatches": {
+      "block_critical": false
+    }
+  },
+  "monitor-lovable-5-4-primary-domain-alias": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The unique active custom primary domain for the selected published project, replaced with a case-local alias",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "primary_domain_alias": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The unique active custom primary domain for the selected published project, replaced with a case-local alias",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "primary_domain_alias": [
+          "scopeA"
+        ]
+      },
+      "domain_state": "live",
+      "domain_type": "custom",
+      "primary_resolved": true
+    },
+    "mismatches": {
+      "primary_domain_alias": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-lovable-6-1-training-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The individual contributor's account training preference where Free or Pro data is eligible",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "training_enabled": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The individual contributor's account training preference where Free or Pro data is eligible",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "training_enabled": false
+      },
+      "preference_scope": "eligible-individual-account"
+    },
+    "mismatches": {
+      "training_enabled": true
+    }
+  },
+  "monitor-lovable-6-2-preview-link-creation": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace setting for creating new preview links",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "preview_link_creation": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The workspace setting for creating new preview links",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "preview_link_creation": false
+      }
+    },
+    "mismatches": {
+      "preview_link_creation": true
+    }
+  },
+  "monitor-lovable-7-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete count of an approved Enterprise workspace audit event class for one closed interval, without identities or payloads",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete count of an approved Enterprise workspace audit event class for one closed interval, without identities or payloads",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 3
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true
+    },
+    "mismatches": {
+      "count": 2
+    }
+  },
+  "monitor-lovable-7-2-critical-findings": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The critical error count for one fully scanned project row in a complete Security Center Code analysis projects export",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "critical_findings": 0
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The critical error count for one fully scanned project row in a complete Security Center Code analysis projects export",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "critical_findings": 0
+      },
+      "last_scan_at": "2026-12-06T10:50:00Z",
+      "view": "code-analysis-project-export",
+      "scan_completed": true
+    },
+    "mismatches": {
+      "critical_findings": 1
+    }
+  }
+}

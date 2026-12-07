@@ -6,9 +6,9 @@ slug: "mimecast"
 tier: "2"
 category: "Security"
 description: "Email security hardening for Mimecast including targeted threat protection, impersonation policies, and gateway configuration"
-version: "0.2.0"
+version: "0.2.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-08-08"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -63,6 +63,10 @@ Ensure MX records are properly configured to route all email through Mimecast.
 - Misconfiguration leaves organization exposed
 
 **Attack Prevented:** Gateway bypass, direct-to-mailbox delivery of unfiltered phishing and malware
+
+#### Code Implementation
+
+{% include pack-code.html vendor="mimecast" section="1.1" %}
 
 #### Validation
 
@@ -423,6 +427,10 @@ Enable advanced BEC detection using AI-powered analysis.
 2. Adjust false positive rates
 3. Move from monitor to enforcement
 
+#### Code Implementation
+
+{% include pack-code.html vendor="mimecast" section="3.3" %}
+
 ---
 
 ## 4. Admin & Access Security
@@ -605,6 +613,10 @@ Limit Administration Console sign-in to known corporate and VPN egress ranges, w
 **Step 4: Maintain an Emergency Path**
 1. Document an emergency-access procedure before enforcing the restriction
 2. Audit the allowlist periodically and remove ranges that no longer correspond to an active office, VPN, or provider
+
+#### Code Implementation
+
+{% include pack-code.html vendor="mimecast" section="4.4" %}
 
 #### Validation & Testing
 - Attempt an administrator login from an address outside the allowlist and confirm it is refused.
@@ -885,6 +897,7 @@ Actively monitor threat dashboard for emerging threats.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-05 | 0.2.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 3.3, 4.4. | Codex |
 | 2026-08-08 | 0.2.0 | ai-drafted | Currency pass: correct 4.1 (default Admin Roles at Account \| Admin Roles and the Application/Protected/Security permission classes, replacing invented custom-role names), 4.2 (2-Step Authentication via Authentication Profiles bound to an Application Setting; SAML precedence), and 5.1 (Event Push replaces the unverifiable SIEM Integration path; API 1.0 end-of-life callout). Add 4.4 Admin Console IP restrictions with the 2025-09-16 changed default that IP lists no longer apply to public API endpoints, and 4.5 backup administrator account. Fix Appendix B link rot (docs.mimecast.com dead, community.mimecast.com articles moved to Zendesk) and purge Trust Center pages. Add missing Attack Prevented lines to 1.1, 2.3, 3.1. Tier 3/4 research sweep out of scope for this pass (search budget) | Claude Code (Opus 4.8) |
 | 2025-02-05 | 0.1.0 | ai-drafted | Initial guide with gateway, TTP, and impersonation protection | Claude Code (Opus 4.5) |
 

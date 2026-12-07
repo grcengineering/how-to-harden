@@ -6,9 +6,9 @@ slug: "tabnine"
 tier: "3"
 category: "AI/ML Platform"
 description: "Tabnine can expose source code context, third-party model endpoints and developer-approved tools to coding workflows"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 **Product Editions Covered:** Tabnine Enterprise SaaS; private deployment and version gates are marked
@@ -118,6 +118,8 @@ An admin and a reviewed inventory of expected servers and credentials. Run first
 Source: [Vendor configuration reference](https://docs.tabnine.com/main/administering-tabnine/managing-your-team/settings/mcp-governance.md).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="tabnine" section="2.1" %}
 
 Console only for organization MCP governance in the reviewed API contract. The first-party developer CLI is not a central-policy writer. The separate PAT CLI/Agent scope is described in the API reference.
 
@@ -261,6 +263,7 @@ Tabnine’s official developer CLI can act as an agent but no tenant-policy admi
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

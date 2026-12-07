@@ -1,0 +1,550 @@
+{
+  "monitor-snowflake-1-1-mfa-enrollment": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true,
+        "scope_1": "PERSON"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "ACCOUNT_USAGE.USERS / current human user"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "NAME": "12345",
+            "TYPE": "PERSON",
+            "HAS_MFA": true,
+            "DELETED_ON": null
+          }
+        ]
+      },
+      "artifact": "ACCOUNT_USAGE.USERS / current human user"
+    },
+    "at": [
+      "rows",
+      0,
+      "HAS_MFA"
+    ],
+    "fail": false
+  },
+  "monitor-snowflake-1-2-registered-key": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true,
+        "scope_1": "SERVICE"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "ACCOUNT_USAGE.USERS / current service user"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "NAME": "12345",
+            "TYPE": "SERVICE",
+            "HAS_RSA_PUBLIC_KEY": true,
+            "DELETED_ON": null
+          }
+        ]
+      },
+      "artifact": "ACCOUNT_USAGE.USERS / current service user"
+    },
+    "at": [
+      "rows",
+      0,
+      "HAS_RSA_PUBLIC_KEY"
+    ],
+    "fail": false
+  },
+  "monitor-snowflake-1-3-grant-option": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": false,
+        "scope_1": "DB.SCHEMA.TABLE_A",
+        "scope_2": "TABLE",
+        "scope_3": "SELECT"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "ACCOUNT_USAGE.GRANTS_TO_ROLES / active grant"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "GRANTEE_NAME": "12345",
+            "NAME": "DB.SCHEMA.TABLE_A",
+            "GRANTED_ON": "TABLE",
+            "PRIVILEGE": "SELECT",
+            "GRANT_OPTION": false,
+            "DELETED_ON": null
+          }
+        ]
+      },
+      "artifact": "ACCOUNT_USAGE.GRANTS_TO_ROLES / active grant"
+    },
+    "at": [
+      "rows",
+      0,
+      "GRANT_OPTION"
+    ],
+    "fail": true
+  },
+  "monitor-snowflake-1-4-token-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "SERVICE_READ",
+        "scope_1": "scope-1"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "SHOW USER PROGRAMMATIC ACCESS TOKENS / named user"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "name": "12345",
+            "user_name": "scope-1",
+            "role_restriction": "SERVICE_READ"
+          }
+        ]
+      },
+      "artifact": "SHOW USER PROGRAMMATIC ACCESS TOKENS / named user"
+    },
+    "at": [
+      "rows",
+      0,
+      "role_restriction"
+    ],
+    "fail": "SERVICE_ADMIN"
+  },
+  "monitor-snowflake-1-5-federation-state": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": true,
+        "scope_1": "SERVICE"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "ACCOUNT_USAGE.USERS / federated workload"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "NAME": "12345",
+            "TYPE": "SERVICE",
+            "HAS_WORKLOAD_IDENTITY": true,
+            "DELETED_ON": null
+          }
+        ]
+      },
+      "artifact": "ACCOUNT_USAGE.USERS / federated workload"
+    },
+    "at": [
+      "rows",
+      0,
+      "HAS_WORKLOAD_IDENTITY"
+    ],
+    "fail": false
+  },
+  "monitor-snowflake-1-6-approval-policy-owner": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "POLICY_ADMIN"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "DESCRIBE MULTI PARTY APPROVAL POLICY / owner row",
+      "scope": {
+        "database": "database-example",
+        "schema": "schema-example",
+        "approval_policy": "approval_policy-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "value": "POLICY_ADMIN",
+            "property": "OWNER"
+          }
+        ]
+      },
+      "artifact": "DESCRIBE MULTI PARTY APPROVAL POLICY / owner row",
+      "scope": {
+        "database": "database-example",
+        "schema": "schema-example",
+        "approval_policy": "approval_policy-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "value"
+    ],
+    "fail": "OTHER_OWNER"
+  },
+  "monitor-snowflake-2-1-network-rule-count": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": 2
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "SHOW NETWORK POLICIES / allowed rule count"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "name": "12345",
+            "entries_in_allowed_network_rules": 2
+          }
+        ]
+      },
+      "artifact": "SHOW NETWORK POLICIES / allowed rule count"
+    },
+    "at": [
+      "rows",
+      0,
+      "entries_in_allowed_network_rules"
+    ],
+    "fail": 3
+  },
+  "monitor-snowflake-2-2-private-account-endpoint": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "approved.example.invalid"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "SYSTEM$GET_PRIVATELINK_CONFIG / account endpoint alias"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "privatelink-account-url": "approved.example.invalid"
+          }
+        ]
+      },
+      "artifact": "SYSTEM$GET_PRIVATELINK_CONFIG / account endpoint alias"
+    },
+    "at": [
+      "rows",
+      0,
+      "privatelink-account-url"
+    ],
+    "fail": "other.example.invalid"
+  },
+  "monitor-snowflake-3-1-refresh-validity": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "86400"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "DESCRIBE SECURITY INTEGRATION / Snowflake OAuth lifetime",
+      "scope": {
+        "integration": "integration-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "property_value": "86400",
+            "property": "OAUTH_REFRESH_TOKEN_VALIDITY"
+          }
+        ]
+      },
+      "artifact": "DESCRIBE SECURITY INTEGRATION / Snowflake OAuth lifetime",
+      "scope": {
+        "integration": "integration-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "property_value"
+    ],
+    "fail": "172800"
+  },
+  "monitor-snowflake-3-2-external-issuer": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "https://issuer.example.invalid"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "DESCRIBE SECURITY INTEGRATION / external OAuth issuer",
+      "scope": {
+        "integration": "integration-example"
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "property_value": "https://issuer.example.invalid",
+            "property": "EXTERNAL_OAUTH_ISSUER"
+          }
+        ]
+      },
+      "artifact": "DESCRIBE SECURITY INTEGRATION / external OAuth issuer",
+      "scope": {
+        "integration": "integration-example"
+      }
+    },
+    "at": [
+      "rows",
+      0,
+      "property_value"
+    ],
+    "fail": "https://other.example.invalid"
+  },
+  "monitor-snowflake-4-1-column-policy": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "APPROVED_MASK",
+        "scope_1": "DATA",
+        "scope_2": "CURATED",
+        "scope_3": "T",
+        "scope_4": "GOV",
+        "scope_5": "POLICIES",
+        "scope_6": "MASKING_POLICY"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "ACCOUNT_USAGE.POLICY_REFERENCES / column mask"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "REF_COLUMN_NAME": "12345",
+            "REF_DATABASE_NAME": "DATA",
+            "REF_SCHEMA_NAME": "CURATED",
+            "REF_ENTITY_NAME": "T",
+            "POLICY_DB": "GOV",
+            "POLICY_SCHEMA": "POLICIES",
+            "POLICY_KIND": "MASKING_POLICY",
+            "POLICY_NAME": "APPROVED_MASK"
+          }
+        ]
+      },
+      "artifact": "ACCOUNT_USAGE.POLICY_REFERENCES / column mask"
+    },
+    "at": [
+      "rows",
+      0,
+      "POLICY_NAME"
+    ],
+    "fail": "OTHER_MASK"
+  },
+  "monitor-snowflake-4-2-row-policy": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "APPROVED_ROWS",
+        "scope_1": "DATA",
+        "scope_2": "CURATED",
+        "scope_3": "GOV",
+        "scope_4": "POLICIES",
+        "scope_5": "ROW_ACCESS_POLICY"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "ACCOUNT_USAGE.POLICY_REFERENCES / table row policy"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "REF_ENTITY_NAME": "12345",
+            "REF_DATABASE_NAME": "DATA",
+            "REF_SCHEMA_NAME": "CURATED",
+            "POLICY_DB": "GOV",
+            "POLICY_SCHEMA": "POLICIES",
+            "POLICY_KIND": "ROW_ACCESS_POLICY",
+            "POLICY_NAME": "APPROVED_ROWS"
+          }
+        ]
+      },
+      "artifact": "ACCOUNT_USAGE.POLICY_REFERENCES / table row policy"
+    },
+    "at": [
+      "rows",
+      0,
+      "POLICY_NAME"
+    ],
+    "fail": "OTHER_ROWS"
+  },
+  "monitor-snowflake-4-3-share-recipients": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "ORG.APPROVED,ORG.READER"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "ACCOUNT_USAGE.SHARES / scoped outbound share"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "NAME": "12345",
+            "TARGET_ACCOUNTS": "ORG.APPROVED,ORG.READER",
+            "DELETED_ON": null
+          }
+        ]
+      },
+      "artifact": "ACCOUNT_USAGE.SHARES / scoped outbound share"
+    },
+    "at": [
+      "rows",
+      0,
+      "TARGET_ACCOUNTS"
+    ],
+    "fail": "ORG.OTHER"
+  },
+  "monitor-snowflake-5-1-query-actor": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "ACTOR_A"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "ACCOUNT_USAGE.ACCESS_HISTORY / known query"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "QUERY_ID": "12345",
+            "USER_NAME": "ACTOR_A",
+            "QUERY_START_TIME": "2026-12-05T11:44:00Z"
+          }
+        ]
+      },
+      "artifact": "ACCOUNT_USAGE.ACCESS_HISTORY / known query"
+    },
+    "at": [
+      "rows",
+      0,
+      "USER_NAME"
+    ],
+    "fail": "ACTOR_B"
+  },
+  "monitor-snowflake-5-3-scanner-finding": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": {
+        "value": "RESOLVED",
+        "scope_1": "PACKAGE_A",
+        "scope_2": "SCANNER_A"
+      },
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "ACCOUNT_USAGE.TRUST_CENTER_FINDINGS / known package finding"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "ID": 12345,
+            "SCANNER_PACKAGE_ID": "PACKAGE_A",
+            "SCANNER_ID": "SCANNER_A",
+            "STATE": "RESOLVED",
+            "UPDATED_ON": "2026-12-05T11:44:00Z"
+          }
+        ]
+      },
+      "artifact": "ACCOUNT_USAGE.TRUST_CENTER_FINDINGS / known package finding"
+    },
+    "at": [
+      "rows",
+      0,
+      "STATE"
+    ],
+    "fail": "OPEN"
+  }
+}

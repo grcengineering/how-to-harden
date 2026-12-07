@@ -1,0 +1,194 @@
+scope: "Dropbox team sign-in, administrative access, file sharing and security monitoring."
+caveats:
+  - "SSO and granular roles depend on plan. Network control requires Enterprise and a participating corporate proxy or CASB. Device approvals and web sessions are separate controls."
+  - "For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable."
+zones: ["People and integrations","Team boundary","Team resources"]
+nodes:
+  actor: {label: "Outside approval", kind: actor, zone: "People and integrations"}
+  login: {label: "Team sign-in", kind: entry, zone: "Team boundary"}
+  member: {label: "Team account", kind: identity, zone: "Team boundary"}
+  share: {label: "Sharing boundary", kind: boundary, zone: "Team boundary"}
+  app: {label: "Connected app", kind: service, zone: "Team boundary"}
+  files: {label: "Team files", kind: asset, zone: "Team resources"}
+  admin: {label: "Team administration", kind: asset, zone: "Team resources"}
+edges:
+  actor-login: ["actor","login"]
+  login-member: ["login","member"]
+  member-files: ["member","files"]
+  actor-member: ["actor","member"]
+  member-admin: ["member","admin"]
+  actor-share: ["actor","share"]
+  share-files: ["share","files"]
+  actor-app: ["actor","app"]
+  app-files: ["app","files"]
+threats:
+  t1:
+    title: "Unmanaged team session"
+    impact: "A retained or unmanaged session can expose files assigned to a team member."
+    target: "files"
+    path: ["actor-login","login-member","member-files"]
+    mappings: ["T1078.004"]
+  t2:
+    title: "Excess administrative authority"
+    impact: "An overly privileged team administrator can change team controls outside the assigned role."
+    target: "admin"
+    path: ["actor-member","member-admin"]
+    mappings: ["T1078.004"]
+  t3:
+    title: "File disclosure outside its audience"
+    impact: "An overbroad folder or external share exposes content to unintended recipients."
+    target: "files"
+    path: ["actor-share","share-files"]
+    mappings: ["T1213"]
+  t4:
+    title: "Unapproved connected application"
+    impact: "A previously authorized application can retain access to team content outside its approved purpose."
+    target: "files"
+    path: ["actor-app","app-files"]
+    mappings: ["T1550.001"]
+controls:
+  '1.1':
+    at: [login]
+    coverage: {t1: limits}
+    basis: "Required SSO can apply the IdP's MFA policy to covered team members."
+    d3fend: ["D3-MFA"]
+    monitoring:
+      source: https://help.dropbox.com/security/sso-admin
+      configuration: "The Dropbox team administrator records required versus optional SSO, covered identities and the IdP factor policy."
+      functional: "Match an existing member sign-in to the IdP authentication method and resulting Dropbox session."
+      trigger: "On SSO or IdP policy changes."
+      failure: "A covered user can sign in with a single factor despite the approved MFA requirement."
+      unknown: "Optional SSO or a native admin recovery login cannot demonstrate member MFA."
+      status: gap
+  '1.2':
+    at: [share]
+    coverage: {t3: limits}
+    basis: "Folder membership and permissions bound which team users can reach the content."
+    d3fend: ["D3-UAP"]
+    monitoring:
+      source: https://help.dropbox.com/organize/team-folder-manager
+      configuration: "The Dropbox team administrator reviews membership and inherited access for the selected team folder against its owner's roster."
+      functional: "Reconcile a dated member access or permission change with the effective folder audience."
+      trigger: "On folder moves, group changes or ownership transfer."
+      failure: "The effective folder audience includes an unapproved user or group."
+      unknown: "A top-level roster without inherited and nested folder context is incomplete."
+      status: gap
+  '1.3':
+    at: [login]
+    coverage: {t1: limits}
+    basis: "Device approvals limit linked computers and mobile devices. Web session limits address browser access separately."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://help.dropbox.com/account-access/device-approvals
+      configuration: "The Dropbox team administrator compares device limits and exceptions with the device inventory and separately records web session policy."
+      functional: "Compare an existing device-link decision and a browser session outcome with the respective policy in effect."
+      trigger: "On device-policy changes, loss or offboarding."
+      failure: "An unapproved excess device is linked or a required browser limit is disabled."
+      unknown: "Existing linked devices, exceptions and unknown session ages prevent conclusions from an enrollment setting alone."
+      status: gap
+  '1.4':
+    at: [admin]
+    coverage: {t2: limits}
+    basis: "Granular roles constrain the administrative functions available to delegated operators on eligible plans."
+    d3fend: ["D3-UAP"]
+    monitoring:
+      source: https://help.dropbox.com/security/change-admin-rights
+      configuration: "The Dropbox team administrator compares each assigned admin role with the approved function and plan-supported role choices."
+      functional: "Reconcile a dated administrative change with the operator's role at the time."
+      trigger: "After role or subscription changes."
+      failure: "An assigned team admin retains broader privileges than approved."
+      unknown: "Standard or Business global admin roles cannot establish granular delegation."
+      status: gap
+  '1.5':
+    at: [login]
+    coverage: {t1: limits}
+    basis: "Network control on an Enterprise corporate proxy can restrict which Dropbox accounts are usable on that network."
+    d3fend: ["D3-OTF"]
+    monitoring:
+      source: https://help.dropbox.com/security/network-control
+      configuration: "The Dropbox team administrator reviews the organization's approved accounts and enforcement configuration with the proxy owner."
+      functional: "Review a historical proxy decision for an identified Dropbox account on corporate egress."
+      trigger: "After proxy, CASB or network changes."
+      failure: "An unapproved account is permitted on an in-scope corporate route."
+      unknown: "Off-network traffic, missing proxy coverage or unconfirmed Enterprise activation gives no verdict."
+      status: gap
+  '2.1':
+    at: [share]
+    coverage: {t3: limits}
+    basis: "Restricting new invitations and link audiences limits new external exposure under the applicable sharing setting."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://help.dropbox.com/share/manage-team-sharing
+      configuration: "The Dropbox team administrator checks invitation restrictions, allowed recipients and link audience separately from existing grants."
+      functional: "Compare a dated team-member share and its effective recipients with the data owner's release decision."
+      trigger: "On sharing changes and contract expiry."
+      failure: "A current external grant or share exceeds the file's approved audience."
+      unknown: "Restriction of new invitations does not remove existing access or establish what an external collaborator shared."
+      status: gap
+  '2.2':
+    at: [member]
+    coverage: {t1: limits}
+    basis: "Verified-domain invite enforcement helps bring invited corporate identities into the managed team."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://help.dropbox.com/account-access/domain-verification-invite-enforcement
+      configuration: "The Dropbox team administrator records verified domains and invite enforcement separately from optional Enterprise account capture."
+      functional: "Reconcile an existing invited user's disposition with their subsequent managed-team membership."
+      trigger: "On domain or invitation-policy changes."
+      failure: "An in-scope corporate invite remains outside the required managed team contrary to policy."
+      unknown: "Domain verification by itself does not establish invite acceptance or universal account capture."
+      status: gap
+  '3.1':
+    at: [app]
+    coverage: {t4: limits}
+    basis: "Blocking connections limits new app grants. Pre-existing member connections require separate removal."
+    d3fend: ["D3-APA"]
+    monitoring:
+      source: https://help.dropbox.com/integrations/app-integrations
+      configuration: "The Dropbox team administrator checks allowed or blocked apps and existing connections with the integration owner."
+      functional: "Reconcile a dated connection or disconnection with the subsequent authorized integration inventory."
+      trigger: "On app approval, blocking or retirement."
+      failure: "An app still has an active unapproved connection or new connections remain permitted against policy."
+      unknown: "Blocked status alone cannot establish that existing authorizations ended."
+      status: gap
+  '4.1':
+    at: [member]
+    coverage: {t1: detects}
+    basis: "Team activity history can identify recorded sign-in and account changes."
+    d3fend: []
+    monitoring:
+      source: https://help.dropbox.com/account-access/view-activity
+      configuration: "The Dropbox team administrator records reviewer permissions, selected event categories and the team/time bounds of the export."
+      functional: "Match a known team action to its activity entry and downstream review date."
+      trigger: "At each log review and after collector changes."
+      failure: "A known supported activity is absent from a complete interval after its delivery window."
+      unknown: "A partial interval or an activity outside the subscription's coverage is inconclusive."
+      status: gap
+  '4.2':
+    at: [share]
+    coverage: {t3: detects}
+    basis: "Eligible teams receive security alerts for supported suspicious events and can assign follow-up."
+    d3fend: []
+    monitoring:
+      source: https://help.dropbox.com/security/security-alerts
+      configuration: "The Dropbox team administrator reviews entitled alert types, notification recipients and review ownership."
+      functional: "Trace an existing alert to its underlying activity, receipt and disposition."
+      trigger: "On subscription, recipient or alert-type changes."
+      failure: "A recorded supported alert has no required recipient or handling record."
+      unknown: "No qualifying event or an unavailable add-on leaves functional delivery unknown."
+      status: gap
+  '4.3':
+    at: [files]
+    coverage: {t3: detects}
+    basis: "Classification labels flag supported content that may contain personal information for sharing review."
+    d3fend: []
+    monitoring:
+      source: https://help.dropbox.com/security/data-classification
+      configuration: "The Dropbox team administrator records entitlement and whether team content or member and team content is selected."
+      functional: "Reconcile a previously classified file's label and audience with an authorized review, retaining metadata only."
+      trigger: "After scope changes or a sensitive file's sharing change."
+      failure: "Approved content scope is excluded, or a known labeled external share goes unreviewed contrary to policy."
+      unknown: "Missing labels on unsupported files do not establish absence of personal information."
+      status: gap
+guide_gaps:
+  - "Connected-app blocking leaves prior authorizations in place. The guide has no separately numbered control for periodic recertification of all existing grants."

@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+# HTH Pack Contract: v1
+#   control: buildkite-1.1
+#   guide: https://howtoharden.com/guides/buildkite/#buildkite/tm-1-1/monitor-buildkite-1-1-member-sso-mode
+#   profile: L1
+#   mode: read-only
+#   requires: Python 3.11+, independent review baseline and a minimized local capture
+# Source (reviewed 2026-12-05): https://buildkite.com/docs/apis/rest-api/organizations/members
+# HTH Guide Excerpt: begin monitor-buildkite-1-1-member-sso-mode
+"""Review member sso mode for one independently approved scope.
+
+Read an independent approval JSON file (sole argument) and a minimized capture
+on stdin. See tests/fixtures/threat-control-buildkite.json, entry monitor-buildkite-1-1-member-sso-mode.
+The reviewer binds tenant, parent, subject, source artifact and review time. Use only
+the vendor fields in the fixture. Drop content, raw headers and credential values.
+The custodian attests completeness and binds the redacted row to its case.
+A verdict covers this observation at the specified review time.
+"""
+import json
+import sys
+from datetime import datetime
+
+
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate field")
+    return fields
+
+
+def read_json(stream):
+    # Bound even malformed local input. Redacted fixtures need only small records.
+    raw = stream.read(131073)
+    if len(raw) > 131072:
+        raise ValueError("capture too large")
+    return json.loads(raw, object_pairs_hook=unique_fields)
+
+
+def instant(value):
+    stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if stamp.utcoffset() is None:
+        raise ValueError("timestamp lacks zone")
+    return stamp
+
+
+def assess(approval, capture):
+    tenant, subject = approval["tenant"], approval["subject"]
+    if not all(isinstance(v, str) and v.strip() == v and v for v in (tenant, subject)):
+        return "UNKNOWN"
+    if capture["tenant"] != tenant or capture["subject"] != subject:
+        return "UNKNOWN"
+    if capture["artifact"] != 'Organization members GET / one visible membership' or approval["artifact"] != capture["artifact"]:
+        return "UNKNOWN"
+    parent = approval["parent"]
+    if type(parent) is not str or not parent.strip() or capture["parent"] != parent:
+        return "UNKNOWN"
+    evidence_ref = approval["evidence_ref"]
+    if not isinstance(evidence_ref, str) or not evidence_ref.strip() or capture["evidence_ref"] != evidence_ref:
+        return "UNKNOWN"
+    if capture["complete"] is not True or capture["capture_succeeded"] is not True:
+        return "UNKNOWN"
+    if type(capture["http_status"]) is not int or capture["http_status"] != 200:
+        return "UNKNOWN"
+    qualifiers = approval["qualifiers"]
+    if type(qualifiers) is not dict or set(qualifiers) != set():
+        return "UNKNOWN"
+    age = (instant(approval["review_at"]) - instant(capture["captured_at"])).total_seconds()
+    window = approval["max_age_seconds"]
+    if type(window) is not int or not 0 < window <= 604800 or not 0 <= age <= window:
+        return "UNKNOWN"
+    response = capture["response"]
+    if type(response) is not dict or set(response) != {"rows"}:
+        return "UNKNOWN"
+    rows = response["rows"]
+    if type(rows) is not list or len(rows) != 1:
+        return "UNKNOWN"
+    record = rows[0]
+    if type(record) is not dict or set(record) != {'id', 'sso_mode'}:
+        return "UNKNOWN"
+    if record['id'] != subject:
+        return "UNKNOWN"
+    observed = record['sso_mode']
+    approved = approval["expected"]
+    if type(observed) is not str or type(approved) is not str:
+        return "UNKNOWN"
+    if not observed.strip() or not approved.strip():
+        return "UNKNOWN"
+    supported = ('required', 'optional')
+    if observed not in supported or approved not in supported:
+        return "UNKNOWN"
+    return "PASS" if observed == approved else "FAIL"
+
+
+try:
+    if len(sys.argv) != 2:
+        raise ValueError("expected independent review baseline")
+    with open(sys.argv[1], encoding="utf-8") as stream:
+        verdict = assess(read_json(stream), read_json(sys.stdin))
+except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RecursionError, OverflowError):
+    verdict = "UNKNOWN"
+print(verdict)
+sys.exit({"PASS": 0, "FAIL": 1, "UNKNOWN": 2}[verdict])
+# HTH Guide Excerpt: end monitor-buildkite-1-1-member-sso-mode

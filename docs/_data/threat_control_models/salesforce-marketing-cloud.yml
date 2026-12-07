@@ -1,0 +1,192 @@
+scope: Marketing Cloud Engagement tenant, parent account and business units, Engagement sign-in and server-to-server
+  Installed Packages. Salesforce CRM policies do not configure these surfaces.
+caveats:
+- Check business-unit inheritance and rollout status at capture time. Installed Package permissions, native human MFA,
+  federated MFA and audit collection are independent evidence surfaces.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity outside an approved Engagement boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Login source, allowlist mode and MFA
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Engagement user session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Business unit and integration scopes
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Engagement API authority
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Audit collection and receipt
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Engagement access history
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Engagement sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Installed Package authorization
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Security event
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+threats:
+  t1:
+    title: A session starts outside an approved sign-in boundary
+    impact: Administrative access may be granted without the required origin or factor.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A package retains unnecessary authority
+    impact: The integration could perform operations outside its approved workload.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A security change goes unobserved
+    impact: The security team may lack an attributable access record.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: The Engagement login IP allowlist distinguishes enforcement from logging and can have separate API and UI
+      coverage.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://help.salesforce.com/s/articleView?id=sf.mc_overview_enable_allowlisting.htm&language=en_US&type=5
+      configuration: 'Engagement admin reviews the effective mode, source ranges by login type, parent inheritance and
+        exception approvals. Offline input: Engagement Security Settings / effective login IP allowlist mode.'
+      functional: Reconcile a retained new-login decision with its origin class and the applicable unit's policy.
+      trigger: After login policy, MFA or business-unit changes and weekly.
+      failure: Logging-only mode remains after approved enforcement or a covered new login violated its origin policy.
+      unknown: A parent setting alone cannot establish effective child configuration or the rollout stage. The reviewer
+        needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-salesforce-marketing-cloud-1-1-login-allowlist-mode
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The server-to-server token's granted scope is bounded by the installed integration and selected business unit.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://developer.salesforce.com/docs/marketing/marketing-cloud/guide/integration-s2s-client-credentials.html
+      configuration: 'Package owner reviews allowed scopes and MID. An authorized custodian retains only the scope names
+        from an existing response, with independently verified package and MID aliases. Offline input: Engagement server-to-server
+        / minimized granted scope names. Project the documented space-separated scope string as distinct scope names.
+        Exclude the entire credential response.'
+      functional: Compare a previous authorization decision for the workload with both the granted scopes and the target
+        unit.
+      trigger: On package, workload or business-unit changes and weekly.
+      failure: An observed grant includes an unapproved scope or uses the wrong business unit.
+      unknown: One grant can request fewer scopes than the package allows. Scope alone does not identify the unit. The
+        reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-salesforce-marketing-cloud-1-2-granted-scopes
+  '1.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Enable Audit Trail Data Collection controls recording of eligible Engagement audit activity.
+    d3fend: []
+    monitoring:
+      source: https://help.salesforce.com/s/articleView?id=sf.mc_overview_security_settings.htm&language=en_US&type=5
+      configuration: 'Security owner transcribes the effective collection toggle for the specified account or unit and
+        records its entitlement. Offline input: Engagement Security Settings / Audit Trail.'
+      functional: Match an existing expected security event to its downstream receipt and time window using metadata
+        only.
+      trigger: Daily and after audit settings or receiver changes.
+      failure: The collection flag is off or a known eligible event missed its delivery window.
+      unknown: The enabled flag cannot prove historical coverage, export completeness or ingestion. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-salesforce-marketing-cloud-1-3-audit-collection
+  '1.4':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Marketing Cloud Engagement distinguishes native authentication from federated identity-provider enforcement.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://help.salesforce.com/s/articleView?id=release-notes.rn_mce_upcoming_security_requirements.htm&language=en_US&type=5
+      configuration: Identity owner reviews applicable MFA policy by native and SSO route, excluding API-only packages
+        from the human roster.
+      functional: Reconcile prior sign-in decisions from each covered human route with factor evidence from the issuer.
+      trigger: After login policy, MFA or business-unit changes and weekly.
+      failure: A covered human session succeeded without the approved second factor or exception.
+      unknown: Native settings cannot establish federated MFA and an API grant cannot establish human sign-in.
+      status: gap
+guide_gaps:
+- The separate Export Email Allowlist restricts authorized export destinations. Engagement login allowlisting does not
+  cover this setting. https://help.salesforce.com/s/articleView?id=mktg.mc_overview_export_email_allowlist.htm&language=en_US&type=5

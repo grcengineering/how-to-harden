@@ -1,0 +1,145 @@
+{
+  "monitor-tabnine-1-1-self-registration": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The private installation\u2019s explicit default-team self-registration toggle",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "self_registration": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The private installation\u2019s explicit default-team self-registration toggle",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "self_registration": false
+      },
+      "deployment_surface": "private-installation"
+    },
+    "mismatches": {
+      "self_registration": true
+    }
+  },
+  "monitor-tabnine-2-1-mcp-mode": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization MCP Governance mode normalized from the four documented choices",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "mcp_mode": "allow_list_only"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The organization MCP Governance mode normalized from the four documented choices",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "mcp_mode": "allow_list_only"
+      }
+    },
+    "mismatches": {
+      "mcp_mode": "block_all"
+    }
+  },
+  "monitor-tabnine-2-2-repository-connections": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete team-repositories result from an authorized Admin with Team repositories Read, mapping repository connection identities to case aliases without URLs or credential details",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "repository_connections": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete team-repositories result from an authorized Admin with Team repositories Read, mapping repository connection identities to case aliases without URLs or credential details",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "repository_connections": [
+          "scopeA"
+        ]
+      },
+      "version_supported": true,
+      "terminal_page": true,
+      "read_area": "team-repositories"
+    },
+    "mismatches": {
+      "repository_connections": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-tabnine-3-1-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete organization audit result from an authorized Audit logs Read source filtered to an approved identity, team or authentication event class in a closed interval",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete organization audit result from an authorized Audit logs Read source filtered to an approved identity, team or authentication event class in a closed interval",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "version_supported": true,
+      "terminal_page": true,
+      "read_area": "audit-logs"
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

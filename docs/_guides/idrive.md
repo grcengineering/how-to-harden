@@ -6,9 +6,9 @@ slug: "idrive"
 tier: "2"
 category: "IT Operations"
 description: "Protect managed backup sign-in, offboarding, and backup evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -63,6 +63,10 @@ An authorized administrator, supported commercial edition, and current account-c
 **Source:** [Vendor administration documentation](https://www.bmv.idrive.com/idrive-sso-faq).
 
 **Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="idrive" section="1.1" %}
 
 #### Validation & Testing
 
@@ -180,4 +184,5 @@ Report data can identify users and devices. Keep the raw export in a controlled 
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-07 | Link offline monitoring checks for 1.1. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

@@ -9,9 +9,9 @@ product: "Ads"
 tier: "1"
 category: "AI/ML Platform"
 description: "Harden Ads Manager, ad-account access, OAuth and API keys, conversion measurement, partner integrations, customer audiences, feed ingestion, audit exports and signed lead delivery."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-05"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -71,6 +71,10 @@ Configure Ads-specific identity and minimum account roles. A tenant identity rol
 **Session limitation:** Ads documentation says an already signed-in person may access a Required-policy account without a new SSO sign-in. Test fresh and existing sessions; do not claim Required establishes continuous IdP enforcement. Off makes SSO unavailable. [SSO setup](https://help.openai.com/en/articles/9534785-single-sign-on-sso-setup-for-openai-products)
 
 **Automation:** Unverified — the console identity paths are documented, but no Ads-specific SSO/SCIM/account-role write contract was verified in the current public Ads OpenAPI inventory. Obtain the supported tenant contract before automating; do not substitute API Platform project endpoints. [Ads identity guide](https://help.openai.com/en/articles/20001273-managing-identity-and-access-for-ads-manager), checked 2026-11-05.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="openai-ads" section="1.1" %}
 
 #### Validation & Testing
 
@@ -184,6 +188,10 @@ Gate applications that can access Ads data and review proposed AI-assisted chang
 3. Keep recurring plugin reviews recommendation-only. They do not automatically optimize campaigns. Verify billing, legal identity and account readiness in Ads Manager; the plugin cannot override those checks.
 
 **Automation:** Unverified — documented console/plugin paths were checked 2026-11-05, but no current Ads-specific external-access policy-write schema was verified. Obtain the supported policy handle before automating; API campaign write permission is not a tenant app-approval API. [External access](https://help.openai.com/en/articles/12289294-managing-your-tenant-in-admin-console)
+
+#### Code Implementation
+
+{% include pack-code.html vendor="openai-ads" section="2.2" %}
 
 #### Validation & Testing
 
@@ -374,6 +382,10 @@ Treat GA4, Shopify, HubSpot and measurement partners as separate data processors
 
 **Automation:** Unverified — the connection/disconnect console paths were checked 2026-11-05, but a universal Ads partner-connection contract and partner-specific APIs were not verified. Existing account, feed, audience and lead read packs assess only their named objects. Use the current supported partner contract before automating these connections.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="openai-ads" section="3.5" %}
+
 #### Validation & Testing
 
 Record the approved recipient/account/property/Pixel and event list. Test synthetic events and compare source activity with imported data. For offboarding, stop transfers, disable app permissions and credentials as appropriate, inspect campaigns and coordinate retention/deletion with each processor. Disconnect is not a deletion attestation.
@@ -495,4 +507,5 @@ Ads OAuth registration/refresh/revocation details, partner-specific APIs and Spo
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.2, 3.5. | Codex |
 | 2026-11-05 | 0.1.0 | ai-drafted | Initial source-first Ads guide: account identity, scoped keys/OAuth, financial/action boundaries, consent and conversion data, audiences/feeds/partners, audit and signed lead delivery. Public sources and offline tests only; no tenant exercised. | Codex (GPT-6) |

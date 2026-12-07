@@ -1,0 +1,208 @@
+scope: Agent sign-in, ticket authorization, source network and administrative change history in Freshdesk.
+caveats:
+- Freshworks organization controls and Freshdesk agent controls have different populations. Confirm plan eligibility
+  and portal scope before interpreting evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Unapproved helpdesk operator
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Agent authentication
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Support workspace
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Role and ticket scope
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Customer tickets
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: IP restriction
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Agent console
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Administrative audit log
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Helpdesk change history
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Agent login
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Agent membership
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Agent console connection
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Helpdesk settings change
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: Agent sign-in falls outside the identity policy
+    impact: Customer conversations can be exposed through an agent identity outside the intended policy.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A role exposes unrelated tickets
+    impact: Excess role permissions or ticket scope expose customer information.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Agent access originates outside approved networks
+    impact: A permitted source outside the network baseline expands exposure of the agent console.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: An administrative change lacks an audit trail
+    impact: A reviewer may miss a change to a business-critical automation.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Agent authentication depends on the applicable Freshworks organization policy.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://support.freshdesk.com/support/solutions/articles/50000003133-what-is-freshworks-neo-admin-center-
+      configuration: The organization owner records the assigned agent policy, allowed sign-in methods, IdP factor requirement
+        and exceptional accounts.
+      functional: Compare an existing agent sign-in to the IdP authentication result and policy that applied then.
+      trigger: After IdP or exception changes and quarterly.
+      failure: An in-scope agent used a sign-in method excluded by policy.
+      unknown: The Neo console overview does not establish an export for effective per-agent enforcement. Contact sign-ins
+        use a separate population.
+      status: gap
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Role IDs and ticket visibility together define the scope of the agent’s duties.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developers.freshdesk.com/api/#view_agent
+      configuration: The helpdesk owner captures one agent’s role IDs, group IDs and ticket scope. The role owner supplies
+        the independently approved assignments.
+      functional: Review a retained ticket handling record against its group and the agent’s permissions at the time.
+      trigger: At assignment changes and monthly.
+      failure: Any observed role, group or ticket scope differs from the approved tuple.
+      unknown: A role ID does not prove its permission contents. Other agents and actual visibility need separate evidence.
+      status: pack
+      technique: monitor-freshdesk-1-2-agent-access
+  '2.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Agent network restrictions narrow the sources eligible for console access.
+    d3fend:
+    - D3-ITF
+    monitoring:
+      source: https://support.freshdesk.com/support/solutions/articles/195168-restrict-access-to-your-support-portal-using-ip-address
+      configuration: The helpdesk admin records entitlement, agent restriction mode and approved ranges with change provenance.
+      functional: Review retained access decisions for the affected source class following a range change.
+      trigger: After network and plan changes and monthly.
+      failure: The active range policy allows a source outside the approved agent boundary.
+      unknown: The documented admin screen does not establish a typed settings readback. Customer portal applicability
+        must be checked separately.
+      status: gap
+  '2.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: detects
+    basis: The administrative log records actor, action and changed module for supported changes.
+    d3fend: []
+    monitoring:
+      source: https://support.freshdesk.com/support/solutions/articles/235745-track-helpdesk-changes-using-audit-log
+      configuration: The audit owner verifies plan access and which modules the helpdesk log covers.
+      functional: Match a known change to its Event, What changed and Performed by fields. Retain a redacted case reference
+        and time.
+      trigger: After sensitive admin changes and weekly.
+      failure: A known recorded change contradicts the authorized action or target.
+      unknown: The documented UI fields have no verified machine export here. An empty filtered view is inconclusive.
+      status: gap
+guide_gaps:
+- Freshdesk also documents a separate choice for customer portal IP restriction. The guide numbers agent ingress only.

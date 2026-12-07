@@ -1,0 +1,159 @@
+{
+  "monitor-automox-1-1-full-administrators-account-administrators": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete separate Full Administrator and Account Administrator assignments in Manage Orgs and Users, aliased by person",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "full_administrators": [
+          "scopeA"
+        ],
+        "account_administrators": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The complete separate Full Administrator and Account Administrator assignments in Manage Orgs and Users, aliased by person",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "full_administrators": [
+          "scopeA"
+        ],
+        "account_administrators": [
+          "scopeA"
+        ]
+      },
+      "role_views_complete": true
+    },
+    "mismatches": {
+      "full_administrators": [
+        "scopeB"
+      ],
+      "account_administrators": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-automox-1-2-key-scope": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The reviewed integration key's placement in the Organization API Keys or Global API Keys inventory, bound to its owning account",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "key_scope": "organization"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The reviewed integration key's placement in the Organization API Keys or Global API Keys inventory, bound to its owning account",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "key_scope": "organization"
+      },
+      "credential_kind": "API-key",
+      "issuer_bound": true
+    },
+    "mismatches": {
+      "key_scope": "global"
+    }
+  },
+  "monitor-automox-2-1-assigned-groups": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One approved custom Worklet policy's server_groups from the policy inventory, projected to case-local group aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "assigned_groups": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "One approved custom Worklet policy's server_groups from the policy inventory, projected to case-local group aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "assigned_groups": [
+          "scopeA"
+        ]
+      },
+      "policy_type_name": "custom"
+    },
+    "mismatches": {
+      "assigned_groups": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-automox-2-2-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The completed organization API Activity Data Extract projected to the count of independently approved actor and policy events in one closed interval",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The completed organization API Activity Data Extract projected to the count of independently approved actor and policy events in one closed interval",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "extract_kind": "API-Activity",
+      "actor_resolved": true
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

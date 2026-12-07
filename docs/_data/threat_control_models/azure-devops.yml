@@ -1,0 +1,405 @@
+scope: Azure DevOps Services organizations, Entra-connected projects, Azure Repos and protected Azure Pipelines resources.
+caveats:
+- Runtime parameters lack secret-value support. The original numbered heading is preserved for review. The ARM scheme,
+  policy and variable checks use minimized projections of successful read responses.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or change outside approved project scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Entra and project permissions
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Project administration
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Service connection and protected resource authorization
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Deployment identity
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Branch and scanning policies
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Release source
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Secret storage and resource permissions
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Build configuration
+    kind: asset
+    zone: Product
+  boundary-5:
+    label: Audit collection and review
+    kind: boundary
+    zone: Control boundary
+  asset-5:
+    label: Organization audit record
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Pipeline resource request
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Proposed revision
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Pipeline input
+    kind: entry
+    zone: Control boundary
+  entry-5:
+    label: Organization operation
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  cross-5:
+  - actor
+  - entry-5
+  reach-5:
+  - boundary-5
+  - asset-5
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+  apply-5:
+  - entry-5
+  - boundary-5
+threats:
+  t1:
+    title: A cloud account retains unapproved project access
+    impact: Organization or project resources may be accessed beyond assigned duties.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A pipeline receives unintended deployment authority
+    impact: The deployment identity may operate outside its approved project boundary.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A revision reaches the protected branch without its required checks
+    impact: Unreviewed or sensitive content could enter a release.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: Sensitive input crosses the intended pipeline boundary
+    impact: Values intended for one job may be exposed more broadly.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+  t5:
+    title: A security change escapes review
+    impact: Reviewers may lack evidence of a permission or configuration change.
+    target: asset-5
+    path:
+    - cross-5
+    - apply-5
+    - reach-5
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Entra Conditional Access evaluates covered identities and Azure DevOps access conditions.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/conditional-access-policies?view=azure-devops
+      configuration: Identity owner reviews Entra assignments, exclusions and applicable client classes.
+      functional: Match a retained sign-in decision with the policy and factor or device requirement.
+      trigger: On identity or group changes and monthly.
+      failure: A covered sign-in contradicted the approved policy.
+      unknown: PATs and workload identities require separate evidence.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Project groups determine effective permissions alongside inherited grants and explicit denies.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://learn.microsoft.com/en-us/azure/devops/organizations/security/change-project-level-permissions?view=azure-devops
+      configuration: Identity owner reviews project-scoped membership and effective permissions for a selected role.
+      functional: Trace an earlier administrative action to the effective project grant.
+      trigger: On identity or group changes and monthly.
+      failure: Effective rights exceed the approved project duty.
+      unknown: A group name alone omits inheritance.
+      status: gap
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Organization PAT policies constrain eligible creation, scope and lifetime.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/manage-pats-with-policies-for-administrators?view=azure-devops
+      configuration: Identity owner reviews creation restrictions, maximum lifetime and exceptions.
+      functional: Compare an existing token issuance or renewal record with its approved scope and expiry, retaining
+        metadata only.
+      trigger: On identity or group changes and monthly.
+      failure: A covered issuance exceeds its approved scope or lifetime.
+      unknown: Policy edits do not establish retirement of already issued tokens.
+      status: gap
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Federated service connections use a distinct authorization scheme.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/rest/api/azure/devops/serviceendpoint/endpoints/get?view=azure-devops-rest-7.1
+      configuration: 'Release owner reviews authorization.scheme from the selected ARM endpoint and its federated subject
+        binding, omitting parameters. Offline input: Service Endpoints Get / ARM endpoint / authorization subobject.'
+      functional: Match a prior approved workload sign-in to its pipeline, issuer and target subscription.
+      trigger: After pipeline or connection changes and weekly.
+      failure: The endpoint scheme differs or the issued identity reached an unauthorized target.
+      unknown: A scheme label does not verify the cloud trust conditions. The reviewer needs a complete, successful capture
+        with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-azure-devops-2-1-endpoint-scheme
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Secret-based ARM connections carry a credential lifecycle separate from federation.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/azure/devops/pipelines/library/connect-to-azure?view=azure-devops
+      configuration: Release owner reviews legacy connection inventory and Entra credential expiry references.
+      functional: Correlate an approved rotation with subsequent use of the new version and retirement of its predecessor.
+      trigger: After pipeline or connection changes and weekly.
+      failure: A legacy credential remained usable past its approved retirement.
+      unknown: Connection readiness alone cannot identify the credential version used.
+      status: gap
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Resource owners can attach checks to protected resources independently of pipeline YAML.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://learn.microsoft.com/en-gb/azure/devops/pipelines/process/approvals?view=azure-devops
+      configuration: Release owner reviews approvers, bypass authority and checks on the selected service connection.
+      functional: Reconcile a prior connection use with a preceding approval for the same release.
+      trigger: After pipeline or connection changes and weekly.
+      failure: An eligible connection use lacked its required independent approval.
+      unknown: An approval on an environment does not cover a different connection.
+      status: gap
+  '3.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Template governance and repository authorization constrain which pipeline definitions are trusted.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/azure/devops/pipelines/security/approach?view=azure-devops
+      configuration: Release owner reviews approved YAML source, template references and classic-pipeline creation policy.
+      functional: Match the expanded definition of a past release with the reviewed source revision.
+      trigger: After pipeline or connection changes and weekly.
+      failure: An executed definition used an unauthorized template or pipeline type.
+      unknown: Source YAML alone omits expanded templates and resource permissions.
+      status: gap
+  '3.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Environments and other protected resources can gate deployment stages.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://learn.microsoft.com/en-gb/azure/devops/pipelines/process/approvals?view=azure-devops
+      configuration: Release owner reviews pipeline authorization, environment checks and bypass assignments.
+      functional: Match one recorded production deployment with its completed checks and authorized pipeline.
+      trigger: After pipeline or connection changes and weekly.
+      failure: A deployment proceeded without a required resource decision.
+      unknown: One successful stage says nothing about alternate deployment resources.
+      status: gap
+  '3.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Agent pools define a separate runtime and credential boundary.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/azure/devops/pipelines/security/infrastructure?view=azure-devops
+      configuration: Release owner reviews pool authorization, project assignments and isolation of persistent agents.
+      functional: Compare an earlier job's assigned agent and pool with its workload classification.
+      trigger: After pipeline or connection changes and weekly.
+      failure: A sensitive job shared an unapproved pool or host.
+      unknown: Pool membership does not establish host isolation or cleanup.
+      status: gap
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Enabled blocking policies can require a qualifying branch review.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/rest/api/azure/devops/policy/configurations/get?view=azure-devops-rest-7.1
+      configuration: 'Repository owner reviews one enabled review policy''s isBlocking value, policy type and repository/ref
+        scope. Offline input: Policy Configurations Get / selected branch review policy.'
+      functional: Compare a completed PR's policy evaluations and bypass history with the protected target.
+      trigger: On policy changes and weekly.
+      failure: The policy is advisory against approval or a merge lacked required review.
+      unknown: One policy row cannot account for all branch scopes and bypass rights. The reviewer needs a complete,
+        successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-azure-devops-4-1-blocking-review
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Secret push protection, repository scanning and code scanning have distinct setup and results.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/azure/devops/repos/security/configure-github-advanced-security-features?view=azure-devops
+      configuration: Repository owner reviews repository entitlement and separate enablement of each scanner.
+      functional: Reconcile an existing alert or code analysis result to the selected repository and revision.
+      trigger: On policy changes and weekly.
+      failure: A required scanner missed an eligible revision or a confirmed alert missed triage.
+      unknown: An absence of alerts alone cannot establish scan coverage.
+      status: gap
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Secret variables in library groups are protected resources.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/rest/api/azure/devops/distributedtask/variablegroups/get?view=azure-devops-rest-7.1
+      configuration: 'Pipeline security owner reviews isSecret for one named variable from a minimized group record,
+        plus pipeline authorization. Offline input: Variable Groups Get / selected variable metadata.'
+      functional: Reconcile a prior authorized pipeline's use with group permissions without inspecting the value.
+      trigger: After variable or template changes and monthly.
+      failure: The flag differs or an unapproved pipeline used the protected group.
+      unknown: The secret flag cannot establish downstream handling or logging. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-azure-devops-5-1-variable-secret
+  '5.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: The 5.2 Terraform excerpt conditionally adds an approval to a secret variable group. Only that configured
+      gate can limit access here. Microsoft explicitly excludes secrets from runtime parameters. The numbered heading
+      and its parameter example require editorial review.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/azure/devops/pipelines/process/runtime-parameters
+      configuration: Pipeline security owner checks the deployed variable group's approval and authorized pipelines,
+        and reviews parameter declarations for sensitive inputs. https://learn.microsoft.com/en-us/azure/devops/pipelines/library/variable-groups?view=azure-devops
+      functional: Reconcile an existing run's protected-resource decision with the group and independent approval.
+        Use metadata only.
+      trigger: After variable or template changes and monthly.
+      failure: A secret was passed through a runtime parameter or a protected group was consumed without its required approval.
+      unknown: Template text cannot establish that the conditional group check was deployed or applied to the run.
+      status: gap
+  '6.1':
+    at:
+    - boundary-5
+    coverage:
+      t5: detects
+    basis: Organization audit events support retrospective review of covered operations.
+    d3fend: []
+    monitoring:
+      source: https://learn.microsoft.com/en-us/rest/api/azure/devops/audit/audit-log/query?view=azure-devops-rest-7.1
+      configuration: 'Audit owner reviews audit entitlement, time range, stream and destination retention. Vendor configuration
+        reference: https://learn.microsoft.com/en-us/azure/devops/organizations/audit/azure-devops-auditing?view=azure-devops
+        Offline input: Audit Log Query / selected organization event.'
+      functional: Reconcile an identified source event with its destination and reviewer acknowledgement.
+      trigger: After stream changes and daily.
+      failure: A known eligible change missed the review window.
+      unknown: A sample or partial export cannot establish complete delivery. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-azure-devops-6-1-audit-action
+guide_gaps:
+- Separate reconciliation of resource-check bypass decisions with their initiating administrator lacks a dedicated numbered
+  control. https://learn.microsoft.com/en-gb/azure/devops/pipelines/process/approvals?view=azure-devops

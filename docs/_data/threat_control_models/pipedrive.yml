@@ -1,0 +1,140 @@
+scope: Pipedrive company account, web SSO, permission sets and an existing OAuth integration identity.
+caveats:
+- Web SSO settings and OAuth identity are distinct boundaries. A captured identity response cannot enumerate grants or
+  establish effective CRM visibility.
+- The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
+  Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
+  or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal outside the approved Pipedrive assignment
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Company SSO enforcement
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Workforce session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Token permission and company binding
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: API access
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Interactive sign-in
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Personal or integration authorization
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+threats:
+  t1:
+    title: A workforce session starts outside managed authentication
+    impact: A user can reach the workspace through an unintended login route.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: An integration operates with the wrong company or user
+    impact: API access could persist beyond the intended assignment.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Pipedrive distinguishes an enabled SSO connection from enforced SSO.
+    d3fend: []
+    monitoring:
+      source: https://support.pipedrive.com/en/article/troubleshoot-single-sign-on-issues
+      configuration: 'Identity owner reviews company enforcement and the documented support recovery route; normalize
+        the UI enforcement state to a Boolean. Offline input: Security Center / company SSO enforcement state.'
+      functional: Match a previous workforce sign-in to its IdP decision and check the last authorized recovery review.
+      trigger: After SSO, IdP or recovery changes and monthly.
+      failure: An approved SSO-only population has optional SSO or an unauthorized sign-in route.
+      unknown: An enforced setting does not prove recovery or MFA at the IdP. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-pipedrive-1-1-sso-enforced
+  '1.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The global permission set controls whether a regular user can access their own API token.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://support.pipedrive.com/en/article/can-all-users-access-the-pipedrive-api?category=account-settings
+      configuration: 'Company admin reviews the personal-token permission on the selected permission set and separately
+        inventories OAuth grants. Offline input: Global regular permission set / Tools and setup.'
+      functional: Reconcile a previous change with effective token access and dependency retirement evidence.
+      trigger: After grant, company or permission changes and weekly.
+      failure: An unapproved permission set allows personal-token access.
+      unknown: A disabled permission alone cannot establish the disposition of existing integrations. The reviewer needs
+        a complete, successful capture with matching case and scope inside the approved freshness window.
+      status: pack
+      technique: monitor-pipedrive-1-2-personal-token-permission
+  '1.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    basis: The current-user response identifies the company and user represented by existing authorization.
+    d3fend: []
+    monitoring:
+      source: https://developers.pipedrive.com/docs/api/v1/Users
+      configuration: 'Integration owner binds the approved company and principal to the selected integration and retains
+        only redacted identifiers from the successful response. Offline input: Users me / successful selected integration
+        identity.'
+      functional: Compare both observed identity aliases with the independent company and integration principal registration.
+      trigger: After grant, company or permission changes and weekly.
+      failure: The same integration context reports a different principal or company.
+      unknown: An unbound capture or an unsuccessful response cannot establish identity. A match does not establish scopes.
+        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
+        window.
+      status: pack
+      technique: monitor-pipedrive-1-3-company-and-principal
+guide_gaps:
+- Security rules can constrain access by location or time. Their configuration is outside the three numbered controls.
+  https://support.pipedrive.com/en/article/security-rules

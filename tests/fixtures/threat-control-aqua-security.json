@@ -1,0 +1,40 @@
+{
+  "monitor-aqua-security-2-1-connected-accounts": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Aqua CSPM connected account and provider pairs",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "accounts": [
+          "accountA.aws"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Admin API Aqua CSPM connected account and provider pairs",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "accounts": [
+          "accountA.aws"
+        ]
+      },
+      "http_status": 200
+    },
+    "mismatches": {
+      "accounts": [
+        "accountB.aws"
+      ]
+    }
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "monitor-gmail-2-1-spoofing-and-authentication": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/gmail.spoofing_and_authentication"
+      },
+      "evidence_ref": "case-example",
+      "other_settings": {
+        "detect_employee_name_spoofing": true,
+        "detect_domain_spoofing_from_unauthenticated_senders": true,
+        "detect_unauthenticated_emails": true,
+        "detect_groups_spoofing": true
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/gmail.spoofing_and_authentication",
+            "detect_domain_name_spoofing": true,
+            "detect_employee_name_spoofing": true,
+            "detect_domain_spoofing_from_unauthenticated_senders": true,
+            "detect_unauthenticated_emails": true,
+            "detect_groups_spoofing": true
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "detect_domain_name_spoofing"
+    ],
+    "fail": false
+  },
+  "monitor-gmail-2-2-email-attachment-safety": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/gmail.email_attachment_safety"
+      },
+      "evidence_ref": "case-example",
+      "other_settings": {
+        "enable_attachment_with_scripts_protection": true,
+        "enable_anomalous_attachment_protection": true
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/gmail.email_attachment_safety",
+            "enable_encrypted_attachment_protection": true,
+            "enable_attachment_with_scripts_protection": true,
+            "enable_anomalous_attachment_protection": true
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enable_encrypted_attachment_protection"
+    ],
+    "fail": false
+  },
+  "monitor-gmail-2-3-links-and-external-images": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/gmail.links_and_external_images"
+      },
+      "evidence_ref": "case-example",
+      "other_settings": {
+        "enable_external_image_scanning": true,
+        "enable_aggressive_warnings_on_untrusted_links": true
+      }
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/gmail.links_and_external_images",
+            "enable_shortener_scanning": true,
+            "enable_external_image_scanning": true,
+            "enable_aggressive_warnings_on_untrusted_links": true
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enable_shortener_scanning"
+    ],
+    "fail": false
+  },
+  "monitor-gmail-2-4-enhanced-pre-delivery-message-scanning": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/gmail.enhanced_pre_delivery_message_scanning"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/gmail.enhanced_pre_delivery_message_scanning",
+            "enable_improved_suspicious_content_detection": true
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enable_improved_suspicious_content_detection"
+    ],
+    "fail": false
+  },
+  "monitor-gmail-3-1-external-recipient-warning": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/gmail.external_recipient_warning"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/gmail.external_recipient_warning",
+            "enabled": true
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enabled"
+    ],
+    "fail": false
+  },
+  "monitor-gmail-3-2-email-spam-filter-ip-allowlist": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": [],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/gmail.email_spam_filter_ip_allowlist"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/gmail.email_spam_filter_ip_allowlist",
+            "allowed_ip_addresses": []
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "allowed_ip_addresses"
+    ],
+    "fail": [
+      "192.0.2.1"
+    ]
+  },
+  "monitor-gmail-4-2-pop-access": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/gmail.pop_access"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/gmail.pop_access",
+            "enable_pop_access": false
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enable_pop_access"
+    ],
+    "fail": true
+  },
+  "monitor-gmail-4-3-auto-forwarding": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/gmail.auto_forwarding"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/gmail.auto_forwarding",
+            "enable_auto_forwarding": false
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enable_auto_forwarding"
+    ],
+    "fail": true
+  },
+  "monitor-gmail-5-2-smime-encryption": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "STATUS_ENABLED",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "qualifiers": {
+        "setting.type": "settings/gmail.smime_encryption"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "setting.type": "settings/gmail.smime_encryption",
+            "enable_smime_encryption": "STATUS_ENABLED"
+          }
+        ]
+      },
+      "artifact": "Cloud Identity Policy / explicit setting.value for selected OU",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "http_status": 200
+    },
+    "at": [
+      "rows",
+      0,
+      "enable_smime_encryption"
+    ],
+    "fail": "STATUS_DISABLED"
+  },
+  "monitor-gmail-1-3-domain-policy": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "reject",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "DNS custodian / parsed unique DMARC TXT record for selected owner",
+      "parent": "parent-example",
+      "qualifiers": {
+        "v": "DMARC1"
+      },
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "v": "DMARC1",
+            "p": "reject"
+          }
+        ]
+      },
+      "artifact": "DNS custodian / parsed unique DMARC TXT record for selected owner",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "p"
+    ],
+    "fail": "none"
+  }
+}

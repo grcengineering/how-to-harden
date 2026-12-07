@@ -1,0 +1,67 @@
+{
+  "monitor-paylocity-2-1-company-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Supervisor",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Company user administration / normalized assigned role",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "role": "Supervisor",
+            "account alias": "object-example"
+          }
+        ]
+      },
+      "artifact": "Company user administration / normalized assigned role",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "role"
+    ],
+    "fail": "Payroll Manager"
+  },
+  "monitor-paylocity-2-4-grant-lifetime": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": 3600,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Client credentials grant / lifetime only",
+      "parent": "parent-example",
+      "qualifiers": {}
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "expires_in": 3600
+          }
+        ]
+      },
+      "artifact": "Client credentials grant / lifetime only",
+      "parent": "parent-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "expires_in"
+    ],
+    "fail": 7200
+  }
+}

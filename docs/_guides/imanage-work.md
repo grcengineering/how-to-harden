@@ -6,9 +6,9 @@ slug: "imanage-work"
 tier: "2"
 category: "Productivity"
 description: "Harden iManage Work Cloud administrative access and verify scoped control evidence."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-05"
 ---
 
 ## Overview
@@ -57,6 +57,10 @@ Source: [iManage Work Cloud documentation](https://docs.imanage.com/cloud/cc-hel
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="imanage-work" section="1.1" %}
+
 #### Validation & Testing
 
 Test workforce and emergency recovery identities without disrupting production. Review signing certificate expiration, and verify SP metadata again after a tenant custom-subdomain change.
@@ -84,6 +88,10 @@ Open Access → Roles → Library-level Management and review Allow public conte
 Source: [iManage Work Cloud documentation](https://docs.imanage.com/cloud/cc-help/en-US/Public_Content_Access_feature_rollout.html) (checked 2026-11-27).
 
 **Automation:** Review and change this control in the documented admin interface; no policy mutation is packaged.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="imanage-work" section="1.2" %}
 
 #### Validation & Testing
 
@@ -140,4 +148,5 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.1 | 2026-12-05 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

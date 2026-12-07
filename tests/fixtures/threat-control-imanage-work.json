@@ -1,0 +1,116 @@
+{
+  "monitor-imanage-work-1-1-workforce-account-type": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Enterprise",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Control Center / selected workforce Account type",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Account type": "Enterprise"
+          }
+        ]
+      },
+      "artifact": "Control Center / selected workforce Account type",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "Account type"
+    ],
+    "fail": "Virtual"
+  },
+  "monitor-imanage-work-1-2-public-content-privilege": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": false,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Library-level management / Allow public content access for one role",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "allowed": false
+          }
+        ]
+      },
+      "artifact": "Library-level management / Allow public content access for one role",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "allowed"
+    ],
+    "fail": true
+  },
+  "monitor-imanage-work-1-3-sp-metadata-digest": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "60f29b855863a3666ae1214332a795e9cc3d1928343fa5c3237ae9ba0369e29f",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "Captured SP metadata / custodian SHA-256 of exact verified-origin bytes",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example",
+      "custodian": "review-owner-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "sha256": "60f29b855863a3666ae1214332a795e9cc3d1928343fa5c3237ae9ba0369e29f"
+          }
+        ]
+      },
+      "artifact": "Captured SP metadata / custodian SHA-256 of exact verified-origin bytes",
+      "parent": "parent-example",
+      "evidence_ref": "case-example",
+      "complete": true,
+      "capture_succeeded": true,
+      "custodian": "review-owner-example"
+    },
+    "at": [
+      "rows",
+      0,
+      "sha256"
+    ],
+    "fail": "246c1a5e33d03f53433a9a93a5383d1448514deb92c0152b1ffe22ae8aedf485"
+  }
+}

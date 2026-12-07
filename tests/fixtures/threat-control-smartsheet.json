@@ -1,0 +1,162 @@
+{
+  "monitor-smartsheet-1-2-system-admin": {
+    "approval": {
+      "tenant": "405",
+      "subject": "710"
+    },
+    "capture": {
+      "tenant": "405",
+      "source_url": "https://api.smartsheet.com/2.0/users/710",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": 710,
+        "account": {
+          "id": 405
+        },
+        "admin": false
+      }
+    },
+    "at": [
+      "admin"
+    ],
+    "fail": true
+  },
+  "monitor-smartsheet-1-5-user-status": {
+    "approval": {
+      "tenant": "405",
+      "subject": "710",
+      "expected": "DEACTIVATED"
+    },
+    "capture": {
+      "tenant": "405",
+      "source_url": "https://api.smartsheet.com/2.0/users/710",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "id": 710,
+        "account": {
+          "id": 405
+        },
+        "status": "DEACTIVATED"
+      }
+    },
+    "at": [
+      "status"
+    ],
+    "fail": "ACTIVE"
+  },
+  "monitor-smartsheet-2-1-sheet-publication": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "readWriteEnabled"
+        ],
+        "value": null
+      }
+    ],
+    "approval": {
+      "tenant": "405",
+      "subject": "710"
+    },
+    "capture": {
+      "tenant": "405",
+      "source_url": "https://api.smartsheet.com/2.0/sheets/710/publish",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "icalEnabled": false,
+        "readOnlyFullEnabled": false,
+        "readOnlyLiteEnabled": false,
+        "readWriteEnabled": false
+      }
+    },
+    "at": [
+      "icalEnabled"
+    ],
+    "fail": true
+  },
+  "monitor-smartsheet-3-1-token-expiry": {
+    "unknown": [
+      {
+        "path": [
+          "response",
+          "data",
+          0,
+          "objectType"
+        ],
+        "value": "SHEET"
+      },
+      {
+        "path": [
+          "response",
+          "data",
+          0,
+          "additionalDetails",
+          "tokenExpirationTimestamp"
+        ],
+        "value": "2026-12-01"
+      }
+    ],
+    "approval": {
+      "tenant": "405",
+      "subject": "710",
+      "latest_expiry": "2026-12-15T00:00:00Z"
+    },
+    "capture": {
+      "tenant": "405",
+      "source_url": "https://api.smartsheet.com/2.0/events",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "eventId": "710",
+            "objectType": "ACCESS_TOKEN",
+            "action": "AUTHORIZE",
+            "additionalDetails": {
+              "tokenExpirationTimestamp": "2026-12-10T00:00:00Z"
+            }
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "additionalDetails",
+      "tokenExpirationTimestamp"
+    ],
+    "fail": "2027-02-01T00:00:00Z"
+  },
+  "monitor-smartsheet-4-1-plan-event": {
+    "approval": {
+      "tenant": "405",
+      "subject": "710",
+      "object_type": "SHEET",
+      "action": "EXPORT"
+    },
+    "capture": {
+      "tenant": "405",
+      "source_url": "https://api.smartsheet.com/2.0/events",
+      "http_status": 200,
+      "current_for_review": true,
+      "response": {
+        "data": [
+          {
+            "eventId": "710",
+            "objectType": "SHEET",
+            "action": "EXPORT"
+          }
+        ]
+      }
+    },
+    "at": [
+      "data",
+      0,
+      "action"
+    ],
+    "fail": "DELETE"
+  }
+}

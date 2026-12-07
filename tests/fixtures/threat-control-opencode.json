@@ -1,0 +1,281 @@
+{
+  "monitor-opencode-1-1-version": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The installed @opencode/cli V2 version selected by the reviewed launcher",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "version": "2.3.0"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The installed @opencode/cli V2 version selected by the reviewed launcher",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "version": "2.3.0"
+      },
+      "package_identity": "@opencode/cli"
+    },
+    "mismatches": {
+      "version": "2.2.6"
+    }
+  },
+  "monitor-opencode-1-2-managed-rules": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The protected managed source\u2019s ordered policy statements, aliasing each complete action, resource and effect tuple",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "managed_rules": [
+          "ruleA",
+          "ruleB"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The protected managed source\u2019s ordered policy statements, aliasing each complete action, resource and effect tuple",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "managed_rules": [
+          "ruleA",
+          "ruleB"
+        ]
+      },
+      "product_major": "V2",
+      "policy_source": "managed",
+      "revision_supported": true
+    },
+    "mismatches": {
+      "managed_rules": [
+        "ruleB",
+        "ruleA"
+      ]
+    }
+  },
+  "monitor-opencode-2-2-bind-scope": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit host binding for the deployed V2 service, classified without retaining an address",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "bind_scope": "loopback"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The explicit host binding for the deployed V2 service, classified without retaining an address",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "bind_scope": "loopback"
+      },
+      "listener": "V2-service"
+    },
+    "mismatches": {
+      "bind_scope": "non_loopback"
+    }
+  },
+  "monitor-opencode-3-1-provider-rules": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The ordered provider.use subset of the managed policy with exact resource and effect tuples mapped to aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "provider_rules": [
+          "ruleA",
+          "ruleB"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The ordered provider.use subset of the managed policy with exact resource and effect tuples mapped to aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "provider_rules": [
+          "ruleA",
+          "ruleB"
+        ]
+      },
+      "product_major": "V2",
+      "policy_source": "managed",
+      "revision_supported": true
+    },
+    "mismatches": {
+      "provider_rules": [
+        "ruleB",
+        "ruleA"
+      ]
+    }
+  },
+  "monitor-opencode-3-2-resource-rules": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The ordered policy subset for mcp.use, skill.use and plugin.use on the approved V2 release, preserving distinct action/resource/effect tuples",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "resource_rules": [
+          "ruleA",
+          "ruleB"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The ordered policy subset for mcp.use, skill.use and plugin.use on the approved V2 release, preserving distinct action/resource/effect tuples",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "resource_rules": [
+          "ruleA",
+          "ruleB"
+        ]
+      },
+      "product_major": "V2",
+      "policy_source": "managed",
+      "revision_supported": true
+    },
+    "mismatches": {
+      "resource_rules": [
+        "ruleB",
+        "ruleA"
+      ]
+    }
+  },
+  "monitor-opencode-4-1-tool-policy": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The ordered tool.use statements from the managed source, aliasing each selector with its effect",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "tool_policy": [
+          "ruleA",
+          "ruleB"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The ordered tool.use statements from the managed source, aliasing each selector with its effect",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "tool_policy": [
+          "ruleA",
+          "ruleB"
+        ]
+      },
+      "product_major": "V2",
+      "policy_source": "managed",
+      "revision_supported": true
+    },
+    "mismatches": {
+      "tool_policy": [
+        "ruleB",
+        "ruleA"
+      ]
+    }
+  },
+  "monitor-opencode-4-2-search-rules": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The ordered websearch.use rules, aliasing each allowed or denied provider selector with its effect",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "search_rules": [
+          "ruleA",
+          "ruleB"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The ordered websearch.use rules, aliasing each allowed or denied provider selector with its effect",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "search_rules": [
+          "ruleA",
+          "ruleB"
+        ]
+      },
+      "product_major": "V2",
+      "policy_source": "managed",
+      "revision_supported": true
+    },
+    "mismatches": {
+      "search_rules": [
+        "ruleB",
+        "ruleA"
+      ]
+    }
+  }
+}

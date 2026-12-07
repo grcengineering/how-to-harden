@@ -1,0 +1,115 @@
+{
+  "monitor-redis-cloud-1-1-database-tls": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Redis Cloud database TLS settings",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "tls_enabled": true,
+        "mutual_tls": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Redis Cloud database TLS settings",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "tls_enabled": true,
+        "mutual_tls": true
+      }
+    },
+    "mismatches": {
+      "tls_enabled": false,
+      "mutual_tls": false
+    }
+  },
+  "monitor-redis-cloud-1-2-database-networks": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Database CIDR allow list IPv4-only case",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "networks": [
+          "192.0.2.0/24"
+        ]
+      },
+      "plan": "Pro",
+      "entry_limit": 32
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Database CIDR allow list IPv4-only case",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "networks": [
+          "192.0.2.0/24"
+        ]
+      },
+      "plan": "Pro",
+      "entry_limit": 32
+    },
+    "mismatches": {
+      "networks": [
+        "198.51.100.0/24"
+      ]
+    }
+  },
+  "monitor-redis-cloud-1-3-database-acl-bindings": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Redis Cloud role ACL and database associations",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "bindings": [
+          "binding-a"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "Redis Cloud role ACL and database associations",
+      "captured_at": "2026-12-05T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "bindings": [
+          "binding-a"
+        ]
+      }
+    },
+    "mismatches": {
+      "bindings": [
+        "binding-a",
+        "binding-b"
+      ]
+    }
+  }
+}

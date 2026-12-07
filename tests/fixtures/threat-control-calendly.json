@@ -1,0 +1,65 @@
+{
+  "monitor-calendly-1-2-member-role": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "user",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2Forg-example",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "collection": [
+          {
+            "uri": "https://api.calendly.com/organization_memberships/12345",
+            "organization": "https://api.calendly.com/organizations/org-example",
+            "role": "user"
+          }
+        ]
+      }
+    },
+    "at": [
+      "collection",
+      0,
+      "role"
+    ],
+    "fail": "admin"
+  },
+  "monitor-calendly-2-1-activity-action": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "User.Add",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.calendly.com/activity_log_entries?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2Forg-example",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "collection": [
+          {
+            "uri": "https://api.calendly.com/activity_log_entries/12345",
+            "organization": "https://api.calendly.com/organizations/org-example",
+            "occurred_at": "2026-12-05T11:45:00Z",
+            "fully_qualified_name": "User.Add"
+          }
+        ]
+      }
+    },
+    "at": [
+      "collection",
+      0,
+      "fully_qualified_name"
+    ],
+    "fail": "User.Remove"
+  }
+}

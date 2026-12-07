@@ -9,9 +9,9 @@ product: "Grok Bot"
 tier: "1"
 category: "AI/ML Platform"
 description: "AI agent hardening for SpaceXSI's Grok Bot: group-scoped access, connector and egress limits, enforced Auto-review, Team Bot governance, action recording, and hosted-computer lifecycle"
-version: "0.3.0"
+version: "0.3.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-12"
+last_updated: "2026-12-06"
 ---
 
 
@@ -410,6 +410,10 @@ Steps are transcribed from [Grok Business management](https://docs.x.ai/grok/man
 - **SDK and CLI:** the xAI SDK, whose source tree has no license-assignment or seat-management module ([xai-sdk-python](https://github.com/xai-org/xai-sdk-python)), and the `grok` CLI, which is the Grok Build coding agent ([CLI reference](https://docs.x.ai/build/cli/reference)), have no seat commands either
 - **SCIM:** xAI's SCIM role-to-license provisioning ("Associate the appropriate product license (e.g., Grok Business) with the role") belongs to console Organizations, and "Organizations are exclusive to the Enterprise tier" ([Organization](https://docs.x.ai/grok/organization), 2026-10-09). Cursor's help counts only self-serve Grok Business seats for Sign in with Grok, and says Grok Enterprise does not qualify ([SuperGrok and Grok Bot](https://cursor.com/help/grok-bot/supergrok)), so that path does not reach the self-serve seats this control covers
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-bot" section="1.3" %}
+
 #### Validation & Testing
 1. Each quarter, reconcile the console.x.ai team list and **Pending invitations** against the approved Grok Bot roster
 2. Test with a user who has no other Grok Bot grant (no Cursor plan, no personal link), or a remaining grant will mask the result
@@ -594,6 +598,10 @@ Cursor's own help says to add the app named Grok and "Set Grok to **Trusted** fo
 
 - **Terraform:** the hashicorp/googleworkspace 0.7.0 provider has no third-party app-access resource ([registry](https://registry.terraform.io/v1/providers/hashicorp/googleworkspace))
 - **Read-only:** the Policy API can read the prerequisite (`api_controls.unconfigured_third_party_apps`, `api_controls.google_services`), which google-workspace 3.1 covers
+
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-bot" section="2.2" %}
 
 #### Validation & Testing
 1. Check the prerequisite first. If the Workspace allows unconfigured apps, the test below passes vacuously
@@ -1110,6 +1118,10 @@ Enable the separate Enterprise backend-MCP network switch where required. A bloc
 
 **Automation:** GUI/member configuration only in the fetched references. No setting-specific REST, GraphQL, Terraform resource/data source, administrative CLI, SDK or managed-policy write was established; do not fabricate one from Cursor’s similarly named controls ([source](https://cursor.com/docs/account/teams/admin-api#grok-bot), 2026-11-05).
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-bot" section="3.4" %}
+
 #### Validation & Testing
 Confirm the switch in the dashboard and test a benign backend request and website access separately. The current network API exposes egressMode, allowlist and locked; it does not expose this switch. The 3.1 pack therefore returns UNKNOWN for this additional coverage. Documentation and offline checks do not establish live tenant enforcement.
 
@@ -1146,6 +1158,10 @@ Disable privileged package/system changes for approved cohorts that do not need 
 [First-party configuration reference](https://docs.x.ai/grok-bot/teams-and-enterprises) (fetched 2026-11-05).
 
 **Automation:** GUI/member configuration only in the fetched references. No setting-specific REST, GraphQL, Terraform resource/data source, administrative CLI, SDK or managed-policy write was established; do not fabricate one from Cursor’s similarly named controls ([source](https://docs.x.ai/grok-bot/teams-and-enterprises), 2026-11-05).
+
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-bot" section="3.5" %}
 
 #### Validation & Testing
 On a pilot computer after restart, verify a harmless privileged operation is refused and necessary workflows still run. Verify existing computers individually; the API capability read cannot prove sudo policy. Documentation and offline checks do not establish live tenant enforcement.
@@ -1698,6 +1714,10 @@ Choose the permitted audience for Bot Pages separately from Bot template sharing
 
 **Automation:** The fetched references establish the configuration path above. A setting-specific REST/GraphQL/provider/CLI/SDK or managed-policy write was not established; no field is inferred from a similarly named product. This is a bounded automation gap, not verified global absence.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-bot" section="5.5" %}
+
 #### Validation & Testing
 Verify both new sharing and an already-shared pilot Page. If the control has not reached the tenant, record it as unavailable and verify the output audience manually. No live tenant was exercised; unobserved enforcement remains unverified.
 
@@ -2188,6 +2208,10 @@ Turn on **Terminate Inactive Computers**, which terminates a member's computer a
 - **Manual equivalent:** the Organization API's `terminate_vm` (7.2) is a scriptable manual equivalent of a single cleanup run, not the setting
 - **No detection:** no documented audit event distinguishes automatic termination, and the toggle's `team_settings` `setting_name` is undocumented, so no detection is authored for it
 
+#### Code Implementation
+
+{% include pack-code.html vendor="grok-bot" section="7.3" %}
+
 #### Validation & Testing
 1. The **Terminate Inactive Computers** toggle is on in **Bot Computers**
 2. A pilot member whose computer has slept for more than 30 days finds, in the days after the mark, that their next message starts a fresh computer, with self-installed packages gone and Team Setup re-applied
@@ -2647,6 +2671,7 @@ Grok Enterprise has no documented Grok Bot controls; access goes through the acc
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-06 | 0.3.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.3, 2.2, 3.4, 3.5, 5.5, 7.3. | Codex |
 | 2026-11-12 | 0.3.0 | ai-drafted | Reconcile Pluto research: add hosted-update/role-retirement boundaries, correct requester-only Slack approval validation and personal-Bot settings; no live validation | Codex |
 | 2026-11-05 | 0.2.0 | ai-drafted | Source-first product-plane refresh; seven new controls for Vault/computer authority, backend MCP, sudo, Enterprise beta Inference Hooks, unattended routines, X/result entrypoints and Page sharing; corrected current Shared Bot/Slack authority and lifecycle; authoritative team ID required before destructive operations; partial evidence returns UNKNOWN/exit 3. Tier 0+1 only, no live tenant validation | Codex |
 | 2026-10-10 | 0.1.1 | ai-drafted | Became a product guide in the new SpaceXAI platform (`product: "Grok Bot"`, vendor `Grok Bot`) with the standard pointer to the Cursor Common Controls hub; replaced the standalone-guide rationale, which no longer holds since SpaceX acquired Cursor's maker on 2026-08-14; brand references updated from xAI to SpaceXAI where they name the company (SpaceX 10-Q cited). No control changed | Claude Code (Opus 5.5) |

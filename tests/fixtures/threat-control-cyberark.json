@@ -1,0 +1,110 @@
+{
+  "monitor-cyberark-3-2-safe-retrieval": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "PVWA Safe membership / selected provider / permission",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Retrieve accounts": true
+          }
+        ]
+      },
+      "artifact": "PVWA Safe membership / selected provider / permission",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Retrieve accounts"
+    ],
+    "fail": false
+  },
+  "monitor-cyberark-4-1-platform-recording": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": "Active",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "PSM Master Policy / effective platform exception",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "Record and save session activity": "Active"
+          }
+        ]
+      },
+      "artifact": "PSM Master Policy / effective platform exception",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "Record and save session activity"
+    ],
+    "fail": "Inactive"
+  },
+  "monitor-cyberark-5-1-automatic-management": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "expected": true,
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "artifact": "PAM account / secretManagement subobject",
+      "parent": "parent-example",
+      "qualifiers": {},
+      "evidence_ref": "case-example"
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "object-example",
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "rows": [
+          {
+            "automaticManagementEnabled": true
+          }
+        ]
+      },
+      "artifact": "PAM account / secretManagement subobject",
+      "parent": "parent-example",
+      "complete": true,
+      "evidence_ref": "case-example",
+      "capture_succeeded": true
+    },
+    "at": [
+      "rows",
+      0,
+      "automaticManagementEnabled"
+    ],
+    "fail": false
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "monitor-sailpoint-1-2-user-levels": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SailPoint Identity Security Cloud tenant / Record the complete redacted user-level set on an approved administrative identity",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "user_levels": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SailPoint Identity Security Cloud tenant / Record the complete redacted user-level set on an approved administrative identity",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "user_levels": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "user_levels": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-sailpoint-1-3-external-tenant-access": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SailPoint Identity Security Cloud tenant / External Tenant Access slider for this organization in Grant Tenant Access. The baseline includes the approved case and review time",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "external_tenant_access": false
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SailPoint Identity Security Cloud tenant / External Tenant Access slider for this organization in Grant Tenant Access. The baseline includes the approved case and review time",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "external_tenant_access": false
+      }
+    },
+    "mismatches": {
+      "external_tenant_access": true
+    }
+  },
+  "monitor-sailpoint-1-4-idle-minutes": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SailPoint Identity Security Cloud tenant / Record the configured idle expiration in whole minutes",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "idle_minutes": 15
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SailPoint Identity Security Cloud tenant / Record the configured idle expiration in whole minutes",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "idle_minutes": 15
+      }
+    },
+    "mismatches": {
+      "idle_minutes": 14
+    }
+  },
+  "monitor-sailpoint-1-5-allowed-countries": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SailPoint Identity Security Cloud tenant / Compare the tenant Trusted Countries aliases only in Allow List mode when the selected identity profile blocks untrusted geographies",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "allowed_countries": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SailPoint Identity Security Cloud tenant / Compare the tenant Trusted Countries aliases only in Allow List mode when the selected identity profile blocks untrusted geographies",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "allowed_countries": [
+          "aliasA"
+        ]
+      },
+      "trusted_countries_mode": "Allow List",
+      "profile_blocks_untrusted_geographies": true
+    },
+    "mismatches": {
+      "allowed_countries": [
+        "aliasB"
+      ]
+    }
+  },
+  "monitor-sailpoint-1-6-maximum-attempts": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SailPoint Identity Security Cloud tenant / Record Maximum Attempts for sign-in in the tenant lockout configuration",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "maximum_attempts": 5
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SailPoint Identity Security Cloud tenant / Record Maximum Attempts for sign-in in the tenant lockout configuration",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "maximum_attempts": 5
+      }
+    },
+    "mismatches": {
+      "maximum_attempts": 4
+    }
+  },
+  "monitor-sailpoint-2-2-scopes": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SailPoint Identity Security Cloud tenant / Record complete scope aliases for an approved PAT with its value removed",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "scopes": [
+          "aliasA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "SailPoint Identity Security Cloud tenant / Record complete scope aliases for an approved PAT with its value removed",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "scopes": [
+          "aliasA"
+        ]
+      }
+    },
+    "mismatches": {
+      "scopes": [
+        "aliasB"
+      ]
+    }
+  }
+}

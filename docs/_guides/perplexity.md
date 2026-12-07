@@ -6,9 +6,9 @@ slug: "perplexity"
 tier: "3"
 category: "AI/ML Platform"
 description: "Perplexity Enterprise connects organization members, Projects, search, and Computer to enterprise content and third-party tools"
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 **Product Editions Covered:** Perplexity Enterprise Pro and Enterprise Max, where feature entitlements are assigned
@@ -70,6 +70,8 @@ Source: [Vendor configuration reference](https://www.perplexity.ai/help-center/e
 
 #### Code Implementation
 
+{% include pack-code.html vendor="perplexity" section="1.1" %}
+
 ClickOps and the IdP’s documented provisioning flow. The Audit API provides historical evidence, not a role or SCIM policy read/write API.
 
 #### Validation & Testing
@@ -118,6 +120,8 @@ Source: [Vendor configuration reference](https://www.perplexity.ai/help-center/e
 
 #### Code Implementation
 
+{% include pack-code.html vendor="perplexity" section="2.1" %}
+
 The current public administrative references document the connector control through the UI. No tenant policy setter for these fields was verified.
 
 #### Validation & Testing
@@ -165,6 +169,8 @@ Eligible seats and organization settings access. Obtain recorded policy, legal h
 Source: [Vendor configuration reference](https://www.perplexity.ai/help-center/en/articles/11652701-data-retention-for-enterprise).
 
 #### Code Implementation
+
+{% include pack-code.html vendor="perplexity" section="3.1" %}
 
 ClickOps only in the reviewed admin references. No safe automatic policy writer is supplied.
 
@@ -258,6 +264,7 @@ The documented Enterprise Audit API has a dedicated key and is not the Sonar or 
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1, 3.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 
 ## Contributing

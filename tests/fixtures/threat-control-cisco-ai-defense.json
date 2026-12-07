@@ -1,0 +1,162 @@
+{
+  "monitor-cisco-ai-defense-1-1-direct-roles": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The named SCC user's direct roles in the subscription-owning organization reduced to role aliases",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "direct_roles": [
+          "scopeA"
+        ]
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The named SCC user's direct roles in the subscription-owning organization reduced to role aliases",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "direct_roles": [
+          "scopeA"
+        ]
+      },
+      "assignment_kind": "direct"
+    },
+    "mismatches": {
+      "direct_roles": [
+        "scopeB"
+      ]
+    }
+  },
+  "monitor-cisco-ai-defense-1-2-application-alias-connection-state": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The connection_id-matched application_id alias and connection_status from the regional Management API list",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "application_alias": [
+          "scopeA"
+        ],
+        "connection_state": "Connected"
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The connection_id-matched application_id alias and connection_status from the regional Management API list",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "application_alias": [
+          "scopeA"
+        ],
+        "connection_state": "Connected"
+      },
+      "http_status": 200,
+      "terminal_page": true
+    },
+    "mismatches": {
+      "application_alias": [
+        "scopeB"
+      ],
+      "connection_state": "Disconnected"
+    }
+  },
+  "monitor-cisco-ai-defense-2-1-application-alias-enabled": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The policy association's application alias and enabled status for the identified connection",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "application_alias": [
+          "scopeA"
+        ],
+        "enabled": true
+      }
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The policy association's application alias and enabled status for the identified connection",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "application_alias": [
+          "scopeA"
+        ],
+        "enabled": true
+      },
+      "association_scope": "policy-connection",
+      "http_status": 200
+    },
+    "mismatches": {
+      "application_alias": [
+        "scopeB"
+      ],
+      "enabled": false
+    }
+  },
+  "monitor-cisco-ai-defense-2-2-audit-window-count": {
+    "approval": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The settled deduplicated Runtime event count for an approved application and review interval",
+      "review_at": "2026-12-06T12:00:00Z",
+      "max_age_seconds": 86400,
+      "expected": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z"
+    },
+    "capture": {
+      "tenant": "org-synthetic",
+      "parent": "parent-synthetic",
+      "subject": "subject-synthetic",
+      "case": "review-synthetic",
+      "custodian": "owner-synthetic",
+      "source": "The settled deduplicated Runtime event count for an approved application and review interval",
+      "captured_at": "2026-12-06T11:00:00Z",
+      "complete": true,
+      "observed": {
+        "count": 2
+      },
+      "window_start": "2026-12-06T09:00:00Z",
+      "window_end": "2026-12-06T10:00:00Z",
+      "truncated": false,
+      "deduplicated": true,
+      "event_source": "runtime"
+    },
+    "mismatches": {
+      "count": 1
+    }
+  }
+}

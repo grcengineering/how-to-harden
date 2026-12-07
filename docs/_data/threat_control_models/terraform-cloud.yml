@@ -1,0 +1,390 @@
+scope: HCP Terraform organization and workspace settings, external provider trust and separately deployed Terraform
+  MCP server.
+caveats:
+- HCP Terraform SaaS, self-hosted Terraform Enterprise, HCP platform IAM and a customer-operated MCP server are separate
+  products or components.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
+  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
+  time. Acquisition, authenticity and effective operation require independent evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Identity or integration outside the intended workspace boundary
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Team and workspace permissions
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Workspace access
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Execution and policy controls
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Infrastructure change authority
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: State sharing and variable policy
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Protected workspace material
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: Provider and integration trust
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: External service permissions
+    kind: asset
+    zone: Product
+  boundary-5:
+    label: Audit review and token lifecycle
+    kind: boundary
+    zone: Control boundary
+  asset-5:
+    label: Administrative accountability
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Organization identity
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Workspace run configuration
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Workspace data
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Workload or assistant identity
+    kind: entry
+    zone: Control boundary
+  entry-5:
+    label: Organization governance
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  cross-5:
+  - actor
+  - entry-5
+  reach-5:
+  - boundary-5
+  - asset-5
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+  apply-5:
+  - entry-5
+  - boundary-5
+threats:
+  t1:
+    title: Unapproved administrative access
+    impact: An identity retains workspace permissions outside its approved duties.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: Changes proceed outside review
+    impact: Execution settings or policy overrides can admit changes without the intended approval.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: Workspace information crosses approved boundaries
+    impact: State or variable metadata policy can expose sensitive material to unintended recipients.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: Integration authority exceeds its intended scope
+    impact: A run or client can receive authority outside the approved workspace or integration boundary.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings: []
+  t5:
+    title: Audit coverage or access diverges
+    impact: An incomplete review or an overlong audit credential undermines the evidence boundary.
+    target: asset-5
+    path:
+    - cross-5
+    - apply-5
+    - reach-5
+    mappings: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: SAML redirects non-owners to the organization IdP. Owners retain an alternative sign-in path. Team token
+      governance is separate.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://developer.hashicorp.com/terraform/cloud-docs/users-teams-organizations/single-sign-on
+      configuration: Organization owner checks SAML setup, owner recovery approval, IdP factor coverage and nonhuman
+        token policy for the entitled organization.
+      functional: Reconcile independent access assurance for owners and non-owners; federation alone cannot evidence
+        MFA or team-token expiry.
+      trigger: After SSO, owner or token policy changes and monthly.
+      failure: A required member cohort bypasses its IdP or an owner exception lacks custody.
+      unknown: Missing IdP and exception evidence leaves MFA and recovery coverage unknown.
+      status: gap
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Predefined workspace team permissions and custom permissions govern different actions. Parent project and
+      organization grants can add access.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://developer.hashicorp.com/terraform/cloud-docs/users-teams-organizations/permissions/workspace
+      configuration: Workspace owner projects a single team’s predefined workspace access level. Review project assignments
+        and custom roles separately. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Reconcile all effective teams and higher-scope grants before judging what a member can do.
+      trigger: After team or project changes and monthly.
+      failure: A team’s access level exceeds its approved assignment.
+      unknown: A custom permission set or unidentified inherited grant cannot be judged as a predefined level. An
+        incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-terraform-cloud-1-2-workspace-team-level
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Execution mode, auto-apply and auto-apply for run triggers are separate workspace settings.
+    d3fend: []
+    monitoring:
+      source: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces
+      configuration: Workspace owner projects execution-mode, auto-apply and auto-apply-run-trigger from existing
+        workspace metadata. Keep VCS branch permissions in a separate review. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile branch protection, run triggers and override privileges with the required change approval
+        process.
+      trigger: After workspace or repository policy changes and weekly.
+      failure: The workspace permits automatic apply contrary to approval or uses an unapproved execution mode.
+      unknown: Unknown effective execution mode, VCS approvals or trigger context leaves end-to-end change review
+        unknown. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-terraform-cloud-2-1-workspace-execution
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Sentinel enforcement levels determine how policy failures affect runs. Overrides and policy-set assignment
+      depend on the policy workflow.
+    d3fend: []
+    monitoring:
+      source: https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement/manage-policy-sets
+      configuration: Policy owner projects the enforcement level for a selected Sentinel policy on the documented
+        evaluation workflow. Record policy set scope, override setting and eligible workspace separately. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review independent policy evaluation and override decisions for intended workspaces without initiating
+        a run.
+      trigger: At policy-set or entitlement changes and monthly.
+      failure: The policy is advisory where mandatory enforcement was approved or the workspace is excluded.
+      unknown: Unknown evaluation workflow or override privileges prevent a verdict on actual gating. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-terraform-cloud-2-2-sentinel-enforcement
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: global-remote-state controls broad workspace state sharing; a restricted workspace can still designate
+      state consumers. https://developer.hashicorp.com/terraform/cloud-docs/workspaces/state
+    d3fend: []
+    monitoring:
+      source: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces
+      configuration: Workspace owner projects global-remote-state for the selected workspace. Retain approved consumer
+        assignments without fetching state. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile consumer list, team state permissions and service-side encryption assurance; narrow sharing
+        does not prove restricted downloads.
+      trigger: After sharing or workspace role changes and monthly.
+      failure: Broad sharing is enabled contrary to approval or an unapproved consumer has access.
+      unknown: Missing consumer list or direct state permissions leave effective access unknown. An incomplete or
+        stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-terraform-cloud-3-1-state-sharing
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: The sensitive property affects presentation of workspace variables. Other state, run output and external
+      sinks have separate protection requirements.
+    d3fend: []
+    monitoring:
+      source: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspace-variables
+      configuration: Workspace owner projects only sensitive from an already minimized workspace variable metadata
+        record. Never supply the variable name or value. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile variable sets, precedence and previously reviewed output-handling policy without accessing
+        state, variables or logs.
+      trigger: At variable or variable-set edits and monthly.
+      failure: A variable approved for sensitive handling lacks its sensitive flag.
+      unknown: Wrong scope, unresolved variable-set precedence or missing flag prevents comparison. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-terraform-cloud-3-2-sensitive-flag
+  '4.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Dynamic credentials require a trust configuration at the provider and a workspace configuration specifying
+      the provider and roles.
+    d3fend: []
+    monitoring:
+      source: https://developer.hashicorp.com/terraform/cloud-docs/workspaces/dynamic-provider-credentials
+      configuration: Cloud IAM owner reconciles approved issuer, audience, organization/project/workspace identity
+        and plan/apply role bindings on both sides. Omit credentials.
+      functional: Check independent trust review for the run phase and external permissions. A workspace enable flag
+        cannot demonstrate provider rejection outside scope.
+      trigger: At trust or agent changes and monthly.
+      failure: The provider trusts an unapproved workspace or run phase.
+      unknown: Unverified provider policy, agent capability or ambiguous role binding leaves effective access unknown.
+      status: gap
+  '4.2':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Vault’s JWT auth method trusts HCP Terraform’s workload identity and assigns a Vault role and policy.
+    d3fend: []
+    monitoring:
+      source: https://developer.hashicorp.com/terraform/cloud-docs/workspaces/dynamic-provider-credentials/vault-configuration
+      configuration: Vault owner retains the workspace-to-role and policy binding plus allowed audiences and lifetime
+        controls. Do not read Vault data.
+      functional: Review both trust endpoints, effective Vault permissions and approved credential lifecycle for the
+        chosen integration.
+      trigger: After Vault role or workspace changes and monthly.
+      failure: A workload can be associated with an unapproved Vault role or scope.
+      unknown: Missing Vault-side binding or downstream policy prevents a complete review.
+      status: gap
+  '4.3':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: HCSEC-2026-23 identifies Terraform MCP server 1.1.0 as the fix for the documented affected release interval.
+      This is a separately deployed integration.
+    d3fend: []
+    monitoring:
+      source: https://discuss.hashicorp.com/t/hcsec-2026-23-multiple-vulnerabilities-impacting-hashicorp-terraform-mcp-server/77606
+      configuration: Integration owner compares the attested plain release number from the installed deployment inventory
+        with an independently approved exact release at or above 1.1.0. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review deployment isolation, permitted client population and transport reachability from approved
+        configuration evidence. The binary is never downloaded or run.
+      trigger: After deployment changes and on security advisories.
+      failure: The installed release differs from the approved release or the server crosses an unapproved trust boundary.
+      unknown: Unattested build, prerelease, unknown fork or missing isolation evidence prevents patch or isolation
+        assurance. An incomplete or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-terraform-cloud-4-3-mcp-release
+  '5.1':
+    at:
+    - boundary-5
+    coverage:
+      t5: detects
+    basis: The organization audit trail is distinct from Terraform run output and has a bounded vendor history.
+    d3fend: []
+    monitoring:
+      source: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/audit-trails
+      configuration: Audit owner retains eligible organization, approved collection schedule, retrieval windows and
+        downstream retention policy. No event records enter the fixture scope.
+      functional: Reconcile independent known changes with retained receipt evidence for settled windows, including
+        pagination and collection continuity.
+      trigger: Daily within source retention and after collector changes.
+      failure: A known supported change lacks receipt after a complete settled interval.
+      unknown: No independent change baseline, unknown entitlement or partial pagination makes absence inconclusive.
+      status: gap
+  '5.2':
+    at:
+    - boundary-5
+    coverage:
+      t5: limits
+    basis: Audit trail tokens have an optional ISO timestamp expired-at. A documented null expiry means the token
+      does not expire.
+    d3fend: []
+    monitoring:
+      source: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/audit-trails-tokens
+      configuration: Organization owner projects only expiry from existing approved audit-token lifecycle metadata;
+        preserve an explicitly recorded null separately from an omitted attribute. Never open or re-read token material.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile token custody, scheduled rotation and continued evidence collection independently.
+      trigger: On issuance or rotation and weekly before expiry.
+      failure: A required finite expiry differs from approval, including a documented unbounded lifetime.
+      unknown: Missing attribute, unidentified token class or lost issuance metadata leaves expiry unknown. An incomplete
+        or stale capture is UNKNOWN.
+      status: pack
+      technique: monitor-terraform-cloud-5-2-audit-token-expiry
+guide_gaps:
+- Workspace health assessments add drift and continuous validation coverage beyond run-time policy enforcement. https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health

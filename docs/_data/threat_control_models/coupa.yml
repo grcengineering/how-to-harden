@@ -1,0 +1,332 @@
+scope: Coupa Core buyer users, content groups, approval records and OAuth clients. Supplier Portal controls apply only
+  in that portal.
+caveats:
+- Buyer and Supplier Portal evidence are separate. Content groups, approval groups, eligibility and actual workflow outcomes
+  require separate evidence.
+zones:
+- Caller
+- Control boundary
+- Product
+nodes:
+  actor:
+    label: Principal outside approved procurement scope
+    kind: actor
+    zone: Caller
+  boundary-1:
+    label: Realm authentication and session policy
+    kind: boundary
+    zone: Control boundary
+  asset-1:
+    label: Procurement session
+    kind: asset
+    zone: Product
+  boundary-2:
+    label: Role and content-group scope
+    kind: boundary
+    zone: Control boundary
+  asset-2:
+    label: Procurement data
+    kind: asset
+    zone: Product
+  boundary-3:
+    label: Approval chain and evidence
+    kind: boundary
+    zone: Control boundary
+  asset-3:
+    label: Procurement decision
+    kind: asset
+    zone: Product
+  boundary-4:
+    label: OAuth scopes
+    kind: boundary
+    zone: Control boundary
+  asset-4:
+    label: Core API data
+    kind: asset
+    zone: Product
+  entry-1:
+    label: Buyer or supplier login
+    kind: entry
+    zone: Control boundary
+  entry-2:
+    label: Buyer assignment
+    kind: entry
+    zone: Control boundary
+  entry-3:
+    label: Supplier or spend change
+    kind: entry
+    zone: Control boundary
+  entry-4:
+    label: Integration client
+    kind: entry
+    zone: Control boundary
+edges:
+  cross-1:
+  - actor
+  - entry-1
+  reach-1:
+  - boundary-1
+  - asset-1
+  cross-2:
+  - actor
+  - entry-2
+  reach-2:
+  - boundary-2
+  - asset-2
+  cross-3:
+  - actor
+  - entry-3
+  reach-3:
+  - boundary-3
+  - asset-3
+  cross-4:
+  - actor
+  - entry-4
+  reach-4:
+  - boundary-4
+  - asset-4
+  apply-1:
+  - entry-1
+  - boundary-1
+  apply-2:
+  - entry-2
+  - boundary-2
+  apply-3:
+  - entry-3
+  - boundary-3
+  apply-4:
+  - entry-4
+  - boundary-4
+threats:
+  t1:
+    title: An account signs in outside the approved policy
+    impact: A buyer or supplier session can retain unintended access.
+    target: asset-1
+    path:
+    - cross-1
+    - apply-1
+    - reach-1
+    mappings:
+    - T1078.004
+  t2:
+    title: A member receives unapproved procurement access
+    impact: Role or group membership can exceed assigned duties.
+    target: asset-2
+    path:
+    - cross-2
+    - apply-2
+    - reach-2
+    mappings: []
+  t3:
+    title: A change proceeds without attributable approval
+    impact: The organization can lose independent authorization or its audit evidence.
+    target: asset-3
+    path:
+    - cross-3
+    - apply-3
+    - reach-3
+    mappings: []
+  t4:
+    title: An integration retains excess object access
+    impact: Purchasing data may be available beyond the approved integration purpose.
+    target: asset-4
+    path:
+    - cross-4
+    - apply-4
+    - reach-4
+    mappings:
+    - T1550.001
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Coupa records an authentication method on the user, separate from the SAML identifier.
+    d3fend: []
+    monitoring:
+      source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/reference-data-resources/users-api-%28users%29
+      configuration: Identity owner compares authentication-method for one active in-scope buyer with approval and reviews
+        IdP binding.
+      functional: Match a historical buyer login with its IdP decision.
+      trigger: On assignment or trust changes and monthly.
+      failure: The user method differs or a covered buyer used an excluded route.
+      unknown: One user cannot attest every account or upstream factor.
+      status: pack
+      technique: monitor-coupa-1-1-buyer-auth-method
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Coupa documents MFA for supplier users; buyer-side federation depends on a separate policy.
+    d3fend:
+    - D3-MFA
+    monitoring:
+      source: https://compass.coupa.com/en-us/products/product-documentation/supplier-resources/for-suppliers/core-supplier-onboarding/announcements-and-general-info/mfa-faq-and-security-best-practices
+      configuration: Supplier security owner reviews CSP enrollment and buyer identity owner reviews independently scoped
+        IdP factors.
+      functional: Reconcile an existing sign-in to a factor decision in the correct realm.
+      trigger: After recovery or IdP changes and monthly.
+      failure: A covered sign-in has affirmative evidence of missing required MFA.
+      unknown: Supplier Portal guidance does not verify a buyer-wide enforcement setting or common enrollment export.
+      status: gap
+  '1.3':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    basis: Coupa's application timeout and IdP session lifetime affect different sessions.
+    d3fend: []
+    monitoring:
+      source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/coupa-core-user-authentication/coupa-saml-faq
+      configuration: Platform owner compares the Security Control expiration interval with approval, recording the IdP
+        session policy separately.
+      functional: Review a prior idle expiration and any ensuing federated reauthentication.
+      trigger: On session-policy changes and monthly.
+      failure: The observed interval differs or a documented idle session outlives the approved limit.
+      unknown: A timeout redirect can start SSO again; redirection alone is insufficient.
+      status: pack
+      technique: monitor-coupa-1-3-session-expiry
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: The roles on a user grant business capabilities.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/reference-data-resources/users-api-%28users%29
+      configuration: Procurement IAM owner compares the complete role aliases on the selected active buyer to independently
+        approved duties.
+      functional: Review the actual capabilities of those roles against a historical procurement action.
+      trigger: At job changes and quarterly.
+      failure: The role set differs or permits an action outside approved duties.
+      unknown: A role list alone cannot establish custom role contents.
+      status: pack
+      technique: monitor-coupa-2-1-buyer-role-set
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Content groups qualify a buyer's visible purchasing content.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/reference-data-resources/users-api-%28users%29
+      configuration: Content administrator compares the selected user's complete content-group memberships to the authorized
+        boundaries.
+      functional: Review visibility of the intended catalog in an existing effective-access review; assess approval groups
+        separately.
+      trigger: On group or catalog changes and monthly.
+      failure: Content groups differ or the user saw unauthorized content.
+      unknown: Content groups do not establish approval-group membership or every permission.
+      status: pack
+      technique: monitor-coupa-2-2-content-group-set
+  '2.3':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    basis: Administrative role assignments confer privileges on buyer accounts.
+    d3fend:
+    - D3-UAP
+    monitoring:
+      source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/reference-data-resources/users-api-%28users%29
+      configuration: IAM reviewer checks the complete role list for the selected administrator against a named exception
+        and effective dates.
+      functional: Match a historical administrative change to a currently approved role holder and independent reviewer.
+      trigger: On elevation or departure and monthly.
+      failure: An elevated assignment differs or survives its approved exception.
+      unknown: One selected administrator cannot establish the complete privileged roster.
+      status: pack
+      technique: monitor-coupa-2-3-admin-role-set
+  '3.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: An approval record identifies its chain and disposition.
+    d3fend: []
+    monitoring:
+      source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/transactional-resources/approvals-api-%28approvals%29
+      configuration: Workflow owner records chain, object class, required approver and applicable routing branch.
+      functional: Compare one dated approvals record's status and chain alias to an independently reviewed decision.
+      trigger: After routing changes and each close.
+      failure: The approval disposition differs or an evidenced branch omitted required review.
+      unknown: A single approval cannot establish every threshold or separation of approvers.
+      status: pack
+      technique: monitor-coupa-3-1-approval-disposition
+  '3.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    basis: Supplier Information Management records expose an approval state for a supplier change.
+    d3fend: []
+    monitoring:
+      source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/coupa-core-flat-files-%28csv%29/flat-file-%28csv%29-export/supplier-information-export
+      configuration: Supplier owner reviews SIM approval routing and roles authorized to maintain supplier information.
+      functional: Compare a previous scoped SIM export's status with the independently recorded supplier disposition;
+        omit every bank and contact field.
+      trigger: After onboarding or sensitive changes and weekly.
+      failure: SIM status contradicts the authorized disposition or an unapproved change was used.
+      unknown: Approval status alone cannot establish who verified a change or whether it propagated.
+      status: pack
+      technique: monitor-coupa-3-2-sim-approval-state
+  '4.1':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Approvals carry timestamps and object-level decisions that can support an audit review.
+    d3fend: []
+    monitoring:
+      source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/transactional-resources/approvals-api-%28approvals%29
+      configuration: Audit owner inventories available object histories, reviewer access and retained time windows.
+      functional: Compare the dated disposition for a specific known approval update with an independent change record.
+        Reconcile administrative audit events separately.
+      trigger: Weekly and after privileged changes.
+      failure: A known covered decision lacks corresponding evidence after the review window.
+      unknown: An object history does not establish a complete tenant-wide security log or its retention.
+      status: pack
+      technique: monitor-coupa-4-1-approval-change-review
+  '4.2':
+    at:
+    - boundary-3
+    coverage:
+      t3: detects
+    basis: Standard expense-report export picks up approved reports that have not yet been exported.
+    d3fend: []
+    monitoring:
+      source: https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/coupa-core-flat-files-%28csv%29/flat-file-%28csv%29-export/expense-reports-export
+      configuration: Reporting owner records export selection, run window and reviewer responsibility.
+      functional: Reconcile counts across successive completed exports to independently expected approvals and exclusions.
+      trigger: At each export and period close.
+      failure: An approved eligible report is absent from a complete reconciliation.
+      unknown: A single export intentionally omits previously exported reports and cannot prove completeness.
+      status: gap
+  '5.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    basis: Client-credentials scopes map to specific Coupa API permissions.
+    d3fend:
+    - D3-APA
+    monitoring:
+      source: https://compass.coupa.com/en-us/products/total-spend-management-platform/integration-playbooks-and-resources/integration-knowledge-articles/oauth-2.0-getting-started-with-coupa-api
+      configuration: Integration owner compares the complete scopes configured for one client with approval, recording
+        ownership and rotation separately.
+      functional: Inspect retained request metadata for the intended object class and a previous retirement or rotation
+        decision.
+      trigger: At grant edits or rotation and monthly.
+      failure: Granted scopes differ or retired access remains effective.
+      unknown: The registered scope set cannot establish secret custody, rotation or which calls occurred.
+      status: pack
+      technique: monitor-coupa-5-1-registered-client-scopes
+guide_gaps:
+- The Users API separately exposes invoice self-approval limits. There is no dedicated numbered control reconciling per-user
+  self-approval exceptions. https://compass.coupa.com/en-us/products/product-documentation/integration-technical-documentation/the-coupa-core-api/resources/reference-data-resources/users-api-%28users%29

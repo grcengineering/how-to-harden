@@ -1,0 +1,226 @@
+{
+  "monitor-intercom-1-1-app-authentication-method-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "app_authentication_method_change",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "start": 1796469000
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.intercom.io/admins/activity_logs?created_at_after=1796469000",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "activity_logs": [
+          {
+            "id": "12345",
+            "created_at": 1796471520,
+            "activity_type": "app_authentication_method_change"
+          }
+        ]
+      }
+    },
+    "at": [
+      "activity_logs",
+      0,
+      "activity_type"
+    ],
+    "fail": "role_change"
+  },
+  "monitor-intercom-1-5-admin-deprovisioned": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "admin_deprovisioned",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "start": 1796469000
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.intercom.io/admins/activity_logs?created_at_after=1796469000",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "activity_logs": [
+          {
+            "id": "12345",
+            "created_at": 1796471520,
+            "activity_type": "admin_deprovisioned"
+          }
+        ]
+      }
+    },
+    "at": [
+      "activity_logs",
+      0,
+      "activity_type"
+    ],
+    "fail": "role_change"
+  },
+  "monitor-intercom-2-1-role-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "role_change",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "start": 1796469000
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.intercom.io/admins/activity_logs?created_at_after=1796469000",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "activity_logs": [
+          {
+            "id": "12345",
+            "created_at": 1796471520,
+            "activity_type": "role_change"
+          }
+        ]
+      }
+    },
+    "at": [
+      "activity_logs",
+      0,
+      "activity_type"
+    ],
+    "fail": "admin_logout"
+  },
+  "monitor-intercom-2-2-inbox-access-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "inbox_access_change",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "start": 1796469000
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.intercom.io/admins/activity_logs?created_at_after=1796469000",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "activity_logs": [
+          {
+            "id": "12345",
+            "created_at": 1796471520,
+            "activity_type": "inbox_access_change"
+          }
+        ]
+      }
+    },
+    "at": [
+      "activity_logs",
+      0,
+      "activity_type"
+    ],
+    "fail": "role_change"
+  },
+  "monitor-intercom-2-3-admin-permission-change": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "admin_permission_change",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "start": 1796469000
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.intercom.io/admins/activity_logs?created_at_after=1796469000",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "activity_logs": [
+          {
+            "id": "12345",
+            "created_at": 1796471520,
+            "activity_type": "admin_permission_change"
+          }
+        ]
+      }
+    },
+    "at": [
+      "activity_logs",
+      0,
+      "activity_type"
+    ],
+    "fail": "role_change"
+  },
+  "monitor-intercom-3-1-app-data-export": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "app_data_export",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "start": 1796469000
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.intercom.io/admins/activity_logs?created_at_after=1796469000",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "activity_logs": [
+          {
+            "id": "12345",
+            "created_at": 1796471520,
+            "activity_type": "app_data_export"
+          }
+        ]
+      }
+    },
+    "at": [
+      "activity_logs",
+      0,
+      "activity_type"
+    ],
+    "fail": "role_change"
+  },
+  "monitor-intercom-4-1-admin-login-success": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": "admin_login_success",
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400,
+      "start": 1796469000
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://api.intercom.io/admins/activity_logs?created_at_after=1796469000",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "activity_logs": [
+          {
+            "id": "12345",
+            "created_at": 1796471520,
+            "activity_type": "admin_login_success"
+          }
+        ]
+      }
+    },
+    "at": [
+      "activity_logs",
+      0,
+      "activity_type"
+    ],
+    "fail": "role_change"
+  }
+}

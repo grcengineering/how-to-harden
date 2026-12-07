@@ -6,9 +6,9 @@ slug: "ringcentral-ringex"
 tier: "3"
 category: "Productivity"
 description: "Harden RingCentral RingEX identities, extension access and the administrative audit trail."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 ## Overview
@@ -62,6 +62,10 @@ Enforce approved SAML SSO and review per-user exceptions.
 2. In the Admin Portal configure and pilot Single Sign-on. Review Settings & Permissions for exceptions when enforcement is enabled. Protect and test the documented recovery route before rollout.
 
 **Automation:** The guide does not change enforcement through REST.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="ringcentral-ringex" section="1.1" %}
 
 #### Validation & Testing
 
@@ -139,6 +143,10 @@ Collect the RingEX Audit Trail with a reviewed reporting identity.
 
 **Automation:** The documented RingEX Admin MCP surface is separate from the REST example; no MCP credential or write integration is shipped.
 
+#### Code Implementation
+
+{% include pack-code.html vendor="ringcentral-ringex" section="2.1" %}
+
 #### Validation & Testing
 
 Verify an approved test role or account-setting change appears with the expected actor and time; compare successful login coverage to IdP records.
@@ -160,5 +168,7 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Monitor account and user changes | AU-6, AU-12 |
 
 ## Changelog
+
+- **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.1, 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

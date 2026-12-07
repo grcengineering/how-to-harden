@@ -6,9 +6,9 @@ slug: "uipath-automation-cloud"
 tier: "2"
 category: "DevOps"
 description: "Restrict Automation Cloud identity and network access, and verify audit visibility."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -62,7 +62,11 @@ An organization admin and supported enterprise IdP. Identify workforce, robot an
 
 **Source:** [Vendor administration documentation](https://docs.uipath.com/automation-cloud/automation-cloud/latest/admin-guide/configuring-the-saml-integration).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Automation:** The read-only monitoring pack compares the configured SAML provider with an independently approved provider for this organization. The administrator collects the configuration and reviews robot access separately.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="uipath-automation-cloud" section="1.1" %}
 
 #### Validation & Testing
 
@@ -104,7 +108,11 @@ Enterprise entitlement, approved egress list including recovery access, and sepa
 
 **Source:** [Vendor administration documentation](https://docs.uipath.com/automation-cloud/automation-cloud/latest/admin-guide/restricting-access-by-ip).
 
-**Automation:** No verified pack is supplied for this control. This is not a claim that no automated interface exists.
+**Automation:** The read-only monitoring pack compares the complete trusted range list with an approved list when the organization restricts access to trusted IPs. Both lists use case-local aliases for the ranges.
+
+#### Code Implementation
+
+{% include pack-code.html vendor="uipath-automation-cloud" section="1.2" %}
 
 #### Validation & Testing
 
@@ -180,4 +188,5 @@ The sample is not a complete audit export, and the coverage of classic and unifi
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-07 | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

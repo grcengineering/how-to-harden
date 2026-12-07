@@ -1,0 +1,67 @@
+{
+  "monitor-mural-1-1-named-roster": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": [
+        "u000000000000000000000000"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://app.mural.co/api/public/v1/murals/12345/users",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "value": [
+          {
+            "id": "u000000000000000000000000",
+            "type": "guest"
+          }
+        ],
+        "next": null
+      }
+    },
+    "at": [
+      "value",
+      0,
+      "id"
+    ],
+    "fail": "u000000000000000000000001"
+  },
+  "monitor-mural-2-1-visible-workspaces": {
+    "approval": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "expected": [
+        "record-A"
+      ],
+      "review_at": "2026-12-05T12:00:00Z",
+      "max_age_seconds": 86400
+    },
+    "capture": {
+      "tenant": "org-example",
+      "subject": "12345",
+      "source_url": "https://app.mural.co/api/public/v1/workspaces",
+      "http_status": 200,
+      "captured_at": "2026-12-05T11:55:00Z",
+      "response": {
+        "value": [
+          {
+            "id": "record-A"
+          }
+        ],
+        "next": null
+      }
+    },
+    "at": [
+      "value",
+      0,
+      "id"
+    ],
+    "fail": "record-B"
+  }
+}
