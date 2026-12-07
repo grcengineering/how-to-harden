@@ -1,0 +1,20 @@
+Font sources for /assets/fonts
+
+archivo-vf.woff2
+  Archivo v2.001 by the Archivo Project Authors, SIL Open Font License 1.1
+  (ARCHIVO-OFL.txt). Built from google/fonts ofl/archivo/Archivo[wdth,wght].ttf
+  (google/fonts commit 4662aa00aa3cbe69de11428b65ead922c2ab9683; upstream
+  googlefonts/Archivo commit b5d63988ce19d044d3e10362de730af00526b672).
+  Width axis fixed at 100 and weight axis limited to 400-800 to match the
+  @font-face rule in grce-tokens.css. All glyphs and OpenType features kept.
+
+martian-mono-vf.woff2
+  Martian Mono v1.000 by the Martian Mono Project Authors, SIL Open Font
+  License 1.1 (MARTIAN-MONO-OFL.txt). Built from google/fonts
+  ofl/martianmono/MartianMono[wdth,wght].ttf (same google/fonts commit;
+  upstream googlefonts/mono commit 17865aac562a1a800888de6604f7251f135cf3b5).
+  Width axis fixed at its default 112.5 and weight axis limited to 400-700
+  to match grce-tokens.css. All glyphs and OpenType features kept.
+
+Both were converted with fontTools (varLib.instancer, then WOFF2). The
+previous copies of these two files could not be decoded by browsers.
