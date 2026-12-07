@@ -10,9 +10,9 @@ platform_baseline_label: "Google Cloud organization hardening"
 tier: "3"
 category: "AI/ML Platform"
 description: "Google Cloud Gemini Enterprise combines enterprise search, data connectors and app or agent experiences"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Google Cloud Gemini Enterprise apps and data stores in global, US and EU multi-regions
@@ -58,7 +58,11 @@ Review project and inherited roles before relying on app-specific grants. Use th
 
 #### Rationale
 
+**Why This Matters:**
+
 - A project-level Gemini Enterprise User grant permits access to all Gemini Enterprise apps in that project. App-specific role lists do not override that entitlement.
+
+**Attack Prevented:** Inherited project access to restricted apps, privilege creep through broad project grants
 
 #### Prerequisites
 
@@ -104,7 +108,11 @@ Use app-specific Gemini Enterprise User grants for licensed, restricted personas
 
 #### Rationale
 
+**Why This Matters:**
+
 - A missing app-level role can deny an intended user; a mistaken app grant can expose an app and data sources reachable by that user. Project-level permissions still take precedence.
+
+**Attack Prevented:** Unapproved app access, exposure of the data sources an app can reach
 
 #### Prerequisites
 
@@ -153,7 +161,11 @@ Limit data-store access to approved principals and validate document-level autho
 
 #### Rationale
 
+**Why This Matters:**
+
 - An app grants access to a user experience, not blanket access to connected data. Third-party connectors that enforce end-user document permissions still rely on source identity and synced ACLs.
+
+**Attack Prevented:** Disclosure of documents outside a user's source permissions through search and answers
 
 #### Prerequisites
 
@@ -199,7 +211,11 @@ Approve the connection mode and every enabled destination before attaching a con
 
 #### Rationale
 
+**Why This Matters:**
+
 - Ingestion copies content into the Gemini Enterprise index. Federation avoids that index copy but can send query text and conversation context to enabled third-party search backends.
+
+**Attack Prevented:** Query and conversation context sent to unapproved backends, unapproved copies of source content in the index
 
 #### Prerequisites
 
@@ -248,7 +264,11 @@ Enable approved observability for the Core Assistant and relevant agent types. L
 
 #### Rationale
 
+**Why This Matters:**
+
 - Usage events can help oversight. Logging inputs and outputs creates an additional sensitive content store with its own access and lifecycle. Discovery Engine Cloud Audit Logs normally cover different service operations and are not the same as app usage logs.
+
+**Attack Prevented:** Exposure of sensitive prompts and responses through logs
 
 #### Prerequisites
 
@@ -315,6 +335,7 @@ Run these packs only with approved read access, the actual target project and re
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 3.1 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

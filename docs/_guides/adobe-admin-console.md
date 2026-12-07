@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "2"
 category: "Identity"
 description: "Restrict Adobe enterprise identities and delegated administrator or product profile access."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -59,7 +59,11 @@ Require the appropriate second factor at the system that verifies user identitie
 
 #### Rationale
 
+**Why This Matters:**
+
 - Adobe-managed two-step verification does not enforce MFA for Federated IDs. An alternative identity type can create a separate sign-in path.
+
+**Attack Prevented:** Password-only sign-in, Phished workforce credentials, Alternate identity type bypassing the IdP
 
 #### ClickOps Implementation
 
@@ -91,7 +95,11 @@ Separate organization-wide system administration from delegate access to one pro
 
 #### Rationale
 
+**Why This Matters:**
+
 - Product licensing, support administration and policy administration are different privileges. Prefer a targeted delegation to blanket System Admin.
+
+**Attack Prevented:** Excess administrative privilege, Abuse of a compromised System Admin account
 
 #### ClickOps Implementation
 
@@ -123,7 +131,11 @@ Retain evidence for organization administration and distinguish it from product-
 
 #### Rationale
 
+**Why This Matters:**
+
 - The console has a bounded history. Admin changes are not a substitute for Creative Cloud asset actions, Workfront activity or Sign agreement evidence.
+
+**Attack Prevented:** Unreviewed administrative changes, Loss of audit evidence after the retention window
 
 #### ClickOps Implementation
 
@@ -162,5 +174,6 @@ These mappings support control objectives. They are not claims of certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.3. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial customer configuration and read-only evidence pack. No live tenant verification. |

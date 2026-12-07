@@ -1,66 +1,194 @@
+ai_components: false
+sources: {}
 scope: Workforce sign-in, company Public API credentials and one person's account state in a 15Five company.
 caveats:
-  - SAML requires an entitled company and an administrator. The enabled indicator alone does not establish that password sign-in is closed.
-  - A company-wide Public API key is required for the user read. A High Fives-only key and a SCIM credential have different scopes.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against 15Five, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- SAML requires an entitled company and an administrator. The enabled indicator alone does not establish that password sign-in
+  is closed.
+- A company-wide Public API key is required for the user read. A High Fives-only key and a SCIM credential have different
+  scopes.
 zones: [Caller, Access boundary, 15Five company]
+zone_styles:
+  Caller: external
+  Access boundary: boundary
+  15Five company: tenant
 nodes:
-  actor: {label: Outside approval, kind: actor, zone: Caller}
-  login: {label: Workforce sign-in, kind: entry, zone: Access boundary}
-  key: {label: Integration key, kind: identity, zone: Access boundary}
-  user: {label: Workforce account, kind: identity, zone: 15Five company}
-  records: {label: Employee records, kind: asset, zone: 15Five company}
-  admin: {label: Company settings, kind: asset, zone: 15Five company}
+  actor:
+    label: Outside approval
+    sub: Staff, leavers, apps
+    kind: actor
+    zone: Caller
+  login:
+    label: Workforce sign-in
+    sub: SAML or password
+    kind: entry
+    zone: Access boundary
+  key:
+    label: Integration key
+    sub: Company Public API key
+    kind: identity
+    zone: Access boundary
+  user:
+    label: Workforce account
+    sub: Active and admin flags
+    kind: identity
+    zone: 15Five company
+  records:
+    label: Employee records
+    sub: Check-ins, reviews, OKRs
+    kind: asset
+    zone: 15Five company
+  admin:
+    label: Company settings
+    sub: SSO, keys, permissions
+    kind: asset
+    zone: 15Five company
 edges:
-  signin: [actor, login]
-  session: [login, user]
-  view: [user, records]
-  credential: [actor, key]
-  api: [key, records]
-  administer: [user, admin]
+  signin: [actor, login, signs in]
+  session: [login, user, opens session]
+  view: [user, records, reads]
+  credential: [actor, key, holds key]
+  api: [key, records, calls API]
+  administer: [user, admin, administers]
 threats:
-  t1: {title: Unmanaged password sign-in, impact: A retained local sign-in route can admit a workforce identity outside its assigned IdP policy., target: records, path: [signin, session, view], mappings: [T1078.004]}
-  t2: {title: Excess integration access, impact: A retained company-wide credential can expose employee data beyond the approved integration purpose., target: records, path: [credential, api], mappings: [T1550.001]}
-  t3: {title: Retained company administrator, impact: A person whose administrative assignment ended can retain authority over company settings., target: admin, path: [signin, session, administer], mappings: [T1078.004]}
+  t1:
+    title: Unmanaged password sign-in
+    impact: A retained local sign-in route can admit a workforce identity outside its assigned IdP policy.
+    description: A person signs in with a local 15Five password that the company IdP never checks, so IdP MFA and offboarding
+      do not apply. A leaver disabled in the IdP can still get in this way.
+    target: records
+    marker: login
+    path: [signin, session, view]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Local passwords on HR platforms are reused and sprayed because they sit outside SSO monitoring.
+      weakness: Allow Password Sign In left on after SAML rollout.
+      attack_path: Sign in with a reused or retained password instead of through the IdP.
+      impact: Read access to performance reviews, check-ins and other employee records.
+    incidents: []
+  t2:
+    title: Excess integration access
+    impact: A retained company-wide credential can expose employee data beyond the approved integration purpose.
+    description: A company-wide Public API key held by an integration, or left in a script, is used to read employee data
+      the integration never needed.
+    target: records
+    marker: key
+    path: [credential, api]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys give unattended access to employee data with no MFA in the way.
+      weakness: Company-wide scope chosen where High Fives-only would do, and old keys left active.
+      attack_path: Find or steal a key, then call the Public API from anywhere.
+      impact: Bulk exposure of employee records through the API.
+    incidents: []
+  t3:
+    title: Retained company administrator
+    impact: A person whose administrative assignment ended can retain authority over company settings.
+    description: A former HR or people-ops administrator keeps the company admin flag after a role change, and can still change
+      SSO, keys and permissions for the whole company.
+    target: admin
+    marker: user
+    path: [signin, session, administer]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Retained admin rights are a quiet way to keep control of an HR system after leaving a role.
+      weakness: Admin flags not reconciled with role changes or departures.
+      attack_path: Keep using an account whose admin flag was never removed.
+      impact: Company-wide settings changed outside approval, including SSO and API keys.
+    incidents: []
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Once password sign-in is off, every login goes through the IdP, its MFA and its offboarding.
     basis: Disabling password sign-in after validating the SAML route reduces routes outside the workforce identity policy.
-    d3fend: [D3-APA]
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it moves sign-in under the IdP''s access policy and closes the local password route.'
+    public_use: []
     monitoring:
       source: https://success.15five.com/hc/en-us/articles/50988921314331-Set-up-SAML-Single-Sign-On-SSO-in-15Five
-      configuration: The company administrator records the subdomain, SAML enabled state and Allow Password Sign In setting after rollout.
-      functional: The identity administrator reconciles an existing SAML sign-in outcome with the matching employee's recorded 15Five login.
+      configuration: The company administrator records the subdomain, SAML enabled state and Allow Password Sign In setting
+        after rollout.
+      functional: The identity administrator reconciles an existing SAML sign-in outcome with the matching employee's recorded
+        15Five login.
       trigger: On IdP, password fallback or certificate changes and at quarterly access review.
       failure: Password sign-in remains enabled for a company approved for SAML-only workforce access.
-      unknown: Missing entitlement, recovery exception or unmatched login evidence prevents a conclusion for the affected account.
+      unknown: Missing entitlement, recovery exception or unmatched login evidence prevents a conclusion for the affected
+        account.
       status: gap
   '1.2':
     at: [key]
-    coverage: {t2: limits}
-    basis: Choosing the narrowest available key scope limits accessible data. Retiring superseded keys shortens their usable lifetime.
-    d3fend: [D3-APA]
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: A High Fives-only key, or a retired one, cannot read the wider employee data.
+    basis: Choosing the narrowest available key scope limits accessible data. Retiring superseded keys shortens their usable
+      lifetime.
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: key scope decides which data an integration may read.'
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://success.15five.com/hc/en-us/articles/50988716008347-Manage-API-Keys-Expiration-Rotation-and-Security
-      configuration: The administrator records each key's purpose, scope, owner and expiry from the key register without retaining key values.
-      functional: The integration owner reviews existing job outcomes after rotation and reconciles retirement of the old key separately.
+      configuration: The administrator records each key's purpose, scope, owner and expiry from the key register without retaining
+        key values.
+      functional: The integration owner reviews existing job outcomes after rotation and reconciles retirement of the old
+        key separately.
       trigger: At issuance, owner transfer and the vendor's expiry notification.
-      failure: A company-wide key lacks approval for that scope or a superseded credential remains active past its retirement date.
+      failure: A company-wide key lacks approval for that scope or a superseded credential remains active past its retirement
+        date.
       unknown: An expiry notice or successful job alone cannot identify which key every consumer used.
       status: gap
   '1.3':
     at: [user]
-    coverage: {t3: detects}
-    basis: Comparing the active and company-admin flags for a named person with an independent access decision reveals assignment drift.
-    d3fend: [D3-UAP]
+    coverage:
+      t3: detects
+    coverage_notes:
+      t3: A mismatch between the admin flag and the approved access decision shows a retained administrator.
+    basis: Comparing the active and company-admin flags for a named person with an independent access decision reveals assignment
+      drift.
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it reviews one account''s permissions against the approved state.'
+    public_use: []
     monitoring:
       source: https://my.15five.com/api/public/coreapi/
-      configuration: The company administrator provides a fresh minimized user read from the expected company subdomain. The access reviewer supplies the approved user ID and both expected flags independently.
-      functional: Reconcile an existing dated login or administrative action with that person's effective assignment at the time. A flag alone does not show use.
+      configuration: The company administrator provides a fresh minimized user read from the expected company subdomain. The
+        access reviewer supplies the approved user ID and both expected flags independently.
+      functional: Reconcile an existing dated login or administrative action with that person's effective assignment at the
+        time. A flag alone does not show use.
       trigger: On departure, transfer or administrative role change and during quarterly review.
       failure: Either observed flag differs from the approved state for the selected person.
       unknown: Wrong company or person, missing flags, stale capture or an unconfirmed approval leaves the comparison unresolved.
       status: pack
       technique: monitor-15five-1-3-user-flags
 guide_gaps:
-  - The published user-state control covers a selected person. A company-wide reconciliation of product-specific permissions has no dedicated control here.
+- The published user-state control covers a selected person. A company-wide reconciliation of product-specific permissions
+  has no dedicated control here.

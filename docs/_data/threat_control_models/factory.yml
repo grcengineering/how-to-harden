@@ -1,187 +1,279 @@
+ai_components: true
+sources: {}
 scope: Factory enterprise organizations, groups, Droid clients, integrations, delegated runs and customer or Factory-managed
   compute.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Factory or its Droids, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why. Threats with no agent or model on their path
+  say so instead.
 - Organization hard controls and overridable defaults have different precedence. Managed computers, customer infrastructure,
   human Owners and service accounts have separate authority.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member or connected workload outside its approved Factory scope
+    label: Out-of-scope principal
+    sub: Member or connected app
     kind: actor
     zone: Caller
   boundary-1:
-    label: Enterprise identity policy
+    label: Enterprise identity
+    sub: SSO, SCIM, groups, keys
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Organization resources
+    label: Org resources
+    sub: Members, settings, keys
     kind: asset
     zone: Product
   boundary-2:
-    label: Runtime and device controls
+    label: Runtime controls
+    sub: Autonomy, rules, sandbox
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Host workspace
+    sub: Files, shell, secrets
     kind: asset
     zone: Product
   boundary-3:
-    label: Integration and execution identity
+    label: Integration identity
+    sub: MCP, plugins, triggers
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Delegated work
+    sub: Repos, runs, automations
     kind: asset
     zone: Product
   boundary-4:
-    label: Data and compute policy
+    label: Data and compute
+    sub: Models, IPs, retention
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Customer environment and stored state
+    label: Customer environment
+    sub: Sessions, envs, secrets
     kind: asset
     zone: Product
   boundary-5:
-    label: Telemetry and audit pipeline
+    label: Telemetry and audit
+    sub: Exporter, audit log
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Reviewable evidence
+    label: Review evidence
+    sub: Events, policy history
     kind: asset
     zone: Product
   entry-1:
-    label: Member or service identity
+    label: Member or service ID
+    sub: User or service account
     kind: entry
     zone: Control boundary
   entry-2:
     label: Droid client
+    sub: Local agent client
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Connected application
+    label: Connected app
+    sub: Connectors and MCP
     kind: entry
     zone: Control boundary
   entry-4:
     label: Authorized session
+    sub: Agent run with context
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Administrative change
+    label: Admin change
+    sub: Policy or member edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants access]
+  cross-2: [actor, entry-2, runs agent]
+  reach-2: [boundary-2, asset-2, acts on host]
+  cross-3: [actor, entry-3, connects app]
+  reach-3: [boundary-3, asset-3, acts on]
+  cross-4: [actor, entry-4, sends context]
+  reach-4: [boundary-4, asset-4, 'stores, routes']
+  cross-5: [actor, entry-5, changes policy]
+  reach-5: [boundary-5, asset-5, produces]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, bounded by]
+  apply-3: [entry-3, boundary-3, scoped by]
+  apply-4: [entry-4, boundary-4, governed by]
+  apply-5: [entry-5, boundary-5, recorded by]
 threats:
   t1:
     title: A principal retains excess organization access
     impact: Domain verification, provisioning and group overrides affect different users.
+    description: A departed member, an account on an unmanaged domain or a stale API key keeps access to the organization,
+      or a group override grants more than the baseline allows.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1098.001
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    ai_note: Who holds membership, roles and API keys does not depend on the agent or model.
+    pasta:
+      threat_analysis: An organization account directs agents that read code and run commands on developer machines.
+      weakness: Unverified domains, members outside directory sync and broad API key creation.
+      attack_path: Keep using a stale membership or API key after its owner has left.
+      impact: Agent runs and organization settings controlled by someone no longer authorized.
+    incidents: []
   t2:
     title: Runtime authority exceeds the approved ceiling
     impact: Autonomy, approval, sandboxing and network tools constrain different paths.
+    description: A Droid runs with more autonomy, looser command rules, no sandbox or more network tools than the organization
+      ceiling intends. Injected instructions or a model mistake then run destructive commands or read host secrets.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1059
+      tactic: Execution
+    - id: T1552.001
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0098
+      tactic: Credential Access
+    phantom_b:
+    - letter: P
+      why: Repository text and web content the agent reads can carry instructions.
+    - letter: O
+      why: High autonomy lets commands run without a person approving each step.
+    - letter: M
+      why: Shield, the sandbox and network limits depend on organization settings staying on.
+    pasta:
+      threat_analysis: Coding agents run shell commands with the developer's access, so steering one amounts to code execution.
+      weakness: High autonomy levels, permissive command rules and an unsandboxed runtime.
+      attack_path: Plant instructions in content the Droid reads so it runs commands or reads secrets.
+      impact: Host files changed or secrets exposed from the developer's machine.
+    incidents: []
   t3:
     title: An integration acts beyond its approved assignment
     impact: Repository grants and trigger identity can differ from the user's own authority.
+    description: An MCP server, plugin, hook or trigger runs with access the requesting user never had, or a source control
+      grant covers repositories outside the approved set. A poisoned tool or a delegated run then acts under that broader
+      identity.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    - id: T1199
+      tactic: Initial Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
+    - id: AML.T0110
+      tactic: Persistence
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    phantom_b:
+    - letter: M
+      why: MCP servers, plugins and hooks load unless the organization restricts them.
+    - letter: P
+      why: Tool descriptions and responses can carry instructions the agent follows.
+    pasta:
+      threat_analysis: MCP servers and plugins run inside the agent's trust, so a poisoned one inherits its reach.
+      weakness: Unreviewed MCP servers, open plugin sources and triggers that run under a broad identity.
+      attack_path: Publish or alter a tool the Droid loads, or start a trigger that runs as a privileged identity.
+      impact: Code changes and data access under an identity broader than the requester's.
+    incidents: []
   t4:
     title: Session data crosses an unapproved boundary
     impact: Model destinations, session persistence and environment secrets have independent scopes.
+    description: Session content goes to an unapproved model or image model, stays in cloud history longer than needed, or
+      reaches environment secrets on managed compute. Access from outside approved networks can also open those sessions.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1530
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: M
+      why: Model destinations and session persistence stay open until an admin narrows them.
+    pasta:
+      threat_analysis: Agent sessions hold source code, secrets and customer context in one place.
+      weakness: Unrestricted model destinations, long cloud persistence and broadly shared environment secrets.
+      attack_path: Reach stored sessions or environment secrets, or route context to an unapproved model.
+      impact: Source code and secrets disclosed outside the approved boundary.
+    incidents: []
   t5:
     title: Incomplete evidence obscures a policy change
     impact: Export configuration, history and receipt must be reviewed independently.
+    description: An organization policy changes but the audit collection is incomplete or the telemetry export drops it. Nobody
+      can then reconstruct who changed the policy or which runs it affected.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    marker: boundary-5
+    path: [cross-5, apply-5, reach-5]
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    ai_note: Audit collection works the same whether a person or an agent made the change.
+    pasta:
+      threat_analysis: Someone changing organization policy prefers the change to leave no reviewed trail.
+      weakness: Audit pages not fully collected and telemetry export not checked for receipt.
+      attack_path: Change a policy while audit collection or the exporter has gaps.
+      impact: Unexplained policy changes and runs that can't be investigated.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Verified domains tie members to the enterprise identity boundary and its IdP.
     basis: Domain verification associates a domain with the enterprise identity boundary.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/identity-and-access
-      configuration: From the organization's complete verified-domain aliases, retain only domains. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the organization's complete verified-domain aliases, retain only domains. Replace identities and
+        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
       functional: Review SSO enforcement and external collaborator dispositions for the same organization.
       trigger: Weekly and after organization or directory changes.
       failure: The complete observation differs from the approved domains for this subject.
@@ -189,36 +281,40 @@ controls:
       status: pack
       technique: monitor-factory-1-1-domains
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Directory sync removes members when the IdP does.
     basis: Directory sync affects membership independently of a direct grant.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/identity-and-access
-      configuration: The owner reviews the directory-sync owner's membership, role mapping and retirement decisions
-        against the signed-off case scope.
+      configuration: The owner reviews the directory-sync owner's membership, role mapping and retirement decisions against
+        the signed-off case scope.
       functional: Reconcile one completed deprovisioning with Factory memberships and direct access.
       trigger: Weekly and after organization or directory changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the directory-sync owner's
-        membership, role mapping and retirement decisions.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the directory-sync owner's membership,
+        role mapping and retirement decisions.
       unknown: The identity provider's desired roster alone cannot establish removal.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only named roles can create API keys, and workloads use their own identities.
     basis: Restricting creation narrows which roles can mint new keys.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
       configuration: From the organization restrictApiKeyCreationToManagers setting, retain only restrict_api_key_creation_to_managers.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review remaining existing human and workload grants and independent lifecycle evidence.
       trigger: Weekly and after organization or directory changes.
       failure: The complete observation differs from the approved restrict_api_key_creation_to_managers for this subject.
@@ -226,36 +322,41 @@ controls:
       status: pack
       technique: monitor-factory-1-3-restrict-api-key-creation-to-managers
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Reconciling group and individual overrides catches grants above the baseline.
     basis: Different group priorities and individual policy can yield a different effective result.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/user-groups
-      configuration: The owner reviews the user's group memberships and independently assigned setting overrides against
-        the signed-off case scope.
+      configuration: The owner reviews the user's group memberships and independently assigned setting overrides against the
+        signed-off case scope.
       functional: Review the effective setting for one member with overlapping assignments.
       trigger: Weekly and after organization or directory changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the user's group memberships
-        and independently assigned setting overrides.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the user's group memberships and independently
+        assigned setting overrides.
       unknown: One group snapshot cannot establish the final setting.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The organization ceiling caps the autonomy any Droid or subagent can run at.
     basis: An explicit subagent level remains bounded by the organization ceiling.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
       configuration: From the managed maxAutonomyLevel and subagentAutonomyLevel settings, retain only maximum, subagent.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the resolved session and subagent decisions under the same org policy.
       trigger: Weekly and on agent policy or release changes.
       failure: The complete observation differs from the approved maximum, subagent for this subject.
@@ -263,18 +364,20 @@ controls:
       status: pack
       technique: monitor-factory-2-1-maximum-subagent
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Deny and ask rules block risky commands or hold them for approval.
     basis: A block prevents an operation while ask requests approval in permission-checked execution.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.factory.com/autonomy-and-safety/permission-rules
-      configuration: From the managed permission decision for one approved rule alias, retain only decision. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the managed permission decision for one approved rule alias, retain only decision. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review the effective match outcome and precedence for an existing decision.
       trigger: Weekly and on agent policy or release changes.
       failure: The complete observation differs from the approved decision for this subject.
@@ -282,56 +385,66 @@ controls:
       status: pack
       technique: monitor-factory-2-2-decision
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The sandbox keeps covered file and network operations inside approved paths and hosts.
     basis: The sandbox constrains covered filesystem and network operations.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-EI
+    public_use: []
     monitoring:
       source: https://docs.factory.com/autonomy-and-safety/sandbox
-      configuration: From the effective Droid sandbox.enabled setting, retain only enabled. Replace identities and
-        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: From the effective Droid sandbox.enabled setting, retain only enabled. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review the prior client isolation disposition and allowed paths for the same host.
       trigger: Weekly and on agent policy or release changes.
       failure: The complete observation differs from the approved enabled for this subject.
-      unknown: Enablement cannot establish appropriate mounts or credential isolation. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Enablement cannot establish appropriate mounts or credential isolation. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-factory-2-3-enabled
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Shield scans Droid commits for likely secrets before they are pushed.
     basis: The setting controls availability of the secret-scanning safeguard.
-    d3fend: []
+    d3fend:
+    - id: D3-FCOA
+      fit: 'Closest fit: Shield analyzes change content for likely secrets before Git publication.'
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
-      configuration: From the managed enableDroidShield setting, retain only enable_droid_shield. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the managed enableDroidShield setting, retain only enable_droid_shield. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review a retained redacted disposition and exception scope without secret values.
       trigger: Weekly and on agent policy or release changes.
       failure: The complete observation differs from the approved enable_droid_shield for this subject.
-      unknown: The flag does not establish coverage across every secret representation. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: The flag does not establish coverage across every secret representation. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-factory-2-4-enable-droid-shield
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Turning off unneeded web tools closes a path for outside content and outbound requests.
     basis: Built-in Web Search honors the organization setting.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: disabling built-in web tools removes the agent''s outbound web access.'
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
-      configuration: From the org-managed webSearchDisabled setting, retain only web_search_disabled. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the org-managed webSearchDisabled setting, retain only web_search_disabled. Replace identities and
+        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
       functional: Review separate web-fetch and external tool policy for the same client.
       trigger: Weekly and on agent policy or release changes.
       failure: The complete observation differs from the approved web_search_disabled for this subject.
@@ -339,74 +452,84 @@ controls:
       status: pack
       technique: monitor-factory-2-5-web-search-disabled
   '2.6':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reviewing native credentials and browser identity ends stale local access.
     basis: Browser identity and native credentials can have independent lifetimes.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+      fit: 'Closest fit: the review finds stale local credentials so they can be revoked.'
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/security
-      configuration: The owner reviews the workstation owner's redacted credential and browser identity retirement
-        records against the signed-off case scope.
+      configuration: The owner reviews the workstation owner's redacted credential and browser identity retirement records
+        against the signed-off case scope.
       functional: Review the prior removal disposition for each approved identity class.
       trigger: Weekly and on agent policy or release changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the workstation owner's redacted
-        credential and browser identity retirement records.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the workstation owner's redacted credential
+        and browser identity retirement records.
       unknown: The public evidence does not provide a complete value-free cross-store inventory.
       status: gap
   '2.7':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Controlled updates keep clients on reviewed versions with current safeguards.
     basis: The organization can control native client updates.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
-      configuration: From the native managed client's disableAutoUpdate policy, retain only disable_auto_update. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the native managed client's disableAutoUpdate policy, retain only disable_auto_update. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Compare actual release and independently approved rollout receipt for this deployment type.
       trigger: Weekly and on agent policy or release changes.
       failure: The complete observation differs from the approved disable_auto_update for this subject.
-      unknown: An update preference does not prove installed version or package-manager updates. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: An update preference does not prove installed version or package-manager updates. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-factory-2-7-disable-auto-update
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only reviewed MCP servers and tools can load.
     basis: The organization policy bounds MCP access.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
-      configuration: From the organization mcpPolicy.enabled switch, retain only mcp_enabled. Replace identities and
-        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: From the organization mcpPolicy.enabled switch, retain only mcp_enabled. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review the effective server and tool grants where MCP is enabled.
       trigger: Weekly and on integration, automation or trigger changes.
       failure: The complete observation differs from the approved mcp_enabled for this subject.
-      unknown: The switch cannot identify an individual server's authorized tools. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: The switch cannot identify an individual server's authorized tools. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-factory-3-1-mcp-enabled
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Strict mode loads only plugins from approved sources.
     basis: Strict mode constrains which enabled plugins can load.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
-      configuration: From the organization strictEnabledPlugins setting, retain only strict_plugins. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the organization strictEnabledPlugins setting, retain only strict_plugins. Replace identities and
+        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
       functional: Review approved sources, selected versions and effective loaded plugins.
       trigger: Weekly and on integration, automation or trigger changes.
       failure: The complete observation differs from the approved strict_plugins for this subject.
@@ -414,18 +537,20 @@ controls:
       status: pack
       technique: monitor-factory-3-2-strict-plugins
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Managed-only hooks stop users from adding their own executable hooks.
     basis: Managed-only policy and global disablement have distinct effects on hooks.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
       configuration: From the organization's allowManagedHooksOnly and hooksDisabled settings, retain only managed_hooks_only,
-        hooks_disabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        hooks_disabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review which managed bundle and hook registrations actually applied.
       trigger: Weekly and on integration, automation or trigger changes.
       failure: The complete observation differs from the approved managed_hooks_only, hooks_disabled for this subject.
@@ -433,201 +558,226 @@ controls:
       status: pack
       technique: monitor-factory-3-3-managed-hooks-only-hooks-disabled
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Installation grants expose only the approved repositories.
     basis: Provider installation grants determine which repositories are exposed.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/identity-and-access
-      configuration: The owner reviews the SCM owner's repository selection and Factory identity assignment records
-        against the signed-off case scope.
+      configuration: The owner reviews the SCM owner's repository selection and Factory identity assignment records against
+        the signed-off case scope.
       functional: Reconcile the authorized repository subset and protected-branch decisions.
       trigger: Weekly and on integration, automation or trigger changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the SCM owner's repository
-        selection and Factory identity assignment records.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the SCM owner's repository selection
+        and Factory identity assignment records.
       unknown: An SCM connection alone cannot establish least privilege.
       status: gap
   '3.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only approved Factory-managed connectors can be enabled.
     basis: Factory-managed app connectors and MCP integrations have independent settings.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.factory.com/harness/connectors
-      configuration: The owner reviews the app connector owner's organization approval and external-account consent
-        scope against the signed-off case scope.
+      configuration: The owner reviews the app connector owner's organization approval and external-account consent scope
+        against the signed-off case scope.
       functional: Review a prior consent disposition including the destination's effective privileges.
       trigger: Weekly and on integration, automation or trigger changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the app connector owner's
-        organization approval and external-account consent scope.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the app connector owner's organization
+        approval and external-account consent scope.
       unknown: A connector's presence cannot establish external consent scope.
       status: gap
   '3.6':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Delegated runs use a scoped identity rather than a broad shared one.
     basis: A trigger can dispatch under an identity different from its originator.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.factory.com/delegations
-      configuration: The owner reviews the delegation owner's inbound source, audience and run identity assignment
-        against the signed-off case scope.
+      configuration: The owner reviews the delegation owner's inbound source, audience and run identity assignment against
+        the signed-off case scope.
       functional: Reconcile the prior delegated run with its authorized channel and execution principal.
       trigger: Weekly and on integration, automation or trigger changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the delegation owner's inbound
-        source, audience and run identity assignment.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the delegation owner's inbound source,
+        audience and run identity assignment.
       unknown: One application's membership does not establish authority in another.
       status: gap
   '3.7':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Triggers run with scoped secrets under an approved run identity.
     basis: Trigger scope and the identity used by the run jointly determine authority.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.factory.com/automations/custom
-      configuration: The owner reviews the custom automation owner's trigger and run identity records against the
-        signed-off case scope.
+      configuration: The owner reviews the custom automation owner's trigger and run identity records against the signed-off
+        case scope.
       functional: Review a prior trigger disposition and approved secret references without values.
       trigger: Weekly and on integration, automation or trigger changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the custom automation owner's
-        trigger and run identity records.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the custom automation owner's trigger
+        and run identity records.
       unknown: A trigger inventory cannot establish secret scope or authorizing identity.
       status: gap
   '3.8':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: The CVE listener starts only after its delegated scope is bounded.
     basis: The preview listener delegates remediation work under a separate authorization.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.factory.com/automations/cve-remediation
-      configuration: The owner reviews the private preview owner's enrollment, repository scope and independent review
-        requirement against the signed-off case scope.
+      configuration: The owner reviews the private preview owner's enrollment, repository scope and independent review requirement
+        against the signed-off case scope.
       functional: Review historical enrollment approval and independent SCM review disposition.
       trigger: Weekly and on integration, automation or trigger changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the private preview owner's
-        enrollment, repository scope and independent review requirement.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the private preview owner's enrollment,
+        repository scope and independent review requirement.
       unknown: Preview eligibility and branch enforcement cannot be inferred from listener registration.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Only approved source IPs can reach authenticated Factory access.
     basis: The source-IP restriction applies to authenticated Factory access.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/llm-safety-and-agent-controls
-      configuration: From the organization's approved IPv4 source-network aliases for authenticated access, retain
-        only networks. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the organization's approved IPv4 source-network aliases for authenticated access, retain only networks.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review exception scope and a prior authenticated access disposition.
       trigger: Weekly and on compute, model or data-policy changes.
       failure: The complete observation differs from the approved networks for this subject.
-      unknown: Network aliases require the same independent CIDR-to-alias mapping. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Network aliases require the same independent CIDR-to-alias mapping. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-factory-4-1-networks
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Unapproved model and image destinations are turned off.
     basis: These fields bound specific model-selection routes.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
       configuration: From the managed modelPolicy allowAllFactoryModels and allowCustomModels flags, retain only allow_all_factory_models,
-        allow_custom_models. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        allow_custom_models. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the approved text and image destinations, including effective provider routing.
       trigger: Weekly and on compute, model or data-policy changes.
-      failure: The complete observation differs from the approved allow_all_factory_models, allow_custom_models for
-        this subject.
+      failure: The complete observation differs from the approved allow_all_factory_models, allow_custom_models for this subject.
       unknown: These flags do not establish image-model policy. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-factory-4-2-allow-all-factory-models-allow-custom-models
   '4.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Shorter cloud persistence leaves less session content to expose.
     basis: Session content, wiki storage and cloud retention have separate controls.
     d3fend: []
+    d3fend_note: D3FEND has no technique for limiting how long an application keeps stored content.
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
-      configuration: From the managed cloudSessionSync, wikiCloudSync and sessionRetentionDays values, retain only
-        cloud_session_sync, wiki_cloud_sync, retention_days. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the managed cloudSessionSync, wikiCloudSync and sessionRetentionDays values, retain only cloud_session_sync,
+        wiki_cloud_sync, retention_days. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review retained metadata, title settings and actual prior expiration disposition.
       trigger: Weekly and on compute, model or data-policy changes.
-      failure: The complete observation differs from the approved cloud_session_sync, wiki_cloud_sync, retention_days
-        for this subject.
+      failure: The complete observation differs from the approved cloud_session_sync, wiki_cloud_sync, retention_days for
+        this subject.
       unknown: Sync disablement does not establish deletion of earlier data. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-factory-4-3-cloud-session-sync-wiki-cloud-sync-retention-days
   '4.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Managed compute and remote control are limited to approved uses.
     basis: Managed and customer-operated computers are separately configurable.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
-      configuration: From the managedComputersEnabled and byomComputersEnabled settings, retain only managed_compute,
-        byom_compute. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the managedComputersEnabled and byomComputersEnabled settings, retain only managed_compute, byom_compute.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual enrollment and remote-control access for the scoped environment.
       trigger: Weekly and on compute, model or data-policy changes.
       failure: The complete observation differs from the approved managed_compute, byom_compute for this subject.
-      unknown: A disabled route does not itself dispose of a prior environment. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: A disabled route does not itself dispose of a prior environment. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-factory-4-4-managed-compute-byom-compute
   '4.5':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Environment secrets are scoped so sessions see only what they need.
     basis: Environment access can expose credentials independently of session policy.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: scoping who and what can read environment secrets is a permission limit.'
+    public_use: []
     monitoring:
       source: https://docs.factory.com/environments/create
       configuration: The owner reviews the environment owner's redacted secret reference and persistent compute assignment
         records against the signed-off case scope.
       functional: Review access retirement and the prior compute disposition without reading any values.
       trigger: Weekly and on compute, model or data-policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the environment owner's redacted
-        secret reference and persistent compute assignment records.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the environment owner's redacted secret
+        reference and persistent compute assignment records.
       unknown: A reference inventory does not verify effective secret consumption or disposal.
       status: gap
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: A configured exporter adds an independent record without copying raw message content.
     basis: The exporter can include raw message content when authorized.
     d3fend: []
+    d3fend_note: D3FEND has no technique for exporting application telemetry with content minimization.
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/telemetry
-      configuration: From the organization telemetry logMessageContent setting, retain only log_message_content. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the organization telemetry logMessageContent setting, retain only log_message_content. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review the effective export configuration and a redacted schema-only receipt.
       trigger: Daily and after collector or audit scope changes.
       failure: The complete observation differs from the approved log_message_content for this subject.
@@ -635,43 +785,48 @@ controls:
       status: pack
       technique: monitor-factory-5-1-log-message-content
   '5.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Audit events show who changed which policy, for follow-up.
     basis: An audit event can identify an administrative change for follow-up.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: the review examines recorded admin actions for unexpected changes.'
+    public_use: []
     monitoring:
       source: https://docs.factory.com/enterprise/audit-log
-      configuration: The owner reviews the enterprise audit reviewer's managed policy history and approved change
-        record against the signed-off case scope.
+      configuration: The owner reviews the enterprise audit reviewer's managed policy history and approved change record against
+        the signed-off case scope.
       functional: Reconcile the prior version, actor authorization and reviewer disposition without event bodies.
       trigger: Daily and after collector or audit scope changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the enterprise audit reviewer's
-        managed policy history and approved change record.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the enterprise audit reviewer's managed
+        policy history and approved change record.
       unknown: History cannot establish that anyone reviewed the change.
       status: gap
   '5.3':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Collecting every page through the last cursor gives the full audit record for the scope.
     basis: All pages through a null nextCursor are required for this Enterprise scope.
     d3fend: []
+    d3fend_note: D3FEND has no technique for checking that an audit event collection is complete.
+    public_use: []
     monitoring:
       source: https://docs.factory.com/api-reference/organization
       configuration: From admin API complete list of authorized organization audit metadata for one human Owner, unchanged
-        filter and closed time window, retain only count. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Compare the deduplicated count with an independent approved expected event count and downstream
-        receipt.
+        filter and closed time window, retain only count. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare the deduplicated count with an independent approved expected event count and downstream receipt.
       trigger: Daily and after collector or audit scope changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: A cursor restart, incomplete window or service-account identity leaves coverage unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A cursor restart, incomplete window or service-account identity leaves coverage unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-factory-5-3-audit-window-count
 guide_gaps:
-- Factory documents restrictMemberVisibility for organization member discovery. No dedicated numbered control in this
-  guide covers the directory visibility setting. https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
+- Factory documents restrictMemberVisibility for organization member discovery. No dedicated numbered control in this guide
+  covers the directory visibility setting. https://docs.factory.com/enterprise/hierarchical-settings-and-org-control

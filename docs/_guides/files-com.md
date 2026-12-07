@@ -6,9 +6,9 @@ slug: "files-com"
 tier: "3"
 category: "Productivity"
 description: "Harden Files.com identities, credentials and Share Links."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Require supported MFA methods for interactive users and review effective setting
 
 - Local password users, SSO users and unattended identities need different controls. Per-user exceptions may override the site setting when allowed.
 
+**Attack Prevented:** Password-only sign-in, Phishing of users exempted from 2FA.
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://www.files.com/docs/security/authentication-and-credentials/two-factor-authentication/managing-2fa-requirements).
@@ -94,6 +96,8 @@ Separate human and workload identities and scope protocol and folder permissions
 **Why This Matters:**
 
 - A site-wide key has no associated user; deleting a person’s account is not evidence the site-wide key was revoked.
+
+**Attack Prevented:** Protocol abuse by integration accounts, Use of orphaned site-wide API keys.
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Require recipient access control where supported and reconcile older shares sepa
 
 - Site-wide requirements affect different link populations depending on the setting. An email OTP is not equivalent to user-account MFA.
 
+**Attack Prevented:** Access by unintended Share Link recipients, Forwarded or leaked link reuse.
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://www.files.com/docs/send-and-receive/share-links/share-link-security).
@@ -172,6 +178,8 @@ These mappings support control design; they are not evidence of certification or
 - [Files.com product boundaries](https://www.files.com/about)
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 1.2 and 2.1 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-05):** Link offline monitoring checks for 1.2, 2.1.
 

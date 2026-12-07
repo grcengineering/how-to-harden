@@ -1,368 +1,427 @@
+ai_components: false
+sources: {}
 scope: Braze company dashboard, workspaces, REST key permissions and security-event evidence.
 caveats:
-- A company administrator, workspace member and REST key carry distinct authority. Product retention schedules vary
-  by data class.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A company administrator, workspace member and REST key carry distinct authority. Product retention schedules vary by data
+  class.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside its approved Braze assignment
+    label: Out-of-scope identity
+    sub: User or REST key
     kind: actor
     zone: Caller
   boundary-1:
-    label: Company sign-in policy
+    label: Sign-in policy
+    sub: SSO, 2FA, IP allowlist
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Braze dashboard
+    sub: Campaigns, user profiles
     kind: asset
     zone: Product
   boundary-2:
-    label: Company and workspace privileges
+    label: Company privileges
+    sub: Permission sets, admins
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Workspace administration
+    label: Workspace admin
+    sub: Settings and teams
     kind: asset
     zone: Product
   boundary-3:
-    label: Key permissions and source restrictions
+    label: Key permissions
+    sub: Endpoints, IP allowlist
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Workspace API authority
+    label: Workspace API
+    sub: Data export and sends
     kind: asset
     zone: Product
   boundary-4:
-    label: Company security event review
+    label: Security event review
+    sub: Company security events
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Change evidence
+    sub: Who changed what
     kind: asset
     zone: Product
   boundary-5:
-    label: Data-class retention period
+    label: Retention period
+    sub: Per data class
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Customer data lifecycle
+    label: Customer data
+    sub: Profiles and events
     kind: asset
     zone: Product
   entry-1:
     label: Dashboard login
+    sub: Company user
     kind: entry
     zone: Control boundary
   entry-2:
     label: User assignment
+    sub: Role and workspace
     kind: entry
     zone: Control boundary
   entry-3:
     label: REST integration
+    sub: Workspace API key
     kind: entry
     zone: Control boundary
   entry-4:
     label: Security event
+    sub: Dashboard change
     kind: entry
     zone: Control boundary
   entry-5:
     label: Stored record
+    sub: Customer data kept
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, grants rights]
+  cross-3: [actor, entry-3, calls API]
+  reach-3: [boundary-3, asset-3, permits]
+  cross-4: [actor, entry-4, makes change]
+  reach-4: [boundary-4, asset-4, records]
+  cross-5: [actor, entry-5, stores data]
+  reach-5: [boundary-5, asset-5, expires]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, reviewed by]
+  apply-5: [entry-5, boundary-5, governed by]
 threats:
   t1:
     title: Unapproved dashboard session
     impact: A valid company account may reach the dashboard through an unintended sign-in route.
+    description: A phished or reused password signs in to the dashboard through a route without SSO, 2FA or the IP allowlist.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Customer engagement platforms hold contact data and can send messages to every customer.
+      weakness: Password logins outside SSO, optional 2FA and no network restriction.
+      attack_path: Sign in with a stolen credential from any network.
+      impact: Customer profiles exposed and campaigns sent under the brand.
+    incidents: []
   t2:
     title: Excess workspace authority
     impact: A company user can inherit rights outside the intended team or workspace.
+    description: A company user holds admin status or permission sets across more workspaces than their team needs.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One over-privileged account turns any account takeover into a company-wide incident.
+      weakness: Broad permission sets, workspace access by default and many company admins.
+      attack_path: Use an over-privileged account to change settings or export data in other workspaces.
+      impact: Company-wide settings and data exposed.
+    incidents: []
   t3:
     title: Integration exceeds its approved purpose
     impact: A valid key may carry excessive permissions or operate from an unintended source.
+    description: A REST API key with more endpoint permissions than its integration needs, and no IP allowlist, is leaked
+      and used to export or send from anywhere.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys leak through code and logs and give direct access to customer data.
+      weakness: Keys with broad endpoint permissions accepted from any source IP.
+      attack_path: Take a leaked key and call export or messaging endpoints from attacker infrastructure.
+      impact: Customer data exported or messages sent at scale.
+    incidents: []
   t4:
     title: Unreconciled company change
     impact: A dashboard change can go unnoticed when the evidence window is incomplete.
+    description: A change to company security settings, such as turning off 2FA or editing the IP allowlist, goes unreviewed
+      because security events are not exported or read.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: entry-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1484
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers weaken tenant security settings to keep access after the first sign-in.
+      weakness: Security events kept only in the dashboard and never compared with approved changes.
+      attack_path: Change a security setting and rely on nobody reviewing the event history.
+      impact: Weakened controls that persist unnoticed.
+    incidents: []
   t5:
     title: Records retained outside the agreed period
     impact: A mismatch between the applicable schedule and the approved obligation can prolong exposure.
+    description: Customer records are kept longer than the agreed schedule, so a later breach or misuse exposes more data
+      than necessary.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    marker: entry-5
+    path: [cross-5, apply-5, reach-5]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Every extra month of stored data adds to what one compromise can take.
+      weakness: Default retention that does not match the approved obligation for each data class.
+      attack_path: Collect old records that should have been deleted through any working access.
+      impact: Larger breach and regulatory exposure.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Braze documents SAML SSO for Pro and Enterprise customers. The company can bind dashboard sign-in to its
-      configured identity provider.
+    coverage_notes:
+      t1: Dashboard sign-in goes through the IdP and its policies instead of a Braze password.
+    basis: Braze documents SAML SSO for Pro and Enterprise customers. The company can bind dashboard sign-in to its configured
+      identity provider.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.braze.com/docs/user_guide/administer/global/saml_single_sign_on
-      configuration: Retain the identity-provider assignment for the selected company as a redacted provider alias
-        from the SAML configuration. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
+      configuration: Retain the identity-provider assignment for the selected company as a redacted provider alias from the
+        SAML configuration. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Compare an existing sign-in decision and inventory password or exception routes separately.
       trigger: At IdP migration and monthly.
       failure: The configured provider differs from the one the company approved.
-      unknown: A provider binding alone leaves mandatory SSO and alternate routes unresolved. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A provider binding alone leaves mandatory SSO and alternate routes unresolved. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-braze-1-1-saml-provider
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A stolen password alone no longer completes sign-in.
     basis: Braze documents company-user 2FA and a separate remembered-device option.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://www.braze.com/docs/user_guide/administer/global/admin_settings/security_settings
-      configuration: Record company 2FA enforcement from the Security Settings view, retaining no factor identifiers.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Record company 2FA enforcement from the Security Settings view, retaining no factor identifiers. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the sign-in method and remembered-device state for an existing dashboard session.
       trigger: Weekly and on changes to the company login policy.
       failure: The enforcement setting differs from security policy.
-      unknown: SSO handling, trusted browser cookies or an unresolved support exception leave challenge frequency
-        unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: SSO handling, trusted browser cookies or an unresolved support exception leave challenge frequency unknown.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-braze-1-2-company-two-factor
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Dashboard logins from outside approved IP ranges are refused.
     basis: Dashboard login can be scoped to approved IP addresses independently of REST keys.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://www.braze.com/docs/user_guide/administer/global/admin_settings/security_settings
       configuration: Capture the complete dashboard allowlist with stable range aliases, including the source classification
-        used to resolve each one. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+        used to resolve each one. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Check a retained access decision for the relevant dashboard route and network class.
       trigger: Weekly and following network changes.
       failure: The dashboard range set differs from the approved network list.
-      unknown: An incomplete list or an unresolved alias leaves network reach unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An incomplete list or an unresolved alias leaves network reach unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-braze-1-3-dashboard-networks
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Company-wide permission sets bundle capabilities reusable across workspaces. Roles associate permissions
-      with specific workspaces.
+    coverage_notes:
+      t2: Permission sets give each role only the capabilities it needs.
+    basis: Company-wide permission sets bundle capabilities reusable across workspaces. Roles associate permissions with specific
+      workspaces.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.braze.com/docs/user_guide/administer/global/user_management/permissions
-      configuration: For the named permission set, project its enabled permissions using an approved one-to-one alias
-        dictionary. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Resolve the user's other grants and team permissions in that workspace before assessing effective
-        access.
+      configuration: For the named permission set, project its enabled permissions using an approved one-to-one alias dictionary.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Resolve the user's other grants and team permissions in that workspace before assessing effective access.
       trigger: After a role edit and monthly.
       failure: The set grants different permissions from its approved definition.
-      unknown: The permission set alone cannot establish the user's combined grants. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: The permission set alone cannot establish the user's combined grants. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-braze-2-1-permission-definition
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Users reach only the workspaces assigned to their team.
     basis: Braze assigns company users access to workspaces.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.braze.com/docs/user_guide/administer/global/user_management/manage_company_users
-      configuration: Retain the complete workspace membership list for one pseudonymous user in the selected company.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Retain the complete workspace membership list for one pseudonymous user in the selected company. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective workspace permissions including assignments through teams and administrative status.
       trigger: After team moves and monthly.
       failure: Workspace membership differs from the approved list.
-      unknown: Partial team resolution or global administrator rights leave effective scope unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Partial team resolution or global administrator rights leave effective scope unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-braze-2-2-workspace-membership
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Few, well-protected company admins limit company-wide authority.
     basis: Company administrator status extends beyond individual workspace permissions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.braze.com/docs/user_guide/administer/global/user_management/manage_company_users
-      configuration: Review the complete company user roster, retaining only aliases of users marked as administrators.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Review the complete company user roster, retaining only aliases of users marked as administrators. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile existing administrative activity and emergency access with approved administrators.
       trigger: After privilege changes and weekly.
       failure: An administrator is missing from or additional to the independent roster.
-      unknown: Missing pages or unresolved administrator identities leave company-wide authority unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Missing pages or unresolved administrator identities leave company-wide authority unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-braze-2-3-company-admins
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Each key carries only the endpoints its integration uses, so a leak reaches less.
     basis: Workspace REST keys have selected endpoint permissions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.braze.com/docs/user_guide/administer/global/workspace_settings/apis_and_identifiers
-      configuration: Capture only the permission labels for one independently identified key, excluding key values.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Capture only the permission labels for one independently identified key, excluding key values. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a retained integration access summary and separately confirm retirement of superseded keys.
       trigger: At key issuance or rotation and monthly.
       failure: The key's permission set differs from the application's approval.
-      unknown: An unresolved key binding or parallel credential leaves application-wide access unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An unresolved key binding or parallel credential leaves application-wide access unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-braze-3-1-rest-permissions
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A key is refused from sources outside its IP allowlist.
     basis: An IP allowlist on a REST key limits permitted request sources for that key.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://www.braze.com/docs/user_guide/administer/global/workspace_settings/apis_and_identifiers
-      configuration: Record aliases for the complete list attached to the selected REST key. Exclude key values and
-        addresses. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Record aliases for the complete list attached to the selected REST key. Exclude key values and addresses.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile an existing request decision with the same key, workspace and network classification.
       trigger: After egress or key changes and weekly.
       failure: The selected key has a different list from the approved egress range set.
-      unknown: A dashboard IP list or a different workspace key supplies no evidence for this boundary. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A dashboard IP list or a different workspace key supplies no evidence for this boundary. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-braze-3-2-key-networks
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Security events show who changed company settings, for comparison with approved changes.
     basis: Security events cover specific dashboard actions including company security setting changes.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: security events show which user changed which company settings.'
+    public_use: []
     monitoring:
       source: https://www.braze.com/docs/user_guide/administer/global/admin_settings/security_settings
-      configuration: Reconcile a complete retained security-event export for one supported event type and closed company
-        window using a deduplicated count. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
-      functional: Compare with an independently retained positive count of approved changes. Validate reviewer receipt
-        separately.
+      configuration: Reconcile a complete retained security-event export for one supported event type and closed company window
+        using a deduplicated count. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
+      functional: Compare with an independently retained positive count of approved changes. Validate reviewer receipt separately.
       trigger: Daily after the export becomes available.
       failure: A complete count differs from the independent change register.
-      unknown: Gaps in export access, coverage or delivery leave the event window unknown. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Gaps in export access, coverage or delivery leave the event window unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-braze-4-1-audit-window-count
   '4.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Data classes are deleted on the agreed schedule, shrinking what a breach can expose.
     basis: Braze publishes different retention periods for distinct data classes.
     d3fend: []
+    d3fend_note: D3FEND has no technique for data retention schedules or scheduled deletion of records.
+    public_use: []
     monitoring:
       source: https://braze.com/docs/data_retention
-      configuration: The data owner identifies the class, contract, default period and any agreed exceptions in a
-        protected review.
+      configuration: The data owner identifies the class, contract, default period and any agreed exceptions in a protected
+        review.
       functional: Compare independently retained lifecycle evidence with the obligation for that class.
       trigger: Quarterly and after contract or retention schedule changes.
       failure: A verified period or disposition exceeds the approved obligation.

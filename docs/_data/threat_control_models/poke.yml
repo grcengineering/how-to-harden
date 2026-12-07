@@ -1,200 +1,276 @@
+ai_components: true
+sources: {}
 scope: Poke account linking, recipes, API messaging and custom MCP integrations.
 caveats:
 - Provider-side grants, Poke account identity and individual recipe versions each have a separate authorization boundary.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Poke, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Account holder or recipe subscriber
+    label: Account holder
+    sub: Or recipe subscriber
     kind: actor
     zone: Caller
   boundary-1:
-    label: Connected account grant
+    label: Account grant
+    sub: Integration consent
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Provider account
+    sub: Mail, calendar, files
     kind: asset
     zone: Product
   boundary-2:
-    label: Publisher and subscriber authorization
+    label: Recipe and API auth
+    sub: Publisher, subscriber
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Connected action
+    sub: Sends, schedules, edits
     kind: asset
     zone: Product
   boundary-3:
-    label: Server authentication and reachability
+    label: MCP server auth
+    sub: OAuth, key, reachability
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Local or hosted tool
+    sub: Custom MCP tools
     kind: asset
     zone: Product
   entry-1:
-    label: Linked messaging identity
+    label: Messaging identity
+    sub: SMS, WhatsApp, Telegram
     kind: entry
     zone: Control boundary
   entry-2:
-    label: API message or installed recipe
+    label: API message or recipe
+    sub: Kitchen key, recipes
     kind: entry
     zone: Control boundary
   entry-3:
     label: Connected MCP service
+    sub: Custom server, tunnel
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, messages Poke]
+  reach-1: [boundary-1, asset-1, acts as user]
+  cross-2: [actor, entry-2, sends events]
+  reach-2: [boundary-2, asset-2, triggers action]
+  cross-3: [actor, entry-3, connects tools]
+  reach-3: [boundary-3, asset-3, calls tool]
+  apply-1: [entry-1, boundary-1, uses grant]
+  apply-2: [entry-2, boundary-2, 'checks key, recipe']
+  apply-3: [entry-3, boundary-3, checks auth]
 threats:
   t1:
     title: Connected identities retain unintended authority
     impact: Actions may be attributed to a linked identity with wider provider access than approved.
+    description: Poke acts through a connected mail, calendar or file account that holds more access than the task needs,
+      or that stays connected after the account changes hands. A request through the linked phone number then reaches everything
+      that grant allows.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas:
+    - id: AML.T0091.000
+      tactic: Lateral Movement
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    phantom_b:
+    - letter: M
+      why: Connected accounts keep their full upstream scope unless the owner narrows them.
+    - letter: A
+      why: People may treat the assistant like a trusted helper and connect more than it needs.
+    pasta:
+      threat_analysis: An assistant that holds mail and calendar grants is a single place to reach a person's accounts.
+      weakness: Broad connected-account consent and messaging identities that move between accounts.
+      attack_path: Gain the linked messaging identity or account, then ask the assistant to act through its grants.
+      impact: Mail sent, events changed or files read under the connected identity.
+    incidents: []
   t2:
     title: Ingress acts with unintended authority
     impact: The recipient's configured integrations may authorize an unintended action.
+    description: Content arriving through the Kitchen API or a shared recipe carries instructions, and the assistant acts
+      on them with the recipient's connected integrations. A shared recipe credential can let subscribers act through the
+      publisher's account.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1659
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Event fields and recipe text become context the assistant can follow.
+    - letter: M
+      why: API keys and shared recipe credentials grant action without a per-event check.
+    pasta:
+      threat_analysis: Webhook and email content is written by outsiders, yet the assistant can send mail and change calendars.
+      weakness: Event content forwarded unfiltered and recipes that share a publisher credential.
+      attack_path: Send crafted content to a forwarding workflow, or subscribe to a recipe with a shared connection.
+      impact: Unintended messages, calendar changes or data sent out.
+    incidents: []
   t3:
     title: Tool availability exceeds its intended boundary
     impact: A development service or tool remains reachable beyond the authorized session.
+    description: A custom MCP server accepts calls that carry only a Poke user identifier, or a tunnel to a local service
+      stays open after the session. Its tools stay callable by the assistant and anyone who can reach the server.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1133
+      tactic: Initial Access
+    - id: T1572
+      tactic: Command and Control
+    atlas:
+    - id: AML.T0132
+      tactic: Initial Access
+    - id: AML.T0110
+      tactic: Persistence
+    phantom_b:
+    - letter: M
+      why: A header identifier is not authentication, and tunnels expose local tools remotely.
+    - letter: P
+      why: Tool descriptions and results from a changed server feed the assistant's context.
+    pasta:
+      threat_analysis: Developer MCP servers often run with local file and service access and little authentication.
+      weakness: Servers trusting a caller-supplied user header, and tunnels left running.
+      attack_path: Call the exposed server directly, or change its tools while the tunnel stays open.
+      impact: Local data or tool actions reached outside the intended session.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only the accounts a task needs are connected, and unused ones are disconnected.
     basis: Connected integrations delegate authority to a Poke identity.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://poke.com/docs/managing-integrations
-      configuration: From the account holder's complete Connected Integrations list mapped to approved provider and
-        account aliases, retain only connections. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the account holder's complete Connected Integrations list mapped to approved provider and account
+        aliases, retain only connections. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile each connected account's current provider-side grants independently.
       trigger: Review monthly and after linking, merging or offboarding an account.
       failure: The complete observation differs from the approved connections for this subject.
-      unknown: A visible connection cannot prove its effective provider permissions. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A visible connection cannot prove its effective provider permissions. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-poke-1-1-connections
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A merge or a transferred number is reviewed first, so integrations do not move to the wrong owner.
     basis: Account merging changes which messaging identities share one account.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: it reviews which messaging identities share one account. D3FEND has no account merge technique.'
+    public_use: []
     monitoring:
       source: https://poke.com/docs/merging-accounts
-      configuration: The owner reviews the account holder's existing merge and messaging-identity ownership records,
-        without identifiers against the signed-off case scope.
+      configuration: The owner reviews the account holder's existing merge and messaging-identity ownership records, without
+        identifiers against the signed-off case scope.
       functional: Review control of linked channels and documented lifecycle handling with the account owner.
       trigger: Review monthly and after linking, merging or offboarding an account.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the account holder's existing
-        merge and messaging-identity ownership records, without identifiers.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the account holder's existing merge
+        and messaging-identity ownership records, without identifiers.
       unknown: No complete, independently scoped identity lifecycle export was confirmed.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each automation has its own key and events are checked before their content reaches the assistant.
     basis: The messaging API accepts input for an account whose integrations can perform actions.
-    d3fend: []
+    d3fend:
+    - id: D3-CV
+      fit: Closest fit for validating event fields before forwarding. D3FEND has no prompt input screening technique.
+    public_use: []
     monitoring:
       source: https://poke.com/docs/api
       configuration: The owner reviews the owner's existing inventory of authorized API senders and approved message-ingress
         uses without message content or keys against the signed-off case scope.
       functional: Reconcile key custody, sender authorization and already recorded action approvals separately.
       trigger: Review on each key or recipe change and weekly while published.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner's existing inventory
-        of authorized API senders and approved message-ingress uses without message content or keys.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner's existing inventory of
+        authorized API senders and approved message-ingress uses without message content or keys.
       unknown: The public message interface does not establish a complete per-sender permission or execution ledger.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Recipes avoid shared production credentials, and existing subscribers are reviewed apart from new ones.
     basis: Recipe sharing can make a publisher-authorized integration available to subscribers.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets who may act through a published recipe''s connections.'
+    public_use: []
     monitoring:
       source: https://poke.com/docs/creating-recipes
-      configuration: From the publisher's credential-sharing selection for one integration on one published recipe
-        version, retain only shares_credentials. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the publisher's credential-sharing selection for one integration on one published recipe version,
+        retain only shares_credentials. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing installations and their effective authorizations separately from the newest version.
       trigger: Review on each key or recipe change and weekly while published.
       failure: The complete observation differs from the approved shares_credentials for this subject.
-      unknown: A publisher setting cannot establish what earlier subscribers retained. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A publisher setting cannot establish what earlier subscribers retained. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-poke-2-2-shares-credentials
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: Poke supports OAuth and API-key integration authentication. A user identifier alone does not authenticate
-      the caller.
-    d3fend: []
+    coverage_notes:
+      t3: The server authenticates each call itself instead of trusting the user identifier header.
+    basis: Poke supports OAuth and API-key integration authentication. A user identifier alone does not authenticate the caller.
+    d3fend:
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://poke.com/docs/mcp-servers
-      configuration: From the approved custom server's configured authentication method recorded by its owner, retain
-        only auth_mode. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the approved custom server's configured authentication method recorded by its owner, retain only
+        auth_mode. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review server-side enforcement and granted tool scope using existing administrative evidence.
       trigger: Review with each server or tunnel change and weekly while connected.
       failure: The complete observation differs from the approved auth_mode for this subject.
@@ -202,23 +278,26 @@ controls:
       status: pack
       technique: monitor-poke-3-1-auth-mode
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A tunnel exposes one reviewed loopback service only while someone is attending it.
     basis: A Poke tunnel forwards a local service during the session.
-    d3fend: []
+    d3fend:
+    - id: D3-NRAM
+      fit: 'Closest fit: it bounds network access to the local service. D3FEND has no session-bound tunnel technique.'
+    public_use: []
     monitoring:
       source: https://poke.com/docs/mcp-servers
-      configuration: The owner reviews the development owner's time-bounded approval, intended local service and session
-        closure record without addresses against the signed-off case scope.
+      configuration: The owner reviews the development owner's time-bounded approval, intended local service and session closure
+        record without addresses against the signed-off case scope.
       functional: Reconcile the authorized period and existing session-end evidence with the owner.
       trigger: Review with each server or tunnel change and weekly while connected.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the development owner's time-bounded
         approval, intended local service and session closure record without addresses.
-      unknown: Configuration cannot establish that a tunnel actually stopped or that all development tunnels were
-        inventoried.
+      unknown: Configuration cannot establish that a tunnel actually stopped or that all development tunnels were inventoried.
       status: gap
 guide_gaps:
-- The integration management workflow offers tool refresh when a server changes. Separate periodic reconciliation
-  of the resulting tool inventory is absent as a numbered control. https://poke.com/docs/mcp-servers
+- The integration management workflow offers tool refresh when a server changes. Separate periodic reconciliation of the resulting
+  tool inventory is absent as a numbered control. https://poke.com/docs/mcp-servers

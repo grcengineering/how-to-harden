@@ -9,9 +9,9 @@ product: "Common Controls"
 tier: "1"
 category: "DevOps"
 description: "AI code editor security hardening for code privacy, MCP security, agent sandboxing, API key management, and workspace trust"
-version: "0.7.2"
+version: "0.7.3"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 
@@ -765,6 +765,8 @@ Confirm which users and model requests use Cyber and reconcile them to the appro
 Use Enterprise **Model Access Control** to permit only reviewed models, with new models and providers disabled until approved. Assess the actual inference hosts and fallback routes separately from the model developer. This control governs the Cursor team baseline, not every product in the SpaceXSI family.
 
 #### Rationale
+
+**Why This Matters:**
 A model name is not a complete processor inventory. For example, Cursor's [GLM 5.2 page](https://cursor.com/docs/models/glm-5-2) labels its developer Z.ai but explicitly identifies Fireworks as the inference host. A catalog provider toggle is therefore **not a documented inference-host denylist**. Blocking a provider named in the model catalog does not establish that no other model or background feature uses a particular subprocessor. Privacy Mode and zero-retention commitments also do not remove that processor from the data flow.
 
 **Attack Prevented:** Unreviewed model selection, newly introduced models silently receiving proprietary code, and mistaken reliance on a model developer's identity instead of the actual inference processing chain.
@@ -2344,6 +2346,7 @@ Plan names and tiers follow [cursor.com/pricing](https://cursor.com/pricing) and
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.7.3 | ai-drafted | Add a Why This Matters heading to the 2.7 rationale for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.7.2 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3, 2.5, 2.6, 4.3, 6.2, 11.4. | Codex |
 | 2026-11-12 | 0.7.1 | ai-drafted | Reconcile Pluto extension-import research: verify cross-registry publisher/code provenance and remove popularity/branding-based trust heuristics; clarify inventory versus authenticity checks. | OpenAI |
 | 2026-11-11 | 0.7.0 | ai-drafted | Add 2.7 reviewed model/inference-host allowlists, preview API enforcement with explicit apply and read-back, stricter 2.2 audit, group/BYOK and feature limits, and offline safety regressions. Correct client-egress versus server-side hosting distinction. Tier 0+1 only; no live validation | Codex |

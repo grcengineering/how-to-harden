@@ -1,96 +1,125 @@
+ai_components: false
+sources: {}
 scope: Nintex Automation Cloud workflow publishing, external connections and component-workflow start authorization.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Nintex, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Production and development publishing differ. Global and Automation administrators retain production authority independently
   of group settings.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workflow designer or integration owner
+    label: Designer or caller
+    sub: Workflow or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: Publishing permissions and connection assignments
+    label: Publishing gates
+    sub: Approvers, connections
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Production workflow and external data
+    label: Production workflows
+    sub: Processes, external data
     kind: asset
     zone: Product
   boundary-2:
-    label: Component start authorization
+    label: Start tokens
+    sub: Component workflow token
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Component workflow
+    sub: Startable from outside
     kind: asset
     zone: Product
   entry-1:
     label: Workflow designer
+    sub: Publishes changes
     kind: entry
     zone: Control boundary
   entry-2:
-    label: External component caller
+    label: External caller
+    sub: Starts by URL
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, publishes]
+  reach-1: [boundary-1, asset-1, changes]
+  cross-2: [actor, entry-2, calls URL]
+  reach-2: [boundary-2, asset-2, starts]
+  apply-1: [entry-1, boundary-1, gated by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: A workflow or connection exceeds its approved production authority
     impact: An unintended publisher or connector user can alter a production process.
+    description: A designer outside the approver group publishes a production workflow, or reuses a shared connection, that
+      reads or changes data in a downstream service.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Production workflows run with connections into finance, HR and document systems.
+      weakness: Anyone can publish to production, and connections are reusable by everyone.
+      attack_path: Publish an unreviewed workflow that uses a shared high-privilege connection.
+      impact: Unapproved changes to business processes and downstream data.
+    incidents: []
   t2:
     title: An exposed start capability remains available
     impact: Distribution of token-bearing definitions can extend invocation capability beyond approved callers.
+    description: A component workflow URL with its token lands in a shared API definition, log or ticket, and anyone who finds
+      it can start the workflow.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Tokens carried in URLs end up in files, logs and tickets that many people can read.
+      weakness: The start token sits in a query parameter of a shareable URL.
+      attack_path: Find the URL in a shared definition or log and call it.
+      impact: Workflows started by callers nobody approved.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Production publishing needs the approver group, and direct publishers are kept to a short list.
     basis: Nintex separates approval groups from publishing authority. Administrators retain a separate privilege.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.nintex.com/en-us/nwc/content/Settings/Workflow%20settings.htm
-      configuration: From the complete selected production publisher and reviewer groups under Groups mode for one
-        tenant, represented as aliases, retain only publisher_groups, reviewer_groups. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From the complete selected production publisher and reviewer groups under Groups mode for one tenant,
+        represented as aliases, retain only publisher_groups, reviewer_groups. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review unreviewed publish rights, overlapping memberships and completed production approvals separately.
       trigger: Review monthly and after publishing or connection-role changes.
       failure: The complete observation differs from the approved publisher_groups, reviewer_groups for this subject.
@@ -99,42 +128,48 @@ controls:
       status: pack
       technique: monitor-nintex-ce-platform-1-1-publisher-groups-reviewer-groups
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only set roles create connections, and each connection is usable only by named groups.
     basis: Creation rights govern which roles may establish that connection type.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.nintex.com/en-us/nwc/Content/Settings/ConnectionSettings.htm
-      configuration: From the permitted creator roles for one connection type in tenant Connection settings, retain
-        only connection_creator_roles. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the permitted creator roles for one connection type in tenant Connection settings, retain only connection_creator_roles.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the owners, sharing permissions and actual provider grants on existing connections separately.
       trigger: Review monthly and after publishing or connection-role changes.
       failure: The complete observation differs from the approved connection_creator_roles for this subject.
-      unknown: A creation policy alone cannot establish who can reuse a saved connection. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A creation policy alone cannot establish who can reuse a saved connection. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-nintex-ce-platform-1-2-connection-creator-roles
   '1.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Tokens stay in a secret manager and out of shared definitions, and exposed ones are rotated.
     basis: The documented external start mechanism uses token-bearing information.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://help.nintex.com/en-us/nwc/content/designer/Startevents/ComponentWorkflow.htm
-      configuration: The owner reviews the component owner's redacted inventory of exported definitions, authorized
-        consumers and token renewal approvals, excluding URLs and tokens against the signed-off case scope.
+      configuration: The owner reviews the component owner's redacted inventory of exported definitions, authorized consumers
+        and token renewal approvals, excluding URLs and tokens against the signed-off case scope.
       functional: Reconcile retired integrations and distribution of earlier exported definitions independently.
       trigger: Review after definition sharing, token rotation or owner changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the component owner's redacted
-        inventory of exported definitions, authorized consumers and token renewal approvals, excluding URLs and tokens.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the component owner's redacted inventory
+        of exported definitions, authorized consumers and token renewal approvals, excluding URLs and tokens.
       unknown: A sanitized export alone cannot establish revocation of every previously shared copy.
       status: gap
 guide_gaps:
-- Nintex documents requiring version comments when publishing. No separate numbered control reviews that accountability
-  setting. https://help.nintex.com/en-us/nwc/content/Settings/Workflow%20settings.htm
+- Nintex documents requiring version comments when publishing. No separate numbered control reviews that accountability setting.
+  https://help.nintex.com/en-us/nwc/content/Settings/Workflow%20settings.htm

@@ -1,119 +1,168 @@
-scope: Tabnine organization and team administration. Default-team self-registration is scoped to private installations;
-  discovery and audit endpoints require a supported deployment and read scope.
+ai_components: true
+sources: {}
+scope: Tabnine organization and team administration. Default-team self-registration is scoped to private installations; discovery
+  and audit endpoints require a supported deployment and read scope.
 caveats:
-- Agent MCP settings, organization admission, team repository connections and the audit API cover different boundaries.
-  No repository content or user activity is collected by these packs.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Agent MCP settings, organization admission, team repository connections and the audit API cover different boundaries. No
+  repository content or user activity is collected by these packs.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Tabnine, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved member, connector or repository
+    label: Unapproved party
+    sub: Member, server or repo
     kind: actor
     zone: Caller
   boundary-1:
-    label: Team admission and repository connection scope
+    label: Team admission, repos
+    sub: Assignment, connections
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Indexed source and administrative evidence
+    label: Indexed source, audit
+    sub: Code context, audit log
     kind: asset
     zone: Product
   boundary-2:
-    label: Organization server governance
+    label: MCP server governance
+    sub: Block all or allowlist
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Agent tool authority
+    sub: Tools the agent can call
     kind: asset
     zone: Product
   entry-1:
-    label: Member or connected repository
+    label: Member or repository
+    sub: User, repo connection
     kind: entry
     zone: Control boundary
   entry-2:
     label: Registered MCP server
+    sub: Remote URL or local exe
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, joins or connects]
+  reach-1: [boundary-1, asset-1, indexes code]
+  cross-2: [actor, entry-2, registers server]
+  reach-2: [boundary-2, asset-2, exposes tools]
+  apply-1: [entry-1, boundary-1, checks team]
+  apply-2: [entry-2, boundary-2, checks allowlist]
 threats:
   t1:
     title: Access reaches source outside its approved team
     impact: A broader connection or team assignment can expose information from a repository.
+    description: A user self-registers into the default team, or a team connects repositories with a shared privileged credential.
+      The assistant then draws code context from repositories that team was never approved to see.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1213
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1213.003
+      tactic: Collection
+    atlas:
+    - id: AML.T0085.000
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Self-registration and shared source credentials put code in an index the team should not reach.
+    - letter: O
+      why: A working code-search result is taken as proof the team boundary is right.
+    pasta:
+      threat_analysis: An indexed code assistant answers questions about every repository its team is connected to.
+      weakness: Open default-team enrollment and repository connections wider than each team needs.
+      attack_path: Join the default team or use a broad connection, then ask the assistant about other teams' code.
+      impact: Source code and secrets in code exposed across team boundaries.
+    incidents: []
   t2:
     title: An unintended server becomes available to an agent
     impact: A broadly admitted integration can expose capabilities beyond the approved task.
+    description: A coding agent is allowed to reach an MCP server nobody reviewed, through Allow all, a broad wildcard or
+      a loose local match. The server can feed the agent untrusted instructions or receive code and data from it.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1195.001
+      tactic: Initial Access
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
+    - id: AML.T0110
+      tactic: Persistence
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Tool descriptions and responses from an unreviewed server can inject instructions.
+    - letter: O
+      why: Automatic approval lets the agent call tools without a person checking each call.
+    - letter: M
+      why: Transport-only rules and wildcards admit servers no one validated.
+    pasta:
+      threat_analysis: MCP servers run with the developer's access and sit between the agent and real systems.
+      weakness: MCP allowed by default, wildcard entries and auto-approval at the PAT layer.
+      attack_path: Get a malicious or compromised server onto the agent's list and use its tools.
+      impact: Code and credentials leaked, or harmful actions taken by the agent.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: New users join a team only by assignment, so nobody self-enrolls into default team context.
     basis: Disabling self-registration requires an assignment before a new user can join the default team.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.tabnine.com/main/administering-tabnine/managing-your-team/settings/general-settings
       configuration: From the private installation’s explicit default-team self-registration toggle, retain only self_registration.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile active default-team membership, IdP grants and outstanding invitations.
       trigger: Review upon identity, indexing or audit changes and weekly.
       failure: The complete observation differs from the approved self_registration for this subject.
-      unknown: Other editions and pre-existing members remain outside this observation. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Other editions and pre-existing members remain outside this observation. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-tabnine-1-1-self-registration
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only listed MCP servers, or none, are available to the agent; others are refused.
     basis: Restrictive mode limits the eligible MCP server set.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-EAL
+      fit: Applies to approved local MCP server executables and their arguments.
+    public_use: []
     monitoring:
       source: https://docs.tabnine.com/main/administering-tabnine/managing-your-team/settings/mcp-governance.md
-      configuration: From the organization MCP Governance mode normalized from the four documented choices, retain
-        only mcp_mode. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review remote wildcard matching and exact local command/argument definitions for the intended client
-        independently.
+      configuration: From the organization MCP Governance mode normalized from the four documented choices, retain only mcp_mode.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review remote wildcard matching and exact local command/argument definitions for the intended client independently.
       trigger: Review when MCP catalogs or agent deployment versions change and monthly.
       failure: The complete observation differs from the approved mcp_mode for this subject.
       unknown: Allow-list mode cannot establish the list itself is constrained or enforced on every client. An incomplete
@@ -121,44 +170,50 @@ controls:
       status: pack
       technique: monitor-tabnine-2-1-mcp-mode
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each team connects only the repositories it needs, with dedicated source credentials.
     basis: A scoped inventory detects connections outside the approved team baseline.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.tabnine.com/main/administering-tabnine/managing-your-team/tabnine-apis#team-repositories
-      configuration: From the complete team-repositories result from an authorized Admin with Team repositories Read,
-        mapping repository connection identities to case aliases without URLs or credential details, retain only repository_connections.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete team-repositories result from an authorized Admin with Team repositories Read, mapping
+        repository connection identities to case aliases without URLs or credential details, retain only repository_connections.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual indexing, credentials and permitted retrieval for an approved user separately.
       trigger: Review upon identity, indexing or audit changes and weekly.
       failure: The complete observation differs from the approved repository_connections for this subject.
-      unknown: Missing pagination or inability to bind the result to one team is unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Missing pagination or inability to bind the result to one team is unknown. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-tabnine-2-2-repository-connections
   '3.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: Audit records of identity, team and authentication events show unexpected membership changes.
     basis: Reconciliation with independently known changes helps detect missing audit evidence.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://docs.tabnine.com/main/administering-tabnine/managing-your-team/tabnine-apis#audit-logs
-      configuration: From the complete organization audit result from an authorized Audit logs Read source filtered
-        to an approved identity, team or authentication event class in a closed interval, retain only count. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete organization audit result from an authorized Audit logs Read source filtered to an
+        approved identity, team or authentication event class in a closed interval, retain only count. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Verify retained event metadata reached the protected sink and appropriate staff reviewed it.
       trigger: Review upon identity, indexing or audit changes and weekly.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Use only supported organization audit data. Unknown if the window or event class cannot be established.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Use only supported organization audit data. Unknown if the window or event class cannot be established. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-tabnine-3-1-audit-window-count
 guide_gaps:

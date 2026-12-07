@@ -6,9 +6,9 @@ slug: "sourcegraph-cody"
 tier: "3"
 category: "AI/ML Platform"
 description: "Sourcegraph announced Cody reaches end of life on January 31, 2027"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Existing Sourcegraph Enterprise Cody deployments on Sourcegraph Cloud and self-hosted
@@ -53,7 +53,11 @@ Inventory active Cody clients and API workflows, set retirement before the vendo
 
 #### Rationale
 
+**Why This Matters:**
 - Deployments and IDE integrations can outlive a subscription or migration unless owners explicitly retire them.
+- Turning Cody off removes a code-reading AI service that will soon receive no fixes from the vendor.
+
+**Attack Prevented:** Continued use of an unsupported AI service, code exposure through forgotten Cody clients
 
 #### Prerequisites
 
@@ -100,7 +104,11 @@ Limit Cody to approved short-term users who still have a transition need.
 
 #### Rationale
 
+**Why This Matters:**
 - Sourcegraph documents that all users have Cody access by default while enabled; instance-wide availability is not a per-role approval.
+- A dedicated transition role keeps Cody use to the people who still need it and makes removal one step.
+
+**Attack Prevented:** Unapproved Cody use by all instance users, access retained after the migration window
 
 #### Prerequisites
 
@@ -149,7 +157,11 @@ Use the shortest supported Cody IDE token lifetime workable for the transition c
 
 #### Rationale
 
+**Why This Matters:**
 - Short-lived IDE sessions limit future credential exposure while keeping retirement distinct from token expiry.
+- A token copied from a laptop or IDE stops working sooner when its lifetime is short.
+
+**Attack Prevented:** Replay of stolen IDE access tokens, long-lived credential persistence
 
 #### Prerequisites
 
@@ -210,6 +222,7 @@ The native fragment is a configuration-as-code example, not a tenant write scrip
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 2.1 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

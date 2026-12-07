@@ -1,346 +1,419 @@
-scope: AWS IAM Identity Center workforce access. Organization instance, identity source, application grants and account
-  permission sets.
+ai_components: false
+sources: {}
+scope: AWS IAM Identity Center workforce access. Organization instance, identity source, application grants and account permission
+  sets.
 caveats:
-- Native MFA applies to supported directory sources. Federation moves that requirement to the external IdP. Portal,
-  background and account role sessions have separate lifetimes.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Native MFA applies to supported directory sources. Federation moves that requirement to the external IdP. Portal, background
+  and account role sessions have separate lifetimes.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workforce principal or administrator outside approved account scope
+    label: Out-of-scope principal
+    sub: Workforce user or admin
     kind: actor
     zone: Caller
   boundary-1:
-    label: Identity-source and session policy
+    label: Sign-in and sessions
+    sub: Identity source, MFA
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: AWS access portal session
+    label: Access portal session
+    sub: Portal and role sessions
     kind: asset
     zone: Product
   boundary-2:
-    label: Instance and entitlement governance
+    label: Entitlement governance
+    sub: Permission sets, SCIM
     kind: boundary
     zone: Control boundary
   asset-2:
     label: AWS account role
+    sub: Role per permission set
     kind: asset
     zone: Product
   boundary-3:
-    label: Assurance and encryption oversight
+    label: Oversight and keys
+    sub: CloudTrail, KMS key
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Identity Center governance evidence
+    label: Governance evidence
+    sub: Logs, findings, keys
     kind: asset
     zone: Product
   entry-1:
     label: Workforce sign-in
+    sub: Built-in or external IdP
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Directory or application assignment
+    label: Assignment change
+    sub: Users, groups, apps
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Audit or key administration
+    label: Audit or key admin
+    sub: Trails, analyzer, KMS
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens portal]
+  cross-2: [actor, entry-2, requests access]
+  reach-2: [boundary-2, asset-2, assumes role]
+  cross-3: [actor, entry-3, changes config]
+  reach-3: [boundary-3, asset-3, keeps evidence]
+  apply-1: [entry-1, boundary-1, checks MFA]
+  apply-2: [entry-2, boundary-2, checks assignment]
+  apply-3: [entry-3, boundary-3, 'records, reviews']
 threats:
   t1:
     title: A principal keeps access beyond its approved sign-in context
     impact: A workforce session may persist beyond the intended assurance or time boundary.
+    description: A phished or reused password, or a portal or role session that lasts too long, lets someone other than the
+      approved user keep using the AWS access portal and the account roles it hands out.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One workforce sign-in opens roles in many AWS accounts, so it is a high-value phishing target.
+      weakness: Password-only sign-in on the built-in directory and long session durations.
+      attack_path: Phish a workforce login, then reuse the portal session to assume account roles.
+      impact: Access to every account and role assigned to that user.
+    incidents: []
   t2:
     title: An entitlement reaches an unintended account
     impact: A principal or customer managed application can receive broader account access than the owner approved.
+    description: A principal gets a permission set in an account it does not need, an admin set in the management account
+      is granted widely, a member account starts its own instance, or a customer managed application with account-access scope
+      reaches every account the user can.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1484.002
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Over-broad permission sets turn any single workforce compromise into wide cloud access.
+      weakness: Broad permission sets, stale assignments and ungoverned account instances or app scopes.
+      attack_path: Use or grant an assignment that reaches accounts and roles beyond the approved need.
+      impact: Privileged access across many accounts, including the management account.
+    incidents: []
   t3:
     title: Configuration changes outpace independent review
     impact: Owners may miss account policy drift or lose access to encrypted identity data.
+    description: Identity Center changes are not logged or reviewed, Access Analyzer findings sit unread, or the customer
+      managed key is disabled or its policy changed, so drift goes unnoticed or identity data becomes unavailable.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation, Denial of service]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1484
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Access changes that nobody reviews let an intruder keep or widen access quietly.
+      weakness: No owner for Identity Center CloudTrail events, analyzer findings or the KMS key policy.
+      attack_path: Change assignments or the key policy while logging or review is missing.
+      impact: Unnoticed privilege drift, or loss of access to encrypted identity data.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Users of a supported directory source need a second factor, so a stolen password alone does not open the portal.
     basis: The identity source determines which authority can challenge a workforce user.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/en_en/singlesignon/latest/userguide/mfa-configure.html
       configuration: Record the MFA prompt and registration policy for the actual source.
       functional: Independently reconcile sign-in assurance for exempt and enrolled populations.
       trigger: Review weekly and after a change affecting “Enforce Multi-Factor Authentication”.
       failure: The required sign-in route permits an unapproved single-factor session.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Shorter portal and role sessions limit how long a stolen session keeps working.
     basis: Permission-set duration bounds an account role session separately from the portal session.
-    d3fend: []
+    d3fend:
+    - id: D3-WSAM
+      fit: 'Closest fit: bounds how long a portal or role session stays valid. D3FEND has no session lifetime technique.'
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_DescribePermissionSet.html
-      configuration: DescribePermissionSet SessionDuration, normalized to whole minutes for one instance and permission
-        set. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: DescribePermissionSet SessionDuration, normalized to whole minutes for one instance and permission set.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Verify an existing account role session lifetime independently of the portal and background settings.
       trigger: Review weekly and after a change affecting “Configure Session Duration”.
       failure: FAIL when the scoped observation differs from the independent baseline for role minutes.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-aws-iam-identity-center-1-2-role-minutes
   '1.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Policies that check session attributes keep a role from reaching resources outside the user's team or environment.
     basis: Attribute mappings supply session attributes for account policies that reference them.
-    d3fend: []
+    d3fend:
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_DescribeInstanceAccessControlAttributeConfiguration.html
-      configuration: Complete AccessControlAttributes key aliases from a successful describe response with configuration
-        status ENABLED. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: Complete AccessControlAttributes key aliases from a successful describe response with configuration status
+        ENABLED. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Reconcile source values and the matching account policy condition separately.
       trigger: Review weekly and after a change affecting “Configure Attribute-Based Access Control”.
       failure: FAIL when the scoped observation differs from the independent baseline for attribute keys.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-aws-iam-identity-center-1-3-attribute-keys
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: The corporate IdP, with its MFA and device checks, becomes the single sign-in authority.
     basis: An external identity provider becomes the workforce authentication authority.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: moves authentication policy to one central IdP. D3FEND has no federation technique.'
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source-idp.html
       configuration: Inspect the selected identity source and its approved SAML metadata ownership.
       functional: Correlate an existing federation decision with the expected issuer and target.
       trigger: Review weekly and after a change affecting “Configure External Identity Provider”.
       failure: The active identity source or trusted issuer differs from the approved federation relationship.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: SCIM removes or disables users and groups when the IdP does, ending leftover assignments.
     basis: SCIM synchronizes identities across the IdP and instance boundaries.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: deprovisioning disables accounts the IdP has disabled.'
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/singlesignon/latest/userguide/how-to-with-scim.html
       configuration: Review the enabled provisioning connection, scope and credential expiry without the token.
-      functional: Reconcile previous offboarding decisions with downstream deactivation, excluding unrelated identity
-        sources.
+      functional: Reconcile previous offboarding decisions with downstream deactivation, excluding unrelated identity sources.
       trigger: Review weekly and after a change affecting “Configure Automatic Provisioning”.
       failure: A removal past its provisioning deadline still has an active downstream assignment.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: An SCP stops member accounts creating their own Identity Center instances outside central review.
     basis: An organization SCP can constrain member account instance creation.
-    d3fend: []
+    d3fend:
+    - id: D3-DTP
+      fit: 'Closest fit: blocks new identity trust outside the organization instance.'
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/singlesignon/latest/userguide/control-account-instance.html
       configuration: Review effective SCP attachment and exceptions for the governed organizational unit.
       functional: Reconcile actual account-instance inventory with separately approved exceptions.
       trigger: Review weekly and after a change affecting “Restrict Account Instances of IAM Identity Center”.
-      failure: A member account outside the exception register can create an account instance under its effective
-        SCP.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      failure: A member account outside the exception register can create an account instance under its effective SCP.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Least-privilege permission sets cap what each assigned role can do.
     basis: Provisioned permission sets determine the policies attached to account roles.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_ListManagedPoliciesInPermissionSet.html
-      configuration: Complete AWS-managed policy aliases from all pages of ListManagedPoliciesInPermissionSet for
-        one instance and permission set. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
+      configuration: Complete AWS-managed policy aliases from all pages of ListManagedPoliciesInPermissionSet for one instance
+        and permission set. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Review inline policies, customer managed policies, permissions boundary, provisioning and SCPs independently.
       trigger: Review weekly and after a change affecting “Configure Permission Sets”.
       failure: FAIL when the scoped observation differs from the independent baseline for managed policies.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-aws-iam-identity-center-3-1-managed-policies
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Assigning groups to only the accounts they need limits which accounts a principal can enter.
     basis: The assignment binds a principal and permission set to an account.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_ListAccountAssignments.html
-      configuration: Complete PrincipalId aliases of one PrincipalType across all ListAccountAssignments pages for
-        the approved instance, account and permission set. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: Complete PrincipalId aliases of one PrincipalType across all ListAccountAssignments pages for the approved
+        instance, account and permission set. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Reconcile the provisioned account role and actual group membership independently.
       trigger: Review weekly and after a change affecting “Configure Account Assignments”.
       failure: FAIL when the scoped observation differs from the independent baseline for principals.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-aws-iam-identity-center-3-2-principals
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Separate admin permission sets go to few people with shorter sessions, limiting standing privilege.
     basis: A privileged permission set granted in the management account crosses a distinct administrative boundary.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/singlesignon/latest/userguide/temporary-elevated-access.html
       configuration: Review approved management-account assignments, grant owners and expiry evidence.
       functional: Confirm an existing expired approval no longer has a corresponding effective grant.
       trigger: Review weekly and after a change affecting “Protect Privileged Access”.
       failure: An expired elevated-access approval still has a management-account assignment.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '3.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only approved customer managed applications get account-access scope, limiting app-driven reach across accounts.
     basis: Account-access application scope can encompass the accounts available to the user.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: governs which applications may request account access. D3FEND has no OAuth scope technique.'
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_ListApplicationAccessScopes.html
-      configuration: Presence of sso:account:access in the complete Scopes list for the approved customer managed
-        application. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Independently review authorized targets, application assignments and the accounts reachable by each
-        user.
-      trigger: Review weekly and after a change affecting “Govern the sso:account:access Scope on Customer Managed
-        Applications”.
+      configuration: Presence of sso:account:access in the complete Scopes list for the approved customer managed application.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Independently review authorized targets, application assignments and the accounts reachable by each user.
+      trigger: Review weekly and after a change affecting “Govern the sso:account:access Scope on Customer Managed Applications”.
       failure: FAIL when the scoped observation differs from the independent baseline for account scope.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-aws-iam-identity-center-3-4-account-scope
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: CloudTrail records Identity Center changes so reviewers can see assignment and policy drift.
     basis: CloudTrail records supported Identity Center calls for review.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/singlesignon/latest/userguide/logging-using-cloudtrail.html
       configuration: Review trail coverage for the instance Region and management events.
       functional: Correlate an existing administrative change with a retained destination record.
       trigger: Review weekly and after a change affecting “Configure CloudTrail Logging”.
       failure: A known covered Identity Center management change is absent from a complete retained CloudTrail window.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Analyzer findings flag permission set policies that grant more than intended.
     basis: Access Analyzer validation findings describe policy issues at the reviewed policy version.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-checks-validating-policies.html
       configuration: Review finding types and dispositions against the exact policy document revision.
       functional: Confirm the adjudicated version was provisioned and findings were resolved or accepted.
       trigger: Review weekly and after a change affecting “Configure Access Analyzer”.
       failure: A blocking review finding remains unresolved in the approved policy revision.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A customer managed key adds your own authorization and audit over identity data, but disabling it cuts access.
     basis: A customer managed key creates a separate authorization and availability dependency.
-    d3fend: []
+    d3fend:
+    - id: D3-FE
+      fit: 'Closest fit: encryption at rest under a key you control. D3FEND has no managed-service key technique.'
+    public_use: []
     monitoring:
       source: https://docs.aws.amazon.com/singlesignon/latest/APIReference/API_EncryptionConfigurationDetails.html
-      configuration: KeyType in a successful instance description with stable EncryptionStatus; omit key identifiers
-        and status reason. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: KeyType in a successful instance description with stable EncryptionStatus; omit key identifiers and status
+        reason. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Review key availability and the applicable key policy separately from instance configuration.
       trigger: Review weekly and after a change affecting “Use a Customer Managed KMS Key for Identity Center Data”.
       failure: FAIL when the scoped observation differs from the independent baseline for key type.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-aws-iam-identity-center-4-3-key-type
 guide_gaps:

@@ -1,159 +1,193 @@
+ai_components: false
+sources: {}
 scope: Bright organization, roles, project access and administrative audit.
 caveats:
-- Organization, personal and project API keys have different scope boundaries. An administrative inventory says nothing
-  about application testing or assessment outcomes.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Organization, personal and project API keys have different scope boundaries. An administrative inventory says nothing about
+  application testing or assessment outcomes.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside approved Bright project scope
+    label: Out-of-scope identity
+    sub: User or API key
     kind: actor
     zone: Caller
   boundary-1:
-    label: Authentication and assigned scopes
+    label: Auth and scopes
+    sub: 2FA, SSO, key scopes
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Project authorization
+    label: Project access
+    sub: Scans, targets, findings
     kind: asset
     zone: Product
   boundary-2:
-    label: Project and actor-class reconciliation
+    label: Inventory and audit
+    sub: Projects, actor classes
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Governance evidence
+    sub: Project list, audit log
     kind: asset
     zone: Product
   entry-1:
     label: Organization identity
+    sub: Login or API key
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Project inventory or administrative action
+    label: Project or admin edit
+    sub: New project or change
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, authorizes]
+  cross-2: [actor, entry-2, makes change]
+  reach-2: [boundary-2, asset-2, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: An account gains unintended project access
     impact: Projects or settings become visible outside the intended team.
+    description: A weakly authenticated admin or an over-scoped role or API key opens projects, scan targets and findings
+      outside the intended team.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Application security findings list unfixed vulnerabilities, a ready-made target list for attackers.
+      weakness: Optional 2FA and roles or keys with more scopes than the task needs.
+      attack_path: Sign in with a weak credential or use a broad key to read or change other projects.
+      impact: Unpatched vulnerabilities disclosed and scans altered.
+    incidents: []
   t2:
     title: Unreviewed changes disappear into an incomplete inventory
     impact: Owners may overlook unexpected projects or administrative activity.
+    description: An unexpected project, key or admin change is missed because the inventory key sees only some projects or
+      the review reads one person's audit view.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Repudiation]
+    attack:
+    - id: T1098.001
+      tactic: Persistence
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Changes that fall outside what reviewers can see are where persistence hides.
+      weakness: Inventory scoped to one principal and audit review limited to a personal view.
+      attack_path: Add a key or change settings that the partial inventory and audit view do not show.
+      impact: Unapproved access or scan gaps that persist unnoticed.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Required 2FA, or federated sign-in, stops a password alone from opening the organization.
     basis: The organization can require 2FA after administrative users have enrolled.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.brightsec.com/docs/manage-your-organization
-      configuration: Record the organization-wide requirement separately from enrollment and SAML settings. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Record the organization-wide requirement separately from enrollment and SAML settings. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare aggregate sign-in outcomes and permitted exception routes independently.
       trigger: After identity changes and monthly.
       failure: The organization policy differs from its required state.
-      unknown: Unverified organization scope or missing sign-in evidence leaves effective coverage unresolved. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Unverified organization scope or missing sign-in evidence leaves effective coverage unresolved. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-bright-security-1-1-organization-2fa
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Minimum scopes and project-specific keys keep each identity to its own projects and actions.
     basis: Scopes determine allowed operations; available scopes depend on key type or role.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.brightsec.com/docs/manage-access-scopes
-      configuration: Compare the scope names for one approved key class or custom role, excluding key material. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Compare the scope names for one approved key class or custom role, excluding key material. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile separate group memberships, ownership and any other active grants.
       trigger: On grant changes and monthly.
       failure: The scope set differs from approved permissions.
-      unknown: An unknown principal class or incomplete scope list prevents reconciliation. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: An unknown principal class or incomplete scope list prevents reconciliation. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-bright-security-1-2-key-scopes
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Comparing what the audit key sees with the intended scope exposes hidden or unexpected projects.
     basis: The project inventory returns projects visible to the selected principal.
-    d3fend: []
+    d3fend:
+    - id: D3-AI
+      fit: 'Closest fit: it reconciles the list of projects against the intended scope.'
+    public_use: []
     monitoring:
       source: https://docs.brightsec.com/docs/integrating-with-the-bright-api
-      configuration: Compare a complete paginated inventory with approved project aliases for that identity. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Determine whether omitted projects are unauthorized, missing or outside reader visibility using
-        an independent owner register.
+      configuration: Compare a complete paginated inventory with approved project aliases for that identity. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Determine whether omitted projects are unauthorized, missing or outside reader visibility using an independent
+        owner register.
       trigger: After project or team changes and weekly.
       failure: Visible projects differ from the approved portfolio.
-      unknown: Partial pagination or an unknown caller boundary gives no complete inventory. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Partial pagination or an unknown caller boundary gives no complete inventory. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-bright-security-2-1-visible-projects
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Org audit events name the user or API key behind each change, so unapproved actions can be matched and flagged.
     basis: The audit log distinguishes users and organization or project API-key actors.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: it compares each recorded actor''s actions with approved activity.'
+    public_use: []
     monitoring:
       source: https://docs.brightsec.com/docs/managing-audit-log
-      configuration: Select an action and actor class within the organization and retain a count for a known interval.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Select an action and actor class within the organization and retain a count for a known interval. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile with a separate approved change count; omit user, IP and object values.
       trigger: Daily and after privileged changes.
       failure: Complete count differs from independent expectations.
-      unknown: Missing actor filters, retention or completeness leaves the interval unresolved. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Missing actor filters, retention or completeness leaves the interval unresolved. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-bright-security-2-2-audit-window-count
 guide_gaps:
-- Bright documents organization restrictions on authorized hosts. The guide has no numbered control for administration
-  of that boundary. https://docs.brightsec.com/docs/manage-your-organization
+- Bright documents organization restrictions on authorized hosts. The guide has no numbered control for administration of
+  that boundary. https://docs.brightsec.com/docs/manage-your-organization

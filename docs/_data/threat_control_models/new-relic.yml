@@ -1,167 +1,224 @@
+ai_components: false
+sources:
+  newrelic-nr23-01:
+    title: Security Bulletin NR23-01 — Security Advisory
+    date: Nov 2023
+    by: New Relic
+    url: https://docs.newrelic.com/docs/security/new-relic-security/security-bulletins/security-bulletin-nr23-01-security-advisory/
 scope: Authentication domains, account grants, keys, data protection and audit evidence.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against New Relic, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - A domain setting applies to its assigned users. Retention varies by namespace and account.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity, integration or reviewer outside its approved scope
+    label: Outside identity
+    sub: User, key or reviewer
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation and group grants
+    label: Domain and grants
+    sub: SSO, groups, roles
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Account administration
+    label: Account admin
+    sub: Accounts and users
     kind: asset
     zone: Product
   boundary-2:
-    label: Key type and lifecycle
+    label: Key lifecycle
+    sub: User and license keys
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Account integration
+    sub: API and ingest access
     kind: asset
     zone: Product
   boundary-3:
-    label: Obfuscation and retention settings
+    label: Data protection
+    sub: Obfuscation, retention
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Retained data classes
+    label: Retained telemetry
+    sub: Logs, traces, attributes
     kind: asset
     zone: Product
   boundary-4:
-    label: Account audit coverage
+    label: Audit coverage
+    sub: NrAuditEvent
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Review evidence
+    sub: Account change records
     kind: asset
     zone: Product
   entry-1:
-    label: Authentication domain
+    label: Auth domain
+    sub: SSO or password login
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Integration credential
+    label: Integration key
+    sub: User or license key
     kind: entry
     zone: Control boundary
   entry-3:
     label: Telemetry policy
+    sub: Rules for sent data
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Administrative change
+    label: Admin change
+    sub: User, role or key edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, manages]
+  cross-2: [actor, entry-2, presents key]
+  reach-2: [boundary-2, asset-2, 'queries, ingests']
+  cross-3: [actor, entry-3, sends data]
+  reach-3: [boundary-3, asset-3, stores]
+  cross-4: [actor, entry-4, changes access]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, scoped by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, filtered by]
+  apply-4: [entry-4, boundary-4, logged by]
 threats:
   t1:
     title: Unapproved access persists
     impact: An identity can retain account privileges after its authorization ends.
+    description: A user keeps a login or group role after leaving, or someone signs in with a stolen password where SSO and
+      MFA are not enforced, and reaches account data and settings.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: New Relic reported customer accounts accessed with stolen credentials in Nov 2023.
+      weakness: Password sign-in without MFA, and no SCIM to remove leavers.
+      attack_path: Sign in with a stolen or retained login and use its roles.
+      impact: Telemetry, dashboards and account settings exposed or changed.
+    incidents:
+    - source: newrelic-nr23-01
+      summary: New Relic saw a small number of customer accounts accessed with logins stolen in wider social engineering and
+        credential compromise campaigns, and reset their passwords and user API keys.
   t2:
     title: Obsolete integration authority remains
     impact: A retired integration retains a credential with account access or ingest authority.
+    description: A user API key or license key from a retired integration still works, and whoever holds it queries account
+      data or sends false telemetry.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Tampering]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Keys are copied into agents, scripts and repos, where they leak.
+      weakness: Keys with no owner, no review and no rotation.
+      attack_path: Find a key in a repo or config file and call the API.
+      impact: Account data read, or telemetry polluted.
+    incidents: []
   t3:
     title: Data protection differs from approved policy
     impact: Sensitive attributes or older data can remain available beyond the intended boundary.
+    description: Sensitive attributes such as tokens or personal data reach New Relic unmasked, or old data stays longer than
+      policy allows, so anyone with query access can read it.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1552
+      tactic: Credential Access
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Logs and traces often carry secrets and personal data by accident.
+      weakness: No obfuscation rules and retention longer than needed.
+      attack_path: Query stored logs for tokens or personal data.
+      impact: Secrets and personal data disclosed to anyone with query access.
+    incidents: []
   t4:
     title: Account changes go unaccounted for
     impact: Incomplete audit evidence obscures changes to account access.
+    description: Changes to users, roles or keys are not reviewed in NrAuditEvent, so an attacker's added access goes unnoticed.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    - id: T1098.001
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Creating a new key or user is a quiet way to keep access after the first login is reset.
+      weakness: Audit events collected but never queried or alerted on.
+      attack_path: Add a user or key with stolen access and keep using it.
+      impact: Persistent access that nobody traces.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SSO with MFA at the IdP replaces password sign-in for the domain's users.
     basis: SSO is configured per domain; for federated users the IdP determines upstream authentication.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/authentication-domains-saml-sso-scim-more/
       configuration: Identity owner retains a domain’s SAML selection and applicable IdP factor rules and exceptions.
-      functional: Compare independent aggregate sign-in outcomes across intended cohorts, including users assigned
-        to other domains.
+      functional: Compare independent aggregate sign-in outcomes across intended cohorts, including users assigned to other
+        domains.
       trigger: Monthly and after domain or IdP changes.
       failure: A required cohort uses a weaker sign-in policy or lacks its required factor.
       unknown: Domain assignment or IdP enforcement evidence unavailable.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Groups grant roles only on the accounts each team needs.
     basis: A group receives a role in a particular scope. Membership alone cannot identify accessible accounts.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/user-management-ui-and-tasks/
       configuration: Access owner retains a complete group, role and account grant inventory with scoped aliases.
@@ -171,129 +228,146 @@ controls:
       unknown: Missing group memberships or role definitions prevent effective access review.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Shorter browser sessions and controlled upgrade requests limit how long and how far a login reaches.
     basis: Domain owners configure browser session settings and how user-type upgrade requests are handled.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+      fit: 'Closest fit: idle and maximum session limits end browser sessions.'
+    public_use: []
     monitoring:
       source: https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/authentication-domains-saml-sso-scim-more/
-      configuration: Record the domain’s upgrade option plus idle and session limits. Project only the selected upgrade
-        workflow. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Record the domain’s upgrade option plus idle and session limits. Project only the selected upgrade workflow.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Check previously retained aggregate upgrade decisions and session expiry evidence separately.
       trigger: Monthly and after domain policy edits.
       failure: Automatic approval replaces required review or a session exceeds the approved limit.
-      unknown: A missing session policy, exception or upgrade regime prevents a domain-wide verdict. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A missing session policy, exception or upgrade regime prevents a domain-wide verdict. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-new-relic-1-3-upgrade-review
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM removes users and group memberships when the IdP deprovisions them.
     basis: SCIM handles provisioning when enabled for the domain. SAML alone does not reconcile group lifecycle.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: provisioning removes access when the IdP entitlement ends.'
+    public_use: []
     monitoring:
       source: https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/authentication-domains-saml-sso-scim-more/
-      configuration: Directory owner retains the domain’s provisioning configuration and independently reconciles
-        group assignments.
-      functional: Compare aggregate deprovisioning completions with approved departures after the synchronization
-        deadline.
+      configuration: Directory owner retains the domain’s provisioning configuration and independently reconciles group assignments.
+      functional: Compare aggregate deprovisioning completions with approved departures after the synchronization deadline.
       trigger: Daily and after directory changes.
       failure: A known departure remains in an authorized group after the approved deadline.
       unknown: An unfinished cycle or missing independent departure baseline is inconclusive.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: User keys are tied to named users, reviewed and deleted when no longer needed.
     basis: User keys inherit user authority; ingest license keys serve a different purpose.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/
-      configuration: Integration owner identifies key type, owning account and approved service purpose from retained
-        key inventory without retaining any secret.
+      configuration: Integration owner identifies key type, owning account and approved service purpose from retained key
+        inventory without retaining any secret.
       functional: Compare current key inventory and owner access against offboarding decisions.
       trigger: Monthly and on integration retirement.
       failure: A retired integration has an active user key or a key owner retains excessive access.
       unknown: Incomplete inventory or unresolved ownership prevents reconciliation.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: License keys authorize ingest for the associated account. Rotation also depends on consumers adopting the
-      replacement.
-    d3fend: []
+    coverage_notes:
+      t2: Rotated license keys stop working once consumers move to the new key.
+    basis: License keys authorize ingest for the associated account. Rotation also depends on consumers adopting the replacement.
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/
-      configuration: Ingest owner retains replacement and retirement approvals, type and account association without
-        key values.
-      functional: Review independently recorded aggregate continuity and old-key retirement evidence for each intended
-        producer.
+      configuration: Ingest owner retains replacement and retirement approvals, type and account association without key values.
+      functional: Review independently recorded aggregate continuity and old-key retirement evidence for each intended producer.
       trigger: At rotation and after producer migration.
       failure: Retired ingest authority remains available beyond the approved overlap.
       unknown: Aggregate ingest alone cannot distinguish old from replacement keys.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Obfuscation rules mask selected attributes before they are stored.
     basis: Obfuscation actions specify an expression, selected attributes and a method.
-    d3fend: []
+    d3fend:
+    - id: D3-CM
+      fit: 'Closest fit: obfuscation rewrites matched attributes before storage.'
+    public_use: []
     monitoring:
       source: https://docs.newrelic.com/docs/logs/ui-data/obfuscation-ui/
-      configuration: Data owner retains one rule action’s source, scope and expression reference and projects only
-        its method. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: Data owner retains one rule action’s source, scope and expression reference and projects only its method.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile independent redaction assurance for the intended attribute classes. No original or transformed
         values enter the case.
       trigger: After rule/schema changes and monthly.
       failure: A rule uses the wrong method or excludes an approved attribute class.
-      unknown: An unknown expression, filter or class prevents an effectiveness conclusion. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: An unknown expression, filter or class prevents an effectiveness conclusion. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-new-relic-3-1-obfuscation-method
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Retention settings delete data once it passes the approved period.
     basis: New Relic exposes retentionInDays for data retention settings. Child accounts may inherit the parent setting.
     d3fend: []
+    d3fend_note: D3FEND has no technique for limiting how long application data is kept.
+    public_use: []
     monitoring:
       source: https://docs.newrelic.com/docs/data-apis/manage-data/manage-data-retention/
       configuration: Data owner projects retentionInDays for one identified account and namespace from existing NerdGraph
-        evidence, retaining parent/inheritance context separately. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review previously retained aggregate age-boundary evidence for that namespace after the applicable
-        expiry interval.
+        evidence, retaining parent/inheritance context separately. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review previously retained aggregate age-boundary evidence for that namespace after the applicable expiry
+        interval.
       trigger: Monthly and after retention or inheritance changes.
       failure: The observed period differs from approval or old data persists beyond the documented window.
-      unknown: Missing namespace, inherited value or elapsed lifecycle window prevents an outcome verdict. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Missing namespace, inherited value or elapsed lifecycle window prevents an outcome verdict. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-new-relic-3-2-namespace-retention
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: NrAuditEvent queries show who changed users, roles and keys.
     basis: NrAuditEvent records supported account activities and supports aggregation.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: account changes are reviewed from NrAuditEvent.'
+    public_use: []
     monitoring:
       source: https://docs.newrelic.com/docs/accounts/accounts/account-maintenance/query-account-audit-logs-nrauditevent/
-      configuration: Audit owner records authorized account scope, supported action class, closed window and visibility.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Reconcile a complete aggregate count for that class and elapsed window against independently recorded
-        expected changes. Count agreement cannot identify individual changes.
+      configuration: Audit owner records authorized account scope, supported action class, closed window and visibility. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile a complete aggregate count for that class and elapsed window against independently recorded expected
+        changes. Count agreement cannot identify individual changes.
       trigger: Weekly and after account administration changes.
       failure: A complete settled window has a different count than the approved change record.
       unknown: No independent nonzero baseline, missing access or incomplete audit coverage is inconclusive. An incomplete

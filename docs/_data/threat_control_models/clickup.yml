@@ -1,95 +1,206 @@
-scope: "Local ClickUp sign-in, shared attachments, app authorization and Workspace audit history."
+ai_components: false
+sources: {}
+scope: Local ClickUp sign-in, shared attachments, app authorization and Workspace audit history.
 caveats:
-  - "The OAuth workspace list describes the reviewed authorization. Business Plus and Enterprise have additional workspace security settings. The Enterprise audit endpoint documents filters but leaves the successful response schema unspecified. Review existing audit evidence manually."
-  - "The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration and independent outcome. A pack verdict covers only its named capture."
-zones: ["Caller","Workspace","Content"]
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against ClickUp, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- The OAuth workspace list describes the reviewed authorization. Business Plus and Enterprise have additional workspace security
+  settings. The Enterprise audit endpoint documents filters but leaves the successful response schema unspecified. Review
+  existing audit evidence manually.
+- The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration
+  and independent outcome. A pack verdict covers only its named capture.
+zones: [Caller, Workspace, Content]
+zone_styles:
+  Caller: external
+  Workspace: tenant
+  Content: tenant
 nodes:
-  actor: {label: "Outside approval", kind: actor, zone: "Caller"}
-  login: {label: "Local sign-in", kind: entry, zone: "Workspace"}
-  member: {label: "Workspace member", kind: identity, zone: "Workspace"}
-  link: {label: "Public sharing", kind: boundary, zone: "Workspace"}
-  app: {label: "Authorized app", kind: service, zone: "Workspace"}
-  task: {label: "Task content", kind: asset, zone: "Content"}
+  actor:
+    label: Outside approval
+    sub: Attacker or outsider
+    kind: actor
+    zone: Caller
+  login:
+    label: Local sign-in
+    sub: Email and password
+    kind: entry
+    zone: Workspace
+  member:
+    label: Workspace member
+    sub: Member identity, audit
+    kind: identity
+    zone: Workspace
+  link:
+    label: Public sharing
+    sub: Public links, files
+    kind: boundary
+    zone: Workspace
+  app:
+    label: Authorized app
+    sub: OAuth app, API token
+    kind: service
+    zone: Workspace
+  task:
+    label: Task content
+    sub: Tasks, docs, files
+    kind: asset
+    zone: Content
 edges:
-  actor-login: ["actor","login"]
-  login-member: ["login","member"]
-  member-task: ["member","task"]
-  actor-link: ["actor","link"]
-  link-task: ["link","task"]
-  actor-app: ["actor","app"]
-  app-task: ["app","task"]
+  actor-login: [actor, login, signs in]
+  login-member: [login, member, authenticates]
+  member-task: [member, task, opens tasks]
+  actor-link: [actor, link, opens link]
+  link-task: [link, task, exposes]
+  actor-app: [actor, app, uses token]
+  app-task: [app, task, reads via API]
 threats:
   t1:
-    title: "Local session outside factor policy"
-    impact: "A member identity can reach task data without the required second factor."
+    title: Local session outside factor policy
+    impact: A member identity can reach task data without the required second factor.
+    description: A stolen or reused password opens a local ClickUp session for a member with no second factor, and the attacker
+      reads or edits their tasks.
     target: task
-    path: ["actor-login","login-member","member-task"]
-    mappings: ["T1078.004"]
+    marker: login
+    path: [actor-login, login-member, member-task]
+    stride: [Spoofing]
+    attack:
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: ClickUp holds plans, docs and attachments across a team's work.
+      weakness: Local email and password logins without a required second factor.
+      attack_path: Reuse or phish a member's password and sign in directly.
+      impact: Read and change access to everything that member sees.
+    incidents: []
   t2:
-    title: "Unapproved public audience"
-    impact: "A public task or attachment can remain accessible beyond its approved audience."
+    title: Unapproved public audience
+    impact: A public task or attachment can remain accessible beyond its approved audience.
+    description: A task or attachment shared by public link stays reachable to anyone holding or finding the URL, long after
+      the need has passed.
     target: task
-    path: ["actor-link","link-task"]
-    mappings: ["T1213"]
+    marker: link
+    path: [actor-link, link-task]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Public links get forwarded, indexed and found by people outside the team.
+      weakness: Members can create public links, and attachments open without sign-in.
+      attack_path: Find or receive a public link and open the task or file without an account.
+      impact: Leak of plans, files or customer data kept in tasks.
+    incidents: []
   t3:
-    title: "Application sees unintended Workspaces"
-    impact: "A delegated application can reach tasks in a Workspace outside its approved assignment."
+    title: Application sees unintended Workspaces
+    impact: A delegated application can reach tasks in a Workspace outside its approved assignment.
+    description: An OAuth app or API token authorized by one member can reach tasks in more Workspaces than the one it was
+      approved for.
     target: task
-    path: ["actor-app","app-task"]
-    mappings: ["T1550.001"]
+    marker: app
+    path: [actor-app, app-task]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration tokens work without the member's password or second factor.
+      weakness: An authorization that spans more Workspaces than approved.
+      attack_path: Use a leaked app token to read tasks across every Workspace it covers.
+      impact: Task data from unrelated Workspaces exposed.
+    incidents: []
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
-    basis: "A Workspace requirement can constrain local member authentication on entitled plans."
-    d3fend: ["D3-MFA"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Requiring 2FA for local logins means a stolen password alone can't open a session.
+    basis: A Workspace requirement can constrain local member authentication on entitled plans.
+    d3fend:
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.clickup.com/hc/en-us/articles/6327741965591-Activate-and-manage-two-factor-authentication
-      configuration: "Review Workspace 2FA enforcement and which users sign in locally versus through an external IdP."
-      functional: "Match a prior local sign-in or enrollment to the factor requirement effective for that identity."
-      trigger: "On member, login-route or enforcement changes."
-      failure: "A local member covered by the requirement retains an unapproved single-factor route."
-      unknown: "SSO outcomes and a personal enrollment setting do not demonstrate Workspace enforcement."
+      configuration: Review Workspace 2FA enforcement and which users sign in locally versus through an external IdP.
+      functional: Match a prior local sign-in or enrollment to the factor requirement effective for that identity.
+      trigger: On member, login-route or enforcement changes.
+      failure: A local member covered by the requirement retains an unapproved single-factor route.
+      unknown: SSO outcomes and a personal enrollment setting do not demonstrate Workspace enforcement.
       status: gap
   '2.1':
     at: [link]
-    coverage: {t2: limits}
-    basis: "Disabling creation of new public links and requiring authenticated access to attachments govern separate disclosure paths."
-    d3fend: ["D3-APA"]
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: New public links are blocked and attachments need sign-in. Existing links still need review.
+    basis: Disabling creation of new public links and requiring authenticated access to attachments govern separate disclosure
+      paths.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.clickup.com/hc/en-us/articles/6309213140375-Configure-advanced-Workspace-security-permissions
-      configuration: "Record new-link and private attachment settings alongside the inventory of existing shares."
-      functional: "Match a dated share or attachment-access decision with its audience and the policy then in force."
-      trigger: "On sharing or attachment-setting changes and at release expiry."
-      failure: "A protected attachment or existing link remains public without current approval."
-      unknown: "Blocking new links cannot establish withdrawal of existing links or copies."
+      configuration: Record new-link and private attachment settings alongside the inventory of existing shares.
+      functional: Match a dated share or attachment-access decision with its audience and the policy then in force.
+      trigger: On sharing or attachment-setting changes and at release expiry.
+      failure: A protected attachment or existing link remains public without current approval.
+      unknown: Blocking new links cannot establish withdrawal of existing links or copies.
       status: gap
   '3.1':
     at: [app]
-    coverage: {t3: detects}
-    basis: "The authorized Workspaces response identifies which Workspaces the selected authorization can see."
-    d3fend: []
+    coverage:
+      t3: detects
+    coverage_notes:
+      t3: Listing the authorized Workspaces shows when an app reaches beyond its approval.
+    basis: The authorized Workspaces response identifies which Workspaces the selected authorization can see.
+    d3fend:
+    - id: D3-AM
+    public_use: []
     monitoring:
       source: https://developer.clickup.com/reference/getauthorizedteams
-      configuration: "Compare the complete authorized Workspace ID set with the app owner's independently approved IDs for this authorization."
-      functional: "Review an existing integration task outcome in its intended Workspace. The ID set does not establish item permissions."
-      trigger: "On OAuth grant, app ownership or Workspace membership changes."
-      failure: "The captured Workspace set differs from the approved nonempty set."
-      unknown: "Personal-token captures cannot attest an OAuth app's grant. Empty, incomplete or unbound responses are inconclusive."
+      configuration: Compare the complete authorized Workspace ID set with the app owner's independently approved IDs for
+        this authorization.
+      functional: Review an existing integration task outcome in its intended Workspace. The ID set does not establish item
+        permissions.
+      trigger: On OAuth grant, app ownership or Workspace membership changes.
+      failure: The captured Workspace set differs from the approved nonempty set.
+      unknown: Personal-token captures cannot attest an OAuth app's grant. Empty, incomplete or unbound responses are inconclusive.
       status: pack
       technique: monitor-clickup-3-1-authorized-workspaces
   '3.2':
     at: [member]
-    coverage: {t1: detects}
-    basis: "Workspace audit logs support investigation of recorded security events available on the Enterprise plan."
-    d3fend: []
+    coverage:
+      t1: detects
+    coverage_notes:
+      t1: Workspace audit events surface logins and security changes for investigation.
+    basis: Workspace audit logs support investigation of recorded security events available on the Enterprise plan.
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: reviewing a member''s recorded security events looks for unusual behavior.'
+    public_use: []
     monitoring:
       source: https://help.clickup.com/hc/en-us/articles/21929900448535-Workspace-audit-logs
-      configuration: "Record Workspace, accessible event categories, reviewer permissions and retained interval."
-      functional: "Match a known member security change to its dated Workspace audit event and review disposition."
-      trigger: "On security policy or audit retention changes and each log review."
-      failure: "A known supported event is missing after a complete review of the retained interval."
-      unknown: "No qualifying activity, inaccessible categories or expired records prevent an absence finding."
+      configuration: Record Workspace, accessible event categories, reviewer permissions and retained interval.
+      functional: Match a known member security change to its dated Workspace audit event and review disposition.
+      trigger: On security policy or audit retention changes and each log review.
+      failure: A known supported event is missing after a complete review of the retained interval.
+      unknown: No qualifying activity, inaccessible categories or expired records prevent an absence finding.
       status: gap
 guide_gaps:
-  - "Blocking new public links leaves existing shares to reconcile separately. The guide has no separately numbered link-expiry review."
+- Blocking new public links leaves existing shares to reconcile separately. The guide has no separately numbered link-expiry
+  review.

@@ -6,9 +6,9 @@ slug: "cribl-cloud"
 tier: "2"
 category: "Security"
 description: "Harden organization credentials, federated access and identity-event evidence in Cribl.Cloud."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Assign each workload a dedicated credential with the smallest organization and w
 **Why This Matters:**
 
 - Organization Admin or Owner credentials can inherit administration across workspaces, enlarging the impact of a credential leak.
+
+**Attack Prevented:** Abuse of a leaked organization API credential, cross-workspace privilege escalation
 
 #### Prerequisites
 
@@ -93,6 +95,8 @@ Use corporate SAML or OIDC sign-in with IdP-enforced MFA. Limit broad organizati
 **Why This Matters:**
 
 - Incorrect group mapping can grant organization-wide administration to anyone in an oversized IdP group.
+
+**Attack Prevented:** Privilege escalation through oversized IdP group mappings, unapproved administrative access
 
 #### Prerequisites
 
@@ -139,6 +143,8 @@ Forward Cloud Identity events to a secured evidence destination or download the 
 **Why This Matters:**
 
 - Identity events provide evidence of successful and failed login, permission changes and user lifecycle operations.
+
+**Attack Prevented:** Undetected permission grants, unnoticed account creation, unattributed logins
 
 #### Prerequisites
 
@@ -188,5 +194,6 @@ Forwarder changes can create duplicates or lose evidence. Keep previously approv
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.2, 1.3. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

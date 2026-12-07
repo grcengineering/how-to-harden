@@ -1,122 +1,160 @@
+ai_components: false
+sources: {}
 scope: SAP Ariba procurement realm federation, SCIM membership and activity evidence.
 caveats:
-- A procurement audit export is limited to 10,000 rows. Distinguish realm, connector and ICM records. A partial group
-  representation is ineligible for a complete roster comparison.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against SAP Ariba, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- A procurement audit export is limited to 10,000 rows. Distinguish realm, connector and ICM records. A partial group representation
+  is ineligible for a complete roster comparison.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside approved procurement duties
+    label: Outside identity
+    sub: Outside buying duties
     kind: actor
     zone: Caller
   boundary-1:
-    label: ICM authentication workflow
+    label: ICM sign-in workflow
+    sub: SAML change approval
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Procurement session
+    sub: Realm user access
     kind: asset
     zone: Product
   boundary-2:
-    label: Procurement group membership
+    label: Group membership
+    sub: SCIM, approval groups
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Privileged purchasing functions
+    label: Purchasing powers
+    sub: Approve, buy, admin
     kind: asset
     zone: Product
   boundary-3:
-    label: Realm audit collection
+    label: Realm audit
+    sub: User Management events
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Review evidence
+    sub: Group and user changes
     kind: asset
     zone: Product
   entry-1:
     label: Realm sign-in
+    sub: SAML or local
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Provisioned principal
+    label: Provisioned user
+    sub: SCIM or manual
     kind: entry
     zone: Control boundary
   entry-3:
-    label: User administration change
+    label: User admin change
+    sub: Group or user edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, is provisioned]
+  reach-2: [boundary-2, asset-2, grants]
+  cross-3: [actor, entry-3, changes groups]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, logged by]
 threats:
   t1:
     title: A realm permits unintended authentication
     impact: Users may reach procurement outside the intended identity policy.
+    description: A SAML change applied without review points sign-in at the wrong identity provider or leaves a local path
+      open, so users reach the realm outside the IdP's MFA.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Denial of service]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1484.002
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Procurement realms approve spend and hold supplier and pricing data.
+      weakness: Federation changes applied by one person without a test or review.
+      attack_path: Change or misroute the realm's SAML settings, then sign in outside the intended policy.
+      impact: Purchasing access outside policy, or the whole realm locked out.
+    incidents: []
   t2:
     title: A principal retains an unapproved procurement group
     impact: Administrative or purchasing duties extend beyond approval.
+    description: A user keeps an approval or admin group after a role change, or a SCIM client with write access adds members
+      nobody approved.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Approval groups decide who can approve purchases and pay suppliers.
+      weakness: Group memberships not reviewed, and SCIM apps with broad write rights.
+      attack_path: Keep or add an approval group membership through the UI or SCIM.
+      impact: Purchases approved or data seen by people outside their duties.
+    incidents: []
   t3:
     title: A sensitive group change goes unreviewed
     impact: Unauthorized access can persist without investigation.
+    description: A sensitive group or user change appears in the procurement audit log but nobody reviews it, or the export
+      hits its row limit and drops it.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A quiet group grant keeps purchasing or admin power in place.
+      weakness: Audit log read only after an incident, and exports capped at 10,000 rows.
+      attack_path: Make a group change and rely on nobody reconciling it.
+      impact: Unauthorized access that persists without investigation.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Federation changes go through test, review and approval, and MFA sits at the approved IdP.
     basis: ICM manages realm-specific SAML activation through a reviewed change.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/ariba/aba524a8b2444714b289cee09bd4c377/72f2fd65990f4f49a0144ff11e9ce7fb.html?locale=en-US&state=PRODUCTION&version=cloud
-      configuration: Realm administrator compares the production Configure SAML authentication status with approval and
-        separately records submitter and reviewer.
+      configuration: Realm administrator compares the production Configure SAML authentication status with approval and separately
+        records submitter and reviewer.
       functional: Reconcile an existing production login with its identity-provider factor and the independently approved
         change.
       trigger: After metadata or realm changes and monthly.
@@ -125,17 +163,19 @@ controls:
       status: pack
       technique: monitor-sap-ariba-1-1-realm-saml-status
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reviewed groups and a dedicated SCIM app keep purchasing powers with approved people.
     basis: SCIM provisioning can change group membership in the connected realm.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.sap.com/doc/88812c450b43467bb6a0445a1486580a/cloud/en-US/094ff0c1f32e42a1acc0c21e27483ca7.pdf
-      configuration: Provisioning owner compares the complete direct member aliases of one approved sensitive group with
-        its independent roster; review connector authority separately.
+      configuration: Provisioning owner compares the complete direct member aliases of one approved sensitive group with its
+        independent roster; review connector authority separately.
       functional: Review a historical group removal against downstream effective access, including nested assignments.
       trigger: On connector or role changes and weekly.
       failure: The selected direct roster differs or access persisted after removal without authorization.
@@ -143,17 +183,21 @@ controls:
       status: pack
       technique: monitor-sap-ariba-1-2-direct-group-roster
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Reconciling User Management events with change records surfaces unapproved group changes.
     basis: The procurement audit log distinguishes User Management changes from ICM authentication activity.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: it monitors account and group changes, here from the procurement audit log.'
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/ARIBA_PROCUREMENT/e10ed2159560487bb36d1ae89a6e293a/6ac52dc7c1da101486d3bc84b998b1b6.html
       configuration: Audit owner records the procurement realm, selected filter, period and Excel export boundary.
-      functional: Match a previously approved change to one dated User Management row for the same selected principal.
-        Keep aliases and category only.
+      functional: Match a previously approved change to one dated User Management row for the same selected principal. Keep
+        aliases and category only.
       trigger: Weekly and after privileged changes.
       failure: The sampled event category contradicts the independent change record or a known eligible change is missing
         from a complete interval.
@@ -161,5 +205,5 @@ controls:
       status: pack
       technique: monitor-sap-ariba-1-3-user-management-event
 guide_gaps:
-- SCIM changes support API-specific audit logging. The guide has no dedicated control reconciling provisioning-source
-  changes to that separate API audit stream. https://help.sap.com/doc/88812c450b43467bb6a0445a1486580a/cloud/en-US/094ff0c1f32e42a1acc0c21e27483ca7.pdf
+- SCIM changes support API-specific audit logging. The guide has no dedicated control reconciling provisioning-source changes
+  to that separate API audit stream. https://help.sap.com/doc/88812c450b43467bb6a0445a1486580a/cloud/en-US/094ff0c1f32e42a1acc0c21e27483ca7.pdf

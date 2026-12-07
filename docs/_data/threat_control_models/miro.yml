@@ -1,193 +1,352 @@
-scope: "Miro Enterprise company, team and board policies. Team settings and audit observations require the documented Enterprise administrator access. Intelligent Guardrails additionally requires Enterprise Guard."
+ai_components: true
+sources: {}
+scope: Miro Enterprise company, team and board policies. Team settings and audit observations require the documented Enterprise
+  administrator access. Intelligent Guardrails additionally requires Enterprise Guard.
 caveats:
-  - "Enterprise team settings require Company Admin access with organizations:teams:read. Audit events require auditlogs:read. The optional AI interaction observation additionally requires Enterprise Guard, enabled beta collection, and aiinteractionlogs:read. Discard all interaction content before capture."
-  - "The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration and independent outcome. A pack verdict covers only its named capture."
-zones: ["People","Miro boundary","Board content"]
+- Enterprise team settings require Company Admin access with organizations:teams:read. Audit events require auditlogs:read.
+  The optional AI interaction observation additionally requires Enterprise Guard, enabled beta collection, and aiinteractionlogs:read.
+  Discard all interaction content before capture.
+- The administrator records the approved tenant, population, review date and edition. A manual pass needs a matching configuration
+  and independent outcome. A pack verdict covers only its named capture.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Miro, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+zones: [People, Miro boundary, Board content]
+zone_styles:
+  People: external
+  Miro boundary: boundary
+  Board content: tenant
 nodes:
-  actor: {label: "Outside approval", kind: actor, zone: "People"}
-  sso: {label: "Company sign-in", kind: entry, zone: "Miro boundary"}
-  member: {label: "Team identity", kind: identity, zone: "Miro boundary"}
-  share: {label: "Board audience", kind: boundary, zone: "Miro boundary"}
-  app: {label: "OAuth application", kind: identity, zone: "Miro boundary"}
-  board: {label: "Board content", kind: asset, zone: "Board content"}
+  actor:
+    label: Outside approval
+    sub: Person, app or AI use
+    kind: actor
+    zone: People
+  sso:
+    label: Company sign-in
+    sub: SSO, MFA, timeouts
+    kind: entry
+    zone: Miro boundary
+  member:
+    label: Team identity
+    sub: SCIM-managed members
+    kind: identity
+    zone: Miro boundary
+  share:
+    label: Board audience
+    sub: Links, copy, labels
+    kind: boundary
+    zone: Miro boundary
+  app:
+    label: Apps and Miro AI
+    sub: OAuth apps, AI features
+    kind: identity
+    zone: Miro boundary
+  board:
+    label: Board content
+    sub: Diagrams, roadmaps
+    kind: asset
+    zone: Board content
 edges:
-  actor-sso: ["actor","sso"]
-  sso-member: ["sso","member"]
-  member-board: ["member","board"]
-  actor-share: ["actor","share"]
-  share-board: ["share","board"]
-  actor-app: ["actor","app"]
-  app-board: ["app","board"]
+  actor-sso: [actor, sso, signs in]
+  sso-member: [sso, member, maps member]
+  member-board: [member, board, opens]
+  actor-share: [actor, share, gets link]
+  share-board: [share, board, exposes]
+  actor-app: [actor, app, authorizes app]
+  app-board: [app, board, 'reads, writes']
 threats:
   t1:
-    title: "Unmanaged team identity"
-    impact: "An unapproved or retained identity can reach boards available to its teams."
+    title: Unmanaged team identity
+    impact: An unapproved or retained identity can reach boards available to its teams.
+    description: A user signs in without SSO and MFA, invites people from outside, or stays a member after leaving because
+      SCIM did not remove them. The account keeps opening team boards.
     target: board
-    path: ["actor-sso","sso-member","member-board"]
-    mappings: ["T1078.004"]
+    marker: sso
+    path: [actor-sso, sso-member, member-board]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    ai_note: This is sign-in and membership; no AI part sits on this path.
+    pasta:
+      threat_analysis: Boards hold product plans, architecture diagrams and customer notes in one place.
+      weakness: Password sign-in, open invitations and deprovisioning that is never verified.
+      attack_path: Use a phished password or a departed member's account to open boards.
+      impact: Access to every board the account's teams can see.
+    incidents: []
   t2:
-    title: "Board disclosed outside its audience"
-    impact: "A sharing or copy permission can make board information available beyond its approved audience."
+    title: Board disclosed outside its audience
+    impact: A sharing or copy permission can make board information available beyond its approved audience.
+    description: A public link, a broad sharing default or an open copy permission puts a board in front of people outside
+      its audience, who can then copy or export it.
     target: board
-    path: ["actor-share","share-board"]
-    mappings: ["T1213"]
+    marker: share
+    path: [actor-share, share-board]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    ai_note: This is board sharing; no AI part sits on this path.
+    pasta:
+      threat_analysis: Public board links are easy to forward and find.
+      weakness: Public links allowed, and copying open to anyone with access.
+      attack_path: Find or receive a public link, then copy the board.
+      impact: Board content outside the company.
+    incidents: []
   t3:
-    title: "Unapproved processor"
-    impact: "An app or AI feature can handle board content beyond the owner's approved use."
+    title: Unapproved processor
+    impact: An app or AI feature can handle board content beyond the owner's approved use.
+    description: An installed app with broad scopes, or an AI feature turned on for everyone, reads board content beyond what
+      its owner approved. Text placed on a board can also steer an AI feature that reads it.
     target: board
-    path: ["actor-app","app-board"]
-    mappings: []
+    marker: app
+    path: [actor-app, app-board]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0085
+      tactic: Collection
+    phantom_b:
+    - letter: P
+      why: Text placed on a board can steer an AI feature that reads it.
+    - letter: M
+      why: AI features enabled for every team reach boards nobody reviewed.
+    pasta:
+      threat_analysis: Third-party apps and AI features both read board content with a member's access.
+      weakness: Any member can install apps, and AI is on for every team.
+      attack_path: Get an app installed, or use an AI feature, to read boards outside its purpose.
+      impact: Board content handled by processors the owner did not approve.
+    incidents: []
 controls:
   '1.1':
     at: [sso]
-    coverage: {t1: limits}
-    basis: "Enterprise SSO can delegate covered sign-ins to an IdP that requires MFA."
-    d3fend: ["D3-MFA"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Covered sign-ins go through the IdP and its MFA.
+    basis: Enterprise SSO can delegate covered sign-ins to an IdP that requires MFA.
+    d3fend:
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.miro.com/hc/en-us/articles/360017571414-Single-sign-on-SSO
-      configuration: "Review verified domains, subscription membership, JIT and upstream factor policy."
-      functional: "Match a dated Miro member login to the IdP method applied to that user."
-      trigger: "On domain, JIT or factor-policy changes."
-      failure: "A covered member has an unapproved password-only route."
-      unknown: "A verified domain alone does not establish the route for non-subscription users."
+      configuration: Review verified domains, subscription membership, JIT and upstream factor policy.
+      functional: Match a dated Miro member login to the IdP method applied to that user.
+      trigger: On domain, JIT or factor-policy changes.
+      failure: A covered member has an unapproved password-only route.
+      unknown: A verified domain alone does not establish the route for non-subscription users.
       status: gap
   '1.2':
     at: [member]
-    coverage: {t1: limits}
-    basis: "Team invitation settings limit which people may bring new members into a team."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Only chosen roles can invite, so outsiders are not added to teams casually.
+    basis: Team invitation settings limit which people may bring new members into a team.
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/enterprise-get-team-settings
-      configuration: "Compare whoCanInvite for one identified team with its approved inviter class."
-      functional: "Match an existing invitation and acceptance with the inviter's role and intended recipient."
-      trigger: "On membership and team-invite changes."
-      failure: "The team's inviter class differs from its approved baseline."
-      unknown: "A team policy does not enumerate company administrators or every external board guest."
+      configuration: Compare whoCanInvite for one identified team with its approved inviter class.
+      functional: Match an existing invitation and acceptance with the inviter's role and intended recipient.
+      trigger: On membership and team-invite changes.
+      failure: The team's inviter class differs from its approved baseline.
+      unknown: A team policy does not enumerate company administrators or every external board guest.
       status: pack
       technique: monitor-miro-1-2-inviter-class
   '1.3':
     at: [sso]
-    coverage: {t1: limits}
-    basis: "Idle session timeout requires reauthorization after the applicable inactivity interval."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Idle sessions end, so an unattended or stolen session stops working.
+    basis: Idle session timeout requires reauthorization after the applicable inactivity interval.
+    d3fend:
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://help.miro.com/hc/en-us/articles/360017571454-Idle-Session-Timeout
-      configuration: "Record company idle timeout and the user classes covered."
-      functional: "Review a previously idle session and subsequent sign-in with its last activity time."
-      trigger: "After timeout policy changes."
-      failure: "A covered session remains usable past the approved idle window."
-      unknown: "An actively edited board or a session with unknown last activity cannot demonstrate expiry."
+      configuration: Record company idle timeout and the user classes covered.
+      functional: Review a previously idle session and subsequent sign-in with its last activity time.
+      trigger: After timeout policy changes.
+      failure: A covered session remains usable past the approved idle window.
+      unknown: An actively edited board or a session with unknown last activity cannot demonstrate expiry.
       status: gap
   '1.4':
     at: [member]
-    coverage: {t1: limits}
-    basis: "Enterprise SCIM synchronizes managed users and team assignments from the directory."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: SCIM removes leavers and updates team membership from the directory.
+    basis: Enterprise SCIM synchronizes managed users and team assignments from the directory.
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/getuser
-      configuration: "Review the target organization, directory assignments and the selected person's product membership."
-      functional: "Match a prior directory removal to the actual Miro user and team disposition."
-      trigger: "After offboarding or directory mapping changes."
-      failure: "A managed leaver retains active access after the approved window."
-      unknown: "A provisioning success without the target organization and resulting membership is insufficient."
+      configuration: Review the target organization, directory assignments and the selected person's product membership.
+      functional: Match a prior directory removal to the actual Miro user and team disposition.
+      trigger: After offboarding or directory mapping changes.
+      failure: A managed leaver retains active access after the approved window.
+      unknown: A provisioning success without the target organization and resulting membership is insufficient.
       status: pack
       technique: monitor-miro-1-4-leaver-state
   '2.1':
     at: [share]
-    coverage: {t2: limits}
-    basis: "Team sharing policy restricts whether public links can be used for boards."
-    d3fend: ["D3-APA"]
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Turning off public links keeps boards to signed-in, invited people.
+    basis: Team sharing policy restricts whether public links can be used for boards.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/enterprise-get-team-settings
-      configuration: "For a team requiring private sharing, compare sharingViaPublicLink with not_allowed; review company restrictions independently."
-      functional: "Compare a previously shared board's effective audience with the owner's approved release."
-      trigger: "On company or team sharing changes."
-      failure: "The selected team permits a form of public-link sharing against approval."
-      unknown: "An absent field or a team default alone cannot identify existing board audiences."
+      configuration: For a team requiring private sharing, compare sharingViaPublicLink with not_allowed; review company restrictions
+        independently.
+      functional: Compare a previously shared board's effective audience with the owner's approved release.
+      trigger: On company or team sharing changes.
+      failure: The selected team permits a form of public-link sharing against approval.
+      unknown: An absent field or a team default alone cannot identify existing board audiences.
       status: pack
       technique: monitor-miro-2-1-public-links
   '2.2':
     at: [share]
-    coverage: {t2: limits}
-    basis: "The team copy limitation bounds which audience may be allowed to copy board content."
-    d3fend: ["D3-APA"]
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Copying limited to chosen audiences stops easy duplication of boards.
+    basis: The team copy limitation bounds which audience may be allowed to copy board content.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/enterprise-get-team-settings
-      configuration: "Compare copyAccessLevelLimitation with the approved ceiling for this team, separate from the new-board default."
-      functional: "Review the actual copying permission on an existing sensitive board with its owner."
-      trigger: "On copy policy or board ownership changes."
-      failure: "The team's copy ceiling is broader than the approved level."
-      unknown: "The default for new boards does not establish an existing board's effective setting."
+      configuration: Compare copyAccessLevelLimitation with the approved ceiling for this team, separate from the new-board
+        default.
+      functional: Review the actual copying permission on an existing sensitive board with its owner.
+      trigger: On copy policy or board ownership changes.
+      failure: The team's copy ceiling is broader than the approved level.
+      unknown: The default for new boards does not establish an existing board's effective setting.
       status: pack
       technique: monitor-miro-2-2-copy-ceiling
   '2.3':
     at: [share]
-    coverage: {t2: limits}
-    basis: "Classification can supply the label used by an applicable Enterprise Guard guardrail."
-    d3fend: ["D3-APA"]
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Labels let Enterprise Guard flag or restrict sensitive boards that are shared too widely.
+    basis: Classification can supply the label used by an applicable Enterprise Guard guardrail.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/enterprise-dataclassification-team-settings-get
-      configuration: "Compare the selected team's classification enabled flag with approval. Review label choice and bound guardrails independently."
-      functional: "Match an existing classified board to a dated guardrail decision on sharing or copying."
-      trigger: "After classification or guardrail changes."
-      failure: "Classification is disabled for a team required to use it."
-      unknown: "A true flag or a label without a bound guardrail does not establish enforcement."
+      configuration: Compare the selected team's classification enabled flag with approval. Review label choice and bound
+        guardrails independently.
+      functional: Match an existing classified board to a dated guardrail decision on sharing or copying.
+      trigger: After classification or guardrail changes.
+      failure: Classification is disabled for a team required to use it.
+      unknown: A true flag or a label without a bound guardrail does not establish enforcement.
       status: pack
       technique: monitor-miro-2-3-classification-state
   '3.1':
     at: [app]
-    coverage: {t3: limits}
-    basis: "Company app management and approval decisions limit which apps team members can install."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    coverage_notes:
+      t3: Apps need admin approval before members can install them.
+    basis: Company app management and approval decisions limit which apps team members can install.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.miro.com/hc/en-us/articles/4404659741458-App-management
-      configuration: "Reconcile installed apps, request flow and company approvals with the app register."
-      functional: "Review an existing approval or rejection and the subsequent installation status."
-      trigger: "After app review or ownership changes."
-      failure: "An active installation lacks current approval."
-      unknown: "A pending request does not establish installation, grant scope or revocation."
+      configuration: Reconcile installed apps, request flow and company approvals with the app register.
+      functional: Review an existing approval or rejection and the subsequent installation status.
+      trigger: After app review or ownership changes.
+      failure: An active installation lacks current approval.
+      unknown: A pending request does not establish installation, grant scope or revocation.
       status: gap
   '3.2':
     at: [app]
-    coverage: {t3: limits}
-    basis: "An OAuth token's returned scopes bound what that authorization may request."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    coverage_notes:
+      t3: Tokens with only the scopes an integration needs limit what a leaked token can read.
+    basis: An OAuth token's returned scopes bound what that authorization may request.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/get-access-token-context
-      configuration: "Compare the captured token context for the approved team and user with its independently approved nonempty scope set. Omit the token."
-      functional: "Match a prior integration operation with that authorization and intended board."
-      trigger: "On reauthorization, owner transfer or scope changes."
-      failure: "The named authorization's scope set differs from approval."
-      unknown: "One token context cannot establish the scopes of other grants or prove their retirement."
+      configuration: Compare the captured token context for the approved team and user with its independently approved nonempty
+        scope set. Omit the token.
+      functional: Match a prior integration operation with that authorization and intended board.
+      trigger: On reauthorization, owner transfer or scope changes.
+      failure: The named authorization's scope set differs from approval.
+      unknown: One token context cannot establish the scopes of other grants or prove their retirement.
       status: pack
       technique: monitor-miro-3-2-oauth-scopes
   '3.3':
     at: [app]
-    coverage: {t3: limits}
-    basis: "Enterprise AI controls can restrict capabilities for specific teams or groups."
-    d3fend: ["D3-APA"]
+    coverage:
+      t3: limits
+    coverage_notes:
+      t3: AI features limited to reviewed teams keep AI away from sensitive boards.
+    basis: Enterprise AI controls can restrict capabilities for specific teams or groups.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/enterprise-get-ai-interaction-logs
-      configuration: "Record capability and eligible population in the admin console. The Enterprise Guard beta log needs collection enabled and aiinteractionlogs:read."
-      functional: "Match one past human interaction ID and time to an approved actor. Retain only IDs, time and event type. Compare the capability assignment separately."
-      trigger: "After AI capability or team-assignment changes."
-      failure: "A known human interaction was attributed to a different user from the approved participant."
-      unknown: "System activity, disabled collection or an absent event is inconclusive. The entry point alone does not identify the AI capability."
+      configuration: Record capability and eligible population in the admin console. The Enterprise Guard beta log needs collection
+        enabled and aiinteractionlogs:read.
+      functional: Match one past human interaction ID and time to an approved actor. Retain only IDs, time and event type.
+        Compare the capability assignment separately.
+      trigger: After AI capability or team-assignment changes.
+      failure: A known human interaction was attributed to a different user from the approved participant.
+      unknown: System activity, disabled collection or an absent event is inconclusive. The entry point alone does not identify
+        the AI capability.
       status: pack
       technique: monitor-miro-3-3-interaction-actor
   '4.1':
     at: [share]
-    coverage: {t2: detects}
-    basis: "Enterprise audit logs provide evidence of supported board or sharing actions."
-    d3fend: []
+    coverage:
+      t2: detects
+    coverage_notes:
+      t2: Audit logs show sharing changes and board exports for review.
+    basis: Enterprise audit logs provide evidence of supported board or sharing actions.
+    d3fend:
+    - id: D3-UDTA
+      fit: 'Closest fit: exports and sharing changes are reviewed from the audit log.'
+    public_use: []
     monitoring:
       source: https://developers.miro.com/reference/enterprise-get-audit-logs
-      configuration: "Record the company, auditlogs:read access, event interval and supported event class."
-      functional: "Match a prior known sharing action with its audit record, time and downstream receipt."
-      trigger: "During each delivery review and after collector changes."
-      failure: "The captured record with the independently expected event ID reports a different action."
-      unknown: "An absent or ambiguous event, partial page or expired interval cannot establish loss."
+      configuration: Record the company, auditlogs:read access, event interval and supported event class.
+      functional: Match a prior known sharing action with its audit record, time and downstream receipt.
+      trigger: During each delivery review and after collector changes.
+      failure: The captured record with the independently expected event ID reports a different action.
+      unknown: An absent or ambiguous event, partial page or expired interval cannot establish loss.
       status: pack
       technique: monitor-miro-4-1-audit-action
 guide_gaps:
-  - "Classification settings alone do not verify that a guardrail was attached to each sensitive board. Capture that relationship independently."
+- Classification settings alone do not verify that a guardrail was attached to each sensitive board. Capture that relationship
+  independently.

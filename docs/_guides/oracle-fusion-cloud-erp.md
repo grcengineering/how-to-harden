@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "2"
 category: "HR/Finance"
 description: "Separate ERP job privileges from Financials ledger, business-unit and legal-entity access."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -51,7 +51,11 @@ Separate implementation, security administration and finance operations rather t
 
 #### Rationale
 
+**Why This Matters:**
+
 - An implementation or security role can confer permissions unrelated to regular finance duties. Data assignments do not necessarily remove every functional capability granted by overbroad job roles.
+
+**Attack Prevented:** Privilege escalation through inherited setup roles, Segregation-of-duties bypass, Unauthorized security administration
 
 #### ClickOps Implementation
 
@@ -83,7 +87,11 @@ Grant each approved job role only the data contexts it needs, such as a business
 
 #### Rationale
 
+**Why This Matters:**
+
 - A job role controls which functions can be performed. A data assignment determines which enterprise records are in scope; the grant must be reviewed as a user-role-context combination.
+
+**Attack Prevented:** Unauthorized access to other business units or ledgers, Cross-entity financial data exposure, Excess read/write scope
 
 #### ClickOps Implementation
 
@@ -115,7 +123,11 @@ Enable customer audit policy for approved Financials business objects and attrib
 
 #### Rationale
 
+**Why This Matters:**
+
 - Audit generation requires selecting attributes worth retaining; unrelated records do not show that the intended object is covered.
+
+**Attack Prevented:** Untraceable changes to financial records, Repudiation of business object changes, Undetected tampering
 
 #### ClickOps Implementation
 
@@ -147,7 +159,11 @@ Configure the documented Payments security options for bank account numbers and 
 
 #### Rationale
 
+**Why This Matters:**
+
 - Financial instrument records have high disclosure and fraud impact. The threat boundary for stored data is different from access control to the relevant screens or reports.
+
+**Attack Prevented:** Disclosure of stored bank account and card numbers, Payment fraud using exposed instrument data
 
 #### ClickOps Implementation
 
@@ -188,5 +204,6 @@ These mappings support control objectives; they are not claims of certification 
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.4 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.3, 1.4. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial controls and evidence pack; no live tenant verification. |

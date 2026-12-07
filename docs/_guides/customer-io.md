@@ -6,9 +6,9 @@ slug: "customer-io"
 tier: "2"
 category: "Marketing"
 description: "Harden Customer.io administrative access and verify scoped control evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -47,7 +47,11 @@ Put managed teammates behind your identity provider and track guests separately.
 
 #### Rationale
 
+**Why This Matters:**
 - Managed authentication reduces exposure when local credentials or identity assignments survive ordinary personnel changes.
+- Guests sign in under their home account's rules, so they need their own review.
+
+**Attack Prevented:** Password reuse against local logins, access by departed teammates, sign-in outside workforce MFA
 
 #### ClickOps Implementation
 
@@ -79,7 +83,11 @@ Make a valid App credential insufficient when a request originates outside appro
 
 #### Rationale
 
+**Why This Matters:**
 - Restrict the path from which integration credentials can be used; valid credentials by themselves should not authorize requests from arbitrary networks.
+- A leaked App API key then fails when it is used from attacker infrastructure.
+
+**Attack Prevented:** Leaked App API key replay from untrusted networks, unauthorized App API access
 
 #### ClickOps Implementation
 
@@ -111,7 +119,11 @@ Collect limited security activity evidence without granting access to customer p
 
 #### Rationale
 
+**Why This Matters:**
 - Review source records and minimize the confidential information written into evidence systems.
+- An audit-only key that leaks cannot read customer profiles or send messages.
+
+**Attack Prevented:** Customer data exposure through an over-scoped evidence key, misuse of a broad key to send messages
 
 #### ClickOps Implementation
 
@@ -148,5 +160,6 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

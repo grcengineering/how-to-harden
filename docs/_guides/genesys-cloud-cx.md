@@ -6,9 +6,9 @@ slug: "genesys-cloud-cx"
 tier: "3"
 category: "Productivity"
 description: "Harden Genesys Cloud CX identity, divisional scope, OAuth clients and audit review."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Require approved organization SSO and IdP MFA for workforce identities.
 
 - An IdP configuration does not prove every direct-login or OAuth path is blocked or subject to workforce MFA.
 
+**Attack Prevented:** Direct-login bypass of SSO, Password-only workforce compromise.
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://help.mypurecloud.com/wp-content/uploads/2026/02/Hardening-the-Genesys-Cloud-Environment-Customer-Guide.pdf).
@@ -94,6 +96,8 @@ Scope users and unattended integrations to minimum roles in the intended divisio
 **Why This Matters:**
 
 - A role definition is distinct from a role grant, assigned division and effective authorization.
+
+**Attack Prevented:** Cross-division privilege abuse, Accumulated role grants.
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Assign an owner, intended grants, divisions and credential lifecycle to each OAu
 
 - Unattended clients can retain access when the original operator leaves; rotating a credential does not reduce its authorization.
 
+**Attack Prevented:** Abuse of orphaned OAuth clients, Over-scoped integration access.
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://help.mypurecloud.com/wp-content/uploads/2026/02/Hardening-the-Genesys-Cloud-Environment-Customer-Guide.pdf).
@@ -175,6 +181,8 @@ Monitor documented administrative events and protect exported audit data.
 
 - The available categories and observed period set the limits of the evidence.
 
+**Attack Prevented:** Unnoticed administrative changes, Tampering with exported audit evidence.
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://help.mypurecloud.com/wp-content/uploads/2026/02/Hardening-the-Genesys-Cloud-Environment-Customer-Guide.pdf).
@@ -208,6 +216,8 @@ These mappings support control design; they are not evidence of certification or
 | 2.2 | Review Audit Viewer evidence | AU-6, AU-12 |
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.1, 2.1, 2.2.
 

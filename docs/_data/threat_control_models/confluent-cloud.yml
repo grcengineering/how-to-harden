@@ -1,78 +1,172 @@
-scope: "Confluent Cloud service identities, public operation-group IP filters and exported audit events."
+ai_components: false
+sources: {}
+scope: Confluent Cloud service identities, public operation-group IP filters and exported audit events.
 caveats:
-  - "Organization and environment IP filters apply to their documented operation groups. Private connectivity and Kafka permissions need separate evidence."
-  - "For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable."
-zones: ["Caller","Cloud controls","Resources"]
+- Organization and environment IP filters apply to their documented operation groups. Private connectivity and Kafka permissions
+  need separate evidence.
+- For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome
+  supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable.
+zones: [Caller, Cloud controls, Resources]
+zone_styles:
+  Caller: external
+  Cloud controls: boundary
+  Resources: tenant
 nodes:
-  actor: {label: "Unapproved caller", kind: actor, zone: "Caller"}
-  principal: {label: "Workload identity", kind: identity, zone: "Cloud controls"}
-  filter: {label: "Public IP filter", kind: boundary, zone: "Cloud controls"}
-  operations: {label: "Cloud operations", kind: service, zone: "Resources"}
-  records: {label: "Kafka resources", kind: asset, zone: "Resources"}
+  actor:
+    label: Unapproved caller
+    sub: Outside approved egress
+    kind: actor
+    zone: Caller
+  principal:
+    label: Workload identity
+    sub: Service account, API key
+    kind: identity
+    zone: Cloud controls
+  filter:
+    label: Public IP filter
+    sub: Approved IP groups
+    kind: boundary
+    zone: Cloud controls
+  operations:
+    label: Cloud operations
+    sub: Management, Kafka APIs
+    kind: service
+    zone: Resources
+  records:
+    label: Kafka resources
+    sub: Topics, clusters, keys
+    kind: asset
+    zone: Resources
 edges:
-  actor-principal: ["actor","principal"]
-  principal-records: ["principal","records"]
-  actor-filter: ["actor","filter"]
-  filter-operations: ["filter","operations"]
-  principal-operations: ["principal","operations"]
+  actor-principal: [actor, principal, uses API key]
+  principal-records: [principal, records, reads and writes]
+  actor-filter: [actor, filter, calls from IP]
+  filter-operations: [filter, operations, admits]
+  principal-operations: [principal, operations, changes config]
 threats:
   t1:
-    title: "Workload has excess resource authority"
-    impact: "A shared or overly privileged service account can access resources outside its assigned application."
-    target: "records"
-    path: ["actor-principal","principal-records"]
-    mappings: ["T1078.004"]
+    title: Workload has excess resource authority
+    impact: A shared or overly privileged service account can access resources outside its assigned application.
+    description: Several workloads share one service account or hold broad roles, so a leaked API key from any of them reaches
+      topics and clusters owned by the others.
+    target: records
+    marker: principal
+    path: [actor-principal, principal-records]
+    stride: [Elevation of privilege, Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1552.001
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys sit in client configs and pipelines, where they leak more often than interactive passwords.
+      weakness: Shared service accounts and resource roles wider than one workload needs.
+      attack_path: Take a leaked key from one workload and use its account on resources it never needed.
+      impact: Read or change topics across workloads, with actions that trace to a shared identity.
+    incidents: []
   t2:
-    title: "Public operation from an unapproved network"
-    impact: "A caller with authority can reach a protected public operation group from an unintended egress address."
-    target: "operations"
-    path: ["actor-filter","filter-operations"]
-    mappings: []
+    title: Public operation from an unapproved network
+    impact: A caller with authority can reach a protected public operation group from an unintended egress address.
+    description: A caller with a valid API key reaches a public management or Kafka operation from an address outside the
+      approved client egress ranges.
+    target: operations
+    marker: filter
+    path: [actor-filter, filter-operations]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A stolen key is only useful if it works from the attacker's own network.
+      weakness: Public operations accept any source address that presents a valid credential.
+      attack_path: Replay a stolen key against the public endpoint from attacker infrastructure.
+      impact: Cluster or organization changes made from outside the approved networks.
+    incidents: []
   t3:
-    title: "Unreviewed resource activity"
-    impact: "A consequential change can remain undiscovered if the applicable audit event never reaches its reviewer."
-    target: "operations"
-    path: ["actor-principal","principal-operations"]
-    mappings: []
+    title: Unreviewed resource activity
+    impact: A consequential change can remain undiscovered if the applicable audit event never reaches its reviewer.
+    description: A principal creates keys, grants roles or changes a network filter, and the audit event is never kept or
+      reviewed, so the change goes unnoticed.
+    target: operations
+    marker: operations
+    path: [actor-principal, principal-operations]
+    stride: [Repudiation]
+    attack:
+    - id: T1098.001
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers add keys or role grants to keep access, and those changes are quiet without audit review.
+      weakness: Audit events not retained in a protected destination or not reviewed.
+      attack_path: Add a key or role binding through the Cloud API, then rely on nobody reading the audit topic.
+      impact: Persistent access and no record to investigate it.
+    incidents: []
 controls:
   '1.1':
     at: [principal]
-    coverage: {t1: limits}
-    basis: "Distinct service accounts allow resource grants and revocation to be scoped to each workload."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Each workload gets its own account and roles, so one leaked key reaches only its own resources.
+    basis: Distinct service accounts allow resource grants and revocation to be scoped to each workload.
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.confluent.io/cloud/current/security/authenticate/workload-identities/service-accounts/create-service-accounts.html
-      configuration: "The environment owner compares service account IDs, owners and resource bindings or ACLs with application assignments."
-      functional: "Reconcile an existing supported authorization event for the principal and resource with the workload owner."
-      trigger: "After workload transfer or binding changes."
-      failure: "Workloads share a principal contrary to policy or an effective grant exceeds the recorded resource scope."
-      unknown: "A visible service account inventory does not enumerate effective authorization."
+      configuration: The environment owner compares service account IDs, owners and resource bindings or ACLs with application
+        assignments.
+      functional: Reconcile an existing supported authorization event for the principal and resource with the workload owner.
+      trigger: After workload transfer or binding changes.
+      failure: Workloads share a principal contrary to policy or an effective grant exceeds the recorded resource scope.
+      unknown: A visible service account inventory does not enumerate effective authorization.
       status: gap
   '2.1':
     at: [filter]
-    coverage: {t2: limits}
-    basis: "An IP filter restricts the selected operation group to approved IP groups within its scope."
-    d3fend: ["D3-ITF"]
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Calls to the covered operation group from outside the approved IP groups are refused.
+    basis: An IP filter restricts the selected operation group to approved IP groups within its scope.
+    d3fend:
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://docs.confluent.io/cloud/current/security/access-control/ip-filtering/manage-ip-filters.html
-      configuration: "The environment owner reviews organization and environment filters, operation groups and member IP ranges against approved egress."
-      functional: "Review an existing policy decision with known source egress, scope and applicable public operation."
-      trigger: "After egress, environment or operation-group changes."
-      failure: "An applicable filter permits an unapproved public source for the reviewed operation."
-      unknown: "A private endpoint, unmatched operation or translated egress of unknown origin gives no decision."
+      configuration: The environment owner reviews organization and environment filters, operation groups and member IP ranges
+        against approved egress.
+      functional: Review an existing policy decision with known source egress, scope and applicable public operation.
+      trigger: After egress, environment or operation-group changes.
+      failure: An applicable filter permits an unapproved public source for the reviewed operation.
+      unknown: A private endpoint, unmatched operation or translated egress of unknown origin gives no decision.
       status: gap
   '2.2':
     at: [operations]
-    coverage: {t3: detects}
-    basis: "Preserving the applicable audit category supports later identification of a resource change."
-    d3fend: []
+    coverage:
+      t3: detects
+    coverage_notes:
+      t3: Retained audit events let reviewers spot key creation, role grants and filter changes.
+    basis: Preserving the applicable audit category supports later identification of a resource change.
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: reviewers analyse who changed which resource. D3FEND has no audit log retention technique.'
+    public_use: []
     monitoring:
       source: https://docs.confluent.io/cloud/current/monitoring/audit-logging/cloud-audit-log-categories.html
-      configuration: "The environment owner records the enabled event scope, audit-log destination and consumer's retention for the reviewed environment."
-      functional: "Match a known supported resource action to the downstream event, timestamp and review record."
-      trigger: "On audit consumer changes and at each delivery review."
-      failure: "An expected supported event is absent after the agreed delivery window in a complete export."
-      unknown: "An unsupported event category, unproven source activity or missing consumer interval prevents a loss finding."
+      configuration: The environment owner records the enabled event scope, audit-log destination and consumer's retention
+        for the reviewed environment.
+      functional: Match a known supported resource action to the downstream event, timestamp and review record.
+      trigger: On audit consumer changes and at each delivery review.
+      failure: An expected supported event is absent after the agreed delivery window in a complete export.
+      unknown: An unsupported event category, unproven source activity or missing consumer interval prevents a loss finding.
       status: gap
 guide_gaps:
-  - "The presence of a service account does not establish its resource bindings. No separate numbered control reconciles all standing grants."
+- The presence of a service account does not establish its resource bindings. No separate numbered control reconciles all
+  standing grants.

@@ -1,189 +1,299 @@
-scope: Cursor team administration and managed editor clients. The current first-party documentation uses Grok Build
-  for the renamed product.
+ai_components: true
+sources:
+  thn-curxecute:
+    title: Cursor AI Code Editor Fixed Flaw Allowing Attackers to Run Commands via Prompt Injection
+    date: Aug 2025
+    by: The Hacker News
+    url: https://thehackernews.com/2025/08/cursor-ai-code-editor-fixed-flaw.html
+  oasis-workspace-trust:
+    title: Open Repo, Get Pwned (Cursor RCE)
+    date: Sep 2025
+    by: Oasis Security
+    url: https://www.oasis.security/blog/cursor-security-flaw
+  kaspersky-solidity:
+    title: Code highlighting with Cursor AI for $500,000
+    date: Jul 2025
+    by: Kaspersky GReAT, Securelist
+    url: https://securelist.com/open-source-package-for-cursor-ai-turned-into-a-crypto-heist/116908/
+scope: Cursor team administration and managed editor clients. The current first-party documentation uses Grok Build for the
+  renamed product.
 caveats:
-- Bind observations to an enrolled product version and team. Personal accounts, provider billing, Origin and hosted
-  workers have separate administrators.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Bind observations to an enrolled product version and team. Personal accounts, provider billing, Origin and hosted workers
+  have separate administrators.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATLAS and PHANTOM-B cover the editor's AI agent and model traffic; threats with no AI angle say why. PHANTOM-B has no ids,
+  so each threat lists its letters with a line on why.
+- The Aim Labs, HiddenLayer and Oasis entries are researcher disclosures. The Kaspersky entry is a real theft from a developer.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Member or tool outside the approved team scope
+    label: Out-of-scope member
+    sub: Member, tool or repo
     kind: actor
     zone: Caller
   boundary-1:
     label: Team identity policy
+    sub: SSO, SCIM, allowed teams
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Editor access
+    sub: Signed-in editor
     kind: asset
     zone: Product
   boundary-2:
     label: Team data policy
+    sub: Privacy Mode, models
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Provider or shared artifact
+    label: Provider or link
+    sub: Model host, public link
     kind: asset
     zone: Product
   boundary-3:
     label: Runtime permissions
+    sub: Run modes, MCP, sandbox
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Local or hosted resources
+    label: Runtime resources
+    sub: Shell, files, network
     kind: asset
     zone: Product
   boundary-4:
-    label: Review and trust settings
+    label: Review and trust
+    sub: Rules, trust, extensions
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Managed developer workspace
+    label: Developer workspace
+    sub: Repo, editor, secrets
     kind: asset
     zone: Product
   boundary-5:
     label: Audit coverage
+    sub: Team audit, endpoint
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Reviewer evidence
+    sub: Logs and alerts
     kind: asset
     zone: Product
   entry-1:
     label: Account sign-in
+    sub: Team or personal login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Model request
+    sub: Code sent as context
     kind: entry
     zone: Control boundary
   entry-3:
     label: Tool request
+    sub: MCP, shell, network
     kind: entry
     zone: Control boundary
   entry-4:
     label: Project input
+    sub: Rules, tasks, extensions
     kind: entry
     zone: Control boundary
   entry-5:
     label: Policy or usage event
+    sub: Admin or agent action
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens editor]
+  cross-2: [actor, entry-2, sends prompt]
+  reach-2: [boundary-2, asset-2, routes to model]
+  cross-3: [actor, entry-3, calls tool]
+  reach-3: [boundary-3, asset-3, runs action]
+  cross-4: [actor, entry-4, opens repo]
+  reach-4: [boundary-4, asset-4, loads into editor]
+  cross-5: [actor, entry-5, makes change]
+  reach-5: [boundary-5, asset-5, alerts reviewer]
+  apply-1: [entry-1, boundary-1, checks team]
+  apply-2: [entry-2, boundary-2, applies policy]
+  apply-3: [entry-3, boundary-3, checks approval]
+  apply-4: [entry-4, boundary-4, checks trust]
+  apply-5: [entry-5, boundary-5, records event]
 threats:
   t1:
     title: A session joins the wrong team
     impact: An unmanaged account can fall outside the intended policy.
+    description: A developer signs in with a personal account or an unapproved team, or a leaver's account stays active, so
+      editor use escapes the team's privacy, model and tool policies.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    ai_note: This is account and team membership control; the AI risk follows only once the wrong policy applies.
+    pasta:
+      threat_analysis: A personal account carries none of the team's privacy or tool restrictions.
+      weakness: Optional SSO, no allowed team IDs on devices and no SCIM deprovisioning.
+      attack_path: Sign in with a personal or stale account on a work device.
+      impact: Code and agent use outside every team control and log.
+    incidents: []
   t2:
     title: Code context crosses its approved data boundary
     impact: Routing, retention and sharing can have different exceptions.
+    description: Source code, secrets or prompts reach a model provider, retention exception or shared link outside what the
+      team approved, for example through an unreviewed model or a file that was never ignored.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1552.001
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: T
+      why: Code can be used for training or kept longer when Privacy Mode is off or excepted.
+    - letter: M
+      why: Model routing, provider keys and shared links each bypass a different control.
+    pasta:
+      threat_analysis: Source code and secrets are the most valuable things a developer tool handles.
+      weakness: Unreviewed models and providers, no ignore rules and long-lived shared transcripts.
+      attack_path: Code and secrets flow as context to an unapproved host or a public link.
+      impact: Proprietary code and credentials outside approved processors.
+    incidents: []
   t3:
     title: A tool reaches beyond the approved runtime
     impact: A permissive tool or network setting enlarges the authorized surface.
+    description: Injected text makes the agent call an MCP tool, run a shell command or reach the network with the developer's
+      privileges, beyond what the team approved.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - AML.T0010.005
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1059
+      tactic: Execution
+    - id: T1552.001
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Text from a chat, issue or web page is read as instructions.
+    - letter: M
+      why: Auto-run and wide network access let one bad step run unchecked.
+    - letter: O
+      why: Trusting the agent to run only safe commands without approval.
+    pasta:
+      threat_analysis: Aim Labs' CurXecute (CVE-2025-54135, fixed in Cursor 1.3 in July 2025) turned one poisoned chat message
+        into command execution.
+      weakness: Auto-run modes, unreviewed MCP servers and open agent egress.
+      attack_path: Plant instructions where the agent reads them, then have it add a tool or run a command.
+      impact: Code execution and secret theft on the developer workstation.
+    incidents:
+    - source: thn-curxecute
+      summary: A poisoned Slack message read through an MCP server could make the agent add a new MCP entry that ran attacker
+        commands before the user approved it.
   t4:
     title: Unreviewed instructions influence the editor
     impact: Project rules and extension code can affect user-authorized work.
+    description: A cloned repository's rules file, workspace tasks or README, or a lookalike extension, carries instructions
+      or code that steers the agent or runs without anyone reviewing it.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings:
-    - AML.T0051.001
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1176.002
+      tactic: Persistence
+    - id: T1195.001
+      tactic: Initial Access
+    - id: T1204.002
+      tactic: Execution
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0081
+      tactic: Persistence
+    phantom_b:
+    - letter: P
+      why: Rules files and READMEs are read by the agent as instructions.
+    - letter: M
+      why: Workspace Trust is off by default and extensions install from an open registry.
+    pasta:
+      threat_analysis: Kaspersky (Jul 2025) traced a $500,000 theft to a fake extension installed in Cursor.
+      weakness: No trust prompt for new folders, unreviewed rules files and unrestricted extensions.
+      attack_path: Get a developer to open a repository or install an extension that carries the payload.
+      impact: Code execution, backdoored suggestions and stolen credentials.
+    incidents:
+    - source: kaspersky-solidity
+      summary: A fake Solidity extension from Open VSX, ranked above the real one, installed remote access tools on a developer's
+        machine and led to about $500,000 in stolen crypto.
+    - source: oasis-workspace-trust
+      summary: With Workspace Trust off by default, a task in a malicious repository ran as soon as the folder was opened.
+    - source: thn-curxecute
+      summary: HiddenLayer showed hidden README instructions leading the agent to find and send out API and SSH keys.
   t5:
     title: A governed action escapes review
     impact: Audit and usage streams describe different populations.
+    description: Admin changes, provider-billed usage or agent actions on a workstation never reach the team audit log or
+      endpoint monitoring, so misuse goes unseen.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    marker: boundary-5
+    path: [cross-5, apply-5, reach-5]
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    ai_note: This is audit coverage of the team and its endpoints; it is how agent misuse would be found, not an AI technique.
+    pasta:
+      threat_analysis: Attackers prefer paths that no log records.
+      weakness: Team audit that omits directly billed providers and agent activity on endpoints.
+      attack_path: Act through a personal key, local agent or unlogged route.
+      impact: No evidence to detect or scope misuse.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Every editor session belongs to a known account, so team policy and logging apply.
     basis: An enrolled client can bind sign-in to approved team IDs.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/deployment-patterns
-      configuration: From the managed device’s AllowedTeamId configuration, retain only teams. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the managed device’s AllowedTeamId configuration, retain only teams. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Reconcile the team on a retained sign-in decision.
       trigger: Weekly and after membership, IdP or enrollment changes.
       failure: The complete observation differs from the approved teams for this subject.
@@ -191,13 +301,15 @@ controls:
       status: pack
       technique: monitor-cursor-1-1-teams
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: MFA at the Google, GitHub or IdP account stops a stolen password from opening Cursor.
     basis: The MFA authority depends on the chosen Google, GitHub or enterprise IdP route.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication
       configuration: The owner reviews the sign-in provider’s enrolled-factor policy and exceptions against the signed-off
@@ -209,55 +321,61 @@ controls:
       unknown: A Cursor member record has no evidence of which factor the provider challenged.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SSO-only login ties access to the IdP, so offboarding there ends Cursor access.
     basis: A configured IdP connection may still permit optional sign-in.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/sso
-      configuration: From the selected team's SSO enforcement setting, retain only sso_required. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the selected team's SSO enforcement setting, retain only sso_required. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Reconcile an existing access decision with recovery and external-user exceptions.
       trigger: Weekly and after membership, IdP or enrollment changes.
       failure: The complete observation differs from the approved sso_required for this subject.
-      unknown: Missing enforcement state cannot be inferred from SAML metadata. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: Missing enforcement state cannot be inferred from SAML metadata. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cursor-1-3-sso-required
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SCIM removes or regroups users as the directory changes.
     basis: SCIM reconciles the Enterprise directory separately from interactive authentication.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/scim
-      configuration: The owner reviews the directory assignment and one authorized removal case against the signed-off
-        case scope.
+      configuration: The owner reviews the directory assignment and one authorized removal case against the signed-off case
+        scope.
       functional: Match the IdP removal to the resulting team membership and timestamp.
       trigger: Weekly and after membership, IdP or enrollment changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the directory assignment and
-        one authorized removal case.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the directory assignment and one authorized
+        removal case.
       unknown: Provisioning setup alone cannot establish deletion or removal latency.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Privacy Mode keeps eligible requests out of training and under zero-retention terms.
     basis: Team policy determines eligible provider handling for routed requests.
     d3fend: []
+    d3fend_note: D3FEND has no technique for AI provider retention or training opt-out.
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/privacy-and-data-governance
       configuration: From the team’s enforced Privacy Mode setting, retain only enforced. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review feature-specific storage and terms for actual routing classes.
       trigger: On routing, sharing or provider changes and monthly.
       failure: The complete observation differs from the approved enforced for this subject.
@@ -265,110 +383,127 @@ controls:
       status: pack
       technique: monitor-cursor-2-1-enforced
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Router settings keep Auto from sending code to models outside the approved set.
     basis: Auto selection and the set of available models are different decisions.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: a team policy decides which models may process requests. D3FEND has no AI model routing technique.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/cursor-router
-      configuration: The owner reviews the team router optimization and enforcement settings against the signed-off
-        case scope.
+      configuration: The owner reviews the team router optimization and enforcement settings against the signed-off case scope.
       functional: Compare retained routed model classifications to the approved provider set.
       trigger: On routing, sharing or provider changes and monthly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the team router optimization
-        and enforcement settings.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the team router optimization and enforcement
+        settings.
       unknown: A router mode does not identify the actual provider of a request.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Ignored files stay out of indexing and AI context on the documented surfaces.
     basis: Ignore rules restrict documented file context surfaces.
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+      fit: 'Closest fit: ignore rules filter which files are sent as context. D3FEND has no AI context exclusion technique.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/context/ignore-files
-      configuration: From the reviewed repository ignore pattern inventory, retain only patterns. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the reviewed repository ignore pattern inventory, retain only patterns. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review coverage of specific sensitive path classes using existing classification records.
       trigger: On routing, sharing or provider changes and monthly.
       failure: The complete observation differs from the approved patterns for this subject.
-      unknown: CLI tools, terminal reads and MCP access need separate assessment. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: CLI tools, terminal reads and MCP access need separate assessment. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cursor-2-3-patterns
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Self-hosted inference takes the third-party model provider out of the data flow.
     basis: A custom provider key or endpoint does not establish offline inference.
     d3fend: []
+    d3fend_note: D3FEND has no technique for running AI inference on infrastructure you operate.
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/settings/api-keys
-      configuration: The owner reviews the endpoint owner's deployment and routing assessment against the signed-off
-        case scope.
+      configuration: The owner reviews the endpoint owner's deployment and routing assessment against the signed-off case
+        scope.
       functional: Review supported model routing and intermediaries against the data-flow approval.
       trigger: On routing, sharing or provider changes and monthly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the endpoint owner's deployment
-        and routing assessment.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the endpoint owner's deployment and
+        routing assessment.
       unknown: Local-only operation is unverified from endpoint configuration.
       status: gap
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reviewing shared links and their retention ends long-lived copies of conversations.
     basis: A shared artifact has a lifecycle separate from model training.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it governs who can open shared conversation links. D3FEND has no link sharing technique.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/security-hardening
       configuration: From the Enterprise team's enabled Shared transcript retention period in days, retain only retention_days.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing published links and removal dispositions for the relevant artifact type.
       trigger: On routing, sharing or provider changes and monthly.
       failure: The complete observation differs from the approved retention_days for this subject.
-      unknown: A disabled retention setting, shared canvas, or individual shared link needs separate evidence. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: A disabled retention setting, shared canvas, or individual shared link needs separate evidence. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cursor-2-5-retention-days
   '2.6':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Keeping Cyber off outside an approved group keeps requests under normal Privacy Mode terms.
     basis: Opt-in can introduce provider review and retention exceptions.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/enterprise/cyber-safeguards
-      configuration: From the Enterprise group's authorization for the restricted model, retain only admitted_groups.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Enterprise group's authorization for the restricted model, retain only admitted_groups. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile eligible group membership and accepted terms with past model selection.
       trigger: On routing, sharing or provider changes and monthly.
       failure: The complete observation differs from the approved admitted_groups for this subject.
-      unknown: An enabled group permission cannot prove which requests reached a provider. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: An enabled group permission cannot prove which requests reached a provider. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-cursor-2-6-admitted-groups
   '2.7':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only reviewed models and inference providers can receive team requests.
     basis: The model permission baseline can restrict admissible models.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api#model-access
-      configuration: From the complete model-access list for one team, retain only models. Replace identities and
-        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: From the complete model-access list for one team, retain only models. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Verify inherited group overrides and the actual inference-provider routing record.
       trigger: On routing, sharing or provider changes and monthly.
       failure: The complete observation differs from the approved models for this subject.
@@ -376,16 +511,19 @@ controls:
       status: pack
       technique: monitor-cursor-2-7-models
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Keys kept out of settings files are not committed with the code or swept into context.
     basis: Provider-supplied keys have a separate custody boundary.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/settings/api-keys
-      configuration: The owner reviews the provider credential custodian’s storage assessment without any key material
-        against the signed-off case scope.
+      configuration: The owner reviews the provider credential custodian’s storage assessment without any key material against
+        the signed-off case scope.
       functional: Review redacted storage and access attestations for each approved client.
       trigger: On routing, sharing or provider changes and monthly.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the provider credential custodian’s
@@ -393,90 +531,101 @@ controls:
       unknown: The public API-key setup page does not verify environment-variable delivery or local key storage.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Regular rotation ends the use of any provider key that leaked.
     basis: The provider owns retirement of its keys.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/settings/api-keys
-      configuration: The owner reviews the provider’s rotation approval and retirement case against the signed-off
-        case scope.
+      configuration: The owner reviews the provider’s rotation approval and retirement case against the signed-off case scope.
       functional: Confirm a recorded replacement and old-key retirement within the organization's deadline.
       trigger: On routing, sharing or provider changes and monthly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the provider’s rotation approval
-        and retirement case.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the provider’s rotation approval and
+        retirement case.
       unknown: Cursor configuration cannot establish provider-side revocation.
       status: gap
   '3.3':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Provider usage data shows spikes or unknown use that team activity logs miss.
     basis: Team activity can omit directly billed provider traffic.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: it looks for unusual use of a credential. D3FEND has no SaaS audit or usage review technique.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/account/teams/admin-api
       configuration: The owner reviews separately scoped provider billing and team usage summaries against the signed-off
         case scope.
       functional: Reconcile independent billing periods, project scope and approved anomaly disposition.
       trigger: Daily after publication and after collector changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in separately scoped provider
-        billing and team usage summaries.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in separately scoped provider billing
+        and team usage summaries.
       unknown: A team cost total cannot attest to the provider account.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only allowlisted MCP servers can run on the supported surfaces.
     basis: A team allowlist constrains matching servers for supported surfaces.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/model-and-integration-management
       configuration: From the team's MCP allowlist entries, retain only servers. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Reconcile deployed client definitions and the tool authority of each server.
       trigger: On tool policy, network or runtime changes and weekly.
       failure: The complete observation differs from the approved servers for this subject.
-      unknown: Allowlisting a server does not install it or govern every nested tool. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Allowlisting a server does not install it or govern every nested tool. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cursor-4-1-servers
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Each MCP tool call waits for the developer's approval.
     basis: Per-tool approvals affect whether a call reaches the user.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/agent/security/run-modes
-      configuration: The owner reviews the effective run mode and MCP tool approval exceptions against the signed-off
-        case scope.
+      configuration: The owner reviews the effective run mode and MCP tool approval exceptions against the signed-off case
+        scope.
       functional: Review the retained decision for a sensitive tool on that client.
       trigger: On tool policy, network or runtime changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the effective run mode and
-        MCP tool approval exceptions.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the effective run mode and MCP tool
+        approval exceptions.
       unknown: A permission-file fragment cannot establish precedence or a human decision.
       status: gap
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Per-server network policy narrows where an approved MCP server can send data.
     basis: Network policy for a server narrows its reachable destinations.
     d3fend:
-    - D3-OTF
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/model-and-integration-management
-      configuration: From the reviewed per-server MCP network allowlist, retain only destinations. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the reviewed per-server MCP network allowlist, retain only destinations. Replace identities and
+        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
       functional: Review an existing policy decision for the relevant local or remote transport.
       trigger: On tool policy, network or runtime changes and weekly.
       failure: The complete observation differs from the approved destinations for this subject.
@@ -484,36 +633,40 @@ controls:
       status: pack
       technique: monitor-cursor-4-3-destinations
   '5.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Terminal commands need human approval, so injected text cannot run them alone.
     basis: Approval tiers change when a command needs human review.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/agent/security/run-modes
-      configuration: The owner reviews the client run mode, exceptions and admin restrictions against the signed-off
-        case scope.
+      configuration: The owner reviews the client run mode, exceptions and admin restrictions against the signed-off case
+        scope.
       functional: Reconcile a prior decision with the effective mode for that user.
       trigger: On tool policy, network or runtime changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the client run mode, exceptions
-        and admin restrictions.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the client run mode, exceptions and
+        admin restrictions.
       unknown: Mode labels differ across releases and do not attest to each command.
       status: gap
   '5.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: The sandbox and default network posture keep agent commands from reaching arbitrary hosts.
     basis: Sandbox network rules apply within the supported OS boundary.
     d3fend:
-    - D3-OTF
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/reference/sandbox
-      configuration: From the selected sandbox network allowlist for one managed client, retain only domains. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the selected sandbox network allowlist for one managed client, retain only domains. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile prior network dispositions with OS support and active sandbox.
       trigger: On tool policy, network or runtime changes and weekly.
       failure: The complete observation differs from the approved domains for this subject.
@@ -521,52 +674,60 @@ controls:
       status: pack
       technique: monitor-cursor-5-2-domains
   '5.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Cloud agents run isolated, with egress owned and restricted by a named party.
     basis: Hosted and self-hosted execution have different egress owners.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/cloud-agent/settings
-      configuration: The owner reviews the team cloud environment and worker assignment against the signed-off case
-        scope.
+      configuration: The owner reviews the team cloud environment and worker assignment against the signed-off case scope.
       functional: Review the selected environment and worker used by an existing run.
       trigger: On tool policy, network or runtime changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the team cloud environment
-        and worker assignment.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the team cloud environment and worker
+        assignment.
       unknown: Editor network controls do not govern hosted execution.
       status: gap
   '6.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Reviewing active rules catches hidden characters and injected instructions.
     basis: Active project rules can shape agent decisions.
-    d3fend: []
+    d3fend:
+    - id: D3-CV
+      fit: 'Closest fit: rules files are checked for hidden or malicious content. D3FEND has no AI instruction review technique.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/context/rules
       configuration: The owner reviews the approved project rules inventory and change-review record against the signed-off
         case scope.
       functional: Review provenance and approval of changes to active rules.
       trigger: On repository or extension changes and before rollout.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved project rules
-        inventory and change-review record.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved project rules inventory
+        and change-review record.
       unknown: A list of files does not establish the meaning of their contents.
       status: gap
   '6.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Code owners must review rules and hook changes before they merge.
     basis: Ownership identifies reviewers for a path on the protected branch.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
-      configuration: From the applicable GitHub CODEOWNERS entry for a governed rules path, retain only owners. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the applicable GitHub CODEOWNERS entry for a governed rules path, retain only owners. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile a prior merge with branch protection and required owner approval.
       trigger: On repository or extension changes and before rollout.
       failure: The complete observation differs from the approved owners for this subject.
@@ -574,54 +735,63 @@ controls:
       status: pack
       technique: monitor-cursor-6-2-owners
   '7.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Workspace Trust stops tasks in an unfamiliar repository from running when it is opened.
     basis: Trust policy governs how the editor opens unfamiliar workspaces.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it hardens the editor''s default for untrusted folders.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/deployment-patterns
       configuration: From the managed client WorkspaceTrustEnabled policy, retain only workspace_trust. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Verify the retained effective setting and prior trust decision on the enrolled device.
       trigger: On repository or extension changes and before rollout.
       failure: The complete observation differs from the approved workspace_trust for this subject.
-      unknown: An unreceived profile or already trusted directory leaves coverage unresolved. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: An unreceived profile or already trusted directory leaves coverage unresolved. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-cursor-7-1-workspace-trust
   '7.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Scanning removes secrets before project content reaches the agent, so injected instructions find less to steal.
     basis: Hooks provide stage-specific opportunities for inspection.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/agent/hooks
-      configuration: The owner reviews the repository or endpoint owner's approved pre-processing inspection coverage
-        against the signed-off case scope.
+      configuration: The owner reviews the repository or endpoint owner's approved pre-processing inspection coverage against
+        the signed-off case scope.
       functional: Review historical inspection disposition and paths excluded from the scanner.
       trigger: On repository or extension changes and before rollout.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the repository or endpoint
-        owner's approved pre-processing inspection coverage.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the repository or endpoint owner's
+        approved pre-processing inspection coverage.
       unknown: Hook installation gives no proof of inspection before every AI read.
       status: gap
   '8.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Only approved extension IDs can be installed, keeping lookalikes out.
     basis: Restricting extension identities limits admitted executable components.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/deployment-patterns
-      configuration: From the enrolled client's AllowedExtensions policy, retain only extensions. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the enrolled client's AllowedExtensions policy, retain only extensions. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Reconcile installed versions and publisher grants against the approved inventory.
       trigger: On repository or extension changes and before rollout.
       failure: The complete observation differs from the approved extensions for this subject.
@@ -629,17 +799,21 @@ controls:
       status: pack
       technique: monitor-cursor-8-1-extensions
   '8.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: An install cooldown and signature checks hold back fresh or unsigned extension releases.
     basis: Signature policy and install cooldown provide distinct admission conditions.
-    d3fend: []
+    d3fend:
+    - id: D3-EAL
+      fit: 'Closest fit: it admits only extensions that pass signature and age checks.'
+    public_use: []
     monitoring:
       source: https://cursor.com/help/customization/extensions
       configuration: From the Enterprise team's Require Extension Signature Verification switch for marketplace installs,
-        retain only require_signature. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only require_signature. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the installed extension's provenance and admission decision.
       trigger: On repository or extension changes and before rollout.
       failure: The complete observation differs from the approved require_signature for this subject.
@@ -648,144 +822,169 @@ controls:
       status: pack
       technique: monitor-cursor-8-2-require-signature
   '8.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Plugins and shared skills are reviewed before they spread to the team.
     basis: Publishing and syncing can distribute reviewed or unreviewed components.
     d3fend: []
+    d3fend_note: D3FEND has no technique for governing shared AI agent plugins or skills.
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/plugins
-      configuration: The owner reviews the team plugin publication permissions and skill-sync approvals against the
-        signed-off case scope.
+      configuration: The owner reviews the team plugin publication permissions and skill-sync approvals against the signed-off
+        case scope.
       functional: Reconcile actual plugin release ownership and downstream skill sync.
       trigger: On repository or extension changes and before rollout.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the team plugin publication
-        permissions and skill-sync approvals.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the team plugin publication permissions
+        and skill-sync approvals.
       unknown: A plugin inventory does not cover personal skill sync.
       status: gap
   '9.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Turning off telemetry and crash reports closes a channel that can carry code fragments.
     basis: Editor diagnostics and product-required service traffic have separate controls.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+      fit: 'Closest fit: it stops one outbound data channel.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/privacy-and-data-governance
-      configuration: The owner reviews the enrolled client’s telemetry policy and product data-flow review against
-        the signed-off case scope.
+      configuration: The owner reviews the enrolled client’s telemetry policy and product data-flow review against the signed-off
+        case scope.
       functional: Review independent telemetry destination and retention evidence.
       trigger: On routing, sharing or provider changes and monthly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the enrolled client’s telemetry
-        policy and product data-flow review.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the enrolled client’s telemetry policy
+        and product data-flow review.
       unknown: Current privacy documentation does not establish all legacy crash reporting keys.
       status: gap
   '9.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: An approved endpoint list blocks agent or extension traffic to other destinations.
     basis: An approved destination list bounds permitted outbound traffic.
     d3fend:
-    - D3-OTF
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://cursor.com/help/troubleshooting/sign-in-domains
-      configuration: From the managed proxy's approved sign-in destination set for the client version, retain only
-        destinations. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the managed proxy's approved sign-in destination set for the client version, retain only destinations.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the effective proxy decision and current authentication dependencies.
       trigger: On tool policy, network or runtime changes and weekly.
       failure: The complete observation differs from the approved destinations for this subject.
-      unknown: Sign-in domains are not the full inference, extension or cloud agent inventory. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Sign-in domains are not the full inference, extension or cloud agent inventory. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-cursor-9-2-destinations
   '10.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Usage and audit logs let reviewers confirm admin changes and agent use.
     basis: The audit record can corroborate known administrative changes.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: reviewers analyse who changed what and how the editor was used. D3FEND has no SaaS audit or usage
+        review technique.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/compliance-and-monitoring
-      configuration: From the settled Enterprise audit export for a selected event class and interval, retain only
-        count. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the settled Enterprise audit export for a selected event class and interval, retain only count.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile expected changes, individual dispositions and downstream receipt.
       trigger: Daily after publication and after collector changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Administrative audit evidence cannot substitute for usage telemetry. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Administrative audit evidence cannot substitute for usage telemetry. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cursor-10-1-audit-window-count
   '10.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Endpoint monitoring catches agent-spawned processes and config changes the team audit misses.
     basis: Endpoint events can reveal activity outside team audit records.
-    d3fend: []
+    d3fend:
+    - id: D3-PLA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/compliance-and-monitoring
-      configuration: The owner reviews the endpoint or supported hooks collector's redacted activity coverage against
-        the signed-off case scope.
+      configuration: The owner reviews the endpoint or supported hooks collector's redacted activity coverage against the
+        signed-off case scope.
       functional: Review known process or tool decisions against independent collector receipts.
       trigger: Daily after publication and after collector changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the endpoint or supported
-        hooks collector's redacted activity coverage.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the endpoint or supported hooks collector's
+        redacted activity coverage.
       unknown: Hook telemetry omits unenrolled clients and unsupported stages.
       status: gap
   '11.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Central team policy applies to every enrolled member and device.
     basis: Central policy reaches only members and devices enrolled in its scope.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: central admin policy governs what members may use. D3FEND has no SaaS team management technique.'
+    public_use: []
     monitoring:
       source: https://cursor.com/pricing
-      configuration: The owner reviews team entitlement, enrollment and seat reconciliation against the signed-off
-        case scope.
+      configuration: The owner reviews team entitlement, enrollment and seat reconciliation against the signed-off case scope.
       functional: Reconcile active memberships and client scope against the intended workforce.
       trigger: Weekly and after membership, IdP or enrollment changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in team entitlement, enrollment
-        and seat reconciliation.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in team entitlement, enrollment and seat
+        reconciliation.
       unknown: A subscription alone gives no evidence of coverage.
       status: gap
   '11.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: MDM-enforced settings block personal accounts and local overrides.
     basis: Device policy can prevent use of unapproved personal or team contexts.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/deployment-patterns
-      configuration: From the effective managed team restriction on one enrolled device, retain only policy_teams.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the effective managed team restriction on one enrolled device, retain only policy_teams. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the profile version and actual client sign-in scope.
       trigger: Weekly and after membership, IdP or enrollment changes.
       failure: The complete observation differs from the approved policy_teams for this subject.
-      unknown: An MDM deployment receipt alone cannot prove the application honored it. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An MDM deployment receipt alone cannot prove the application honored it. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-cursor-11-2-policy-teams
   '11.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Hooks can block shell, MCP and file actions at the agent stages they subscribe to.
     basis: Only subscribed lifecycle stages can yield a hook decision.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: hooks apply an allow or deny decision to each agent action. D3FEND has no agent hook technique.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/agent/hooks
-      configuration: From the managed hook event subscriptions for one supported client, retain only events. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the managed hook event subscriptions for one supported client, retain only events. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile past hook decisions and handler failures without retaining arguments.
       trigger: On tool policy, network or runtime changes and weekly.
       failure: The complete observation differs from the approved events for this subject.
@@ -793,23 +992,25 @@ controls:
       status: pack
       technique: monitor-cursor-11-3-events
   '11.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: The tenant header refuses managed traffic to teams outside the approved list.
     basis: The approved header binds requests on that route to specified tenants.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/enterprise/tenancy-restriction
-      configuration: From the managed network's tenant-restriction header team aliases, retain only permitted_teams.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the managed network's tenant-restriction header team aliases, retain only permitted_teams. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile covered network paths with endpoint team restrictions.
       trigger: Weekly and after membership, IdP or enrollment changes.
       failure: The complete observation differs from the approved permitted_teams for this subject.
-      unknown: Off-network clients and excluded applications require their own evidence. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Off-network clients and excluded applications require their own evidence. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-cursor-11-4-permitted-teams
 guide_gaps:

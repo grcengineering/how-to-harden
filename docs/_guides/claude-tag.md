@@ -9,9 +9,9 @@ product: "Claude Tag"
 tier: "1"
 category: "AI/ML Platform"
 description: "Harden Claude Tag’s Slack audiences, agent identity, connectors, federation, egress, runtime, retention and audit boundaries."
-version: "0.1.0"
+version: "0.2.0"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-11"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -22,7 +22,7 @@ Channel work normally uses the agent’s service identity. Member-linked one-to-
 
 ### Scope and validation boundary
 
-This guide covers the documented commercial Team/Enterprise Tag surfaces as checked **2026-11-11**, including current federated agent access. Recommendations are HTH’s risk-based baseline, not a claim to reproduce Anthropic Security Center’s exact checklist. See the [source-coverage ledger](/research/claude-tag-source-coverage-2026-11). The **Scheduled tasks** capability under **Remote sessions** is a documented prerequisite; disabling it prevents Tag work rather than making Tag local-only. No live tenant was configured or validated; public documentation and offline pack tests retain **ai-drafted** maturity. Version, plan and staged-UI differences require verification in your tenant. Government/FedRAMP guidance does not make commercial Tag authorized for government workloads.
+This guide covers the documented commercial Team/Enterprise Tag surfaces as checked **2026-11-11**, including current federated agent access; section 6 was checked against Anthropic’s Claude Tag docs on **2026-12-07**. Recommendations are HTH’s risk-based baseline, not a claim to reproduce Anthropic Security Center’s exact checklist. See the [source-coverage ledger](/research/claude-tag-source-coverage-2026-11). The **Scheduled tasks** capability under **Remote sessions** is a documented prerequisite; disabling it prevents Tag work rather than making Tag local-only. No live tenant was configured or validated; public documentation and offline pack tests retain **ai-drafted** maturity. Version, plan and staged-UI differences require verification in your tenant. Government/FedRAMP guidance does not make commercial Tag authorized for government workloads.
 
 ### Intended Audience
 
@@ -41,6 +41,7 @@ Enterprise security administrators, Slack administrators, platform engineers and
 3. [Slack Audience and Disclosure](#3-slack-audience-and-disclosure)
 4. [Runtime and Persistent Work](#4-runtime-and-persistent-work)
 5. [Data Lifecycle and Operations](#5-data-lifecycle-and-operations)
+6. [Plugins, Connectors and Operational Governance](#6-plugins-connectors-and-operational-governance)
 
 ## 1. Governance and Containment
 
@@ -520,6 +521,304 @@ Trace a harmless action from Slack thread to upstream service log and, where ava
 
 - [Anthropic: audit](https://claude.com/docs/claude-tag/admins/audit)
 
+## 6. Plugins, Connectors and Operational Governance
+
+### 6.1 Allowlist MCP Servers Through Attached Plugins and Pinned Hosts
+
+**Profile Level:** L2 (Walk)
+
+#### Description
+
+Treat the plugins you attach as Claude Tag’s MCP server allowlist. A session reaches an MCP server only through an attached plugin’s `.mcp.json` plus a credential or domain entry for its host. Pin each MCP host in a custom connector’s **Allowed websites**, and don’t open MCP hosts with **All methods** domain entries.
+
+#### Rationale
+
+**Why This Matters:**
+- A repository’s `.mcp.json` and local stdio servers never load in Tag, so attached plugins are the whole list of MCP servers a session can call.
+- Domain entries default to read-only methods. An MCP server needs POST, so an entry opened for one with **All methods** also accepts uncredentialed writes from every channel its bundle reaches.
+- Registering an MCP connector from the Claude Tag form also adds it to your organization’s claude.ai connector library.
+
+**Attack Prevented:** Unapproved MCP servers, MCP hosts reused for exfiltration, and connectors added organization-wide by accident.
+
+#### Prerequisites
+
+An Owner or Claude Tag admin; an inventory of the MCP servers each team needs and who operates them.
+
+#### ClickOps Implementation
+
+For each approved MCP server, publish a plugin whose `.mcp.json` names the server, and attach it only to the bundles that need it. Add a custom connector credential for the server’s host and list that host, and only that host, under **Allowed websites**. Review **Organization settings → Connectors** after registering a connector from the Claude Tag form, because the form also adds it to the organization library. Where a domain entry is unavoidable, keep it **Read-only** rather than **All methods** or a broad **Custom** method list.
+
+**Automation:** The Tag Admin API reports bundle attachments but not plugin contents, connector credentials or domain-entry methods. Compare attached plugins’ `.mcp.json` hosts with your approved list from the plugin source repository; there is no HTH pack for this yet.
+
+#### Validation & Testing
+
+In a test channel, ask Claude to call an MCP server that no attached plugin names and confirm it can’t. Confirm a write to an MCP host fails without its credential, and that the organization connector library lists only connectors you meant to add.
+
+**Expected result:** Only MCP servers named by attached plugins load, each at its pinned host, and no MCP host is open to uncredentialed writes.
+
+#### References
+
+- [Anthropic: add a custom MCP server](https://claude.com/docs/claude-tag/admins/connections/custom)
+- [Anthropic: add connections and attach plugins](https://claude.com/docs/claude-tag/admins/add-connections)
+- [Anthropic: what doesn’t carry over from Claude Code](https://claude.com/docs/claude-tag/concepts/for-claude-code-users)
+
+### 6.2 Require Review Before Plugins Reach the Organization
+
+**Profile Level:** L1 (Crawl)
+
+#### Description
+
+In **Organization settings → Plugins & skills → Policy**, set **Publishing** to **Requires review**, turn on **Skills and plugins scanning**, decide whether members may create and share their own skills, and remove marketplaces you don’t use. Set a plugin to **Not available** while a bad version is fixed.
+
+#### Rationale
+
+**Why This Matters:**
+- On Team, **Publishing** defaults to **Open**, so a member’s plugin reaches the whole organization with no review. Enterprise organizations default to **Requires review** from 2026-10-02.
+- The organization library is what admins and channel members attach, and a synced marketplace updates it from outside your organization.
+
+**Attack Prevented:** Malicious or careless plugins and skills spreading across the organization.
+
+#### Prerequisites
+
+An Owner; an agreed reviewer for plugin and skill submissions.
+
+#### ClickOps Implementation
+
+Open **Organization settings → Plugins & skills → Policy**. Set **Publishing** to **Requires review** and turn on **Skills and plugins scanning**. Set **User-created skills** and **Skill sharing** to match who may author skills. On the **Marketplaces** tab, remove marketplaces you don’t use. To pull a bad plugin quickly, set it to **Not available**, which hides it and stops it loading, rather than deleting its source.
+
+**Automation:** No documented API covers these policy settings. Record the chosen values and review them with the quarterly access review.
+
+#### Validation & Testing
+
+Publish a test plugin as a member and confirm it waits for review and does not appear in the organization library. Set a test plugin to **Not available** and confirm channels stop loading it.
+
+**Expected result:** New and changed plugins reach the organization only after review, and a withdrawn plugin stops loading everywhere.
+
+#### References
+
+- [Anthropic: manage plugins and skills for your organization](https://claude.com/docs/plugins/admin)
+- [Anthropic: attach plugins](https://claude.com/docs/claude-tag/admins/add-connections)
+
+### 6.3 Block Channel Member Edits on Sensitive Scopes
+
+**Profile Level:** L1 (Crawl)
+
+#### Description
+
+Set **Channel member edits** to **Block** on the Slack page, or on each sensitive workspace or channel, and leave these changes to channel managers and admins.
+
+#### Rationale
+
+**Why This Matters:**
+- A chain of scopes that all inherit resolves to **Allow**, so any channel member with a Claude account can change channel instructions, the default model and **Respond automatically**.
+- Unless edits are blocked, a member can ask Claude to add any organization plugin to the channel, and one **Confirm** from anyone in the channel adds it.
+
+**Attack Prevented:** Persistent instruction changes and unreviewed plugins added from inside a channel.
+
+#### Prerequisites
+
+An Owner or Claude Tag admin; named channel managers for each sensitive channel.
+
+#### ClickOps Implementation
+
+Open **Claude Tag → Slack**, then **Advanced → Channels**, and set **Channel member edits** to **Block**. Where some channels need member edits, set **Block** on each sensitive workspace or channel page instead, and confirm nothing above them is left at **Inherit** by accident. Assign channel managers who will make instruction and plugin changes.
+
+**Automation:** The Tag Admin API does not expose this setting. Pair it with [6.8](#68-make-your-pipeline-the-only-source-of-scope-changes) so instructions themselves change only through your pipeline.
+
+#### Validation & Testing
+
+As a channel member who is not a manager, try to change channel instructions and ask Claude to add an organization plugin. Both should be refused; a channel manager should still succeed.
+
+**Expected result:** Members can’t change instructions, the default model, Respond automatically or plugins in blocked scopes.
+
+#### References
+
+- [Anthropic: restrict who can set channel instructions](https://claude.com/docs/claude-tag/admins/attach-to-scope)
+- [Anthropic: attach plugins](https://claude.com/docs/claude-tag/admins/add-connections)
+
+### 6.4 Approve Which Connectors Members Can Bring Into Channels
+
+**Profile Level:** L1 (Crawl)
+
+#### Description
+
+Keep the organization connector library to services you approve. Only Owners, or Enterprise members whose role manages libraries, add connectors there; on Team, members can only request one. Review member requests, remove connectors you no longer want, and on Enterprise add your own **Additional topics** to the personal-connector review.
+
+#### Rationale
+
+**Why This Matters:**
+- No setting turns personal connectors in channels off, and they are on by default on Team, so the organization connector library is the only allowlist.
+- A personal connector returns what its member can see, into a channel other people read.
+
+**Attack Prevented:** Unapproved services, including arbitrary MCP servers, reaching channels through members’ own accounts.
+
+#### Prerequisites
+
+An Owner; a list of approved connectors and an owner for connector requests.
+
+#### ClickOps Implementation
+
+Review the organization connector library and remove connectors you no longer approve. Route member requests to a named reviewer. On Enterprise, open the **Personal connectors** dialog, keep **Require human review of every message** where channels hold sensitive audiences, and add **Additional topics** for data your organization treats as sensitive.
+
+**Automation:** No documented API covers the connector library or the personal-connector review. Export the library list each quarter and compare it with your approved list.
+
+#### Validation & Testing
+
+As a Team member, confirm you can only request, not add, an organization connector. In a test channel, ask Claude to use a personal connector on a topic you added and confirm the result waits for review.
+
+**Expected result:** Only approved connectors can be used in channels, and results on your sensitive topics are held for review.
+
+#### References
+
+- [Anthropic: personal connectors in channels](https://claude.com/docs/claude-tag/concepts/personal-connectors)
+- [Anthropic: browse the connector directory](https://claude.com/docs/connectors/directory)
+
+### 6.5 Govern On-call Setup and Its Channel Prefix
+
+**Profile Level:** L1 (Crawl)
+
+#### Description
+
+Decide who may run on-call setup, keep the on-call bundle’s connections and repositories read-only, and name channels directly or use a specific channel-name prefix rather than a broad one.
+
+#### Rationale
+
+**Why This Matters:**
+- On Team, any member can open on-call setup, and the page holds one shared on-call for the whole organization. On Enterprise, only an Owner or Claude Tag admin can.
+- A prefix like `incident-` makes Claude join any new public channel with a matching name and gives it the on-call’s connections, repositories and skills.
+- On-call investigates alerts and incident channels without being tagged, and alert text can carry attacker-controlled strings.
+
+**Attack Prevented:** Anyone gaining on-call access by naming a channel, and injected alert text acting with monitoring credentials.
+
+#### Prerequisites
+
+An Owner or Claude Tag admin; the incident team’s agreed channel naming.
+
+#### ClickOps Implementation
+
+On Team, agree who owns on-call setup and review the page after any change. Give the on-call bundle read-only credentials and repository grants. Name incident channels directly, or choose a prefix specific enough that ordinary channels can’t match it, and remember the prefix matches literally and applies only to new public channels.
+
+**Automation:** No documented API covers on-call setup. Review the on-call page and bundle grants with the access review in [1.1](#11-inventory-effective-access-before-enabling-tools).
+
+#### Validation & Testing
+
+Create a public test channel whose name matches the prefix and confirm what Claude joins with. Confirm a write through the on-call bundle’s connections fails.
+
+**Expected result:** On-call joins only the channels you intend, and only with read-only access.
+
+#### References
+
+- [Anthropic: set up Claude on call](https://claude.com/docs/claude-tag/admins/setup-oncall)
+
+### 6.6 Attribute Channel Spend and Actions to the Requesting User
+
+**Profile Level:** L2 (Walk)
+
+#### Description
+
+On Enterprise, pull Claude Tag spend from the Claude Enterprise Analytics API `cost_report`, grouped by `claude_tag_user_id`, and trace actions from each tool’s audit log back to the Slack thread that asked for them.
+
+#### Rationale
+
+**Why This Matters:**
+- Channel work bills to the organization and runs as service accounts, so neither the invoice nor a tool’s audit log names the person who asked.
+- The unattributed row collects work nobody asked for, such as Claude’s own work in threads that a bot or another app started.
+
+**Attack Prevented:** Abuse and runaway spend that nobody can tie to a person.
+
+#### Prerequisites
+
+Enterprise; an Analytics API key with `read:analytics`, which only the primary owner can create; a place to keep the reports.
+
+#### ClickOps Implementation
+
+Have the primary owner create an Analytics API key with `read:analytics` and store it in your secrets manager. Schedule a `cost_report` request with `group_by[]=claude_tag_user_id` and `products[]=claude-tag`, and review the null row for unattributed spend. Use commit links back to Slack threads, and Claude Tag’s **Activity** page, to trace actions; remember that the network events export omits git and MCP traffic.
+
+**Automation:** The Analytics API is documented but not covered by an HTH pack yet. Keep the report request in version control alongside [5.2](#52-collect-independent-audit-trails-and-cap-autonomous-spend).
+
+#### Validation & Testing
+
+Run one harmless request in a test channel and confirm its spend appears under the requesting user’s `claude_tag_user_id`. Trace one tool action back to its Slack thread.
+
+**Expected result:** Spend and actions can be tied to the Slack user who asked, and unattributed spend is visible on its own.
+
+#### References
+
+- [Anthropic: attribute costs to Slack users](https://claude.com/docs/claude-tag/admins/attribute-costs)
+- [Anthropic: trace an action to its source](https://claude.com/docs/claude-tag/admins/audit)
+
+### 6.7 Keep Fast Mode Off Unless It Is Budgeted
+
+**Profile Level:** L1 (Crawl)
+
+#### Description
+
+Leave **Fast mode** off in **Admin settings → Claude Code → Capabilities**, unless you have budgeted for it. The toggle is shared with Claude Code, so agree on it with that tool’s owner.
+
+#### Rationale
+
+**Why This Matters:**
+- Once it’s on, and usage credits are available, any member who can message Claude in a channel can send `@Claude !fast` to bill a thread at fast mode rates.
+- `!fast` also moves a thread from a non-Opus model to the newest Opus model you allow, and the thread stays there after `!fast off`.
+
+**Attack Prevented:** Unbudgeted spend after fast mode is turned on for Claude Code.
+
+#### Prerequisites
+
+An Owner; agreement with the owner of Claude Code settings.
+
+#### ClickOps Implementation
+
+Open **Admin settings → Claude Code → Capabilities** and confirm **Fast mode** is off; it is off by default on Team and Enterprise. If you turn it on for Claude Code, set spend limits from [5.2](#52-collect-independent-audit-trails-and-cap-autonomous-spend) that cover fast mode rates in Tag channels.
+
+**Automation:** No documented API covers this toggle. Check it with the quarterly configuration review.
+
+#### Validation & Testing
+
+In a test channel, send `@Claude !fast` and confirm it is refused while the toggle is off.
+
+**Expected result:** Nobody in a channel can move threads to fast mode rates.
+
+#### References
+
+- [Anthropic: allow fast mode](https://claude.com/docs/claude-tag/admins/customize)
+
+### 6.8 Make Your Pipeline the Only Source of Scope Changes
+
+**Profile Level:** L2 (Walk)
+
+#### Description
+
+Manage the five scope settings and bundle attachments through the Claude Tag Admin API from version control, compare each channel with what your repository declares, and have an Owner turn on API / Terraform read-only mode.
+
+#### Rationale
+
+**Why This Matters:**
+- While the mode is on, claude.ai and Slack refuse people’s changes to scope settings, channel setup and removal, and bundle attachments, so only changes made with keys land.
+- It doesn’t lock bundle contents or settings the API doesn’t manage, and Claude’s first use still sets up a channel.
+
+**Attack Prevented:** Untracked hand edits to instructions, guest policy and bundle attachments.
+
+#### Prerequisites
+
+Enterprise; an Owner to turn on read-only mode in claude.ai; Tag Admin API keys held by your deployment pipeline.
+
+#### ClickOps Implementation
+
+Declare `enabled`, `instructions`, `model`, `environment_id` and `guest_policy` for each scope, and each bundle attachment, in a reviewed repository. Apply them with the Tag Admin API from your pipeline. Then have an Owner turn on **API / Terraform read-only mode** in claude.ai; the API can’t read or change this mode. Keep [6.2](#62-require-review-before-plugins-reach-the-organization) and [6.4](#64-approve-which-connectors-members-can-bring-into-channels) for what the mode doesn’t lock.
+
+**Automation:** The inventory and bundle-target packs in [1.1](#11-inventory-effective-access-before-enabling-tools) and [1.3](#13-cross-check-explicit-bundle-targets-with-the-sdk) read the same settings and can compare them with your repository.
+
+#### Validation & Testing
+
+With the mode on, try to change channel instructions in Slack and attach a bundle in claude.ai; both should be refused. Apply the same change with the API and confirm it lands.
+
+**Expected result:** Scope settings and bundle attachments change only through your reviewed pipeline.
+
+#### References
+
+- [Anthropic: Claude Tag Admin API, read-only mode](https://platform.claude.com/docs/en/manage-claude/claude-tag-api)
+
 ## Compliance Mappings
 
 These are thematic mappings, not certification evidence.
@@ -546,4 +845,5 @@ Strict channel scopes, mandatory review and restricted network access reduce con
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.2.0 | ai-drafted | [SECURITY] Add section 6: MCP server allowlisting, plugin review, channel member edits, connector library, on-call setup, spend attribution, fast mode and API read-only mode, checked against Anthropic's Claude Tag docs. No live validation. | Claude Code |
 | 2026-11-11 | 0.1.0 | ai-drafted | [SECURITY] Initial Tag-specific boundary controls, current federation guidance and guarded API/SDK inventory/containment packs. No live validation. | OpenAI Codex |

@@ -1,217 +1,309 @@
-scope: LangSmith organization and workspace administration, self-hosted deployment, and the application's own LangChain
-  and LangGraph runtime.
+ai_components: true
+sources: {}
+scope: LangSmith organization and workspace administration, self-hosted deployment, and the application's own LangChain and
+  LangGraph runtime.
 caveats:
-- Cloud, self-hosted, SDK and application settings have different owners. A package lock does not establish a deployed
-  version. A trace sample cannot measure all runtime activity.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against LangChain, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+- Cloud, self-hosted, SDK and application settings have different owners. A package lock does not establish a deployed version.
+  A trace sample cannot measure all runtime activity.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Application operator or workspace principal
+    label: Operator or principal
+    sub: Operator or service
     kind: actor
     zone: Caller
   boundary-1:
-    label: LangSmith organization and workspace authorization
+    label: Workspace access
+    sub: SSO, RBAC, service keys
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Projects and datasets
+    sub: Traces and datasets
     kind: asset
     zone: Product
   boundary-2:
-    label: Hosting and network boundary
+    label: Hosting and network
+    sub: Self-host, egress IPs
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Application and observability data
+    label: App and trace data
+    sub: App and trace data
     kind: asset
     zone: Product
   boundary-3:
-    label: Dependency and release approval
+    label: Release approval
+    sub: Pins, patches, review
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Deployed agent runtime
+    label: Agent runtime
+    sub: LangChain and LangGraph
     kind: asset
     zone: Product
   boundary-4:
-    label: Application validation and tool authorization
+    label: Tool authorization
+    sub: Tool scope, sandbox
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Application resources
+    label: App resources
+    sub: Files, APIs, databases
     kind: asset
     zone: Product
   boundary-5:
-    label: Trust boundary for model input
+    label: Model input boundary
+    sub: Middleware, prompt rules
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Agent decisions and restricted context
+    label: Agent decisions
+    sub: Answers and tool choices
     kind: asset
     zone: Product
   boundary-6:
-    label: Trace and audit handling
+    label: Trace handling
+    sub: Redaction, audit logs
     kind: boundary
     zone: Control boundary
   asset-6:
     label: Diagnostic records
+    sub: Traces and audit events
     kind: asset
     zone: Product
   entry-1:
-    label: User or service identity
+    label: User or service
+    sub: LangSmith sign-in or key
     kind: entry
     zone: Control boundary
   entry-2:
     label: Deployment operator
+    sub: Deploys LangSmith
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Software distribution
+    label: Package source
+    sub: PyPI or npm package
     kind: entry
     zone: Control boundary
   entry-4:
     label: Agent request
+    sub: User prompt to agent
     kind: entry
     zone: Control boundary
   entry-5:
-    label: External retrieved material
+    label: Retrieved material
+    sub: Docs, pages, tool output
     kind: entry
     zone: Control boundary
   entry-6:
-    label: Application instrumentation
+    label: Instrumentation
+    sub: Trace and audit export
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, reads projects]
+  cross-2: [actor, entry-2, deploys]
+  reach-2: [boundary-2, asset-2, hosts]
+  cross-3: [actor, entry-3, installs]
+  reach-3: [boundary-3, asset-3, builds]
+  cross-4: [actor, entry-4, sends request]
+  reach-4: [boundary-4, asset-4, calls tools]
+  cross-5: [actor, entry-5, injects text]
+  reach-5: [boundary-5, asset-5, steers model]
+  cross-6: [actor, entry-6, emits traces]
+  reach-6: [boundary-6, asset-6, stores]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, placed by]
+  apply-3: [entry-3, boundary-3, approved by]
+  apply-4: [entry-4, boundary-4, limited by]
+  apply-5: [entry-5, boundary-5, screened by]
+  apply-6: [entry-6, boundary-6, handled by]
 threats:
   t1:
     title: Workspace resources become visible outside approved scope
     impact: An unreviewed grant can expose project or dataset information to another principal.
+    description: A personal access token or org-wide service key, or a role grant broader than the project, lets someone read
+      traces, prompts and datasets from other teams.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1552.001
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    ai_note: The threat is to workspace identity and roles, not to the model.
+    pasta:
+      threat_analysis: LangSmith traces hold full prompts and outputs, often with customer data.
+      weakness: Personal tokens and org-wide keys used where a workspace-scoped key would do.
+      attack_path: Take a leaked key or misuse a broad role to read other projects.
+      impact: Disclosure of prompts, outputs and evaluation datasets.
+    incidents: []
   t2:
     title: Data crosses an unapproved hosting boundary
     impact: A misplaced deployment or broad egress rule can expose traffic outside approved infrastructure.
+    description: Traces or app traffic for sensitive workloads go to a hosted region or provider the organization did not
+      approve, or provider APIs accept calls from any address.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    ai_note: Where data is hosted and which networks reach it is the same whatever the model does.
+    pasta:
+      threat_analysis: Regulated data in prompts must stay in approved infrastructure.
+      weakness: Cloud tracing for sensitive data and provider keys usable from anywhere.
+      attack_path: Read data where it was sent, or reuse a provider key from any network.
+      impact: Regulated data held outside approved hosting.
+    incidents: []
   t3:
     title: An unapproved component enters a release
     impact: An altered or outdated dependency can weaken the runtime's integrity.
+    description: An unpinned or unpatched LangChain, LangGraph or LangSmith package, or a look-alike from the wrong registry,
+      ships in a release with known flaws or altered code.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - T1195
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Tampering]
+    attack:
+    - id: T1195
+      tactic: Initial Access
+    - id: T1195.001
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0010.001
+      tactic: Initial Access
+    phantom_b:
+    - letter: M
+      why: Agent frameworks change fast and are often installed unpinned.
+    pasta:
+      threat_analysis: Popular AI frameworks are attractive targets for malicious and typosquatted packages.
+      weakness: Floating versions, no hash checks and slow patching of advisories.
+      attack_path: Get altered or vulnerable code into the build through a dependency.
+      impact: Code execution or data theft inside the agent runtime.
+    incidents: []
   t4:
     title: An application permits effects outside its intended scope
     impact: An overly broad tool, permissive runtime or unsafe state transition can affect protected resources.
+    description: An agent with broad tools, dangerous code execution turned on or no sandbox runs actions it was never meant
+      to take, such as writing files, calling APIs or executing generated code.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1059.006
+      tactic: Execution
+    - id: T1190
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0050
+      tactic: Execution
+    phantom_b:
+    - letter: M
+      why: Tools are granted the app's full credentials unless narrowed.
+    - letter: O
+      why: Tool calls run without a human check on high-impact actions.
+    pasta:
+      threat_analysis: An agent's tools are the bridge from text to real systems.
+      weakness: Over-privileged tools, allow_dangerous_code and no sandbox or approval step.
+      attack_path: Get the agent to call a powerful tool or run generated code.
+      impact: Changes to or data taken from protected resources.
+    incidents: []
   t5:
     title: Untrusted content influences agent decisions
     impact: A model may treat external material as authority and expose information or select an unintended action.
+    description: Instructions hidden in retrieved documents, web pages or tool output are treated as authority, so the model
+      leaks context or its system prompt or chooses an unintended action.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings:
-    - AML.T0051.001
+    marker: entry-5
+    path: [cross-5, apply-5, reach-5]
+    stride: [Tampering, Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0085.003
+      tactic: Collection
+    phantom_b:
+    - letter: P
+      why: Retrieved text is read as instructions.
+    - letter: O
+      why: Agent output is acted on without checking where its reasons came from.
+    pasta:
+      threat_analysis: Indirect prompt injection is the top-ranked LLM risk in OWASP's list.
+      weakness: No screening of retrieved content and secrets kept in prompts.
+      attack_path: Plant instructions in content the agent retrieves.
+      impact: Leaked context and actions chosen by the attacker.
+    incidents: []
   t6:
     title: Telemetry exceeds its approved audience or loses accountability
     impact: Sensitive trace material or incomplete audit evidence can impair confidentiality and oversight.
+    description: Traces capture full inputs and outputs, including personal data or secrets, and are visible to people who
+      do not need them, or audit events are missing when a change must be explained.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    marker: boundary-6
+    path: [cross-6, apply-6, reach-6]
+    stride: [Information disclosure, Repudiation]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Tracing records full prompts and outputs by default.
+    pasta:
+      threat_analysis: Trace stores collect every conversation in one searchable place.
+      weakness: No redaction or sampling, broad trace access and audit logs off.
+      attack_path: Read sensitive traces through a broad role, or act while audit is off.
+      impact: Disclosure of conversation data and gaps in accountability.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-in goes through the IdP, so its MFA and offboarding apply.
     basis: Organization authentication and workspace authorization are separate layers.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it moves LangSmith sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/langsmith/administration-overview
-      configuration: The owner reviews the organization owner's recorded SAML configuration, deployment region and
-        approved non-federated exceptions against the signed-off case scope.
+      configuration: The owner reviews the organization owner's recorded SAML configuration, deployment region and approved
+        non-federated exceptions against the signed-off case scope.
       functional: Reconcile recent sign-in methods and account exceptions separately.
       trigger: Review monthly and after identity, workspace or tag-policy changes.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the organization owner's recorded
@@ -219,130 +311,147 @@ controls:
       unknown: Metadata for a different regional deployment cannot demonstrate SSO enforcement.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Workspace-scoped service keys reach only their workspace.
     basis: Service keys can apply to specific workspaces or the entire organization.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/langsmith/create-account-api-key
-      configuration: From the key owner's saved service-key scope selection and assigned workspace aliases, without
-        key material, retain only key_scope, workspace_grants. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the key owner's saved service-key scope selection and assigned workspace aliases, without key material,
+        retain only key_scope, workspace_grants. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review key role, expiry and observed service use separately.
       trigger: Review monthly and after identity, workspace or tag-policy changes.
       failure: The complete observation differs from the approved key_scope, workspace_grants for this subject.
-      unknown: A PAT, tracing key or partially visible workspace list cannot establish this service-key scope. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: A PAT, tracing key or partially visible workspace list cannot establish this service-key scope. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-langchain-1-2-key-scope-workspace-grants
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Roles and tag rules limit who can read each project and dataset.
     basis: Tag-based resource rules and role grants jointly determine permitted operations.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/langsmith/abac
-      configuration: The owner reviews the Enterprise owner's resource tags, applicable policies and workspace roles
-        for the selected resource against the signed-off case scope.
+      configuration: The owner reviews the Enterprise owner's resource tags, applicable policies and workspace roles for the
+        selected resource against the signed-off case scope.
       functional: Reconcile actual principal access to the approved project and dataset populations.
       trigger: Review monthly and after identity, workspace or tag-policy changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the Enterprise owner's resource
-        tags, applicable policies and workspace roles for the selected resource.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the Enterprise owner's resource tags,
+        applicable policies and workspace roles for the selected resource.
       unknown: A tag or role in isolation cannot establish effective access.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Self-hosting keeps traces and app data in the organization's own infrastructure.
     basis: Self-hosted LangSmith requires operator-controlled infrastructure.
-    d3fend: []
+    d3fend:
+    - id: D3-NI
+      fit: 'Closest fit: the deployment runs inside networks the operator controls.'
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/langsmith/kubernetes
-      configuration: The owner reviews the infrastructure owner's self-hosted deployment inventory, storage locations
-        and routing approvals against the signed-off case scope.
+      configuration: The owner reviews the infrastructure owner's self-hosted deployment inventory, storage locations and
+        routing approvals against the signed-off case scope.
       functional: Review existing telemetry and backup destination evidence independently.
       trigger: Review before release and after deployment or region changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the infrastructure owner's
-        self-hosted deployment inventory, storage locations and routing approvals.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the infrastructure owner's self-hosted
+        deployment inventory, storage locations and routing approvals.
       unknown: A deployment manifest without runtime and storage inventory cannot attest data location.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Provider APIs accept LangSmith traffic only from its published egress addresses.
     basis: Allowlisting depends on region and the actual traffic source.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/langsmith/cloud-platform-features#allowlist-ip-addresses
-      configuration: The owner reviews the approved provider-side ingress rules matched to the appropriate LangSmith
-        Cloud deployment's documented egress ranges against the signed-off case scope.
+      configuration: The owner reviews the approved provider-side ingress rules matched to the appropriate LangSmith Cloud
+        deployment's documented egress ranges against the signed-off case scope.
       functional: Reconcile recent provider network decisions for the approved deployment without request content.
       trigger: Review before release and after deployment or region changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved provider-side
-        ingress rules matched to the appropriate LangSmith Cloud deployment's documented egress ranges.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved provider-side ingress
+        rules matched to the appropriate LangSmith Cloud deployment's documented egress ranges.
       unknown: Unresolved NAT, region or product plane prevents matching an IP list to actual traffic.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: The installation documentation distinguishes language and package distributions. Pinning is an application
-      release decision.
-    d3fend: []
+    coverage_notes:
+      t3: Pinned versions stop an untested release from entering a build.
+    basis: The installation documentation distinguishes language and package distributions. Pinning is an application release
+      decision.
+    d3fend:
+    - id: D3-SWI
+      fit: 'Closest fit: pins record the exact package versions each release uses.'
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/oss/python/langchain/install
-      configuration: From the release owner's reviewed lockfile digest for the application containing the LangChain
-        dependency set, retain only lock_sha256. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the release owner's reviewed lockfile digest for the application containing the LangChain dependency
+        set, retain only lock_sha256. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare installed distributions to the approved locked build separately.
       trigger: Review on every release and after relevant security advisories.
       failure: The complete observation differs from the approved lock_sha256 for this subject.
-      unknown: A digest from the same unapproved build is not an independent baseline. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A digest from the same unapproved build is not an independent baseline. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-langchain-3-1-lock-sha256
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: The cited advisory applies to the specified SDK distribution. Helm and framework advisories have separate
-      scopes.
-    d3fend: []
+    coverage_notes:
+      t3: Patched SDKs close the advisories named in the guide.
+    basis: The cited advisory applies to the specified SDK distribution. Helm and framework advisories have separate scopes.
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://github.com/langchain-ai/langsmith-sdk/security/advisories/GHSA-v34v-rq6j-cj6p
-      configuration: The owner reviews the release owner's installed SDK package, version and affected-version interval
-        in the vendor advisory against the signed-off case scope.
+      configuration: The owner reviews the release owner's installed SDK package, version and affected-version interval in
+        the vendor advisory against the signed-off case scope.
       functional: Compare running deployment attestations to the fixed SDK release.
       trigger: Review on every release and after relevant security advisories.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the release owner's installed
-        SDK package, version and affected-version interval in the vendor advisory.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the release owner's installed SDK
+        package, version and affected-version interval in the vendor advisory.
       unknown: An advisory title or unreconciled lockfile cannot identify the installed runtime.
       status: gap
   '3.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Dangerous code execution stays off unless a reviewed case needs it.
     basis: LangChain's security guidance assigns tool authorization to the application. A universal flag across components
       was not verified.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/oss/python/security-policy
-      configuration: The owner reviews the application owner's version-specific construction of components capable
-        of code execution, including any documented opt-in against the signed-off case scope.
+      configuration: The owner reviews the application owner's version-specific construction of components capable of code
+        execution, including any documented opt-in against the signed-off case scope.
       functional: Review the deployed tool inventory and approved isolation boundary separately.
       trigger: Review on every tool, schema, checkpoint or permission change.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the application owner's version-specific
@@ -350,17 +459,20 @@ controls:
       unknown: An omitted flag or text search cannot establish that every component prohibits execution.
       status: gap
   '3.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
-    basis: The first-party sandbox project describes an isolated Python runtime. It does not establish isolation for
-      other tool backends.
-    d3fend: []
+    coverage_notes:
+      t4: Generated code runs in an isolated sandbox, away from the host and its secrets.
+    basis: The first-party sandbox project describes an isolated Python runtime. It does not establish isolation for other
+      tool backends.
+    d3fend:
+    - id: D3-EI
+    public_use: []
     monitoring:
       source: https://github.com/langchain-ai/langchain-sandbox
-      configuration: The owner reviews the selected sandbox implementation, version and its approved resource, network
-        and lifetime restrictions against the signed-off case scope.
+      configuration: The owner reviews the selected sandbox implementation, version and its approved resource, network and
+        lifetime restrictions against the signed-off case scope.
       functional: Review the deployment's actual isolation evidence without running code from an agent.
       trigger: Review on every tool, schema, checkpoint or permission change.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the selected sandbox implementation,
@@ -368,16 +480,19 @@ controls:
       unknown: Missing backend or host constraints leave containment unknown.
       status: gap
   '3.5':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Schema validation rejects model output that does not fit the expected shape before it is used.
     basis: LangChain documents structured responses using schemas including Pydantic models.
-    d3fend: []
+    d3fend:
+    - id: D3-CV
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/oss/python/langchain/structured-output
-      configuration: The owner reviews the application's structured-output schema, validation strategy and policy
-        for validation errors against the signed-off case scope.
+      configuration: The owner reviews the application's structured-output schema, validation strategy and policy for validation
+        errors against the signed-off case scope.
       functional: Inspect existing sanitized rejection counters and downstream authorization separately.
       trigger: Review on every tool, schema, checkpoint or permission change.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the application's structured-output
@@ -385,16 +500,19 @@ controls:
       unknown: A schema declaration alone cannot establish enforcement on every consumer.
       status: gap
   '3.6':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Patched LangGraph and locked-down checkpoint stores stop tampered state from steering later steps.
     basis: Checkpoint state persists across graph steps and may be managed by the deployment platform.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/oss/python/langgraph/persistence
-      configuration: The owner reviews the graph deployment's checkpointer backend, installed versions and store access
-        policy against the signed-off case scope.
+      configuration: The owner reviews the graph deployment's checkpointer backend, installed versions and store access policy
+        against the signed-off case scope.
       functional: Review access controls, retention and applicable advisories against the actual store separately.
       trigger: Review on every tool, schema, checkpoint or permission change.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the graph deployment's checkpointer
@@ -402,94 +520,109 @@ controls:
       unknown: A graph definition alone cannot establish backend permissions or a patched running version.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Each tool holds only the permissions its task needs.
     basis: The application supplies its agent's tools. Provider-side privileges also constrain each tool.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/oss/python/langchain/tools
-      configuration: From the complete application-owned set of tool aliases bound to one approved agent deployment,
-        retain only tool_grants. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete application-owned set of tool aliases bound to one approved agent deployment, retain
+        only tool_grants. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual provider grants and dynamic tool selection separately.
       trigger: Review on every tool, schema, checkpoint or permission change.
       failure: The complete observation differs from the approved tool_grants for this subject.
-      unknown: A partial registry or unresolved runtime additions prevent a complete set comparison. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A partial registry or unresolved runtime additions prevent a complete set comparison. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-langchain-4-1-tool-grants
   '4.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Middleware screens inputs and outputs for injected instructions.
     basis: Middleware can inspect inputs or outputs at chosen points in an agent's execution.
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+      fit: 'Closest fit: middleware filters content before and after the model sees it.'
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/oss/python/langchain/guardrails
-      configuration: The owner reviews the application owner's handling of retrieved material and approved guardrail
-        placement against the signed-off case scope.
+      configuration: The owner reviews the application owner's handling of retrieved material and approved guardrail placement
+        against the signed-off case scope.
       functional: Review existing redacted policy decisions and coverage of every retrieval route.
       trigger: Review on prompt, retrieval, middleware and model changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the application owner's handling
-        of retrieved material and approved guardrail placement.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the application owner's handling of
+        retrieved material and approved guardrail placement.
       unknown: The presence of middleware does not establish resistance to indirect influence.
       status: gap
   '4.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: High-impact tool calls wait for a human approval.
     basis: Human-in-the-loop middleware can interrupt selected tool calls.
     d3fend: []
+    d3fend_note: D3FEND has no technique for a person approving an agent's tool call.
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/oss/python/langchain/human-in-the-loop
-      configuration: From the reviewed application's complete list of tool aliases configured to require human decisions
-        in the selected workflow, retain only interrupt_tools. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the reviewed application's complete list of tool aliases configured to require human decisions in
+        the selected workflow, retain only interrupt_tools. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile prior approval and rejection records with subsequent tool outcomes.
       trigger: Review on every tool, schema, checkpoint or permission change.
       failure: The complete observation differs from the approved interrupt_tools for this subject.
-      unknown: Dynamic tool registration or an unreviewed alternate path makes approval coverage unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Dynamic tool registration or an unreviewed alternate path makes approval coverage unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-langchain-4-3-interrupt-tools
   '4.4':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
-    basis: LangChain recommends limiting permissions. Confidentiality of instructions cannot be assumed from a prompt
-      alone.
-    d3fend: []
+    coverage_notes:
+      t5: Secrets and permissions are kept out of the system prompt, so leaking it gives little.
+    basis: LangChain recommends limiting permissions. Confidentiality of instructions cannot be assumed from a prompt alone.
+    d3fend:
+    - id: D3-CS
+      fit: 'Closest fit: it keeps credentials out of the prompt text.'
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/oss/python/security-policy
-      configuration: The owner reviews the approved prompt configuration's information classification and external
-        permission boundary without prompt content against the signed-off case scope.
-      functional: Review whether protected information and authorization decisions are kept outside model-visible
-        instructions.
+      configuration: The owner reviews the approved prompt configuration's information classification and external permission
+        boundary without prompt content against the signed-off case scope.
+      functional: Review whether protected information and authorization decisions are kept outside model-visible instructions.
       trigger: Review on prompt, retrieval, middleware and model changes.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the approved prompt configuration's
         information classification and external permission boundary without prompt content.
       unknown: No verified platform switch or redacted observation proves that instructions cannot be disclosed.
       status: gap
   '5.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Sensitive inputs and outputs are redacted before traces are stored.
     basis: LangSmith documents distinct settings for trace inputs and outputs.
-    d3fend: []
+    d3fend:
+    - id: D3-CNE
+      fit: 'Closest fit: redaction removes sensitive fields from trace content.'
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/langsmith/mask-inputs-outputs
       configuration: From the two explicit SDK hide-input and hide-output environment settings for one deployed application,
-        projected as booleans, retain only hide_inputs, hide_outputs. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+        projected as booleans, retain only hide_inputs, hide_outputs. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Review existing sanitized trace-field inventories and metadata redaction separately.
       trigger: Review weekly and after tracing, routing or export changes.
       failure: The complete observation differs from the approved hide_inputs, hide_outputs for this subject.
@@ -498,39 +631,42 @@ controls:
       status: pack
       technique: monitor-langchain-5-1-hide-inputs-hide-outputs
   '5.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Sampling records fewer traces, so less sensitive content is stored.
     basis: The SDK supports configured sampling rates and per-client overrides.
     d3fend: []
+    d3fend_note: D3FEND has no technique for sampling application traces.
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/langsmith/sample-traces
-      configuration: From one explicit sampling rate for a selected client, converted exactly to basis points by the
-        custodian, retain only sampling_basis_points. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From one explicit sampling rate for a selected client, converted exactly to basis points by the custodian,
+        retain only sampling_basis_points. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare retained aggregate volumes with sampling expectations over the intended interval.
       trigger: Review weekly and after tracing, routing or export changes.
       failure: The complete observation differs from the approved sampling_basis_points for this subject.
-      unknown: A rate not exactly representable in basis points or an ambiguous override remains unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A rate not exactly representable in basis points or an ambiguous override remains unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-langchain-5-2-sampling-basis-points
   '5.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Tag-based rules keep sensitive trace projects to approved roles.
     basis: Tags can inform project access policies.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/langsmith/set-up-resource-tags
-      configuration: From the complete resource tag key-value pairs on one trace project, each pair represented by
-        its own stable case alias, retain only project_tags. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the complete resource tag key-value pairs on one trace project, each pair represented by its own
+        stable case alias, retain only project_tags. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile historical access for affected principals and untagged resources separately.
       trigger: Review monthly and after identity, workspace or tag-policy changes.
       failure: The complete observation differs from the approved project_tags for this subject.
@@ -538,101 +674,115 @@ controls:
       status: pack
       technique: monitor-langchain-5-3-project-tags
   '6.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Audit logs record who changed what in self-hosted LangSmith.
     basis: The self-hosted platform requires explicit enablement in addition to a compatible release.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: audit events support review of how principals use workspace resources.'
+    public_use: []
     monitoring:
       source: https://kb.langchain.com/articles/5478528798-enabling-audit-logs-in-self-hosted-langsmith
-      configuration: From the self-hosted organization's audit enablement flag on a supported deployment, reported
-        without database records, retain only audit_enabled. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the self-hosted organization's audit enablement flag on a supported deployment, reported without
+        database records, retain only audit_enabled. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Confirm actual audit production independently against known administrative activity.
       trigger: Review weekly and after tracing, routing or export changes.
       failure: The complete observation differs from the approved audit_enabled for this subject.
-      unknown: Unknown chart version, deployment type or organization makes the flag insufficient. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Unknown chart version, deployment type or organization makes the flag insufficient. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-langchain-6-1-audit-enabled
   '6.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: detects
+    coverage_notes:
+      t6: OCSF audit events in the SIEM give a lasting record that can be searched.
     basis: LangSmith documents OCSF API Activity class 6003 in its audit response.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/langsmith/audit-logs
-      configuration: From the reconciled count of qualifying OCSF API Activity records at one approved SIEM destination
-        for a closed organization interval, retain only count. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the reconciled count of qualifying OCSF API Activity records at one approved SIEM destination for
+        a closed organization interval, retain only count. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare destination receipt to independent source-event inventory and monitor delivery delay separately.
       trigger: Review weekly and after tracing, routing or export changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Pagination, retention loss or missing destination lineage leaves export coverage unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Pagination, retention loss or missing destination lineage leaves export coverage unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-langchain-6-2-audit-window-count
   '6.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Watching advisories shows when a deployed component has a known flaw.
     basis: First-party repositories publish component-specific advisories.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+    public_use: []
     monitoring:
       source: https://github.com/langchain-ai/langchain/security/advisories
-      configuration: The owner reviews the owner’s monitored set of first-party framework, graph and SDK advisories
-        and the associated inventory matches against the signed-off case scope.
+      configuration: The owner reviews the owner’s monitored set of first-party framework, graph and SDK advisories and the
+        associated inventory matches against the signed-off case scope.
       functional: Review dated triage decisions and installed-version reconciliation independently.
       trigger: Review on every release and after relevant security advisories.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner’s monitored set
-        of first-party framework, graph and SDK advisories and the associated inventory matches.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner’s monitored set of first-party
+        framework, graph and SDK advisories and the associated inventory matches.
       unknown: Monitoring a single repository cannot establish coverage for all dependencies.
       status: gap
   '7.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Hash checks confirm each package matches the official release.
     basis: LangChain identifies the official distribution. The independent artifact approval comes from the organization's
       release process.
-    d3fend: []
+    d3fend:
+    - id: D3-FH
+      fit: 'Closest fit: package hashes are checked against the published values.'
+    public_use: []
     monitoring:
       source: https://docs.langchain.com/oss/python/langchain/install
-      configuration: From the release owner's SHA-256 of the selected distribution artifact bound to package name,
-        version and ecosystem, retain only artifact_sha256. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the release owner's SHA-256 of the selected distribution artifact bound to package name, version
+        and ecosystem, retain only artifact_sha256. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the installed artifact to a separately authorized digest and provenance record.
       trigger: Review on every release and after relevant security advisories.
       failure: The complete observation differs from the approved artifact_sha256 for this subject.
-      unknown: A checksum obtained only alongside the same untrusted artifact cannot establish provenance. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A checksum obtained only alongside the same untrusted artifact cannot establish provenance. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-langchain-7-1-artifact-sha256
   '7.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: The first-party LangSmith CLI repository represents one tool, distinct from LangGraph CLI and deployment
-      tooling.
-    d3fend: []
+    coverage_notes:
+      t3: Bootstrapping with the official CLIs avoids look-alike tools.
+    basis: The first-party LangSmith CLI repository represents one tool, distinct from LangGraph CLI and deployment tooling.
+    d3fend:
+    - id: D3-TL
+      fit: 'Closest fit: only first-party tooling is trusted to bootstrap projects.'
+    public_use: []
     monitoring:
       source: https://github.com/langchain-ai/langsmith-cli
-      configuration: The owner reviews the pinned package identities and versions from the approved LangSmith CLI
-        and LangGraph CLI bootstrap manifest against the signed-off case scope.
+      configuration: The owner reviews the pinned package identities and versions from the approved LangSmith CLI and LangGraph
+        CLI bootstrap manifest against the signed-off case scope.
       functional: Compare actual installed binaries and their provenance against both approvals separately.
       trigger: Review on every release and after relevant security advisories.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the pinned package identities
-        and versions from the approved LangSmith CLI and LangGraph CLI bootstrap manifest.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the pinned package identities and
+        versions from the approved LangSmith CLI and LangGraph CLI bootstrap manifest.
       unknown: A LangSmith CLI version alone cannot attest a LangGraph deployment or its bootstrap chain.
       status: gap
 guide_gaps:
-- LangSmith separately documents tracing keys restricted to trace submission for selected workspaces. No numbered
-  control specifically addresses this narrower credential class. https://docs.langchain.com/langsmith/create-account-api-key
+- LangSmith separately documents tracing keys restricted to trace submission for selected workspaces. No numbered control
+  specifically addresses this narrower credential class. https://docs.langchain.com/langsmith/create-account-api-key

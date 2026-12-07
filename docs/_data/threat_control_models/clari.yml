@@ -1,120 +1,164 @@
+ai_components: false
+sources: {}
 scope: Clari Revenue Platform organization, Forecast role hierarchy, delegated API access and audit events.
 caveats:
-- Clari roles, forecast submitter roles, shared viewer grants and Admin Permission profiles answer different questions.
-  The SAML connection does not establish effective upstream MFA or rule out alternate login routes.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Clari, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Clari roles, forecast submitter roles, shared viewer grants and Admin Permission profiles answer different questions. The
+  SAML connection does not establish effective upstream MFA or rule out alternate login routes.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside its approved revenue role
+    label: Out-of-role identity
+    sub: User, ex-user or token
     kind: actor
     zone: Caller
   boundary-1:
-    label: SAML and identity-provider policy
+    label: SAML and IdP policy
+    sub: SSO, MFA at the IdP
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Clari session
+    sub: Revenue workspace
     kind: asset
     zone: Product
   boundary-2:
-    label: Role, team and token lifecycle
+    label: Roles and lifecycle
+    sub: Roles, teams, tokens
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Forecast access
+    sub: Pipeline and forecasts
     kind: asset
     zone: Product
   boundary-3:
-    label: Audit capture and reconciliation
+    label: Audit capture
+    sub: Events, reconciliation
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Change history
+    sub: Who changed what
     kind: asset
     zone: Product
   entry-1:
     label: Workforce login
+    sub: Browser sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Member or delegated integration
+    label: Member or integration
+    sub: User or API token
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Administrative event
+    label: Admin event
+    sub: Role or setting change
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, uses access]
+  reach-2: [boundary-2, asset-2, reads forecasts]
+  cross-3: [actor, entry-3, makes change]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, recorded by]
 threats:
   t1:
     title: A workforce session exceeds its assignment
     impact: An unintended user gains access to the revenue workspace.
+    description: Phished, sprayed or reused credentials, or a standalone Clari password that bypasses SSO, give an attacker
+      a session in the revenue workspace.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1110.003
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1621
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Clari holds pipeline and forecast data that shows deal strategy and financial results.
+      weakness: Local passwords alongside SSO, and MFA left to an IdP policy that may not cover Clari.
+      attack_path: Phish or spray a password, get past weak MFA, then sign in to Clari.
+      impact: Exposure of revenue forecasts and deal data.
+    incidents: []
   t2:
     title: Access survives a role or employment change
     impact: A former or overprivileged principal retains forecast authority.
+    description: A user who changed roles or left keeps their Clari permissions, viewer grants or personal API tokens, and
+      the old access keeps working.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Departing reps and RevOps staff are a common way for revenue data to leave.
+      weakness: Roles, shared viewer grants and user-owned tokens not revoked on change.
+      attack_path: Keep using an old account, grant or token after a role change or exit.
+      impact: Forecast and pipeline data read by someone no longer entitled to it.
+    incidents: []
   t3:
     title: An administrative change escapes review
     impact: The review record omits an unexpected actor or activity.
+    description: An admin grants roles, edits permissions or issues tokens, and the change is never captured or reconciled,
+      so misuse goes unnoticed.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Quiet permission changes let an insider or intruder widen their reach.
+      weakness: Audit events not exported or compared with approved changes.
+      attack_path: Change a role or create a token and rely on no one reading the log.
+      impact: Unauthorized access that persists without a trail anyone reviews.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML moves sign-in to the IdP, so local passwords and offboarding gaps shrink.
     basis: Clari supports SAML federation for workforce access.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: federation puts Clari sign-in under the IdP''s central access policy.'
+    public_use: []
     monitoring:
       source: https://help.salesloft.com/s/article/Integrating-Clari-with-Microsoft-Azure-SSO
       configuration: Identity owner reviews Clari assignment, federation metadata and allowed exceptions at the IdP.
@@ -124,14 +168,16 @@ controls:
       unknown: Provider metadata alone cannot establish enforcement across login routes.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: SAML provides a place for upstream MFA policy. Clari's federation support alone does not document a native
-      factor requirement.
+    coverage_notes:
+      t1: IdP MFA on the Clari app stops a stolen password from opening a session.
+    basis: SAML provides a place for upstream MFA policy. Clari's federation support alone does not document a native factor
+      requirement.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.salesloft.com/s/article/Integrating-Clari-with-Microsoft-Azure-SSO
       configuration: IdP owner reviews factors and exemptions for the Clari application.
@@ -141,13 +187,15 @@ controls:
       unknown: No public per-session Clari MFA field was confirmed.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Role-scoped permissions limit what a stale or misused account can read.
     basis: Clari documents administration of user permissions and roles.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.salesloft.com/s/article/User-Management-in-New-Interface
       configuration: Revenue operations reviews the assigned role and team against approved duties.
@@ -157,16 +205,20 @@ controls:
       unknown: The exact custom role capabilities depend on the tenant.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Keeping submitter roles apart from viewer grants stops extra forecast visibility from lingering.
     basis: Clari separates the forecast submitter role from additional viewer and sharing grants.
-    d3fend: []
+    d3fend:
+    - id: D3-UGPH
+      fit: 'Closest fit: forecast visibility follows team and role grants rather than per-user permissions.'
+    public_use: []
     monitoring:
       source: https://help.salesloft.com/s/article/Forecast-Sharing
-      configuration: 'Forecast owner compares the selected submitter role with approval and reviews any viewer or shared
-        grants separately. Offline input: User Management / Forecast submitter role for one opted-in user.'
+      configuration: 'Forecast owner compares the selected submitter role with approval and reviews any viewer or shared grants
+        separately. Offline input: User Management / Forecast submitter role for one opted-in user.'
       functional: Review an existing visibility decision at the affected hierarchy boundary.
       trigger: After role, team or integration changes and weekly.
       failure: A view reached a team beyond the approved hierarchy.
@@ -175,12 +227,17 @@ controls:
       status: pack
       technique: monitor-clari-2-2-forecast-submitter-role
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Deactivating leavers also revokes their tokens, closing their API access.
     basis: Clari states that deactivating a user also revokes that user's tokens.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: deactivation disables the account outright rather than locking it temporarily.'
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://developer.clari.com/documentation/external_spec
       configuration: Identity owner reconciles departures with account status and dependent integration owners.
@@ -190,31 +247,36 @@ controls:
       unknown: An IdP removal alone gives no Clari deactivation evidence.
       status: gap
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Few admins with scoped profiles limit who can grant or keep elevated access.
     basis: Clari documents separate admin profiles. Advanced Ops can provision users and revoke access.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.salesloft.com/s/article/Admin-Permissions
-      configuration: 'RevOps owner reviews named admin assignments and exception expiry using aliases. Offline input:
-        Clari Studio User Management / Admin Permission column.'
+      configuration: 'RevOps owner reviews named admin assignments and exception expiry using aliases. Offline input: Clari
+        Studio User Management / Admin Permission column.'
       functional: Match a prior administrative change to an approved duty and grant.
       trigger: After role, team or integration changes and weekly.
       failure: An unauthorized admin assignment or change is present.
-      unknown: Reviewing ordinary roles alone omits administrators. The reviewer needs a complete, successful capture
-        with matching case and scope inside the approved freshness window.
+      unknown: Reviewing ordinary roles alone omits administrators. The reviewer needs a complete, successful capture with
+        matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-clari-2-4-admin-profile
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Revoking user-owned tokens ends integration access that outlives its owner.
     basis: User-owned tokens can be revoked and revocation interrupts dependent integrations.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://developer.clari.com/documentation/external_spec
       configuration: Integration owner reviews the authorized issuer, token inventory aliases, dependencies and retirement
@@ -225,12 +287,16 @@ controls:
       unknown: Token names alone establish neither scope nor consumer custody.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Audit events tagged by actor type show unexpected admin changes for review.
     basis: Audit event metadata distinguishes user, system and scheduled job actors.
-    d3fend: []
+    d3fend:
+    - id: D3-ANAA
+      fit: 'Closest fit: it analyzes administrative activity, here from the app''s audit events.'
+    public_use: []
     monitoring:
       source: https://developer.clari.com/documentation/external_spec
       configuration: 'Audit owner reviews organization, selected audit event and receiver window, omitting actors'' identifiers
@@ -243,5 +309,4 @@ controls:
       status: pack
       technique: monitor-clari-3-1-audit-actor-class
 guide_gaps:
-- Review of organization API consumption against the documented administrative limits has no dedicated numbered control.
-  https://developer.clari.com/documentation/external_spec
+- Review of organization API consumption against the documented administrative limits has no dedicated numbered control. https://developer.clari.com/documentation/external_spec

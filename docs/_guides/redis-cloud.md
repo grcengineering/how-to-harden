@@ -6,9 +6,9 @@ slug: "redis-cloud"
 tier: "2"
 category: "Data"
 description: "Harden managed Redis database TLS, CIDR restrictions and named access."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Use TLS with server certificate validation for each supported managed database.
 **Why This Matters:**
 
 - Encryption without hostname and trust verification fails to authenticate a database endpoint.
+
+**Attack Prevented:** Interception of database traffic, connection to a spoofed database endpoint, credential capture in transit
 
 #### Prerequisites
 
@@ -94,6 +96,8 @@ Apply database CIDR restrictions where supported and prefer approved private pat
 
 - Credentials alone should not make customer data reachable from arbitrary networks.
 
+**Attack Prevented:** Database access from unapproved networks with leaked credentials, scanning of exposed endpoints
+
 #### Prerequisites
 
 Paid Essentials or Pro, a list of trusted client egress addresses, and an agreed change window.
@@ -137,6 +141,8 @@ Replace shared default credentials with named narrowly scoped credentials where 
 **Why This Matters:**
 
 - Redis command categories and unrestricted key or channel patterns can permit actions beyond a workload's function.
+
+**Attack Prevented:** Abuse of the shared default user, administrative or destructive commands from an application credential, access to other workloads' keys
 
 #### Prerequisites
 
@@ -186,5 +192,6 @@ Changing ACLs may interrupt background workers and monitoring. Preserve an appro
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.3. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

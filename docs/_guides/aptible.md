@@ -6,9 +6,9 @@ slug: "aptible"
 tier: "2"
 category: "DevOps"
 description: "Secure Aptible organization access, application endpoints, and activity evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Use the organization SAML provider, enforce MFA there, and tightly govern exempt
 **Why This Matters:**
 
 - Local sign-in exceptions otherwise sit outside the central access lifecycle.
+
+**Attack Prevented:** Credential theft, phishing, password reuse, orphaned-account access
 
 #### Prerequisites
 
@@ -96,6 +98,8 @@ Enable per-endpoint filtering for restricted services; prefer internal-only expo
 
 - An internet-facing internal tool can be exposed even if the underlying app is otherwise isolated.
 
+**Attack Prevented:** Unauthorized network access, exploitation of exposed internal services
+
 #### Prerequisites
 
 Authorized access to the app endpoint and an approved list of client and workload IPv4 source addresses.
@@ -139,6 +143,8 @@ Review organization and resource activity for high-risk deploys and security cha
 **Why This Matters:**
 
 - Attribution and timestamps help tie production actions back to authorized changes.
+
+**Attack Prevented:** Unauthorized deploys, unattributed configuration changes
 
 #### Prerequisites
 
@@ -184,5 +190,6 @@ Operation logs may include sensitive data. Restrict access, minimize export, and
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.2 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-05 | Link offline monitoring checks for 1.1. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

@@ -6,9 +6,9 @@ slug: "kustomer"
 tier: "3"
 category: "Productivity"
 description: "Harden Kustomer workforce access, workload credentials, network settings and audit monitoring."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Use supported SAML with IdP MFA and narrow user permission sets.
 
 - Enabling SAML does not necessarily disable direct credentials; collaborators may have a separate provisioning path.
 
+**Attack Prevented:** Credential stuffing and password spraying against direct logins, sign-in after offboarding, phishing of password-only accounts
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://help.kustomer.com/en_us/categories/authenticate-users-S15_8jB48).
@@ -94,6 +96,8 @@ Use distinct named machine users and narrowly scoped API-key roles.
 **Why This Matters:**
 
 - Agent restrictions and IdP controls are not proof of API-key scope.
+
+**Attack Prevented:** Over-privileged API key abuse, stolen key replay, unattributed integration actions
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Review support access and use approved team-member ranges where available.
 
 - Agent IP ranges are plan-dependent, and changes apply when a token expires. Do not infer these ranges constrain machine-user API access.
 
+**Attack Prevented:** Unapproved vendor support access, sign-in from attacker networks with stolen agent credentials
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://help.kustomer.com/manage-kustomer-access-Sk9na9x_).
@@ -175,6 +181,8 @@ Use the documented organization audit log and limit collection to approved event
 
 - Audit attributes can contain personal data, IPs and before/after changes. Retention depends on plan.
 
+**Attack Prevented:** Unattributed configuration changes, undetected permission or key tampering
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://developer.kustomer.com/api/core-resources/query-events-associated-with-your-organization).
@@ -208,6 +216,8 @@ These mappings support control design; they are not evidence of certification or
 | 2.2 | Validate bounded audit evidence | AU-6, AU-12 |
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.1, 1.2, 2.1.
 

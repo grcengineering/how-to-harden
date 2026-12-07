@@ -1,66 +1,188 @@
+ai_components: false
+sources: {}
 scope: Account sign-in, developer governance and account user reconciliation in Aha! Roadmaps.
 caveats:
-  - Account SAML, ideas portals and externally shared content have separate sign-in configurations. Local users can remain after SAML setup.
-  - Developer restrictions govern new actions. Capability-specific user exceptions require Enterprise+.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Aha! Roadmaps, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Account SAML, ideas portals and externally shared content have separate sign-in configurations. Local users can remain after
+  SAML setup.
+- Developer restrictions govern new actions. Capability-specific user exceptions require Enterprise+.
 zones: [Caller, Account boundary, Roadmaps]
+zone_styles:
+  Caller: external
+  Account boundary: boundary
+  Roadmaps: tenant
 nodes:
-  actor: {label: Outside approval, kind: actor, zone: Caller}
-  login: {label: Account sign-in, kind: entry, zone: Account boundary}
-  developer: {label: Developer access, kind: boundary, zone: Account boundary}
-  user: {label: Account user, kind: identity, zone: Roadmaps}
-  app: {label: Authorized app, kind: service, zone: Roadmaps}
-  records: {label: Roadmap records, kind: asset, zone: Roadmaps}
+  actor:
+    label: Outside approval
+    sub: Users, leavers, apps
+    kind: actor
+    zone: Caller
+  login:
+    label: Account sign-in
+    sub: SAML or local password
+    kind: entry
+    zone: Account boundary
+  developer:
+    label: Developer access
+    sub: API keys, OAuth apps
+    kind: boundary
+    zone: Account boundary
+  user:
+    label: Account user
+    sub: Roles in workspaces
+    kind: identity
+    zone: Roadmaps
+  app:
+    label: Authorized app
+    sub: Integration or OAuth app
+    kind: service
+    zone: Roadmaps
+  records:
+    label: Roadmap records
+    sub: Features, plans, ideas
+    kind: asset
+    zone: Roadmaps
 edges:
-  signin: [actor, login]
-  membership: [login, user]
-  view: [user, records]
-  authorize: [user, developer]
-  grant: [developer, app]
-  delegated: [app, records]
+  signin: [actor, login, signs in]
+  membership: [login, user, opens account]
+  view: [user, records, reads]
+  authorize: [user, developer, issues key]
+  grant: [developer, app, authorizes]
+  delegated: [app, records, 'reads, writes']
 threats:
-  t1: {title: Local access outside SAML policy, impact: An unmanaged local identity can retain a sign-in route to its assigned workspaces., target: records, path: [signin, membership, view], mappings: [T1078.004]}
-  t2: {title: Unapproved developer authorization, impact: A user can delegate access to roadmap records beyond the approved application inventory., target: records, path: [signin, membership, authorize, grant, delegated], mappings: []}
-  t3: {title: Unreconciled account membership, impact: An account retained after a workforce change can continue to hold workspace assignments., target: user, path: [signin, membership], mappings: [T1078.004]}
+  t1:
+    title: Local access outside SAML policy
+    impact: An unmanaged local identity can retain a sign-in route to its assigned workspaces.
+    description: A user keeps a local Aha! password after SAML rollout and signs in without the IdP, its MFA or its offboarding.
+    target: records
+    marker: login
+    path: [signin, membership, view]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Roadmaps reveal product plans that competitors and attackers value.
+      weakness: Local users left in place after SAML is set up.
+      attack_path: Sign in with a reused or retained local password.
+      impact: Exposure of roadmap and strategy records.
+    incidents: []
+  t2:
+    title: Unapproved developer authorization
+    impact: A user can delegate access to roadmap records beyond the approved application inventory.
+    description: A user issues an API key or authorizes an OAuth app that is not on the approved list, giving that app standing
+      access to roadmap records.
+    target: records
+    marker: developer
+    path: [signin, membership, authorize, grant, delegated]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1671
+      tactic: Persistence
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Third-party app grants are a common route to bulk SaaS data.
+      weakness: Any user can create keys and authorize apps.
+      attack_path: Get a user to authorize an app, then use its token.
+      impact: Roadmap data read or changed by an unapproved app.
+    incidents: []
+  t3:
+    title: Unreconciled account membership
+    impact: An account retained after a workforce change can continue to hold workspace assignments.
+    description: An account that should have been removed after a departure or transfer keeps its workspace roles and can
+      still sign in.
+    target: user
+    marker: user
+    path: [signin, membership]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Leftover accounts are easy, low-noise access for former staff or anyone who takes them over.
+      weakness: Account roster not reconciled with the workforce list.
+      attack_path: Sign in with an account that was never removed.
+      impact: Continued access to workspaces after the need ended.
+    incidents: []
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
-    basis: Moving an account user to SAML subjects the sign-in to the selected IdP. Retained local accounts need separate approval.
-    d3fend: [D3-APA]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Users moved to SAML sign in through the IdP, its MFA and its offboarding.
+    basis: Moving an account user to SAML subjects the sign-in to the selected IdP. Retained local accounts need separate
+      approval.
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it moves sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://support.aha.io/aha-roadmaps/account/account-single-sign-on/configure-sso-saml-2-point-0~7444657704368362659
-      configuration: The account administrator records the account SAML provider and which preexisting users still authenticate locally.
-      functional: The identity owner compares an existing successful SAML transaction with account access for the same user and time.
+      configuration: The account administrator records the account SAML provider and which preexisting users still authenticate
+        locally.
+      functional: The identity owner compares an existing successful SAML transaction with account access for the same user
+        and time.
       trigger: On provider changes, local-user migration and recovery-account review.
       failure: A workforce user designated for managed sign-in retains an unapproved local route.
       unknown: Portal SSO settings or an IdP assignment alone cannot establish account sign-in behavior.
       status: gap
   '2.1':
     at: [developer]
-    coverage: {t2: limits}
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Only approved users can create keys, authorize apps or register OAuth apps.
     basis: Restrictions on issuing keys, authorizing applications and registering OAuth apps independently constrain new grants.
-    d3fend: [D3-APA]
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.aha.io/aha-roadmaps/support-articles/settings/account-settings~7444670273994478592
-      configuration: The administrator records each of the three developer settings and reconciles any Enterprise+ exceptions against its own approval list.
-      functional: Review dated credential or app approvals against the policy in force when granted. Inventory outstanding grants separately.
+      configuration: The administrator records each of the three developer settings and reconciles any Enterprise+ exceptions
+        against its own approval list.
+      functional: Review dated credential or app approvals against the policy in force when granted. Inventory outstanding
+        grants separately.
       trigger: On an exception, new application approval or developer policy change.
       failure: A capability permits a new action outside its approved population.
-      unknown: Current settings cannot date or invalidate an existing grant. Missing historical approval evidence leaves that decision unknown.
+      unknown: Current settings cannot date or invalidate an existing grant. Missing historical approval evidence leaves that
+        decision unknown.
       status: gap
   '3.1':
     at: [user]
-    coverage: {t3: detects}
-    basis: Comparing a complete, caller-visible list with the separately approved account roster flags missing or unexpected identifiers for investigation.
-    d3fend: []
+    coverage:
+      t3: detects
+    coverage_notes:
+      t3: Comparing the user list with the approved roster flags accounts that should be gone.
+    basis: Comparing a complete, caller-visible list with the separately approved account roster flags missing or unexpected
+      identifiers for investigation.
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: account membership is reviewed against the approved roster.'
+    public_use: []
     monitoring:
       source: https://www.aha.io/api/resources/users/list_users
-      configuration: A billing administrator confirms account-wide visibility, captures an unfiltered v1 user inventory and supplies only IDs and pagination. The workforce owner supplies the approved account roster.
-      functional: Review the separately exported last-active information and workspace roles for a disputed user to assess whether and where access was exercised.
+      configuration: A billing administrator confirms account-wide visibility, captures an unfiltered v1 user inventory and
+        supplies only IDs and pagination. The workforce owner supplies the approved account roster.
+      functional: Review the separately exported last-active information and workspace roles for a disputed user to assess
+        whether and where access was exercised.
       trigger: After onboarding or offboarding and at the quarterly roster review.
       failure: The complete captured roster and the nonempty approved account roster differ.
-      unknown: A filter, scope mismatch, inconsistent pages, duplicate IDs, stale baseline or incomplete visibility prevents comparison.
+      unknown: A filter, scope mismatch, inconsistent pages, duplicate IDs, stale baseline or incomplete visibility prevents
+        comparison.
       status: pack
       technique: monitor-aha-roadmaps-3-1-account-roster
 guide_gaps:
-  - Existing keys and app authorizations survive a restriction on new actions. The guide has no separately numbered periodic recertification control for those standing grants.
+- Existing keys and app authorizations survive a restriction on new actions. The guide has no separately numbered periodic
+  recertification control for those standing grants.

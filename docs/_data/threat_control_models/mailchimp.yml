@@ -1,310 +1,402 @@
-scope: Mailchimp workforce authentication, connected applications, audience privileges, domain authentication and
-  security notifications.
+ai_components: false
+sources:
+  mailchimp-jan-2023:
+    title: Information About a Recent Mailchimp Security Incident
+    date: Jan 2023
+    by: Mailchimp
+    url: https://mailchimp.com/newsroom/january-2023-security-incident/
+  troyhunt-mailchimp-phish:
+    title: A Sneaky Phish Just Grabbed my Mailchimp Mailing List
+    date: Mar 2025
+    by: Troy Hunt
+    url: https://troyhunt.com/a-sneaky-phish-just-grabbed-my-mailchimp-mailing-list/
+scope: Mailchimp workforce authentication, connected applications, audience privileges, domain authentication and security
+  notifications.
 caveats:
-- Role capabilities depend on the account plan. Security notifications cover selected changes and do not establish
-  a complete audit trail.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Mailchimp, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Role capabilities depend on the account plan. Security notifications cover selected changes and do not establish a complete
+  audit trail.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside approved Mailchimp access
+    label: User or integration
+    sub: Outside approved access
     kind: actor
     zone: Caller
   boundary-1:
-    label: Account login and user level
+    label: Login and user level
+    sub: 2FA, verification, roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Mailchimp account
+    sub: Campaigns, settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Creator privileges and app authorization
+    label: App and key authority
+    sub: API keys, OAuth apps
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Marketing API
+    sub: Full account via API
     kind: asset
     zone: Product
   boundary-3:
-    label: Export-capable account role
+    label: Export-capable roles
+    sub: Who can export audiences
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Subscriber profile data
+    label: Subscriber data
+    sub: Audience profiles
     kind: asset
     zone: Product
   boundary-4:
-    label: Notification subscription
+    label: Notification settings
+    sub: Login and change alerts
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Security review
+    sub: Owner or admin inbox
     kind: asset
     zone: Product
   boundary-5:
-    label: Sender authentication configuration
+    label: Sender authentication
+    sub: DKIM and DMARC records
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Trust in the sending domain
+    label: Sending domain trust
+    sub: Mail from your domain
     kind: asset
     zone: Product
   entry-1:
     label: Workforce login
+    sub: Password plus 2FA
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Connected application
+    label: Connected app
+    sub: OAuth app or API key
     kind: entry
     zone: Control boundary
   entry-3:
-    label: User data request
+    label: Data request
+    sub: Export or segment
     kind: entry
     zone: Control boundary
   entry-4:
     label: Account change
+    sub: Login or setting change
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Sending domain assignment
+    label: Sending domain
+    sub: Domain on campaigns
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens account]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, calls API]
+  cross-3: [actor, entry-3, requests export]
+  reach-3: [boundary-3, asset-3, downloads list]
+  cross-4: [actor, entry-4, changes account]
+  reach-4: [boundary-4, asset-4, notifies]
+  cross-5: [actor, entry-5, sends as domain]
+  reach-5: [boundary-5, asset-5, earns trust]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, allowed by]
+  apply-4: [entry-4, boundary-4, alerts via]
+  apply-5: [entry-5, boundary-5, verified by]
 threats:
   t1:
     title: Excess account access
     impact: A cloud user may retain broader login or account access than intended.
+    description: A user's password and one-time code are phished and relayed in real time, or a user holds a higher access
+      level than needed, so an attacker in that account controls campaigns, audiences and settings.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1566.002
+      tactic: Initial Access
+    - id: T1557
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Mailchimp accounts hold mailing lists and a trusted sender, so phishing crews target them; Troy Hunt
+        lost his list this way in Mar 2025.
+      weakness: Phishable one-time-code 2FA and users at Owner or Admin who do not need it.
+      attack_path: Phish credentials and code on a lookalike page, replay them, then act in the account.
+      impact: Audience export, rogue campaigns from a trusted sender and account changes.
+    incidents:
+    - source: troyhunt-mailchimp-phish
+      summary: A lookalike Mailchimp login page relayed Troy Hunt's password and one-time code to the real site, giving the
+        attacker his account.
+    - source: mailchimp-jan-2023
+      summary: Attackers who socially engineered Mailchimp staff used an internal support tool to reach 133 customer accounts.
   t2:
     title: Integration retains access outside approval
     impact: A key or connected app may retain inappropriate account authority.
+    description: An API key carries the full rights of the user who made it, and old OAuth apps keep their grants. A leaked
+      key, a breached app or a key an intruder creates reads and changes the account through the API.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1098.001
+      tactic: Persistence
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1552.001
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys have no scopes and survive password resets until deleted.
+      weakness: Keys made by Owner or Admin users, and connected apps never pruned.
+      attack_path: Create or steal an API key and call the Marketing API from attacker infrastructure.
+      impact: Whole-account access that outlives the login session.
+    incidents:
+    - source: troyhunt-mailchimp-phish
+      summary: After the phish, the attacker created an API key and used it to pull the mailing list.
   t3:
     title: Unapproved export authority
     impact: A user can have permission to export subscriber data outside the approved stewardship group.
+    description: Users who do not steward subscriber data can still export whole audiences, so one compromised or careless
+      account can pull every contact and profile field.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Mailing lists are resold and reused for phishing, so export is the usual goal.
+      weakness: Export rights held by more users than the data stewards.
+      attack_path: Export an audience from the UI or through the API.
+      impact: Subscriber personal data disclosed, including unsubscribed contacts still held.
+    incidents:
+    - source: troyhunt-mailchimp-phish
+      summary: About 16,000 subscriber records were exported within minutes, nearly half of them unsubscribed contacts.
   t4:
     title: Unobserved security changes
     impact: A covered login or configuration change may never reach an accountable reviewer.
+    description: Login, API key and export events happen with nobody watching, or alerts go to an inbox no one reads, so the
+      owner learns of an intrusion only after the data is gone.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Automated takeovers finish in minutes, so late alerts give little room to respond.
+      weakness: Security notifications not selected or routed to an unwatched address.
+      attack_path: Sign in and export before anyone reviews the account activity.
+      impact: Slow response and no clear record of what was taken.
+    incidents:
+    - source: troyhunt-mailchimp-phish
+      summary: Login and export alerts did fire, but only after the list had already been taken.
   t5:
     title: Unapproved sending identity
     impact: An inactive or incorrectly associated domain can undermine sender authentication for the intended traffic.
+    description: The sending domain is not authenticated with DKIM and DMARC, or a stale domain stays linked, so receivers
+      cannot tell real campaigns from spoofed mail using the same domain.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    marker: boundary-5
+    path: [cross-5, apply-5, reach-5]
+    stride: [Spoofing]
+    attack:
+    - id: T1566
+      tactic: Initial Access
+    - id: T1684.001
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A trusted brand domain without DMARC is easy to spoof in phishing.
+      weakness: Missing DKIM records, no DMARC policy, or an unused domain left verified.
+      attack_path: Send phishing that claims the organization's domain to its subscribers.
+      impact: Subscribers phished in the brand's name and poorer deliverability.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: An Owner or Admin enabling 2FA for their login triggers enrollment for other account users at their next
-      login.
+    coverage_notes:
+      t1: Required 2FA means a stolen password alone does not open the account, though a relayed code still can.
+    basis: An Owner or Admin enabling 2FA for their login triggers enrollment for other account users at their next login.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://mailchimp.com/help/set-up-a-two-factor-authentication-app-at-login/
       configuration: Check the 2FA enrollment state for one confirmed Owner or Admin. Retain neither factors nor recovery
-        data. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+        data. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and
+        subject.
       functional: Separately review existing enrollment evidence for other users after their next sign-in.
       trigger: Weekly and after administrator turnover.
       failure: The designated privileged user's enrollment differs from its required state.
-      unknown: Role uncertainty or a user who has not signed in since enforcement leaves population coverage unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Role uncertainty or a user who has not signed in since enforcement leaves population coverage unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-mailchimp-1-1-privileged-enrollment
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Minimum access levels limit what a taken-over user can change.
     basis: Mailchimp assigns named access levels with plan-dependent capabilities.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://mailchimp.com/help/manage-user-levels-in-your-account/
-      configuration: Retain the level shown for one member on the account Users page. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Retain the level shown for one member on the account Users page. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the plan-specific capability table and existing account activity to resolve effective access.
       trigger: On assignment or plan changes and monthly.
       failure: The user's assigned level differs from approval.
-      unknown: Pending invitations, a changed plan or unreviewed alternate users leave overall access unresolved.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Pending invitations, a changed plan or unreviewed alternate users leave overall access unresolved. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-mailchimp-1-2-account-level
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: An SMS check on unusual logins adds a challenge an attacker must also pass.
     basis: Mailchimp can use SMS verification when it detects unusual login activity.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://mailchimp.com/help/set-account-security-options/
-      configuration: Capture whether SMS verification was configured for the selected login. Exclude numbers, codes
-        and destinations. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: Capture whether SMS verification was configured for the selected login. Exclude numbers, codes and destinations.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review a previously recorded verification decision with an independent reviewer if available.
       trigger: At recovery-channel changes and monthly.
       failure: The configured SMS verification option differs from approval.
-      unknown: Configuration alone leaves detection of unusual activity and delivery unknown. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Configuration alone leaves detection of unusual activity and delivery unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-mailchimp-1-3-verification-channel
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Keys from a dedicated Manager user carry only that user's rights, not an Owner's.
     basis: An API key carries the access of the user who generated it.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://mailchimp.com/help/about-api-keys/
-      configuration: Resolve one active key to its creating user and capture the user's current access level without
-        the key or its identifier. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
+      configuration: Resolve one active key to its creating user and capture the user's current access level without the key
+        or its identifier. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Reconcile workload ownership, other keys and retained activity before concluding least privilege.
       trigger: At key or owner changes and monthly.
       failure: The resolved creator's access level differs from the approved integration role.
-      unknown: Unresolved creator or key status leaves the integration grant unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Unresolved creator or key status leaves the integration grant unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-mailchimp-2-1-key-creator-level
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Pruning connected apps removes grants nobody needs any more.
     basis: Mailchimp lists authorized applications associated with an account.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://mailchimp.com/help/about-authorized-applications/
       configuration: Record local aliases for the complete authorized application list without tokens or account identifiers.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Compare with the integration owner's inventory and reconcile any retained authorization or revocation
-        receipts.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare with the integration owner's inventory and reconcile any retained authorization or revocation receipts.
       trigger: On application changes and monthly.
       failure: The connected application list differs from approval.
-      unknown: An unidentified application or unresolved integration owner leaves its actual use unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An unidentified application or unresolved integration owner leaves its actual use unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-mailchimp-2-2-authorized-applications
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Restricting and watching exports keeps bulk audience downloads to approved stewards.
     basis: The access-level capability table defines who can export audience data under the relevant plan.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://mailchimp.com/help/manage-user-levels-in-your-account/
-      configuration: Retain a complete alias roster of users whose assigned level permits audience export under the
-        applicable plan's table. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
-      functional: Review existing authorized export evidence and downstream handling separately without processing
-        subscriber data.
+      configuration: Retain a complete alias roster of users whose assigned level permits audience export under the applicable
+        plan's table. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
+      functional: Review existing authorized export evidence and downstream handling separately without processing subscriber
+        data.
       trigger: After role or plan changes and monthly.
       failure: The export-capable roster differs from the independent data owner's approval.
-      unknown: Unknown plan restrictions or unresolved integrations leave total export exposure unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unknown plan restrictions or unresolved integrations leave total export exposure unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-mailchimp-3-1-export-capable-members
   '3.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: DKIM and DMARC let receivers verify real campaigns and reject spoofed mail.
     basis: Mailchimp reports domain authentication in account domain settings.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    - id: D3-TAAN
+      fit: 'Closest fit: DMARC lets receivers check that a sender is authorized for the domain.'
+    public_use: []
     monitoring:
       source: https://mailchimp.com/help/set-up-email-domain-authentication/
       configuration: Capture the documented authentication result for the selected sender domain, reduced to authenticated
-        or explicitly unauthenticated. Compare the minimized capture with a separately approved baseline for the same
-        case, owner, tenant, parent and subject.
-      functional: Reconcile retained authentication and alignment results for the same sending domain, without messages
-        or DNS probes.
+        or explicitly unauthenticated. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile retained authentication and alignment results for the same sending domain, without messages or
+        DNS probes.
       trigger: After sender or DNS changes and weekly.
       failure: A settled domain authentication state differs from the approved state.
       unknown: Pending verification, propagation or absent alignment evidence leaves delivered-message assurance unknown.
@@ -312,23 +404,27 @@ controls:
       status: pack
       technique: monitor-mailchimp-3-2-domain-authentication
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Reviewing login history and activity alerts surfaces unexpected logins, keys and exports.
     basis: Owners and Admins can select security and login notifications for covered events.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: account logins and changes are reviewed from the activity log.'
+    public_use: []
     monitoring:
       source: https://mailchimp.com/help/activate-account-notifications/
-      configuration: Record the email and SMS notification selections for the approved security review recipient.
-        Exclude addresses and phone numbers. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
-      functional: Review a retained receipt for a known covered change and its disposition. Public documentation does
-        not establish a complete event ledger.
+      configuration: Record the email and SMS notification selections for the approved security review recipient. Exclude
+        addresses and phone numbers. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Review a retained receipt for a known covered change and its disposition. Public documentation does not
+        establish a complete event ledger.
       trigger: Weekly and on recipient changes.
       failure: The selected notification channels differ from the approved channels.
-      unknown: Settings do not establish receipt, completeness or historical audit availability. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Settings do not establish receipt, completeness or historical audit availability. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-mailchimp-4-1-security-notifications
 guide_gaps:

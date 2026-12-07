@@ -1,182 +1,244 @@
+ai_components: false
+sources: {}
 scope: PingOne, PingOne Advanced Identity Cloud (AIC), PingFederate and DaVinci within their documented product and version
   boundaries.
 caveats:
 - PingOne, AIC, PingFederate, PingAM and DaVinci have distinct evidence surfaces. Confirm release, deployment and product
   before applying any claim.
-- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of
-  the path require separate review.
-zones:
-- Caller
-- Control boundary
-- Product
+- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of the
+  path require separate review.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Ping Identity products, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal or configuration outside the approved identity boundary
+    label: Principal or config
+    sub: Outside identity scope
     kind: actor
     zone: Caller
   boundary-1:
-    label: Authentication policy, roles and tenant controls
+    label: Auth and admin policy
+    sub: MFA, roles, risk, IPs
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Identity administration and sign-in
+    label: Identity admin
+    sub: Tenants, consoles, APIs
     kind: asset
     zone: Product
   boundary-2:
-    label: Partner trust, signature and certificate policy
+    label: Partner trust
+    sub: Signatures, certificates
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Federated session
+    sub: SAML to partner apps
     kind: asset
     zone: Product
   boundary-3:
-    label: Client policy, token lifecycle and consent
+    label: Client, token policy
+    sub: PKCE, lifetime, consent
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Application grant
+    sub: Access, refresh tokens
     kind: asset
     zone: Product
   boundary-4:
-    label: DaVinci application and deployed flow version
+    label: DaVinci flow policy
+    sub: App policy, deployed
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Identity journey
+    sub: Login, recovery steps
     kind: asset
     zone: Product
   boundary-5:
-    label: Audit, advisory and maintenance review
+    label: Audit and maintenance
+    sub: Logs, advisories, patch
     kind: boundary
     zone: Control boundary
   asset-5:
-    label: Operational assurance record
+    label: Assurance record
+    sub: Events, release state
     kind: asset
     zone: Product
   entry-1:
-    label: Identity or administrator sign-in
+    label: User or admin sign-in
+    sub: Console, API, SSO
     kind: entry
     zone: Control boundary
   entry-2:
     label: Federation message
+    sub: SAML assertion
     kind: entry
     zone: Control boundary
   entry-3:
-    label: OAuth client authorization
+    label: OAuth client request
+    sub: Authorization code
     kind: entry
     zone: Control boundary
   entry-4:
     label: Flow invocation
+    sub: App calls DaVinci
     kind: entry
     zone: Control boundary
   entry-5:
-    label: Platform event or release
+    label: Event or release
+    sub: Audit event, new build
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, sends assertion]
+  reach-2: [boundary-2, asset-2, issues session]
+  cross-3: [actor, entry-3, requests token]
+  reach-3: [boundary-3, asset-3, grants access]
+  cross-4: [actor, entry-4, invokes flow]
+  reach-4: [boundary-4, asset-4, runs journey]
+  cross-5: [actor, entry-5, 'changes, ships']
+  reach-5: [boundary-5, asset-5, records]
+  apply-1: [entry-1, boundary-1, 'checks MFA, role']
+  apply-2: [entry-2, boundary-2, validates trust]
+  apply-3: [entry-3, boundary-3, checks client]
+  apply-4: [entry-4, boundary-4, checks policy]
+  apply-5: [entry-5, boundary-5, is reviewed]
 threats:
   t1:
     title: An identity receives greater access than intended
     impact: A session or administrative decision can exceed the authorized boundary.
+    description: An attacker phishes or relays an administrator's sign-in, or uses an admin role broader than needed, and
+      reaches PingOne, PingFederate or Advanced Identity Cloud administration. From there they can change authentication policy
+      for every application.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1621
+      tactic: Credential Access
+    - id: T1098.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An identity provider admin can grant themselves access to every connected application.
+      weakness: Phishable admin factors, broad roles and admin APIs on Basic authentication or open networks.
+      attack_path: Phish or relay an admin login, then change roles or policies.
+      impact: Control of sign-in for the whole organization.
+    incidents: []
   t2:
     title: A partner relationship accepts unintended trust
     impact: A federated session can be issued outside the agreed relationship.
+    description: A partner connection accepts unsigned or weakly validated SAML, or keeps trusting an expired or replaced
+      certificate. Forged or replayed assertions then produce sessions outside the agreed relationship.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Tampering]
+    attack:
+    - id: T1606.002
+      tactic: Credential Access
+    - id: T1484.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Forged SAML lets an attacker sign in as anyone without a password.
+      weakness: Loose signature policy, unmanaged certificates and broad SP connections.
+      attack_path: Forge or replay an assertion, or add trust, and sign in to partner apps.
+      impact: Federated access as any user at any partner.
+    incidents: []
   t3:
     title: An application token remains usable beyond the approved grant
     impact: Protected resources may accept an unintended grant.
+    description: An OAuth client runs without PKCE, holds long-lived tokens or bypasses consent, and a stolen token keeps
+      working after the user or client should have lost access.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - T1550.001
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Access and refresh tokens are reusable credentials that bypass MFA once issued.
+      weakness: Optional PKCE, long token lifetimes, no revocation and skipped consent.
+      attack_path: Intercept or steal a token and replay it against protected resources.
+      impact: API access as the user until the token expires.
+    incidents: []
   t4:
     title: An application invokes an unintended identity flow
     impact: A journey may omit an approved assurance decision.
+    description: An application runs a DaVinci flow it should not, or an undeployed draft differs from the reviewed version.
+      A journey can then skip an MFA or risk step.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1556
+      tactic: Credential Access
+    - id: T1556.006
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Orchestrated journeys decide which checks a sign-in passes, so one edit changes assurance.
+      weakness: Flow policies that allow any flow and changes deployed without version review.
+      attack_path: Invoke a weaker flow, or deploy a changed one, that omits a step.
+      impact: Sign-ins and recoveries without the intended assurance.
+    incidents: []
   t5:
     title: Operational identity drift goes unreviewed
     impact: Changes or unsupported builds may persist without timely review.
+    description: Audit events go unreviewed and a PingFederate build, agent or adapter misses a security release. Configuration
+      changes and known vulnerabilities stay in place unnoticed.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    marker: boundary-5
+    path: [cross-5, apply-5, reach-5]
+    stride: [Repudiation, Elevation of privilege]
+    attack:
+    - id: T1190
+      tactic: Initial Access
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Identity servers face the internet and are a known target when advisories are published.
+      weakness: No owner for advisories, no patch SLA and audit events nobody reviews.
+      attack_path: Exploit an unpatched component, or change configuration, while nobody reviews events.
+      impact: Compromise of the identity service without timely detection.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Admins sign in with FIDO2, so phished or relayed codes fail.
     basis: PingOne can associate a FIDO2 policy with the FIDO2 method in an MFA policy.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingone/strong_authentication_mfa/p1_strong_auth_configuring_fido.html
       configuration: Identity owner reviews assigned MFA policy, FIDO2 configuration and permitted alternate methods.
@@ -186,13 +248,15 @@ controls:
       unknown: A configured FIDO2 method cannot establish exclusive use or secure account recovery.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each admin holds a scoped role instead of organization-wide admin.
     basis: PingOne permissions are granted through roles at defined scopes.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.pingidentity.com/pingone-api/platform/reference/roles-and-permissions-in-pingone/
       configuration: Tenant owner reconciles direct and inherited assignments at environment and organization scope.
@@ -202,29 +266,37 @@ controls:
       unknown: An environment-only roster cannot establish organization-level restrictions.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Admin console and API calls from outside approved ranges are refused.
     basis: PingFederate routes console and administrative API traffic to the administrative node and configured listener.
-    d3fend: []
+    d3fend:
+    - id: D3-NRAM
+      fit: 'Closest fit: it limits network access to the admin listener.'
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingfederate/13.0/installing_and_uninstalling_pingfederate/pf_port_requirement.html
-      configuration: Network owner reconciles the administrative listener with the firewall or proxy source allowlist
-        for its console and API clients.
+      configuration: Network owner reconciles the administrative listener with the firewall or proxy source allowlist for
+        its console and API clients.
       functional: Compare a retained management connection decision to the source zone and approved ingress policy.
       trigger: After firewall or node changes and monthly.
       failure: A confirmed unapproved network reached the administrative listener.
-      unknown: A port inventory cannot attest to perimeter enforcement. PingOne application sign-on conditions do not
-        cover its administration plane.
+      unknown: A port inventory cannot attest to perimeter enforcement. PingOne application sign-on conditions do not cover
+        its administration plane.
       status: gap
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: High-risk sign-ins get step-up MFA or are denied.
     basis: Protect returns a risk evaluation that the consuming flow must interpret.
-    d3fend: []
+    d3fend:
+    - id: D3-UGLPA
+      fit: 'Closest fit: risk policies score sign-ins on location, device and behavior.'
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingone/threat_protection_using_pingone_protect/p1_protect_reviewing_risk_evaluations.html
       configuration: Identity owner reviews the risk policy, thresholds and downstream challenge or deny decision.
@@ -234,12 +306,15 @@ controls:
       unknown: A risk score without an associated access decision cannot establish enforcement.
       status: gap
   '1.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: The admin API uses OAuth bearer tokens instead of Basic auth, and console sessions are limited.
     basis: PingFederate administrative API authentication has its own configuration and supported methods.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingfederate/13.0/developers_reference_guide/pf_config_access_to_admin_api.html
       configuration: Server owner reviews console and API authentication methods independently for the deployed version.
@@ -249,46 +324,56 @@ controls:
       unknown: One surface's setting or an upgrade default cannot establish the other's state.
       status: gap
   '1.6':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Ping recommends two-step administrator verification, constrained admin sessions and deactivation of unused
-      journeys in AIC.
-    d3fend: []
+    coverage_notes:
+      t1: Tenant admins need 2-step verification and short sessions, and unused journeys are off.
+    basis: Ping recommends two-step administrator verification, constrained admin sessions and deactivation of unused journeys
+      in AIC.
+    d3fend:
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingoneaic/planning/plan-security.html
-      configuration: AIC owner checks tenant-admin settings, active journeys and realms, and references to Environment
-        Secrets and Variables without collecting values.
-      functional: Reconcile a retained admin sign-in and expiry with its effective policy and a prior journey promotion
-        with the active journey inventory.
+      configuration: AIC owner checks tenant-admin settings, active journeys and realms, and references to Environment Secrets
+        and Variables without collecting values.
+      functional: Reconcile a retained admin sign-in and expiry with its effective policy and a prior journey promotion with
+        the active journey inventory.
       trigger: On gateway or certificate changes and monthly.
       failure: An unapproved journey remains active or a tenant-admin session exceeds its permitted duration.
       unknown: Workforce PingOne assignments or an inventory without journey status cannot establish AIC enforcement.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Unsigned or tampered assertions are rejected.
     basis: For a PingFederate IdP connection, signature policy specifies which signed inbound SAML material is required.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+      fit: 'Closest fit: it requires signed SAML messages.'
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingfederate/12.3/administrators_reference_guide/help_idpprotocolsettingstasklet_idpsignaturepolicystate.html
       configuration: Federation owner compares partner identity, signature requirements, trust anchors and binding direction.
-      functional: Review a previous inbound assertion disposition and its partner signing metadata without retaining
-        assertions.
+      functional: Review a previous inbound assertion disposition and its partner signing metadata without retaining assertions.
       trigger: After partner metadata changes and monthly.
       failure: A confirmed assertion was accepted contrary to signature policy.
       unknown: An outbound SP connection setting cannot establish inbound verification.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Federation logs show unusual assertion activity for review.
     basis: PingFederate security audit logging records selected federation transaction classes.
-    d3fend: []
+    d3fend:
+    - id: D3-ANET
+      fit: 'Closest fit: it alerts on unusual authentication activity in federation logs.'
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingfederate/12.3/administrators_reference_guide/pf_security_audit_logging.html
       configuration: Federation owner reviews covered nodes, transaction classes and destination retention.
@@ -298,12 +383,15 @@ controls:
       unknown: One node's file cannot establish clustered coverage.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Certificates are rotated before expiry, so old trust material does not linger.
     basis: Certificate events and expiry notifications support lifecycle review for configured certificates.
-    d3fend: []
+    d3fend:
+    - id: D3-CERO
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingfederate/12.2/administrators_reference_guide/pf_certificate_events.html
       configuration: PKI owner reviews certificate inventory, rotation settings and notification recipients by connection.
@@ -313,12 +401,16 @@ controls:
       unknown: A pending certificate or email setting cannot establish end-to-end trust.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Required S256 PKCE and short lifetimes make a stolen code or token less useful.
     basis: PingOne distinguishes optional PKCE from required S256 on authorization-code applications.
-    d3fend: []
+    d3fend:
+    - id: D3-TB
+      fit: 'Closest fit: PKCE binds the code to the client that asked for it.'
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingone/applications/p1_pkce_enforcement.html
       configuration: Application owner compares PKCE enforcement on one applicable client and separately reviews redirect
@@ -330,13 +422,16 @@ controls:
       status: pack
       technique: monitor-ping-identity-3-1-client-pkce
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Compromised tokens can be revoked before they expire.
     basis: For an applicable PingFederate access token manager, a client revocation request can directly revoke its issued
       JWT access token when enabled.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingfederate/13.1/administrators_reference_guide/pf_configuring_access_token_management_instance.html
       configuration: OAuth owner compares token-manager revocation setting, token type and relying resource behavior.
@@ -347,12 +442,16 @@ controls:
       status: pack
       technique: monitor-ping-identity-3-2-token-revocation
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Clients cannot skip the consent prompt unless approved.
     basis: The PingFederate client option Bypass Authorization Approval can omit a resource-owner consent prompt.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets which clients may skip resource-owner consent.'
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingfederate/13.0/administrators_reference_guide/pf_configuring_oauth_clients.html
       configuration: OAuth owner compares the bypass flag for a selected client and reviews scopes and previously approved
@@ -364,28 +463,35 @@ controls:
       status: pack
       technique: monitor-ping-identity-3-3-consent-bypass
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Applications can run only the flows their policy names.
     basis: DaVinci application flow policies govern which flows the application can run.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: flow policies decide which journeys an app may run.'
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/davinci/applications/davinci_applications.html
-      configuration: Journey owner reviews app-to-flow assignments and allowed invocation methods, omitting integration
-        values.
+      configuration: Journey owner reviews app-to-flow assignments and allowed invocation methods, omitting integration values.
       functional: Match a retained run to its approved application, flow policy and release.
       trigger: After binding changes and weekly.
       failure: An application invoked an unapproved flow.
       unknown: A flow's existence does not establish its availability through a given application.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Only a reviewed, versioned flow is deployed.
     basis: DaVinci distinguishes latest flow version from deployed version.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: it tracks flow versions as configuration.'
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/davinci/flows/davinci_flow_editing_options.html
       configuration: Release owner compares the deployed revision and environment with the approved promotion record.
@@ -395,61 +501,75 @@ controls:
       unknown: The latest draft alone cannot establish deployed or executed behavior.
       status: gap
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Identity operations are logged with time and outcome for review.
     basis: PingOne audit activities record resource operations with time and outcome.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retaining or reviewing audit records; its detection techniques analyze events
+      rather than keep them.
+    public_use: []
     monitoring:
       source: https://developer.pingidentity.com/pingone-api/platform/audit-activities/
       configuration: SOC owner verifies environment, activity filter and interval for the approved audit export.
       functional: Compare the selected activity's recorded time and result to independent event and destination evidence.
       trigger: After export changes and daily.
       failure: The selected outcome differs or a known covered activity missed the delivery window.
-      unknown: A single activity cannot establish all products, retention periods or pages. The check recognizes the
-        result.status values in the property table. Other representations require review.
+      unknown: A single activity cannot establish all products, retention periods or pages. The check recognizes the result.status
+        values in the property table. Other representations require review.
       status: pack
       technique: monitor-ping-identity-5-1-activity-result
   '5.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Servers, agents and adapters are patched to fixed builds on an SLA.
     basis: PingFederate maintenance releases document fixes for specific builds.
-    d3fend: []
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingfederate/13.0/release_notes/pf_release_notes.html
-      configuration: Release owner compares each deployed node, agent and adapter with the applicable product-specific
-        release record.
+      configuration: Release owner compares each deployed node, agent and adapter with the applicable product-specific release
+        record.
       functional: Trace a completed maintenance change to a later installed-version inventory.
       trigger: At release publication and monthly.
       failure: An affected component remained outside its approved maintenance window.
       unknown: A server release note does not establish agent or adapter currency.
       status: gap
   '5.3':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: A named owner reviews Ping advisories and flags affected releases.
     basis: Product-specific security advisories identify affected releases and required remediation.
-    d3fend: []
+    d3fend:
+    - id: D3-SYSVA
+      fit: 'Closest fit: it checks deployed releases against published vulnerabilities.'
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingam/release-notes/security-advisories.html
-      configuration: Security owner reconciles subscribed channels and component versions, including PingAM only where
-        deployed.
+      configuration: Security owner reconciles subscribed channels and component versions, including PingAM only where deployed.
       functional: Trace an applicable advisory to acknowledgement, remediation decision and subsequent inventory.
       trigger: At advisory publication and weekly.
       failure: An applicable advisory missed its triage or remediation deadline.
       unknown: A PingAM advisory feed does not establish coverage of PingFederate or every integration.
       status: gap
   '6.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each SP connection allows only the profiles, endpoints and certificates it needs.
     basis: Outbound SP connections bind an identified service provider to enabled profiles, endpoints and trust material.
-    d3fend: []
+    d3fend:
+    - id: D3-DTP
+      fit: 'Closest fit: it limits what a federation trust accepts.'
+    public_use: []
     monitoring:
       source: https://docs.pingidentity.com/pingfederate/13.0/administrators_reference_guide/pf_sp_connect_management.html
       configuration: Partner owner reviews SP identifier, endpoints, binding and signature or encryption policy.

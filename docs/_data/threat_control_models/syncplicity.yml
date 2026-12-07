@@ -1,3 +1,5 @@
+ai_components: false
+sources: {}
 scope: Syncplicity Business or Enterprise workforce federation, API User tokens, managed folders and identity reconciliation.
 caveats:
 - The company authentication policy covers managed employees. API Users authenticate differently. User-console CSV reports
@@ -5,197 +7,233 @@ caveats:
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Syncplicity, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or integration outside the company assignment
+    label: Out-of-scope identity
+    sub: User, app or guest
     kind: actor
     zone: Caller
   boundary-1:
-    label: Company federation and account state
+    label: Company federation
+    sub: SSO, account state
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Managed access
+    sub: Files, folders, devices
     kind: asset
     zone: Product
   boundary-2:
-    label: Application token scope
+    label: App token scope
+    sub: API User scopes
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Company API authority
+    sub: Org-wide API actions
     kind: asset
     zone: Product
   boundary-3:
-    label: Participant permission and re-sharing rules
+    label: Folder sharing rules
+    sub: Reader, Editor, re-share
     kind: boundary
     zone: Control boundary
   asset-3:
     label: External folder access
+    sub: Shared company folders
     kind: asset
     zone: Product
   entry-1:
-    label: Employee sign-in or lifecycle change
+    label: Sign-in or HR change
+    sub: Employee lifecycle
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Integration assignment
+    label: Integration grant
+    sub: API User application
     kind: entry
     zone: Control boundary
   entry-3:
     label: Folder invitation
+    sub: External participant
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens files]
+  cross-2: [actor, entry-2, gets token]
+  reach-2: [boundary-2, asset-2, calls API]
+  cross-3: [actor, entry-3, is invited]
+  reach-3: [boundary-3, asset-3, 'reads, edits']
+  apply-1: [entry-1, boundary-1, checks IdP]
+  apply-2: [entry-2, boundary-2, applies scopes]
+  apply-3: [entry-3, boundary-3, sets permission]
 threats:
   t1:
     title: An identity survives its approved employment scope
     impact: A session or membership remains available after an assignment changes.
+    description: An employee who left or changed roles keeps an active Syncplicity account, or signs in outside the company
+      IdP. Their synced files and folders stay reachable.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: File sync holds contracts, plans and personal data in one place.
+      weakness: Accounts not disabled on departure and users exempt from federation.
+      attack_path: Keep using a former employee's account or an unmanaged password login.
+      impact: Company files read or taken after employment ends.
+    incidents: []
   t2:
     title: An application retains excess delegation
     impact: The integration can operate beyond the approved workflow.
+    description: An integration's API User token holds broader scopes than its workflow needs, so a leaked token or compromised
+      integration can read or change company-wide resources.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Application tokens act on company resources without any interactive sign-in or MFA.
+      weakness: Broad scopes granted once and not reviewed when the workflow changes.
+      attack_path: Take an integration's token and call the API with its scopes.
+      impact: Bulk file access or changes across the company.
+    incidents: []
   t3:
     title: An external participant receives unintended authority
     impact: A folder grant permits a wider action or audience than approved.
+    description: An external collaborator keeps Editor access or the right to re-share a company folder after the project
+      ends. Files reach a wider audience than the owner approved.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1530
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Shared folders are the easiest route for company data to leave the organization.
+      weakness: External grants without an owner, expiry or re-sharing limit.
+      attack_path: Use leftover Editor or re-share rights to read or pass on company files.
+      impact: Disclosure of company files to unapproved parties.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Business and Enterprise support company federation; the IdP supplies the factor requirement on the federated
-      route.
-    d3fend: []
+    coverage_notes:
+      t1: Managed employees sign in through the IdP, so its MFA and offboarding apply.
+    basis: Business and Enterprise support company federation; the IdP supplies the factor requirement on the federated route.
+    d3fend:
+    - id: D3-APA
+      fit: Closest fit for moving sign-in to the managed IdP. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://support.syncplicity.com/hc/en-us/articles/12069948158733-About-user-authentication
-      configuration: 'Identity administrator checks whether SSO is enabled in the company account and verifies employee
-        assignment and fallback exceptions separately. Offline input: Company authentication settings / single sign-on
-        enabled.'
+      configuration: 'Identity administrator checks whether SSO is enabled in the company account and verifies employee assignment
+        and fallback exceptions separately. Offline input: Company authentication settings / single sign-on enabled.'
       functional: Review a prior employee sign-in against the correct IdP application and factor outcome.
       trigger: Weekly and after IdP, provisioning or departure changes.
       failure: Federation is off against approval or an employee uses an unauthorized local route.
-      unknown: An enabled company setting cannot establish factor enforcement, external-account coverage or recovery.
-        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
-        window.
+      unknown: An enabled company setting cannot establish factor enforcement, external-account coverage or recovery. The
+        reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-syncplicity-1-1-employee-federation
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each integration gets its own API User token with only the scopes it needs.
     basis: A Global Administrator assigns scopes to each API User application token. Its lifecycle differs from an interactive
       employee account.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+      fit: Applied to the integration's API User rather than an employee.
+    public_use: []
     monitoring:
       source: https://support.syncplicity.com/hc/en-us/articles/115001617623-API-User-and-Scope
       configuration: 'Global administrator compares the complete displayed scope set for the selected integration against
-        independently approved scope aliases from the same case. Do not retain any token, token suffix or credential
-        response. Offline input: API User / selected application token / complete assigned scope aliases. Use one independently
-        maintained alias dictionary for the complete grant and baseline. A label without a known mapping is insufficient.'
+        independently approved scope aliases from the same case. Do not retain any token, token suffix or credential response.
+        Offline input: API User / selected application token / complete assigned scope aliases. Use one independently maintained
+        alias dictionary for the complete grant and baseline. A label without a known mapping is insufficient.'
       functional: Reconcile a prior renewal or scope change with the workload owner and a historical authorized operation
         class.
       trigger: Weekly and after owner, application or token changes.
       failure: The comparable scope set differs from the approved set, or a retired integration retains delegated access.
       unknown: Unmapped scope aliases, incomplete inventory or missing owner provenance leave effective delegation unresolved.
-        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness
-        window.
+        The reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-syncplicity-1-2-application-token-scopes
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: External participants are reviewed for Reader or Editor rights and re-sharing, and obsolete ones removed.
     basis: A selected external participant may have Reader or Editor access; re-sharing is controlled separately.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.syncplicity.com/hc/en-us/articles/12060525107341-Managing-your-company-s-folders
-      configuration: 'Folder owner checks the explicit participant permission on the company-owned folder and separately
-        reconciles group membership and permitted re-sharers. Offline input: Company folder Manage tab / permission for
-        selected external participant.'
-      functional: Match a prior external membership or permission change to its effective scope and current exception
-        approval.
+      configuration: 'Folder owner checks the explicit participant permission on the company-owned folder and separately reconciles
+        group membership and permitted re-sharers. Offline input: Company folder Manage tab / permission for selected external
+        participant.'
+      functional: Match a prior external membership or permission change to its effective scope and current exception approval.
       trigger: Weekly and after ownership, membership or re-sharing changes.
-      failure: A reviewed participant is an Editor where only Reader is authorized, or an unapproved re-share remains
-        effective.
-      unknown: One participant grant cannot establish other grants, group rights or who received a new invitation. The
-        reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      failure: A reviewed participant is an Editor where only Reader is authorized, or an unapproved re-share remains effective.
+      unknown: One participant grant cannot establish other grants, group rights or who received a new invitation. The reviewer
+        needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-syncplicity-2-1-external-participant-permission
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: Reconciling the user report with the approval roster finds active accounts that should be disabled.
     basis: Disabled and deleted accounts have different dispositions. A user-generated folder or link report is insufficient
       to establish employment status.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: reviews SaaS account state rather than directory domain accounts.'
+    public_use: []
     monitoring:
       source: https://support.syncplicity.com/hc/en-us/articles/12060641015821-Last-login-by-user-report
       configuration: 'An authorized administrator exports the Last login by user report with the relevant account population
-        in scope. Bind one identified leaver to the explicit User: Status field and compare it to a dated disablement
-        approval. Omit identity, device and login details.'
-      functional: Reconcile the dated HR or IdP disposition with the account state and remaining ownership obligations
-        without retaining identity details.
+        in scope. Bind one identified leaver to the explicit User: Status field and compare it to a dated disablement approval.
+        Omit identity, device and login details.'
+      functional: Reconcile the dated HR or IdP disposition with the account state and remaining ownership obligations without
+        retaining identity details.
       trigger: Weekly and after IdP, provisioning or departure changes.
       failure: A known leaver approved for disablement is still enabled after the deadline.
-      unknown: An absent account, an end-user report or an incomplete company roster cannot establish disablement or
-        timely deprovisioning. The reviewer needs a complete, successful capture with matching case and scope inside
-        the approved freshness window. PendingActivation is a distinct documented state. A missing row must never stand
-        in for Disabled.
+      unknown: An absent account, an end-user report or an incomplete company roster cannot establish disablement or timely
+        deprovisioning. The reviewer needs a complete, successful capture with matching case and scope inside the approved
+        freshness window. PendingActivation is a distinct documented state. A missing row must never stand in for Disabled.
       status: pack
       technique: monitor-syncplicity-2-2-leaver-account-state
 guide_gaps:

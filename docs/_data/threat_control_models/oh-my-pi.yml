@@ -1,163 +1,233 @@
-scope: OhMyPi's omp coding agent and the published 18.20.2 configuration contract. The project is distinct from Earendil
-  Pi. Host deployment, project discovery and in-memory decisions have different evidence.
+ai_components: true
+sources: {}
+scope: OhMyPi's omp coding agent and the published 18.20.2 configuration contract. The project is distinct from Earendil Pi.
+  Host deployment, project discovery and in-memory decisions have different evidence.
 caveats:
-- CLI overlays can be superseded by environment or runtime settings. A capture of a candidate cannot establish the
-  active process policy.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against OhMyPi, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+- CLI overlays can be superseded by environment or runtime settings. A capture of a candidate cannot establish the active
+  process policy.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Local operator or unapproved workspace component
+    label: Operator or component
+    sub: Local user, repo content
     kind: actor
     zone: Caller
   boundary-1:
-    label: Package identity and settings precedence
+    label: Package and settings
+    sub: Version pin, overlays
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Effective review profile
+    label: Review profile
+    sub: Effective agent policy
     kind: asset
     zone: Product
   boundary-2:
-    label: Tool approval and resource discovery
+    label: Tool approval
+    sub: Approval mode, discovery
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Host and network capabilities
+    label: Host and network
+    sub: Shell, files, egress
     kind: asset
     zone: Product
   boundary-3:
-    label: Obfuscation, export and persistent state
+    label: Data and state policy
+    sub: Obfuscation, telemetry
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Source material and prior authorizations
+    label: Source and grants
+    sub: Code, cached approvals
     kind: asset
     zone: Product
   entry-1:
-    label: Installed omp launcher
+    label: omp launcher
+    sub: Installed CLI package
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Workspace settings and tools
+    label: Workspace config
+    sub: Project settings, MCP
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Provider request or remembered grant
+    label: Provider request
+    sub: Prompt or cached grant
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, launches]
+  reach-1: [boundary-1, asset-1, sets policy]
+  cross-2: [actor, entry-2, supplies tools]
+  reach-2: [boundary-2, asset-2, runs commands]
+  cross-3: [actor, entry-3, sends context]
+  reach-3: [boundary-3, asset-3, exposes]
+  apply-1: [entry-1, boundary-1, resolves]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, filtered by]
 threats:
   t1:
     title: A different binary or configuration governs the session
     impact: The running fork can accept capabilities outside the approved profile.
+    description: A look-alike package, an unsupported release or a later config overlay replaces the reviewed setup. The session
+      then runs with approval and discovery rules nobody reviewed.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1195.001
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0010.001
+      tactic: Initial Access
+    - id: AML.T0081
+      tactic: Persistence
+    phantom_b:
+    - letter: M
+      why: Lower-trust project files and overlays can outrank the reviewed baseline.
+    pasta:
+      threat_analysis: Coding agents run with developer credentials, so swapping their build or config is high value.
+      weakness: Package names resemble the upstream Pi project, and settings precedence lets later inputs win.
+      attack_path: Install a look-alike or stale build, or add an overlay or env value that loosens policy.
+      impact: An agent session running with approvals and discovery that were never reviewed.
+    incidents: []
   t2:
     title: Workspace tooling inherits unintended authority
     impact: The process can reach local resources or providers beyond a review task.
+    description: Instructions hidden in repository content, a project MCP server or a skill lead the agent to run shell, browser
+      or network tools with the user's host authority. In the default YOLO mode those calls run without a prompt.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1059.004
+      tactic: Execution
+    - id: T1552.001
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0010.005
+      tactic: Initial Access
+    phantom_b:
+    - letter: P
+      why: Text in the workspace is read as instructions by the agent.
+    - letter: M
+      why: Default YOLO mode and full process authority leave tools ungated.
+    - letter: O
+      why: With approvals off, the model's judgment is the only check on each call.
+    pasta:
+      threat_analysis: A repository the agent reviews is attacker-controlled input with a path to a shell.
+      weakness: Default auto-approval, project MCP discovery and no process sandbox.
+      attack_path: Plant instructions or a tool in the workspace, then let the agent run commands or reach the network.
+      impact: Host credential theft, code changes and actions on internal services.
+    incidents: []
   t3:
     title: Sensitive state crosses the intended lifetime or destination
     impact: Local grants and telemetry can outlive a single review.
+    description: Secrets and source in the agent's context are sent to a model provider or telemetry endpoint, and approvals
+      saved in the local cache keep authorizing actions in later sessions.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1552.001
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: M
+      why: Secret masking is opt-in and approvals persist across sessions by default.
+    - letter: P
+      why: Injected instructions can direct the agent to send data out.
+    pasta:
+      threat_analysis: Agent context routinely holds tokens and private code that leave the host with every request.
+      weakness: Secret obfuscation off by default, telemetry export available and a persistent approval cache.
+      attack_path: Let tokens flow into provider requests or telemetry, or reuse a cached grant in a new session.
+      impact: Secret and source disclosure, and authority that outlives the review it was granted for.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Pinning the exact omp package and version exposes a substituted or unsupported build.
     basis: Exact release comparison identifies drift from this guide’s reviewed fork.
-    d3fend: []
+    d3fend:
+    - id: D3-SWI
+      fit: 'Closest fit: it records which agent package and version is installed so drift shows.'
+    public_use: []
     monitoring:
       source: https://github.com/can1357/oh-my-pi/blob/v18.20.2/README.md
-      configuration: From the installed omp package version for the approved @oh-my-pi/pi-coding-agent identity, retain
-        only version. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the installed omp package version for the approved @oh-my-pi/pi-coding-agent identity, retain only
+        version. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Verify which executable the actual launcher selected.
       trigger: Review on package, overlay or launch changes and before admitting a new workspace.
       failure: The complete observation differs from the approved version for this subject.
-      unknown: A pi executable or another package publishing a similar version is outside scope. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A pi executable or another package publishing a similar version is outside scope. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-oh-my-pi-1-1-version
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A protected final overlay outranks project and earlier overlays.
     basis: Verifying the final overlay identifies unintended precedence among CLI files.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://github.com/can1357/oh-my-pi/blob/v18.20.2/docs/settings.md
-      configuration: From the final explicit config overlay in the approved omp launcher, with its artifact revision
-        aliased, retain only last_overlay_alias. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the final explicit config overlay in the approved omp launcher, with its artifact revision aliased,
+        retain only last_overlay_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective values and higher environment/runtime inputs in the actual process.
       trigger: Review on package, overlay or launch changes and before admitting a new workspace.
       failure: The complete observation differs from the approved last_overlay_alias for this subject.
-      unknown: Unknown when overlay order, ownership or the launch revision cannot be established. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Unknown when overlay order, ownership or the launch revision cannot be established. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-oh-my-pi-1-2-last-overlay-alias
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: An external sandbox caps what approved tools and extensions can reach on the host.
     basis: An external boundary limits the operating-system authority available to tools and extensions.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+    public_use: []
     monitoring:
       source: https://github.com/can1357/oh-my-pi/blob/v18.20.2/docs/config-usage.md
-      configuration: The owner reviews the host owner's process isolation, exposed files and discovery roots for this
-        omp instance against the signed-off case scope.
+      configuration: The owner reviews the host owner's process isolation, exposed files and discovery roots for this omp
+        instance against the signed-off case scope.
       functional: Review where the actual process and children ran and which mounts or sockets they inherited.
       trigger: Review at plugin, provider or tool changes and weekly.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the host owner's process isolation,
@@ -165,140 +235,161 @@ controls:
       unknown: An agent directory or a workspace path cannot prove isolation.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Browser dispatch is denied and egress is enforced outside the process.
     basis: Denying dispatch narrows browser-based access for this profile.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://github.com/can1357/oh-my-pi/blob/v18.20.2/docs/approval-mode.md
-      configuration: From the explicit browser tool's resolved approval policy in the restrictive omp profile, retain
-        only browser_policy. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the explicit browser tool's resolved approval policy in the restrictive omp profile, retain only
+        browser_policy. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review external egress enforcement, local relays and other network-capable tools separately.
       trigger: Review at plugin, provider or tool changes and weekly.
       failure: The complete observation differs from the approved browser_policy for this subject.
-      unknown: Missing tool registration or unknown policy resolution yields unknown. This check cannot infer firewall
-        coverage. An incomplete or stale capture is UNKNOWN.
+      unknown: Missing tool registration or unknown policy resolution yields unknown. This check cannot infer firewall coverage.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-oh-my-pi-2-2-browser-policy
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reviewed provider and discovery lists keep foreign configs and unapproved providers out.
     basis: Reviewing these lists can reveal unintended configuration discovery or enabled provider routes.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it hardens which configuration sources and providers the agent loads.'
+    public_use: []
     monitoring:
       source: https://github.com/can1357/oh-my-pi/blob/v18.20.2/docs/settings.md
-      configuration: From the explicit enabledProviders and disabledProviders lists, projected with separate identity
-        namespaces, retain only enabled_discovery_sources, disabled_providers. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the explicit enabledProviders and disabledProviders lists, projected with separate identity namespaces,
+        retain only enabled_discovery_sources, disabled_providers. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Reconcile the effective model endpoint and independently provisioned credentials.
       trigger: Review at plugin, provider or tool changes and weekly.
-      failure: The complete observation differs from the approved enabled_discovery_sources, disabled_providers for
-        this subject.
-      unknown: An empty discovery list is not evidence of exclusive inference routing. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The complete observation differs from the approved enabled_discovery_sources, disabled_providers for this subject.
+      unknown: An empty discovery list is not evidence of exclusive inference routing. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-oh-my-pi-3-1-enabled-discovery-sources-disabled-providers
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: MCP servers defined in the workspace are not loaded.
     basis: Disabling project MCP config reduces workspace-supplied server authority.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://github.com/can1357/oh-my-pi/blob/v18.20.2/docs/mcp-config.md
       configuration: From the effective mcp.enableProjectConfig value for the approved omp profile, retain only project_mcp_enabled.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review user servers, skill discovery, registered tool names and permission decisions separately.
       trigger: Review at plugin, provider or tool changes and weekly.
       failure: The complete observation differs from the approved project_mcp_enabled for this subject.
-      unknown: A project restriction cannot establish the absence of user-level MCP or extensions. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A project restriction cannot establish the absence of user-level MCP or extensions. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-oh-my-pi-3-2-project-mcp-enabled
   '4.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Shell and other execution tools need approval, and explicit denies hold even under --yolo.
     basis: Combining mode and a tool-specific deny limits routine shell dispatch.
-    d3fend: []
+    d3fend:
+    - id: D3-AMED
+      fit: 'Closest fit: the approval gate grants or denies each tool request. D3FEND has no AI agent tool approval technique.'
+    public_use: []
     monitoring:
       source: https://github.com/can1357/oh-my-pi/blob/v18.20.2/docs/approval-mode.md
-      configuration: From the resolved tools.approvalMode and explicit bash tool decision for the running profile,
-        retain only approval_mode, shell_policy. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the resolved tools.approvalMode and explicit bash tool decision for the running profile, retain
+        only approval_mode, shell_policy. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Confirm actual launch overrides and the remaining tools’ registered decisions independently.
       trigger: Review at plugin, provider or tool changes and weekly.
       failure: The complete observation differs from the approved approval_mode, shell_policy for this subject.
-      unknown: A candidate overlay alone cannot establish the effective mode or other tool denies. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A candidate overlay alone cannot establish the effective mode or other tool denies. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-oh-my-pi-4-1-approval-mode-shell-policy
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Matched secrets are masked before provider requests, and telemetry export stays off.
     basis: Enabling built-in obfuscation limits exposure of matched patterns in covered provider input.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+      fit: 'Closest fit: it removes credentials from content, here from outbound prompts.'
+    public_use: []
     monitoring:
       source: https://github.com/can1357/oh-my-pi/blob/v18.20.2/packages/coding-agent/src/secrets/settings.ts
-      configuration: From the secrets.enabled setting for the approved OhMyPi profile, retain only obfuscation_enabled.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the secrets.enabled setting for the approved OhMyPi profile, retain only obfuscation_enabled. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review telemetry.otlpExportEnabled and local transcript custody independently of this setting.
       trigger: Review privacy settings at release and retained grants at offboarding.
       failure: The complete observation differs from the approved obfuscation_enabled for this subject.
-      unknown: Pattern coverage and all other outbound paths remain unverified. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: Pattern coverage and all other outbound paths remain unverified. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-oh-my-pi-4-2-obfuscation-enabled
   '5.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: Comparing typed effective values reveals an override from a higher-precedence layer.
     basis: A typed runtime comparison can identify higher-priority overrides of this one expected value.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: it records the effective configuration so it can be compared with the baseline.'
+    public_use: []
     monitoring:
       source: https://github.com/can1357/oh-my-pi/blob/v18.20.2/docs/settings.md
-      configuration: From the resolved boolean for mcp.enableProjectConfig from the retained typed settings view for
-        the reviewed cwd and profile, retain only effective_project_mcp. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the resolved boolean for mcp.enableProjectConfig from the retained typed settings view for the reviewed
+        cwd and profile, retain only effective_project_mcp. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile remaining settings, the full candidate and changes after reload separately.
       trigger: Review on package, overlay or launch changes and before admitting a new workspace.
       failure: The complete observation differs from the approved effective_project_mcp for this subject.
-      unknown: A bare YAML file or a diagnostic for another working directory is unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A bare YAML file or a diagnostic for another working directory is unknown. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-oh-my-pi-5-1-effective-project-mcp
   '5.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Retiring cached grants ends approvals that outlived their review.
     basis: Persistent target grants can survive session changes.
-    d3fend: []
+    d3fend:
+    - id: D3-ANCI
+      fit: 'Closest fit: it clears a cache of stored authorizations, here approvals rather than credentials.'
+    public_use: []
     monitoring:
       source: https://github.com/can1357/oh-my-pi/blob/v18.20.2/docs/approval-mode.md
       configuration: The owner reviews the owner’s redacted record of the approval store, conversation scope and retirement
         decision against the signed-off case scope.
       functional: Review previous revocation or expiry evidence for the correct agent directory independently.
       trigger: Review privacy settings at release and retained grants at offboarding.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner’s redacted record
-        of the approval store, conversation scope and retirement decision.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner’s redacted record of the
+        approval store, conversation scope and retirement decision.
       unknown: A new session or successful diagnostic cannot prove cached grants were retired.
       status: gap
 guide_gaps:
-- A profile-level enabledServers entry can enable a same-named MCP definition that was disabled at its source. The
-  precedence of enabledServers and disabledServers needs explicit review beyond checking project discovery. https://github.com/can1357/oh-my-pi/blob/v18.20.2/docs/mcp-config.md
+- A profile-level enabledServers entry can enable a same-named MCP definition that was disabled at its source. The precedence
+  of enabledServers and disabledServers needs explicit review beyond checking project discovery. https://github.com/can1357/oh-my-pi/blob/v18.20.2/docs/mcp-config.md

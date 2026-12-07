@@ -1,163 +1,201 @@
+ai_components: false
+sources: {}
 scope: JupiterOne workspace access, account and integration keys, and existing audit evidence.
 caveats:
-- An account-level permission policy and an integration-instance synchronization key are distinct. IdP sign-ins and
-  password sign-ins require separate evidence.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against JupiterOne, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- An account-level permission policy and an integration-instance synchronization key are distinct. IdP sign-ins and password
+  sign-ins require separate evidence.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workspace member or integration principal
+    label: Member or integration
+    sub: User or integration key
     kind: actor
     zone: Caller
   boundary-1:
     label: Account access policy
+    sub: SSO, local MFA, IP list
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Security graph
+    sub: Assets and relationships
     kind: asset
     zone: Product
   boundary-2:
-    label: Key permission boundary
+    label: Key permissions
+    sub: Account or sync key
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Workspace security inventory
+    label: Security inventory
+    sub: Inventory and findings
     kind: asset
     zone: Product
   entry-1:
     label: Workspace sign-in
+    sub: Web and API sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Integration principal
+    label: Integration key
+    sub: API key for sync
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens graph]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, reads and writes]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
 threats:
   t1:
     title: Accounts reach the security graph outside approved access conditions
     impact: An unexpected access route may expose workspace inventory.
+    description: A reused or phished password on a local account without MFA, or sign-in from an unexpected network, opens
+      the workspace and its map of every asset, identity and finding.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A security graph is a ready-made map of an organization's assets and weak spots.
+      weakness: Local password sign-in without MFA, broad default groups, and no network restriction.
+      attack_path: Phish or spray a local account, then sign in from attacker infrastructure.
+      impact: Reconnaissance of the whole estate and its open findings.
+    incidents: []
   t2:
     title: A credential retains excessive workspace authority
     impact: An account key may grant broader authority than an integration-scoped synchronization key.
+    description: An account-level API key used for one integration's sync can query and change the whole graph if it leaks
+      from a pipeline or secret store.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys stored in CI and secret stores are a common target and work without MFA.
+      weakness: Account keys with broad permission policies and no expiry used where an integration key would do.
+      attack_path: Take a leaked key from a pipeline and call the GraphQL API directly.
+      impact: Read access to the full inventory and the ability to alter data in it.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Local users need MFA and SSO users go through the IdP, so a password alone does not open the workspace.
     basis: This setting applies to password sign-ins. SAML and default groups have their own policies.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://docs.jupiterone.io/features/admin/admin-settings
-      configuration: From the Security and Access setting Require MFA for non-SSO users in one account, retain only
-        local_mfa_required. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Security and Access setting Require MFA for non-SSO users in one account, retain only local_mfa_required.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile local user enrollment and SAML group assignment separately.
       trigger: Review monthly and after IdP, group or network changes.
       failure: The complete observation differs from the approved local_mfa_required for this subject.
-      unknown: Missing route, different account or only IdP settings leaves local coverage unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Missing route, different account or only IdP settings leaves local coverage unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-jupiterone-1-1-local-mfa-required
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sign-ins and API calls from networks outside the allowlist are refused.
     basis: The allowlist covers source addresses for both web and API traffic.
-    d3fend: []
+    d3fend:
+    - id: D3-NRAM
+      fit: 'Closest fit: it limits which source networks can reach the workspace service.'
+    public_use: []
     monitoring:
       source: https://docs.jupiterone.io/features/admin/admin-settings
-      configuration: From the complete IP allowlist in the selected workspace with each normalized network mapped
-        one-to-one to a case alias, retain only source_ranges. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the complete IP allowlist in the selected workspace with each normalized network mapped one-to-one
+        to a case alias, retain only source_ranges. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing network decision records for each route and approved recovery source separately.
       trigger: Review monthly and after IdP, group or network changes.
       failure: The complete observation differs from the approved source_ranges for this subject.
-      unknown: An incomplete mapping or unknown effective egress range leaves the comparison unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An incomplete mapping or unknown effective egress range leaves the comparison unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-jupiterone-1-2-source-ranges
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Integration keys can only sync their own instance, so a leaked one cannot read the wider graph.
     basis: An integration key is limited to synchronization within the selected integration.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.jupiterone.io/api/authentication
-      configuration: The owner reviews the admin's inventory of account key permission policies and integration-instance
-        key assignments, omitting key values against the signed-off case scope.
+      configuration: The owner reviews the admin's inventory of account key permission policies and integration-instance key
+        assignments, omitting key values against the signed-off case scope.
       functional: Reconcile account policy and expiry against each integration owner's actual required scope.
       trigger: Review monthly and after integration or key changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the admin's inventory of account
-        key permission policies and integration-instance key assignments, omitting key values.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the admin's inventory of account key
+        permission policies and integration-instance key assignments, omitting key values.
       unknown: A key name cannot establish its class, policy or successful retirement.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Streamed audit events show key and permission changes to the SOC.
     basis: Data streaming can deliver workspace audit data to an authorized destination.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: audit events support review of how keys and accounts access workspace resources.'
+    public_use: []
     monitoring:
       source: https://docs.jupiterone.io/features/admin/data-streaming
-      configuration: From the deduplicated event count for the approved workspace audit stream and closed reporting
-        window in existing destination evidence, retain only count. Replace identities and resource identifiers with
-        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: From the deduplicated event count for the approved workspace audit stream and closed reporting window
+        in existing destination evidence, retain only count. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare received events to an independent ledger for the same selected change class and interval.
       trigger: Review monthly and after integration or key changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Other stream types, incomplete partitions or overlapping deliveries are insufficient. An incomplete
-        or stale capture is UNKNOWN. The local case allows at least ten minutes after the window closes for delivery.
-        This is a review assumption; the vendor does not guarantee this delay.
+      unknown: Other stream types, incomplete partitions or overlapping deliveries are insufficient. An incomplete or stale
+        capture is UNKNOWN. The local case allows at least ten minutes after the window closes for delivery. This is a review
+        assumption; the vendor does not guarantee this delay.
       status: pack
       technique: monitor-jupiterone-2-2-audit-window-count
 guide_gaps:
-- Administrators can set an inactivity timeout and an account-wide lifetime cap on newly created personal user tokens.
-  The cap does not shorten existing tokens. Neither setting has a numbered guide control. https://docs.jupiterone.io/features/admin/admin-settings
+- Administrators can set an inactivity timeout and an account-wide lifetime cap on newly created personal user tokens. The
+  cap does not shorten existing tokens. Neither setting has a numbered guide control. https://docs.jupiterone.io/features/admin/admin-settings

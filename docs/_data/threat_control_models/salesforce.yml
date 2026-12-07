@@ -1,207 +1,818 @@
-scope: User sign-in, connected apps, integration access and the CRM records inside a Salesforce org.
+# Salesforce Threat & Control Model. Diagram layout, flows and attack paths follow the reviewed design.
+# Framework ids are checked against the catalogs in docs/_data/threat_control_taxonomy.yml.
+ai_components: false
+sources:
+  okta23:
+    title: Okta support system breach
+    date: Sep to Oct 2023
+    by: Okta
+    url: https://sec.okta.com/articles/2023/11/unauthorized-access-oktas-support-case-management-system-root-cause/
+  unc6040:
+    title: UNC6040 vishing and data extortion
+    date: Jun 2025
+    by: Google Threat Intelligence
+    url: https://cloud.google.com/blog/topics/threat-intelligence/voice-phishing-data-extortion
+  c0059:
+    title: C0059, Salesforce Data Exfiltration
+    date: Oct 2024 to Sep 2025
+    by: MITRE ATT&CK
+    url: https://attack.mitre.org/campaigns/C0059/
+  drift:
+    title: Data theft through Salesloft Drift tokens
+    date: Aug 2025
+    by: Google Threat Intelligence
+    url: https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift
+  cfdrift:
+    title: Salesloft Drift breach at Cloudflare
+    date: Sep 2025
+    by: Cloudflare
+    url: https://blog.cloudflare.com/response-to-salesloft-drift-incident
+  gainsight:
+    title: Gainsight app tokens revoked by Salesforce
+    date: Nov 2025
+    by: Arctic Wolf, summarizing Salesforce's advisory
+    url: https://arcticwolf.com/resources/blog/salesforce-discloses-unauthorized-access-customer-data-compromised-gainsight-published-applications
+  cloudflare-fido2:
+    title: The mechanics of a sophisticated phishing scam and how we stopped it
+    date: Aug 2022
+    by: Cloudflare
+    url: https://blog.cloudflare.com/2022-07-sms-phishing-attacks/
+  okta-salesloft:
+    title: 'The Salesloft incident: a wake-up call for SaaS security and IPs'
+    date: Sep 2025
+    by: Okta
+    url: https://www.okta.com/newsroom/articles/the-salesloft-incident--a-wake-up-call-for-saas-security-and-ips/
+  salesforce-car:
+    title: Get ready for changes to connected app usage restrictions
+    date: Sep 2025
+    by: Salesforce
+    url: https://admin.salesforce.com/blog/2025/get-ready-for-changes-to-connected-app-usage-restrictions
+parts_label: your Salesforce org
+diagram_description: Users, an attacker and an integration vendor on the internet reach the Salesforce org through UI login,
+  OAuth consent and the REST and Bulk API. Inside the org, users and profiles, Connected Apps, CRM records and encrypted sensitive
+  fields; event logs export to your SIEM. Nine numbered threat markers sit on the parts they attack. Selecting a threat draws
+  its attack path from the attacker to what it reaches.
+scope: Your Salesforce org (Sales and Service Cloud), the people who sign in to it, and the third-party integrations that
+  call its API.
+campaign:
+  id: C0059
+  note: UNC6040, 2024 to 2025
 caveats:
-  - Coverage depends on the permissions, integration policies and monitoring configured in the org.
-zones: [External actors, Access boundary, Salesforce org, Data and monitoring]
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. A C0059 badge marks techniques
+  ATT&CK itself records for campaign C0059; everything else is our mapping.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Coverage depends on the permissions, integration policies and monitoring configured in the org.
+zones:
+- Internet
+- Third-party vendor
+- Your Salesforce org
+- Encrypted at rest (Shield)
+- Security operations
+zone_styles:
+  Internet: external
+  Third-party vendor: vendor
+  Your Salesforce org: tenant
+  Encrypted at rest (Shield): boundary
+  Security operations: operations
+layout:
+  columns:
+  - [40, 172]
+  - [300, 140]
+  - [500, 160]
+  - [700, 125]
+  - [862, 116]
+  rows: [64, 152, 240, 328, 416]
+  node_height: 50
+  size: [1000, 532]
+  zones:
+    Internet: [20, 20, 212, 500, 32, 40]
+    Third-party vendor: [28, 304, 196, 208, 38, 502]
+    Your Salesforce org: [280, 20, 555, 500, 292, 40]
+    Encrypted at rest (Shield): [490, 398, 180, 112, 500, 502]
+    Security operations: [848, 20, 140, 500, 858, 40]
 nodes:
-  actor: {label: Threat actor, kind: actor, zone: External actors}
-  user: {label: User or admin, kind: identity, zone: External actors}
-  vendor: {label: Integration vendor, kind: service, zone: External actors}
-  login: {label: UI login, kind: entry, zone: Access boundary}
-  consent: {label: OAuth consent, kind: entry, zone: Access boundary}
-  token: {label: Integration token, kind: identity, zone: Access boundary}
-  profiles: {label: Users and profiles, kind: identity, zone: Salesforce org}
-  apps: {label: Connected apps, kind: boundary, zone: Salesforce org}
-  api: {label: CRM API, kind: entry, zone: Salesforce org}
-  records: {label: CRM records, kind: asset, zone: Data and monitoring}
-  storage: {label: Stored fields, kind: asset, zone: Data and monitoring}
-  events: {label: Event monitoring, kind: service, zone: Data and monitoring}
+  users:
+    label: Users and admins
+    sub: Sign in through the browser
+    kind: actor
+    zone: Internet
+    col: 0
+    row: 0
+  attacker:
+    label: Attacker
+    sub: Phishes, vishes, steals tokens
+    kind: actor
+    zone: Internet
+    col: 0
+    row: 2
+  vendor:
+    label: Vendor platform
+    sub: Gainsight, Drift, HubSpot
+    kind: actor
+    zone: Third-party vendor
+    col: 0
+    row: 3
+  tokens:
+    label: Stored OAuth tokens
+    sub: Held by the vendor
+    kind: asset
+    zone: Third-party vendor
+    col: 0
+    row: 4
+  login:
+    label: UI login
+    sub: Entry point
+    kind: entry
+    zone: Your Salesforce org
+    col: 1
+    row: 0
+  consent:
+    label: OAuth consent
+    sub: Users approve apps
+    kind: entry
+    zone: Your Salesforce org
+    col: 1
+    row: 1
+  api:
+    label: REST and Bulk API
+    sub: Entry point
+    kind: entry
+    zone: Your Salesforce org
+    col: 1
+    row: 3
+  identity:
+    label: Users and profiles
+    sub: Permissions, login policy
+    kind: service
+    zone: Your Salesforce org
+    col: 2
+    row: 0
+  apps:
+    label: Connected Apps
+    sub: and External Client Apps
+    kind: service
+    zone: Your Salesforce org
+    col: 2
+    row: 1
+  crm:
+    label: CRM records
+    sub: Accounts, contacts, cases
+    kind: asset
+    zone: Your Salesforce org
+    col: 2
+    row: 3
+  sensitive:
+    label: Sensitive fields
+    sub: PII, card, health data
+    kind: asset
+    zone: Encrypted at rest (Shield)
+    col: 2
+    row: 4
+  logs:
+    label: Event logs
+    sub: API, login, export
+    kind: service
+    zone: Your Salesforce org
+    col: 3
+    row: 3
+  siem:
+    label: SIEM and alerts
+    sub: Your SOC
+    kind: service
+    zone: Security operations
+    col: 4
+    row: 3
 edges:
-  identity: [actor, user]
-  integration: [actor, vendor]
-  sign-in: [user, login]
-  session: [login, profiles]
-  authorization: [user, consent]
-  approval: [consent, apps]
-  client: [apps, api]
-  credential: [vendor, token]
-  delegated: [token, api]
-  access: [api, records]
-  at-rest: [records, storage]
-  storage-exposure: [actor, storage]
-  activity: [api, events]
+  users-login:
+    from: users
+    to: login
+    label: signs in
+    points:
+    - [212, 89]
+    - [300, 89]
+    label_at: [256, 82, middle]
+  users-consent:
+    from: users
+    to: consent
+    label: approves apps
+    points:
+    - [170, 114]
+    - [170, 177]
+    - [300, 177]
+    label_at: [255, 170, middle]
+  attacker-users:
+    from: attacker
+    to: users
+    label: vishing
+    points:
+    - [95, 240]
+    - [95, 114]
+    label_at: [89, 181, end]
+  attacker-vendor:
+    from: attacker
+    to: vendor
+    label: breaches
+    points:
+    - [126, 290]
+    - [126, 328]
+    label_at: [132, 311, start]
+  vendor-api:
+    from: vendor
+    to: api
+    label: OAuth token
+    points:
+    - [212, 353]
+    - [300, 353]
+    label_at: [256, 369, middle]
+  vendor-tokens:
+    from: vendor
+    to: tokens
+    label: stores
+    points:
+    - [126, 378]
+    - [126, 416]
+    label_at: [132, 401, start]
+  login-identity:
+    from: login
+    to: identity
+    label: session
+    points:
+    - [440, 89]
+    - [500, 89]
+    label_at: [470, 82, middle]
+  consent-apps:
+    from: consent
+    to: apps
+    label: grants
+    points:
+    - [440, 177]
+    - [500, 177]
+    label_at: [470, 170, middle]
+  apps-api:
+    from: apps
+    to: api
+    label: authorizes client
+    points:
+    - [540, 202]
+    - [540, 300]
+    - [370, 300]
+    - [370, 328]
+    label_at: [455, 293, middle]
+  api-crm:
+    from: api
+    to: crm
+    label: queries
+    points:
+    - [440, 353]
+    - [500, 353]
+    label_at: [470, 346, middle]
+  crm-sensitive:
+    from: crm
+    to: sensitive
+    label: contains
+    points:
+    - [580, 378]
+    - [580, 416]
+    label_at: [586, 401, start]
+  crm-logs:
+    from: crm
+    to: logs
+    label: events
+    points:
+    - [660, 353]
+    - [700, 353]
+    label_at: [680, 346, middle]
+  logs-siem:
+    from: logs
+    to: siem
+    label: exports
+    points:
+    - [825, 353]
+    - [862, 353]
+    label_at: [843.5, 346, middle]
+  attacker-users-path:
+    from: attacker
+    to: users
+    drawn: false
+    points:
+    - [126, 240]
+    - [126, 114]
+  identity-apps:
+    from: identity
+    to: apps
+    drawn: false
+    points:
+    - [580, 114]
+    - [580, 152]
+  attacker-login:
+    from: attacker
+    to: login
+    drawn: false
+    points:
+    - [212, 265]
+    - [256, 265]
+    - [256, 89]
+    - [300, 89]
+  users-consent-path:
+    from: users
+    to: consent
+    drawn: false
+    points:
+    - [126, 114]
+    - [126, 177]
+    - [300, 177]
+  tokens-api:
+    from: tokens
+    to: api
+    drawn: false
+    points:
+    - [212, 441]
+    - [370, 441]
+    - [370, 378]
+  api-apps:
+    from: api
+    to: apps
+    drawn: false
+    points:
+    - [440, 353]
+    - [470, 353]
+    - [470, 177]
+    - [500, 177]
+  apps-crm:
+    from: apps
+    to: crm
+    drawn: false
+    points:
+    - [580, 202]
+    - [580, 328]
+  attacker-api:
+    from: attacker
+    to: api
+    drawn: false
+    points:
+    - [212, 265]
+    - [370, 265]
+    - [370, 328]
+  attacker-sensitive:
+    from: attacker
+    to: sensitive
+    drawn: false
+    points:
+    - [212, 265]
+    - [256, 265]
+    - [256, 441]
+    - [500, 441]
 threats:
   t1:
     title: Credential attacks on login
     impact: Compromised sign-in factors can expose a user session.
-    target: login
-    path: [identity, sign-in]
-    mappings: ["T1078.004"]
+    description: Credential stuffing, password spray, phished passwords, adversary-in-the-middle MFA relay and push fatigue
+      against the UI login.
+    target: identity
+    marker: login
+    path: [attacker-users-path, users-login, login-identity]
+    stride: [Spoofing]
+    attack:
+    - id: T1110.003
+      tactic: Credential Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
+    - id: T1621
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Okta 2023 and the UNC6040 Okta phishing panel (C0059) show live credential theft against SaaS logins.
+      weakness: Password-only or phishable MFA factors (push, TOTP, SMS) on the UI login.
+      attack_path: Phish or spray a password, relay or fatigue the MFA prompt, then sign in as the user.
+      impact: Everything that user can see, and a foothold for T2 and T4.
+    incidents:
+    - source: unc6040
+      summary: Callers sent staff to an Okta phishing panel and asked for their passwords and MFA codes.
+    - source: okta23
+      summary: A service account's stolen credentials let an attacker into Okta's support system and its customers' files.
   t2:
     title: Privileged account takeover
     impact: Loss of an administrative identity can expose org-wide permissions and data.
-    target: profiles
-    path: [identity, sign-in, session]
-    mappings: ["T1078.004"]
+    description: A compromised System Administrator can export every object, authorize new Connected Apps and switch off the
+      controls in this guide.
+    target: apps
+    marker: identity
+    path: [attacker-users-path, users-login, login-identity, identity-apps]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1098.001
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Admin accounts are the first target once any login falls; they unlock export and app approval.
+      weakness: Too many System Administrators, some without phishing-resistant MFA.
+      attack_path: Take over an admin, grant roles or credentials to keep access, then switch off controls.
+      impact: Whole-org data export and loss of every control in this guide.
+    incidents: []
   t3:
     title: Off-hours credential abuse
     impact: Accounts with unrestricted login hours remain available outside expected working periods.
-    target: profiles
-    path: [identity, sign-in, session]
-    mappings: ["T1078.004"]
+    description: Stolen credentials or a hijacked session used outside the hours the account normally works.
+    target: identity
+    marker: login
+    path: [attacker-login, login-identity]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1539
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers often work when the victim's team is offline, so alerts sit unseen.
+      weakness: Logins and sessions accepted at any hour for every profile.
+      attack_path: Use stolen credentials or a hijacked session overnight or at the weekend.
+      impact: Longer dwell time before anyone notices.
+    incidents: []
   t4:
     title: Rogue app authorization
     impact: App consent can delegate a user's access to an unapproved client.
+    description: A user is talked into authorizing an attacker-controlled app, which then inherits that user's data reach.
     target: apps
-    path: [identity, authorization, approval]
-    mappings: []
+    marker: consent
+    path: [attacker-users-path, users-consent-path, consent-apps]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1598.004
+      tactic: Reconnaissance
+      campaign: true
+    - id: T1684.001
+      tactic: Stealth
+      campaign: true
+    - id: T1671
+      tactic: Persistence
+      campaign: true
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: UNC6040 (C0059, 2024 to 2025) vished staff into authorizing a rebranded Data Loader.
+      weakness: Any API-enabled user can authorize a connected app with no admin approval.
+      attack_path: Call posing as IT, walk the user through the consent screen, then use the app's token.
+      impact: Bulk CRM export and extortion, as ShinyHunters did in 2025.
+    incidents:
+    - source: unc6040
+      summary: Callers posing as IT talked staff into authorizing a rebranded Data Loader. Google's own Salesforce instance
+        was hit in June 2025.
+    - source: c0059
+      summary: ATT&CK's record of the campaign, with the techniques it used.
   t5:
-    title: Stolen integration token
-    impact: A compromised vendor credential may expose records available to the integration.
-    target: records
-    path: [integration, credential, delegated, access]
-    mappings: ["T1550.001"]
+    title: Stolen OAuth token replay
+    impact: A token stolen from an integration vendor exposes whatever the integration can read, from anywhere.
+    description: OAuth tokens stolen from an integration vendor are replayed against your org from attacker infrastructure.
+    target: crm
+    marker: vendor-api
+    path: [attacker-vendor, vendor-api, api-crm]
+    stride: [Spoofing]
+    attack:
+    - id: T1199
+      tactic: Initial Access
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Salesloft Drift tokens were replayed against hundreds of orgs in Aug 2025, and Gainsight app tokens
+        were abused in Nov 2025.
+      weakness: Integration tokens work from any IP address.
+      attack_path: Breach the vendor, take its stored tokens, call your API from attacker infrastructure.
+      impact: Whatever the integration can read, across many orgs at once.
+    incidents:
+    - source: drift
+      summary: Tokens stolen from Salesloft's Drift app were used against Salesforce orgs from attacker infrastructure.
+    - source: cfdrift
+      summary: Cloudflare's own account of losing support case data through the Drift integration.
+    - source: gainsight
+      summary: Salesforce revoked every token for Gainsight-published apps after unusual activity through them.
   t6:
     title: Long-lived token persistence
     impact: Standing integration credentials extend the duration of unauthorized access.
-    target: api
-    path: [integration, credential, delegated]
-    mappings: ["T1550.001"]
+    description: Sessions and refresh tokens that never expire keep stolen access working long after the theft.
+    target: crm
+    marker: tokens
+    path: [attacker-vendor, vendor-tokens, tokens-api, api-crm]
+    stride: [Spoofing]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1671
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Tokens stolen in vendor breaches stayed usable for months where refresh tokens never expired.
+      weakness: Refresh tokens set to never expire, and sessions with no timeout.
+      attack_path: Keep refreshing a stolen token long after the breach is disclosed.
+      impact: Persistent access that outlives the incident response.
+    incidents:
+    - source: drift
+      summary: The stolen Drift tokens kept working across orgs until Salesloft and Salesforce revoked them.
   t7:
-    title: Excessive OAuth scope
-    impact: Excess permissions expand the set of records accessible to a connected app.
-    target: records
-    path: [identity, authorization, approval, client, access]
-    mappings: []
+    title: Over-broad OAuth scopes
+    impact: Excess scope expands the set of records one leaked integration token can reach.
+    description: An integration granted full or api scope exposes nearly every object once its token leaks.
+    target: crm
+    marker: apps
+    path: [attacker-vendor, vendor-api, api-apps, apps-crm]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1213.004
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The Gainsight attackers held full OAuth scope, per guideline 3.1.
+      weakness: Integrations granted full or api scope by default.
+      attack_path: Use a leaked token's broad scope to reach objects the integration never needed.
+      impact: Near-total CRM exposure from one integration.
+    incidents:
+    - source: gainsight
+      summary: Salesforce told customers to review what the Gainsight apps' tokens could reach.
   t8:
-    title: Bulk data disclosure
-    impact: A client with broad access can expose a large volume of CRM data.
-    target: records
-    path: [integration, credential, delegated, access]
-    mappings: ["T1213"]
+    title: Bulk data exfiltration
+    impact: A compromised or rogue API client can pull whole objects out of the CRM.
+    description: A compromised or rogue API client pulls entire objects through the REST or Bulk API.
+    target: sensitive
+    marker: crm
+    path: [attacker-api, api-crm, crm-sensitive]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213.004
+      tactic: Collection
+      campaign: true
+    - id: T1119
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+      campaign: true
+    - id: T1020
+      tactic: Exfiltration
+      campaign: true
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: C0059 bulk-exported CRM data through Data Loader and the API before extortion.
+      weakness: No limit on export volume for an authorized client, and nobody watching.
+      attack_path: Query whole objects through the REST or Bulk API and pull them out over HTTPS.
+      impact: Customer data breach, regulatory notice and extortion.
+    incidents:
+    - source: unc6040
+      summary: Data Loader, and later custom Python scripts, pulled entire tables once a rogue app was authorized.
+    - source: drift
+      summary: The actor exported large volumes of data and searched it for AWS keys, Snowflake tokens and passwords.
+    - source: cfdrift
+      summary: Customer contact and support case data was taken from Cloudflare's Salesforce instance.
   t9:
     title: Data-at-rest exposure
     impact: Sensitive fields held in raw storage may be readable outside the application boundary.
-    target: storage
-    path: [storage-exposure]
-    mappings: []
+    description: Backup theft, storage compromise or insider access to raw storage reveals plaintext sensitive fields.
+    target: sensitive
+    marker: sensitive
+    path: [attacker-sensitive]
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Backup copies and raw storage are a recurring target for insiders and storage-level breaches.
+      weakness: Sensitive fields stored in plaintext.
+      attack_path: Reach a backup or the storage layer and read the fields directly.
+      impact: Regulated data disclosed (PII, card, health).
+    incidents: []
 controls:
   '1.1':
-    at: ["login"]
-    coverage: {"t1": "limits", "t2": "limits"}
-    basis: "An additional independent factor limits account takeover from a password alone."
-    d3fend: ["D3-MFA"]
+    at: [login, identity]
+    coverage:
+      t1: blocks
+      t2: blocks
+    coverage_notes:
+      t1: Phishing-resistant factors bind the login to Salesforce's origin, so relayed codes and pushes fail.
+      t2: Privileged users can no longer pass with TOTP, push or SMS once enforcement reaches the org.
+    basis: An additional independent factor limits account takeover from a password alone.
+    d3fend:
+    - id: D3-MFA
+    - id: D3-CBAN
+    public_use:
+    - source: cloudflare-fido2
+      company: Cloudflare
+      summary: Every employee signs in with a FIDO2 security key. Phished passwords and relayed codes failed at the key step,
+        so a targeted Okta-themed phishing attack got nowhere.
     monitoring:
-      source: "https://trailhead.salesforce.com/content/learn/modules/identity_login/identity_login_2fa"
-      configuration: "Review MFA requirements and permitted factors for each in-scope identity group."
-      functional: "Review identity-provider challenge and sign-in results for the scoped users."
-      trigger: "After authentication-policy changes and monthly."
-      failure: "An in-scope group can sign in with only a password."
-      unknown: "Enrollment alone cannot establish challenge enforcement or factor strength."
-      status: "gap"
+      source: https://trailhead.salesforce.com/content/learn/modules/identity_login/identity_login_2fa
+      configuration: Review MFA requirements and permitted factors for each in-scope identity group.
+      functional: Review identity-provider challenge and sign-in results for the scoped users.
+      trigger: After authentication-policy changes and monthly.
+      failure: An in-scope group can sign in with only a password.
+      unknown: Enrollment alone cannot establish challenge enforcement or factor strength.
+      status: gap
   '2.1':
-    at: ["profiles", "apps"]
-    coverage: {"t5": "limits", "t6": "limits"}
-    basis: "Enforced app and profile restrictions limit use of integration credentials from unapproved networks."
-    d3fend: ["D3-ITF"]
+    at: [identity, apps]
+    coverage:
+      t5: blocks
+      t6: limits
+      t4: limits
+    coverage_notes:
+      t5: A token replayed from outside the vendor's egress ranges is refused at login.
+      t6: Even a token that never expires stays unusable off the vendor's network.
+      t4: Per 3.4, a fraudulently authorized app can't be driven from attacker infrastructure.
+    basis: Enforced app and profile restrictions limit use of integration credentials from unapproved networks.
+    d3fend:
+    - id: D3-NRAM
+      fit: 'Closest fit: it controls network access to a service. D3FEND has no technique for binding a token to source IPs.'
+    public_use:
+    - source: okta-salesloft
+      company: Okta
+      summary: Attempts to use a stolen Drift token against Okta's Salesforce instance were blocked by inbound IP restrictions
+        on its Salesforce APIs and users.
     monitoring:
-      source: "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html"
-      configuration: "Review app IP relaxation and integration profile login ranges against approved origins."
-      functional: "Review existing integration sign-in decisions with the matching origin policy."
-      trigger: "When vendor egress or application policies change."
-      failure: "An app bypasses required restrictions or a profile admits an unapproved range."
-      unknown: "App policy without its effective profile ranges is incomplete."
-      status: "gap"
+      source: https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html
+      configuration: Review app IP relaxation and integration profile login ranges against approved origins.
+      functional: Review existing integration sign-in decisions with the matching origin policy.
+      trigger: When vendor egress or application policies change.
+      failure: An app bypasses required restrictions or a profile admits an unapproved range.
+      unknown: App policy without its effective profile ranges is incomplete.
+      status: gap
   '2.2':
-    at: ["profiles"]
-    coverage: {"t3": "blocks", "t1": "limits"}
-    basis: "A scoped profile login schedule blocks new sign-ins outside permitted hours."
-    d3fend: ["D3-APA"]
+    at: [identity]
+    coverage:
+      t3: blocks
+      t1: limits
+    coverage_notes:
+      t3: Logins outside the profile's hours are refused.
+      t1: Stolen credentials only work inside the allowed window.
+    basis: A scoped profile login schedule blocks new sign-ins outside permitted hours.
+    d3fend:
+    - id: D3-AMED
+      fit: 'Closest fit: its definition includes time-bound access. D3FEND has no time-of-day login technique.'
+    public_use: []
     monitoring:
-      source: "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-profile.html"
-      configuration: "Compare profile login hours and organizational time zone with approved schedules."
-      functional: "Review existing off-hours authentication decisions."
-      trigger: "On profile reassignment or schedule change."
-      failure: "An assigned profile permits a disallowed time window."
-      unknown: "A profile export alone does not establish which users inherit the schedule."
-      status: "gap"
+      source: https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-profile.html
+      configuration: Compare profile login hours and organizational time zone with approved schedules.
+      functional: Review existing off-hours authentication decisions.
+      trigger: On profile reassignment or schedule change.
+      failure: An assigned profile permits a disallowed time window.
+      unknown: A profile export alone does not establish which users inherit the schedule.
+      status: gap
   '3.1':
-    at: ["apps"]
-    coverage: {"t7": "limits", "t5": "limits", "t8": "limits"}
-    basis: "Narrow scopes limit the data and duration available to an integration credential."
-    d3fend: ["D3-APA"]
+    at: [apps]
+    coverage:
+      t7: blocks
+      t5: limits
+      t8: limits
+      t6: limits
+    coverage_notes:
+      t7: Apps only hold the scopes they need, so no token carries full access.
+      t5: A stolen token reaches only the objects that integration needs.
+      t8: Narrow scopes cap what a bulk export can pull.
+      t6: Removing refresh_token and offline_access ends standing access.
+    basis: Narrow scopes limit the data and duration available to an integration credential.
+    d3fend:
+    - id: D3-AM
+    - id: D3-UAP
+    public_use: []
     monitoring:
-      source: "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html"
-      configuration: "Compare configured OAuth scopes and refresh access with the approved business need."
-      functional: "Review existing app usage under the intended integration identity."
-      trigger: "On app authorization, scope change or quarterly review."
-      failure: "An app holds an unapproved scope or offline grant."
-      unknown: "Configured scopes alone cannot establish underlying user permissions."
-      status: "gap"
+      source: https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html
+      configuration: Compare configured OAuth scopes and refresh access with the approved business need.
+      functional: Review existing app usage under the intended integration identity.
+      trigger: On app authorization, scope change or quarterly review.
+      failure: An app holds an unapproved scope or offline grant.
+      unknown: Configured scopes alone cannot establish underlying user permissions.
+      status: gap
   '3.2':
-    at: ["apps"]
-    coverage: {"t6": "limits", "t5": "limits"}
-    basis: "Session and refresh policies limit the useful lifetime of delegated access."
-    d3fend: ["D3-APA"]
+    at: [apps]
+    coverage:
+      t6: blocks
+      t5: limits
+    coverage_notes:
+      t6: Sessions and refresh tokens expire on a schedule instead of never.
+      t5: Enforced IP restrictions and expiry shorten how long a stolen token works.
+    basis: Session and refresh policies limit the useful lifetime of delegated access.
+    d3fend:
+    - id: D3-CRO
+    - id: D3-WSAM
+    public_use: []
     monitoring:
-      source: "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html"
-      configuration: "Review IP relaxation, refresh-token policy and session lifetime on each client."
-      functional: "Review previously recorded expiry and refresh decisions."
-      trigger: "On connected-app policy changes."
-      failure: "A client exceeds its approved token lifetime or bypasses an IP boundary."
-      unknown: "A refresh policy alone does not establish immediate invalidation of an existing session."
-      status: "gap"
+      source: https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html
+      configuration: Review IP relaxation, refresh-token policy and session lifetime on each client.
+      functional: Review previously recorded expiry and refresh decisions.
+      trigger: On connected-app policy changes.
+      failure: A client exceeds its approved token lifetime or bypasses an IP boundary.
+      unknown: A refresh policy alone does not establish immediate invalidation of an existing session.
+      status: gap
   '3.3':
-    at: ["apps", "api"]
-    coverage: {"t4": "blocks"}
-    basis: "The org allowlist can block use of an unauthorized client for covered identities."
-    d3fend: ["D3-APA"]
+    at: [apps, api]
+    coverage:
+      t4: blocks
+    coverage_notes:
+      t4: An app that isn't on the allowlist is refused at the API, even after a user authorizes it.
+    basis: The org allowlist can block use of an unauthorized client for covered identities.
+    d3fend:
+    - id: D3-NRAM
+      fit: Closest fit. D3FEND's allowlisting techniques cover files and DNS, not OAuth clients.
+    public_use: []
     monitoring:
-      source: "https://help.salesforce.com/s/articleView?id=security_api_access_control_all_users.htm&language=en_US&type=0"
-      configuration: "Review approved API clients and identities exempt from the restriction."
-      functional: "Review existing API client authorization decisions."
-      trigger: "On app installation or exception grant."
-      failure: "An unapproved client or unapproved exception can use the API."
-      unknown: "Missing org-level enablement or exception inventory leaves coverage unresolved."
-      status: "gap"
+      source: https://help.salesforce.com/s/articleView?id=security_api_access_control_all_users.htm&language=en_US&type=0
+      configuration: Review approved API clients and identities exempt from the restriction.
+      functional: Review existing API client authorization decisions.
+      trigger: On app installation or exception grant.
+      failure: An unapproved client or unapproved exception can use the API.
+      unknown: Missing org-level enablement or exception inventory leaves coverage unresolved.
+      status: gap
   '3.4':
-    at: ["profiles", "apps", "events"]
-    coverage: {"t4": "limits", "t8": "detects"}
-    basis: "Admin preauthorization limits consent; independent export alerts can detect unusual access."
-    d3fend: ["D3-UAP"]
+    at: [identity, apps, logs]
+    coverage:
+      t4: blocks
+      t2: limits
+      t8: detects
+    coverage_notes:
+      t4: Admin-approved users only, and API Enabled restricted, so a vished user can't grant a working client.
+      t2: Manage Connected Apps and Customize Application sit with a small named group.
+      t8: Alerts on a first-time API client exporting large record counts.
+    basis: Admin preauthorization limits consent; independent export alerts can detect unusual access.
+    d3fend:
+    - id: D3-UAP
+    - id: D3-APA
+    - id: D3-UDTA
+    public_use:
+    - source: salesforce-car
+      company: Salesforce
+      summary: 'Made part of this the default for every org: users can no longer authorize connected apps an admin hasn''t
+        installed, unless they hold a permission granted for it.'
     monitoring:
-      source: "https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html"
-      configuration: "Review permitted users, assigned permissions and export alert routing."
-      functional: "Review historical authorization and export alert delivery records."
-      trigger: "On client approval and after an unexpected grant."
-      failure: "A covered user may self-authorize an unapproved client or an expected alert is missing."
-      unknown: "A client configuration cannot establish that the monitoring pipeline delivered an alert."
-      status: "gap"
+      source: https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-connectedapp.html
+      configuration: Review permitted users, assigned permissions and export alert routing.
+      functional: Review historical authorization and export alert delivery records.
+      trigger: On client approval and after an unexpected grant.
+      failure: A covered user may self-authorize an unapproved client or an expected alert is missing.
+      unknown: A client configuration cannot establish that the monitoring pipeline delivered an alert.
+      status: gap
   '4.1':
-    at: ["storage"]
-    coverage: {"t9": "limits"}
-    basis: "Field encryption limits raw storage exposure for supported fields."
-    d3fend: []
+    at: [sensitive]
+    coverage:
+      t9: blocks
+    coverage_notes:
+      t9: Raw storage and backups hold ciphertext for the encrypted fields.
+    basis: Field encryption limits raw storage exposure for supported fields.
+    d3fend:
+    - id: D3-FE
+      fit: Closest fit. D3FEND has no database or field-level encryption technique.
+    public_use: []
     monitoring:
-      source: "https://trailhead.salesforce.com/content/learn/modules/spe_admins/spe_admins_get_started"
-      configuration: "Reconcile encrypted-field selection and encryption status with classified fields."
-      functional: "Review completed encryption status for pre-existing values separately."
-      trigger: "On new sensitive fields or encryption-policy changes."
-      failure: "An approved sensitive field remains outside the selected encryption scope."
-      unknown: "A selected policy alone does not prove historical values were encrypted."
-      status: "gap"
+      source: https://trailhead.salesforce.com/content/learn/modules/spe_admins/spe_admins_get_started
+      configuration: Reconcile encrypted-field selection and encryption status with classified fields.
+      functional: Review completed encryption status for pre-existing values separately.
+      trigger: On new sensitive fields or encryption-policy changes.
+      failure: An approved sensitive field remains outside the selected encryption scope.
+      unknown: A selected policy alone does not prove historical values were encrypted.
+      status: gap
   '5.1':
-    at: ["events"]
-    coverage: {"t5": "detects", "t8": "detects"}
-    basis: "API event files supply evidence of activity for anomaly detection; file presence alone cannot prove an alert."
-    d3fend: []
+    at: [logs, siem]
+    coverage:
+      t5: detects
+      t8: detects
+      t1: detects
+    coverage_notes:
+      t5: API events show calls from an integration at unusual volume or origin.
+      t8: Report Export and API events flag bulk pulls.
+      t1: Login events surface anomalous sign-ins.
+    basis: API event files supply evidence of activity for anomaly detection; file presence alone cannot prove an alert.
+    d3fend:
+    - id: D3-RAPA
+    - id: D3-UDTA
+    - id: D3-ANET
+    - id: D3-UGLPA
+    public_use: []
     monitoring:
-      source: "https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-eventlogfile.html"
-      configuration: "Review Event Monitoring entitlement, selected events and the downstream detection rule."
-      functional: "Check for a daily API EventLogFile in a complete, attributed query for a closed, known-active UTC day."
-      trigger: "Daily after the approved file-delivery allowance."
-      failure: "No matching daily API file in a complete capture when licensed activity was expected."
-      unknown: "Unknown org, query coverage, entitlement, API event expectation, retention or delivery window leaves the result unknown."
-      status: "pack"
-      technique: "monitor-salesforce-5-1-api-file"
+      source: https://developer.salesforce.com/docs/platform/object-reference/references/standard-objects/object-eventlogfile.html
+      configuration: Review Event Monitoring entitlement, selected events and the downstream detection rule.
+      functional: Check for a daily API EventLogFile in a complete, attributed query for a closed, known-active UTC day.
+      trigger: Daily after the approved file-delivery allowance.
+      failure: No matching daily API file in a complete capture when licensed activity was expected.
+      unknown: Unknown org, query coverage, entitlement, API event expectation, retention or delivery window leaves the result
+        unknown.
+      status: pack
+      technique: monitor-salesforce-5-1-api-file
 guide_gaps:
-  - "The guide covers app policy and event monitoring. Response ownership and revocation after a confirmed integration compromise lack a dedicated leveled control."
+- The guide covers app policy and event monitoring. Response ownership and revocation after a confirmed integration compromise
+  lack a dedicated leveled control.

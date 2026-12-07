@@ -1,126 +1,173 @@
+ai_components: false
+sources: {}
 scope: Origin team namespaces, codebases, repositories and installed Origin apps.
 caveats:
-- Team visibility and namespace grants differ from personal repositories. A GitHub mirror and the Origin repository
-  can enforce different policies.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Cursor Origin, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Team visibility and namespace grants differ from personal repositories. A GitHub mirror and the Origin repository can enforce
+  different policies.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Collaborator or installation outside its assignment
+    label: Collaborator or app
+    sub: Pushes, installs, clones
     kind: actor
     zone: Caller
   boundary-1:
     label: Codebase and ref policy
+    sub: Grants, rulesets, mirror
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Authoritative repository
+    label: Authoritative repo
+    sub: Protected branches
     kind: asset
     zone: Product
   boundary-2:
-    label: Installation and delegation
+    label: Install and delegation
+    sub: App scopes, user tokens
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Repository data
+    sub: Code, refs, metadata
     kind: asset
     zone: Product
   boundary-3:
-    label: Namespace access policy
+    label: Namespace access
+    sub: IP policy, SSH certs
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Protected Git endpoint
+    sub: HTTPS and SSH Git
     kind: asset
     zone: Product
   entry-1:
     label: Collaborator
+    sub: Namespace or repo grant
     kind: entry
     zone: Control boundary
   entry-2:
     label: App or user token
+    sub: Installation credential
     kind: entry
     zone: Control boundary
   entry-3:
     label: Git client
+    sub: CLI, SSH key, API key
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, pushes change]
+  reach-1: [boundary-1, asset-1, protects]
+  cross-2: [actor, entry-2, presents token]
+  reach-2: [boundary-2, asset-2, grants access]
+  cross-3: [actor, entry-3, connects]
+  reach-3: [boundary-3, asset-3, allows Git]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, admitted by]
 threats:
   t1:
     title: A change lands under the wrong protection
     impact: Mirroring or inherited membership can preserve broader access on one side.
+    description: A collaborator keeps access through inherited namespace membership or Internal visibility, or pushes to a
+      branch whose ruleset only evaluates. During a GitHub mirror migration, protections can stay on the old side while writes
+      land on the new one.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1565.001
+      tactic: Impact
+    - id: T1213.003
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Repositories hold code, secrets and build logic, and a write there lands in what ships.
+      weakness: Inherited namespace grants, evaluate-only rulesets and protections not carried over from a mirror.
+      attack_path: Keep access through namespace membership, then push to a branch whose rules do not enforce.
+      impact: Unreviewed code on a protected branch, or source exposed to former collaborators.
+    incidents: []
   t2:
     title: An integration retains excessive authority
     impact: Installation scope, delegation and downstream delivery determine the action boundary.
+    description: An Origin app installed on every repository with contents-write, or a user token that acts for a member,
+      holds far more authority than its job needs. If the app signing key or a token leaks, the holder can push, merge or
+      read every granted repository.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1552.004
+      tactic: Credential Access
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One integration key can cover many repositories, so app keys and tokens are prized.
+      weakness: All-repository installs, contents-write scope, and impersonation or long-lived tokens.
+      attack_path: Steal the app signing key or a token, mint credentials, and act on every granted repository.
+      impact: Pushes, merges or reads across every repository the app reaches.
+    incidents: []
   t3:
     title: An unapproved client retains namespace access
     impact: Network admission and SSH certificate requirements protect different protocols.
+    description: A personal SSH key, user API key or token saved in a Git remote URL keeps working from any network after
+      it should stop. Without an enforced namespace IP policy or SSH certificate requirement, a copied credential reaches
+      Git from anywhere.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1552.004
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Developer credentials leak through configs, logs and archives and are rarely tied to a network.
+      weakness: Uncertified SSH keys and API keys accepted from any address, and tokens in remote URLs.
+      attack_path: Copy a credential from a .git/config file or laptop and use it from outside approved networks.
+      impact: Clone or push access to the namespace from attacker infrastructure.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Reviewing namespace and repository grants removes inherited access a direct removal leaves.
     basis: Internal visibility extends access beyond explicit repository grants.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/api/origin
-      configuration: From the team repository's recorded visibility, retain only visibility. Replace identities and
-        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: From the team repository's recorded visibility, retain only visibility. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review effective namespace, codebase and direct collaborators.
       trigger: On cutover, access or ruleset changes and weekly.
       failure: The complete observation differs from the approved visibility for this subject.
@@ -128,36 +175,41 @@ controls:
       status: pack
       technique: monitor-cursor-origin-1-1-visibility
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Knowing which side owns writes keeps protections where pushes actually land.
     basis: During transition writes and protections may belong to different systems.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: it records which system holds each repository''s protections. D3FEND has no mirror or source-of-truth
+        technique.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/origin/cli/reference/commands
-      configuration: The owner reviews the two repository owners' mirror and cutover records against the signed-off
-        case scope.
+      configuration: The owner reviews the two repository owners' mirror and cutover records against the signed-off case scope.
       functional: Reconcile the effective write authority and observed protected reference on both sides.
       trigger: On cutover, access or ruleset changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the two repository owners'
-        mirror and cutover records.
-      unknown: The API omits mirror metadata both for native repositories and before initial sync. Absence cannot
-        verify cutover.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the two repository owners' mirror
+        and cutover records.
+      unknown: The API omits mirror metadata both for native repositories and before initial sync. Absence cannot verify cutover.
       status: gap
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Active rulesets with reviewed bypass actors block direct pushes and unchecked merges.
     basis: A ruleset in evaluation mode does not enforce its requirements.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/origin/cli/reference/commands
-      configuration: From the named Origin ruleset's active enforcement state, retain only active. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the named Origin ruleset's active enforcement state, retain only active. Replace identities and
+        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
       functional: Review prior merge disposition against included references and bypass actors.
       trigger: On cutover, access or ruleset changes and weekly.
       failure: The complete observation differs from the approved active for this subject.
@@ -165,93 +217,104 @@ controls:
       status: pack
       technique: monitor-cursor-origin-2-1-active
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Selected-repository installs with minimal scopes cap what a leaked app key reaches.
     basis: The installation grants capabilities over its selected repositories.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/origin/apps/build-app
-      configuration: From the selected app installation's granted scope set, retain only scopes. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the selected app installation's granted scope set, retain only scopes. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Reconcile repository selection and upstream owner authorization after each change.
       trigger: On app or credential lifecycle changes and weekly.
       failure: The complete observation differs from the approved scopes for this subject.
-      unknown: A selected-repository installation can still have excessive scopes. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A selected-repository installation can still have excessive scopes. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cursor-origin-3-1-scopes
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Narrow tokens that last fifteen minutes at most shrink what a stolen token can do, and for how long.
     basis: Token attenuation is bounded by the parent installation and user delegation.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/api/origin
       configuration: The owner reviews the issuance policy and redacted historical authorization case for an installation
         token against the signed-off case scope.
       functional: Confirm prior lifetime and effective repository subset without collecting the token.
       trigger: On app or credential lifecycle changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the issuance policy and redacted
-        historical authorization case for an installation token.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the issuance policy and redacted historical
+        authorization case for an installation token.
       unknown: An app registration cannot establish the restrictions on an issued token.
       status: gap
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Keeping tokens out of remote URLs stops copies spreading through config files and logs.
     basis: CLI user credentials and app installation credentials carry different authority.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+      fit: 'Closest fit: it keeps tokens out of Git configuration files.'
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/api/origin
-      configuration: The owner reviews the CLI credential custodian's authentication and retirement record against
-        the signed-off case scope.
+      configuration: The owner reviews the CLI credential custodian's authentication and retirement record against the signed-off
+        case scope.
       functional: Review historical revocation and secure storage disposition without reading Git credentials.
       trigger: On app or credential lifecycle changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the CLI credential custodian's
-        authentication and retirement record.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the CLI credential custodian's authentication
+        and retirement record.
       unknown: No safe metadata snapshot proves that no duplicate credential remains.
       status: gap
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: An enforced namespace IP policy refuses Git and API calls from unapproved networks.
     basis: Enforcement requires both the namespace switch and an enabled matching entry.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/api/origin
       configuration: From the complete namespace inbound-IP policy and enabled entry aliases, retain only enabled_entries,
-        enforced. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        enforced. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile protocol coverage, recovery exceptions and prior admission decisions.
       trigger: On namespace policy or trust changes and weekly.
       failure: The complete observation differs from the approved enabled_entries, enforced for this subject.
-      unknown: An empty enabled-entry list cannot establish a restrictive policy. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: An empty enabled-entry list cannot establish a restrictive policy. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-cursor-origin-3-4-enabled-entries-enforced
   '3.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Requiring certificates from a trusted CA rejects personal SSH keys and user API keys on covered Git paths.
     basis: Requiring trusted certificates constrains SSH authentication.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-CBAN
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/api/origin
-      configuration: From the eligible team namespace's SSH certificate requirement, retain only required. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the eligible team namespace's SSH certificate requirement, retain only required. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review the actual trusted CA roster, validity and non-SSH access separately.
       trigger: On namespace policy or trust changes and weekly.
       failure: The complete observation differs from the approved required for this subject.
@@ -259,20 +322,23 @@ controls:
       status: pack
       technique: monitor-cursor-origin-3-5-required
   '4.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Checking signatures and rejecting replays flags forged deliveries before automation acts.
     basis: The receiving app owns signature verification and event processing.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://cursor.com/docs/api/origin
-      configuration: The owner reviews the receiving application's delivery verification and duplicate-disposition
-        case against the signed-off case scope.
+      configuration: The owner reviews the receiving application's delivery verification and duplicate-disposition case against
+        the signed-off case scope.
       functional: Review a retained, redacted signature decision and one independent event disposition.
       trigger: On app or credential lifecycle changes and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the receiving application's
-        delivery verification and duplicate-disposition case.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the receiving application's delivery
+        verification and duplicate-disposition case.
       unknown: Registration does not prove verification, deduplication or bounded downstream effects.
       status: gap
 guide_gaps:

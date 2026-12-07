@@ -1,429 +1,550 @@
-scope: Operator-managed Vault servers and namespaces. Edition and release matter for quotas, replication, storage
-  and identity features.
+ai_components: false
+sources:
+  hcsec-2025-22:
+    title: HCSEC-2025-22 - Multiple Vulnerabilities Impacting HashiCorp Vault and Vault Enterprise
+    date: Aug 2025
+    by: HashiCorp
+    url: https://discuss.hashicorp.com/t/hcsec-2025-22-multiple-vulnerabilities-impacting-hashicorp-vault-and-vault-enterprise/76096
+scope: Operator-managed Vault servers and namespaces. Edition and release matter for quotas, replication, storage and identity
+  features.
 caveats:
-- Only minimized configuration metadata is in scope. Secret data, leases, tokens, key material, snapshots and raw
-  audit records are excluded. Managed services may reserve host and recovery settings to the provider.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against HashiCorp Vault, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Only minimized configuration metadata is in scope. Secret data, leases, tokens, key material, snapshots and raw audit records
+  are excluded. Managed services may reserve host and recovery settings to the provider.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal, integration or operator outside approved scope
+    label: Out-of-scope principal
+    sub: Client, pipeline, admin
     kind: actor
     zone: Caller
   boundary-1:
-    label: Auth mount, group and policy
+    label: Auth and policy
+    sub: Mounts, groups, ACLs
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Namespace privileges
+    sub: Paths a token can reach
     kind: asset
     zone: Product
   boundary-2:
     label: Role and key lifecycle
+    sub: TTL, versions, export
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Protected material
+    sub: Secrets and keys
     kind: asset
     zone: Product
   boundary-3:
-    label: Listener and quota policy
+    label: Listener and quotas
+    sub: TLS, mTLS, rate limits
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Service availability
+    sub: API serving clients
     kind: asset
     zone: Product
   boundary-4:
-    label: Audit device and alert policy
+    label: Audit and alerting
+    sub: Audit devices, alerts
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Operator accountability
+    label: Accountability
+    sub: Who changed what
     kind: asset
     zone: Product
   boundary-5:
     label: Pipeline role binding
+    sub: JWT claims, job roles
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Automation privileges
+    sub: Secrets CI can read
     kind: asset
     zone: Product
   boundary-6:
-    label: Seal and recovery controls
+    label: Seal and recovery
+    sub: Auto-unseal, DR, rekey
     kind: boundary
     zone: Control boundary
   asset-6:
     label: Vault availability
+    sub: Unseal and restore
     kind: asset
     zone: Product
   boundary-7:
-    label: Release and host isolation
+    label: Release and host
+    sub: Patches, OS confinement
     kind: boundary
     zone: Control boundary
   asset-7:
     label: Vault process boundary
+    sub: Memory, disk, host
     kind: asset
     zone: Product
   entry-1:
     label: Identity or automation
+    sub: Login to an auth mount
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Secrets engine configuration
+    label: Engine configuration
+    sub: Database, KV, Transit
     kind: entry
     zone: Control boundary
   entry-3:
     label: API connection
+    sub: Client to listener
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Administrative operation
+    label: Admin operation
+    sub: Policy and mount edits
     kind: entry
     zone: Control boundary
   entry-5:
     label: Build identity
+    sub: Jenkins or GitHub OIDC
     kind: entry
     zone: Control boundary
   entry-6:
     label: Recovery dependency
+    sub: KMS seal, standby
     kind: entry
     zone: Control boundary
   entry-7:
     label: Server deployment
+    sub: Binary, host, image
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  cross-7:
-  - actor
-  - entry-7
-  reach-7:
-  - boundary-7
-  - asset-7
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
-  apply-7:
-  - entry-7
-  - boundary-7
+  cross-1: [actor, entry-1, logs in]
+  reach-1: [boundary-1, asset-1, grants]
+  cross-2: [actor, entry-2, configures]
+  reach-2: [boundary-2, asset-2, issues]
+  cross-3: [actor, entry-3, connects]
+  reach-3: [boundary-3, asset-3, serves]
+  cross-4: [actor, entry-4, performs]
+  reach-4: [boundary-4, asset-4, attributes]
+  cross-5: [actor, entry-5, authenticates]
+  reach-5: [boundary-5, asset-5, grants]
+  cross-6: [actor, entry-6, relies on]
+  reach-6: [boundary-6, asset-6, restores]
+  cross-7: [actor, entry-7, deploys]
+  reach-7: [boundary-7, asset-7, isolates]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, bounded by]
+  apply-3: [entry-3, boundary-3, filtered by]
+  apply-4: [entry-4, boundary-4, recorded by]
+  apply-5: [entry-5, boundary-5, bound by]
+  apply-6: [entry-6, boundary-6, governed by]
+  apply-7: [entry-7, boundary-7, hardened by]
 threats:
   t1:
     title: Identity receives excessive namespace access
     impact: An unexpected identity mapping can confer authority outside the intended namespace.
+    description: A broad auth role, a wildcard ACL or an external group alias maps an identity to policies outside its namespace,
+      or repeated password guesses get through a weak lockout.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Spoofing]
+    attack:
+    - id: T1078
+      tactic: Privilege Escalation
+    - id: T1098
+      tactic: Privilege Escalation
+    - id: T1110.001
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Vault holds the credentials to everything else, so any token with extra paths is worth taking.
+      weakness: Wildcard paths, broad roles, inherited group policies and lockout left at weak values.
+      attack_path: Authenticate through a loose role or guess a password, then read paths the identity should not reach.
+      impact: Secrets from other teams or namespaces exposed.
+    incidents:
+    - source: hcsec-2025-22
+      summary: HashiCorp fixed a Userpass and LDAP lockout bypass, MFA bypasses and a root-namespace token privilege escalation
+        found by Cyata in Aug 2025.
   t2:
     title: Engine safeguards diverge from approval
     impact: A longer credential lifetime, excess retention or export permission can widen exposure.
+    description: A database role with a long max TTL, a KV path with no version limit or a Transit key marked exportable leaves
+      usable secrets or key material around longer than approved.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1555
+      tactic: Credential Access
+    - id: T1552.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Long-lived or exportable material keeps paying off long after an attacker reads it once.
+      weakness: Lease TTLs near the system maximum, unlimited versions and exportable or backup-enabled keys.
+      attack_path: Read a credential or export a key once, then keep using it outside Vault.
+      impact: Lasting database and encryption-key exposure.
+    incidents: []
   t3:
     title: Listener protections are incomplete
     impact: Unprotected connections or unbounded demand can weaken service isolation.
+    description: A listener accepts plain TCP or unverified clients, or has no rate quota, so tokens can be intercepted and
+      login or API floods can degrade the service.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure, Denial of service]
+    attack:
+    - id: T1557
+      tactic: Credential Access
+    - id: T1499.003
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The Vault API carries tokens and secrets on every call, and outages stop every dependent app.
+      weakness: TLS disabled or no client certificate check, and no rate-limit quota on the namespace.
+      attack_path: Sit on the network path to sniff tokens, or flood the listener with requests.
+      impact: Stolen tokens or an unavailable secrets service.
+    incidents: []
   t4:
     title: Configuration changes escape oversight
     impact: An incomplete audit or alert path can conceal an unexpected change.
+    description: No audit device is enabled, a device fails or is removed, or nobody alerts on denied requests and failed
+      logins, so a policy or mount change goes unseen.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
+    - id: T1070
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers with admin tokens try to remove the evidence of what they read or changed.
+      weakness: Single or unmonitored audit devices and no alerting on suspicious classes.
+      attack_path: Disable or break an audit device, then change policies or read secrets.
+      impact: Changes and secret reads that cannot be investigated.
+    incidents: []
   t5:
     title: Build identity crosses its trust boundary
     impact: A pipeline can receive privileges outside its approved job scope.
+    description: A Jenkins credential or a GitHub OIDC role bound only by audience lets any job, branch or repository fetch
+      secrets meant for one pipeline.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    marker: boundary-5
+    path: [cross-5, apply-5, reach-5]
+    stride: [Elevation of privilege, Spoofing]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1677
+      tactic: Execution
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: CI systems run untrusted code from pull requests and forks next to production credentials.
+      weakness: JWT roles without repository, branch or environment claims, and shared Jenkins credentials.
+      attack_path: Run a job from another repository or branch and present a token the role accepts.
+      impact: Production secrets released to an unapproved pipeline.
+    incidents: []
   t6:
     title: Recovery authority or readiness diverges
     impact: An unavailable seal dependency or an unsuitable standby can delay authorized recovery.
+    description: The KMS behind auto-unseal is unavailable or out of the operators' control, no tested standby exists, or
+      rekey and root-token generation can be started without authentication.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    marker: boundary-6
+    path: [cross-6, apply-6, reach-6]
+    stride: [Denial of service, Elevation of privilege]
+    attack:
+    - id: T1490
+      tactic: Impact
+    - id: T1485
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Destroying recovery options is how attackers turn access into lasting damage or ransom.
+      weakness: A single seal dependency, an untested or missing DR cluster, and unauthenticated recovery operations.
+      attack_path: Disrupt the seal key or storage, or start an unauthenticated rekey, then block recovery.
+      impact: Vault stays sealed or its secrets are lost.
+    incidents: []
   t7:
     title: A server lacks required platform safeguards
     impact: A deployment running outside its approved release or host baseline weakens isolation.
+    description: A Vault server runs an unpatched release, as root, or without OS confinement, so a known flaw or a compromised
+      plugin reaches the host and its memory.
     target: asset-7
-    path:
-    - cross-7
-    - apply-7
-    - reach-7
-    mappings: []
+    marker: boundary-7
+    path: [cross-7, apply-7, reach-7]
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1190
+      tactic: Initial Access
+    - id: T1068
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Public Vault advisories give attackers a ready list of flaws in unpatched servers.
+      weakness: Releases behind the fixed versions, a privileged service account and no host confinement.
+      attack_path: Exploit a known flaw on the API, then run code on the host as the Vault process.
+      impact: Every secret in memory and the host itself exposed.
+    incidents:
+    - source: hcsec-2025-22
+      summary: HashiCorp fixed a privileged-operator code execution flaw and seven other authentication issues in Vault 1.20.2
+        and matching Enterprise releases.
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Enabled auth mounts select how clients authenticate in a namespace. Mount type alone does not constrain
-      the roles behind it.
-    d3fend: []
+    coverage_notes:
+      t1: Only approved auth methods with scoped roles are enabled, so fewer paths can mint tokens.
+    basis: Enabled auth mounts select how clients authenticate in a namespace. Mount type alone does not constrain the roles
+      behind it.
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets which authentication methods a namespace accepts.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/api-docs/system/auth
-      configuration: Vault IAM owner projects all enabled mount/type pairs to case-bound aliases from an existing
-        authorized namespace inventory. Exclude accessors and credentials. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Vault IAM owner projects all enabled mount/type pairs to case-bound aliases from an existing authorized
+        namespace inventory. Exclude accessors and credentials. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Reconcile auth role restrictions, attached policies and exceptional root access independently.
       trigger: Weekly and after auth mount changes.
       failure: An unapproved mount/type pair exists or a required mount is absent.
-      unknown: Partial namespace visibility or an unidentified mount leaves inventory unknown. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Partial namespace visibility or an unidentified mount leaves inventory unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-hashicorp-vault-1-1-auth-mounts
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Vault ACLs associate capabilities with paths. Deny rules, wildcards, identity policies and token policies
-      affect the result.
+    coverage_notes:
+      t1: Path-scoped ACLs without broad wildcards limit what any token can read.
+    basis: Vault ACLs associate capabilities with paths. Deny rules, wildcards, identity policies and token policies affect
+      the result.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/docs/concepts/policies
-      configuration: Policy owner reviews versioned ACL policy metadata and approved path/capability boundaries for
-        the namespace.
-      functional: Reconcile all applicable policy sources for the intended identity; comparing policy names cannot
-        establish effective authorization.
+      configuration: Policy owner reviews versioned ACL policy metadata and approved path/capability boundaries for the namespace.
+      functional: Reconcile all applicable policy sources for the intended identity; comparing policy names cannot establish
+        effective authorization.
       trigger: After policy or identity changes and monthly.
       failure: An approved identity can receive a policy capability outside its defined boundary.
       unknown: Unresolved templates, namespace scope or additional policies prevent a verdict.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Reviewed entities and groups keep inherited policies from widening access unnoticed.
     basis: Identity groups can contribute policies to members, including memberships derived from external group aliases.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/api-docs/secret/identity/group
-      configuration: IAM owner projects direct policy names on one group to case-bound policy aliases; record group
-        type and namespace in the evidence case. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: IAM owner projects direct policy names on one group to case-bound policy aliases; record group type and
+        namespace in the evidence case. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
       functional: Review external alias mapping, nested membership and effective policies for the intended population.
       trigger: Monthly and after IdP or group changes.
       failure: Direct policy set differs or inherited membership grants unapproved access.
-      unknown: An incomplete group read or unresolved external membership leaves effective privileges unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: An incomplete group read or unresolved external membership leaves effective privileges unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-hashicorp-vault-1-3-group-policies
   '1.4':
-    at:
-    - boundary-7
+    at: [boundary-7]
     coverage:
       t7: limits
-    basis: HCSEC-2025-22 groups multiple bulletins and lists fixes by Vault release line. Applicability differs across
-      editions and enabled components.
-    d3fend: []
+    coverage_notes:
+      t7: Running the fixed release lines removes the 2025 authentication and code execution flaws.
+    basis: HCSEC-2025-22 groups multiple bulletins and lists fixes by Vault release line. Applicability differs across editions
+      and enabled components.
+    d3fend:
+    - id: D3-SU
+    public_use: []
     monitoring:
       source: https://discuss.hashicorp.com/t/hcsec-2025-22-multiple-vulnerabilities-impacting-hashicorp-vault-and-vault-enterprise/76096
-      configuration: Release owner compares every node’s attested edition, supported release line, build and enabled
-        components with each applicable vendor bulletin.
-      functional: Reconcile the actually deployed fleet with the approved release inventory including standby nodes.
-        No behavioral reproduction is required.
+      configuration: Release owner compares every node’s attested edition, supported release line, build and enabled components
+        with each applicable vendor bulletin.
+      functional: Reconcile the actually deployed fleet with the approved release inventory including standby nodes. No behavioral
+        reproduction is required.
       trigger: At advisory publication, after rollout and weekly during remediation.
       failure: A node remains on a vendor-affected build past its approved remediation window.
-      unknown: Missing edition, implementation component or release-line evidence makes patch status unknown. A single
-        generic version threshold is insufficient.
+      unknown: Missing edition, implementation component or release-line evidence makes patch status unknown. A single generic
+        version threshold is insufficient.
       status: gap
   '1.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Supported auth methods have user lockout settings. Server and mount-specific configuration can change the
-      effective values.
-    d3fend: []
+    coverage_notes:
+      t1: Lockout settings stop repeated password guesses on Userpass and LDAP.
+    basis: Supported auth methods have user lockout settings. Server and mount-specific configuration can change the effective
+      values.
+    d3fend:
+    - id: D3-AL
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/docs/concepts/user-lockout
-      configuration: IAM owner projects resolved lockout threshold and duration in seconds for one supported method
-        and mount. Record server settings and method-specific overrides. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Compare previous lockout assurance for the covered population. Threshold settings do not demonstrate
-        the outcome for federated logins.
+      configuration: IAM owner projects resolved lockout threshold and duration in seconds for one supported method and mount.
+        Record server settings and method-specific overrides. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Compare previous lockout assurance for the covered population. Threshold settings do not demonstrate the
+        outcome for federated logins.
       trigger: After auth tuning and monthly.
       failure: Resolved threshold or duration differs from approval, or lockout is disabled.
-      unknown: An unsupported method, disabled/bypassed lockout or unresolved precedence prevents interpreting a numeric
-        threshold as enforcement. An incomplete or stale capture is UNKNOWN.
+      unknown: An unsupported method, disabled/bypassed lockout or unresolved precedence prevents interpreting a numeric threshold
+        as enforcement. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-hashicorp-vault-1-5-lockout-policy
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: A database dynamic role sets the default and maximum lease TTL. Actual leases may be further limited by
-      Vault or the database.
-    d3fend: []
+    coverage_notes:
+      t2: Short default and max lease TTLs make issued database credentials expire quickly.
+    basis: A database dynamic role sets the default and maximum lease TTL. Actual leases may be further limited by Vault or
+      the database.
+    d3fend:
+    - id: D3-CRO
+      fit: 'Closest fit: dynamic credentials expire and are reissued per lease instead of being rotated.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/api-docs/secret/databases
       configuration: Engine owner projects only explicit positive default_ttl and max_ttl values from existing dynamic-role
-        configuration, normalized to seconds. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
-      functional: Reconcile prior lease retirement assurance with database-side account retirement without handling
-        a lease or database credential.
+        configuration, normalized to seconds. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Reconcile prior lease retirement assurance with database-side account retirement without handling a lease
+        or database credential.
       trigger: After role or database changes and monthly.
       failure: Configured lifetime differs or an independently confirmed retired account outlasts policy.
-      unknown: Inherited zero TTLs, unknown backend support or missing database evidence leave effective expiry unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Inherited zero TTLs, unknown backend support or missing database evidence leave effective expiry unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-hashicorp-vault-2-1-dynamic-role-ttl
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A version limit and check-and-set bound retained secret history and block blind overwrites.
     basis: KV v2 engine settings govern version count and check-and-set. Versioning cannot rotate the underlying credential.
-    d3fend: []
+    d3fend:
+    - id: D3-RO
+      fit: 'Closest fit: earlier secret versions can be restored after an unwanted write.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/api-docs/secret/kv/kv-v2
-      configuration: Engine owner projects max_versions and cas_required from engine configuration only, retaining
-        no secret paths or values. The case requires an explicit positive max_versions. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Separately reconcile per-key overrides and evidence of rotation in the issuing system. Soft deletion,
-        destruction and rotation have different outcomes.
+      configuration: Engine owner projects max_versions and cas_required from engine configuration only, retaining no secret
+        paths or values. The case requires an explicit positive max_versions. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Separately reconcile per-key overrides and evidence of rotation in the issuing system. Soft deletion, destruction
+        and rotation have different outcomes.
       trigger: After engine settings change and quarterly.
-      failure: The version or compare-and-set policy differs, or independent rotation evidence contradicts the approved
-        schedule.
-      unknown: Inherited defaults, KV v1, overrides or absent issuer evidence leave effective rotation unknown. An
-        incomplete or stale capture is UNKNOWN.
+      failure: The version or compare-and-set policy differs, or independent rotation evidence contradicts the approved schedule.
+      unknown: Inherited defaults, KV v1, overrides or absent issuer evidence leave effective rotation unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-hashicorp-vault-2-2-kv-version-policy
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Transit key configuration controls exportability and plaintext backup independently. Both have durable
-      consequences once enabled.
+    coverage_notes:
+      t2: Keys stay non-exportable with plaintext backup off, so key material never leaves Vault.
+    basis: Transit key configuration controls exportability and plaintext backup independently. Both have durable consequences
+      once enabled.
     d3fend: []
+    d3fend_note: None mapped. We found no D3FEND technique for keeping encryption keys non-exportable.
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/api-docs/secret/transit
-      configuration: Key custodian projects exportable and allow_plaintext_backup only from existing key configuration
-        metadata. Never capture key contents or cryptographic samples. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Key custodian projects exportable and allow_plaintext_backup only from existing key configuration metadata.
+        Never capture key contents or cryptographic samples. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review authorized clients, lifecycle decisions and independent usage assurance separately.
       trigger: After key creation or policy change and monthly.
       failure: Either metadata permission exceeds the approved key policy.
-      unknown: A different key identity, namespace or missing configuration prevents comparison. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A different key identity, namespace or missing configuration prevents comparison. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-hashicorp-vault-2-3-transit-key-policy
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: TLS with verified client certificates stops sniffing and unauthenticated clients on the listener.
     basis: TCP listener TLS and required verified client certificates are separate configuration choices.
-    d3fend: []
+    d3fend:
+    - id: D3-ET
+    - id: D3-CBAN
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/docs/configuration/listener/tcp
-      configuration: Service owner projects resolved tls_disable and tls_require_and_verify_client_cert for a single
-        approved listener from its deployment configuration. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile every listener, TLS termination point and client trust policy against independent deployment
-        assurance.
+      configuration: Service owner projects resolved tls_disable and tls_require_and_verify_client_cert for a single approved
+        listener from its deployment configuration. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
+      functional: Reconcile every listener, TLS termination point and client trust policy against independent deployment assurance.
       trigger: After listener or certificate changes and monthly.
       failure: A required listener disables TLS or its client verification requirement differs from approval.
-      unknown: Unresolved proxy termination or a partial listener inventory leaves transport assurance unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Unresolved proxy termination or a partial listener inventory leaves transport assurance unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-hashicorp-vault-3-1-listener-tls
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: Rate-limit quotas bind a rate and interval to a scope. Available scope and grouping features vary by release
-      and edition.
-    d3fend: []
+    coverage_notes:
+      t3: Rate quotas cap request floods so one client cannot exhaust the service.
+    basis: Rate-limit quotas bind a rate and interval to a scope. Available scope and grouping features vary by release and
+      edition.
+    d3fend:
+    - id: D3-ITF
+      fit: 'Closest fit: quotas reject inbound requests over a set rate. D3FEND has no rate-limiting technique.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/api-docs/system/rate-limit-quotas
-      configuration: Platform owner projects one named quota’s whole-number rate and interval normalized to seconds.
-        Bind its namespace, mount, grouping and path class separately. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile exclusions, applicable routes and cluster topology; the configured quota alone does not
-        establish effective throttling.
+      configuration: Platform owner projects one named quota’s whole-number rate and interval normalized to seconds. Bind
+        its namespace, mount, grouping and path class separately. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile exclusions, applicable routes and cluster topology; the configured quota alone does not establish
+        effective throttling.
       trigger: After quota or topology changes and monthly.
       failure: Quota rate, interval or scope differs from the approved case.
       unknown: Nonintegral rates, unsupported grouping, inherited scope or missing exclusions are outside this projection.
@@ -431,177 +552,205 @@ controls:
       status: pack
       technique: monitor-hashicorp-vault-3-2-rate-quota
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: More than one audit device records every supported request, so one failure does not lose the trail.
     basis: Vault audit devices record supported API operations. Availability and delivery depend on functioning devices.
     d3fend: []
+    d3fend_note: None mapped. D3FEND models the analyses that use logs, not log collection itself.
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/docs/audit
-      configuration: Audit owner projects the complete set of enabled device mount/type pairs in one namespace using
-        case aliases. Omit paths, destinations and device options. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review independent evidence of successful receipt and capacity on separate failure domains. No log
-        records are read by this check.
+      configuration: Audit owner projects the complete set of enabled device mount/type pairs in one namespace using case
+        aliases. Omit paths, destinations and device options. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Review independent evidence of successful receipt and capacity on separate failure domains. No log records
+        are read by this check.
       trigger: After device changes and daily.
       failure: A required enabled audit device is missing or independent delivery assurance fails.
-      unknown: Incomplete visibility or absent receiver evidence prevents an end-to-end verdict. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Incomplete visibility or absent receiver evidence prevents an end-to-end verdict. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-hashicorp-vault-4-1-audit-device-inventory
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
-    basis: Vendor audit guidance identifies classes such as denied requests and unusual authentication failures for
-      review.
-    d3fend: []
+    coverage_notes:
+      t4: Alerts on denied requests and unusual login failures surface suspicious changes quickly.
+    basis: Vendor audit guidance identifies classes such as denied requests and unusual authentication failures for review.
+    d3fend:
+    - id: D3-ANET
+    - id: D3-AZET
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/docs/audit/best-practices
-      configuration: Detection owner records expected rules, covered namespaces, alert ownership and the applicable
-        independent review interval.
-      functional: Reconcile previously retained notification and review evidence for a known covered condition. No
-        raw events, thresholds inferred from activity or live alerts.
+      configuration: Detection owner records expected rules, covered namespaces, alert ownership and the applicable independent
+        review interval.
+      functional: Reconcile previously retained notification and review evidence for a known covered condition. No raw events,
+        thresholds inferred from activity or live alerts.
       trigger: After routing or rule changes and weekly.
       failure: A known covered condition lacks a notification after a complete settled interval.
       unknown: No known condition or no receiver evidence leaves functioning unknown.
       status: gap
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
+    coverage_notes:
+      t5: Per-job Vault roles and scoped credentials keep a Jenkins job from reading other pipelines' secrets.
     basis: Jenkins-to-Vault integration depends on the selected auth mechanism, scoped Vault roles and job-level credential
       handling.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: each job gets a role scoped to the secrets it needs.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/well-architected-framework/secure-systems/secure-applications/ci-cd-secrets/jenkins
-      configuration: CI and Vault owners compare job-to-role assignments, token lifetime policy and inheritance in
-        existing reviews without loading credentials.
+      configuration: CI and Vault owners compare job-to-role assignments, token lifetime policy and inheritance in existing
+        reviews without loading credentials.
       functional: Reconcile folder/job authorization with the Vault permissions associated with that job.
       trigger: After pipeline trust changes and monthly.
       failure: A job can receive broader Vault authority than approved.
       unknown: Unknown Jenkins inheritance, plugin version or Vault auth mapping prevents a complete verdict.
       status: gap
   '5.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
-    basis: JWT roles bind token claims and audiences; matching an audience alone does not constrain the repository
-      or branch.
-    d3fend: []
+    coverage_notes:
+      t5: Bound repository, branch and environment claims reject tokens from other workflows.
+    basis: JWT roles bind token claims and audiences; matching an audience alone does not constrain the repository or branch.
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: GitHub OIDC tokens are checked against bound claims before Vault issues a token.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/api-docs/auth/jwt
-      configuration: IAM owner projects the approved audience set for a single JWT role to case-bound aliases. Retain
-        issuer, subject and repository/ref restrictions separately. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review issued identity boundaries against the intended GitHub organization, repository and workflow
-        without issuing a token.
+      configuration: IAM owner projects the approved audience set for a single JWT role to case-bound aliases. Retain issuer,
+        subject and repository/ref restrictions separately. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Review issued identity boundaries against the intended GitHub organization, repository and workflow without
+        issuing a token.
       trigger: After role, repo or workflow changes and monthly.
       failure: An unapproved audience or missing required claim restriction widens the trust boundary.
-      unknown: Unknown issuer, overlapping claim patterns or missing role identity leaves full assurance unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Unknown issuer, overlapping claim patterns or missing role identity leaves full assurance unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-hashicorp-vault-5-2-jwt-audiences
   '6.1':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
-    basis: Seal status describes the active seal type and use of recovery keys. Availability still depends on the
-      external seal service.
+    coverage_notes:
+      t6: A managed seal removes hand-held unseal keys but adds a KMS dependency to keep available.
+    basis: Seal status describes the active seal type and use of recovery keys. Availability still depends on the external
+      seal service.
     d3fend: []
+    d3fend_note: None mapped. We found no D3FEND technique for unseal key custody.
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/api-docs/system/seal-status
-      configuration: Recovery owner projects type and recovery_seal for one cluster from existing seal status metadata.
-        Omit key IDs, shares and KMS configuration. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
-      functional: Reconcile KMS lifecycle and prior recovery assurance separately. Recovery keys cannot replace a
-        lost auto-unseal dependency.
+      configuration: Recovery owner projects type and recovery_seal for one cluster from existing seal status metadata. Omit
+        key IDs, shares and KMS configuration. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
+      functional: Reconcile KMS lifecycle and prior recovery assurance separately. Recovery keys cannot replace a lost auto-unseal
+        dependency.
       trigger: After seal or KMS changes and quarterly.
       failure: The observed seal class differs from the approved auto-unseal configuration.
-      unknown: Unrecognized seal type, a migration state or missing dependency assurance leaves readiness unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Unrecognized seal type, a migration state or missing dependency assurance leaves readiness unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-hashicorp-vault-6-1-seal-type
   '6.2':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: A warm DR standby or tested backup lets Vault recover after loss of the primary.
     basis: Vault Enterprise DR replication maintains a warm standby. Performance replication is a different relationship.
       Community backup depends on the storage backend.
-    d3fend: []
+    d3fend:
+    - id: D3-RD
+      fit: 'Closest fit: a standby or backup restores the secrets store after loss.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/docs/enterprise/replication
-      configuration: Recovery owner records edition, selected DR relationship and backup policy for the actual storage
-        backend.
-      functional: Reconcile independent recovery evidence against the approved RPO/RTO; standby designation does not
-        establish recoverability.
+      configuration: Recovery owner records edition, selected DR relationship and backup policy for the actual storage backend.
+      functional: Reconcile independent recovery evidence against the approved RPO/RTO; standby designation does not establish
+        recoverability.
       trigger: After topology changes and quarterly.
       failure: A required standby or recoverable backup is missing or documented recovery falls outside tolerance.
       unknown: Unknown edition, replication lag or absent recovery evidence leaves the objective unverified.
       status: gap
   '6.3':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: Rekey and root-token generation require authentication, so anonymous callers cannot start or disrupt them.
     basis: Vault 2.0 changes authentication requirements for recovery operations and documents a compatibility configuration
       that can restore earlier behavior.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it requires an authenticated, authorized caller for recovery operations.'
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/docs/configuration
       configuration: For a documented Vault 2.x node, the recovery owner projects the effective enable_unauthenticated_access
-        list after resolving deployment configuration. Retain the installed release separately. An absent field is
-        not automatically an empty list. https://developer.hashicorp.com/vault/docs/updates/important-changes Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile independently approved operator policies and deployment state; no rekey or root-token
-        workflow is invoked.
+        list after resolving deployment configuration. Retain the installed release separately. An absent field is not automatically
+        an empty list. https://developer.hashicorp.com/vault/docs/updates/important-changes Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile independently approved operator policies and deployment state; no rekey or root-token workflow
+        is invoked.
       trigger: On upgrades and after recovery configuration changes.
-      failure: An affected node or enabled compatibility exception conflicts with the required authenticated recovery
-        policy.
+      failure: An affected node or enabled compatibility exception conflicts with the required authenticated recovery policy.
       unknown: Unverified release family, unresolved configuration or omitted input leaves the node unknown. An individual
         node cannot settle a mixed-node rollout. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-hashicorp-vault-6-3-recovery-exceptions
   '7.1':
-    at:
-    - boundary-7
+    at: [boundary-7]
     coverage:
       t7: limits
+    coverage_notes:
+      t7: A dedicated unprivileged account, no swap and no core dumps limit what a process compromise exposes.
     basis: The production hardening baseline recommends running Vault as a dedicated unprivileged account.
-    d3fend: []
+    d3fend:
+    - id: D3-PH
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/docs/concepts/production-hardening
-      configuration: Host owner projects whether the selected service runs as root from approved deployment metadata,
-        without system access or OS identifiers. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
-      functional: Reconcile service identity, executable and configuration write access, swap posture and all applicable
-        node deployments.
+      configuration: Host owner projects whether the selected service runs as root from approved deployment metadata, without
+        system access or OS identifiers. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
+      functional: Reconcile service identity, executable and configuration write access, swap posture and all applicable node
+        deployments.
       trigger: After image or service changes and monthly.
       failure: A node is configured to run Vault as root or its service account can modify protected binaries.
-      unknown: A service definition alone cannot establish running identity or filesystem permissions. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A service definition alone cannot establish running identity or filesystem permissions. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-hashicorp-vault-7-1-service-privilege
   '7.2':
-    at:
-    - boundary-7
+    at: [boundary-7]
     coverage:
       t7: limits
+    coverage_notes:
+      t7: OS confinement such as SELinux or AppArmor keeps a compromised Vault process from the rest of the host.
     basis: Additional OS confinement must suit the host platform and deployment model. A policy file does not demonstrate
       that it is enforced.
-    d3fend: []
+    d3fend:
+    - id: D3-KBPI
+    public_use: []
     monitoring:
       source: https://developer.hashicorp.com/vault/docs/concepts/production-hardening
       configuration: Platform owner retains the approved confinement profile, service sandbox restrictions and immutable-image
         process for the relevant host OS.
-      functional: Review independent assurance for loaded enforcement profiles and the deployment chain. Tenant-side
-        inspection of a provider-managed host is outside scope.
+      functional: Review independent assurance for loaded enforcement profiles and the deployment chain. Tenant-side inspection
+        of a provider-managed host is outside scope.
       trigger: At image changes and quarterly.
       failure: The approved confinement profile is missing or deployed in a permissive state contrary to approval.
       unknown: Incomplete host coverage, edition or provider responsibility prevents attestation.

@@ -10,9 +10,9 @@ platform_kind: "portfolio"
 tier: "1"
 category: "Security"
 description: "Cisco Umbrella provides cloud DNS and secure internet policy."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -59,6 +59,8 @@ Use SAML for approved Umbrella dashboard administrators and enforce MFA through 
 
 - Operators with standalone credentials fall outside the organization’s sign-in and offboarding policy.
 
+**Attack Prevented:** Credential theft, standalone password reuse, access retained after offboarding
+
 #### Prerequisites
 
 Full Admin, assigned IdP accounts, and documented recovery. Before proceeding, follow Cisco’s applicable authentication conversion guidance for existing accounts.
@@ -102,6 +104,8 @@ Create separate OAuth client credentials for deployment reads and granular repor
 **Why This Matters:**
 
 - A stolen credential should not be able to change identity deployment or policy when its operational purpose is only inventory.
+
+**Attack Prevented:** Policy tampering with a stolen read-only integration credential, privilege escalation
 
 #### Prerequisites
 
@@ -153,6 +157,8 @@ Register only expected public egress networks and make sure designated sites rec
 
 - A missing DNS identity or unexpectedly changing public IP can leave endpoints outside the expected per-site policy.
 
+**Attack Prevented:** DNS policy bypass from unregistered or changed egress networks
+
 #### Prerequisites
 
 Approved egress inventory, destination sites, and an already issued token with `deployments.networks:read` for the optional inventory.
@@ -198,6 +204,8 @@ Use activity reporting to sample the DNS/proxy/firewall records for the intended
 **Why This Matters:**
 
 - Without evidence from expected sites, missing or bypassed enforcement can be mistaken for clean results.
+
+**Attack Prevented:** Undetected enforcement bypass, false assurance from incomplete telemetry
 
 #### Prerequisites
 
@@ -246,6 +254,7 @@ Umbrella documents REST deploy/read and reporting endpoints. Reporting data scop
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

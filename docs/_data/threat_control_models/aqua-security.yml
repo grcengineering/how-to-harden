@@ -1,150 +1,189 @@
+ai_components: false
+sources: {}
 scope: Aqua SaaS CSPM organization, connected cloud accounts and review of existing assessment metadata.
 caveats:
 - The public SaaS helper is illustrative. A cloud-account record is distinct from an Aqua user API credential. Self-hosted
   Aqua controls and tenant-specific recovery behavior require separate evidence.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Aqua Security, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside the approved CSPM scope
+    label: Out-of-scope identity
+    sub: User or API key
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization sign-in and delegated scope
+    label: Sign-in and scope
+    sub: SSO, API-only identity
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: CSPM administrative authority
+    label: CSPM administration
+    sub: Settings, cloud accounts
     kind: asset
     zone: Product
   boundary-2:
-    label: Approved account scope and assessment review
+    label: Account scope review
+    sub: Approved accounts, scans
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Posture reporting
+    sub: Findings per account
     kind: asset
     zone: Product
   entry-1:
-    label: Interactive or API identity
+    label: User or API identity
+    sub: Console or API key
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Cloud account registration
+    label: Account registration
+    sub: Connected cloud account
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, registers]
+  reach-2: [boundary-2, asset-2, reports]
+  apply-1: [entry-1, boundary-1, 'checks route, role']
+  apply-2: [entry-2, boundary-2, checks scope]
 threats:
   t1:
     title: An identity retains unapproved CSPM access
     impact: Organization settings or connected-account information can be exposed.
+    description: An administrator signs in through an alternate route that skips the IdP, or an automation key holds broad
+      rights. Either can change organization settings or read connected cloud account details.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1552
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A CSPM holds read access to every connected cloud account and a map of their weaknesses.
+      weakness: Alternate sign-ins left open and API keys with more rights than the collector needs.
+      attack_path: Use a password route or a leaked automation key to reach the CSPM organization.
+      impact: Exposure of cloud account details and findings, or changed CSPM settings.
+    incidents: []
   t2:
     title: A report omits or misattributes a cloud account
     impact: Owners can act on stale or incomplete posture evidence.
+    description: A cloud account is missing from the connected list, attributed to the wrong owner, or last scanned long ago.
+      Reports look clean while real findings go unseen, and an account created or moved outside the registered scope is never
+      assessed.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1666
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Accounts outside posture monitoring are where misconfigurations stay longest.
+      weakness: No reconciliation between connected accounts and the approved scope, and no freshness check.
+      attack_path: Create or move a cloud account outside the registered scope, or wait for scans to go stale.
+      impact: False confidence in posture reports.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Confirms administrators use the approved federated route and that alternate sign-ins are closed or controlled.
     basis: The SaaS SSO route supports federation; a published sign-in route does not establish mandatory SSO.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: Closest fit for confirming the approved sign-in route. D3FEND has no single sign-on technique.
+    public_use: []
     monitoring:
       source: https://cloud.aquasec.com/sso
-      configuration: Review eligible admin routes and separately authorized recovery accounts using the organization
-        identity register.
+      configuration: Review eligible admin routes and separately authorized recovery accounts using the organization identity
+        register.
       functional: Compare existing aggregate identity-provider outcomes and fallback reviews for that same organization.
       trigger: On identity changes and monthly.
       failure: An active administrator route lacks authorization or a recovery owner.
       unknown: The public route cannot verify an organization-wide enforcement switch or recovery permissions.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Automation runs as a dedicated API identity with only the rights the collector needs.
     basis: The vendor sample authenticates a SaaS integration independently of cloud account registration.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://github.com/aquasecurity/saas-api-samples/tree/master/sample-python
-      configuration: Review custodian inventory of dedicated API identities, owner, allowed account scope and retirement
-        date; omit key material.
+      configuration: Review custodian inventory of dedicated API identities, owner, allowed account scope and retirement date;
+        omit key material.
       functional: Require separate administrative evidence that the approved scope is effective for this integration.
       trigger: At issuance, rotation and monthly.
       failure: A shared or unowned credential remains authorized.
       unknown: The sample does not define a tenant-wide effective-grant export.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Connected accounts are compared with the approved list, so missing or unexpected accounts show up.
     basis: The SaaS helper lists connected accounts with an identifier and cloud provider.
-    d3fend: []
+    d3fend:
+    - id: D3-AI
+      fit: 'Closest fit: reconciling the cloud accounts the CSPM covers with the approved inventory.'
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/aquasecurity/saas-api-samples/master/sample-python/helpers/aqua.py
-      configuration: Reconcile every visible account-provider pair against a separately approved CSPM inventory using
-        paired aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: Reconcile every visible account-provider pair against a separately approved CSPM inventory using paired
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Reconcile provider-side delegation and any accounts invisible to this identity independently.
       trigger: After onboarding or removal and weekly.
       failure: The complete pair set differs from the approved inventory.
-      unknown: An incomplete listing, uncertain caller visibility or unverifiable alias mapping prevents comparison.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An incomplete listing, uncertain caller visibility or unverifiable alias mapping prevents comparison. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-aqua-security-2-1-connected-accounts
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Flags critical accounts whose latest scan is too old to trust.
     basis: Latest-scan lookup accepts a connected account key. An unfiltered latest record has a different scope.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+      fit: 'Closest fit: the CSPM scan enumerates weaknesses per account, and this check confirms it is current.'
+    public_use: []
     monitoring:
       source: https://raw.githubusercontent.com/aquasecurity/saas-api-samples/master/sample-python/helpers/aqua.py
-      configuration: Review the date and completion classification of the last retained assessment for the approved
-        account.
+      configuration: Review the date and completion classification of the last retained assessment for the approved account.
       functional: Reconcile the assessed population and any remediation decision with the independent owner register.
       trigger: After scheduled assessment and before approving remediation.
       failure: A complete account history misses its approved assessment deadline.
       unknown: The example alone does not establish a portable completion timestamp, status schema or approval gate.
       status: gap
 guide_gaps:
-- Compliance summaries can be scoped to a scan and program. Program selection and report lineage have no separately
-  numbered control. https://raw.githubusercontent.com/aquasecurity/saas-api-samples/master/sample-python/helpers/aqua.py
+- Compliance summaries can be scoped to a scan and program. Program selection and report lineage have no separately numbered
+  control. https://raw.githubusercontent.com/aquasecurity/saas-api-samples/master/sample-python/helpers/aqua.py

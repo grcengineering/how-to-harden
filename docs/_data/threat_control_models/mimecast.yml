@@ -1,150 +1,216 @@
+ai_components: false
+sources:
+  techtarget-mimecast-cert:
+    title: Mimecast certificate compromised by SolarWinds hackers
+    date: Jan 2021
+    by: TechTarget
+    url: https://www.techtarget.com/searchsecurity/news/252495395/Mimecast-certificate-compromised-by-SolarWinds-hackers
 scope: Mimecast Email Security Cloud Gateway, Targeted Threat Protection, administrator access and Event Push.
 caveats:
-- Policy definitions require a matching active policy, order, scope and licensed service. Admin IP restrictions apply
-  to the console; OAuth API access has a separate boundary.
+- Policy definitions require a matching active policy, order, scope and licensed service. Admin IP restrictions apply to the
+  console; OAuth API access has a separate boundary.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Mimecast, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Sender or administrator outside the approved trust boundary
+    label: Sender or rogue admin
+    sub: Outside approved trust
     kind: actor
     zone: Caller
   boundary-1:
-    label: MX, authentication and secure delivery
+    label: Mail routing and auth
+    sub: MX, SPF, DKIM, TLS
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Trusted gateway traffic
+    label: Gateway mail flow
+    sub: Inbound and outbound
     kind: asset
     zone: Product
   boundary-2:
-    label: Targeted Threat Protection policy
+    label: TTP policies
+    sub: URL, file, impersonation
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Recipient protection
+    sub: Users and VIPs
     kind: asset
     zone: Product
   boundary-3:
-    label: Role, authentication profile and network boundary
+    label: Admin access controls
+    sub: Roles, 2FA, IP lists
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Gateway administration
+    sub: Policies and settings
     kind: asset
     zone: Product
   boundary-4:
-    label: Event Push and analyst review
+    label: Event Push and review
+    sub: SIEM feed, dashboards
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Security oversight
+    sub: Audit and threat records
     kind: asset
     zone: Product
   entry-1:
     label: Mail route
+    sub: MX and connectors
     kind: entry
     zone: Control boundary
   entry-2:
     label: Message classification
+    sub: Links, files, senders
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Administrative identity
+    label: Admin identity
+    sub: Console sign-in
     kind: entry
     zone: Control boundary
   entry-4:
     label: Security event
+    sub: Audit or threat event
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, sends mail]
+  reach-1: [boundary-1, asset-1, relays]
+  cross-2: [actor, entry-2, sends lure]
+  reach-2: [boundary-2, asset-2, protects]
+  cross-3: [actor, entry-3, signs in]
+  reach-3: [boundary-3, asset-3, changes policy]
+  cross-4: [actor, entry-4, triggers event]
+  reach-4: [boundary-4, asset-4, feeds review]
+  apply-1: [entry-1, boundary-1, 'checks route, auth']
+  apply-2: [entry-2, boundary-2, scans]
+  apply-3: [entry-3, boundary-3, 'checks role, 2FA']
+  apply-4: [entry-4, boundary-4, pushes to SIEM]
 threats:
   t1:
     title: Mail follows an unintended route or trust decision
     impact: The intended gateway or transport policy misses part of the domain.
+    description: Mail reaches mailboxes by a path that skips the gateway, such as a stale MX record, or spoofed mail passes
+      because SPF, DKIM and DMARC results are not enforced. A trusted connection between the gateway and the mail platform
+      can also be abused if its credential leaks.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Tampering]
+    attack:
+    - id: T1566
+      tactic: Initial Access
+    - id: T1199
+      tactic: Initial Access
+    - id: T1552.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In Jan 2021 attackers stole a Mimecast certificate that authenticated some customers' Mimecast connections
+        to Microsoft 365.
+      weakness: Partial MX coverage, unenforced authentication results and opportunistic TLS.
+      attack_path: Deliver around the gateway, spoof an unprotected domain, or reuse a stolen connection credential.
+      impact: Phishing and spoofed mail reach users unscanned.
+    incidents:
+    - source: techtarget-mimecast-cert
+      summary: The attackers behind the SolarWinds campaign stole a certificate that authenticated Mimecast Sync and Recover
+        and Continuity Monitor to Microsoft 365, and Microsoft blocked it at Mimecast's request.
   t2:
     title: A covered threat class receives a weaker decision
     impact: URL, attachment, internal or impersonation protections omit a class of recipients.
+    description: A malicious link, attachment or impersonation message reaches a group that URL, Attachment, Internal Email
+      or Impersonation Protect does not cover, or covers only in monitor mode.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing]
+    attack:
+    - id: T1566.001
+      tactic: Initial Access
+    - id: T1566.002
+      tactic: Initial Access
+    - id: T1684.001
+      tactic: Stealth
+    - id: T1534
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Business email compromise and credential phishing go after finance staff and executives.
+      weakness: Policies scoped to some groups, or left in monitor mode.
+      attack_path: Send a lure to an uncovered recipient, or impersonate an executive.
+      impact: Credential theft, malware or fraudulent payments.
+    incidents: []
   t3:
     title: An unintended administrator retains access
     impact: Protection policy can change outside approved duties.
+    description: A former or over-privileged admin, or an attacker with a stolen admin password, changes gateway policies.
+      Without 2FA, IP limits and synced lifecycle, the account keeps working.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - T1078.004
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1685
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A gateway admin can quietly allow-list senders or switch scanning off.
+      weakness: Broad admin roles, no 2FA binding and a console open from any IP.
+      attack_path: Sign in with a stolen or leftover admin account and loosen policies.
+      impact: Mail protection weakened for the whole organization.
+    incidents: []
   t4:
     title: A policy exception escapes review
     impact: A missing event or unreviewed exception delays response.
+    description: A new bypass policy, admin change or threat detection never reaches the SIEM or a reviewer. The exception
+      stays in place and the campaign goes unnoticed.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Permitted-sender and bypass policies are an easy place to hide a change.
+      weakness: Event Push not configured, and policies never reviewed.
+      attack_path: Add an exception and rely on nobody reviewing it.
+      impact: Long-lived gaps in protection.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Pointing every domain's MX at Mimecast keeps inbound mail from skipping the gateway.
     basis: MX publication points a domain at the assigned inbound gateway.
-    d3fend: []
+    d3fend:
+    - id: D3-EF
+      fit: 'Closest fit: all inbound mail is routed through the filtering gateway.'
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000376433811-Connect-Process-Steps
       configuration: 'DNS owner compares the entire captured exchange set and preferences to the assigned region. Offline
@@ -158,12 +224,15 @@ controls:
       status: pack
       technique: monitor-mimecast-1-1-mx-exchanges
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enforcing SPF, DKIM and DMARC results rejects mail that spoofs protected domains.
     basis: DNS authentication definitions govern the handling of inbound SPF, DKIM and DMARC results.
-    d3fend: []
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000340541587-Policies-Configuring-DNS-Authentication-Definition
       configuration: Gateway owner reviews the definition, matching policy, result actions and domain alignment.
@@ -173,12 +242,16 @@ controls:
       unknown: Published DNS records alone do not establish Mimecast policy or receiver actions.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Required TLS stops mail to listed partners from falling back to clear text.
     basis: Secure Delivery definitions distinguish opportunistic from required transport protection.
-    d3fend: []
+    d3fend:
+    - id: D3-ET
+      fit: 'Closest fit: delivery must use an encrypted transport.'
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000434595091-Policies-Secure-Delivery-Configuration
       configuration: Mail owner checks the matched destination policy, TLS mode and certificate requirements.
@@ -188,12 +261,16 @@ controls:
       unknown: An assigned TLS definition without a matching transaction leaves negotiation unknown.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: URL Protect rewrites links and checks them at click time.
     basis: URL Protect definitions choose inspection and handling for links.
-    d3fend: []
+    d3fend:
+    - id: D3-URA
+    - id: D3-UA
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000589915155-Targeted-Threat-Protection-URL-Protect-Configuring-URL-Protect-Definitions
       configuration: Security owner checks the licensed definition, linked policy, exclusions and action.
@@ -203,12 +280,16 @@ controls:
       unknown: Definition presence cannot establish policy precedence or coverage of every link.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Attachment Protect sandboxes or converts files before delivery.
     basis: Attachment Protect definitions choose handling for eligible attachments.
-    d3fend: []
+    d3fend:
+    - id: D3-DA
+    - id: D3-CFC
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000700758675-Targeted-Threat-Protection-Attachment-Protect-Definitions
       configuration: Gateway owner reviews sandbox or transcribe settings, policy assignments and exceptions.
@@ -218,12 +299,15 @@ controls:
       unknown: No per-class telemetry means actual attachment coverage is unresolved.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Internal Email Protect scans mail between users, catching lures sent from a compromised mailbox.
     basis: Internal Email Protect extends protection to supported internal mail flows.
-    d3fend: []
+    d3fend:
+    - id: D3-EF
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000728653843-Targeted-Threat-Protection-Overview
       configuration: Messaging owner checks entitlement, integration health and internal route coverage.
@@ -233,12 +317,16 @@ controls:
       unknown: External gateway traffic alone cannot demonstrate internal coverage.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Impersonation Protect flags display-name, look-alike domain and reply-to tricks.
     basis: An Impersonation Protect definition determines what indicators and actions apply.
-    d3fend: []
+    d3fend:
+    - id: D3-HD
+    - id: D3-SRA
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000716013203-Impersonation-Protect-Impersonation-Protection-Definitions
       configuration: Policy owner reviews indicator thresholds, selected action and active policy scope.
@@ -248,12 +336,16 @@ controls:
       unknown: Threshold settings alone do not establish detection accuracy.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Named executives get stricter impersonation checks.
     basis: Impersonation protection can be scoped to selected names and groups.
-    d3fend: []
+    d3fend:
+    - id: D3-HD
+      fit: 'Closest fit: look-alike names of listed executives are detected.'
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000716013203-Impersonation-Protect-Impersonation-Protection-Definitions
       configuration: Directory owner reconciles the protected group aliases, assignment and exceptions.
@@ -263,12 +355,15 @@ controls:
       unknown: An identity list alone gives no evidence of policy action.
       status: gap
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Advanced BEC in enforce mode holds mail that matches fraud patterns.
     basis: Advanced BEC separates monitoring from enforcement.
-    d3fend: []
+    d3fend:
+    - id: D3-MA
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000463827091-Advanced-BEC-Protection
       configuration: 'Gateway owner reviews enablement, Monitor Mode and sensitivity for the licensed deployment. Offline
@@ -281,13 +376,15 @@ controls:
       status: pack
       technique: monitor-mimecast-3-3-bec-monitor-mode
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Narrow admin roles keep most admins away from security and protected settings.
     basis: Administration roles distinguish protected and security permissions.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000745394963
       configuration: Security owner reviews named roles, permission classes and assigned administrative duties.
@@ -297,13 +394,15 @@ controls:
       unknown: Counting administrators cannot show effective role permissions.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A 2FA authentication profile bound to admin accounts stops stolen passwords alone.
     basis: Two-step authentication requires both an authentication profile and an applicable binding.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000822265619
       configuration: Identity owner checks profile factor requirements and Application Settings precedence.
@@ -313,12 +412,16 @@ controls:
       unknown: A profile without binding or sign-in evidence leaves enforcement uncertain.
       status: gap
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Directory sync removes leavers from Mimecast when the directory does.
     basis: Directory synchronization maintains eligible users and groups.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: leavers'' accounts are disabled as the directory disables them.'
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000349489171-Directory-Synchronization-Overview
       configuration: Directory owner checks active integrations and authorized removals for the correct directory.
@@ -328,13 +431,15 @@ controls:
       unknown: A successful sync may omit destructive actions when another integration is disabled.
       status: gap
   '4.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Admin IP ranges block console sign-in from other networks, though not the API.
     basis: Admin IP lists restrict console access and exclude the public API boundary.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000359768083-Account-Settings
       configuration: 'Network owner reviews approved console egress ranges, exceptions and expiry. Offline input: Account
@@ -347,12 +452,16 @@ controls:
       status: pack
       technique: monitor-mimecast-4-4-console-origin-ranges
   '4.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A second admin can lock out a compromised primary admin without waiting on support.
     basis: A backup administrator supports recovery from loss of primary access.
-    d3fend: []
+    d3fend:
+    - id: D3-RUAA
+      fit: 'Closest fit: it keeps admin access recoverable during an incident.'
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/48467143796499-Roles-Backup-Administrator-Account
       configuration: Identity owner reconciles independent backup holders, highest-role assignment and factor coverage.
@@ -362,12 +471,15 @@ controls:
       unknown: Inventory cannot establish present recoverability or credential custody.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Event Push sends audit and threat events to the SIEM, so changes are seen.
     basis: Audit events and Event Push provide separate source and receiver observations.
     d3fend: []
+    d3fend_note: D3FEND has no technique for forwarding audit events; its detection techniques analyze them once collected.
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/46464059376147-API-Integrations-Event-Push-Integration-Nov-2025
       configuration: Logging owner reviews enabled event classes, destination and delivery health.
@@ -377,12 +489,16 @@ controls:
       unknown: A configured subscription alone cannot demonstrate delivery.
       status: gap
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: A quarterly review finds bypass and permitted-sender policies nobody can justify.
     basis: Gateway policy definitions and precedence provide the inventory for periodic review.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: the review works from an inventory of policy definitions.'
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/34000376923795-Policies-Gateway-Policies-Overview
       configuration: Policy owner records the quarter, covered policies and owners of expiring exceptions.
@@ -392,12 +508,16 @@ controls:
       unknown: A policy listing does not establish quarterly review completion.
       status: gap
   '5.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: The dashboard groups threats so analysts investigate campaigns, not single messages.
     basis: The Analysis and Response dashboard groups security observations for investigation.
-    d3fend: []
+    d3fend:
+    - id: D3-MA
+      fit: 'Closest fit: analysts review the results of message analysis.'
+    public_use: []
     monitoring:
       source: https://mimecastsupport.zendesk.com/hc/en-us/articles/40587731449747-Analysis-Response-Dashboard
       configuration: SOC owner reviews licensed dashboard scope and assigned review interval.

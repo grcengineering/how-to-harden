@@ -6,9 +6,9 @@ slug: "hugging-face"
 tier: "3"
 category: "AI/ML Platform"
 description: "Hugging Face Hub organizations administer access to models, datasets and Spaces"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Hugging Face Team, Enterprise and Enterprise Plus organizations; individual feature gates below
@@ -54,7 +54,11 @@ Configure Enforced Basic SSO for the paid organization or use Managed SSO where 
 
 #### Rationale
 
+**Why This Matters:**
+
 - Basic SSO protects the organization namespace in addition to the existing Hugging Face login; it does not replace the Hub identity. External collaborators in resource groups form a separately governed path.
+
+**Attack Prevented:** Namespace access with a stolen Hub password, access retained after offboarding in the IdP, sign-in without IdP MFA
 
 #### Prerequisites
 
@@ -100,7 +104,11 @@ Choose the organization token policy that fits the workload: require fine-graine
 
 #### Rationale
 
+**Why This Matters:**
+
 - Human SSO does not automatically give every token an appropriate scope. Broad tokens make model and dataset access unnecessarily transferable.
+
+**Attack Prevented:** Abuse of leaked broad-scope tokens, unauthorized model or dataset modification, token use outside the approved integration
 
 #### Prerequisites
 
@@ -150,7 +158,11 @@ Set each sensitive model, dataset or Space to private. Use private defaults and 
 
 #### Rationale
 
+**Why This Matters:**
+
 - A protected Space or gated model is not equivalent to a private repository. Prior downloads cannot be recalled by changing visibility.
+
+**Attack Prevented:** Public exposure of sensitive models, datasets or Spaces, unintended repository discovery and download
 
 #### Prerequisites
 
@@ -200,7 +212,11 @@ Retain appropriately scoped organization audit evidence for SSO, token and repos
 
 #### Rationale
 
+**Why This Matters:**
+
 - Audit evidence supports accountability during a privilege or visibility incident. The export can contain sensitive account and operational metadata.
+
+**Attack Prevented:** Unnoticed SSO, token or visibility changes, unattributed repository exposure
 
 #### Prerequisites
 
@@ -263,6 +279,7 @@ Verification scope is the named organization or resource, not personal Hugging F
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 3.1 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

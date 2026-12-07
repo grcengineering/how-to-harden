@@ -9,7 +9,7 @@ product: "Common Controls"
 tier: "2"
 category: "Productivity"
 description: "Secure the organization directory, SAML configuration, workload access to directory records, and audit review."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
 last_updated: "2026-12-07"
 ---
@@ -63,6 +63,8 @@ Configure a trusted IdP for the assigned organization groups. Require approved M
 
 - SAML integration settings are not proof that the right groups are assigned or fallback accounts are covered.
 
+**Attack Prevented:** Password-only sign-in, Phished credentials on uncovered groups, Recovery account takeover
+
 #### ClickOps Implementation
 
 1. Open **Directory → Security → Identity Providers** in the Unified UI; use **Directory Settings → Security → Identity Providers** in Spaces. Add the approved SAML IdP and bind the assertions to Zoho One’s issued ACS and issuer.
@@ -103,6 +105,8 @@ Review the membership and role of each approved organization administrator and r
 
 - A single account can have cross-suite impact through the organization directory. A role or status number from an API alone is not an authorization decision.
 
+**Attack Prevented:** Stale administrator access, Privilege creep, Former employee sign-in
+
 #### ClickOps Implementation
 
 1. Open the Zoho One Directory and inspect Users and organization roles. Reconcile against approved role assignments. Check application grants separately.
@@ -142,6 +146,8 @@ Correlate security-relevant directory changes with approved actor, time and targ
 
 - Directory review is more useful when the expected event and source are known before the audit query.
 
+**Attack Prevented:** Unreviewed directory changes, Unauthorized role grants going unnoticed
+
 #### ClickOps Implementation
 
 1. Open **Audit → Audit Logs** in the One Experience admin panel or Spaces Directory settings. In Unified UI use **Directory → Reports → Audit Logs**.
@@ -177,5 +183,6 @@ These are implementation mappings, not certification claims.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. | Claude Code |
 | 2026-12-07 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.3. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial guide and read-only Code Pack | Jai |

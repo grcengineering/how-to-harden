@@ -1,165 +1,201 @@
-scope: Weights & Biases organization and team privacy settings, non-human identities and the Multi-tenant Cloud audit
-  interface.
+ai_components: false
+sources: {}
+scope: Weights & Biases organization and team privacy settings, non-human identities and the Multi-tenant Cloud audit interface.
 caveats:
-- Organization policy, team defaults, explicit workload settings and existing project access are independent evidence
-  sources.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Weights & Biases, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts that run in the product. W&B stores ML experiment records, but this model draws
+  no model or LLM component, so both show as not applicable.
+- Organization policy, team defaults, explicit workload settings and existing project access are independent evidence sources.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workload or reader outside authorized scope
+    label: Out-of-scope reader
+    sub: Workload or outside user
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization privacy and team defaults
+    label: Org privacy defaults
+    sub: Private projects, links
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Project reports and saved source
+    label: Reports and source
+    sub: Project reports, code
     kind: asset
     zone: Product
   boundary-2:
-    label: Account scope and audit trail
+    label: Account scope, audit
+    sub: Team scope, audit trail
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Team projects and workload history
+    label: Team projects
+    sub: Runs, workload history
     kind: asset
     zone: Product
   entry-1:
-    label: Project creation or workload logging
+    label: Project or run logging
+    sub: New project, SDK run
     kind: entry
     zone: Control boundary
   entry-2:
     label: Non-human identity
+    sub: Service account key
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, creates or logs]
+  reach-1: [boundary-1, asset-1, sets visibility]
+  cross-2: [actor, entry-2, uses key]
+  reach-2: [boundary-2, asset-2, scopes access]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
 threats:
   t1:
     title: Work becomes visible beyond its intended team
     impact: Project visibility and optional source logging can expose repository information.
+    description: A project or report meant for one team is visible to the wider organization or through a public report link,
+      and saved source code goes with it.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1213
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1213.003
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Experiment reports and saved code reveal models, data sources and repository details.
+      weakness: Open project visibility, public report links and code saving left on by default.
+      attack_path: Find an open project or a public report link and read the runs and saved source.
+      impact: Disclosure of research work, repository metadata and source code.
+    incidents: []
   t2:
     title: A service identity retains access beyond its approved team
     impact: Existing cloud account authority could reach projects outside the intended workload.
+    description: A service account created at organization scope, or a leaked workload key, can still log to and read projects
+      in teams it was never meant to reach.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1552.001
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Workload API keys sit in training scripts and environments where they are easy to copy.
+      weakness: Service accounts scoped to the organization instead of one team, and old keys left active.
+      attack_path: Use a copied or retained service account key to reach other teams' projects.
+      impact: Reading or writing run data across teams outside the approved workload.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: New projects default to private and public report links from private projects stop working.
     basis: The organization settings constrain new project defaults and external report sharing.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://github.com/wandb/docs/blob/main/platform/hosting/privacy-settings.mdx
-      configuration: From the organization Privacy settings for private projects and public sharing of reports from
-        private projects, retain only enforce_private_projects, disable_public_reports. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: From the organization Privacy settings for private projects and public sharing of reports from private
+        projects, retain only enforce_private_projects, disable_public_reports. Replace identities and resource identifiers
+        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review existing projects, restricted memberships and existing link access independently.
       trigger: Review every privacy or workload template change and monthly.
-      failure: The complete observation differs from the approved enforce_private_projects, disable_public_reports
-        for this subject.
-      unknown: A team preference alone is unknown for the organization-wide claim. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The complete observation differs from the approved enforce_private_projects, disable_public_reports for this
+        subject.
+      unknown: A team preference alone is unknown for the organization-wide claim. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-weights-biases-1-1-enforce-private-projects-disable-public-reports
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: New runs stop sending source code by default, so less code sits in shared projects.
     basis: The default reduces incidental collection across teams.
     d3fend: []
+    d3fend_note: D3FEND has no technique for turning off collection of source code by an application; this is a data minimization
+      default.
+    public_use: []
     monitoring:
       source: https://github.com/wandb/docs/blob/main/platform/hosting/privacy-settings.mdx
       configuration: From the organization Privacy setting Disable default code saving, retain only disable_default_code_saving.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review explicit SDK configuration and retained upload manifests without examining source or artifacts.
       trigger: Review every privacy or workload template change and monthly.
       failure: The complete observation differs from the approved disable_default_code_saving for this subject.
-      unknown: Existing uploads and explicit code or artifact logging fall outside this default. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Existing uploads and explicit code or artifact logging fall outside this default. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-weights-biases-1-2-disable-default-code-saving
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A team-scoped service account cannot reach nonrestricted projects in other teams.
     basis: A team-scoped identity limits workload access relative to an organization service account.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://github.com/wandb/docs/blob/main/platform/hosting/iam/service-accounts.mdx
-      configuration: From the service account’s creation or management scope, confirmed for the approved team alias,
-        retain only service_account_scope. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the service account’s creation or management scope, confirmed for the approved team alias, retain
+        only service_account_scope. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review restricted project grants, workload identity binding and retained activity categories.
       trigger: Review at service account creation, team changes and daily audit intake.
       failure: The complete observation differs from the approved service_account_scope for this subject.
-      unknown: Team scope cannot prove the project grant is necessary or that the credential is exclusively used by
-        one workload. An incomplete or stale capture is UNKNOWN.
+      unknown: Team scope cannot prove the project grant is necessary or that the credential is exclusively used by one workload.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-weights-biases-2-1-service-account-scope
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Audit events show service account and project changes for review.
     basis: The event stream can expose unanticipated account or project changes.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: audit events support review of account activity. D3FEND has no technique for reading a SaaS audit
+        feed.'
+    public_use: []
     monitoring:
       source: https://github.com/wandb/docs/blob/main/platform/hosting/monitoring-usage/audit-logging.mdx
-      configuration: From the complete Multi-tenant Cloud organization audit result for an approved event class and
-        closed interval, retain only count. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete Multi-tenant Cloud organization audit result for an approved event class and closed
+        interval, retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile expected changes with the protected destination and account for delivery delay.
       trigger: Review at service account creation, team changes and daily audit intake.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Dedicated and self-managed deployments require their own documented interface. Incomplete pages are
-        unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: Dedicated and self-managed deployments require their own documented interface. Incomplete pages are unknown.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-weights-biases-3-1-audit-window-count
 guide_gaps:
-- Disabling creation of new API keys has no dedicated numbered control here. Existing keys and organization service
-  accounts require separate treatment. https://github.com/wandb/docs/blob/main/platform/hosting/privacy-settings.mdx
+- Disabling creation of new API keys has no dedicated numbered control here. Existing keys and organization service accounts
+  require separate treatment. https://github.com/wandb/docs/blob/main/platform/hosting/privacy-settings.mdx

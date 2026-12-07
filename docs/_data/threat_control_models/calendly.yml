@@ -1,136 +1,176 @@
+ai_components: false
+sources: {}
 scope: Calendly organization sign-in, member roles and activity review.
 caveats:
-- SSO depends on plan or add-on eligibility. Review the organization owner’s recovery route separately. One membership
-  or audit entry has organization-local scope.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Calendly, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- SSO depends on plan or add-on eligibility. Review the organization owner’s recovery route separately. One membership or
+  audit entry has organization-local scope.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved workspace participant
+    label: Unapproved member
+    sub: Leaver, extra admin
     kind: actor
     zone: Caller
   boundary-1:
     label: SAML enforcement
+    sub: IdP-only sign-in
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Scheduling account
+    sub: Event types, bookings
     kind: asset
     zone: Product
   boundary-2:
     label: Organization role
+    sub: Owner, admin or user
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Member administration
+    sub: Org settings, members
     kind: asset
     zone: Product
   boundary-3:
     label: Activity log
+    sub: Enterprise audit entries
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Change history
+    sub: Who changed what, when
     kind: asset
     zone: Product
   entry-1:
     label: Organization login
+    sub: Local or SSO sign-in
     kind: entry
     zone: Control boundary
   entry-2:
     label: Member account
+    sub: Invited or provisioned
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Administrative activity
+    label: Admin activity
+    sub: Member and role changes
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, entry-2, holds a role]
+  reach-2: [boundary-2, asset-2, administers]
+  cross-3: [actor, entry-3, changes members]
+  reach-3: [boundary-3, asset-3, keeps]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, granted by]
+  apply-3: [entry-3, boundary-3, recorded in]
 threats:
   t1:
     title: A local sign-in survives rollout
     impact: A member outside the intended SAML policy can retain access to organization scheduling data.
+    description: A member keeps signing in with a Calendly password or another login after SAML rollout, because enforcement
+      was never applied or they were left out of the IdP assignment. IdP offboarding and MFA then miss that account.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1110
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Scheduling accounts expose calendars, meeting links and invitee details.
+      weakness: SSO piloted but not enforced, or members left unassigned in the IdP.
+      attack_path: Use a retained local login after the IdP account is disabled.
+      impact: Continued access to the organization's scheduling data outside IdP control.
+    incidents: []
   t2:
     title: Unapproved administrative membership
     impact: An elevated membership can expose organization settings to someone without delegated authority.
+    description: A member is made an owner or admin, or keeps that role after changing jobs, without a matching approval.
+      They can then change organization settings and manage other members.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1078.004
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Owner and admin roles control sign-in policy and membership for the whole organization.
+      weakness: Roles are granted in Settings with no reconciliation against an approved roster.
+      attack_path: Gain or keep an admin role, then change settings or invite accounts.
+      impact: Organization-wide control held by someone without delegated authority.
+    incidents: []
   t3:
     title: A membership change escapes review
     impact: An unavailable activity record can delay investigation of a newly added member.
+    description: A member or role is added but nobody checks the activity log, or the entry has aged past its 90-day retention
+      before anyone looks. The change stays unexplained.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1136.003
+      tactic: Persistence
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An added member or role is a quiet way to keep access to an organization.
+      weakness: The activity log needs Enterprise, keeps 90 days and is not collected on a schedule.
+      attack_path: Add a member or role and rely on nobody reading the log before entries age out.
+      impact: Investigations start late or miss the change entirely.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enforced SAML sends assigned members through the IdP, so their local sign-in stops working.
     basis: Enforcing SAML moves eligible members from an optional pilot to the organization’s IdP.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://calendly.com/help/how-to-set-up-saml-sso-with-your-identity-provider
-      configuration: The owner records the organization enforcement setting, assigned member population and approved
-        owner fallback.
+      configuration: The owner records the organization enforcement setting, assigned member population and approved owner
+        fallback.
       functional: Correlate an existing non-owner sign-in with its IdP assertion and the time enforcement took effect.
       trigger: At pilot exit, domain changes and quarterly.
       failure: An in-scope non-owner retains an unapproved local sign-in route.
-      unknown: A successful pilot login cannot establish enforcement. The reviewed admin instructions do not identify
-        a typed readback of the enforcement switch.
+      unknown: A successful pilot login cannot establish enforcement. The reviewed admin instructions do not identify a typed
+        readback of the enforcement switch.
       status: gap
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Comparing each owner and admin with the approved roster surfaces roles to remove.
     basis: Comparing the membership role with its approval detects excess owner or administrator authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.calendly.com/api-docs/calendly-api/organizations/list-organization-memberships
       configuration: The administrator retains the membership URI, organization and role from a scoped organizations:read
@@ -143,16 +183,20 @@ controls:
       status: pack
       technique: monitor-calendly-1-2-member-role
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Shows whether a known membership change was recorded in the activity log.
     basis: A scoped audit event can establish whether an expected membership change was recorded.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: it watches account and role changes in a directory. D3FEND has no SaaS audit-log review technique.'
+    public_use: []
     monitoring:
       source: https://developer.calendly.com/api-docs/calendly-api/activity-log/list-activity-log-entries
-      configuration: The audit owner checks Enterprise activity log entitlement, activity_log:read and the organization
-        assigned to the collector.
+      configuration: The audit owner checks Enterprise activity log entitlement, activity_log:read and the organization assigned
+        to the collector.
       functional: Compare a known event URI and action with a prior organization change using its occurrence time. Exclude
         actor contact details and scheduling content.
       trigger: On membership incidents and weekly at collection review.
@@ -161,4 +205,5 @@ controls:
       status: pack
       technique: monitor-calendly-2-1-activity-action
 guide_gaps:
-- Calendly requires SAML setup before Entra SCIM provisioning. The guide has no separately numbered review of provisioning continuity after an identity-provider change.
+- Calendly requires SAML setup before Entra SCIM provisioning. The guide has no separately numbered review of provisioning
+  continuity after an identity-provider change.

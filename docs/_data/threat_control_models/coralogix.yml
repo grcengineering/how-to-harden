@@ -1,97 +1,122 @@
+ai_components: false
+sources: {}
 scope: Team login perimeter, identity policy and management-key access.
 caveats:
 - Team web login, management API and ingestion use different policy surfaces.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside the approved team boundary
+    label: Outside principal
+    sub: User or key holder
     kind: actor
     zone: Caller
   boundary-1:
-    label: Network and authentication policy
+    label: IP and login policy
+    sub: Allowlist, SSO, 2FA
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Team console
+    sub: Logs, metrics, alerts
     kind: asset
     zone: Product
   boundary-2:
-    label: Group and key permissions
+    label: Group and key rights
+    sub: Roles, key presets
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Team administration
+    sub: Users, keys, settings
     kind: asset
     zone: Product
   entry-1:
     label: Team sign-in
+    sub: Browser login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Management credential
+    sub: Management API key
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens console]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, manages team]
+  apply-1: [entry-1, boundary-1, checks IP and method]
+  apply-2: [entry-2, boundary-2, checks permissions]
 threats:
   t1:
     title: Unapproved team sign-in
     impact: An account can reach a console outside the approved login boundary.
+    description: A user with a phished or leftover password signs in from an unexpected network, or by a method that skips
+      SSO and 2FA, and reads team telemetry.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Observability data often holds secrets, hostnames and security telemetry worth reading.
+      weakness: Local passwords that bypass SSO and 2FA, and logins accepted from any network.
+      attack_path: Sign in with a stolen or reused password from attacker infrastructure.
+      impact: Exposure of logs and alerts, and a view of what defenders can see.
+    incidents: []
   t2:
     title: Overbroad management access
     impact: A credential can reach resources outside its intended purpose.
+    description: A shared or broadly scoped management API key leaks, and its holder changes users, keys or settings the key
+      never needed.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1098.001
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys skip SSO and 2FA, so a leaked key is a direct path to administration.
+      weakness: Shared keys with broad presets, and ingestion and management keys mixed together.
+      attack_path: Find a key in a script or config, then call management APIs with it.
+      impact: Team settings and users changed, and new keys created to keep access.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Console logins from outside the active allowlist entries are refused.
     basis: An IPv4 entry contributes to the team perimeter only while active.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://coralogix.com/docs/user-guides/account-management/user-management/login-access-policy/ip-and-endpoint-access/
-      configuration: Network owner retains one IPv4 row, normalizing its documented ip_address to a canonical IPv4
-        CIDR and its enabled value to a boolean. Use synthetic networks only in fixtures. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile all active ranges and any management endpoint exceptions against approved egress. One
-        row cannot establish perimeter closure.
+      configuration: Network owner retains one IPv4 row, normalizing its documented ip_address to a canonical IPv4 CIDR and
+        its enabled value to a boolean. Use synthetic networks only in fixtures. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile all active ranges and any management endpoint exceptions against approved egress. One row cannot
+        establish perimeter closure.
       trigger: Weekly and after perimeter changes.
       failure: An approved row is inactive or another active network is unapproved.
       unknown: Missing row identity, disabled global policy or uncertain credential coverage prevents an overall verdict.
@@ -99,41 +124,44 @@ controls:
       status: pack
       technique: monitor-coralogix-1-1-ip-row-active
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: The team login policy selects permitted methods. Federation puts upstream factor policy under the identity
-      provider.
+    coverage_notes:
+      t1: With SSO enforcement and 2FA, a password alone no longer signs in.
+    basis: The team login policy selects permitted methods. Federation puts upstream factor policy under the identity provider.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://coralogix.com/docs/user-guides/account-management/user-management/login-access-policy/
       configuration: Identity owner records permitted methods and applicable IdP factor policy, including local exceptions.
-        Project the saved team SSO and 2FA requirements as booleans. Individual overrides and IdP factors need separate
-        review. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review independently retained aggregate authentication outcomes for the intended population and
-        exception review.
+        Project the saved team SSO and 2FA requirements as booleans. Individual overrides and IdP factors need separate review.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review independently retained aggregate authentication outcomes for the intended population and exception
+        review.
       trigger: Monthly and after IdP or login-policy changes.
       failure: A prohibited login method remains available or the approved factor policy excludes an intended group.
-      unknown: Missing IdP policy or incomplete exception scope leaves factor enforcement unknown. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: Missing IdP policy or incomplete exception scope leaves factor enforcement unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-coralogix-1-2-team-login-policy
   '1.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Purpose-specific keys with restricted presets cap what a leaked key can change.
     basis: Team key permissions and resource access policies bound different parts of management access.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://coralogix.com/docs/user-guides/account-management/api-keys/api-keys/
       configuration: Key custodian records one team key’s permissions, groups allowed to manage it and any resource-specific
         policy. Omit all key material.
-      functional: Reconcile the assigned permissions and permitted resource scope with the approved service role.
-        Management visibility alone cannot establish authorization.
+      functional: Reconcile the assigned permissions and permitted resource scope with the approved service role. Management
+        visibility alone cannot establish authorization.
       trigger: Quarterly and after key or policy changes.
       failure: A team key retains an unapproved permission or manage grant.
       unknown: Absent effective resource or group scope prevents a permission verdict.

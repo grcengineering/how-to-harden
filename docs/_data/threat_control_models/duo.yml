@@ -1,155 +1,226 @@
+ai_components: false
+sources:
+  cisa-aa22-074a:
+    title: Russian State-Sponsored Cyber Actors Gain Network Access by Exploiting Default Multifactor Authentication Protocols
+      and "PrintNightmare" Vulnerability
+    date: Mar 2022
+    by: CISA and FBI, AA22-074A
+    url: https://www.cisa.gov/sites/default/files/publications/AA22-074A_Russian_State-Sponsored_Cyber_Actors_Gain_Network_Access_by_Exploiting_Default_MFA_and_PrintNightmare.pdf
+  volexity-dark-halo:
+    title: Dark Halo Leverages SolarWinds Compromise to Breach Organizations
+    date: Dec 2020
+    by: Volexity
+    url: https://www.volexity.com/blog/2020/12/14/dark-halo-leverages-solarwinds-compromise-to-breach-organizations/
 scope: Cisco Duo administrator access, user authentication policy, device trust, Windows Logon and authentication evidence.
 caveats:
-- Policy precedence, plan eligibility, federation, OS support and retained events constrain conclusions. Windows fail
-  mode is separate from offline-access enrollment.
-- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of
-  the path require separate review.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Cisco Duo, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Policy precedence, plan eligibility, federation, OS support and retained events constrain conclusions. Windows fail mode
+  is separate from offline-access enrollment.
+- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of the
+  path require separate review.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal or endpoint outside approved Duo policy
+    label: Outside Duo policy
+    sub: Principal or endpoint
     kind: actor
     zone: Caller
   boundary-1:
-    label: Administrator role, credential and session policy
+    label: Admin access policy
+    sub: Roles, secrets, sessions
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Duo administration
+    sub: Policies and enrollment
     kind: asset
     zone: Product
   boundary-2:
-    label: Effective authentication policy and user state
+    label: Effective auth policy
+    sub: Factor and network rules
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Application session
+    sub: Protected app access
     kind: asset
     zone: Product
   boundary-3:
-    label: Device enrollment, local policy and Passport trust
+    label: Device trust
+    sub: Trust, fail mode, keys
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Device-bound access
+    sub: Windows, trusted devices
     kind: asset
     zone: Product
   boundary-4:
-    label: Scoped log ingestion and review
+    label: Log review
+    sub: Scoped ingestion, triage
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Duo audit evidence
+    sub: Auth and admin logs
     kind: asset
     zone: Product
   entry-1:
     label: Administrator login
+    sub: Admin Panel sign-in
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Protected application login
+    label: Protected app login
+    sub: Second-factor prompt
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Endpoint or Windows login
+    label: Endpoint login
+    sub: Windows Logon, Desktop
     kind: entry
     zone: Control boundary
   entry-4:
     label: Authentication event
+    sub: Allow, deny, bypass
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants admin]
+  cross-2: [actor, entry-2, authenticates]
+  reach-2: [boundary-2, asset-2, allows session]
+  cross-3: [actor, entry-3, logs on]
+  reach-3: [boundary-3, asset-3, grants device]
+  cross-4: [actor, entry-4, generates]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, evaluated by]
+  apply-3: [entry-3, boundary-3, checked by]
+  apply-4: [entry-4, boundary-4, ingested by]
 threats:
   t1:
     title: An administrative session exceeds authorized scope
     impact: Duo policy or enrollment settings could change without approval.
+    description: A stolen admin login, an over-privileged admin role or a long-lived admin session reaches the Admin Panel.
+      From there an attacker can change policies, put users in bypass or misuse integration secrets.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1556.006
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Duo admins control the second factor for every protected app, so their access unlocks what sits behind
+        it.
+      weakness: Broad admin roles, long admin sessions and integration secrets that are never rotated.
+      attack_path: Take over an admin, then weaken policy, bypass users or enroll a device.
+      impact: MFA quietly weakened for protected applications.
+    incidents: []
   t2:
     title: Sign-in proceeds outside the intended factor or network policy
     impact: Protected applications may receive weaker authentication than expected.
+    description: A user signs in with a weaker factor than intended, from an authorized network that skips MFA, or while in
+      bypass status. A dormant user can also enroll a new device on first contact.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.001
+      tactic: Credential Access
+    - id: T1098.005
+      tactic: Persistence
+    - id: T1606.001
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers holding a password look for any path that skips or weakens the second factor.
+      weakness: Permissive new-user and inactive-account handling, bypass status, weak factors and network exemptions.
+      attack_path: Guess a dormant account's password and enroll an attacker device, or present a forged Duo session cookie.
+      impact: Protected applications reached with a password alone.
+    incidents:
+    - source: cisa-aa22-074a
+      summary: Attackers guessed a dormant account's password and, because Duo's default allowed it, enrolled their own device
+        for MFA on that account.
+    - source: volexity-dark-halo
+      summary: With a Duo integration secret key taken from an OWA server, the attacker forged the duo-sid cookie and read
+        mail without a second-factor prompt.
   t3:
     title: An endpoint receives access beyond its trust state
     impact: Device or Windows access may continue outside policy.
+    description: An endpoint gets access without the trust state policy expects, or Windows Logon lets a password-only sign-in
+      through when Duo can't be reached. Remembered devices can keep access after trust changes.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing, Tampering]
+    attack:
+    - id: T1556.006
+      tactic: Defense Impairment
+    - id: T1078.002
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Duo for Windows fails open when its service is unreachable, a state an attacker on the network can
+        force.
+      weakness: FailOpen left on, and devices trusted without a management check.
+      attack_path: Cut the host's route to Duo, then sign in to Windows with a password only.
+      impact: Domain sign-ins without MFA on every host the attacker reaches.
+    incidents:
+    - source: cisa-aa22-074a
+      summary: After escalating privileges, the actors sent a domain controller's Duo API traffic to localhost, so Duo for
+        Windows failed open and stopped requiring MFA.
   t4:
     title: Authentication exceptions are missed
     impact: Unusual access can go uninvestigated.
+    description: A suspicious authentication, such as a fraud report, a bypass sign-in or a login from an unusual place, is
+      logged but never reviewed. Gaps in log ingestion can hide it entirely.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers using valid credentials count on their sign-ins looking routine.
+      weakness: Authentication logs not collected, or not reviewed for denials, fraud reports and bypasses.
+      attack_path: Keep signing in with a compromised account while nobody reviews the events.
+      impact: Longer dwell time and no evidence for the investigation.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Narrow admin roles and admin MFA limit who can change Duo policy.
     basis: Administrator roles and admin authentication govern access to the Duo control plane.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://duo.com/docs/adminapi
-      configuration: Duo owner compares administrator membership, role and federation path to approvals. The Admin API
-        role field depends on edition.
+      configuration: Duo owner compares administrator membership, role and federation path to approvals. The Admin API role
+        field depends on edition.
       functional: Reconcile an existing admin login and subsequent change to approved duties.
       trigger: On admin assignment and monthly.
       failure: An unapproved administrator or action is confirmed.
@@ -157,30 +228,36 @@ controls:
       status: pack
       technique: monitor-duo-1-1-admin-role
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Resetting the application secret invalidates its predecessor and requires the authorized application to adopt
-      the replacement.
-    d3fend: []
+    coverage_notes:
+      t1: Resetting an application's secret key ends use of a copied old key.
+    basis: Resetting the application secret invalidates its predecessor and requires the authorized application to adopt the
+      replacement.
+    d3fend:
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://duo.com/docs/protecting-applications
-      configuration: Integration owner reconciles the application inventory, authorized custodians, vault access and
-        last rotation approval without retaining secret values.
-      functional: Review a prior approved reset and the subsequent integration authentication record attributable to
-        the replacement.
+      configuration: Integration owner reconciles the application inventory, authorized custodians, vault access and last
+        rotation approval without retaining secret values.
+      functional: Review a prior approved reset and the subsequent integration authentication record attributable to the replacement.
       trigger: On owner changes, reset or suspected exposure and quarterly.
       failure: Unapproved custody or use of the superseded credential is confirmed.
       unknown: A successful application login without version attribution cannot establish retirement or exclusive custody.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Session length and idle timeout cut how long an unattended admin session stays usable.
     basis: Absolute session length and idle timeout bound different properties of an administrator session.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+      fit: 'Closest fit: the timeouts end admin sessions after a set length or idle period.'
+    public_use: []
     monitoring:
       source: https://duo.com/docs/administration-admins
       configuration: Duo owner records both values and units for the subscribed admin access policy.
@@ -191,12 +268,15 @@ controls:
       status: pack
       technique: monitor-duo-1-3-admin-idle-minutes
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: A strict global policy sets the baseline every application inherits.
     basis: Global Policy provides the baseline; more specific policies can change the effective decision.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://duo.com/docs/policy
       configuration: Policy owner reviews baseline, application assignments and user or group overrides.
@@ -206,47 +286,56 @@ controls:
       unknown: Global Policy alone cannot establish effective protection on one application.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Keeping users out of bypass status stops sign-ins with no second factor.
     basis: A Duo user's bypass status changes authentication handling.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+      fit: 'Closest fit: removing bypass status keeps the second factor required for those users.'
+    public_use: []
     monitoring:
       source: https://duo.com/docs/adminapi
       configuration: Directory owner compares status on the selected Duo user with the approved lifecycle state and reviews
         time-limited exceptions separately.
-      functional: Reconcile a prior access decision with the user's status and any bypass code or policy exception in
-        effect.
+      functional: Reconcile a prior access decision with the user's status and any bypass code or policy exception in effect.
       trigger: On status changes and daily.
       failure: Status differs or use occurred outside the approved exception.
       unknown: A single user state omits bypass codes and application-specific policy.
       status: pack
       technique: monitor-duo-2-2-user-status
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only approved, stronger factors are offered at protected sign-ins.
     basis: Authentication methods policy can limit the factors available for protected sign-ins.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://duo.com/docs/policy
-      configuration: Authentication owner checks allowed phishing-resistant methods, application support and fallback
-        exceptions.
+      configuration: Authentication owner checks allowed phishing-resistant methods, application support and fallback exceptions.
       functional: Compare the actual factor in an earlier eligible authentication with the approved factor class.
       trigger: On factor or integration changes and weekly.
       failure: An eligible login used a prohibited fallback.
       unknown: Availability or enrollment of a security key does not establish its use.
       status: gap
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Narrow authorized networks keep MFA required outside approved ranges.
     basis: Authorized Networks can change MFA behavior for selected network ranges.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: the network exemption is part of the access policy. D3FEND has no technique for network-conditioned
+        MFA.'
+    public_use: []
     monitoring:
       source: https://duo.com/docs/policy
       configuration: Network owner reconciles effective ranges, application scope and allowed exception behavior.
@@ -256,12 +345,16 @@ controls:
       unknown: Unattributed proxy or egress addresses prevent attribution.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Inactive users are removed, so a dormant account can't be re-enrolled.
     basis: Inactive-user cleanup depends on recorded activity and the configured cleanup interval.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: removing long-inactive users takes dormant accounts out of service.'
+    public_use: []
     monitoring:
       source: https://duo.com/docs/administration-settings
       configuration: Directory owner checks cleanup settings and directory synchronization exceptions.
@@ -271,12 +364,15 @@ controls:
       unknown: An unsynced roster or missing activity history cannot establish eligibility.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Unknown users are denied or must enroll instead of passing without a factor.
     basis: New-user policy determines how unenrolled users are treated.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://duo.com/docs/policy?language=en_US
       configuration: IAM owner reviews effective new-user policy and enrollment method for protected applications.
@@ -286,12 +382,16 @@ controls:
       unknown: An enrollment invitation alone cannot establish verified factor possession.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only devices the management integration reports as trusted get access.
     basis: Trusted Endpoints uses the selected management integration and trust policy.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: the access policy requires a device management check before granting access.'
+    public_use: []
     monitoring:
       source: https://duo.com/docs/trusted-endpoints-duo-desktop
       configuration: Endpoint owner compares integration, assigned applications and trusted-device requirement.
@@ -301,12 +401,16 @@ controls:
       unknown: Duo Desktop installation alone does not prove trusted status.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Endpoint records show which devices and users authenticated, so strays can be found.
     basis: Endpoint records support review of device registrations and associated users.
-    d3fend: []
+    d3fend:
+    - id: D3-AI
+      fit: 'Closest fit: the review inventories registered endpoints and their users.'
+    public_use: []
     monitoring:
       source: https://duo.com/docs/endpoints
       configuration: Endpoint owner records endpoint inventory scope and the relevant management authority.
@@ -316,12 +420,15 @@ controls:
       unknown: A registration without a current management record cannot establish ownership.
       status: gap
   '5.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Application policies override the baseline only where approved.
     basis: Application policy assignments can override the global baseline for a named integration.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://duo.com/docs/policy
       configuration: Application owner reviews assigned policy, group precedence and allowed exceptions.
@@ -331,16 +438,18 @@ controls:
       unknown: Global policy or one group assignment cannot resolve every user.
       status: gap
   '5.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: With FailOpen off, Windows Logon denies sign-in when Duo can't be reached.
     basis: FailOpen is a Windows Logon client setting for availability of Duo service.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://duo.com/docs/rdp
-      configuration: Windows owner compares effective FailOpen DWORD on one approved host and reviews offline enrollment
-        separately.
+      configuration: Windows owner compares effective FailOpen DWORD on one approved host and reviews offline enrollment separately.
       functional: Review prior Windows logon evidence from an actual availability interruption if retained.
       trigger: After Windows policy changes and monthly.
       failure: The DWORD differs or an observed outage decision violated policy.
@@ -348,12 +457,16 @@ controls:
       status: pack
       technique: monitor-duo-5-2-windows-fail-mode
   '6.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Authentication logs record each decision so exceptions can be reviewed.
     basis: Authentication logs record individual decisions for Duo-protected integrations.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: the review looks for unusual users and outcomes in recorded authentication decisions.'
+    public_use: []
     monitoring:
       source: https://duo.com/docs/adminapi
       configuration: SOC owner reviews authorized collection scope, API version and retention for the integration.
@@ -364,12 +477,16 @@ controls:
       status: pack
       technique: monitor-duo-6-1-authentication-result
   '6.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Passport ties remembered trust to hardware-backed keys on Duo Desktop.
     basis: Passport uses Duo Desktop hardware-backed keys and the effective remembered-device policy.
-    d3fend: []
+    d3fend:
+    - id: D3-TB
+      fit: 'Closest fit: Passport binds remembered trust to a hardware-backed key on the device.'
+    public_use: []
     monitoring:
       source: https://duo.com/docs/passport
       configuration: Endpoint owner reviews supported clients, Passport enablement and remembered-device duration.
@@ -379,5 +496,5 @@ controls:
       unknown: Enabled policy does not establish hardware support, use or expiry on every client.
       status: gap
 guide_gaps:
-- Separate lifecycle review of outstanding bypass codes, including expiry and reuse limits, has no distinct published
-  heading. https://duo.com/docs/adminapi
+- Separate lifecycle review of outstanding bypass codes, including expiry and reuse limits, has no distinct published heading.
+  https://duo.com/docs/adminapi

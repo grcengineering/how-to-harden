@@ -1,192 +1,267 @@
+ai_components: true
+sources:
+  vanta-inc-868:
+    title: Root Cause Analysis (RCA) of Product Bug (Inc-868)
+    date: Jun 2025
+    by: Vanta
+    url: https://www.vanta.com/resources/rca-inc-868
 scope: Vanta workspace administration, connector grants, compliance tests, vendor reviews and Trust Center access.
 caveats:
-- Vanta recommendations for IdP MFA and cloud permissions require evidence from those systems. Premium features and
-  scoped roles depend on subscription.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Vanta, so no campaign badge shows.
+- Vanta AI is drawn inside the AI and sharing policy part. Only the threat on that part carries ATLAS and PHANTOM-B rows;
+  PHANTOM-B has no ids, so it lists letters with a line on why.
+- Vanta recommendations for IdP MFA and cloud permissions require evidence from those systems. Premium features and scoped
+  roles depend on subscription.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workspace user or integration principal
+    label: User or integration
+    sub: Workspace or connector
     kind: actor
     zone: Caller
   boundary-1:
-    label: Login, session and role policies
+    label: Login and role policy
+    sub: SSO, MFA, roles, timeout
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Compliance workspace
+    sub: Evidence, policies
     kind: asset
     zone: Product
   boundary-2:
-    label: Cloud or IdP delegation
+    label: Cloud or IdP grants
+    sub: Connector permissions
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Connected inventory
+    sub: Cloud, IdP, devices
     kind: asset
     zone: Product
   boundary-3:
-    label: Test ownership and alert review
+    label: Tests and alerts
+    sub: Owners, notifications
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Evidence of remediation
+    label: Remediation evidence
+    sub: Test results, tasks
     kind: asset
     zone: Product
   boundary-4:
-    label: AI, vendor review or publication settings
+    label: AI and sharing policy
+    sub: AI, VRM, Trust Center
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Sensitive evidence
+    sub: Audit reports, docs
     kind: asset
     zone: Product
   entry-1:
     label: Workspace user
+    sub: Admin, editor, viewer
     kind: entry
     zone: Control boundary
   entry-2:
     label: Integration identity
+    sub: Connector, API role
     kind: entry
     zone: Control boundary
   entry-3:
     label: Compliance signal
+    sub: Test or alert
     kind: entry
     zone: Control boundary
   entry-4:
     label: Evidence custodian
+    sub: Uploads, publishes
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens workspace]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, reads inventory]
+  cross-3: [actor, entry-3, raises]
+  reach-3: [boundary-3, asset-3, tracks fix]
+  cross-4: [actor, entry-4, shares]
+  reach-4: [boundary-4, asset-4, releases]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, granted by]
+  apply-3: [entry-3, boundary-3, reviewed by]
+  apply-4: [entry-4, boundary-4, governed by]
 threats:
   t1:
     title: An unapproved user can access compliance evidence
     impact: Workspace data and administrative settings become available to an unintended user.
+    description: A user signs in by magic link or outside SSO, keeps an admin role they no longer need, or leaves a session
+      open, and reads or changes compliance evidence.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Privilege Escalation
+    - id: T1539
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    ai_note: This is workspace sign-in and roles; no AI feature sits on this path.
+    pasta:
+      threat_analysis: A compliance workspace maps every system, person and control weakness in the company.
+      weakness: Email magic links, broad admin roles and long idle sessions.
+      attack_path: Phish a user or reuse a session, then browse or change evidence.
+      impact: Security posture and personnel data exposed or altered.
+    incidents:
+    - source: vanta-inc-868
+      summary: A Vanta code change in May 2025 wrote some customers' integration data into other customers' accounts until
+        it was reverted.
   t2:
     title: Connector authority exceeds collection needs
     impact: An overbroad grant exposes upstream resources beyond the approved evidence scope.
+    description: A cloud or IdP connector holds read or write permissions beyond what evidence collection needs, so misuse
+      of the integration reaches more of the upstream system.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    ai_note: Connector grants work the same way with or without Vanta AI.
+    pasta:
+      threat_analysis: Compliance connectors are granted access across every cloud account and directory.
+      weakness: Broad managed roles and directory permissions granted for convenience.
+      attack_path: Abuse the connector's credentials to read or act beyond evidence collection.
+      impact: Upstream cloud and directory data exposed through one integration.
+    incidents: []
   t3:
     title: A control failure escapes accountable review
     impact: Operators may rely on an incomplete test population or unreviewed failure.
+    description: A failing test has no owner, its alert goes nowhere or is turned off, and the dashboard shows a control as
+      healthy while it is not.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1685
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    ai_note: Test ownership and alert routing do not depend on an AI feature.
+    pasta:
+      threat_analysis: Disabling or ignoring a test hides drift that an attacker or insider introduced.
+      weakness: Tests without owners and alerts nobody receives.
+      attack_path: Change a monitored setting and rely on the failure going unreviewed.
+      impact: Control failures that stay open until an audit or incident.
+    incidents: []
   t4:
     title: Evidence is processed or shared outside the approved audience
     impact: Confidential material can reach an unintended processor or recipient.
+    description: Evidence is sent to third-party AI processors without a decision, read by an AI feature that follows instructions
+      hidden in vendor documents, or published in the Trust Center to the wrong audience.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: entry-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1593
+      tactic: Reconnaissance
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0085
+      tactic: Collection
+    phantom_b:
+    - letter: P
+      why: Vendor documents and evidence the AI reads can carry instructions it follows.
+    - letter: M
+      why: Third-party AI processing is a per-workspace switch that may be on without a recorded decision.
+    - letter: O
+      why: AI-drafted answers and reviews can be accepted without a human check.
+    pasta:
+      threat_analysis: Audit reports and pen test results are valuable to attackers planning an intrusion.
+      weakness: No recorded AI decision per workspace and Trust Center documents left public.
+      attack_path: Download a public document, or plant instructions in content the AI processes.
+      impact: Confidential evidence disclosed or AI output steered by an outsider.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SSO puts Vanta sign-in under the IdP, its MFA and its offboarding.
     basis: Vanta recommends using SSO with IdP MFA and separately disabling magic links where available.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: SSO puts sign-in under the IdP''s access policy.'
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/12069112-using-vanta-secure-implementation-guidelines
-      configuration: The owner reviews the approved SSO configuration and IdP assignment record for the target workspace
-        against the signed-off case scope.
+      configuration: The owner reviews the approved SSO configuration and IdP assignment record for the target workspace against
+        the signed-off case scope.
       functional: Reconcile actual login route and exception accounts with the approved population.
       trigger: Review monthly and after identity or role changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved SSO configuration
-        and IdP assignment record for the target workspace.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved SSO configuration and
+        IdP assignment record for the target workspace.
       unknown: SSO availability alone cannot prove all users must use it.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: MFA at the IdP stops a stolen password alone from opening the workspace.
     basis: The documented assurance comes from SSO with MFA at the identity provider.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/12069112-using-vanta-secure-implementation-guidelines
-      configuration: The owner reviews the identity owner's applicable MFA policy, exclusions and eligible sign-in
-        population against the signed-off case scope.
+      configuration: The owner reviews the identity owner's applicable MFA policy, exclusions and eligible sign-in population
+        against the signed-off case scope.
       functional: Inspect existing scoped IdP authentication outcomes independently.
       trigger: Review monthly and after identity or role changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the identity owner's applicable
-        MFA policy, exclusions and eligible sign-in population.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the identity owner's applicable MFA
+        policy, exclusions and eligible sign-in population.
       unknown: No universal native Vanta MFA enforcement field was confirmed.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Roles give each user only the workspace access their job needs.
     basis: Vanta distinguishes roles and their access to workspace resources.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/11345385-managing-user-roles
-      configuration: From the single role assigned to a selected member in the workspace, mapped to an approved role
-        alias, retain only role_alias. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the single role assigned to a selected member in the workspace, mapped to an approved role alias,
+        retain only role_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Resolve scoped grants and ownership of individual resources separately.
       trigger: Review monthly and after identity or role changes.
       failure: The complete observation differs from the approved role_alias for this subject.
@@ -194,56 +269,65 @@ controls:
       status: pack
       technique: monitor-vanta-1-3-role-alias
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Regular reviews remove admin rights that are no longer needed.
     basis: Vanta recommends regular privileged access reviews.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/12069112-using-vanta-secure-implementation-guidelines
-      configuration: From the complete role-qualified privileged user roster reviewed by the workspace owner, retain
-        only privileged_users. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete role-qualified privileged user roster reviewed by the workspace owner, retain only
+        privileged_users. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile with current business owners and departures.
       trigger: Review monthly and after identity or role changes.
       failure: The complete observation differs from the approved privileged_users for this subject.
-      unknown: A historic approval does not prove every administrative grant remains appropriate. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A historic approval does not prove every administrative grant remains appropriate. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-vanta-1-4-privileged-users
   '1.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Without magic links, access to a user's inbox no longer signs in to Vanta.
     basis: Disabling magic links removes one email-based login route.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: a workspace policy removes the email link sign-in route.'
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/11345383-disabling-the-magic-link
-      configuration: From the workspace's magic-link authentication setting for the eligible sign-in policy, retain
-        only magic_link_enabled. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the workspace's magic-link authentication setting for the eligible sign-in policy, retain only magic_link_enabled.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual sign-in events and emergency access separately.
       trigger: Review monthly and after identity or role changes.
       failure: The complete observation differs from the approved magic_link_enabled for this subject.
-      unknown: An absent option or another access path prevents a workspace-wide conclusion. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: An absent option or another access path prevents a workspace-wide conclusion. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-vanta-1-5-magic-link-enabled
   '1.6':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Idle sessions end, so an unattended or stolen session stops working.
     basis: Vanta applies this timeout to inactive team sessions.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/11345384-configure-idle-session-timeout
-      configuration: From the selected Idle Session Timeout duration mapped to an approved duration alias, retain
-        only idle_period_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the selected Idle Session Timeout duration mapped to an approved duration alias, retain only idle_period_alias.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review recorded session termination separately.
       trigger: Review monthly and after identity or role changes.
       failure: The complete observation differs from the approved idle_period_alias for this subject.
@@ -251,206 +335,240 @@ controls:
       status: pack
       technique: monitor-vanta-1-6-idle-period-alias
   '1.7':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A recorded decision per workspace sets whether third-party AI may process its data.
     basis: The setting controls access to supported AI features using third-party processing.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: a workspace setting decides whether data may go to AI processors.'
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/11345365-enabling-or-disabling-vanta-ai
-      configuration: From the workspace owner's Vanta AI enablement selection, retain only vanta_ai_enabled. Replace
-        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
-        approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the workspace owner's Vanta AI enablement selection, retain only vanta_ai_enabled. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review approved processor terms and historical data handling independently.
       trigger: Review quarterly and after a disclosure or assessment change.
       failure: The complete observation differs from the approved vanta_ai_enabled for this subject.
-      unknown: The switch cannot attest erasure at a processor or the scope of another AI feature. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: The switch cannot attest erasure at a processor or the scope of another AI feature. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-vanta-1-7-vanta-ai-enabled
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each connector gets only the permissions its tests read.
     basis: Requirements differ by connector and authentication method.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: the integration''s identity holds only read permissions it needs.'
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/15292833-before-you-connect-integration-prerequisites-checklist
-      configuration: The owner reviews the connector owner's documented permission requirements and corresponding
-        external grant inventory against the signed-off case scope.
+      configuration: The owner reviews the connector owner's documented permission requirements and corresponding external
+        grant inventory against the signed-off case scope.
       functional: Reconcile actual service principal permissions with the specific integration's required reads.
       trigger: Review monthly and after installing a connector or changing grants.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the connector owner's documented
-        permission requirements and corresponding external grant inventory.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the connector owner's documented permission
+        requirements and corresponding external grant inventory.
       unknown: A connected indicator cannot prove least privilege across integrations.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Cloud connectors use read-only, scoped IAM roles.
     basis: A GCP connection delegates access through cloud IAM.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/16111208-google-cloud-platform-integration-guide
-      configuration: From the complete role grants on the reviewed GCP integration principal in the selected project,
-        retain only gcp_roles. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete role grants on the reviewed GCP integration principal in the selected project, retain
+        only gcp_roles. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review inherited organization-level grants and effective cloud permissions separately.
       trigger: Review monthly and after installing a connector or changing grants.
       failure: The complete observation differs from the approved gcp_roles for this subject.
-      unknown: The observation covers one GCP principal and does not establish AWS or Azure posture. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: The observation covers one GCP principal and does not establish AWS or Azure posture. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-vanta-2-2-gcp-roles
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The IdP integration holds only the directory permissions it needs.
     basis: The Entra integration uses separately granted directory permissions.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/11345655-connecting-vanta-microsoft-entra
-      configuration: The owner reviews the approved Entra integration consent and its directory collection population
-        against the signed-off case scope.
+      configuration: The owner reviews the approved Entra integration consent and its directory collection population against
+        the signed-off case scope.
       functional: Compare actual directory synchronization with eligible identities and lifecycle records.
       trigger: Review monthly and after installing a connector or changing grants.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved Entra integration
-        consent and its directory collection population.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the approved Entra integration consent
+        and its directory collection population.
       unknown: Connection state alone cannot establish consent scope or accurate offboarding.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Each test has an owner, so a failure has someone accountable for it.
     basis: Ownership makes review of that test attributable.
     d3fend: []
+    d3fend_note: D3FEND has no technique for assigning ownership of compliance tests.
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/11345374-the-tests-page
-      configuration: From one in-scope test's assigned owner from its Vanta test record, retain only test_owner_alias.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one in-scope test's assigned owner from its Vanta test record, retain only test_owner_alias. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review its resource scope, last evaluation and exceptions independently.
       trigger: Review weekly and after test scope, owner or routing changes.
       failure: The complete observation differs from the approved test_owner_alias for this subject.
-      unknown: An owner match cannot prove a passing result or complete testing. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: An owner match cannot prove a passing result or complete testing. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-vanta-3-1-test-owner-alias
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Alerts reach the right people when a test fails or an integration disconnects.
     basis: Vanta lets users configure eligible notification categories.
     d3fend: []
+    d3fend_note: D3FEND has no technique for routing compliance alerts to their owners.
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/11345394-notifications-and-notification-settings
-      configuration: From one documented notification preference for the selected recipient and notification class,
-        retain only notification_enabled. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one documented notification preference for the selected recipient and notification class, retain
+        only notification_enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile existing delivery and acknowledgment for an expected event.
       trigger: Review weekly and after test scope, owner or routing changes.
       failure: The complete observation differs from the approved notification_enabled for this subject.
-      unknown: A preference cannot establish successful delivery to a mailbox or channel. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A preference cannot establish successful delivery to a mailbox or channel. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-vanta-3-2-notification-enabled
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: The dashboard shows failing tests and gaps in their inputs.
     basis: The Tests page summarizes evidence from its configured inputs.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: tests compare collected configuration with control requirements.'
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/11345374-the-tests-page
-      configuration: The owner reviews the security owner's dated view of scoped test results, disabled tests and
-        excluded resources against the signed-off case scope.
+      configuration: The owner reviews the security owner's dated view of scoped test results, disabled tests and excluded
+        resources against the signed-off case scope.
       functional: Compare a known resource population with observed test results independently.
       trigger: Review weekly and after test scope, owner or routing changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the security owner's dated
-        view of scoped test results, disabled tests and excluded resources.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the security owner's dated view of
+        scoped test results, disabled tests and excluded resources.
       unknown: A dashboard total cannot establish the absence of findings.
       status: gap
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Tracked remediation tasks keep a failure open until it is fixed.
     basis: Tracking a task provides a remediation record.
     d3fend: []
+    d3fend_note: D3FEND has no technique for tracking remediation work to completion.
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/11345742-tracking-external-security-tasks-in-vanta
-      configuration: The owner reviews the reviewed task association, accountable owner and underlying test outcome
-        against the signed-off case scope.
+      configuration: The owner reviews the reviewed task association, accountable owner and underlying test outcome against
+        the signed-off case scope.
       functional: Inspect evidence that the source finding closed and stayed resolved.
       trigger: Review weekly and after test scope, owner or routing changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the reviewed task association,
-        accountable owner and underlying test outcome.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the reviewed task association, accountable
+        owner and underlying test outcome.
       unknown: A closed ticket does not prove remediation.
       status: gap
   '3.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: The Event Log shows who changed tests, roles and settings.
     basis: The Event Log records supported workspace changes.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: account and setting changes are watched in Vanta''s Event Log rather than a directory.'
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/11345419-event-log
-      configuration: From one complete, filtered Vanta Event Log window for an independently expected action class,
-        retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one complete, filtered Vanta Event Log window for an independently expected action class, retain
+        only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the selected class with approved changes and independent preservation.
       trigger: Review weekly and after test scope, owner or routing changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Unavailable history or an incomplete result set cannot prove absence. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Unavailable history or an incomplete result set cannot prove absence. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-vanta-3-5-audit-window-count
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Reviewed vendors and processors are approved before they receive data.
     basis: Vanta supports vendor security assessments.
-    d3fend: []
+    d3fend:
+    - id: D3-ORA
+      fit: 'Closest fit: each vendor is assessed for risk before it handles data.'
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/11345550-conducting-vendor-security-assessments
-      configuration: The owner reviews the vendor review owner's assessment status, due date and signed risk disposition
-        without questionnaire contents against the signed-off case scope.
+      configuration: The owner reviews the vendor review owner's assessment status, due date and signed risk disposition without
+        questionnaire contents against the signed-off case scope.
       functional: Confirm actual completion and risk acceptance separately from workflow status.
       trigger: Review quarterly and after a disclosure or assessment change.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the vendor review owner's
-        assessment status, due date and signed risk disposition without questionnaire contents.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the vendor review owner's assessment
+        status, due date and signed risk disposition without questionnaire contents.
       unknown: One assessment cannot establish complete coverage of the vendor inventory.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Sensitive Trust Center documents need approval or an NDA before release.
     basis: A Trust Center document's access setting governs intended disclosure.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.vanta.com/en/articles/11345469-managing-your-trust-center
-      configuration: From the published Trust Center access setting for one document, mapped to its approved audience
-        tier, retain only document_access_alias. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the published Trust Center access setting for one document, mapped to its approved audience tier,
+        retain only document_access_alias. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective access grants, approvals and expired recipients separately.
       trigger: Review quarterly and after a disclosure or assessment change.
       failure: The complete observation differs from the approved document_access_alias for this subject.
-      unknown: The setting cannot establish how previously downloaded copies are handled. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: The setting cannot establish how previously downloaded copies are handled. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-vanta-4-2-document-access-alias
 guide_gaps:
-- Vanta recommends marking sensitive custom documents to restrict access. No numbered control independently reviews
-  sensitivity classification of uploaded evidence. https://help.vanta.com/en/articles/12069112-using-vanta-secure-implementation-guidelines
+- Vanta recommends marking sensitive custom documents to restrict access. No numbered control independently reviews sensitivity
+  classification of uploaded evidence. https://help.vanta.com/en/articles/12069112-using-vanta-secure-implementation-guidelines

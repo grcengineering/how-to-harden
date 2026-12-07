@@ -6,9 +6,9 @@ slug: "replit"
 tier: "3"
 category: "DevOps"
 description: "Security and privacy hardening for Replit organizations and the apps they deploy — SAML SSO/SCIM, admin tiering, Enterprise governance toggles, Agent guardrails (dev/prod database separation, Plan mode, rollbacks), deployment access control, secrets, external access tokens, and audit/SIEM logging."
-version: "0.2.2"
+version: "0.2.3"
 maturity: ["ai-drafted", "ai-validated"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 **Plans Covered:** Starter, Core, Pro, Enterprise (controls are heavily plan-gated; each notes its gate)
@@ -422,7 +422,7 @@ Agent can wire apps to managed model providers (OpenAI, Anthropic, Google Gemini
 - Users can decline a managed integration (**Dismiss** instead of Approve) and supply their own API key via Secrets — a governed alternative when you want provider relationships under your own contracts
 - Untoggleable Web Search means project context can reach search infrastructure whenever the agent decides — factor it into what data you let agent-built projects contain (pair with 5.x data controls)
 
-**Attack Prevented (privacy):** App/prompt data flowing to model providers on training-enabled endpoints; ungoverned AI-provider sprawl
+**Attack Prevented:** App/prompt data flowing to model providers on training-enabled endpoints; ungoverned AI-provider sprawl
 
 #### Prerequisites
 - Pro/Enterprise for the org-admin toggle (Starter: disabled, own API key only; Core: available with Replit-managed credentials and no admin toggle — govern by policy and review)
@@ -845,7 +845,7 @@ Replit's privacy story is tiered, and none of it is a console toggle: the privac
 - The Commercial Agreement/DPA tier is where the guarantees live — organizations handling regulated data should be on it, and should verify the subprocessor list rather than assume
 - Untoggleable Agent Web Search (3.3) plus these terms defines the real data envelope — write it down in your platform assessment
 
-**Attack Prevented (privacy):** Customer content entering ML improvement or provider training outside contracted terms
+**Attack Prevented:** Customer content entering ML improvement or provider training outside contracted terms
 
 #### ClickOps Implementation
 1. Self-serve: keep apps private (organization projects are private by default since June 9, 2025; personal-workspace apps publish **Public** by default), prefer paid/own-key model endpoints, exclude regulated data from agent-built projects by policy
@@ -1089,6 +1089,7 @@ Mappings reference CIS Controls v8, NIST 800-53 Rev 5, and ISO 27001:2022.
 
 | Date | Version | Maturity | Changes | Author |
 |------|---------|----------|---------|--------|
+| 2026-12-07 | 0.2.3 | ai-drafted · ai-validated | Use the standard Attack Prevented label in 3.3 and 6.1 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.2.2 | ai-drafted · ai-validated | Link offline monitoring Code Packs for sections 2.1, 4.2, 7.1, 7.2, 7.3. | Codex |
 | 2026-10-04 | 0.2.1 | ai-drafted · ai-validated | validate-hth-guide run (Phases 4–6) against a live Starter (Free) personal workspace through a signed-in browser session: 1 of 40 surfaces came back VERIFIED-LIVE (ClickOps 4.2; Code 0), so maturity widens to ai-drafted · ai-validated with a mark on that heading only. 5.1 ClickOps stays unmarked: its console paths were walked live, but no secret could be stored in a test App, so masking and unlinking were not exercised. Most other surfaces are Enterprise- or paid-tier gated, need a published app, or need an Admin API key, and stay unmarked. Console paths corrected against the live UI: 4.2 retitled — the per-app switch is labelled Private preview under Tools & files → Developer → Networking, and it was already on for a new App despite the docs' public-by-default wording; 4.4 the preference is Forward Opened Ports Automatically (User Settings tool or Settings → Personalization → App Preview); 5.1 the Secrets pane is under Tools & files → Tools, with More → Edit as .env / Edit as JSON, and Account secrets under Settings → Profile; 7.2 security emails are under Email Notifications → Production Alerts → Security alerts (default No emails), and the Auto-Protect settings page needs a paid subscription; 5.3 App Storage path. Test Apps the run created were deleted, with proof. | Claude Code (Opus 5.5) |
 | 2026-09-25 | 0.2.0 | ai-drafted | [BREAKING] validate-hth-guide run (Phases 4–5): the Replit console was signed out on both read-only probes, so 0 of 40 surfaces were exercised live and maturity stays ai-drafted. Corrections re-fetched against Replit docs and the Admin API OpenAPI spec: 5.3 rewritten and retitled — App Storage buckets are project-exclusive and shared by dev and prod, with no attach/detach step; 4.3 production tokens survive republish (revoked on unpublish, delete, or private→public), no Enterprise opt-in, creator-only visibility; 7.1 single-workspace limit removed and retitled (Audit Logs V2, 30-day retention, Compliance API); 1.2/1.3 SCIM Admin grants workspace admin only, account admins come from the Account admin group; 1.4 per-app roles Owner/Publisher/Editor/Read-only; 2.1 privacy, deployment, source-control and security settings plus publishing exceptions; 3.2 Plan toggle and background auto-merge; 3.3 Grok, OpenRouter-only privacy defaults, Disable external AI model integrations, Enterprise model policy; 3.4 Usage → Manage limits; 4.1 Cloudflare DNS-only and per-subdomain records; 4.4 automatic port forwarding; 5.2 regeneration preconditions and 7-day PITR default; 6.1 §B.2.g; 7.2 Auto-Protect settings and Level 3 scans; 7.3 read-only vs read-and-write keys; Appendix A. New read-only Admin API packs for 1.2, 1.3, 1.4, 3.4 and 4.1; packs 4.3, 4.4 and 5.3 fixed to fail closed, with v1 contracts; the 4.3 scan reports path:line only, so a matched credential never reaches the CI log; the 1.2, 1.3 and 1.4 packs count only enabled workspace memberships as access and list all-disabled members as notes; an Automation verdict on every control. | Claude Code (Opus 5.5) |

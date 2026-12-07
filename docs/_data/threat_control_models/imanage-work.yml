@@ -1,146 +1,183 @@
+ai_components: false
+sources: {}
 scope: iManage Work Cloud workforce sign-in, library role privileges, application access and SAML cutover metadata.
 caveats:
-- A Virtual administrator supports independent recovery. Explicit ACL entries remain effective even when a library role
-  loses public-content access. Both delegated application scope and federation outcomes require separate records.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against iManage Work, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- A Virtual administrator supports independent recovery. Explicit ACL entries remain effective even when a library role loses
+  public-content access. Both delegated application scope and federation outcomes require separate records.
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or application outside its approved assignment
+    label: Out-of-scope identity
+    sub: User or registered app
     kind: actor
     zone: Caller
   boundary-1:
-    label: Account type and approved federation metadata
+    label: Sign-in policy
+    sub: Enterprise SSO, metadata
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Cloud session
+    sub: Work Cloud access
     kind: asset
     zone: Product
   boundary-2:
-    label: Library role, explicit ACL and application assignment
+    label: Library access
+    sub: Roles, ACLs, app grants
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Matter access
+    sub: Documents and emails
     kind: asset
     zone: Product
   entry-1:
     label: Workforce sign-in
+    sub: IdP or Virtual account
     kind: entry
     zone: Control boundary
   entry-2:
     label: Library access request
+    sub: User or OAuth app
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, requests]
+  reach-2: [boundary-2, asset-2, reads matters]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
 threats:
   t1:
     title: A workforce identity follows an unintended sign-in path
     impact: Identity policy loses effect or legitimate workforce access is interrupted.
+    description: A workforce user keeps signing in with a local password outside the IdP, or the SAML metadata changes without
+      review, so identity policy stops applying or sign-in breaks.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Denial of service]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1556
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Legal and professional document systems hold privileged client matters, so their sign-in is a high-value
+        target.
+      weakness: Local credentials left usable and SAML metadata changed without an approved baseline.
+      attack_path: Sign in on the local path with a reused password, or change the identity configuration.
+      impact: Client matters exposed, or workforce sign-in interrupted.
+    incidents: []
   t2:
     title: A grant exposes material outside the intended library audience
     impact: A role, direct grant or application can retain unintended visibility.
+    description: A library role keeps public-content access, an old explicit ACL entry stays in place, or an OAuth app is
+      granted to everyone, so matters reach people and apps outside their audience.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Matter documents are valuable to attackers and covered by client confidentiality duties.
+      weakness: Public content access on broad roles, stale direct grants and app tokens open to all users.
+      attack_path: Use a broad role, a direct grant or an app token to read matters outside the intended team.
+      impact: Confidential client documents disclosed.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Enterprise users sign in through the IdP, with a tested Virtual admin kept for recovery.
     basis: Enterprise and Virtual accounts have different sign-in routes. iManage recommends retaining a Virtual administrative
       recovery account.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets which sign-in path each account type uses. D3FEND has no federation technique.'
+    public_use: []
     monitoring:
       source: https://docs.imanage.com/cloud/cc-help/en-US/SAML_Single_Sign-On_%28SSO%29.html
       configuration: 'Identity owner compares the selected workforce account type to the approved sign-in class, confirms
-        SAML is enabled and reconciles the separate recovery roster. Offline input: Control Center / selected workforce
-        Account type.'
+        SAML is enabled and reconciles the separate recovery roster. Offline input: Control Center / selected workforce Account
+        type.'
       functional: Review retained IdP and Work sign-in decisions plus prior authorized recovery evidence independently.
       trigger: At identity cutover, certificate or subdomain changes and monthly.
       failure: A managed user has an unintended explicit sign-in route or the approved recovery path is unavailable.
-      unknown: Account type alone does not establish current federation health, session enforcement or recovery. The
-        reviewer needs a complete, successful capture with matching case and scope inside the approved freshness window.
+      unknown: Account type alone does not establish current federation health, session enforcement or recovery. The reviewer
+        needs a complete, successful capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-imanage-work-1-1-workforce-account-type
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Removing public-content access from roles and limiting app grants narrows who can read matters.
     basis: After rollout, Allow public content access applies to each library role. Explicit ACLs can still grant access.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.imanage.com/cloud/cc-help/en-US/Public_Content_Access_feature_rollout.html
       configuration: 'Library owner checks the privilege on the specified role and library, confirms rollout and reconciles
-        direct ACL grants and registered-app assignments separately. Offline input: Library-level management / Allow
-        public content access for one role.'
+        direct ACL grants and registered-app assignments separately. Offline input: Library-level management / Allow public
+        content access for one role.'
       functional: Review existing access-decision metadata for a role member and its grant source. Compare approved application
         grants separately.
       trigger: Weekly and after library-role, ACL or app-grant changes.
       failure: The selected role allows public content beyond approval or independent ACL or app evidence shows a broader
         audience.
-      unknown: An external-user label, single role or library inventory cannot establish effective access across ACLs,
-        other roles or apps. The reviewer needs a complete, successful capture with matching case and scope inside the
-        approved freshness window.
+      unknown: An external-user label, single role or library inventory cannot establish effective access across ACLs, other
+        roles or apps. The reviewer needs a complete, successful capture with matching case and scope inside the approved
+        freshness window.
       status: pack
       technique: monitor-imanage-work-1-2-public-content-privilege
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
-    basis: The tenant-specific SP metadata is tied to the custom subdomain. An independently approved digest detects
-      changes to the exact captured bytes.
-    d3fend: []
+    coverage_notes:
+      t1: A digest of the approved metadata shows any change to the SAML configuration.
+    basis: The tenant-specific SP metadata is tied to the custom subdomain. An independently approved digest detects changes
+      to the exact captured bytes.
+    d3fend:
+    - id: D3-FIM
+      fit: 'Closest fit: it compares the metadata file with an approved hash.'
+    public_use: []
     monitoring:
       source: https://docs.imanage.com/cloud/cc-help/en-US/Network_Settings.html
-      configuration: 'Federation owner binds a previously captured SP metadata SHA-256 digest to the tenant, approved
-        custom origin alias and cutover case. Only the digest enters the evaluator. Offline input: Captured SP metadata
-        / custodian SHA-256 of exact verified-origin bytes.'
+      configuration: 'Federation owner binds a previously captured SP metadata SHA-256 digest to the tenant, approved custom
+        origin alias and cutover case. Only the digest enters the evaluator. Offline input: Captured SP metadata / custodian
+        SHA-256 of exact verified-origin bytes.'
       functional: Reconcile an approved metadata change with prior federation acceptance evidence and certificate validity
         separately.
       trigger: At identity cutover, certificate or subdomain changes and monthly.
       failure: The observed digest differs from the independently approved value for this cutover.
-      unknown: Invalid or missing digest, unavailable original or unconfirmed SP provenance is UNKNOWN. Matching bytes
-        do not prove signature validity, successful sign-in or correct tenant policy. The reviewer needs a complete,
-        successful capture with matching case and scope inside the approved freshness window.
+      unknown: Invalid or missing digest, unavailable original or unconfirmed SP provenance is UNKNOWN. Matching bytes do
+        not prove signature validity, successful sign-in or correct tenant policy. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-imanage-work-1-3-sp-metadata-digest
 guide_gaps:

@@ -1,139 +1,172 @@
+ai_components: false
+sources: {}
 scope: Druva administrator authentication, platform audit and rollback for supported deleted entities.
 caveats:
-- Rollback windows apply only to supported entities and workloads. No backup or recovery operation is evidence in
-  this model.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Druva, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Rollback windows apply only to supported entities and workloads. No backup or recovery operation is evidence in this model.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Administrator outside the approved recovery boundary
+    label: Unapproved admin
+    sub: Stolen or misused login
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federated authentication and event review
+    label: SSO and event review
+    sub: IdP MFA, audit records
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Platform administration
+    label: Platform admin
+    sub: Backup settings, roles
     kind: asset
     zone: Product
   boundary-2:
-    label: Rollback eligibility and retention window
+    label: Rollback window
+    sub: Days before purge
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Recovery opportunity
+    sub: Deleted entity restore
     kind: asset
     zone: Product
   entry-1:
     label: Administrator sign-in
+    sub: SAML or failsafe login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Deletion policy
+    sub: Deletes backup entities
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants console]
+  cross-2: [actor, entry-2, deletes entity]
+  reach-2: [boundary-2, asset-2, keeps restorable]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, held by]
 threats:
   t1:
     title: An unapproved administrator session goes unreviewed
     impact: Administrative decisions lose their identity trail.
+    description: A stolen or unapproved administrator login reaches the backup console through SSO or a failsafe password
+      route. Changes made in that session may go unreviewed.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Backup admins can delete or alter the copies an organization needs to recover from ransomware.
+      weakness: Failsafe local sign-in beside SSO, and admin events nobody reviews.
+      attack_path: Sign in with stolen admin credentials, then change backup settings or delete data.
+      impact: Recovery capability lost and admin actions without a reviewed trail.
+    incidents: []
   t2:
     title: A deleted entity falls outside its recovery window
     impact: Recovery may be unavailable when the owner requests it.
+    description: An attacker or a careless admin deletes backup entities and they are purged before anyone notices. The owner
+      can no longer restore them.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Tampering, Denial of service]
+    attack:
+    - id: T1490
+      tactic: Impact
+    - id: T1485
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Ransomware operators delete backups first so victims can't restore.
+      weakness: A short or unset rollback window for supported entities.
+      attack_path: Use admin access to delete backup entities, then wait out the window.
+      impact: Data that can't be recovered when the owner needs it.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Admins sign in through the IdP and its MFA, with failsafe accounts kept as a separate exception.
     basis: SAML sign-in routes administrators through a configured identity provider.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+      fit: 'Closest fit: the guideline routes admins through the IdP, where MFA is enforced.'
+    public_use: []
     monitoring:
       source: https://help.druva.com/en/articles/8580828-set-up-single-sign-on-sso
-      configuration: Record administrator SSO and Failsafe for Administrators selections for the same organization.
-        The end-user setting has a different scope. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: Record administrator SSO and Failsafe for Administrators selections for the same organization. The end-user
+        setting has a different scope. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
       functional: Review aggregate sign-in outcomes by route using the independently authorized identity policy.
       trigger: After federation changes and monthly.
       failure: An eligible administrator route permits unapproved local sign-in.
-      unknown: Enabled SSO alone does not establish enforcement or fallback use. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: Enabled SSO alone does not establish enforcement or fallback use. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-druva-1-1-sso-selection
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: Admin login, data access and API records show who acted in the console.
     basis: Administrator login, data access and API records have distinct scopes.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: the review analyzes recorded admin logins, data access and API requests.'
+    public_use: []
     monitoring:
       source: https://help.druva.com/en/articles/8806046-how-to-find-the-data-access-admin-login-and-api-request-information
-      configuration: Select one documented event class for a known nonempty change window; retain a count only. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile the count against an independent record. Other event classes and continuous delivery remain
-        unresolved.
+      configuration: Select one documented event class for a known nonempty change window; retain a count only. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile the count against an independent record. Other event classes and continuous delivery remain unresolved.
       trigger: Daily and after an approved change.
       failure: A complete selected class has a different count than expected.
-      unknown: Incomplete retention, filters or missing independent events invalidate the comparison. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Incomplete retention, filters or missing independent events invalidate the comparison. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-druva-1-2-audit-window-count
   '1.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Deleted entities stay restorable for the window, so a deletion can be rolled back.
     basis: The rollback actions window delays permanent deletion for eligible entities.
-    d3fend: []
+    d3fend:
+    - id: D3-RO
+      fit: 'Closest fit: rollback restores deleted backup entities within the window.'
+    public_use: []
     monitoring:
       source: https://help.druva.com/en/articles/8513198-configure-rollback-actions-window
-      configuration: Capture configured days for the specific supported workload and administrative scope. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Capture configured days for the specific supported workload and administrative scope. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Use independent capability and entity eligibility evidence; the window does not demonstrate a recoverable
-        copy. Druva documents a seven-day cooling period for the first change; the selected days can differ from the
-        effective window.
+        copy. Druva documents a seven-day cooling period for the first change; the selected days can differ from the effective
+        window.
       trigger: After changes and weekly.
       failure: Configured days differ from the approved supported recovery interval.
-      unknown: Unsupported entity type, edition or unavailable configuration leaves eligibility unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unsupported entity type, edition or unavailable configuration leaves eligibility unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-druva-1-3-rollback-days
 guide_gaps:

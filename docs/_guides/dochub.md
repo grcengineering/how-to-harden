@@ -6,9 +6,9 @@ slug: "dochub"
 tier: "3"
 category: "Productivity"
 description: "Harden DocHub organization administration, document sharing and sign-request workflows."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Use the organization’s supported SAML workflow and confirm domain ownership wi
 
 - Successful public DNS resolution does not establish that DocHub accepted verification or that all users must authenticate through the IdP.
 
+**Attack Prevented:** Password-only sign-in outside the corporate identity provider, MFA bypass on an unverified domain
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://help.dochub.com/knowledge-base/account-settings/sso-single-sign-on).
@@ -94,6 +96,8 @@ Keep organization ownership and privileged roles assigned to accountable users o
 **Why This Matters:**
 
 - Organization role privileges and document-sharing permissions are separate authorization layers.
+
+**Attack Prevented:** Organization takeover through one compromised Owner or Admin, privilege abuse from excess role grants
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Avoid public links for sensitive documents and use direct, least-privilege shari
 
 - A public link can be forwarded outside the intended audience; choosing recipient-specific access for new documents does not revise old ones.
 
+**Attack Prevented:** Anonymous access through forwarded public links, document oversharing beyond named recipients
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://help.dochub.com/knowledge-base/document-permissions-and-sharing/share-or-send-documents-and-pdfs).
@@ -175,6 +181,8 @@ Use appropriate signer access-code and expiration controls where available and p
 
 - A signer access code is not managed-user MFA; sign requests have separate lifecycle and evidence.
 
+**Attack Prevented:** Signing by an unintended link holder, completion of stale sign requests, loss of signing evidence
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://help.dochub.com/knowledge-base/document-signing-and-sign-requests/sign-requests-getting-started).
@@ -208,6 +216,8 @@ These mappings support control design; they are not evidence of certification or
 | 2.2 | Constrain sign requests and retain evidence | IA-5, AU-12 |
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 1.2, 2.1, 2.2.
 

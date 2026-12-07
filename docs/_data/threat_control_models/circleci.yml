@@ -1,152 +1,210 @@
+ai_components: false
+sources:
+  circleci-2023:
+    title: CircleCI Jan 4, 2023 security incident report
+    date: Jan 2023
+    by: CircleCI
+    url: https://circleci.com/blog/jan-4-2023-incident-report
 scope: CircleCI Cloud organizations, VCS integrations, contexts, jobs and self-hosted resource classes.
 caveats:
-- The numbered post-breach checklist has no profile level and is excluded from the control inventory. All observations
-  use existing records. Backend acquisition and scanner execution are outside the checks. Published test reports can
-  corroborate that results were retained. The scanner, coverage and decision require independent evidence. https://circleci.com/docs/guides/test/collect-test-data/
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against CircleCI, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. The model treats the MCP integrations in 1.4 as API clients and draws no AI
+  part, so both show as not applicable.
+- The numbered post-breach checklist has no profile level and is excluded from the control inventory. All observations use
+  existing records. Backend acquisition and scanner execution are outside the checks. Published test reports can corroborate
+  that results were retained. The scanner, coverage and decision require independent evidence. https://circleci.com/docs/guides/test/collect-test-data/
 - The evidence owner minimizes an existing authorized record and retains its original and capture time under a case reference.
   Compare with an independent approval for the same tenant, parent and subject. Missing provenance, incomplete acquisition
   or stale evidence is UNKNOWN. A matching fixture covers only the selected field and observation time.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or job outside its approved CircleCI scope
+    label: Out-of-scope principal
+    sub: Member, token, fork PR
     kind: actor
     zone: Caller
   boundary-1:
-    label: Identity provider, roles and token scope
+    label: Roles and tokens
+    sub: SSO, org/project roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Project administration
+    sub: Settings, env vars, keys
     kind: asset
     zone: Product
   boundary-2:
-    label: Context restrictions and workload trust
+    label: Context restrictions
+    sub: Project limits, OIDC
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Protected build resources
+    label: Secrets and cloud
+    sub: Contexts, cloud roles
     kind: asset
     zone: Product
   boundary-3:
-    label: Workflow, executor and resource-class policy
+    label: Workflow and runners
+    sub: Fork rules, policies
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Build workload
+    sub: Jobs, images, artifacts
     kind: asset
     zone: Product
   boundary-4:
-    label: Audit export and downstream review
+    label: Audit log export
+    sub: Org events to SIEM
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Investigation record
+    sub: Who changed what, when
     kind: asset
     zone: Product
   entry-1:
     label: Member or API client
+    sub: UI login or API token
     kind: entry
     zone: Control boundary
   entry-2:
     label: Workflow job
+    sub: Requests a context
     kind: entry
     zone: Control boundary
   entry-3:
     label: Revision or trigger
+    sub: Push, fork PR, schedule
     kind: entry
     zone: Control boundary
   entry-4:
     label: Organization change
+    sub: Context or role edits
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in or calls]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, runs a job]
+  reach-2: [boundary-2, asset-2, gets secrets]
+  cross-3: [actor, entry-3, triggers a build]
+  reach-3: [boundary-3, asset-3, runs]
+  cross-4: [actor, entry-4, makes a change]
+  reach-4: [boundary-4, asset-4, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, restricted by]
+  apply-3: [entry-3, boundary-3, gated by]
+  apply-4: [entry-4, boundary-4, logged by]
 threats:
   t1:
     title: A cloud account receives authority outside its project
     impact: An unintended principal could access project settings or build information.
+    description: A leaver, an over-privileged member or a leaked personal API token reaches project settings, environment
+      variables and SSH keys. A personal token acts with the user's access and skips interactive SSO and MFA.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: CircleCI holds OAuth tokens, SSH keys and secrets for the systems it deploys to.
+      weakness: Broad default roles, long-lived personal tokens and logins outside SSO.
+      attack_path: Sign in with a leftover account or call the API with a leaked token, then read or change project settings.
+      impact: Pipeline configuration and stored secrets in the hands of someone unauthorized.
+    incidents: []
   t2:
     title: A job receives secrets or cloud authority beyond its intended scope
     impact: Credentials or protected operations could become available to the wrong project.
+    description: A job in a low-trust project or branch can use a context or read project environment variables, and gets
+      production secrets or cloud roles. Static keys stored in CircleCI stay usable if they leak.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1552
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: CircleCI's January 2023 breach exfiltrated customers' environment variables, tokens and keys.
+      weakness: Unrestricted contexts, project-level secrets and long-lived static cloud keys.
+      attack_path: Run a job that can read a context or variable, or steal stored secrets, then reuse them elsewhere.
+      impact: Production and cloud access from leaked build secrets.
+    incidents:
+    - source: circleci-2023
+      summary: Malware on an engineer's laptop stole a 2FA-backed SSO session, and the attacker exfiltrated customer environment
+        variables, tokens and keys along with the means to decrypt them.
   t3:
     title: An unintended revision or executor enters a trusted workflow
     impact: An unapproved artifact or job could be treated as release evidence.
+    description: A forked pull request, unprotected branch or retagged image puts untrusted code into a trusted workflow,
+      or a low-trust project schedules work on a self-hosted runner inside the network. Its output can then pass as release
+      evidence.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    - id: T1059
+      tactic: Execution
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: CI jobs run code next to deploy credentials, so a poisoned pipeline is a short path to production.
+      weakness: Fork builds with secrets, unpinned images, unscanned workflows and runner classes open to every project.
+      attack_path: Open a fork PR or swap an image tag so attacker code runs in a trusted job or on an internal runner.
+      impact: Tampered artifacts and a foothold on internal infrastructure.
+    incidents: []
   t4:
     title: A relevant CircleCI change is missed
     impact: Reviewers may lack evidence of an access or workflow change.
+    description: A context edit, role grant or settings change happens but audit events aren't exported or reviewed, so nobody
+      can say who made it or when.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: An attacker who reaches CI can change contexts and roles quietly to keep access.
+      weakness: Audit logs not exported to a SIEM and not reviewed on a schedule.
+      attack_path: Change a context, role or setting and rely on nobody reviewing the event.
+      impact: Late detection and an incomplete record for investigators.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Organization logins go through the IdP, so its MFA and deprovisioning apply.
     basis: SAML can route supported organization logins through an enterprise IdP.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://circleci.com/docs//guides/permissions-authentication/set-up-sso/
       configuration: Organization identity owner reviews SSO requirement, VCS integration type and IdP MFA policy.
@@ -156,13 +214,15 @@ controls:
       unknown: An SSO connection alone does not establish every VCS or API access route.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Fewer admins and scoped project roles shrink what any one account can change.
     basis: Organization and project roles apply at different scopes.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://circleci.com/docs/guides/permissions-authentication/roles-and-permissions-overview/
       configuration: Organization identity owner reviews CircleCI roles and any VCS-derived project permissions.
@@ -172,45 +232,55 @@ controls:
       unknown: CircleCI assignments alone omit permissions inherited from the VCS.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Revoking and rotating personal tokens ends access a leaked or forgotten token would keep.
     basis: Personal API tokens are associated with a user and can be revoked.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://circleci.com/docs/guides/server/toolkit/managing-api-tokens/
-      configuration: Organization identity owner reviews token inventory, owner status and rotation dates without token
-        material.
+      configuration: Organization identity owner reviews token inventory, owner status and rotation dates without token material.
       functional: Correlate a recorded retirement with disappearance of the selected token and updated consumer ownership.
       trigger: On identity or client changes and monthly.
       failure: An offboarded user's token remained authorized.
       unknown: Metadata cannot establish which client used a shared token.
       status: gap
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Retiring the deprecated server and choosing an MCP path on purpose limits what a connected agent can do with a member's
+        identity.
     basis: The vendor distinguishes hosted and CLI MCP integrations from the deprecated local server.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it removes an obsolete integration and narrows the supported one''s configuration.'
+    public_use: []
     monitoring:
       source: https://circleci.com/docs/guides/toolkit/using-the-circleci-mcp-server/
-      configuration: Organization identity owner reviews approved MCP client definitions, authorization boundaries and
-        inventory of retired configurations.
+      configuration: Organization identity owner reviews approved MCP client definitions, authorization boundaries and inventory
+        of retired configurations.
       functional: Reconcile a previous client authorization with its chosen server and intended capabilities.
       trigger: On identity or client changes and monthly.
       failure: A deprecated server remains enabled or an approved client has broader authority than granted.
       unknown: A client entry alone cannot attest to downstream actions.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Restricted contexts release secrets only to approved projects and groups.
     basis: Project restrictions associate a named context with eligible project identities.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://circleci.com/docs/api/v2/
       configuration: 'Secrets owner reviews restriction_value for the selected project-type restriction from an authorized
@@ -218,17 +288,21 @@ controls:
       functional: Match a previous context use to the authorized project, user and workflow.
       trigger: After context or federation changes and weekly.
       failure: The project restriction differs or a confirmed unapproved workflow used the context.
-      unknown: A single restriction omits group, expression and administrative overrides. The reviewer needs a complete,
-        successful capture with matching case and scope inside the approved freshness window.
+      unknown: A single restriction omits group, expression and administrative overrides. The reviewer needs a complete, successful
+        capture with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-circleci-2-1-context-project
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Keeping secrets out of project variables and build output narrows where they can be read.
     basis: Environment variable masking covers only documented display paths and values.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+      fit: 'Closest fit: it removes credentials from places they would be read, here project variables and logs.'
+    public_use: []
     monitoring:
       source: https://circleci.com/docs/guides/security/env-vars/
       configuration: Secrets owner reviews variable scope and project/context assignments, omitting all values.
@@ -238,12 +312,15 @@ controls:
       unknown: An obscured log line does not prove all outputs were protected.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Short-lived OIDC tokens replace stored cloud keys, so a stolen token expires quickly.
     basis: CircleCI OIDC tokens allow a cloud provider to evaluate workload claims.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://circleci.com/docs/guides/server/permissions-authentication/openid-connect-tokens/
       configuration: Secrets owner reviews provider issuer, audience, project identifier and VCS conditions.
@@ -253,12 +330,16 @@ controls:
       unknown: JWT availability in a job does not establish cloud-side restrictions.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Fork PRs run without secrets and only approved triggers start trusted builds.
     basis: Fork build and secret sharing behavior depends on the VCS integration and project settings.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets who and what may start a trusted pipeline.'
+    public_use: []
     monitoring:
       source: https://circleci.com/docs//guides/integration/pull-request-build-settings/
       configuration: Pipeline owner reviews project's fork build policy and separate fork secret-sharing setting.
@@ -268,12 +349,16 @@ controls:
       unknown: Behavior from a GitHub OAuth project cannot be assumed for another integration.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: A required scan job flags vulnerable dependencies and leaked secrets before release.
     basis: Scan coverage depends on a security job being included in the effective workflow.
-    d3fend: []
+    d3fend:
+    - id: D3-AVE
+      fit: 'Closest fit: it enumerates known vulnerabilities in what the build ships.'
+    public_use: []
     monitoring:
       source: https://circleci.com/docs/reference/concepts/
       configuration: Pipeline owner reviews required scan job, scanner coverage and downstream dependency on its result.
@@ -283,12 +368,16 @@ controls:
       unknown: A green workflow alone does not establish scan scope or finding disposition.
       status: gap
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Pinning images by digest stops a retagged image from entering the build.
     basis: A Docker executor may reference an exact image digest.
-    d3fend: []
+    d3fend:
+    - id: D3-TL
+      fit: 'Closest fit: builds use only a fixed, reviewed image. D3FEND has no image-pinning technique.'
+    public_use: []
     monitoring:
       source: https://circleci.com/docs/guides/execute/using-docker/
       configuration: 'Pipeline owner reviews image reference in the selected resolved executor against the approved digest
@@ -296,17 +385,21 @@ controls:
       functional: Compare a previous executor image identity with the reviewed release digest.
       trigger: After definition, trigger or runner changes and weekly.
       failure: The reference differs or the resolved digest was unapproved.
-      unknown: A mutable tag alone cannot identify executed content. The reviewer needs a complete, successful capture
-        with matching case and scope inside the approved freshness window.
+      unknown: A mutable tag alone cannot identify executed content. The reviewer needs a complete, successful capture with
+        matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-circleci-3-3-executor-image
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Ephemeral, least-privilege runners keep one job from poisoning the next or reaching internal systems.
     basis: Self-hosted resource classes route jobs to operator-managed runners.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://circleci.com/docs/guides/execute/run-jobs-on-self-hosted-runners/
       configuration: Pipeline owner reviews runner inventory, host isolation and project routing for the selected resource
@@ -317,13 +410,15 @@ controls:
       unknown: A registered runner does not establish isolation or cleanup.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A config policy stops unapproved projects from scheduling work on privileged runners.
     basis: Config policies can restrict the projects permitted to select a self-hosted runner class.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://circleci.com/docs/guides/config-policies/config-policies-for-self-hosted-runner/
       configuration: Pipeline owner reviews applicable enforcement level, project selectors and exceptions for the resource
@@ -334,22 +429,26 @@ controls:
       unknown: Policy text alone cannot establish evaluation or blocking.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Exported audit events show who changed contexts, roles and settings, and when.
     basis: Audit records identify the operation, time and success flag for supported events.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: it watches account and permission changes. D3FEND has no SaaS audit-log technique.'
+    public_use: []
     monitoring:
       source: https://circleci.com/docs/guides/security/audit-logs/
-      configuration: 'Audit owner reviews organization, export window and event selection available on the plan. Offline
-        input: Organization audit export / selected event.'
-      functional: Compare the success flag and original UTC instant for an independently identified audit event with
-        downstream receipt.
+      configuration: 'Audit owner reviews organization, export window and event selection available on the plan. Offline input:
+        Organization audit export / selected event.'
+      functional: Compare the success flag and original UTC instant for an independently identified audit event with downstream
+        receipt.
       trigger: On export changes and daily.
       failure: The captured disposition differs or a known event missed the delivery window.
-      unknown: One event cannot establish export completeness or response. The reviewer needs a complete, successful
-        capture with matching case and scope inside the approved freshness window.
+      unknown: One event cannot establish export completeness or response. The reviewer needs a complete, successful capture
+        with matching case and scope inside the approved freshness window.
       status: pack
       technique: monitor-circleci-5-1-audit-result
 guide_gaps:

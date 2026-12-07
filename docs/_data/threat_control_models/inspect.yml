@@ -1,177 +1,273 @@
+ai_components: true
+sources: {}
 scope: Inspect organization, GitHub installation, agent, repository build and session, connector, and automation boundaries.
 caveats:
 - An Inspect connector identity, direct sandbox workload identity and GitHub app have different audiences. Saved preferences
   do not attest running sessions, independent human review or downstream provider enforcement.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Inspect, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Inspect, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Organization member, integration identity or authorized automation
+    label: Member or integration
+    sub: Or automation trigger
     kind: actor
     zone: Caller
   boundary-1:
-    label: Membership and entry policy
+    label: Entry policy
+    sub: Sign-in, keys, email
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Inspect sessions
+    sub: Agent coding sessions
     kind: asset
     zone: Product
   boundary-2:
-    label: Repository and provider authorization
+    label: Repo, connector grants
+    sub: GitHub app, OIDC, MCP
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Connected resources
+    sub: Repos, connector data
     kind: asset
     zone: Product
   boundary-3:
-    label: Build and runtime authority
+    label: Build and runtime
+    sub: Secrets, OIDC, network
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Sandbox resources
+    sub: Env vars, cloud access
     kind: asset
     zone: Product
   boundary-4:
-    label: Review and automation policy
+    label: Review and automation
+    sub: Approval, triggers, caps
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Repository decisions and spend
+    label: Merges and spend
+    sub: PR approvals, cost
     kind: asset
     zone: Product
   entry-1:
-    label: Organization entry point
+    label: Org entry point
+    sub: SSO, API key, email
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Agent or connector identity
+    label: Agent or connector
+    sub: Custom agent, MCP
     kind: entry
     zone: Control boundary
   entry-3:
     label: Repository settings
+    sub: Env, build scripts
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Repository or event workflow
+    label: Event workflow
+    sub: PRs, schedules, events
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in or emails]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, configures]
+  reach-2: [boundary-2, asset-2, 'reads, calls tools']
+  cross-3: [actor, entry-3, edits settings]
+  reach-3: [boundary-3, asset-3, provisions]
+  cross-4: [actor, entry-4, triggers]
+  reach-4: [boundary-4, asset-4, 'approves, spends']
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, granted by]
+  apply-3: [entry-3, boundary-3, scoped by]
+  apply-4: [entry-4, boundary-4, gated by]
 threats:
   t1:
     title: An unexpected identity or input can reach a session
     impact: Broad sign-in or session initiation settings expand who can reach organization sessions.
+    description: Someone from an unapproved identity provider joins the organization, a shared or leaked API key is reused,
+      or a message from a compromised mailbox starts an agent session. Each puts work into the organization's sessions that
+      nobody approved.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1552
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0012
+      tactic: Initial Access
+    - id: AML.T0051.000
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: An inbound email becomes the prompt that starts a session.
+    - letter: M
+      why: Entry routes are left wider than the approved audience.
+    pasta:
+      threat_analysis: Agent sessions hold repository code and connector access, so starting one is valuable.
+      weakness: Open sign-in, one person's key reused across workloads, and email initiation left on.
+      attack_path: Join through an unintended identity provider, reuse a leaked key, or email the agent from a taken-over
+        mailbox.
+      impact: Agent work and data access under the organization's name.
+    incidents: []
   t2:
     title: An agent reaches resources beyond its assignment
     impact: Unnecessary connector or repository grants expose resources to additional sessions.
+    description: A custom agent with an empty repository list, or a shared connector with broad provider rights, lets a session
+      read or act on resources it was never assigned. Injected content can steer the agent to use whatever tools those grants
+      allow.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1213.003
+      tactic: Collection
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas:
+    - id: AML.T0053
+      tactic: Privilege Escalation
+    - id: AML.T0085.001
+      tactic: Collection
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Content the agent reads can direct it to any tool it holds.
+    - letter: M
+      why: Default grants reach every repository and the connector owner's full rights.
+    - letter: O
+      why: Relying on agent instructions instead of permission limits.
+    pasta:
+      threat_analysis: Connectors and repositories turn one agent session into access across many systems.
+      weakness: Empty selections mean every repository, and shared connectors carry one identity's full rights.
+      attack_path: Steer or reuse an agent to call tools and read repositories beyond its task.
+      impact: Source code and connector data exposed or changed outside the assignment.
+    incidents: []
   t3:
     title: A sandbox inherits unintended secrets or network access
     impact: Inherited configuration can give a build or session access outside the repository owner's intent.
+    description: A session or build inherits organization secrets, a shared setup script, an over-trusted workload identity
+      or private network reach it doesn't need. Code in the repository, or the agent itself, can then use that access.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1552
+      tactic: Credential Access
+    - id: T1195.001
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0055
+      tactic: Credential Access
+    - id: AML.T0083
+      tactic: Credential Access
+    phantom_b:
+    - letter: M
+      why: Every session in scope inherits the same secrets and network reach.
+    - letter: P
+      why: Repository text the agent reads can tell it to use them.
+    pasta:
+      threat_analysis: Sandboxes run untrusted repository code next to real credentials and network paths.
+      weakness: Secrets and scripts scoped to all repositories, loose OIDC trust and private networking left on.
+      attack_path: Read inherited secrets or tokens from the sandbox, or reach internal services through its tunnel.
+      impact: Cloud and internal access beyond what the repository owner intended.
+    incidents: []
   t4:
     title: A change proceeds with insufficient independent review
     impact: A permissive trigger or review exception can admit work outside its authorized scope.
+    description: An approval agent, broad trigger or permissive review exception lets a change merge or an unattended run
+      start without independent human review. Instruction files in the repository can shift what the agent and reviewer do,
+      and runs can spend without a cap.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Tampering, Denial of service]
+    attack:
+    - id: T1195.002
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0081
+      tactic: Persistence
+    - id: AML.T0142
+      tactic: Persistence
+    - id: AML.T0034.002
+      tactic: Impact
+    phantom_b:
+    - letter: O
+      why: An approval agent's pass is treated as independent review.
+    - letter: H
+      why: A verification pass can report claims it skipped as checked.
+    - letter: P
+      why: Repository instruction files steer the agent and reviewer.
+    pasta:
+      threat_analysis: Automated review and triggers are attractive because they act without a person present.
+      weakness: Approval agent enabled before policy review, broad triggers and no hard spend limits.
+      attack_path: Push a change or instruction file that the automated reviewer passes, or fire a broad trigger.
+      impact: Unreviewed code reaches the default branch, and agent spend runs unbounded.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only invited people from the approved identity provider can join the organization.
     basis: Provisioning policy and allowed sign-in methods govern different aspects of admission.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/security/sign-in
-      configuration: From the complete enabled sign-in methods in Security for one organization, represented by distinct
-        method aliases, retain only sign_in_methods. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the complete enabled sign-in methods in Security for one organization, represented by distinct method
+        aliases, retain only sign_in_methods. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile invited/domain membership and observed sign-in decisions separately.
       trigger: Review monthly and after identity or integration changes.
       failure: The complete observation differs from the approved sign_in_methods for this subject.
-      unknown: Unknown provisioning policy or unsupported method identifiers prevent an effective admission conclusion.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Unknown provisioning policy or unsupported method identifiers prevent an effective admission conclusion. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-inspect-1-1-sign-in-methods
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: One revocable key per integration, kept in a secret manager, limits a leak to one workload.
     basis: Keys are created for applications and can be revoked individually.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/settings/developer/api-keys
-      configuration: From the active named key inventory visible in Settings for the selected key owner, retaining
-        only distinct case aliases, retain only application_keys. Replace identities and resource identifiers with
-        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: From the active named key inventory visible in Settings for the selected key owner, retaining only distinct
+        case aliases, retain only application_keys. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review application use and evidence that retired keys ceased activity, without touching key values.
       trigger: Review monthly and after identity or integration changes.
       failure: The complete observation differs from the approved application_keys for this subject.
@@ -180,96 +276,110 @@ controls:
       status: pack
       technique: monitor-inspect-1-2-application-keys
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: With email initiation off, a message from a compromised mailbox cannot start a session.
     basis: The email integration allows new messages to initiate work when enabled.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it switches off an unused input channel in the application''s settings.'
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/settings/email
-      configuration: From the saved Email integration enabled state for one organization, retain only email_enabled.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the saved Email integration enabled state for one organization, retain only email_enabled. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing session-initiation metadata and verified sender policy separately.
       trigger: Review monthly and after identity or integration changes.
       failure: The complete observation differs from the approved email_enabled for this subject.
-      unknown: A saved disabled state does not delete historical sessions or establish prior sender authorization.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A saved disabled state does not delete historical sessions or establish prior sender authorization. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-inspect-1-3-email-enabled
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only approved repositories are connected, so sessions cannot read or run code elsewhere.
     basis: Repository availability depends on installation grants and organization setup.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/settings/repositories
-      configuration: From the complete selected repositories list of the linked Inspect GitHub App installation for
-        the organization, retain only installed_repositories. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the complete selected repositories list of the linked Inspect GitHub App installation for the organization,
+        retain only installed_repositories. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review Inspect team and project assignment and past sessions independently.
       trigger: Review monthly and after an agent, installation or connector change.
       failure: The complete observation differs from the approved installed_repositories for this subject.
-      unknown: Unresolved installation, all-repositories mode or an incomplete list makes this selection unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Unresolved installation, all-repositories mode or an incomplete list makes this selection unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-inspect-2-1-installed-repositories
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Reviewing each agent's full configuration finds repositories, skills and owners it should not have.
     basis: Get agent returns selected skills and capabilities for one agent.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+      fit: 'Closest fit: the review maps what each agent can reach from its full configuration.'
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/api/agents/getAgent
-      configuration: From the skills array in a successful Get agent response for the exact reviewed custom agent
-        with skill identifiers aliased, retain only agent_skills. Replace identities and resource identifiers with
-        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
+      configuration: From the skills array in a successful Get agent response for the exact reviewed custom agent with skill
+        identifiers aliased, retain only agent_skills. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile tool capabilities, Slack access, instructions and actual session behavior separately.
       trigger: Review monthly and after an agent, installation or connector change.
       failure: The complete observation differs from the approved agent_skills for this subject.
-      unknown: A list response or unresolved agent cannot establish its configured skills. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A list response or unresolved agent cannot establish its configured skills. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-inspect-2-2-agent-skills
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Private connectors keep restricted results out of workspace-visible sessions.
     basis: Private connector data requires an appropriately private session.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets who may see a connector''s results.'
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/customize/connectors
       configuration: From the selected connector's Any tool or Selected tools privacy mode for its credential configuration,
-        retain only privacy_rule. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only privacy_rule. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review historical recipient and session-sharing metadata separately.
       trigger: Review monthly and after an agent, installation or connector change.
       failure: The complete observation differs from the approved privacy_rule for this subject.
-      unknown: Per-user credential scope alone cannot establish session visibility. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Per-user credential scope alone cannot establish session visibility. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-inspect-2-3-privacy-rule
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Dedicated least-privilege provider identities cap what a misused shared connector can do.
     basis: Disconnecting blocks new credential lookups while an active prompt may retain an authenticated connection.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/security/connectors
-      configuration: The owner reviews the connector owner's provider-side scopes, account ownership and completed
-        revocation records against the signed-off case scope.
+      configuration: The owner reviews the connector owner's provider-side scopes, account ownership and completed revocation
+        records against the signed-off case scope.
       functional: Compare existing session end and provider-side revocation records independently.
       trigger: Review monthly and after an agent, installation or connector change.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the connector owner's provider-side
@@ -277,254 +387,287 @@ controls:
       unknown: Connector status alone cannot establish a running connection was cut off.
       status: gap
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Verified short-lived JWTs and subject checks at the MCP server reject tokens meant for another organization.
     basis: A connector's issuer, organization-bound audience and subject identify the relying-party trust boundary.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/customize/inspect-oidc-connectors
-      configuration: The owner reviews the server owner's approved OIDC verifier configuration matched to the displayed
-        connector verification details, without tokens against the signed-off case scope.
+      configuration: The owner reviews the server owner's approved OIDC verifier configuration matched to the displayed connector
+        verification details, without tokens against the signed-off case scope.
       functional: Independent verifier decision records are needed for expiry, signature validation and authorization.
       trigger: Review monthly and after an agent, installation or connector change.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the server owner's approved
-        OIDC verifier configuration matched to the displayed connector verification details, without tokens.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the server owner's approved OIDC verifier
+        configuration matched to the displayed connector verification details, without tokens.
       unknown: A configured audience or public-key URL alone cannot attest validation behavior.
       status: gap
   '2.6':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: An explicit repository list replaces the empty selection that allows every repository.
     basis: An empty selection allows every organization repository. A nonempty list restricts this agent.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/api/agents/getAgent
-      configuration: From the exact repositories array of one custom agent from Get agent with each name bound to
-        its repository alias, retain only agent_repositories. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the exact repositories array of one custom agent from Get agent with each name bound to its repository
+        alias, retain only agent_repositories. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review an existing session's repository assignment and GitHub installation grants separately.
       trigger: Review monthly and after an agent, installation or connector change.
       failure: The complete observation differs from the approved agent_repositories for this subject.
-      unknown: Unresolved repository names or a baseline authorizing an empty restricted set are unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unresolved repository names or a baseline authorizing an empty restricted set are unknown. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-inspect-2-6-agent-repositories
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Secret-typed values scoped to the build or runtime that needs them stay out of visible settings and other phases.
     basis: A repository override replaces the organization variable and its scopes.
-    d3fend: []
+    d3fend:
+    - id: D3-CTS
+      fit: 'Closest fit: each secret is exposed only to the scope that needs it.'
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/settings/repositories/environment-variables
-      configuration: From the saved type and Build and Runtime scope of a single repository-resolved variable, omitting
-        name and value, retain only variable_type, build_scope, runtime_scope. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the saved type and Build and Runtime scope of a single repository-resolved variable, omitting name
+        and value, retain only variable_type, build_scope, runtime_scope. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Review actual build revision and session configuration history separately.
       trigger: Review at each repository build-policy change and monthly.
-      failure: The complete observation differs from the approved variable_type, build_scope, runtime_scope for this
-        subject.
-      unknown: Unsaved drafts, unresolved overrides or an unidentified lifecycle yield unknown. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The complete observation differs from the approved variable_type, build_scope, runtime_scope for this subject.
+      unknown: Unsaved drafts, unresolved overrides or an unidentified lifecycle yield unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-inspect-3-1-variable-type-build-scope-runtime-scope
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Shared setup scripts reach only the repositories that need them, and images carry no credentials.
     basis: A shared build script applies to all or selected repositories.
-    d3fend: []
+    d3fend:
+    - id: D3-CS
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/settings/repositories/build
       configuration: From the selected repositories for one saved shared build script, with all script contents discarded,
-        retain only script_repositories. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only script_repositories. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review image build provenance, ordering and the setup revision of active sessions separately.
       trigger: Review at each repository build-policy change and monthly.
       failure: The complete observation differs from the approved script_repositories for this subject.
-      unknown: Selected assignments do not demonstrate that an existing image was rebuilt. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Selected assignments do not demonstrate that an existing image was rebuilt. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-inspect-3-2-script-repositories
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Exact audience and repository trust conditions stop another repository or organization assuming the cloud role.
     basis: Direct workload identity grants authority to a build or runtime through external trust.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/settings/sandbox-workload-identity
       configuration: The owner reviews the relying party's actual workload identity trust policy, restricted to audience,
         issuer and repository or lifecycle subject comparison against the signed-off case scope.
       functional: The relying-party owner separately reconciles existing decisions against the narrow trust policy.
       trigger: Review at each repository build-policy change and monthly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the relying party's actual
-        workload identity trust policy, restricted to audience, issuer and repository or lifecycle subject comparison.
-      unknown: Connector OIDC evidence or a workload identity name cannot establish the relying party's effective
-        rules.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the relying party's actual workload
+        identity trust policy, restricted to audience, issuer and repository or lifecycle subject comparison.
+      unknown: Connector OIDC evidence or a workload identity name cannot establish the relying party's effective rules.
       status: gap
   '3.4':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: With private networking off, a session has no path to internal services.
     basis: Private networking is applied at sandbox startup.
-    d3fend: []
+    d3fend:
+    - id: D3-NAM
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/settings/private-networking
       configuration: From the organization setting for private networking under Security, retain only private_network_enabled.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review startup times, route scope and network-side decisions from existing records separately.
       trigger: Review at each repository build-policy change and monthly.
       failure: The complete observation differs from the approved private_network_enabled for this subject.
-      unknown: A current setting does not establish the network state of already running sandboxes. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A current setting does not establish the network state of already running sandboxes. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-inspect-3-4-private-network-enabled
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: A deny-by-default approval policy with required human reviews stops automated approval of uncovered changes.
     basis: Approval eligibility depends on layered policy and independent human review requirements.
     d3fend: []
+    d3fend_note: D3FEND has no technique for code review or change approval policy.
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/pull-requests/approval-agent
       configuration: The owner reviews the repository's effective approval rules on its default-branch revision including
         applicable organization policies and repository eligibility against the signed-off case scope.
       functional: Compare actual past approval decisions with the applicable revision and required human reviewers.
       trigger: Review weekly and after a policy, trigger or repository change.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the repository's effective
-        approval rules on its default-branch revision including applicable organization policies and repository eligibility.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the repository's effective approval
+        rules on its default-branch revision including applicable organization policies and repository eligibility.
       unknown: An enabled Approval agent cannot prove a human reviewed a change.
       status: gap
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Requiring evidence for the exact pushed commit stops stale or skipped verification passing as review.
     basis: The Verification agent assesses claims separately from code review.
     d3fend: []
+    d3fend_note: D3FEND has no technique for verifying review evidence against a commit.
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/pull-requests/verification-agent
       configuration: The owner reviews the verification result for a single reviewed revision with skipped and not-verified
         claims reconciled by the repository owner against the signed-off case scope.
       functional: The reviewer reconciles the exact head and each outstanding claim against independent review evidence.
       trigger: Review weekly and after a policy, trigger or repository change.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the verification result for
-        a single reviewed revision with skipped and not-verified claims reconciled by the repository owner.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the verification result for a single
+        reviewed revision with skipped and not-verified claims reconciled by the repository owner.
       unknown: A passing label at another revision or missing claim disposition is insufficient.
       status: gap
   '4.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Explicit repositories, event conditions and recipients keep unattended runs and results in scope.
     basis: GitHub trigger filters determine which events may start work.
     d3fend: []
+    d3fend_note: D3FEND has no technique for scoping event-triggered automation.
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/automations/github
-      configuration: From the explicit repository selection of one enabled GitHub trigger in the selected automation,
-        retain only trigger_repositories. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the explicit repository selection of one enabled GitHub trigger in the selected automation, retain
+        only trigger_repositories. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review branch and author filters, other triggers and result destinations separately.
       trigger: Review weekly and after a policy, trigger or repository change.
       failure: The complete observation differs from the approved trigger_repositories for this subject.
-      unknown: A GitHub selection cannot establish Slack channel or result delivery scope. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A GitHub selection cannot establish Slack channel or result delivery scope. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-inspect-4-3-trigger-repositories
   '4.4':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Hard session and review cost limits cap what a run can spend.
     basis: The soft limit can be continued. Session hard limits and review cost limits govern different operations.
     d3fend: []
+    d3fend_note: D3FEND has no resource quota or spend limit technique.
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/security/spend-limits
-      configuration: From the saved session soft and hard limit amounts converted exactly from USD to integer cents,
-        with zero reserved for an explicitly disabled limit, retain only soft_usd_cents, hard_usd_cents. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the saved session soft and hard limit amounts converted exactly from USD to integer cents, with
+        zero reserved for an explicitly disabled limit, retain only soft_usd_cents, hard_usd_cents. Replace identities and
+        resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
+        the same case, owner, tenant, parent and subject.
       functional: The owner reconciles existing stop and continuation decisions against the approved budgets.
       trigger: Review weekly and after a policy, trigger or repository change.
       failure: The complete observation differs from the approved soft_usd_cents, hard_usd_cents for this subject.
-      unknown: Unresolved currency, sub-cent precision or exempt coordinator and Operate home sessions are outside
-        this check. Separate per-PR review limits and runtime stops still require evidence. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Unresolved currency, sub-cent precision or exempt coordinator and Operate home sessions are outside this check.
+        Separate per-PR review limits and runtime stops still require evidence. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-inspect-4-4-soft-usd-cents-hard-usd-cents
   '4.5':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Disabling stale schedules and event triggers removes unattended runs nobody owns.
     basis: A saved automation has its own enabled state.
     d3fend: []
+    d3fend_note: D3FEND has no technique for retiring scheduled automation.
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/api/automations/getAutomation
-      configuration: From the enabled boolean from a successful Get automation response for one retired automation,
-        retain only automation_enabled. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the enabled boolean from a successful Get automation response for one retired automation, retain
+        only automation_enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing sessions and any other active automation with overlapping triggers.
       trigger: Review weekly and after a policy, trigger or repository change.
       failure: The complete observation differs from the approved automation_enabled for this subject.
-      unknown: An inactive definition alone cannot establish that already started sessions ended. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: An inactive definition alone cannot establish that already started sessions ended. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-inspect-4-5-automation-enabled
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Exported admin audit events show approval, trigger and access changes for review.
     basis: Audit export provides evidence of administrative changes within its filters.
-    d3fend: []
+    d3fend:
+    - id: D3-UBA
+      fit: 'Closest fit: reviewing who changed admin settings is analysis of user activity.'
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/security/audit-logs
-      configuration: From a complete filtered audit export for one organization and event class in a closed interval,
-        retaining a deduplicated count only, retain only count. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From a complete filtered audit export for one organization and event class in a closed interval, retaining
+        a deduplicated count only, retain only count. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the approved change ledger to this interval and check archive access separately.
       trigger: Review weekly and after a policy, trigger or repository change.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Unknown filters, permissions, retention or partial export prevent a completeness claim. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unknown filters, permissions, retention or partial export prevent a completeness claim. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-inspect-5-1-audit-window-count
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Code review on instruction files stops unreviewed changes to what the agent and reviewer are told.
     basis: Repository and directory instruction files can affect agent decisions.
     d3fend: []
+    d3fend_note: D3FEND has no technique for protecting agent instruction files through code review.
+    public_use: []
     monitoring:
       source: https://docs.inspect.com/settings/repositories
-      configuration: The owner reviews the base revision and review ownership of applicable repository instructions
-        and overrides, excluding their text against the signed-off case scope.
+      configuration: The owner reviews the base revision and review ownership of applicable repository instructions and overrides,
+        excluding their text against the signed-off case scope.
       functional: Review approval history for the exact instruction revision used by a past session.
       trigger: Review weekly and after a policy, trigger or repository change.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the base revision and review
-        ownership of applicable repository instructions and overrides, excluding their text.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the base revision and review ownership
+        of applicable repository instructions and overrides, excluding their text.
       unknown: A current filename inventory cannot establish effective precedence or historical content.
       status: gap
 guide_gaps:
-- Current documentation describes organization approval policies with repository scopes and dedicated permissions.
-  Availability and enforcement in a particular deployment remain unverified. The published guide describes them as
-  forthcoming. https://docs.inspect.com/pull-requests/approval-agent
-- Current audit documentation identifies automatic revocation of personal keys unused for 21 days and an audit reason
-  for that action. The published key-ownership control does not cover reconciliation of this automatic revocation.
-  https://docs.inspect.com/security/audit-logs
+- Current documentation describes organization approval policies with repository scopes and dedicated permissions. Availability
+  and enforcement in a particular deployment remain unverified. The published guide describes them as forthcoming. https://docs.inspect.com/pull-requests/approval-agent
+- Current audit documentation identifies automatic revocation of personal keys unused for 21 days and an audit reason for
+  that action. The published key-ownership control does not cover reconciliation of this automatic revocation. https://docs.inspect.com/security/audit-logs

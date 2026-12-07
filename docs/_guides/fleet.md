@@ -6,9 +6,9 @@ slug: "fleet"
 tier: "2"
 category: "IT Operations"
 description: "Harden the Fleet Cloud management plane with SSO, delegated roles, endpoint-restricted API identities and audit evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -55,6 +55,8 @@ Enable organization-managed SAML for human administrators and require MFA at the
 
 - Fleet admins can change enrollment and endpoint management policy. Enabling the organization SAML endpoint alone does not establish that every human administrator uses it.
 
+**Attack Prevented:** Password-only administrator compromise, Unmanaged local administrator logins.
+
 #### ClickOps Implementation
 
 1. Open **Settings → Integrations → Authentication (SSO) → Fleet users**. Configure matching IdP metadata and Fleet entity ID using the [Fleet SSO instructions](https://fleetdm.com/docs/deploy/single-sign-on-sso).
@@ -94,6 +96,8 @@ Reserve global administrator access for approved operators and use fleet-scoped 
 **Why This Matters:**
 
 - The global and fleet-level roles have different reach; a global role can bypass restrictions intended to isolate fleets.
+
+**Attack Prevented:** Global privilege escalation, Cross-fleet endpoint policy changes.
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Give each workload a dedicated API-only identity with the minimum role and acces
 
 - Fleet documents that an API-only identity can be restricted to an endpoint list without expanding its role. Its key does not expire automatically, so ownership and revocation matter.
 
+**Attack Prevented:** Abuse of over-privileged API keys, Persistence through orphaned API-only users.
+
 #### ClickOps Implementation
 
 1. Open **Settings → Users → Create user** and enable the API-only option. Assign the minimum role and restrict the endpoint list as documented in [Fleetctl’s API-only user guidance](https://fleetdm.com/guides/fleetctl#using-fleetctl-with-an-api-only-user).
@@ -175,6 +181,8 @@ Review authentication and global management events and forward the required even
 
 - Global and per-host streams are not equivalent. An authenticated query that returns no events is not proof that evidence is being captured.
 
+**Attack Prevented:** Unnoticed administrative changes, Silent loss of activity evidence.
+
 #### ClickOps Implementation
 
 1. In Fleet, open its **Activity** feed and review the authentication, user and configuration event classes in the [global audit log schema](https://fleetdm.com/docs/api/global-audit-logs).
@@ -210,5 +218,6 @@ These are implementation mappings, not a certification claim.
 
 | Date | Version | Maturity | Change |
 |------|---------|----------|--------|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. |
 | 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring checks for 2.1. |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial cloud management-plane controls and verification packs |

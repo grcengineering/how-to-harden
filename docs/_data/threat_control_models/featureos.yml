@@ -1,145 +1,174 @@
+ai_components: false
+sources: {}
 scope: FeatureOS organization and board access, portal authentication and OAuth session binding.
 caveats:
-- Private organization admission, private board membership and app authorization are independent boundaries. Portal
-  privacy does not establish the exposure of every published surface.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against FeatureOS, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Private organization admission, private board membership and app authorization are independent boundaries. Portal privacy
+  does not establish the exposure of every published surface.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved customer or delegated app identity
+    label: Unapproved identity
+    sub: Customer or app token
     kind: actor
     zone: Caller
   boundary-1:
-    label: Portal privacy and authentication
+    label: Portal access
+    sub: Privacy, auth methods
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Customer feedback
+    sub: Posts, boards, comments
     kind: asset
     zone: Product
   boundary-2:
-    label: Organization and actor binding
+    label: Org and actor binding
+    sub: Bot or member, org ID
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Feedback organization data
+    label: Organization data
+    sub: Feedback via the API
     kind: asset
     zone: Product
   entry-1:
     label: Customer sign-in
+    sub: Portal login methods
     kind: entry
     zone: Control boundary
   entry-2:
     label: Delegated API session
+    sub: OAuth app token
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, shows feedback]
+  cross-2: [actor, entry-2, presents token]
+  reach-2: [boundary-2, asset-2, acts on]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, bound by]
 threats:
   t1:
     title: An unapproved audience gains access to restricted feedback
     impact: Portal admission and enabled identity methods influence who can reach customer feedback.
+    description: A public portal, or a sign-in method the organization doesn't need, lets people outside the approved customer
+      list read and post on restricted feedback.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Feedback boards can reveal roadmap plans and customer names.
+      weakness: A public organization, or more portal sign-in methods than needed.
+      attack_path: Sign in through an open method and browse restricted boards.
+      impact: Roadmap and customer feedback read by outsiders.
+    incidents: []
   t2:
     title: A token acts under an unintended identity or organization
     impact: Misbound credentials associate integration activity with the wrong security principal.
+    description: An OAuth token acts as the app bot when a member was intended, or against the wrong organization. Its actions
+      then land under the wrong identity and audit trail.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Repudiation]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A misbound token blurs who did what and can reach another organization's data.
+      weakness: Integrations that never check actor mode or the organization ID.
+      attack_path: Use a token issued for one identity or organization to act as another.
+      impact: Changes attributed to the wrong principal, or data read across organizations.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A private portal admits only customers added to the organization.
     basis: A private portal requires a customer added to the organization.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.featureos.app/en/articles/public-vs-private-organizations
-      configuration: From the Organization Privacy toggle for one feedback portal, retain only organization_private.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Organization Privacy toggle for one feedback portal, retain only organization_private. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile customers, private-board memberships and previously issued invitations separately.
       trigger: Review monthly and on portal, board or sign-in changes.
       failure: The complete observation differs from the approved organization_private for this subject.
-      unknown: Portal privacy alone cannot establish individual board or changelog visibility. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Portal privacy alone cannot establish individual board or changelog visibility. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-featureos-1-1-organization-private
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Fewer enabled sign-in methods leave fewer routes into the portal.
     basis: Limiting portal authentication choices narrows the accepted sign-in routes.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.featureos.app/en/articles/configuring-authentication-methods
-      configuration: From all enabled portal authentication methods after SSO and any additional toggles are saved,
-        retain only methods. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From all enabled portal authentication methods after SSO and any additional toggles are saved, retain
+        only methods. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing sign-in decisions for customers and team members separately.
       trigger: Review monthly and on portal, board or sign-in changes.
       failure: The complete observation differs from the approved methods for this subject.
-      unknown: An SSO setup screen omits additional routes that can be manually re-enabled. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: An SSO setup screen omits additional routes that can be manually re-enabled. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-featureos-1-2-methods
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
-    basis: Actor mode and both identifiers distinguish the app bot from a delegated member and bind it to the intended
-      organization.
+    coverage_notes:
+      t2: Checking actor mode and both IDs shows a token bound to the wrong identity or organization.
+    basis: Actor mode and both identifiers distinguish the app bot from a delegated member and bind it to the intended organization.
     d3fend: []
+    d3fend_note: D3FEND has no technique for verifying which principal and organization an OAuth token is bound to.
+    public_use: []
     monitoring:
       source: https://developers.featureos.app/docs/oauth-apps/access-tokens
-      configuration: From an existing successful session_info response obtained with posts:read and independently
-        aliased organization.id and user.id, retain only actor, organization_alias, member_alias. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From an existing successful session_info response obtained with posts:read and independently aliased
+        organization.id and user.id, retain only actor, organization_alias, member_alias. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review granted scopes, membership and revocation evidence independently.
       trigger: Review after app installation, reauthorization or ownership changes and monthly.
-      failure: The complete observation differs from the approved actor, organization_alias, member_alias for this
-        subject.
-      unknown: A token with an unknown organization mapping, a failed request or absent actor cannot provide binding
-        evidence. An incomplete or stale capture is UNKNOWN.
+      failure: The complete observation differs from the approved actor, organization_alias, member_alias for this subject.
+      unknown: A token with an unknown organization mapping, a failed request or absent actor cannot provide binding evidence.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-featureos-2-1-actor-organization-alias-member-alias
 guide_gaps:
-- A public changelog can be allowed for a private organization. Its separate publication decision has no numbered
-  control. https://help.featureos.app/en/articles/public-vs-private-organizations
+- A public changelog can be allowed for a private organization. Its separate publication decision has no numbered control.
+  https://help.featureos.app/en/articles/public-vs-private-organizations

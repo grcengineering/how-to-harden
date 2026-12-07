@@ -1,142 +1,173 @@
+ai_components: false
+sources: {}
 scope: Zoho One group federation, Directory role and account state, and Directory audit review.
 caveats:
-- The Directory and individual Zoho applications maintain distinct access and audit evidence. Identity-provider MFA
-  and native recovery access are independent.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Zoho One, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- The Directory and individual Zoho applications maintain distinct access and audit evidence. Identity-provider MFA and native
+  recovery access are independent.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workforce account or delegated directory administrator
+    label: Workforce account
+    sub: User or delegated admin
     kind: actor
     zone: Caller
   boundary-1:
-    label: Group authentication and directory role
+    label: Group auth and role
+    sub: SAML route, admin role
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Organization administration
+    label: Org administration
+    sub: Users, apps, policies
     kind: asset
     zone: Product
   boundary-2:
-    label: Directory audit classification
+    label: Directory audit
+    sub: Filtered by action, date
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Review evidence
+    sub: Matched change records
     kind: asset
     zone: Product
   entry-1:
     label: Directory identity
+    sub: Zoho One sign-in
     kind: entry
     zone: Control boundary
   entry-2:
     label: Directory change
+    sub: User or role edit
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, changes access]
+  reach-2: [boundary-2, asset-2, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, logged by]
 threats:
   t1:
     title: Directory access exceeds approved assignment
     impact: An incorrect identity route or persistent role can expose administrative functions.
+    description: An admin role stays assigned after duties change, or a group sits outside the SAML route, so a stale or password-only
+      account reaches organization-wide administration.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege, Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One Zoho One directory admin can change users and access across the whole suite.
+      weakness: Unreviewed admin roles and groups left on native Zoho passwords.
+      attack_path: Take over a stale admin or uncovered account and use its directory role.
+      impact: Suite-wide user, app and policy changes.
+    incidents: []
   t2:
     title: A directory change is missed during review
     impact: An incomplete audit window can obscure changes to organization access.
+    description: A role grant or user change in the directory is never matched to approved work, so an unauthorized change
+      goes unnoticed.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Repudiation]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Quiet role changes are an easy way to keep access after a takeover.
+      weakness: Directory audit entries not reviewed against expected changes.
+      attack_path: Grant a role or reactivate a user and rely on nobody checking the audit.
+      impact: Unexplained access that persists.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Assigned groups authenticate at the identity provider with MFA, so a Zoho password alone no longer signs them in.
     basis: Only the assigned population is governed by the selected custom authentication route.
-    d3fend: []
+    d3fend:
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.zoho.com/portal/en/kb/one/admin-guide/security/custom-authentication/articles/zohoone-customauthentication-azure
-      configuration: From the administrator's group assignments on one external SAML configuration with group identities
-        mapped to aliases, retain only saml_groups. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the administrator's group assignments on one external SAML configuration with group identities mapped
+        to aliases, retain only saml_groups. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile actual IdP MFA decisions and native recovery account protection independently.
       trigger: Review monthly and after federation, role or membership changes.
       failure: The complete observation differs from the approved saml_groups for this subject.
-      unknown: A SAML assignment does not establish enforcement of MFA by the external provider. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A SAML assignment does not establish enforcement of MFA by the external provider. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-zoho-one-1-1-saml-groups
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Stale admin roles and accounts of departed users are found and removed.
     basis: Directory role and status are observed numeric fields for a single account.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.zoho.com/directory/api/v2/users/
       configuration: From a successful organization-scoped Get User read projecting users.user_role and users.user_status
-        from the expected subject, retain only role_code, status_code. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
-      functional: Review approved role meaning, invitation state, license assignment and effective application access
-        independently.
+        from the expected subject, retain only role_code, status_code. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review approved role meaning, invitation state, license assignment and effective application access independently.
       trigger: Review monthly and after federation, role or membership changes.
       failure: The complete observation differs from the approved role_code, status_code for this subject.
-      unknown: Unresolved code meanings or absent and mismatched identifiers preclude interpretation. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Unresolved code meanings or absent and mismatched identifiers preclude interpretation. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-zoho-one-1-2-role-code-status-code
   '1.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Filtered audit entries are matched to approved changes, so an unexpected one stands out.
     basis: Directory audit filters narrow administrative changes by action and period.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: directory account and role changes are reviewed from the audit log.'
+    public_use: []
     monitoring:
       source: https://help.zoho.com/portal/en/kb/one/admin-guide/reports/audit-logs/articles/filter-audit-logs-zo
-      configuration: From the complete count of the chosen Directory audit action within one organization's closed
-        review window, retain only count. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete count of the chosen Directory audit action within one organization's closed review
+        window, retain only count. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare expected changes with independent change records and application-specific audit logs.
       trigger: Review weekly and following administrative changes.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: Missing pages, retention gaps and events outside Directory cannot establish coverage. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Missing pages, retention gaps and events outside Directory cannot establish coverage. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-zoho-one-1-3-audit-window-count
 guide_gaps:

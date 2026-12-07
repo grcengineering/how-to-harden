@@ -1,153 +1,225 @@
+ai_components: false
+sources:
+  mandiant-unc5537:
+    title: UNC5537 Targets Snowflake Customer Instances for Data Theft and Extortion
+    date: Jun 2024
+    by: Mandiant, Google Cloud
+    url: https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion
+  snowflake-mfa-rollout:
+    title: Planning for the deprecation of single-factor password sign-ins
+    date: 2025 to 2026
+    by: Snowflake
+    url: https://docs.snowflake.com/en/user-guide/security-mfa-rollout
 scope: Account authentication, network and integration configuration, governed data, shares and account-level review.
 caveats:
-- Account Usage evidence has view-specific latency and role visibility. Use captures taken after the relevant change
-  is visible. Business Critical private connectivity, Enterprise access history and other entitlement-dependent surfaces
-  require owner confirmation.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Snowflake, so no campaign badge shows; the 2024 UNC5537 activity appears as incidents.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model draws no AI part, so both show as not applicable.
+- Account Usage evidence has view-specific latency and role visibility. Use captures taken after the relevant change is visible.
+  Business Critical private connectivity, Enterprise access history and other entitlement-dependent surfaces require owner
+  confirmation.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or consumer outside an authorized data boundary
+    label: Outside data boundary
+    sub: User, workload, consumer
     kind: actor
     zone: Caller
   boundary-1:
-    label: Authentication and delegated administration
+    label: Auth and delegation
+    sub: MFA, keys, PATs, roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Account roles
+    sub: Grants and admin roles
     kind: asset
     zone: Product
   boundary-2:
-    label: Network and integration policy
+    label: Network and OAuth
+    sub: Policies, PrivateLink
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Account session
+    sub: Client or OAuth session
     kind: asset
     zone: Product
   boundary-3:
-    label: Row, column and sharing policies
+    label: Data policies
+    sub: Masking, row, shares
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Governed records
+    sub: Tables, columns, rows
     kind: asset
     zone: Product
   boundary-4:
-    label: History, forwarding and scanner review
+    label: Evidence review
+    sub: History, SIEM, scanners
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Security evidence
+    sub: Access and login history
     kind: asset
     zone: Product
   entry-1:
-    label: User or workload sign-in
+    label: User or workload login
+    sub: Password, key, token
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Client connection or OAuth session
+    label: Client connection
+    sub: Network or OAuth path
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Role query or consumer share
+    label: Query or share
+    sub: Role query, consumer
     kind: entry
     zone: Control boundary
   entry-4:
     label: Account activity
+    sub: Logins, queries, changes
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, assumes role]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, opens session]
+  cross-3: [actor, entry-3, queries]
+  reach-3: [boundary-3, asset-3, returns rows]
+  cross-4: [actor, entry-4, acts]
+  reach-4: [boundary-4, asset-4, feeds review]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, admitted by]
+  apply-3: [entry-3, boundary-3, filtered by]
+  apply-4: [entry-4, boundary-4, logged by]
 threats:
   t1:
     title: An identity retains unauthorized account privileges
     impact: Unapproved sign-in or delegation can expose data and account configuration.
+    description: A human user with only a password, a service password never rotated or an over-broad custom role lets a stolen
+      credential sign in with wide data access.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In 2024 UNC5537 signed in to many Snowflake customer accounts with infostealer credentials and no MFA.
+      weakness: Password-only sign-in, credentials unrotated for years and broad roles.
+      attack_path: Buy or harvest a password, sign in where MFA is off, then query with the user's role.
+      impact: Bulk theft of customer data and extortion.
+    incidents:
+    - source: mandiant-unc5537
+      summary: Mandiant traced the 2024 Snowflake customer breaches to usernames and passwords stolen by infostealers, used
+        on accounts without MFA, some unrotated since 2020.
   t2:
     title: Clients enter through an unintended trust boundary
     impact: Unexpected network paths or delegated claims widen account access.
+    description: Connections are accepted from any network, or an OAuth integration trusts a broad issuer or long-lived refresh
+      tokens, so stolen credentials work from attacker infrastructure.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1484.002
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Mandiant named missing network allow lists as a root cause of the 2024 UNC5537 breaches.
+      weakness: No network policy bound to the account or users, and loose OAuth trust settings.
+      attack_path: Use stolen credentials or tokens from a VPS or VPN outside the company network.
+      impact: Account sessions opened from anywhere.
+    incidents:
+    - source: mandiant-unc5537
+      summary: The affected instances had no network allow lists, so stolen credentials worked from attacker-controlled infrastructure.
   t3:
     title: Data is disclosed beyond approved recipients
     impact: Policy drift or new share recipients expose governed rows or values.
+    description: A missing masking or row access policy, or a share granted to a new consumer account, exposes governed rows
+      and columns outside the approved audience.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213.006
+      tactic: Collection
+    - id: T1537
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The warehouse concentrates the data an extortion crew wants most.
+      weakness: Sensitive columns without masking, tables without row policies and unreviewed shares.
+      attack_path: Query whole tables with a stolen role, or add a share to an outside account.
+      impact: Regulated data disclosed in bulk.
+    incidents:
+    - source: mandiant-unc5537
+      summary: Once signed in, UNC5537 listed tables, copied query results into temporary stages and downloaded them as compressed
+        files.
   t4:
     title: Account changes escape timely review
     impact: Incomplete collection or missed assessments leave security decisions unexplained.
+    description: Login and query history that nobody forwards or reviews, and scanner findings with no owner, let mass data
+      reads and account changes go unexplained.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: entry-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1119
+      tactic: Collection
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Data theft through valid accounts looks like normal querying unless someone watches.
+      weakness: History kept only in the account, with no SIEM alerting or owner.
+      attack_path: Run reconnaissance and bulk exports while no alert fires.
+      impact: Late discovery, often only when the extortion demand arrives.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: MFA for human users means a stolen password alone does not sign in.
     basis: MFA enrollment supports authentication-policy enforcement for human users.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use:
+    - source: snowflake-mfa-rollout
+      company: Snowflake
+      summary: Is phasing out password-only sign-ins across accounts, making MFA mandatory for human users and blocking passwords
+        for service users.
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/account-usage/users
-      configuration: Identity owner captures the current human account enrollment flag and reviews policy, bypass and
-        enrollment exceptions.
+      configuration: Identity owner captures the current human account enrollment flag and reviews policy, bypass and enrollment
+        exceptions.
       functional: Compare an in-scope human login with its factor or federated IdP evidence.
       trigger: On enrollment changes and weekly.
       failure: Enrollment differs or an applicable sign-in lacked the required factor.
@@ -155,16 +227,20 @@ controls:
       status: pack
       technique: monitor-snowflake-1-1-mfa-enrollment
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Service users sign in with a key pair instead of a password an infostealer can capture.
     basis: A registered public key enables key-pair sign-in for an approved service identity.
-    d3fend: []
+    d3fend:
+    - id: D3-CBAN
+      fit: 'Closest fit: key-pair sign-in proves identity with an asymmetric key, not a password.'
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/account-usage/users
-      configuration: Workload owner records current service user key presence, key custody and approved authentication
-        methods without collecting keys.
+      configuration: Workload owner records current service user key presence, key custody and approved authentication methods
+        without collecting keys.
       functional: Confirm the authentication method of a prior workload login and check password fallback separately.
       trigger: On rotation and weekly.
       failure: Registration differs or a confirmed workload session used an excluded method.
@@ -172,13 +248,15 @@ controls:
       status: pack
       technique: monitor-snowflake-1-2-registered-key
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Custom roles hold only the grants a duty needs, limiting what a stolen login reaches.
     basis: Object grants and the grant option bound a custom role's delegation authority.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/account-usage/grants_to_roles
       configuration: Role owner records current privilege, securable and delegation flag for one custom role.
@@ -189,16 +267,19 @@ controls:
       status: pack
       technique: monitor-snowflake-1-3-grant-option
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A PAT restricted to one role reaches only that role's data if it leaks.
     basis: A role restriction bounds the privileges inherited by a particular programmatic token.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: the role restriction bounds the token''s permissions.'
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/sql/show-user-programmatic-access-tokens
-      configuration: Token owner records token name, user, allowed role, expiry and network restrictions without token
-        values.
+      configuration: Token owner records token name, user, allowed role, expiry and network restrictions without token values.
       functional: Correlate prior workload use with the intended role and independently monitor expiry and retirement.
       trigger: At issue or rotation and daily.
       failure: Role restriction differs or activity occurs outside the authorized lifetime.
@@ -206,12 +287,16 @@ controls:
       status: pack
       technique: monitor-snowflake-1-4-token-role
   '1.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Workloads use their cloud identity, so no long-lived Snowflake secret is stored to steal.
     basis: Workload identity federation allows a workload to use a scoped cloud identity.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: the workload proves itself with a short-lived token from its cloud provider.'
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/account-usage/users
       configuration: Cloud owner records the service user's federation configuration and independently approved provider,
@@ -223,12 +308,16 @@ controls:
       status: pack
       technique: monitor-snowflake-1-5-federation-state
   '1.6':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Covered critical changes need a second approver, so one stolen admin cannot make them alone.
     basis: An independently administered approval policy can require review before covered changes.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: an access policy requires a second party for covered changes.'
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/sql/desc-multi-party-approval-policy
       configuration: Governance owner captures the scoped policy owner and reviews its normalized definition, assignment,
@@ -240,17 +329,19 @@ controls:
       status: pack
       technique: monitor-snowflake-1-6-approval-policy-owner
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Logins from outside allowed networks are refused, even with valid credentials.
     basis: Network policies constrain admitted origins according to their effective binding and rule contents.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/sql/show-network-policies
-      configuration: Network owner captures one policy's count of allowed network rules and independently reviews rule
-        values, assignments and precedence.
+      configuration: Network owner captures one policy's count of allowed network rules and independently reviews rule values,
+        assignments and precedence.
       functional: Reconcile an ordinary connection decision with its network classification and governing policy.
       trigger: After policy changes and weekly.
       failure: Count differs or a confirmed connection contradicts its effective policy.
@@ -258,12 +349,16 @@ controls:
       status: pack
       technique: monitor-snowflake-2-1-network-rule-count
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Clients reach the account over a private route instead of the public internet.
     basis: Private connectivity offers a private route to the account in supported cloud environments.
-    d3fend: []
+    d3fend:
+    - id: D3-NI
+      fit: 'Closest fit: private connectivity keeps account traffic off public networks.'
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/functions/system_get_privatelink_config
       configuration: Cloud network owner records the private account endpoint alias for the approved account and separately
@@ -275,16 +370,20 @@ controls:
       status: pack
       technique: monitor-snowflake-2-2-private-account-endpoint
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Short refresh-token lifetimes end persistence from a stolen OAuth token.
     basis: A bounded refresh-token lifetime limits persistence for a Snowflake OAuth integration.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+      fit: 'Closest fit: short lifetimes force tokens to be reissued regularly.'
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/sql/create-security-integration-oauth-snowflake
-      configuration: Integration owner captures the approved integration's configured refresh-token validity and reviews
-        allowed roles and redirect settings separately.
+      configuration: Integration owner captures the approved integration's configured refresh-token validity and reviews allowed
+        roles and redirect settings separately.
       functional: Compare an ordinary issuance or renewal record with the authorized lifetime and scope without retaining
         a token.
       trigger: On integration changes and monthly.
@@ -293,17 +392,19 @@ controls:
       status: pack
       technique: monitor-snowflake-3-1-refresh-validity
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only the approved IdP can issue identities to the integration.
     basis: External OAuth trust restricts which issuer can supply an identity to the integration.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/sql/create-security-integration-oauth-external
-      configuration: Integration owner records the expected issuer and independently checks audience, key source and
-        role mappings.
+      configuration: Integration owner records the expected issuer and independently checks audience, key source and role
+        mappings.
       functional: Reconcile an ordinary federated login with the issuer-side transaction and effective Snowflake role.
       trigger: On issuer or integration changes and monthly.
       failure: Issuer differs or a verified session maps to an unauthorized role.
@@ -311,16 +412,20 @@ controls:
       status: pack
       technique: monitor-snowflake-3-2-external-issuer
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Masking hides sensitive column values from roles not allowed to see them.
     basis: Associating the intended mask with a column constrains value disclosure according to the policy body.
-    d3fend: []
+    d3fend:
+    - id: D3-CNS
+      fit: 'Closest fit: masking substitutes values in query results. D3FEND has no column-level policy technique.'
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/account-usage/policy_references
-      configuration: Data owner records the referenced database, schema, table and column, scoped policy identity and
-        current association.
+      configuration: Data owner records the referenced database, schema, table and column, scoped policy identity and current
+        association.
       functional: Compare retained results for representative authorized roles without collecting protected values.
       trigger: After table or policy changes and monthly.
       failure: Association differs or reviewed results reveal an unmasked value for a restricted role.
@@ -328,12 +433,16 @@ controls:
       status: pack
       technique: monitor-snowflake-4-1-column-policy
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Row access policies return only the rows a role is entitled to.
     basis: The row access policy bound to a table narrows visible records by its evaluated conditions.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: the row policy is an access policy evaluated on every query.'
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/account-usage/policy_references
       configuration: Data owner records the qualified table and the expected row access policy within its policy namespace.
@@ -344,30 +453,36 @@ controls:
       status: pack
       technique: monitor-snowflake-4-2-row-policy
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Shares go only to approved consumer accounts.
     basis: Outbound share recipients bound the consumer accounts eligible to receive data.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: share recipients are an access policy on outbound data.'
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/account-usage/shares
-      configuration: Sharing owner captures the current share's complete TARGET_ACCOUNTS string from Account Usage after
-        its latency window.
+      configuration: Sharing owner captures the current share's complete TARGET_ACCOUNTS string from Account Usage after its
+        latency window.
       functional: Review what objects are granted and which consumers actually used the share.
       trigger: At recipient changes and weekly.
       failure: The recipient set differs or a shared object exceeds the agreement.
-      unknown: Empty, stale or incomplete history leaves recipient scope unknown. Recipient membership cannot establish
-        consumption.
+      unknown: Empty, stale or incomplete history leaves recipient scope unknown. Recipient membership cannot establish consumption.
       status: pack
       technique: monitor-snowflake-4-3-share-recipients
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Access and login history record who read which data and from where.
     basis: Access history records covered data operations for reconciliation.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/account-usage/access_history
       configuration: Audit owner records the entitled account, permissions, history latency and a known query ID.
@@ -379,40 +494,46 @@ controls:
       status: pack
       technique: monitor-snowflake-5-1-query-actor
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Forwarded history lets the SIEM alert on unusual logins and bulk reads.
     basis: Forwarding covered history to a monitored sink makes independent incident review possible.
-    d3fend: []
+    d3fend:
+    - id: D3-UDTA
+    - id: D3-ANET
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/account-usage/access_history
-      configuration: Logging owner records source views, collector cursor, delivery interval and sink retention for this
-        deployment.
+      configuration: Logging owner records source views, collector cursor, delivery interval and sink retention for this deployment.
       functional: Match a known source query ID to a previously retained sink record and measure delay.
       trigger: Daily and after connector changes.
       failure: A covered source record remains absent at the sink beyond the agreed interval.
       unknown: No deployment-specific sink receipt schema or delivery baseline was confirmed from the account-side source.
       status: gap
   '5.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Trust Center scanners flag risky settings, such as users without MFA, for an owner to fix.
     basis: Enabled scanner packages can surface findings for accountable review.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: scanners compare account settings against a security baseline.'
+    public_use: []
     monitoring:
       source: https://docs.snowflake.com/en/sql-reference/account-usage/trust_center_findings
       configuration: 'Trust Center owner records required packages, selected scanners, schedules and account entitlement.
         Vendor configuration reference: https://docs.snowflake.com/en/user-guide/trust-center/using-the-trust-center'
-      functional: Reconcile a known scanner finding and its update time to the expected review state. Separately verify
-        each scheduled run.
+      functional: Reconcile a known scanner finding and its update time to the expected review state. Separately verify each
+        scheduled run.
       trigger: After package changes and weekly.
       failure: Finding state differs or a required assessment lacks execution evidence after its deadline.
-      unknown: One finding cannot establish enablement, complete execution, disposition correctness or coverage of other
-        packages.
+      unknown: One finding cannot establish enablement, complete execution, disposition correctness or coverage of other packages.
       status: pack
       technique: monitor-snowflake-5-3-scanner-finding
 guide_gaps:
-- SHARES separately reports whether grants are limited to secure objects. The numbered sharing control has no dedicated
-  secure-objects-only requirement. https://docs.snowflake.com/en/sql-reference/account-usage/shares
+- SHARES separately reports whether grants are limited to secure objects. The numbered sharing control has no dedicated secure-objects-only
+  requirement. https://docs.snowflake.com/en/sql-reference/account-usage/shares

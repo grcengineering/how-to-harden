@@ -6,9 +6,9 @@ slug: "automox"
 tier: "1"
 category: "IT Operations"
 description: "Automox is a hosted patch and endpoint automation control plane."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -54,6 +54,8 @@ Use global roles only for cross-organization duties and use organization-specifi
 **Why This Matters:**
 
 - Overbroad patch or automation privileges can affect endpoints outside the operator’s authorization.
+
+**Attack Prevented:** Privilege escalation through global roles, cross-organization access by a compromised operator, unauthorized Worklet authoring or execution
 
 #### Prerequisites
 
@@ -102,6 +104,8 @@ Use a named, expiring organization API key when the job only needs one organizat
 **Why This Matters:**
 
 - An organization boundary narrows the effect of a disclosed key; a user’s overbroad role still makes a single-organization key dangerous.
+
+**Attack Prevented:** Fleet-wide abuse of a leaked global API key, stale integration key reuse, cross-organization access through an integration
 
 #### Prerequisites
 
@@ -153,6 +157,8 @@ Inventory custom policies and require review before deploying Worklets. For Wind
 
 - A deployed script or policy change can extend software supply-chain and operator compromise to managed endpoints.
 
+**Attack Prevented:** Malicious or tampered Worklet deployment, unapproved policy assignment to device groups, unsigned script execution on Windows endpoints
+
 #### Prerequisites
 
 Approved test devices, script signing permissions and a compatibility plan for existing PowerShell settings and signatures.
@@ -198,6 +204,8 @@ Review accounts, automation actors, and policy operations through Automox audit 
 **Why This Matters:**
 
 - Unlogged changes to endpoint assignments or scripted policies delay detection of an administrative compromise.
+
+**Attack Prevented:** Undetected administrative compromise, unattributed API automation, unnoticed Worklet or policy changes
 
 #### Prerequisites
 
@@ -248,6 +256,7 @@ The starter pack reads policy metadata, not Worklet bodies. Automox documents ac
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

@@ -6,9 +6,9 @@ slug: "guidewire-cloud"
 tier: "2"
 category: "IaC"
 description: "Harden Guidewire Cloud Platform administrative access and verify scoped control evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -47,7 +47,12 @@ Limit operations access to approved cloud applications and deployment scopes.
 
 #### Rationale
 
+**Why This Matters:**
+
 - Constrain effective entitlement to the minimum needed and review privileged claims rather than assuming UI and API access are identical.
+- A grant to every star system lets one stolen login reach production planets.
+
+**Attack Prevented:** Unauthorized production administration, over-granted operations access
 
 #### ClickOps Implementation
 
@@ -79,7 +84,12 @@ Use distinct role files to restrict each caller to authorized REST methods and f
 
 #### Rationale
 
+**Why This Matters:**
+
 - Access must be enforced at the actual caller or request boundary, not inferred from a role label.
+- Wildcard endpoints or extra roles let an integration credential act beyond its purpose.
+
+**Attack Prevented:** Integration credential misuse, unauthorized policy and claims data access
 
 #### ClickOps Implementation
 
@@ -111,7 +121,12 @@ Require the expected approval and build checks before merging changes to managed
 
 #### Rationale
 
+**Why This Matters:**
+
 - Require independent approval and an expected build outcome before a software change can be released.
+- Disabled or loosened merge checks let unreviewed code reach InsuranceSuite.
+
+**Attack Prevented:** Unreviewed or malicious code changes, bypass of required approvals
 
 #### ClickOps Implementation
 
@@ -148,5 +163,6 @@ These mappings describe control objectives, not certification.
 
 | Version | Date | Maturity | Changes |
 |---------|------|----------|---------|
+| 0.1.2 | 2026-12-07 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1 to 1.3 for the Threat & Control Model. |
 | 0.1.1 | 2026-12-06 | ai-drafted | Link offline monitoring checks for 1.1, 1.2. |
 | 0.1.0 | 2026-11-27 | ai-drafted | Initial control guide and offline-tested evidence pack. |

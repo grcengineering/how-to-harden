@@ -1,467 +1,549 @@
-scope: Drata organization identity, workspace integrations, delegated API and MCP access, and compliance monitoring
-  in the New Experience. Cloud examples are restricted to AWS Organizations and identity synchronization examples
-  to Okta.
+ai_components: false
+sources: {}
+scope: Drata organization identity, workspace integrations, delegated API and MCP access, and compliance monitoring in the
+  New Experience. Cloud examples are restricted to AWS Organizations and identity synchronization examples to Okta.
 caveats:
-- Integrations have provider-specific grants. Drata's readiness indicators summarize evidence. They cannot establish
-  compliance or actual control effectiveness, especially for disabled, excluded or errored tests.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Drata, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Integrations have provider-specific grants. Drata's readiness indicators summarize evidence. They cannot establish compliance
+  or actual control effectiveness, especially for disabled, excluded or errored tests.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved organization member, connected service or evidence consumer
+    label: Unapproved party
+    sub: Member or service
     kind: actor
     zone: Caller
   boundary-1:
-    label: Identity and administrative roles
+    label: Identity and roles
+    sub: SSO, MFA, Admin role
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Workspace administration
+    label: Workspace admin
+    sub: Settings and evidence
     kind: asset
     zone: Product
   boundary-2:
-    label: Connector permissions and delegated scopes
+    label: Connector scopes
+    sub: IAM roles, OAuth, MCP
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Workspace and connected systems
+    label: Connected systems
+    sub: Cloud, IdP, HR data
     kind: asset
     zone: Product
   boundary-3:
-    label: Monitoring and approval decisions
+    label: Monitoring decisions
+    sub: Tests and exceptions
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Reported control readiness
+    label: Control readiness
+    sub: What auditors are shown
     kind: asset
     zone: Product
   boundary-4:
-    label: Event review and alert routing
+    label: Event review
+    sub: Audit trail, alerts
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Evidence available to response owners
+    label: Response evidence
+    sub: Events owners can act on
     kind: asset
     zone: Product
   entry-1:
-    label: Organization sign-in or support grant
+    label: Sign-in or support
+    sub: SSO login, support grant
     kind: entry
     zone: Control boundary
   entry-2:
-    label: External service identity
+    label: Service identity
+    sub: API key, connector, MCP
     kind: entry
     zone: Control boundary
   entry-3:
     label: Evidence producer
+    sub: Test, policy, exception
     kind: entry
     zone: Control boundary
   entry-4:
     label: Workspace activity
+    sub: Changes and test errors
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, 'reads, writes']
+  cross-3: [actor, entry-3, submits evidence]
+  reach-3: [boundary-3, asset-3, reports]
+  cross-4: [actor, entry-4, acts]
+  reach-4: [boundary-4, asset-4, informs]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, judged by]
+  apply-4: [entry-4, boundary-4, routed by]
 threats:
   t1:
     title: A valid account holds unintended administrative authority
     impact: Incorrect identity or role assignments broaden access to sensitive compliance evidence.
+    description: A phished or reused login, an extra Admin, or a support access grant left open gives someone full control
+      of the compliance workspace and its evidence.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1098.003
+      tactic: Persistence
+    - id: T1199
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A compliance platform holds evidence, policies and connector access across the whole company.
+      weakness: Password logins outside SSO, many Admins and support access with no end date.
+      attack_path: Take over a login or reuse an open support grant, then act as an Admin.
+      impact: Tampered evidence, changed policies and reach into connected systems.
+    incidents: []
   t2:
     title: A service identity can read or change more than approved
     impact: A token or connector with excess permissions can expand access beyond its defined purpose.
+    description: An API key, OAuth app, MCP client or cloud connector role holds more scope than its purpose, so a leaked
+      token or a misled AI client can read or change workspace data and connected systems.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Connectors read cloud, identity and HR systems, so one token reaches far.
+      weakness: Long-lived API keys, broad OAuth and MCP scopes, and cross-account roles without an external ID.
+      attack_path: Steal or misuse a service credential and call the API or assume the connector role.
+      impact: Evidence tampering in Drata and unwanted access to connected systems.
+    incidents: []
   t3:
     title: A gap in evidence is presented as a ready control
     impact: Stale tests, exceptions or unpublished policy changes can obscure a material readiness gap.
+    description: Stale tests, open-ended exceptions or unreviewed policy versions make a failing control show as ready.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Tampering, Repudiation]
+    attack:
+    - id: T1565.001
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Readiness scores drive audit and customer trust decisions, so a false green has value to an insider.
+      weakness: Disabled or unmapped tests, exceptions with no expiry and policy drafts with no owner review.
+      attack_path: Exclude a failing resource or edit a policy, then let the dashboard report readiness.
+      impact: A real control gap hidden from auditors and leadership.
+    incidents: []
   t4:
     title: A relevant event fails to reach its reviewer
     impact: Incomplete event coverage or an incorrectly routed alert can delay review of a material change.
+    description: A connector failure, test error or evidence change is recorded but never reaches the person who should act
+      on it.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1078.004
+      tactic: Stealth
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Silent failures are the easiest way to hide changes in a monitored environment.
+      weakness: Alerts routed to nobody and events never exported or reviewed.
+      attack_path: Break a connector or change evidence and rely on the alert going nowhere.
+      impact: Late response and gaps in the audit record.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only identities synced from the IdP can sign in, so its offboarding and policies apply.
     basis: Enabled SSO restricts Drata login to identities synced from the connected IdP.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/5209416-single-sign-on-connection
       configuration: From the SSO login connection state for an organization with its required IdP integration connected,
-        retain only sso_enabled. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only sso_enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review existing IdP application sign-in decisions and admin recovery separately.
       trigger: Review monthly and on federation, support or administrator changes.
       failure: The complete observation differs from the approved sso_enabled for this subject.
-      unknown: An IdP data integration alone is insufficient evidence of enabled SSO. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: An IdP data integration alone is insufficient evidence of enabled SSO. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-drata-1-1-sso-enabled
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: The IdP demands a second factor, so a phished password alone fails.
     basis: An applicable upstream MFA requirement adds a sign-in factor on the federated route.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/13801611-signing-in-to-drata-new-experience
-      configuration: The owner reviews the IdP owner's applicable MFA policy, exclusions and existing Drata application
-        sign-in decisions for the approved population against the signed-off case scope.
+      configuration: The owner reviews the IdP owner's applicable MFA policy, exclusions and existing Drata application sign-in
+        decisions for the approved population against the signed-off case scope.
       functional: Correlate retained IdP decisions with intended organization and user cohort. Native email-code authentication
         is a separate route.
       trigger: Review monthly and on federation, support or administrator changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the IdP owner's applicable
-        MFA policy, exclusions and existing Drata application sign-in decisions for the approved population.
-      unknown: Drata's login documentation does not supply a uniform readback of the effective MFA methods or exclusions
-        across customer IdPs.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the IdP owner's applicable MFA policy,
+        exclusions and existing Drata application sign-in decisions for the approved population.
+      unknown: Drata's login documentation does not supply a uniform readback of the effective MFA methods or exclusions across
+        customer IdPs.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Reconciling every role a user holds finds excess access a single role view misses.
     basis: Reconciliation of all assigned roles can identify excessive permissions that a single role view misses.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/13578465-roles-and-permissions-overview-new-experience
-      configuration: From the complete additive New Experience role assignments for one user in the selected workspace,
-        retain only assigned_roles. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the complete additive New Experience role assignments for one user in the selected workspace, retain
+        only assigned_roles. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual access and any group-driven or read-only qualifications separately.
       trigger: Review monthly and on federation, support or administrator changes.
       failure: The complete observation differs from the approved assigned_roles for this subject.
-      unknown: An unmigrated workspace or unexpanded grants cannot establish New Experience role coverage. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An unmigrated workspace or unexpanded grants cannot establish New Experience role coverage. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-drata-1-3-assigned-roles
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Few users hold the full-access Admin role.
     basis: Restricting membership of the full-access Admin role limits privileged exposure.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/13578465-roles-and-permissions-overview-new-experience
       configuration: From the complete organization Admin roster under the New Experience role model, matched to approved
-        account aliases, retain only admins. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+        account aliases, retain only admins. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review emergency accounts, indirect assignments and retained administrative activity separately.
       trigger: Review monthly and on federation, support or administrator changes.
       failure: The complete observation differs from the approved admins for this subject.
-      unknown: A workspace-only roster cannot establish the entire organization Admin population. An incomplete or
-        stale capture is UNKNOWN.
+      unknown: A workspace-only roster cannot establish the entire organization Admin population. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-drata-1-4-admins
   '1.5':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Support access is turned back off after each approved session.
     basis: Returning temporary access to the approved state limits continuing support access.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it returns the third-party access policy to its approved state.'
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/13604233-grant-remote-access-to-drata-support
-      configuration: From the organization Account access panel showing whether a Drata Support grant is active and
-        its access level, retain only remote_access. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the organization Account access panel showing whether a Drata Support grant is active and its access
+        level, retain only remote_access. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the grant expiry, support case and available access records independently.
       trigger: Review monthly and on federation, support or administrator changes.
       failure: The complete observation differs from the approved remote_access for this subject.
-      unknown: A grant screen alone does not establish what support actually accessed. Conflicting vendor descriptions
-        of who can grant access require review. An incomplete or stale capture is UNKNOWN.
+      unknown: A grant screen alone does not establish what support actually accessed. Conflicting vendor descriptions of
+        who can grant access require review. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-drata-1-5-remote-access
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Each connector holds only the permissions its documentation requires.
     basis: Reviewing actual granted permissions against each integration's documented requirements limits excess access.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/5608136-okta-integration-guide-identity-management-provider
-      configuration: The owner reviews each connection owner's provider-specific permissions and approved task inventory
-        against the signed-off case scope.
+      configuration: The owner reviews each connection owner's provider-specific permissions and approved task inventory against
+        the signed-off case scope.
       functional: Reconcile active authorizations with connection ownership and actual data collected.
       trigger: Review quarterly and on connector, client, identity or workspace changes.
       failure: Fail when the owner confirms a deviation from the authorized baseline in each connection owner's provider-specific
         permissions and approved task inventory.
-      unknown: The Okta permissions table is specific to that connector. A common grant schema across all integrations
-        is unverified.
+      unknown: The Okta permissions table is specific to that connector. A common grant schema across all integrations is
+        unverified.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only Drata's principal with the right external ID can assume the cloud role.
     basis: Both the principal restriction and the external ID condition narrow who can assume the connector role.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: the trust policy decides who can assume the role. D3FEND has no confused-deputy technique.'
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/8981943-aws-org-units-connection-instructions
-      configuration: From the dedicated AWS OU connector role trust statement with a resolved Drata principal and
-        a custodian-confirmed matching external ID condition, omitting the value, retain only external_id_condition,
-        principal_alias. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Independently review other trust statements, attached policies, account scope and retained role-use
-        records.
+      configuration: From the dedicated AWS OU connector role trust statement with a resolved Drata principal and a custodian-confirmed
+        matching external ID condition, omitting the value, retain only external_id_condition, principal_alias. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
+      functional: Independently review other trust statements, attached policies, account scope and retained role-use records.
       trigger: Review quarterly and on connector, client, identity or workspace changes.
-      failure: The complete observation differs from the approved external_id_condition, principal_alias for this
-        subject.
-      unknown: An unknown principal, unresolved statement conditions or another provider needs separate review. An
-        incomplete or stale capture is UNKNOWN.
+      failure: The complete observation differs from the approved external_id_condition, principal_alias for this subject.
+      unknown: An unknown principal, unresolved statement conditions or another provider needs separate review. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-drata-2-2-external-id-condition-principal-alias
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The IdP connector reads only the scoped group, not every identity.
     basis: A scoped group limits the personnel included through this connector.
-    d3fend: []
+    d3fend:
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/5608136-okta-integration-guide-identity-management-provider
-      configuration: From the selected Okta IdP connection group for a group-scoped personnel sync with each selection
-        mapped to an alias, retain only sync_groups. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
-      functional: Reconcile the synchronized personnel roster, deactivations, admin inclusion and effective source-side
-        permissions.
+      configuration: From the selected Okta IdP connection group for a group-scoped personnel sync with each selection mapped
+        to an alias, retain only sync_groups. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile the synchronized personnel roster, deactivations, admin inclusion and effective source-side permissions.
       trigger: Review quarterly and on connector, client, identity or workspace changes.
       failure: The complete observation differs from the approved sync_groups for this subject.
-      unknown: An all-users connection or a different IdP cannot be evaluated as a group-scoped Okta connection. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: An all-users connection or a different IdP cannot be evaluated as a group-scoped Okta connection. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-drata-2-3-sync-groups
   '2.4':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Scoped OAuth apps replace long-lived API keys, so a leak reaches less.
     basis: A dedicated restricted grant can reduce the data and actions available to an API consumer.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/13521519-set-up-oauth-for-the-drata-api
-      configuration: From the complete OAuth application scope selection for one consumer and environment with approved
-        scope aliases, retain only client_scopes. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the complete OAuth application scope selection for one consumer and environment with approved scope
+        aliases, retain only client_scopes. Replace identities and resource identifiers with case-local aliases. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Inspect expiry, remaining API keys and existing application activity separately.
       trigger: Review quarterly and on connector, client, identity or workspace changes.
       failure: The complete observation differs from the approved client_scopes for this subject.
-      unknown: A preset label or an unbound client does not identify the final granted permissions. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A preset label or an unbound client does not identify the final granted permissions. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-drata-2-4-client-scopes
   '2.5':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: MCP actions are limited to granted scopes within the user's role, so a misled AI client can't exceed them.
     basis: The MCP server restricts actions to the intersection of configured scopes and the user's Drata role.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/13379899-drata-mcp-setup-usage-guide
-      configuration: From one MCP OAuth configuration's granted scope list for the approved AI client, retain only
-        mcp_scopes. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From one MCP OAuth configuration's granted scope list for the approved AI client, retain only mcp_scopes.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review configuration expiration, user role and the separately observed client authorization.
       trigger: Review quarterly and on connector, client, identity or workspace changes.
       failure: The complete observation differs from the approved mcp_scopes for this subject.
-      unknown: A grant list alone cannot establish an individual user's effective capabilities. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A grant list alone cannot establish an individual user's effective capabilities. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-drata-2-5-mcp-scopes
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Published versions and owners are reviewed, so unapproved policy changes surface.
     basis: Reviewing the published version and its owner identifies drafts or ownership changes that need review.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: it keeps an inventory of policy versions and owners.'
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/13549259-view-and-edit-a-policy
-      configuration: From the selected policy version's lifecycle status and designated owner on the New Experience
-        policy page, retain only policy_status, owner_alias. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the selected policy version's lifecycle status and designated owner on the New Experience policy
+        page, retain only policy_status, owner_alias. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile approval history and personnel acknowledgments for that exact revision.
       trigger: Review each monitoring cycle and after policy, exception or framework changes.
       failure: The complete observation differs from the approved policy_status, owner_alias for this subject.
-      unknown: Publication alone does not establish approval when a workflow permits publishing without approval.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Publication alone does not establish approval when a workflow permits publishing without approval. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-drata-3-1-policy-status-owner-alias
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Tests stay enabled and mapped, so a failing control shows as failing.
     basis: An enabled and mapped test can contribute monitoring evidence to control readiness.
-    d3fend: []
+    d3fend:
+    - id: D3-PM
+      fit: 'Closest fit: continuous tests watch the platform configuration that controls rely on.'
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/13392089-filter-and-search-tests-in-monitoring-new-experience
-      configuration: From the enabled status for the selected monitoring test mapped to the reviewed workspace control,
-        retain only enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review the last run date, result, source coverage and exclusions separately. Treat Error as an unknown
-        outcome.
+      configuration: From the enabled status for the selected monitoring test mapped to the reviewed workspace control, retain
+        only enabled. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review the last run date, result, source coverage and exclusions separately. Treat Error as an unknown outcome.
       trigger: Review each monitoring cycle and after policy, exception or framework changes.
       failure: The complete observation differs from the approved enabled for this subject.
-      unknown: A disabled or errored test cannot establish the underlying control functioned. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A disabled or errored test cannot establish the underlying control functioned. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-drata-3-2-enabled
   '3.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Exceptions are reviewed so accepted risk is not read as fixed.
     basis: Reviewing exclusions prevents an accepted exception from being interpreted as a remediated finding.
     d3fend: []
+    d3fend_note: D3FEND has no technique for reviewing risk acceptance or control exceptions.
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/13392374-view-and-manage-test-details-new-experience
-      configuration: The owner reviews the control owner's exception approval and the corresponding Drata test exclusion
-        and rationale against the signed-off case scope.
+      configuration: The owner reviews the control owner's exception approval and the corresponding Drata test exclusion and
+        rationale against the signed-off case scope.
       functional: Check compensating evidence and the next independent review date in the exception register.
       trigger: Review each monitoring cycle and after policy, exception or framework changes.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the control owner's exception
-        approval and the corresponding Drata test exclusion and rationale.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the control owner's exception approval
+        and the corresponding Drata test exclusion and rationale.
       unknown: A test exclusion documents rationale. A product-wide approval and expiry workflow for every guide exception
         was not verified.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Exported events are reconciled with known activity to find gaps.
     basis: Reconciling known activity with retained events identifies omissions in the reviewed trail.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: reviewing recorded workspace activity for unexpected changes.'
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/13557370-events-overview
-      configuration: From an authorized Events view for a closed interval and approved category tied to independently
-        known events in the same workspace, retain only count. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From an authorized Events view for a closed interval and approved category tied to independently known
+        events in the same workspace, retain only count. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Verify separate API export, downstream receipt and event retention with the collection owner.
       trigger: Review weekly and on changes to event access or notification routing.
       failure: The complete observation differs from the approved count for this subject.
-      unknown: One PDF or an unpaged export cannot demonstrate a complete event stream. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: One PDF or an unpaged export cannot demonstrate a complete event stream. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-drata-4-1-audit-window-count
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Test errors reach a named reviewer instead of going unseen.
     basis: Routing test errors to the expected reviewer can surface monitoring blind spots.
     d3fend: []
+    d3fend_note: D3FEND has no alert routing technique.
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/13566136-organization-settings-notifications-rules
-      configuration: From the configured Slack notification destinations for the Tests with an Error Result rule in
-        the selected organization, retain only channel_aliases. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the configured Slack notification destinations for the Tests with an Error Result rule in the selected
+        organization, retain only channel_aliases. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Correlate a previously observed notification with delivery, receipt and escalation records separately.
       trigger: Review weekly and on changes to event access or notification routing.
       failure: The complete observation differs from the approved channel_aliases for this subject.
-      unknown: The rule does not cover every failing test. Channel membership and delivery are separate evidence.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: The rule does not cover every failing test. Channel membership and delivery are separate evidence. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-drata-4-2-channel-aliases
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Framework trends show recurring control failures for an owner to fix.
     basis: Reviewing framework-specific trends can surface unresolved control readiness gaps.
-    d3fend: []
+    d3fend:
+    - id: D3-PM
+      fit: 'Closest fit: trend review over continuous platform checks.'
+    public_use: []
     monitoring:
       source: https://help.drata.com/en/articles/13259515-dashboard-overview
-      configuration: From the displayed readiness percentage of one visible framework in the selected workspace with
-        its in-scope controls independently reconciled, retain only ready_percent. Replace identities and resource
-        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
-      functional: Reconcile individual tests, excluded controls and acceptance decisions before drawing an operational
-        conclusion.
+      configuration: From the displayed readiness percentage of one visible framework in the selected workspace with its in-scope
+        controls independently reconciled, retain only ready_percent. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile individual tests, excluded controls and acceptance decisions before drawing an operational conclusion.
       trigger: Review each monitoring cycle and after policy, exception or framework changes.
       failure: The complete observation differs from the approved ready_percent for this subject.
-      unknown: The dashboard omits zero-readiness frameworks. A visible percentage without an independently reconciled
-        denominator cannot support an automated verdict. An incomplete or stale capture is UNKNOWN.
+      unknown: The dashboard omits zero-readiness frameworks. A visible percentage without an independently reconciled denominator
+        cannot support an automated verdict. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-drata-4-3-ready-percent
 guide_gaps:
-- Drata documents policy approval overrides in the approval card and version history. A dedicated review of override
-  authority and override records has no numbered control. https://help.drata.com/en/articles/13549900-understanding-the-approval-process
+- Drata documents policy approval overrides in the approval card and version history. A dedicated review of override authority
+  and override records has no numbered control. https://help.drata.com/en/articles/13549900-understanding-the-approval-process

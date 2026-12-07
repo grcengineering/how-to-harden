@@ -6,9 +6,9 @@ slug: "akamai-control-center"
 tier: "1"
 category: "Security"
 description: "Harden the Akamai Control Center identity and access management plane."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -55,6 +55,8 @@ Use the Akamai Control Center IAM IP allowlist for approved administrative egres
 
 - Limiting the console source reduces unwanted login attempts from outside approved enterprise paths; it does not constrain EdgeGrid API calls.
 
+**Attack Prevented:** Console sign-in from unapproved networks, Use of stolen credentials from attacker infrastructure
+
 #### Prerequisites
 
 Akamai IAM administrator, stable approved egress, an independently available approved admin path, and a lockout escalation route.
@@ -100,6 +102,8 @@ Review Control Center users, scoped groups and assigned roles by account.
 **Why This Matters:**
 
 - Broad group access can grant unintended rights over resources beyond the user’s operational scope.
+
+**Attack Prevented:** Excess group access, Unauthorized configuration changes outside a user's scope
 
 #### Prerequisites
 
@@ -149,6 +153,8 @@ Require approved MFA on administrator sign-ins using the configured Akamai or fe
 
 - A role review does not protect administrative passwords if the sign-in path lacks strong authentication.
 
+**Attack Prevented:** Password-only administrator takeover, Credential stuffing, Phished administrator password
+
 #### Prerequisites
 
 Known local or federated sign-in architecture, security-approved factor policy, and an independently tested recovery administrator.
@@ -190,6 +196,8 @@ Separate automation clients by task and review allowed APIs, group access and cr
 **Why This Matters:**
 
 - An overprivileged API client can make account-wide changes independently of interactive user sign-in controls.
+
+**Attack Prevented:** Over-privileged API client abuse, Stolen EdgeGrid credential reuse
 
 #### Prerequisites
 
@@ -238,6 +246,7 @@ Akamai IAM v3 is the documented/current API; the vendor’s v2 reference says v2
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1, 1.2, 2.1 and 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-05 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.2, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

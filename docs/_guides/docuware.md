@@ -6,9 +6,9 @@ slug: "docuware"
 tier: "3"
 category: "Productivity"
 description: "Harden DocuWare Cloud identity enforcement, organization scope, and audit evidence."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -56,6 +56,8 @@ Enforce SSO for managed users and minimize explicit exceptions.
 
 - An exception can retain access outside the enterprise identity provider and associated MFA.
 
+**Attack Prevented:** Password-only sign-in through SSO exclusions, MFA bypass outside the identity provider
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://support.docuware.com/en-US/knowledgebase/article/KBA-36912).
@@ -94,6 +96,8 @@ Reconcile privileged roles and effective file-cabinet or document-profile access
 **Why This Matters:**
 
 - Organization discovery alone does not establish fine-grained access decisions.
+
+**Attack Prevented:** Privilege creep through redundant cabinet grants, access retained after a role change
 
 #### ClickOps Implementation
 
@@ -136,6 +140,8 @@ Collect the appropriate organization and object-level audit evidence.
 
 - Audit reports vary by object, so one export does not prove coverage across all boundaries.
 
+**Attack Prevented:** Undetected configuration changes, unreviewed administrative tampering
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://knowledgecenter.docuware.com/docs/audit-reports).
@@ -168,6 +174,8 @@ These mappings support control design; they are not evidence of certification or
 | 2.1 | Review organization audit reports | AU-6, AU-12 |
 
 ## Changelog
+
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1 to 2.1 for the Threat & Control Model.
 
 - **0.1.1 (2026-12-05):** Link offline monitoring checks for 1.1, 2.1.
 

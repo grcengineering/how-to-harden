@@ -1,85 +1,173 @@
-scope: "Bitwarden organization sign-in, assigned collections and Teams or Enterprise event history."
+ai_components: false
+sources: {}
+scope: Bitwarden organization sign-in, assigned collections and Teams or Enterprise event history.
 caveats:
-  - "Enterprise policies and SSO require Enterprise entitlement. Organization vault access, client decryption and individual vaults have different boundaries."
-  - "For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable."
-zones: ["People","Organization","Vault"]
+- Enterprise policies and SSO require Enterprise entitlement. Organization vault access, client decryption and individual
+  vaults have different boundaries.
+- For a manual review, record PASS only when current scoped settings match the approved baseline and the independent outcome
+  supports it. Record UNKNOWN for an unobserved outcome. Pack verdicts cover only their named observable.
+zones: [People, Organization, Vault]
+zone_styles:
+  People: external
+  Organization: tenant
+  Vault: tenant
 nodes:
-  actor: {label: "Unapproved user", kind: actor, zone: "People"}
-  login: {label: "Organization sign-in", kind: entry, zone: "Organization"}
-  member: {label: "Member session", kind: identity, zone: "Organization"}
-  collection: {label: "Collection grants", kind: boundary, zone: "Vault"}
-  items: {label: "Shared items", kind: asset, zone: "Vault"}
+  actor:
+    label: Unapproved user
+    sub: Stolen or stale login
+    kind: actor
+    zone: People
+  login:
+    label: Organization sign-in
+    sub: Password, 2FA or SSO
+    kind: entry
+    zone: Organization
+  member:
+    label: Member session
+    sub: Org member identity
+    kind: identity
+    zone: Organization
+  collection:
+    label: Collection grants
+    sub: Groups, direct grants
+    kind: boundary
+    zone: Vault
+  items:
+    label: Shared items
+    sub: Passwords, keys, notes
+    kind: asset
+    zone: Vault
 edges:
-  actor-login: ["actor","login"]
-  login-member: ["login","member"]
-  member-collection: ["member","collection"]
-  collection-items: ["collection","items"]
-  actor-member: ["actor","member"]
+  actor-login: [actor, login, signs in]
+  login-member: [login, member, opens session]
+  member-collection: [member, collection, is granted]
+  collection-items: [collection, items, unlocks]
+  actor-member: [actor, member, uses member]
 threats:
   t1:
-    title: "Unmanaged organization sign-in"
-    impact: "A member identity can reach shared items outside the required authentication policy."
-    target: "items"
-    path: ["actor-login","login-member","member-collection","collection-items"]
-    mappings: ["T1078.004"]
+    title: Unmanaged organization sign-in
+    impact: A member identity can reach shared items outside the required authentication policy.
+    description: A stolen master password works on a sign-in path without a second factor or the IdP's MFA, and opens every
+      collection the member can reach.
+    target: items
+    marker: login
+    path: [actor-login, login-member, member-collection, collection-items]
+    stride: [Spoofing]
+    attack:
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1555.005
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A shared vault holds credentials for many other systems, so one login unlocks a lot.
+      weakness: Sign-in paths that accept a password alone, or SSO without verified IdP MFA.
+      attack_path: Sign in with a phished or reused password and open the member's collections.
+      impact: Shared credentials exposed and reused against other services.
+    incidents: []
   t2:
-    title: "Excess collection access"
-    impact: "An otherwise approved member can use items outside the collections needed for the assignment."
-    target: "items"
-    path: ["actor-member","member-collection","collection-items"]
-    mappings: ["T1213"]
+    title: Excess collection access
+    impact: An otherwise approved member can use items outside the collections needed for the assignment.
+    description: A member or group keeps grants to collections outside their duties, so one compromised or careless member
+      reaches unrelated credentials.
+    target: items
+    marker: collection
+    path: [actor-member, member-collection, collection-items]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1555.005
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Attackers inside a vault collect every credential a member can see.
+      weakness: Broad group grants and forgotten direct grants to collections.
+      attack_path: Use one member session to open collections the member never needed.
+      impact: Credentials for unrelated systems exposed.
+    incidents: []
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
-    basis: "Required two-step login or an enforced SSO route with IdP MFA constrains password-only access."
-    d3fend: ["D3-MFA"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Every sign-in path needs a second factor, so a password alone no longer opens the vault.
+    basis: Required two-step login or an enforced SSO route with IdP MFA constrains password-only access.
+    d3fend:
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://bitwarden.com/help/policies/
-      configuration: "The organization administrator records the selected Enterprise policy, enrollment and exception population."
-      functional: "Match a prior authentication outcome to the route and second factor used, including a separately reviewed privileged user."
-      trigger: "On authentication policy or member role change."
-      failure: "An in-scope sign-in route accepts a single factor contrary to approval."
-      unknown: "An enabled SSO option alone does not show IdP MFA or protection of exempt roles."
+      configuration: The organization administrator records the selected Enterprise policy, enrollment and exception population.
+      functional: Match a prior authentication outcome to the route and second factor used, including a separately reviewed
+        privileged user.
+      trigger: On authentication policy or member role change.
+      failure: An in-scope sign-in route accepts a single factor contrary to approval.
+      unknown: An enabled SSO option alone does not show IdP MFA or protection of exempt roles.
       status: gap
   '1.2':
     at: [collection]
-    coverage: {t2: limits}
-    basis: "Collection grants limit which shared items a member can use or manage."
-    d3fend: ["D3-UAP"]
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Purpose-based collections and narrow groups keep each member to the credentials they need.
+    basis: Collection grants limit which shared items a member can use or manage.
+    d3fend:
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://bitwarden.com/help/collection-management/
-      configuration: "The organization administrator compares direct and group collection permissions with the approved assignment."
-      functional: "Reconcile a previously observed item or collection action with the member's effective permission at that time."
-      trigger: "On collection, group or manager changes."
-      failure: "The effective grant allows an unapproved collection or management capability."
-      unknown: "Hidden passwords can still be used. A collection ID list does not establish effective permissions."
+      configuration: The organization administrator compares direct and group collection permissions with the approved assignment.
+      functional: Reconcile a previously observed item or collection action with the member's effective permission at that
+        time.
+      trigger: On collection, group or manager changes.
+      failure: The effective grant allows an unapproved collection or management capability.
+      unknown: Hidden passwords can still be used. A collection ID list does not establish effective permissions.
       status: gap
   '1.3':
     at: [login]
-    coverage: {t1: limits}
-    basis: "Binding the correct IdP before requiring SSO narrows the supported member sign-in route."
-    d3fend: ["D3-APA"]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: A tested IdP route is in place before SSO is required, so sign-in follows IdP policy without lockouts.
+    basis: Binding the correct IdP before requiring SSO narrows the supported member sign-in route.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://bitwarden.com/help/about-sso/
-      configuration: "The organization administrator records organization identifier, federation configuration and the require-SSO policy independently."
-      functional: "Match an existing pilot sign-in at the IdP to a successful organization login and separate vault unlock outcome."
-      trigger: "After federation or decryption-option changes."
-      failure: "A required population retains an unapproved local login route."
-      unknown: "An IdP success alone does not establish vault decryption or enforcement for privileged exceptions."
+      configuration: The organization administrator records organization identifier, federation configuration and the require-SSO
+        policy independently.
+      functional: Match an existing pilot sign-in at the IdP to a successful organization login and separate vault unlock
+        outcome.
+      trigger: After federation or decryption-option changes.
+      failure: A required population retains an unapproved local login route.
+      unknown: An IdP success alone does not establish vault decryption or enforcement for privileged exceptions.
       status: gap
   '1.4':
     at: [member]
-    coverage: {t2: detects}
-    basis: "Organization event logs support review of recorded member and collection activity."
-    d3fend: []
+    coverage:
+      t2: detects
+    coverage_notes:
+      t2: Event logs show membership, grant and item access changes for review against approved changes.
+    basis: Organization event logs support review of recorded member and collection activity.
+    d3fend:
+    - id: D3-RAPA
+    public_use: []
     monitoring:
       source: https://bitwarden.com/help/event-logs/
-      configuration: "The organization administrator records the organization, accessible event categories and review interval."
-      functional: "Match a known dated organization action to its event and review disposition without retaining item content."
-      trigger: "On collector changes and at each scheduled log review."
-      failure: "A known supported action is absent after a complete scoped review window."
-      unknown: "A personal-vault action, incomplete export or client that has not delivered its event cannot support a negative finding."
+      configuration: The organization administrator records the organization, accessible event categories and review interval.
+      functional: Match a known dated organization action to its event and review disposition without retaining item content.
+      trigger: On collector changes and at each scheduled log review.
+      failure: A known supported action is absent after a complete scoped review window.
+      unknown: A personal-vault action, incomplete export or client that has not delivered its event cannot support a negative
+        finding.
       status: gap
 guide_gaps:
-  - "Hidden-password access still permits use of credentials. A separate review of downstream service authorization is outside the published collection controls."
+- Hidden-password access still permits use of credentials. A separate review of downstream service authorization is outside
+  the published collection controls.

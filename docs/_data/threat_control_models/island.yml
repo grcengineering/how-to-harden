@@ -1,155 +1,196 @@
+ai_components: false
+sources: {}
 scope: Island Enterprise Browser. Microsoft Entra integration, browser last-mile policy and Island audit delivery.
 caveats:
-- The Entra tutorial describes that integration only. JIT, SCIM and existing browser sessions are distinct. Public
-  evidence establishes vendor capabilities without a portable Island tenant policy schema.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- The Entra tutorial describes that integration only. JIT, SCIM and existing browser sessions are distinct. Public evidence
+  establishes vendor capabilities without a portable Island tenant policy schema.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Island, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity or browser session outside the approved audience
+    label: Out-of-scope identity
+    sub: Or unmanaged session
     kind: actor
     zone: Caller
   boundary-1:
-    label: Assigned app and provisioning scope
+    label: Assignment and SCIM
+    sub: Entra groups, sync scope
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Enterprise Browser identity
+    label: Island identity
+    sub: Browser user account
     kind: asset
     zone: Product
   boundary-2:
-    label: Last-mile policy and audit review
+    label: Last-mile policy
+    sub: Rules plus SIEM audit
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Protected application interaction
+    label: Protected app actions
+    sub: Copy, download, capture
     kind: asset
     zone: Product
   entry-1:
-    label: Enterprise user or lifecycle change
+    label: User lifecycle change
+    sub: Join, move, leave
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Browser session or admin change
+    label: Session or admin edit
+    sub: Browsing, policy edits
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, joins or leaves]
+  reach-1: [boundary-1, asset-1, provisions]
+  cross-2: [actor, entry-2, browses]
+  reach-2: [boundary-2, asset-2, allows or blocks]
+  apply-1: [entry-1, boundary-1, updates groups]
+  apply-2: [entry-2, boundary-2, evaluated by]
 threats:
   t1:
     title: An unintended or departed identity retains browser access
     impact: Assignments and downstream account state may diverge.
+    description: A user who left or changed roles keeps an Entra assignment or a provisioned Island account and can still
+      sign in to the managed browser. An over-broad assignment can also let just-in-time sign-in create accounts nobody approved.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The enterprise browser is the front door to many sensitive SaaS apps at once.
+      weakness: Assignments and provisioning scope drift from the approved audience, and deprovisioning is untested.
+      attack_path: Sign in with a leftover or over-broadly assigned identity and use the browser's app access.
+      impact: Continued access to protected apps after the person should have lost it.
+    incidents: []
   t2:
     title: An out-of-scope interaction escapes policy or review
     impact: An incorrectly scoped rule or missing event leaves protected destinations exposed.
+    description: A sensitive app is reached from a user or device context the last-mile rules do not cover, or a rule leaves
+      copy, download or print open to the wrong audience. If browser and admin events stop reaching the SIEM, the gap and
+      any policy change go unseen.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure, Repudiation]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1685
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Last-mile controls are the reason to deploy an enterprise browser, so gaps in them are where data leaves.
+      weakness: Rules scoped to the wrong audience or context, and no check that audit events arrive.
+      attack_path: Use an uncovered context, or loosen a rule, then move data out through browser actions.
+      impact: Sensitive data leaves protected apps with no record in the SIEM.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only assigned groups can federate into Island, so out-of-scope identities can neither sign in nor be created by
+        just-in-time sign-in.
     basis: Entra application assignment limits which identities are intended to use the Island integration.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/island-tutorial
-      configuration: Compare complete assigned group aliases for one Entra enterprise application and tenant. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Compare complete assigned group aliases for one Entra enterprise application and tenant. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile direct assignments, the assignment-required flag, IdP MFA and actual browser access separately.
       trigger: Review weekly and after a change affecting “Scope federated access to approved groups”.
       failure: FAIL when the scoped observation differs from the independent baseline for assigned groups.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-island-1-1-assigned-groups
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Tested SCIM deprovisioning removes the Island account when a user leaves the source directory.
     basis: The provisioning integration has a synchronization scope separate from the SSO assignment.
-    d3fend: []
+    d3fend:
+    - id: D3-AL
+      fit: 'Closest fit: deprovisioning disables the departed user''s downstream account. D3FEND has no provisioning technique.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/island-provisioning-tutorial
-      configuration: Review the provisioning job scope and on/off status, retaining only the job state for comparison.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Review the provisioning job scope and on/off status, retaining only the job state for comparison. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile an already removed identity's downstream status and outstanding browser sessions separately.
       trigger: Review weekly and after a change affecting “Test automated offboarding before broad provisioning”.
       failure: FAIL when the scoped observation differs from the independent baseline for provisioning enabled.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-island-1-2-provisioning-enabled
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Rules scoped by app, audience and device context restrict copy, paste, download and capture on sensitive destinations.
     basis: Island policies can limit last-mile actions for a specific application and context.
-    d3fend: []
+    d3fend:
+    - id: D3-WSAM
+      fit: 'Closest fit: the browser mediates what a web session may do on a sensitive app.'
+    public_use: []
     monitoring:
       source: https://www.island.io/resource/using-your-browser-as-an-auditing-support-tool
       configuration: Review the audience, application, client context and individual action decision together.
       functional: Reconcile an existing scoped policy decision. No public stable rule export schema was verified.
       trigger: Review weekly and after a change affecting “Review last-mile rules for sensitive destinations”.
       failure: A sensitive destination has a last-mile action available outside the approved user and device context.
-      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict
-        for this control. Missing independent outcome evidence leaves effectiveness unknown.
+      unknown: Manual review required. The cited surface does not establish a sufficient stand-alone automated verdict for
+        this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: detects
+    coverage_notes:
+      t2: Browser and admin events reaching the SIEM show out-of-scope interactions and policy changes.
     basis: Island's published add-on provides a path from browser and administrative activity into Splunk.
-    d3fend: []
+    d3fend:
+    - id: D3-WSAA
+    - id: D3-UDTA
+    public_use: []
     monitoring:
       source: https://splunkbase.splunk.com/app/6336
-      configuration: Review source type coverage, collection interval and receiver ownership without raw events. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Compare counts for one independently known positive audit interval at source and receiver. Counts
-        alone cannot establish event identity.
+      configuration: Review source type coverage, collection interval and receiver ownership without raw events. Compare the
+        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare counts for one independently known positive audit interval at source and receiver. Counts alone
+        cannot establish event identity.
       trigger: Review weekly and after a change affecting “Verify browser and administrator events arrive at the SIEM”.
       failure: FAIL when the scoped observation differs from the independent baseline for count.
-      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent
-        outcome evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: UNKNOWN when the original scoped record or its effective assignment is unavailable. Missing independent outcome
+        evidence leaves effectiveness unknown. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-island-2-2-audit-window-count
 guide_gaps:
-- Island documents session evidence such as screen capture. No numbered control separately governs capture retention
-  or reviewer access. https://www.island.io/resource/using-your-browser-as-an-auditing-support-tool
+- Island documents session evidence such as screen capture. No numbered control separately governs capture retention or reviewer
+  access. https://www.island.io/resource/using-your-browser-as-an-auditing-support-tool

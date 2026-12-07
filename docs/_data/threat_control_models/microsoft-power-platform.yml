@@ -1,136 +1,172 @@
-scope: Power Platform tenant and environment administration for canvas apps, flows, connector policies and supported
-  Entra-authenticated connections.
+ai_components: false
+sources: {}
+scope: Power Platform tenant and environment administration for canvas apps, flows, connector policies and supported Entra-authenticated
+  connections.
 caveats:
 - A Power Platform administrator's visible environments depend on permissions. Managed Environment entitlements, overlapping
   data policies and connector support change what each setting covers.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Power Platform, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Maker or connected tenant beyond an approved environment
+    label: Out-of-scope maker
+    sub: Maker or other tenant
     kind: actor
     zone: Caller
   boundary-1:
-    label: Environment assignment and data policy
+    label: Environment and DLP
+    sub: Connector data groups
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Production app or flow
+    sub: Canvas apps, cloud flows
     kind: asset
     zone: Product
   boundary-2:
-    label: Power Platform tenant isolation
+    label: Tenant isolation
+    sub: Cross-tenant rules
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Entra-authenticated connection
+    label: Entra connection
+    sub: Connector sign-in
     kind: asset
     zone: Product
   entry-1:
     label: Maker
+    sub: Builds apps and flows
     kind: entry
     zone: Control boundary
   entry-2:
     label: External identity
+    sub: Account in other tenant
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
+  cross-1: [actor, entry-1, builds in]
+  reach-1: [boundary-1, asset-1, runs]
+  cross-2: [actor, entry-2, connects]
+  reach-2: [boundary-2, asset-2, authorizes]
+  apply-1: [entry-1, boundary-1, applies DLP]
+  apply-2: [entry-2, boundary-2, checks tenant]
 threats:
   t1:
     title: Production work inherits an unintended boundary
     impact: Environment classification and overlapping connector policies influence what can run.
+    description: A maker builds a flow in the default or wrong environment, where a looser data policy lets it join business
+      and consumer connectors. The flow can then copy business data to personal services.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1567
+      tactic: Exfiltration
+    - id: T1537
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Low-code flows give any licensed user an automated way to move data.
+      weakness: Production work in the default environment, and data policies that leave connectors unclassified.
+      attack_path: Build a flow that reads business data and posts it to a consumer connector.
+      impact: Business data moved outside the tenant without review.
+    incidents: []
   t2:
     title: A connection crosses the wrong tenant boundary
     impact: Isolation and directional exceptions govern eligible connector traffic.
+    description: A connection signs in with an account from another tenant, or a maker connects out to another tenant, and
+      data crosses the tenant boundary. Without isolation, Entra-authenticated connectors allow either direction.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure, Spoofing]
+    attack:
+    - id: T1537
+      tactic: Exfiltration
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A flow connected to an attacker's own tenant is a quiet exfiltration path.
+      weakness: Tenant isolation off, or broad inbound and outbound exceptions.
+      attack_path: Create a connection that signs in to another tenant and copy data through it.
+      impact: Data moved to, or accepted from, a tenant you do not control.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: An inventory with owners and types shows where production work runs and who can make there.
     basis: Environment type distinguishes production from sandbox and other uses.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/power-platform/admin/environments-overview
       configuration: From the identified environment's administrative type from the owning tenant, retain only environment_type.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review owner and maker assignments, workload deployment records and an independent inventory.
       trigger: Weekly and on environment creation, transfer or release.
       failure: The complete observation differs from the approved environment_type for this subject.
-      unknown: One visible environment cannot establish tenant-wide completeness or actual isolation. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: One visible environment cannot establish tenant-wide completeness or actual isolation. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-power-platform-1-1-environment-type
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Separating business and non-business connectors, and blocking risky ones, stops flows from joining them.
     basis: Blocked and data-group separation have different consequences for an app or flow.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/power-platform/admin/prevent-data-loss?tabs=new
-      configuration: From the selected connector's classification in one data policy assigned to the environment,
-        retain only classification. Replace identities and resource identifiers with case-local aliases. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the selected connector's classification in one data policy assigned to the environment, retain only
+        classification. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review all applicable policies, endpoint rules and a prior actual flow disposition.
       trigger: Weekly and on environment creation, transfer or release.
       failure: The complete observation differs from the approved classification for this subject.
-      unknown: A connector with a non-blockable classification or overlapping policies needs separate interpretation.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A connector with a non-blockable classification or overlapping policies needs separate interpretation. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-microsoft-power-platform-1-2-classification
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Tenant isolation refuses connections to or from tenants outside the allowed exceptions.
     basis: Tenant isolation bounds supported cross-tenant connections using Entra authentication.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-DTP
+      fit: 'Closest fit: it limits which other tenants a connection may trust.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/power-platform/admin/cross-tenant-restrictions
-      configuration: From the tenant isolation switch and both complete directional exception lists using the reserved
-        alias ALL_TENANTS for a wildcard, retain only isolation_enabled, inbound_exceptions, outbound_exceptions.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the tenant isolation switch and both complete directional exception lists using the reserved alias
+        ALL_TENANTS for a wildcard, retain only isolation_enabled, inbound_exceptions, outbound_exceptions. Replace identities
+        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline
+        for the same case, owner, tenant, parent and subject.
       functional: Review a prior connector decision for each direction and independently reconcile the approved exceptions.
       trigger: Weekly and when an exception or connector changes.
       failure: The complete observation differs from the approved isolation_enabled, inbound_exceptions, outbound_exceptions
@@ -140,5 +176,5 @@ controls:
       status: pack
       technique: monitor-microsoft-power-platform-2-1-isolation-enabled-inbound-exceptions-outbound-exceptions
 guide_gaps:
-- Managed Environments add sharing limits with separate licensing requirements. A production environment classification
-  or connector data policy does not establish an app's sharing limit. https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview
+- Managed Environments add sharing limits with separate licensing requirements. A production environment classification or
+  connector data policy does not establish an app's sharing limit. https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview

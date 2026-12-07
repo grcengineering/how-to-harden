@@ -6,9 +6,9 @@ slug: "coveo"
 tier: "3"
 category: "Data"
 description: "Coveo Cloud indexes content from multiple systems"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Coveo Platform cloud organization management and indexed-content permissions
@@ -54,7 +54,11 @@ Use task-specific groups for routine administration; restrict membership in the 
 
 #### Rationale
 
+**Why This Matters:**
 - The built-in group has the highest access to resources, including indexed content, and its privileges cannot be edited.
+- Fewer members means fewer accounts whose takeover exposes every indexed item and organization setting.
+
+**Attack Prevented:** Privilege escalation, misuse of stale Administrators membership, takeover of an all-powerful admin account
 
 #### Prerequisites
 
@@ -103,7 +107,11 @@ For supported secured connectors, prefer **Same users and groups as in your cont
 
 #### Rationale
 
+**Why This Matters:**
 - Everyone exposes all indexed items to anyone with access to the search interface, including anonymous users. Search-result access and console-source privileges are separate.
+- A secured source set to Everyone turns the search page into a way around source permissions.
+
+**Attack Prevented:** Disclosure of restricted documents through search, anonymous access to indexed content
 
 #### Prerequisites
 
@@ -152,7 +160,11 @@ Use purpose-specific keys with the minimum privileges, approved expiration and a
 
 #### Rationale
 
+**Why This Matters:**
 - API keys authorize calls independently of human SSO. An empty allowed-IP array does not restrict origins; changes to API key privileges require replacing the key.
+- A narrow, expiring key limits what a key leaked from a script or front end can do.
+
+**Attack Prevented:** Abuse of leaked API keys, key use from unapproved networks, privilege escalation through over-scoped keys
 
 #### Prerequisites
 
@@ -215,6 +227,7 @@ Do not compare the grant catalog as though it were a current API key audit. A se
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1, 2.1 and 3.1 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

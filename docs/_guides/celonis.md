@@ -6,9 +6,9 @@ slug: "celonis"
 tier: "3"
 category: "Data"
 description: "Celonis Platform teams process organizational data and expose distinct permissions for people, provisioning, and monitoring clients"
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 **Product Editions Covered:** Celonis Platform cloud team administration and Platform Usage APIs
@@ -53,7 +53,11 @@ Use approved IdP assignments and the official SCIM API for controlled user and g
 
 #### Rationale
 
+**Why This Matters:**
 - A broad provisioning scope can create unauthorized users or remove active accounts at scale. SCIM does not replace independently verified authentication policy.
+- Group mappings decide team roles, so a wide assignment can grant more than was approved.
+
+**Attack Prevented:** Unauthorized user provisioning, unintended team roles through group mappings, orphaned accounts after offboarding
 
 #### Prerequisites
 
@@ -102,7 +106,11 @@ Use dedicated per-team OAuth clients and grant both the minimum relevant OAuth s
 
 #### Rationale
 
+**Why This Matters:**
 - Broad client access combines unrelated data and operation permissions. A scope in a token does not grant a missing application permission.
+- A dedicated client per job keeps a leaked secret from reaching unrelated services.
+
+**Attack Prevented:** Misuse of a leaked client secret, over-privileged application clients, reuse of legacy API keys
 
 #### Prerequisites
 
@@ -149,7 +157,11 @@ Confirm audit monitoring reaches the intended team using a dedicated read-only c
 
 #### Rationale
 
+**Why This Matters:**
+- A bounded sample confirms audit events reach the intended team; an empty result is not proof of coverage.
 - Events can contain users, IP addresses and before/after settings. Exporting full records to a poorly secured destination creates a new sensitive dataset.
+
+**Attack Prevented:** Undetected gaps in audit collection, monitoring the wrong team, exposure of audit metadata
 
 #### Prerequisites
 
@@ -210,6 +222,7 @@ Vendor v2 OpenAPI shows the service path without /log in the mock server example
 
 | Date | Version | Maturity | Changes | Author |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Why This Matters and Attack Prevented rationale to 1.1, 2.1 and 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 2.1. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial platform controls and documented verification packs | How to Harden Community |
 

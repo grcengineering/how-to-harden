@@ -9,9 +9,9 @@ product: "Microsoft Dynamics 365"
 tier: "3"
 category: "Productivity"
 description: "Harden Dataverse-backed Dynamics 365 Online application access and audit settings."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -59,6 +59,8 @@ Gate production environment access with an approved Entra group and review Datav
 
 - Dataverse security role rights are cumulative; environment access alone does not define record-level access.
 
+**Attack Prevented:** Privilege creep through cumulative roles, unauthorized access to customer records outside the business unit
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://learn.microsoft.com/en-us/power-platform/admin/security-roles-privileges).
@@ -97,6 +99,8 @@ Enable applicable Dataverse environment, table and column auditing, with reviewe
 **Why This Matters:**
 
 - Enabling environment auditing does not prove that a given table or column is audited. Audit data can be sensitive.
+
+**Attack Prevented:** Unattributed record changes, tampering with sensitive data without an audit trail
 
 #### ClickOps Implementation
 
@@ -139,6 +143,8 @@ Use named application users with separate credentials, ownership and scoped Data
 
 - An Entra registration can acquire data-plane access through its Dataverse application user; lifecycle of the app and local role grants differ.
 
+**Attack Prevented:** Abuse of leaked integration secrets, over-privileged application users reading the whole environment
+
 #### ClickOps Implementation
 
 1. Confirm the available plan and applicable permissions in the [vendor documentation](https://learn.microsoft.com/en-us/power-platform/admin/manage-application-users).
@@ -172,6 +178,7 @@ These mappings support control design; they are not evidence of certification or
 
 ## Changelog
 
+- **0.1.2 (2026-12-07):** Add Attack Prevented rationale to 1.1, 1.2 and 2.1 for the Threat & Control Model.
 - **0.1.1 (2026-12-06):** Link offline monitoring checks for 2.1.
 
 - **0.1.0 (2026-11-27):** Initial guide and documented automation examples.

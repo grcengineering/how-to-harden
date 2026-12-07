@@ -1,150 +1,208 @@
+ai_components: false
+sources:
+  okta-cic-coa:
+    title: Detecting Cross-Origin Authentication Credential Stuffing Attacks
+    date: May 2024
+    by: Okta Security
+    url: https://sec.okta.com/articles/2024/05/detecting-cross-origin-authentication-credential-stuffing-attacks
 scope: Auth0 database connections, tenant administrators, applications, extensibility and log streams.
 caveats:
 - Management API observations use independently scoped redacted extracts. Login-flow compatibility, exceptions and destination
   receipt require separate evidence.
-- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of
-  the path require separate review.
-zones:
-- Caller
-- Control boundary
-- Product
+- Cloud Accounts (T1078.004) applies only where a cloud identity is used outside its authorization. Other branches of the
+  path require separate review.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Identity outside the approved application or tenant scope
+    label: Out-of-scope identity
+    sub: Attacker or wrong tenant
     kind: actor
     zone: Caller
   boundary-1:
-    label: Attack protection and connection policy
+    label: Login protections
+    sub: Attack protection, MFA
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Application session
+    sub: Tokens for your app
     kind: asset
     zone: Product
   boundary-2:
-    label: Membership and environment separation
+    label: Tenant administration
+    sub: Roles, tenants, secrets
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Production identity configuration
+    label: Production tenant
+    sub: Auth settings, clients
     kind: asset
     zone: Product
   boundary-3:
-    label: Client, connection and Action bindings
+    label: Client trust settings
+    sub: Callbacks, Actions, IdPs
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Application trust decisions
+    label: Trust decisions
+    sub: Who your apps accept
     kind: asset
     zone: Product
   boundary-4:
-    label: Log stream and destination review
+    label: Log streaming
+    sub: Stream health, filters
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Authentication audit trail
+    label: Auth audit trail
+    sub: Logins, admin changes
     kind: asset
     zone: Product
   entry-1:
     label: Login request
+    sub: Universal Login, API
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Tenant administration
+    label: Tenant admin
+    sub: Dashboard, Mgmt API
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Application authorization
+    label: App authorization
+    sub: Redirect, code, token
     kind: entry
     zone: Control boundary
   entry-4:
     label: Identity event
+    sub: Login, admin, API log
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, tries login]
+  reach-1: [boundary-1, asset-1, issues session]
+  cross-2: [actor, entry-2, administers]
+  reach-2: [boundary-2, asset-2, changes config]
+  cross-3: [actor, entry-3, starts auth flow]
+  reach-3: [boundary-3, asset-3, decides trust]
+  cross-4: [actor, entry-4, generates]
+  reach-4: [boundary-4, asset-4, stores events]
+  apply-1: [entry-1, boundary-1, screens attempt]
+  apply-2: [entry-2, boundary-2, checks role]
+  apply-3: [entry-3, boundary-3, checks client]
+  apply-4: [entry-4, boundary-4, streams]
 threats:
   t1:
     title: Unexpected sign-in to a protected application
     impact: An unapproved identity can receive application access.
+    description: Credential stuffing, password spraying or a breached password lets an attacker sign in to a protected application
+      as a real user, especially where MFA is not required.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1110.003
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Okta reported credential stuffing against Customer Identity Cloud cross-origin authentication from
+        April 2024.
+      weakness: Password-only logins with attack protection or breached-password detection switched off.
+      attack_path: Replay leaked username and password pairs against the tenant's login endpoints.
+      impact: Customer account takeover in every application that trusts the tenant.
+    incidents:
+    - source: okta-cic-coa
+      summary: Okta saw credential stuffing against tenants' cross-origin authentication endpoints and advised disabling the
+        endpoint where unused, breached password detection and MFA.
   t2:
     title: An administrative change crosses the intended tenant boundary
     impact: Production authentication settings may change outside change control.
+    description: A compromised or over-privileged dashboard admin, or a leaked Management API client secret, changes production
+      authentication settings, or a credential from a test tenant works against production.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1484
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The tenant decides who can sign in to every connected app, so admin access is the master key.
+      weakness: Many dashboard admins, shared dev and prod tenants and unrotated client secrets.
+      attack_path: Use an admin account or a leaked secret to weaken MFA, connections or clients.
+      impact: Authentication controls weakened for every application at once.
+    incidents: []
   t3:
     title: Application trust differs from the approved deployment
     impact: A client may accept an unintended identity or redirect destination.
+    description: A permissive callback URL, an unreviewed connection or a faulty Action lets an attacker redirect authorization
+      codes or tokens, or makes an app accept an identity it should not trust.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing, Tampering]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1556
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Redirect and token handling flaws are a common way to steal sessions in OAuth and OIDC apps.
+      weakness: Wildcard callbacks, open signup on connections and unreviewed Actions in the login flow.
+      attack_path: Send a crafted authorization request that returns a code or token to an attacker URL.
+      impact: Stolen tokens or logins that bypass intended checks.
+    incidents: []
   t4:
     title: Authentication events do not reach review
     impact: An unexpected identity decision can go uninvestigated.
+    description: The log stream is paused or failing, or nobody watches its destination, so account takeover attempts and
+      admin changes are never investigated.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Tenant logs are kept only briefly, so events not streamed out are soon lost.
+      weakness: A stream that is paused or failing with no alert, and no review at the SIEM.
+      attack_path: Act while the stream is broken, or pause it as an admin, so nothing reaches review.
+      impact: Account takeover and admin changes go unnoticed.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Repeated failures against one account from one IP are blocked and the user notified.
     basis: Brute-force settings determine whether protection is active.
-    d3fend: []
+    d3fend:
+    - id: D3-ANET
+    public_use: []
     monitoring:
       source: https://auth0.com/docs/api/management/v2/attack-protection/get-brute-force-settings
       configuration: Tenant owner reviews enabled, shields, thresholds and exclusions for this tenant.
@@ -155,12 +213,16 @@ controls:
       status: pack
       technique: monitor-auth0-1-1-brute-force-enabled
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: An IP sending many failed logins across accounts is throttled.
     basis: IP throttling constrains repeated requests from a source subject to the configured thresholds.
-    d3fend: []
+    d3fend:
+    - id: D3-ANET
+    - id: D3-ISVA
+    public_use: []
     monitoring:
       source: https://auth0.com/docs/api/management/v2/attack-protection/get-suspicious-ip-throttling-settings
       configuration: Tenant owner reviews enabled, login thresholds and allowlist on the selected tenant.
@@ -171,12 +233,16 @@ controls:
       status: pack
       technique: monitor-auth0-1-2-throttling-enabled
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Logins and signups with known leaked passwords are blocked or flagged.
     basis: Breached-password detection can respond to known compromised passwords in supported flows.
-    d3fend: []
+    d3fend:
+    - id: D3-SPP
+      fit: 'Closest fit: rejects passwords known to be leaked. D3FEND has no breached-credential check.'
+    public_use: []
     monitoring:
       source: https://auth0.com/docs/api/management/v2/attack-protection/get-breached-password-detection-settings
       configuration: Connection owner reviews enabled and the response shields by stage.
@@ -187,12 +253,16 @@ controls:
       status: pack
       technique: monitor-auth0-1-3-detection-enabled
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: High-risk automated traffic gets a challenge before the password is checked.
     basis: Bot detection can challenge high-risk traffic in supported login experiences.
-    d3fend: []
+    d3fend:
+    - id: D3-WSAA
+      fit: 'Closest fit: scores login traffic for automated behavior. D3FEND has no bot-challenge technique.'
+    public_use: []
     monitoring:
       source: https://auth0.com/docs/secure/attack-protection/bot-detection
       configuration: Login owner records response settings and login experience for the selected flow.
@@ -202,12 +272,15 @@ controls:
       unknown: No eligible transaction or unsupported flow leaves effectiveness unknown.
       status: gap
   '2.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Length and history rules make guessed and reused passwords less likely to work.
     basis: The database connection password policy constrains accepted new passwords.
-    d3fend: []
+    d3fend:
+    - id: D3-SPP
+    public_use: []
     monitoring:
       source: https://auth0.com/docs/authenticate/database-connections/password-options
       configuration: Directory owner reviews the selected strength for the database connection and exceptions.
@@ -218,13 +291,15 @@ controls:
       status: pack
       technique: monitor-auth0-2-1-connection-strength
   '2.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: A second factor is required, so a stuffed password alone does not finish the login.
     basis: Enabled factors and a tenant MFA requirement jointly govern prompting.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://auth0.com/docs/secure/multi-factor-authentication/enable-mfa
       configuration: Identity owner records the tenant policy, enabled factors and Action-based exceptions.
@@ -235,13 +310,16 @@ controls:
       status: pack
       technique: monitor-auth0-2-2-mfa-requirement
   '2.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Risky logins, such as a new device or impossible travel, get an MFA challenge.
     basis: Adaptive MFA evaluates documented risk signals in supported flows.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    - id: D3-UGLPA
+    public_use: []
     monitoring:
       source: https://auth0.com/docs/secure/multi-factor-authentication/adaptive-mfa
       configuration: Identity owner records entitlement, adaptive policy, factor availability and flow applicability.
@@ -251,29 +329,35 @@ controls:
       unknown: No risk assessment, unsupported flow or remembered session prevents attribution.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Few admins, with narrow member roles, limit who can change production settings.
     basis: Tenant member roles constrain dashboard administrative duties.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.auth0.com/center/s/article/How-to-add-new-tenant-members
-      configuration: 'Tenant owner compares the membership roster and role for one production tenant with the approvals.
-        Review dashboard MFA separately: https://auth0.com/docs/get-started/manage-dashboard-access/add-change-remove-mfa'
+      configuration: 'Tenant owner compares the membership roster and role for one production tenant with the approvals. Review
+        dashboard MFA separately: https://auth0.com/docs/get-started/manage-dashboard-access/add-change-remove-mfa'
       functional: Match a retained administrative change to the actor's approved role and MFA evidence.
       trigger: After membership changes and monthly.
       failure: An unapproved member or role can administer this tenant.
       unknown: Roster evidence excludes separately managed organization access and session history.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Separate tenants keep dev and test credentials and settings away from production.
     basis: Distinct tenants separate development and production identity configuration.
     d3fend: []
+    d3fend_note: D3FEND has no technique for separating environments into distinct identity tenants; its isolation techniques
+      cover processes and networks.
+    public_use: []
     monitoring:
       source: https://auth0.com/docs/get-started/auth0-overview/create-tenants/set-up-multiple-environments
       configuration: Platform owner reconciles tenant identifiers and deployment targets against the environment inventory.
@@ -283,12 +367,16 @@ controls:
       unknown: An environment tag alone cannot establish isolation.
       status: gap
   '3.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Rotating and scrubbing client secrets ends access through a leaked Management API credential.
     basis: Global client secret rotation changes a sensitive tenant credential.
-    d3fend: []
+    d3fend:
+    - id: D3-CRO
+    - id: D3-CS
+    public_use: []
     monitoring:
       source: https://support.auth0.com/center/s/article/rotate-the-global-client-secret-in-auth0
       configuration: Tenant owner records rotation approval, scope and credential version reference only.
@@ -298,16 +386,20 @@ controls:
       unknown: No version attribution or retained rotation record leaves retirement unknown.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Reviewing each connection's strategy and signup settings limits which identities apps accept.
     basis: A connection's strategy identifies the trust mechanism requiring review.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: connection settings decide which identities may reach an app.'
+    public_use: []
     monitoring:
       source: https://auth0.com/docs/api/management/v2/connections/get-connections-by-id
-      configuration: Connection owner compares the selected connection strategy and separately reviews enabled clients
-        and upstream issuer.
+      configuration: Connection owner compares the selected connection strategy and separately reviews enabled clients and
+        upstream issuer.
       functional: Trace a prior login to the approved upstream identity and client binding.
       trigger: After connection or issuer changes and monthly.
       failure: The strategy or observed trust relationship differs from approval.
@@ -315,12 +407,15 @@ controls:
       status: pack
       technique: monitor-auth0-4-1-connection-strategy
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Exact callback URLs stop codes and tokens being sent to attacker destinations.
     basis: Registered callback destinations constrain redirects for a client.
-    d3fend: []
+    d3fend:
+    - id: D3-CTS
+    public_use: []
     monitoring:
       source: https://auth0.com/docs/api/management/v2/clients/get-clients-by-id
       configuration: Application owner compares the complete callbacks list from one client with the approved destinations;
@@ -332,29 +427,37 @@ controls:
       status: pack
       technique: monitor-auth0-4-2-registered-callbacks
   '4.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Only reviewed, deployed and bound Actions run in the login flow.
     basis: An Action must be deployed and bound to its trigger to affect a flow.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: keeps the login pipeline''s configuration to approved code. D3FEND has no auth-hook review technique.'
+    public_use: []
     monitoring:
       source: https://support.auth0.com/center/s/article/Action-says-Deployed-but-it-s-not-being-executed
-      configuration: Extensibility owner compares trigger bindings and deployed Action versions with the release record
-        and inventories residual Rules and Hooks.
+      configuration: Extensibility owner compares trigger bindings and deployed Action versions with the release record and
+        inventories residual Rules and Hooks.
       functional: Match a retained eligible transaction to the intended Action execution and disposition.
       trigger: On deployment or migration and weekly.
       failure: An approved Action was absent from the trigger or an obsolete binding still ran.
-      unknown: Deployment status alone omits execution and legacy dependencies. An execution trace does not establish
-        safe Action code or error handling.
+      unknown: Deployment status alone omits execution and legacy dependencies. An execution trace does not establish safe
+        Action code or error handling.
       status: gap
   '5.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: A healthy stream delivers login and admin events to a destination where they can be reviewed.
     basis: A tenant log stream has a status independent of event receipt at its destination.
-    d3fend: []
+    d3fend:
+    - id: D3-ANET
+    - id: D3-RAPA
+    public_use: []
     monitoring:
       source: https://auth0.com/docs/api/management/v2/log-streams/get-log-streams
       configuration: Logging owner compares status of one approved stream and separately records its event filters.

@@ -6,9 +6,9 @@ slug: "bitwarden"
 tier: "2"
 category: "Security"
 description: "Harden organization policies, shared collections, SSO and event monitoring in Bitwarden Password Manager."
-version: "0.1.0"
+version: "0.1.1"
 maturity: ["ai-drafted"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -49,6 +49,8 @@ Require a second factor on every relevant sign-in path. For Enterprise use eithe
 **Why This Matters:**
 
 - Without MFA, a single stolen credential may expose an account with access to a shared vault.
+
+**Attack Prevented:** Credential stuffing, phished master passwords, password-only vault access
 
 #### Prerequisites
 
@@ -92,6 +94,8 @@ Separate shared credentials by operational purpose, grant access to narrow group
 
 - A broad or forgotten collection grant extends one compromised identity into unrelated credentials.
 
+**Attack Prevented:** Over-broad collection access, lateral reach into unrelated credentials
+
 #### Prerequisites
 
 An organization owner or collection manager and an approved roster of collection owners and groups.
@@ -134,6 +138,8 @@ Set up and test an enterprise IdP before requiring centralized sign-in. Keep Bit
 
 - Mismatched identity or decryption settings can cause lockouts even if IdP authentication succeeds.
 
+**Attack Prevented:** Sign-in outside IdP policy, SSO misconfiguration lockouts
+
 #### Prerequisites
 
 Enterprise and access to both the Bitwarden organization and IdP; working owner account outside the pilot.
@@ -173,6 +179,8 @@ Use organization event logs to review policy changes, access lifecycle and share
 **Why This Matters:**
 
 - Without a review trail, a policy regression or unexpected membership change may go unnoticed.
+
+**Attack Prevented:** Unnoticed policy regressions, unexpected membership and grant changes
 
 #### Prerequisites
 
@@ -221,4 +229,5 @@ Use the repository contribution guide. Include the tested edition, source and va
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.1.1 | 2026-12-07 | Add Attack Prevented rationale to 1.1 to 1.4 for the Threat & Control Model. |
 | 0.1.0 | 2026-11-27 | Initial documentation-derived guide and verification packs |

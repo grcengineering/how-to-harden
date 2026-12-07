@@ -1,296 +1,404 @@
+ai_components: true
+sources:
+  sysdig-deepseek:
+    title: LLMjacking targets DeepSeek
+    date: Feb 2025
+    by: Sysdig Threat Research Team
+    url: https://sysdig.com/blog/llmjacking-targets-deepseek
 scope: OpenAI API Platform organization and projects, hosted agent sessions and application-owned webhook processing.
 caveats:
-- API organization roles, project controls and application behavior need separate evidence. ChatGPT workspace roles,
-  managed Work settings and cloud-provider controls do not establish API policy.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- API organization roles, project controls and application behavior need separate evidence. ChatGPT workspace roles, managed
+  Work settings and cloud-provider controls do not establish API policy.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against the OpenAI API Platform, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Organization identity or workload outside its assigned project
+    label: Out-of-scope workload
+    sub: Outside its project
     kind: actor
     zone: Caller
   boundary-1:
-    label: Organization and project grants
+    label: Project grants
+    sub: Org and group roles
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Project authority
+    sub: Calls as the project
     kind: asset
     zone: Product
   boundary-2:
-    label: Project ingress, model and tool permissions
+    label: Ingress, model policy
+    sub: IP lists, models, tools
     kind: boundary
     zone: Control boundary
   asset-2:
     label: API resources
+    sub: Models, hosted tools
     kind: asset
     zone: Product
   boundary-3:
-    label: Retention and object lifecycle
+    label: Retention, lifecycle
+    sub: Retention, residency
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Project application data
+    label: Application data
+    sub: Files, sessions, state
     kind: asset
     zone: Product
   boundary-4:
-    label: Session review and vault scope
+    label: Session review, vaults
+    sub: Approvals, MCP, secrets
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Third-party access
+    sub: Remote tools, services
     kind: asset
     zone: Product
   boundary-5:
-    label: Webhook and organization audit processing
+    label: Webhooks and audit
+    sub: Signatures, audit export
     kind: boundary
     zone: Control boundary
   asset-5:
     label: Operational evidence
+    sub: Change history
     kind: asset
     zone: Product
   boundary-6:
-    label: Enforcement and entitlement
+    label: Limits and entitlement
+    sub: Spend, rate, access
     kind: boundary
     zone: Control boundary
   asset-6:
     label: Authorized API use
+    sub: Budget, gated models
     kind: asset
     zone: Product
   entry-1:
     label: Credentialed workload
+    sub: API key or OIDC token
     kind: entry
     zone: Control boundary
   entry-2:
     label: API request
+    sub: Responses, other APIs
     kind: entry
     zone: Control boundary
   entry-3:
     label: Stateful feature
+    sub: Files, sessions, stores
     kind: entry
     zone: Control boundary
   entry-4:
     label: Delegated tool call
+    sub: MCP or hosted tool
     kind: entry
     zone: Control boundary
   entry-5:
     label: Event delivery
+    sub: Webhook, audit event
     kind: entry
     zone: Control boundary
   entry-6:
-    label: Billable or restricted request
+    label: Billable request
+    sub: Tokens, gated models
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  cross-5:
-  - actor
-  - entry-5
-  reach-5:
-  - boundary-5
-  - asset-5
-  cross-6:
-  - actor
-  - entry-6
-  reach-6:
-  - boundary-6
-  - asset-6
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
-  apply-5:
-  - entry-5
-  - boundary-5
-  apply-6:
-  - entry-6
-  - boundary-6
+  cross-1: [actor, entry-1, authenticates]
+  reach-1: [boundary-1, asset-1, grants calls]
+  cross-2: [actor, entry-2, sends request]
+  reach-2: [boundary-2, asset-2, reaches]
+  cross-3: [actor, entry-3, stores data]
+  reach-3: [boundary-3, asset-3, keeps]
+  cross-4: [actor, entry-4, delegates]
+  reach-4: [boundary-4, asset-4, calls tools]
+  cross-5: [actor, entry-5, triggers event]
+  reach-5: [boundary-5, asset-5, records]
+  cross-6: [actor, entry-6, consumes]
+  reach-6: [boundary-6, asset-6, spends]
+  apply-1: [entry-1, boundary-1, checks role]
+  apply-2: [entry-2, boundary-2, checks policy]
+  apply-3: [entry-3, boundary-3, applies retention]
+  apply-4: [entry-4, boundary-4, reviews action]
+  apply-5: [entry-5, boundary-5, 'verifies, exports']
+  apply-6: [entry-6, boundary-6, meters]
 threats:
   t1:
     title: Workload exceeds project assignment
     impact: A broadly scoped principal retains access beyond the intended environment.
+    description: A key or member granted at organization or group level also works in projects it was never assigned to. A
+      leaked key from one project then calls models, files and tools across the organization.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1552.001
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    ai_note: Which projects a key or member reaches is decided by role grants; no model behavior is involved.
+    pasta:
+      threat_analysis: Sysdig found OpenAI keys, many likely stolen, pooled behind resold reverse proxies in 2025.
+      weakness: Organization-wide roles and static keys that span projects.
+      attack_path: Find a key in code or logs and call any project it can reach.
+      impact: Model use, stored data and spend across every reachable project.
+    incidents:
+    - source: sysdig-deepseek
+      summary: Reverse proxies ran on hundreds of keys from OpenAI and other providers, many of them likely stolen, and sold
+        the access on.
   t2:
     title: A project accepts an unapproved request class
     impact: An override or incomplete model policy admits traffic outside the project baseline.
+    description: A project override, missing IP allowlist or open model policy lets a request from an unapproved network,
+      or for an unapproved model or hosted tool, through. The organization baseline then looks enforced but is not.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0040
+      tactic: AI Model Access
+    phantom_b:
+    - letter: M
+      why: Project overrides can quietly widen the organization network and model baseline.
+    pasta:
+      threat_analysis: Stolen API keys are used from attacker infrastructure, far from the owner network.
+      weakness: Project overrides and unlisted models that bypass the organization baseline.
+      attack_path: Call the API with a valid key from any network, or for any model the project allows.
+      impact: Model and tool use outside the approved project baseline.
+    incidents: []
   t3:
     title: Application state persists outside its approved lifecycle
     impact: Stored sessions and other objects can outlive a request retention setting.
+    description: Files, vector stores, stored responses and agent sessions keep sensitive inputs after the request ends, or
+      in a region the data owner did not approve. A later key compromise or legal request then reaches them.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    ai_note: This is a data-handling choice about where and how long objects are stored; no model behavior is involved.
+    pasta:
+      threat_analysis: Stored objects are copies of sensitive prompts and documents that outlive the request.
+      weakness: Retention and residency set per project without checking each endpoint and feature.
+      attack_path: Use a compromised key or account to list and read retained objects.
+      impact: Data held longer or elsewhere than the approved boundary.
+    incidents: []
   t4:
     title: Delegation exceeds the authorized tool boundary
     impact: A session can reach tools or external resources outside its approved scope.
+    description: A hosted agent session calls MCP servers or tools beyond its task, steered by instructions in content it
+      reads. It can use vaulted credentials or send data to a remote host.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings:
-    - AML.T0010.005
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Tampering, Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1698
+      tactic: Execution
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
+    - id: AML.T0051.001
+      tactic: Execution
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Text the agent reads can carry instructions it follows.
+    - letter: M
+      why: Untrusted content and credentialed tools share one session.
+    - letter: O
+      why: Without action review, the model is the only check on what a tool does.
+    pasta:
+      threat_analysis: Agents with tool access turn any injected text into actions with real credentials.
+      weakness: Broad MCP tool lists, open egress and automatic approval of actions.
+      attack_path: Plant instructions in content the agent reads, then let it call a tool or remote server.
+      impact: Data loss or changes through every service the session can reach.
+    incidents: []
   t5:
     title: An authorized event is missed or counted twice
     impact: Unverified delivery or incomplete export can invalidate change evidence.
+    description: A forged or replayed webhook is accepted by the receiver, or an audit export misses events. Downstream actions
+      run twice or a security change goes unrecorded.
     target: asset-5
-    path:
-    - cross-5
-    - apply-5
-    - reach-5
-    mappings: []
+    marker: boundary-5
+    path: [cross-5, apply-5, reach-5]
+    stride: [Spoofing, Repudiation]
+    attack:
+    - id: T1565.002
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    ai_note: Webhook delivery and audit export are event plumbing; no model behavior is involved.
+    pasta:
+      threat_analysis: Public webhook endpoints accept any caller unless the signature is checked.
+      weakness: Receivers that skip signature checks or deduplication, and unread audit gaps.
+      attack_path: Post a forged or replayed event to the receiver, or rely on an unexported change.
+      impact: Wrong downstream actions and an incomplete change record.
+    incidents: []
   t6:
     title: Workload exceeds its approved allocation or capability
     impact: Project-specific entitlements or a soft budget can permit unintended use.
+    description: A leaked key or runaway workload consumes tokens far beyond its budget, or reaches a restricted model outside
+      its approved project. A soft spend alert warns but does not stop the traffic.
     target: asset-6
-    path:
-    - cross-6
-    - apply-6
-    - reach-6
-    mappings: []
+    marker: boundary-6
+    path: [cross-6, apply-6, reach-6]
+    stride: [Denial of service, Elevation of privilege]
+    attack:
+    - id: T1496.004
+      tactic: Impact
+    - id: T1078.004
+      tactic: Initial Access
+    atlas:
+    - id: AML.T0034
+      tactic: Impact
+    - id: AML.T0040
+      tactic: AI Model Access
+    phantom_b:
+    - letter: M
+      why: A budget alert without a hard limit lets abused keys keep running.
+    pasta:
+      threat_analysis: LLMjacking resells stolen model access, and the key owner pays for every request.
+      weakness: Soft thresholds instead of enforced limits, and broad entitlements per project.
+      attack_path: Use a stolen key to run requests at volume until someone notices the bill.
+      impact: Large unplanned spend and use of restricted capabilities.
+    incidents:
+    - source: sysdig-deepseek
+      summary: Sysdig estimated losses for the key owners in the hundreds of thousands of dollars from proxies using stolen
+        keys, OpenAI keys among them.
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Each project has its own members and keys, so a grant no longer reaches other projects.
     basis: Organization, project and group grants can combine.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    - id: D3-UGPH
+    public_use: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/rbac
-      configuration: From a complete, authorized record of OpenAI API project direct member role for one principal,
-        retain only role_alias. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review organization and group assignments and allow for propagation before evaluating the effective
-        role.
+      configuration: From a complete, authorized record of OpenAI API project direct member role for one principal, retain
+        only role_alias. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review organization and group assignments and allow for propagation before evaluating the effective role.
       trigger: Weekly and on role, federation or project changes.
-      failure: The observed role_alias differs from the separate approval for this OpenAI API project direct member
-        role for one principal record.
+      failure: The observed role_alias differs from the separate approval for this OpenAI API project direct member role for
+        one principal record.
       unknown: A direct project role cannot rule out broader inherited access. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-openai-api-1-1-project-role
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Federated, short-lived workload identities replace static keys that outlive their owner.
     basis: Federated workload access depends on a configured trust relationship and mapped principal.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-CRO
+    public_use: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/workload-identity-federation
-      configuration: From a complete, authorized record of API Platform workload federation provider and audience
-        aliases, retain only issuer_alias, audience_alias. Resolve identifiers to stable case-local aliases before
-        projection. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From a complete, authorized record of API Platform workload federation provider and audience aliases,
+        retain only issuer_alias, audience_alias. Resolve identifiers to stable case-local aliases before projection. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile prior identity decisions, key lifetime settings and issuer subject constraints separately.
       trigger: Weekly and on role, federation or project changes.
-      failure: The observed issuer_alias, audience_alias differs from the separate approval for this API Platform
-        workload federation provider and audience aliases record.
-      unknown: A trust binding cannot establish the absence of overlapping static keys. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed issuer_alias, audience_alias differs from the separate approval for this API Platform workload
+        federation provider and audience aliases record.
+      unknown: A trust binding cannot establish the absence of overlapping static keys. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-openai-api-1-2-workload-trust
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Requests from networks outside the project allowlist are refused, even with a valid key.
     basis: Organization ingress policy can coexist with project overrides.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/ip-allowlist
-      configuration: From a complete, authorized record of API Platform named project's active IP allowlist assignment
-        aliases, retain only lists. Resolve identifiers to stable case-local aliases before projection. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of API Platform named project's active IP allowlist assignment aliases,
+        retain only lists. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review effective precedence and prior access decisions from the covered network path.
       trigger: On access, tool or model policy changes and weekly.
-      failure: The observed lists differs from the separate approval for this API Platform named project's active
-        IP allowlist assignment aliases record.
-      unknown: An organizational network list alone does not prove project enforcement. An incomplete or stale capture
-        is UNKNOWN.
+      failure: The observed lists differs from the separate approval for this API Platform named project's active IP allowlist
+        assignment aliases record.
+      unknown: An organizational network list alone does not prove project enforcement. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-openai-api-2-1-project-networks
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only allowlisted models and hosted tools can be called from the project.
     basis: Project model permissions can operate as an allowlist or denylist; hosted tools have separate controls.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/terraform/project-controls
       configuration: From a complete, authorized record of API Platform project model permissions mode and model aliases,
-        retain only mode, models. Resolve identifiers to stable case-local aliases before projection. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        retain only mode, models. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare the organization's tool policy and the project's effective hosted-tool permissions separately.
       trigger: On access, tool or model policy changes and weekly.
       failure: The observed mode, models differs from the separate approval for this API Platform project model permissions
         mode and model aliases record.
-      unknown: Omitted models, obsolete state or an unreconciled organization override leaves actual access unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Omitted models, obsolete state or an unreconciled organization override leaves actual access unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-openai-api-2-2-model-permission
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Each endpoint keeps data only as long, and only where, the approved setting allows.
     basis: Retention eligibility and processing region depend on the project, endpoint and chosen feature.
     d3fend: []
+    d3fend_note: D3FEND has no technique for data retention or processing-region policy.
+    public_use: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/your-data
       configuration: Approved project retention setting and endpoint eligibility register
@@ -301,145 +409,167 @@ controls:
       unknown: A project-level setting cannot establish ZDR or residency for an excluded feature.
       status: gap
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Sessions, files and other copies are deleted when the application is retired.
     basis: Managed agent sessions have a separately administered lifecycle.
-    d3fend: []
+    d3fend:
+    - id: D3-CE
+      fit: 'Closest fit: it removes credentials of retired identities. D3FEND has no technique for deleting stored application
+        data.'
+    public_use: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/agents-api/sessions/manage
       configuration: Retired session case and independently recorded copies or attached objects
-      functional: Review the existing deletion disposition and separately reconcile affiliated files, containers and
-        application stores.
+      functional: Review the existing deletion disposition and separately reconcile affiliated files, containers and application
+        stores.
       trigger: On endpoint or region changes and monthly.
       failure: 'Fail when the owner confirms that the following evidence contradicts the independently approved requirement:
         Retired session case and independently recorded copies or attached objects.'
       unknown: An inaccessible or missing session cannot establish deletion of all copies.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Sensitive actions wait for review, and the session runs isolated with limited egress.
     basis: Hosted sessions may use automatic review for supported requests. Execution environment networking is separate.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-EI
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/agents-api/sessions/approvals
       configuration: From a complete, authorized record of API hosted agent session review mode for a confirmed supported
-        session, retain only mode. Resolve identifiers to stable case-local aliases before projection. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+        session, retain only mode. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review independent action disposition and the effective environment's actual egress scope.
       trigger: On session policy, tool or vault revisions and weekly.
-      failure: The observed mode differs from the separate approval for this API hosted agent session review mode
-        for a confirmed supported session record.
-      unknown: Review mode cannot establish that every tool or action required human approval. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The observed mode differs from the separate approval for this API hosted agent session review mode for a confirmed
+        supported session record.
+      unknown: Review mode cannot establish that every tool or action required human approval. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-openai-api-4-1-session-review
   '4.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Only named MCP tools are exposed, and secrets stay in a vault outside the model context.
     basis: MCP tool selection and vault credential bindings constrain different parts of delegation.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    - id: D3-CTS
+    public_use: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/agents-api/tools/mcp
-      configuration: From a complete, authorized record of API agent named MCP server allowed tool aliases, retain
-        only tools. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of API agent named MCP server allowed tool aliases, retain only tools.
+        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review destination authorization, vault ownership and downstream access separately.
       trigger: On session policy, tool or vault revisions and weekly.
-      failure: The observed tools differs from the separate approval for this API agent named MCP server allowed tool
-        aliases record.
-      unknown: A permitted tool name cannot establish what the remote identity may access. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The observed tools differs from the separate approval for this API agent named MCP server allowed tool aliases
+        record.
+      unknown: A permitted tool name cannot establish what the remote identity may access. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-openai-api-4-2-mcp-tools
   '5.1':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: limits
-    basis: Project webhook event subscriptions select delivery classes. Verification and durable deduplication occur
-      at the receiver.
-    d3fend: []
+    coverage_notes:
+      t5: Unsigned or replayed events are rejected, and duplicates are dropped before they act.
+    basis: Project webhook event subscriptions select delivery classes. Verification and durable deduplication occur at the
+      receiver.
+    d3fend:
+    - id: D3-MAN
+    public_use: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/webhooks
-      configuration: From a complete, authorized record of API project webhook subscribed event types, retain only
-        event_types. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of API project webhook subscribed event types, retain only event_types.
+        Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review prior receiver signature dispositions and duplicate handling using nonsecret metadata.
       trigger: Daily after delivery settles and on endpoint changes.
-      failure: The observed event_types differs from the separate approval for this API project webhook subscribed
-        event types record.
+      failure: The observed event_types differs from the separate approval for this API project webhook subscribed event types
+        record.
       unknown: An endpoint subscription cannot prove a valid signature, receipt or exactly-once processing. An incomplete
         or stale capture is UNKNOWN.
       status: pack
       technique: monitor-openai-api-5-1-webhook-events
   '5.2':
-    at:
-    - boundary-5
+    at: [boundary-5]
     coverage:
       t5: detects
+    coverage_notes:
+      t5: Exported audit records show which security changes happened in a window.
     basis: Organization audit records describe supported event types across a bounded interval.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: reading back policy builds an inventory of the current configuration. D3FEND has no audit-export
+        technique.'
+    public_use: []
     monitoring:
       source: https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/audit_logs/methods/list
-      configuration: From a complete, authorized record of Admin API complete list of covered organization audit events
-        for one project and closed window, retain only count. Resolve identifiers to stable case-local aliases before
-        projection. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Compare the expected change register, settled export count, destination receipts and separate policy
-        readback.
+      configuration: From a complete, authorized record of Admin API complete list of covered organization audit events for
+        one project and closed window, retain only count. Resolve identifiers to stable case-local aliases before projection.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Compare the expected change register, settled export count, destination receipts and separate policy readback.
       trigger: Daily after delivery settles and on endpoint changes.
-      failure: The observed count differs from the separate approval for this of covered organization audit events
-        for one project and closed window record.
-      unknown: An unconfirmed family or incomplete pagination leaves the window unresolved. An incomplete or stale
-        capture is UNKNOWN.
+      failure: The observed count differs from the separate approval for this of covered organization audit events for one
+        project and closed window record.
+      unknown: An unconfirmed family or incomplete pagination leaves the window unresolved. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-openai-api-5-2-audit-window-count
   '5.3':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
+    coverage_notes:
+      t6: A hard limit stops spend at the approved budget, and rate limits slow a burst.
     basis: A spend threshold and enforcement of a hard limit are different decisions.
     d3fend: []
+    d3fend_note: D3FEND has no technique for spend or usage limits.
+    public_use: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/spend-limits
-      configuration: From a complete, authorized record of OpenAI API named project Enforce a hard limit setting,
-        retain only enforced. Resolve identifiers to stable case-local aliases before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete, authorized record of OpenAI API named project Enforce a hard limit setting, retain only
+        enforced. Resolve identifiers to stable case-local aliases before projection. Compare the minimized capture with a
+        separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review actual monthly budget, rate limits and expected notification dispositions separately.
       trigger: On entitlement or limit changes and weekly.
-      failure: The observed enforced differs from the separate approval for this OpenAI API named project Enforce
-        a hard limit setting record.
+      failure: The observed enforced differs from the separate approval for this OpenAI API named project Enforce a hard limit
+        setting record.
       unknown: A threshold or alert alone cannot establish that traffic stops. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-openai-api-5-3-hard-limit
   '5.4':
-    at:
-    - boundary-6
+    at: [boundary-6]
     coverage:
       t6: limits
-    basis: Restricted model access involves organization and project eligibility plus request-specific access-program
-      handling.
+    coverage_notes:
+      t6: Restricted models are only reachable from the approved project and request path.
+    basis: Restricted model access involves organization and project eligibility plus request-specific access-program handling.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.openai.com/api/docs/guides/daybreak
       configuration: Project approval for the reviewed access program and model
-      functional: Review an existing authorized administrative decision against its entitlement, model and project
-        without executing requests.
+      functional: Review an existing authorized administrative decision against its entitlement, model and project without
+        executing requests.
       trigger: On entitlement or limit changes and weekly.
       failure: 'Fail when the owner confirms that the following evidence contradicts the independently approved requirement:
         Project approval for the reviewed access program and model.'
       unknown: Entitlement alone cannot prove use or a runtime decision; no service activity is in scope.
       status: gap
 guide_gaps:
-- Private Link and mutual TLS are separate ingress capabilities with their own enrollment and coverage. A project
-  IP allowlist cannot establish either. https://developers.openai.com/api/docs/guides/private-link
+- Private Link and mutual TLS are separate ingress capabilities with their own enrollment and coverage. A project IP allowlist
+  cannot establish either. https://developers.openai.com/api/docs/guides/private-link

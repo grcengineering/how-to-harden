@@ -1,121 +1,186 @@
+ai_components: false
+sources:
+  securityweek-zendesk-2022:
+    title: Zendesk Hacked After Employees Fall for Phishing Attack
+    date: Jan 2023
+    by: SecurityWeek
+    url: https://www.securityweek.com/zendesk-hacked-after-employees-fall-for-phishing-attack/
 scope: Support agent access, delegated integrations and ticket or account evidence for a single Zendesk subdomain.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Zendesk, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Account-level settings, Support installations, ticket audit events and administrative audit logs are different resources.
   Retain identifiers and decision fields only.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
     label: Outside approved scope
+    sub: Attacker or misused user
     kind: actor
     zone: Caller
   boundary-1:
-    label: Agent authentication and role
+    label: Agent auth and role
+    sub: SSO, roles, IP allowlist
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Support workspace
+    sub: Tickets and settings
     kind: asset
     zone: Product
   boundary-2:
-    label: OAuth grants and installed apps
+    label: OAuth grants and apps
+    sub: Tokens, Marketplace apps
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Delegated ticket access
+    sub: What integrations reach
     kind: asset
     zone: Product
   boundary-3:
-    label: Ticket privacy boundary
+    label: Ticket privacy
+    sub: Redaction, private files
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Customer material
+    sub: Comments, attachments
     kind: asset
     zone: Product
   boundary-4:
     label: Account audit trail
+    sub: Admin change events
     kind: boundary
     zone: Control boundary
   asset-4:
     label: Change history
+    sub: Who changed what
     kind: asset
     zone: Product
 edges:
-  cross-1:
-  - actor
-  - boundary-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - boundary-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - boundary-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - boundary-4
-  reach-4:
-  - boundary-4
-  - asset-4
+  cross-1: [actor, boundary-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, boundary-2, uses token]
+  reach-2: [boundary-2, asset-2, reads tickets]
+  cross-3: [actor, boundary-3, views ticket]
+  reach-3: [boundary-3, asset-3, exposes]
+  cross-4: [actor, boundary-4, changes settings]
+  reach-4: [boundary-4, asset-4, records]
 threats:
   t1:
     title: A session exceeds its approved access
     impact: An unmanaged or overprivileged agent session can expose customer tickets.
+    description: An agent's password is phished or reused, or a session comes from an untrusted network, and a broad role
+      lets it read and export customer tickets.
     target: asset-1
-    path:
-    - cross-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1566
+      tactic: Initial Access
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Tickets hold customer PII and account details; SMS phishing of Zendesk's own staff in 2022 exposed
+        customer service data.
+      weakness: Local passwords without MFA, broad agent roles and no network restriction.
+      attack_path: Phish an agent, sign in from anywhere and read tickets across the account.
+      impact: Customer data disclosure and follow-on fraud against those customers.
+    incidents:
+    - source: securityweek-zendesk-2022
+      summary: Attackers used credentials phished from Zendesk staff by SMS to reach a logging platform holding some customers'
+        service data, from September to October 2022.
   t2:
     title: An integration retains excessive access
     impact: An app installation or token can expose ticket operations beyond its approved purpose.
+    description: A legacy API token or over-scoped OAuth grant held by an integration or Marketplace app is stolen or misused
+      to read or change tickets across the account.
     target: asset-2
-    path:
-    - cross-2
-    - reach-2
-    mappings:
-    - T1550.001
+    marker: boundary-2
+    path: [cross-2, reach-2]
+    stride: [Spoofing, Information disclosure]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1199
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration tokens bypass SSO and MFA and often carry full account scope.
+      weakness: API tokens with full access, and apps nobody reviews or removes.
+      attack_path: Take a token from an app vendor or a leaked config and call the Zendesk API.
+      impact: Bulk ticket export or changes made under a trusted integration.
+    incidents: []
   t3:
     title: Sensitive ticket content remains exposed
     impact: A visible comment or an attachment can reach an unintended audience.
+    description: Card numbers or other personal data left in ticket comments, or attachments served without authentication,
+      reach people who should not see them.
     target: asset-3
-    path:
-    - cross-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Customers paste card numbers and IDs into tickets, and attachments are easy to forward.
+      weakness: No redaction, and attachment links that work without signing in.
+      attack_path: Read old comments or reuse an attachment link outside the ticket.
+      impact: Regulated data exposed, with breach notice duties.
+    incidents: []
   t4:
     title: An administrative change cannot be traced
     impact: Missing records weaken investigation of privileged activity.
+    description: An attacker or insider changes roles, SSO or IP settings, and the change is never exported or reviewed, so
+      it cannot be traced.
     target: asset-4
-    path:
-    - cross-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, reach-4]
+    stride: [Repudiation, Tampering]
+    attack:
+    - id: T1098
+      tactic: Persistence
+    - id: T1484
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Changing access settings is how an intruder keeps a foothold and weakens defenses.
+      weakness: Audit logs left in Admin Center and not sent to a SIEM.
+      attack_path: Loosen a setting or add an admin and rely on nobody reviewing the audit log.
+      impact: Unexplained access changes and slower breach detection.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Agents sign in through the identity provider with MFA, so a phished Zendesk password alone does not work.
     basis: Agent SSO routes covered authentication through the identity provider.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://developer.zendesk.com/api-reference/ticketing/account-configuration/security_settings/
-      configuration: The responsible administrator reviews the agent enforce_sso flag, bypasses and separate IdP MFA
-        policy.
+      configuration: The responsible administrator reviews the agent enforce_sso flag, bypasses and separate IdP MFA policy.
       functional: Reconcile a completed agent login and its IdP factor decision.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the SSO requirement differs from approval.
@@ -123,13 +188,15 @@ controls:
       status: pack
       technique: monitor-zendesk-1-1-agent-sso
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Custom roles cap what a hijacked agent session can read or change.
     basis: Zendesk roles bound ticketing and administrative privileges.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.zendesk.com/api-reference/ticketing/users/users/
       configuration: The responsible administrator reviews the named user’s base role and any assigned custom role.
@@ -140,17 +207,19 @@ controls:
       status: pack
       technique: monitor-zendesk-1-2-user-role
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Sessions from outside allowlisted ranges are refused, even with valid credentials.
     basis: IP restrictions constrain covered agents by request origin.
     d3fend:
-    - D3-ITF
+    - id: D3-ITF
+    public_use: []
     monitoring:
       source: https://developer.zendesk.com/api-reference/ticketing/account-configuration/security_settings/
-      configuration: The responsible administrator reviews both the account IP restriction switch and the agent switch;
-        review ranges locally.
+      configuration: The responsible administrator reviews both the account IP restriction switch and the agent switch; review
+        ranges locally.
       functional: Reconcile a previous agent session’s network classification and the policy in force.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the agent switch differs or an approved policy has a wider range than authorized.
@@ -158,16 +227,21 @@ controls:
       status: pack
       technique: monitor-zendesk-1-3-agent-network-restriction
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Scoped OAuth tokens replace API tokens that carry full account access.
     basis: Narrow OAuth scopes reduce delegated ticket access.
-    d3fend: []
+    d3fend:
+    - id: D3-UAP
+      fit: 'Closest fit: narrow OAuth scopes limit what each integration identity may do. D3FEND has no technique for token
+        scopes.'
+    public_use: []
     monitoring:
       source: https://developer.zendesk.com/api-reference/ticketing/oauth/oauth_tokens/
-      configuration: The responsible administrator reviews the scoped token record ID and its approved scopes; discard
-        token and refresh values before capture.
+      configuration: The responsible administrator reviews the scoped token record ID and its approved scopes; discard token
+        and refresh values before capture.
       functional: Reconcile a prior integration action and its approved purpose.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the selected token carries different scopes from its grant approval.
@@ -175,12 +249,17 @@ controls:
       status: pack
       technique: monitor-zendesk-2-1-oauth-grant-scopes
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Unused or unapproved apps are removed, so their grants no longer reach tickets.
     basis: Disabling an unapproved installation limits its availability in Support.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: admin approval decides which apps may be installed. D3FEND''s allowlisting techniques cover executables,
+        not SaaS apps.'
+    public_use: []
     monitoring:
       source: https://developer.zendesk.com/api-reference/ticketing/apps/apps/
       configuration: The responsible administrator reviews the named app installation’s enabled state and business owner;
@@ -192,16 +271,20 @@ controls:
       status: pack
       technique: monitor-zendesk-2-2-app-enabled
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Redacted values are removed from comments, so later readers cannot see them.
     basis: Comment redaction removes selected sensitive text from a ticket comment.
-    d3fend: []
+    d3fend:
+    - id: D3-CNE
+      fit: 'Closest fit: it removes selected content from stored ticket text.'
+    public_use: []
     monitoring:
       source: https://developer.zendesk.com/documentation/ticketing/reference-guides/ticket-audit-events-reference/
-      configuration: The responsible administrator reviews the ticket owner’s approved redaction record, comment and
-        audit IDs; omit all text.
+      configuration: The responsible administrator reviews the ticket owner’s approved redaction record, comment and audit
+        IDs; omit all text.
       functional: Reconcile a prior redaction decision and the corresponding comment-redaction event.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the approved audit event records another action.
@@ -209,33 +292,39 @@ controls:
       status: pack
       technique: monitor-zendesk-3-1-comment-redaction
   '3.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Attachments need a signed-in user and expiring links, so a forwarded link stops working.
     basis: Private attachments require authentication to access ticket attachments.
-    d3fend: []
+    d3fend:
+    - id: D3-RFAM
+      fit: 'Closest fit: it mediates access to stored files by authenticated identity.'
+    public_use: []
     monitoring:
       source: https://developer.zendesk.com/api-reference/ticketing/account-configuration/account_settings/
       configuration: The responsible administrator reviews the tickets.private_attachments flag for the relevant subdomain.
       functional: Reconcile an existing attachment access decision and its authenticated audience.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the captured flag differs from the required sign-in policy.
-      unknown: Evidence is insufficient when authentication alone cannot establish ticket authorization or prior emailed
-        copies.
+      unknown: Evidence is insufficient when authentication alone cannot establish ticket authorization or prior emailed copies.
       status: pack
       technique: monitor-zendesk-3-2-private-attachments
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
+    coverage_notes:
+      t4: Audit events sent to the SIEM show who changed roles, SSO or IP settings, and when.
     basis: Account audit events expose administrative changes for investigation.
-    d3fend: []
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: account and role changes are reviewed from the audit log.'
+    public_use: []
     monitoring:
       source: https://developer.zendesk.com/api-reference/ticketing/account-configuration/audit_logs/
-      configuration: The responsible administrator reviews the account reader’s audit-log entitlement and collection
-        interval.
+      configuration: The responsible administrator reviews the account reader’s audit-log entitlement and collection interval.
       functional: Reconcile an independently identified change and its audit action.
       trigger: After a related policy or assignment change and monthly.
       failure: Investigate when the identified audit record reports a different action.
@@ -243,5 +332,5 @@ controls:
       status: pack
       technique: monitor-zendesk-4-1-audit-action
 guide_gaps:
-- Comment and attachment redaction have distinct audit types. A recorded comment redaction supplies no evidence that
-  a related attachment was removed.
+- Comment and attachment redaction have distinct audit types. A recorded comment redaction supplies no evidence that a related
+  attachment was removed.

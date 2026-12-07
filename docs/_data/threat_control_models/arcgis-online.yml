@@ -1,40 +1,120 @@
+ai_components: false
+sources:
+  murray-irrigation:
+    title: Murray Irrigation landholder data accidentally leaked
+    date: Dec 2025
+    by: iTnews
+    url: https://www.itnews.com.au/news/murray-irrigation-landholder-data-accidentally-leaked-622751
 scope: Federated sign-in and publication boundaries for an internal, non-Verified ArcGIS Online organization.
 caveats:
-  - Esri login settings describe the federation surface. Phishing resistance depends on the external identity provider.
-  - Intentional public publishing, privileged roles and already-public item URLs require separate review.
+- Esri login settings describe the federation surface. Phishing resistance depends on the external identity provider.
+- Intentional public publishing, privileged roles and already-public item URLs require separate review.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against ArcGIS Online, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 zones: [People, Identity and sharing, GIS resources]
+zone_styles:
+  People: external
+  Identity and sharing: boundary
+  GIS resources: tenant
 nodes:
-  actor: {label: Threat actor, kind: actor, zone: People}
-  login: {label: Federated login, kind: entry, zone: Identity and sharing}
-  member: {label: Member session, kind: identity, zone: Identity and sharing}
-  sharing: {label: Public audience, kind: boundary, zone: Identity and sharing}
-  private: {label: Member GIS data, kind: asset, zone: GIS resources}
-  item: {label: Published item, kind: asset, zone: GIS resources}
+  actor:
+    label: Threat actor
+    sub: Phisher or web searcher
+    kind: actor
+    zone: People
+  login:
+    label: Federated login
+    sub: SAML or OIDC IdP
+    kind: entry
+    zone: Identity and sharing
+  member:
+    label: Member session
+    sub: Signed-in member
+    kind: identity
+    zone: Identity and sharing
+  sharing:
+    label: Public audience
+    sub: Shared to Everyone
+    kind: boundary
+    zone: Identity and sharing
+  private:
+    label: Member GIS data
+    sub: Org-only layers, maps
+    kind: asset
+    zone: GIS resources
+  item:
+    label: Published item
+    sub: Public URL, services
+    kind: asset
+    zone: GIS resources
 edges:
-  signin: [actor, login]
-  session: [login, member]
-  read: [member, private]
-  discover: [actor, sharing]
-  public: [sharing, item]
+  signin: [actor, login, signs in]
+  session: [login, member, issues session]
+  read: [member, private, reads]
+  discover: [actor, sharing, finds item]
+  public: [sharing, item, exposes]
 threats:
   t1:
     title: Unauthorized federated member session
     impact: A password-only sign-in route can expose GIS resources accessible to the member.
+    description: A member account protected only by a password, or by an IdP policy that is not phishing-resistant, is phished
+      or guessed. The session reaches every layer and map the member can see.
     target: private
+    marker: login
     path: [signin, session, read]
-    mappings: [T1078.004]
+    stride: [Spoofing]
+    attack:
+    - id: T1566
+      tactic: Initial Access
+    - id: T1078.004
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: GIS data often maps customers, assets and infrastructure in one place.
+      weakness: Password-only or phishable factors on the member sign-in route.
+      attack_path: Phish a member's credentials and sign in through the federated or native route.
+      impact: Access to every item the member can open.
+    incidents: []
   t2:
     title: Unintended public item exposure
     impact: An item shared to everyone can expose organization data beyond its intended audience.
+    description: An item shared to Everyone, sometimes by a role with a publishing exception, is open to anyone with its URL,
+      and search engines or scanners can find it.
     target: item
+    marker: sharing
     path: [discover, public]
-    mappings: []
+    stride: [Information disclosure]
+    attack:
+    - id: T1593
+      tactic: Reconnaissance
+    - id: T1530
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In December 2025 Murray Irrigation said landholder data in its ArcGIS Online platform had been made
+        public by mistake.
+      weakness: Public sharing open to many roles and old public items never reviewed.
+      attack_path: Search for public items or services and download their data.
+      impact: Disclosure of organization data to anyone online.
+    incidents:
+    - source: murray-irrigation
+      summary: Murray Irrigation disclosed that landholder data stored in its ArcGIS Online platform had been unintentionally
+        made publicly accessible.
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
-    basis: A phishing-resistant method required by the IdP constrains password-only access on that federated route. Native logins have separate policy.
-    d3fend: [D3-MFA]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Federated members must pass the IdP's phishing-resistant factor before a session is issued.
+    basis: A phishing-resistant method required by the IdP constrains password-only access on that federated route. Native
+      logins have separate policy.
+    d3fend:
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://doc.arcgis.com/en/arcgis-online/administer/manage-logins.htm
       configuration: Review allowed ArcGIS sign-in routes and the IdP policy assigned to the federated application.
@@ -45,17 +125,25 @@ controls:
       status: gap
   '2.1':
     at: [sharing]
-    coverage: {t2: limits}
-    basis: Restricting non-admin public sharing reduces new exposure. Existing public items and roles with publishing exceptions remain in scope for separate review.
-    d3fend: [D3-APA]
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Non-admins can no longer share items publicly, which cuts new accidental exposure.
+    basis: Restricting non-admin public sharing reduces new exposure. Existing public items and roles with publishing exceptions
+      remain in scope for separate review.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developers.arcgis.com/rest/users-groups-and-items/portal-self/
       configuration: Check access and canSharePublic in a signed-in Portal Self capture for the approved internal organization.
       functional: Compare existing item sharing and publication history with approved audiences, including privileged publishers.
       trigger: On sharing, role or organization-status changes and during quarterly review.
       failure: Either checked setting permits public access or member public sharing contrary to the internal profile.
-      unknown: Anonymous, mismatched or incomplete captures and Verified Organizations fall outside the check. Item exposure requires independent evidence.
+      unknown: Anonymous, mismatched or incomplete captures and Verified Organizations fall outside the check. Item exposure
+        requires independent evidence.
       status: pack
       technique: monitor-arcgis-online-2-1-private-sharing
 guide_gaps:
-  - The guide calls for reviewing existing public items and intentional exceptions. It has no separate control for expiring public-release approvals.
+- The guide calls for reviewing existing public items and intentional exceptions. It has no separate control for expiring
+  public-release approvals.

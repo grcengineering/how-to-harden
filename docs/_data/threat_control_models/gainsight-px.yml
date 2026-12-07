@@ -1,169 +1,211 @@
+ai_components: false
+sources: {}
 scope: Gainsight PX subscription administrators, production release rights, browser SDK tracking filters and tracked-user
   preferences.
 caveats:
-- PX operators and tracked application users are different populations. Captures use aliases or synthetic settings
-  without engagement contents or profile data.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Gainsight PX, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- PX operators and tracked application users are different populations. Captures use aliases or synthetic settings without
+  engagement contents or profile data.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside an approved PX operating scope
+    label: Out-of-scope principal
+    sub: Admin, editor or SDK
     kind: actor
     zone: Caller
   boundary-1:
-    label: Subscription SAML policy
+    label: Subscription SAML
+    sub: SAML Only, exceptions
     kind: boundary
     zone: Control boundary
   asset-1:
     label: PX administration
+    sub: Settings, users, keys
     kind: asset
     zone: Product
   boundary-2:
-    label: Production launch permission
+    label: Launch permission
+    sub: Production Launcher
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Production engagement release
+    label: Production release
+    sub: Live engagements
     kind: asset
     zone: Product
   boundary-3:
-    label: Tracking filters and user preference
+    label: Tracking filters
+    sub: Exclusions, opt-outs
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Product analytics collection
+    label: Analytics collection
+    sub: Events, URLs, users
     kind: asset
     zone: Product
   entry-1:
-    label: Administrator sign-in
+    label: Admin sign-in
+    sub: SAML or password
     kind: entry
     zone: Control boundary
   entry-2:
     label: Engagement editor
+    sub: Guides, dialogs
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Browser tracking event
+    label: Tracking event
+    sub: Browser SDK
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, edits]
+  reach-2: [boundary-2, asset-2, launches]
+  cross-3: [actor, entry-3, sends event]
+  reach-3: [boundary-3, asset-3, stores]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, gated by]
+  apply-3: [entry-3, boundary-3, filtered by]
 threats:
   t1:
     title: Unmanaged administrator login
     impact: A cloud identity can retain an unintended password route to PX administration.
+    description: An admin listed as a password exception keeps signing in with a password while the subscription is SAML Only,
+      so a phished or reused password bypasses the IdP's MFA.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: PX admins control what every end user of the product sees and what is tracked.
+      weakness: Password exceptions left in the allowlist after SAML Only is set.
+      attack_path: Phish or stuff an excepted admin password and sign in directly.
+      impact: Subscription settings and content controlled by an outsider.
+    incidents: []
   t2:
     title: Unauthorized release authority
     impact: An editor can acquire the ability to release changes in production.
+    description: An editor gains Production Launcher rights, or an attacker uses such an account, and launches an engagement
+      that shows misleading or harmful content to every end user.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Tampering]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: In-app guides speak with the product voice, so a rogue release reaches users directly.
+      weakness: Launch rights granted to authors with no separate release approval.
+      attack_path: Gain launch rights, then publish an engagement to production.
+      impact: Phishing or false messages shown inside your product.
+    incidents: []
   t3:
     title: Sensitive activity included in analytics
     impact: A missing exclusion or consent mismatch can allow unintended collection.
+    description: The PX SDK records page URLs and events that carry tokens or personal data, or keeps tracking users who opted
+      out.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Analytics stores collect what pages expose, including secrets in URLs.
+      weakness: No route exclusions and unchecked preference handling.
+      attack_path: Read collected events from any account with analytics access.
+      impact: Sensitive data or opted-out activity held in a third-party store.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML Only with no stale exceptions forces admins through the IdP and its MFA.
     basis: PX SAML Only permits explicit password exceptions. IdP MFA must be reviewed separately.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.gainsight.com/docs/configure-saml-authentication
-      configuration: Record the login mode and full exception roster for the target subscription, using local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Record the login mode and full exception roster for the target subscription, using local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile a retained PX sign-in and upstream MFA decision, including any approved recovery exception.
       trigger: After SAML or allowlist changes and weekly.
       failure: The mode or password exception list differs from policy.
-      unknown: An unresolved exception or missing upstream sign-in evidence leaves actual MFA unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: An unresolved exception or missing upstream sign-in evidence leaves actual MFA unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-gainsight-px-1-1-saml-exceptions
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only approved release operators hold Production Launcher, so editors cannot push to users.
     basis: PX distinguishes authoring and nonproduction launch from Production Launcher rights.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.gainsight.com/docs/user-management
-      configuration: From a complete operator role export, project the roster assigned Production Launcher within
-        the selected product and environment, resolving applicable role groups. Compare the minimized capture with
-        a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From a complete operator role export, project the roster assigned Production Launcher within the selected
+        product and environment, resolving applicable role groups. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Review separate subscription/global administrator rights and an independent existing release authorization.
       trigger: At role or workspace changes and before release review.
       failure: The Production Launcher roster differs from release-owner approval.
-      unknown: Unresolved group or inherited administrative authority leaves total release capability unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Unresolved group or inherited administrative authority leaves total release capability unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-gainsight-px-1-2-production-launchers
   '2.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Excluded routes are never tracked, so their URLs and values stay out of PX.
     basis: The browser SDK distinguishes excluding a URL from masking its value.
-    d3fend: []
+    d3fend:
+    - id: D3-CF
+      fit: 'Closest fit: tracking exclusions filter what content leaves the browser.'
+    public_use: []
     monitoring:
       source: https://support.gainsight.com/PX/API_for_Developers/01About/Security_Tracking_Filters
-      configuration: Capture filterType and opaque aliases for the full filterUrls patterns on the selected deployed
-        SDK configuration. Preserve wildcard meaning in the independent alias dictionary. Compare the minimized capture
-        with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Review approved coverage of sensitive routes against the deployed version and retained aggregate
-        collection evidence, without URLs or event bodies.
+      configuration: Capture filterType and opaque aliases for the full filterUrls patterns on the selected deployed SDK configuration.
+        Preserve wildcard meaning in the independent alias dictionary. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
+      functional: Review approved coverage of sensitive routes against the deployed version and retained aggregate collection
+        evidence, without URLs or event bodies.
       trigger: At deployments or route changes and weekly.
       failure: The filter mode or route pattern set differs from approval.
       unknown: Unknown wildcard semantics, alternate instrumentation or an undeployed fragment leaves collection unknown.
@@ -171,23 +213,26 @@ controls:
       status: pack
       technique: monitor-gainsight-px-2-1-sdk-route-filters
   '2.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Checking a test user's preferences confirms that opt-outs stop the matching analytics.
     basis: PX exposes separate usage and email analytics preferences. A read requires User Read/Write scope.
     d3fend: []
+    d3fend_note: D3FEND has no technique for consent or tracking preferences.
+    public_use: []
     monitoring:
       source: https://support.gainsight.com/PX/Security_and_Compliance/Enablement/User_Preferences_for_Tracking_and_Engagement
       configuration: From an existing successful preference read for the authorized synthetic subject, keep only trackUsage
-        and trackEmailAnalytics. Resolve source region, product and subject before projection. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Separately reconcile consent with existing aggregate collection evidence. Critical engagements and
-        certain email events can persist after opt-out.
+        and trackEmailAnalytics. Resolve source region, product and subject before projection. Compare the minimized capture
+        with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Separately reconcile consent with existing aggregate collection evidence. Critical engagements and certain
+        email events can persist after opt-out.
       trigger: At consent changes and during weekly privacy review.
       failure: A returned explicit preference differs from the independently authorized consent record.
-      unknown: Missing or null values, a different subject or unmatched region leave preference state unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Missing or null values, a different subject or unmatched region leave preference state unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-gainsight-px-2-2-tracking-preferences
 guide_gaps:

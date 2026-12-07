@@ -6,9 +6,9 @@ slug: "armis-centrix"
 tier: "1"
 category: "Security"
 description: "Harden the standalone Armis Centrix cyber exposure management tenant."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -55,6 +55,8 @@ Use approved tenant credentials with v3 OAuth client credentials and the narrowe
 
 - A long-lived secret can mint bearer tokens; an integration that only reads should not be able to edit policies or integrations.
 
+**Attack Prevented:** API secret theft, privilege misuse by over-scoped integrations
+
 #### Prerequisites
 
 Centrix tenant credentials and app owner; developer Vendor ID and approved secret store where required.
@@ -100,6 +102,8 @@ Reconcile third-party connections, their collector or broker assignment, and las
 **Why This Matters:**
 
 - An active connector can still be failing or collect from an unintended source.
+
+**Attack Prevented:** Silent loss of asset visibility, collection from unintended sources
 
 #### Prerequisites
 
@@ -149,6 +153,8 @@ Review Centrix policies and ensure required policies are enabled in the correct 
 
 - An enabled policy alone does not prove it detects the intended behavior or routes alerts to the correct owner.
 
+**Attack Prevented:** Disabled or mis-scoped detections, unnoticed defense impairment
+
 #### Prerequisites
 
 Policy inventory, SOC ownership, and a bearer token with PERMISSION.POLICY.READ for the optional sample.
@@ -194,6 +200,8 @@ Keep action mode and external enforcement changes behind documented operational 
 **Why This Matters:**
 
 - Isolation and other actions can interrupt essential services; review conditions and downstream integrations before enabling them.
+
+**Attack Prevented:** Unreviewed disruptive actions, service outages from automated isolation
 
 #### Prerequisites
 
@@ -242,6 +250,7 @@ Scope is standalone Centrix after the ServiceNow acquisition. [ServiceNow comple
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

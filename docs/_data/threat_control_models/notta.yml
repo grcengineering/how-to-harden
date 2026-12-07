@@ -1,211 +1,261 @@
-scope: Notta Web workspace membership, transcript visibility and file retention. Enterprise-only controls require
-  the owning workspace and eligible plan.
+ai_components: false
+sources: {}
+scope: Notta Web workspace membership, transcript visibility and file retention. Enterprise-only controls require the owning
+  workspace and eligible plan.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Notta, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. Notta Brain and other AI features are outside this guide's scope, so the model
+  draws none and both show as not applicable.
 - A workspace preference and a particular transcript's effective audience or deletion history are separate evidence.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workspace member or sharing recipient
+    label: Member or recipient
+    sub: Signs in, opens shares
     kind: actor
     zone: Caller
   boundary-1:
-    label: Workspace authentication and role
+    label: Auth and roles
+    sub: SAML, Owner and Admin
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Workspace administration
+    label: Workspace admin
+    sub: Settings and members
     kind: asset
     zone: Product
   boundary-2:
-    label: Workspace visibility policy
+    label: Visibility policy
+    sub: Public and team sharing
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Transcript audience
+    sub: Who can read each item
     kind: asset
     zone: Product
   boundary-3:
-    label: Workspace deletion policy
+    label: Deletion policy
+    sub: Auto-delete after N days
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Retained files
+    sub: Recordings, transcripts
     kind: asset
     zone: Product
   entry-1:
     label: Member identity
+    sub: SAML or password login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Transcript owner
+    sub: Shares a transcript
     kind: entry
     zone: Control boundary
   entry-3:
     label: Stored transcript
+    sub: Recorded or uploaded
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, grants admin]
+  cross-2: [actor, entry-2, requests a share]
+  reach-2: [boundary-2, asset-2, sets audience]
+  cross-3: [actor, entry-3, keeps files]
+  reach-3: [boundary-3, asset-3, retains]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, aged by]
 threats:
   t1:
     title: Membership exceeds approved authority
     impact: A member can retain access or authority beyond the workspace owner's intent.
+    description: A departed member, an account outside the verified domain or an unneeded Owner or Admin keeps signing in
+      to the workspace. Admin roles let that account change settings and member access.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1098.003
+      tactic: Privilege Escalation
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A workspace login reaches every meeting recording the account can see.
+      weakness: Password login stays open beside SAML, and roles are not reconciled with the roster.
+      attack_path: Reuse a stale or stolen member login, or keep an Admin role that should have been removed.
+      impact: Recordings and workspace settings exposed to someone no longer authorized.
+    incidents: []
   t2:
     title: Transcript visibility exceeds the intended audience
     impact: Content may be visible beyond the authorized collaboration group.
+    description: A transcript shared by public link or with the whole workspace can be opened by people who were never in
+      the meeting. Old public links keep working until public sharing is turned off.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Meeting transcripts hold plans, customer details and personal data in searchable text.
+      weakness: Public links and workspace-wide default sharing widen the audience without review.
+      attack_path: Find or receive a public link, or browse transcripts shared with the whole workspace.
+      impact: Confidential meeting content read by people outside the intended group.
+    incidents: []
   t3:
     title: Files outlive the approved retention period
     impact: A retained file remains available after the owner's approved period.
+    description: Recordings and transcripts stay in the workspace long after their approved period. Any later account takeover
+      or over-broad share then exposes far more history than the business needs.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1530
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Years of retained meetings make one compromised account far more valuable.
+      weakness: Automatic deletion is off or set longer than the approved retention period.
+      attack_path: Gain any member access, then read or download the full backlog of stored files.
+      impact: Larger breach scope and retention that breaks privacy commitments.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Members sign in through the IdP, so disabling the IdP account ends Notta access.
     basis: SAML configuration and claimed domains govern the member login route.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: SAML sign-in relies on signed assertions from the IdP. D3FEND has no federated single sign-on technique.'
+    public_use: []
     monitoring:
       source: https://support.notta.ai/hc/en-us/articles/19844526077211-How-to-configure-SAML-SSO
-      configuration: From the Enterprise owner's SAML status for one workspace on Notta Web, retain only saml_enabled.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the Enterprise owner's SAML status for one workspace on Notta Web, retain only saml_enabled. Replace
+        identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
+        baseline for the same case, owner, tenant, parent and subject.
       functional: Compare scoped IdP sign-in records with the intended membership and domain inventory.
       trigger: Review monthly and after domain, IdP or role changes.
       failure: The complete observation differs from the approved saml_enabled for this subject.
-      unknown: Configuration cannot attest successful federation for each member. An incomplete or stale capture is
-        UNKNOWN.
+      unknown: Configuration cannot attest successful federation for each member. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-notta-1-1-saml-enabled
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Owner and Admin entries are compared with the approved roster and extras removed.
     basis: The member list describes roles within one workspace.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.notta.ai/hc/en-us/articles/41864234547099-Unified-management-based-on-member-list-Invite-Remove-and-Update
       configuration: From the privileged roster projected from the Enterprise current member list, retaining pseudonymous
-        role-qualified membership aliases, retain only privileged_members. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+        role-qualified membership aliases, retain only privileged_members. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Reconcile role changes and departures with approved ownership and administrative duties.
       trigger: Review monthly and after domain, IdP or role changes.
       failure: The complete observation differs from the approved privileged_members for this subject.
-      unknown: Partial exports or an unresolved member-to-role association are unknown. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Partial exports or an unresolved member-to-role association are unknown. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-notta-1-2-privileged-members
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Public links stop working and new ones cannot be made.
     basis: The Business or Enterprise owner may restrict external sharing.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets a workspace access policy. D3FEND has no technique for sharing-link restrictions.'
+    public_use: []
     monitoring:
       source: https://support.notta.ai/hc/en-us/articles/21585484873499-How-to-restrict-sharing-with-external-users
       configuration: From the workspace owner's external-sharing restriction setting, retain only external_sharing_restricted.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Inspect existing sharing metadata and documented exceptions separately without transcript content.
       trigger: Review weekly and after sharing policy or folder changes.
       failure: The complete observation differs from the approved external_sharing_restricted for this subject.
-      unknown: A workspace flag cannot establish the effective audience of every previously shared item. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: A workspace flag cannot establish the effective audience of every previously shared item. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-notta-2-1-external-sharing-restricted
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: New transcripts start private to the creator instead of open to the whole workspace.
     basis: The default influences new items while internal sharing and folder permissions also affect access.
-    d3fend: []
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: it sets the default access policy for new transcripts.'
+    public_use: []
     monitoring:
       source: https://support.notta.ai/hc/en-us/articles/38455626843931-Workspace-level-internal-sharing-settings
-      configuration: From the workspace default visibility for newly created transcripts as shown to the authorized
-        owner, retain only default_private. Replace identities and resource identifiers with case-local aliases. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the workspace default visibility for newly created transcripts as shown to the authorized owner,
+        retain only default_private. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Compare one authorized item's effective permission metadata with its intended audience.
       trigger: Review weekly and after sharing policy or folder changes.
       failure: The complete observation differs from the approved default_private for this subject.
-      unknown: Existing records and folder inheritance require independent evidence. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: Existing records and folder inheritance require independent evidence. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-notta-2-2-default-private
   '2.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Files older than the approved period are deleted automatically.
     basis: The workspace can apply a one-to-365-day threshold and separate file and folder precedence rules.
-    d3fend: []
+    d3fend:
+    - id: D3-FEV
+      fit: 'Closest fit: it deletes stored files. Here the platform removes aged recordings on a schedule instead of on detection.'
+    public_use: []
     monitoring:
       source: https://support.notta.ai/hc/en-us/articles/23725420144667-Automatic-file-deletion-settings
-      configuration: From the Enterprise owner's automatic deletion switch and creation-age threshold on Notta Web,
-        retain only deletion_enabled, retention_days. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the Enterprise owner's automatic deletion switch and creation-age threshold on Notta Web, retain
+        only deletion_enabled, retention_days. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile rule precedence and already recorded disposal evidence for a due cohort.
       trigger: Review monthly and after retention exceptions change.
       failure: The complete observation differs from the approved deletion_enabled, retention_days for this subject.
-      unknown: The configured period does not establish that a file was deleted on time. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: The configured period does not establish that a file was deleted on time. An incomplete or stale capture is
+        UNKNOWN.
       status: pack
       technique: monitor-notta-2-3-deletion-enabled-retention-days
 guide_gaps:
-- The Enterprise roster workflow also handles removed members' files. The guide does not separately govern ownership
-  transfer on removal. https://support.notta.ai/hc/en-us/articles/41864234547099-Unified-management-based-on-member-list-Invite-Remove-and-Update
+- The Enterprise roster workflow also handles removed members' files. The guide does not separately govern ownership transfer
+  on removal. https://support.notta.ai/hc/en-us/articles/41864234547099-Unified-management-based-on-member-list-Invite-Remove-and-Update

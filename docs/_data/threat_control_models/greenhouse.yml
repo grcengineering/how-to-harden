@@ -1,141 +1,177 @@
+ai_components: false
+sources: {}
 scope: Greenhouse Recruiting workforce sign-in, recruiting permissions and eligible Harvest v3 audit records.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Greenhouse, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Recruiting permission levels may be customized. Audit evidence is limited to the retained interval and the credential’s
   organization. Exclude candidate records and event metadata.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside the approved hiring team
+    label: Outside principal
+    sub: Not on the hiring team
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation configuration
+    label: SAML settings
+    sub: Finalized SSO
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Recruiting account
+    sub: Greenhouse user login
     kind: asset
     zone: Product
   boundary-2:
-    label: User and developer permissions
+    label: User permissions
+    sub: Site and developer roles
     kind: boundary
     zone: Control boundary
   asset-2:
     label: Hiring records
+    sub: Candidates and offers
     kind: asset
     zone: Product
   boundary-3:
-    label: Tenant audit collection
+    label: Audit collection
+    sub: Harvest audit events
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Hiring audit evidence
+    label: Audit evidence
+    sub: Reviewed API activity
     kind: asset
     zone: Product
   entry-1:
     label: Recruiting sign-in
+    sub: Password or SAML
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Recruiting assignment
+    label: User assignment
+    sub: Role and job access
     kind: entry
     zone: Control boundary
   entry-3:
     label: API activity
+    sub: Harvest key requests
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, grants access]
+  cross-3: [actor, entry-3, calls API]
+  reach-3: [boundary-3, asset-3, records]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, logged by]
 threats:
   t1:
     title: Password access persists after the intended cutover
     impact: An identity outside the intended provider policy can enter the hiring workspace.
+    description: Password login stays open because SAML was tested but never finalized. A departed user or a stolen password
+      still gets into Greenhouse without going through the IdP.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Recruiting accounts reach candidate personal data and offer details.
+      weakness: SSO left in testing mode, so local passwords still work.
+      attack_path: Sign in with a reused or stale password instead of through the IdP.
+      impact: Candidate records exposed outside identity provider control.
+    incidents: []
   t2:
     title: A recruiting user retains excessive authority
     impact: Broad site or developer privileges widen access to candidate data.
+    description: A user with Site Admin, or a Harvest key with broad permissions, can read and export every candidate, offer
+      and note. If that account or key leaks, the whole hiring pipeline goes with it.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Hiring data holds salaries, contact details and interview notes for many people.
+      weakness: Site Admin and broad API permissions granted beyond need.
+      attack_path: Use an over-privileged account or API key to export candidate data.
+      impact: Mass disclosure of candidate personal data.
+    incidents: []
   t3:
     title: A recruiting API operation is unaccounted for
     impact: A missing or misattributed event prevents timely investigation.
+    description: An API key reads or changes records and no reviewer can tie the event to a known request. Events outside
+      the retained window or the key's organization never reach review.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: API keys act without a person signing in, so misuse is easy to miss.
+      weakness: Harvest audit events are not sampled against known requests.
+      attack_path: Use a leaked API key and rely on nobody checking the audit log.
+      impact: Data access goes uninvestigated until the events age out.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Finalizing SSO removes password login, so access follows the IdP.
     basis: Finalizing SSO removes the optional sign-in route used during testing.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.greenhouse.io/hc/en-us/articles/360040753811-Configure-single-sign-on-SSO-for-Greenhouse-Recruiting
-      configuration: Identity owner preserves the Dev Center SSO Status for this organization and the approved change
-        window.
+      configuration: Identity owner preserves the Dev Center SSO Status for this organization and the approved change window.
       functional: Reconcile a normal post-cutover session with its IdP decision and assigned population.
       trigger: At cutover, certificate changes and weekly.
-      failure: Configured was required but the status still reads In testing, or an observed login bypassed the intended
-        route.
+      failure: Configured was required but the status still reads In testing, or an observed login bypassed the intended route.
       unknown: An unreadable status or a missing IdP decision leaves effective authentication unconfirmed.
       status: pack
       technique: monitor-greenhouse-1-1-sso-status
   '1.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Users and API keys hold only the permission level and jobs they need.
     basis: A user’s permission level bounds recruiting actions together with per-job and developer grants.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.greenhouse.io/hc/en-us/articles/210957383-User-permissions-grid
-      configuration: Recruiting administrator compares the permission level beside a selected account on the Users page
-        with its approved duties.
+      configuration: Recruiting administrator compares the permission level beside a selected account on the Users page with
+        its approved duties.
       functional: Review effective job access, custom permissions and a past sensitive action separately.
       trigger: On assignment or developer-grant changes and monthly.
       failure: The listed level differs or a reviewed action exceeded authorization.
@@ -143,22 +179,25 @@ controls:
       status: pack
       technique: monitor-greenhouse-1-2-recruiting-level
   '1.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Sampled Harvest audit events confirm known requests appear in the correct organization.
     basis: A timestamped Harvest event can corroborate a known request in the correct organization.
     d3fend: []
+    d3fend_note: D3FEND has no technique for confirming audit-log completeness. Its analysis techniques apply once the records
+      arrive.
+    public_use: []
     monitoring:
       source: https://docs.greenhouse.io/audit-log.html#events
-      configuration: Audit owner documents entitlement, region, request reference, organization and the retained time
-        window.
-      functional: Match the projected organization, request ID, event type and occurrence time against an independently
-        recorded operation.
+      configuration: Audit owner documents entitlement, region, request reference, organization and the retained time window.
+      functional: Match the projected organization, request ID, event type and occurrence time against an independently recorded
+        operation.
       trigger: Daily before expiry and on material integration changes.
       failure: The linked event has a different type or a known covered operation is absent after confirmed ingestion.
-      unknown: Empty, partial or ambiguous evidence cannot establish completeness. Exclude actor details, request URLs
-        and event metadata.
+      unknown: Empty, partial or ambiguous evidence cannot establish completeness. Exclude actor details, request URLs and
+        event metadata.
       status: pack
       technique: monitor-greenhouse-1-3-harvest-event
 guide_gaps:

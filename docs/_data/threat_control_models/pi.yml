@@ -1,162 +1,235 @@
-scope: Earendil Pi coding agent, the guide's 1.5.2 candidate, its dedicated agent directory and an owner-controlled
-  launch profile. OhMyPi and host-level isolation are separate.
+ai_components: true
+sources: {}
+scope: Earendil Pi coding agent, the guide's 1.5.2 candidate, its dedicated agent directory and an owner-controlled launch
+  profile. OhMyPi and host-level isolation are separate.
 caveats:
-- Pi tool selection, project trust, context discovery and MCP loading are independent. A flag belongs to one invocation.
-  It does not constrain an extension's process privileges.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Pi tool selection, project trust, context discovery and MCP loading are independent. A flag belongs to one invocation. It
+  does not constrain an extension's process privileges.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against the Pi coding agent, so no campaign badge shows.
+- PHANTOM-B has no ids, so each threat lists its letters with a line on why.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Operator or workspace input outside the review scope
+    label: Operator or workspace
+    sub: Inputs outside review
     kind: actor
     zone: Caller
   boundary-1:
-    label: Agent directory, project trust and resource discovery
+    label: Trust and discovery
+    sub: Agent dir, project trust
     kind: boundary
     zone: Control boundary
   asset-1:
-    label: Effective review session
+    label: Review session
+    sub: Tools, context loaded
     kind: asset
     zone: Product
   boundary-2:
-    label: External process and egress controls
+    label: Process and egress
+    sub: Isolation, network
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Files and provider credentials
+    label: Files and credentials
+    sub: Repo, provider keys
     kind: asset
     zone: Product
   boundary-3:
-    label: Persistence and evidence handling
+    label: Session handling
+    sub: Persistence, evidence
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Local session and authorization records
+    label: Session records
+    sub: Transcripts, auth state
     kind: asset
     zone: Product
   entry-1:
-    label: Installed Pi and launch arguments
+    label: Pi install, launch
+    sub: Package, flags
     kind: entry
     zone: Control boundary
   entry-2:
-    label: Agent and subprocesses
+    label: Agent, subprocesses
+    sub: Tools, extensions
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Session creation or diagnostic
+    label: Session or diagnostic
+    sub: Saved or ephemeral
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, launches]
+  reach-1: [boundary-1, asset-1, loads resources]
+  cross-2: [actor, entry-2, runs tools]
+  reach-2: [boundary-2, asset-2, 'reads, sends']
+  cross-3: [actor, entry-3, starts session]
+  reach-3: [boundary-3, asset-3, stores]
+  apply-1: [entry-1, boundary-1, applies trust]
+  apply-2: [entry-2, boundary-2, confines]
+  apply-3: [entry-3, boundary-3, applies policy]
 threats:
   t1:
     title: Workspace inputs or the wrong installation alter the session
     impact: An unexpected executable or trusted input can change the tools and context available to a reviewer.
+    description: A look-alike package, an old build or project-local extensions, skills and context files load into the session.
+      Their code and instructions run with the reviewer's account before anyone has approved them.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Tampering, Elevation of privilege]
+    attack:
+    - id: T1195.001
+      tactic: Initial Access
+    - id: T1698
+      tactic: Execution
+    atlas:
+    - id: AML.T0010.005
+      tactic: Initial Access
+    - id: AML.T0081
+      tactic: Persistence
+    - id: AML.T0051.001
+      tactic: Execution
+    phantom_b:
+    - letter: P
+      why: Context files in a repository are read as instructions to the agent.
+    - letter: M
+      why: Project resources load by default unless trust and discovery are turned off.
+    pasta:
+      threat_analysis: Coding agents run inside repositories written by others, so a repo can carry its own agent setup.
+      weakness: Project trust and resource discovery left on, and no pinned package.
+      attack_path: Ship extensions or context files in a repo and wait for a review session to load them.
+      impact: Attacker code or instructions running in the review session.
+    incidents: []
   t2:
     title: Tool authority exceeds the approved host scope
     impact: A process with broader host privileges can read or transmit workspace data outside the review.
+    description: Injected instructions or a hostile extension use the agent's tools and child processes to read files and
+      credentials the host account can reach. Data can then leave over any network route the host allows.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure, Elevation of privilege]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1059
+      tactic: Execution
+    - id: T1567
+      tactic: Exfiltration
+    atlas:
+    - id: AML.T0053
+      tactic: Execution
+    - id: AML.T0098
+      tactic: Credential Access
+    - id: AML.T0086
+      tactic: Exfiltration
+    phantom_b:
+    - letter: P
+      why: Content the agent reads can steer its tool calls.
+    - letter: M
+      why: Pi has no built-in sandbox or per-tool approval, so the process holds the host account's reach.
+    - letter: O
+      why: A proxy setting or read-only tool list can be mistaken for an egress or path boundary.
+    pasta:
+      threat_analysis: Developer hosts hold SSH agents, cloud credentials and source code worth stealing.
+      weakness: The agent runs on the host with ambient credentials and open egress.
+      attack_path: Steer the agent to read secrets, then send them over an allowed route.
+      impact: Credential theft and source code leaving the host.
+    incidents: []
   t3:
     title: Review data remains accessible beyond its intended lifetime
     impact: Session and diagnostic artifacts can persist after the review ends.
+    description: Saved sessions, trust decisions and diagnostic output keep source snippets, tokens or context after the review
+      ends. A later reader of the session directory or a shared diagnostic can recover them.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure]
+    attack:
+    - id: T1005
+      tactic: Collection
+    - id: T1552.001
+      tactic: Credential Access
+    atlas:
+    - id: AML.T0085.002
+      tactic: Collection
+    phantom_b:
+    - letter: M
+      why: Sessions are saved by default unless the launch makes them ephemeral.
+    pasta:
+      threat_analysis: Agent transcripts collect secrets and code from every file the agent read.
+      weakness: Default session saving and diagnostics that capture credential state.
+      attack_path: Read an old session directory or a shared diagnostic bundle.
+      impact: Disclosure of code and credentials after the review.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Only the reviewed Earendil package and version runs, not a look-alike or an older build.
     basis: Release drift identifies a client outside this guide’s reviewed contract.
-    d3fend: []
+    d3fend:
+    - id: D3-SWI
+    public_use: []
     monitoring:
       source: https://docs.pi.dev/latest/cli
-      configuration: From the installed @earendil-works/pi-coding-agent CLI’s version for the approved installation,
-        retain only version. Replace identities and resource identifiers with case-local aliases. Compare the minimized
-        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: From the installed @earendil-works/pi-coding-agent CLI’s version for the approved installation, retain
+        only version. Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with
+        a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile package origin and launcher selection with installed inventory.
       trigger: Review each package or launcher revision and when moving a workspace.
       failure: The complete observation differs from the approved version for this subject.
-      unknown: Another pi package reporting the same version is unknown. Version agreement establishes neither integrity
-        nor patch currency. An incomplete or stale capture is UNKNOWN.
+      unknown: Another pi package reporting the same version is unknown. Version agreement establishes neither integrity nor
+        patch currency. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-pi-1-1-version
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Project resources are not trusted by default, so a repository cannot load its own setup unasked.
     basis: An explicit conservative default narrows admission of project-local inputs.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://docs.pi.dev/latest/settings
       configuration: From the dedicated agent directory’s explicit defaultProjectTrust setting, retain only project_trust_default.
-        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a
-        separately approved baseline for the same case, owner, tenant, parent and subject.
+        Replace identities and resource identifiers with case-local aliases. Compare the minimized capture with a separately
+        approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the actual agent directory, startup decision and cached project trust for that workspace.
       trigger: Review each package or launcher revision and when moving a workspace.
       failure: The complete observation differs from the approved project_trust_default for this subject.
-      unknown: A project-level value does not establish the user-level trust default. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A project-level value does not establish the user-level trust default. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-pi-1-2-project-trust-default
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: The whole process, its extensions and children see only the task files and scoped credentials.
     basis: Confining the whole process can limit reads beyond the approved files and credentials.
-    d3fend: []
+    d3fend:
+    - id: D3-EI
+    public_use: []
     monitoring:
       source: https://docs.pi.dev/latest/containerization
-      configuration: The owner reviews the deployment owner’s whole-process isolation record including Pi, extensions
-        and child processes against the signed-off case scope.
+      configuration: The owner reviews the deployment owner’s whole-process isolation record including Pi, extensions and
+        child processes against the signed-off case scope.
       functional: Check observed host placement and actual mounts independently of tool redirection.
       trigger: Review when isolation, provider identity or network routes change and weekly.
       failure: Fail when the owner confirms a deviation from the authorized baseline in the deployment owner’s whole-process
@@ -164,141 +237,160 @@ controls:
       unknown: Tool-only isolation cannot prove that Pi and other extensions left the host.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Network policy outside the process limits where steered tools can send data.
     basis: External egress limits may constrain traffic from processes outside Pi’s own HTTP client.
-    d3fend: []
+    d3fend:
+    - id: D3-OTF
+    public_use: []
     monitoring:
       source: https://docs.pi.dev/latest/settings
-      configuration: The owner reviews the external network owner’s route and egress policy alongside the Pi-managed
-        client proxy setting against the signed-off case scope.
+      configuration: The owner reviews the external network owner’s route and egress policy alongside the Pi-managed client
+        proxy setting against the signed-off case scope.
       functional: Review retained destination decisions for the agent and child processes.
       trigger: Review when isolation, provider identity or network routes change and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the external network owner’s
-        route and egress policy alongside the Pi-managed client proxy setting.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the external network owner’s route
+        and egress policy alongside the Pi-managed client proxy setting.
       unknown: A proxy setting does not establish effective egress restrictions or a complete endpoint inventory.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only the approved provider identity is present, so a steered tool finds fewer credentials.
     basis: Reviewing both records helps detect an unintended provider identity.
-    d3fend: []
+    d3fend:
+    - id: D3-CTS
+      fit: 'Closest fit: it keeps credentials scoped to the one provider the task needs.'
+    public_use: []
     monitoring:
       source: https://docs.pi.dev/latest/cli
-      configuration: The owner reviews the authorized provider’s redacted readiness result and the independent workload
-        identity assignment against the signed-off case scope.
-      functional: Reconcile the provider account scope, mounted credentials and inherited authority without collecting
-        values.
+      configuration: The owner reviews the authorized provider’s redacted readiness result and the independent workload identity
+        assignment against the signed-off case scope.
+      functional: Reconcile the provider account scope, mounted credentials and inherited authority without collecting values.
       trigger: Review when isolation, provider identity or network routes change and weekly.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the authorized provider’s
-        redacted readiness result and the independent workload identity assignment.
-      unknown: Ready alone says nothing about least privilege. No credential material or refresh runs belong in this
-        check.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the authorized provider’s redacted
+        readiness result and the independent workload identity assignment.
+      unknown: Ready alone says nothing about least privilege. No credential material or refresh runs belong in this check.
       status: gap
   '3.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Discovered extensions, skills, templates and built-in MCP do not load in review sessions.
     basis: These launch choices limit automatic resource loading in the covered session.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+    public_use: []
     monitoring:
       source: https://docs.pi.dev/latest/cli
-      configuration: From three explicit launch exclusions for automatic extension, skill and built-in MCP discovery
-        from the approved invocation, retain only disable_extensions, disable_skills, disable_mcp. Replace identities
-        and resource identifiers with case-local aliases. Compare the minimized capture with a separately approved
-        baseline for the same case, owner, tenant, parent and subject.
+      configuration: From three explicit launch exclusions for automatic extension, skill and built-in MCP discovery from
+        the approved invocation, retain only disable_extensions, disable_skills, disable_mcp. Replace identities and resource
+        identifiers with case-local aliases. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review context files, themes, templates and explicitly supplied extension/skill arguments separately.
       trigger: Review each package or launcher revision and when moving a workspace.
-      failure: The complete observation differs from the approved disable_extensions, disable_skills, disable_mcp
-        for this subject.
-      unknown: Unclassified argument forwarding or a different launcher revision leaves applicability unknown. An
-        incomplete or stale capture is UNKNOWN.
+      failure: The complete observation differs from the approved disable_extensions, disable_skills, disable_mcp for this
+        subject.
+      unknown: Unclassified argument forwarding or a different launcher revision leaves applicability unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-pi-3-2-disable-extensions-disable-skills-disable-mcp
   '4.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only read, grep, find and ls are available, so injected instructions cannot run shell or write files.
     basis: A restricted tool list narrows the built-in operations this session can dispatch.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://docs.pi.dev/latest/cli
-      configuration: From the explicit tools selection and built-in MCP exclusion for the reviewed launch, with exact
-        tool names mapped to aliases, retain only selected_tools, disable_mcp. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the explicit tools selection and built-in MCP exclusion for the reviewed launch, with exact tool
+        names mapped to aliases, retain only selected_tools, disable_mcp. Replace identities and resource identifiers with
+        case-local aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Review OS file permissions and loaded extension authority independently.
       trigger: Review when isolation, provider identity or network routes change and weekly.
       failure: The complete observation differs from the approved selected_tools, disable_mcp for this subject.
-      unknown: Captures with unresolved additive/subtractive selectors do not establish an explicit final selection.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Captures with unresolved additive/subtractive selectors do not establish an explicit final selection. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-pi-4-1-selected-tools-disable-mcp
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Review sessions are not saved and use an explicit private directory when they are.
     basis: Separate controls narrow trust-gated resources, discovered context and new saved sessions.
-    d3fend: []
+    d3fend:
+    - id: D3-ACH
+      fit: 'Closest fit: it hardens launch settings for session persistence. D3FEND has no ephemeral session technique.'
+    public_use: []
     monitoring:
       source: https://docs.pi.dev/latest/cli
-      configuration: From the invocation's explicit no-approve, no-context-files and no-session choices, retain only
-        decline_trust, disable_context, no_session. Replace identities and resource identifiers with case-local aliases.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: From the invocation's explicit no-approve, no-context-files and no-session choices, retain only decline_trust,
+        disable_context, no_session. Replace identities and resource identifiers with case-local aliases. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review the initial session-directory lookup, previously retained files and actual release behavior.
       trigger: Review on session-policy changes and each incident or departure.
-      failure: The complete observation differs from the approved decline_trust, disable_context, no_session for this
-        subject.
-      unknown: These switches cannot attest to the absence of earlier records or external logging. An incomplete or
-        stale capture is UNKNOWN.
+      failure: The complete observation differs from the approved decline_trust, disable_context, no_session for this subject.
+      unknown: These switches cannot attest to the absence of earlier records or external logging. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-pi-4-2-decline-trust-disable-context-no-session
   '5.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: detects
+    coverage_notes:
+      t1: A package source or revision that differs from the reviewed inventory is flagged.
     basis: An inventory comparison can reveal an unexpected configured package.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+    public_use: []
     monitoring:
       source: https://docs.pi.dev/latest/settings
-      configuration: From the explicit packages setting for the approved agent directory, with each complete package
-        source and revision mapped to an alias, retain only package_sources. Replace identities and resource identifiers
-        with case-local aliases. Compare the minimized capture with a separately approved baseline for the same case,
-        owner, tenant, parent and subject.
+      configuration: From the explicit packages setting for the approved agent directory, with each complete package source
+        and revision mapped to an alias, retain only package_sources. Replace identities and resource identifiers with case-local
+        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
       functional: Reconcile effective resources after project merging, discovery and explicit startup arguments.
       trigger: Review each package or launcher revision and when moving a workspace.
       failure: The complete observation differs from the approved package_sources for this subject.
-      unknown: Empty arrays cannot establish an empty runtime inventory. An unpinned or ambiguous revision is unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Empty arrays cannot establish an empty runtime inventory. An unpinned or ambiguous revision is unknown. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-pi-5-1-package-sources
   '5.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Diagnostics stay bounded and recovery covers processes, grants and identities, not one local step.
     basis: Tracking separate cleanup authorities limits reliance on a single local recovery action.
-    d3fend: []
+    d3fend:
+    - id: D3-CR
+      fit: 'Closest fit: recovery includes retiring the upstream identity. D3FEND has no diagnostic handling technique.'
+    public_use: []
     monitoring:
       source: https://docs.pi.dev/latest/security
-      configuration: The owner reviews the owner’s bounded private diagnostic case and recovery records for the affected
-        host and upstream identity against the signed-off case scope.
+      configuration: The owner reviews the owner’s bounded private diagnostic case and recovery records for the affected host
+        and upstream identity against the signed-off case scope.
       functional: Review prior containment evidence and independent identity retirement for the case.
       trigger: Review on session-policy changes and each incident or departure.
-      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner’s bounded private
-        diagnostic case and recovery records for the affected host and upstream identity.
+      failure: Fail when the owner confirms a deviation from the authorized baseline in the owner’s bounded private diagnostic
+        case and recovery records for the affected host and upstream identity.
       unknown: A diagnostic exit status cannot establish recovery or credential removal.
       status: gap
 guide_gaps:
-- Review the sessionShareDestination setting separately when sharing is permitted. Selecting a destination is distinct
-  from authorizing any session for disclosure. https://docs.pi.dev/latest/settings
+- Review the sessionShareDestination setting separately when sharing is permitted. Selecting a destination is distinct from
+  authorizing any session for disclosure. https://docs.pi.dev/latest/settings

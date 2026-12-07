@@ -1,173 +1,225 @@
-scope: UKG Pro HCM workforce federation, administrative duties, reporting and integration authentication. WFM token
-  lifecycle is a separate control plane.
+ai_components: false
+sources: {}
+scope: UKG Pro HCM workforce federation, administrative duties, reporting and integration authentication. WFM token lifecycle
+  is a separate control plane.
 caveats:
-- The HCM UKG Authentication Developer Console, legacy web-service accounts and WFM OAuth are different surfaces.
-  Public evidence for multi-IdP routing, SLO, field-level access and audit event completeness is incomplete.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against UKG Pro, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- The HCM UKG Authentication Developer Console, legacy web-service accounts and WFM OAuth are different surfaces. Public evidence
+  for multi-IdP routing, SLO, field-level access and audit event completeness is incomplete.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Workforce or integration identity beyond its approved duties
+    label: Beyond approved duties
+    sub: Workforce or integration
     kind: actor
     zone: Caller
   boundary-1:
-    label: Federation and session policy
+    label: Federation and session
+    sub: SAML, IdPs, logout
     kind: boundary
     zone: Control boundary
   asset-1:
     label: UKG Pro session
+    sub: Signed-in workforce
     kind: asset
     zone: Product
   boundary-2:
-    label: HCM access rights and reporting scope
+    label: Rights and reports
+    sub: Roles, report access
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Workforce administration
+    label: Workforce admin
+    sub: HR, pay, personal data
     kind: asset
     zone: Product
   boundary-3:
-    label: Service account and token lifecycle
+    label: Service account tokens
+    sub: Accounts, OAuth tokens
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Integration privileges
+    sub: API and webhook rights
     kind: asset
     zone: Product
   boundary-4:
-    label: Audit scope and delivery
+    label: Audit scope
+    sub: Audit feed, delivery
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: Independent change evidence
+    label: Change evidence
+    sub: Independent records
     kind: asset
     zone: Product
   entry-1:
     label: Workforce identity
+    sub: Employee or admin
     kind: entry
     zone: Control boundary
   entry-2:
     label: Role assignment
+    sub: Security role, rights
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Integration authorization
+    label: Integration auth
+    sub: Service account, client
     kind: entry
     zone: Control boundary
   entry-4:
     label: Recorded change
+    sub: Audited action
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, is assigned]
+  reach-2: [boundary-2, asset-2, grants rights]
+  cross-3: [actor, entry-3, authenticates]
+  reach-3: [boundary-3, asset-3, grants API use]
+  cross-4: [actor, entry-4, makes change]
+  reach-4: [boundary-4, asset-4, kept as]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, governed by]
+  apply-4: [entry-4, boundary-4, recorded by]
 threats:
   t1:
     title: Workforce sign-in or session outlasts approval
     impact: An identity can retain access beyond its intended population or session boundary.
+    description: A user signs in through an unintended identity provider, a SAML response is accepted without the expected
+      signature, or a session survives sign-out and keeps UKG Pro open.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1606.002
+      tactic: Credential Access
+    - id: T1539
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: HR systems hold pay, tax and personal data, which attackers use for fraud and extortion.
+      weakness: Loose IdP routing, unsigned assertions and no single logout.
+      attack_path: Sign in through a weaker route, forge an assertion or reuse a live session.
+      impact: Employee personal and pay data reached by an unapproved person.
+    incidents: []
   t2:
     title: Administrative or reporting access exceeds duty
     impact: A role can expose a broader administrative function or report than its owner authorized.
+    description: A role grants administration, Developer Console or report access beyond the user's duties, so they can read
+      or change workforce data they should not.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Broad HR roles make any compromised account a path to bulk personal data.
+      weakness: Roles and report rights that grow over time and are rarely reviewed.
+      attack_path: Use an over-privileged role to run reports or change settings.
+      impact: Bulk exposure of employee records and unapproved admin changes.
+    incidents: []
   t3:
     title: Access persists after workload retirement
     impact: An unreviewed integration mechanism can retain a usable grant after a change in ownership.
+    description: A web service account or OAuth client keeps working after its integration is retired, because its grants
+      or refresh token were never revoked.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1528
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1078.004
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Forgotten integration credentials give quiet, long-lived API access to HR data.
+      weakness: No inventory of service accounts and refresh tokens that outlive revoked access tokens.
+      attack_path: Use a retired integration's credentials or refresh token against the API.
+      impact: Ongoing API access to workforce data with no owner watching.
+    incidents: []
   t4:
     title: Expected change evidence is absent
     impact: An incomplete audit source leaves a known change unreconciled.
+    description: An admin or integration change is missing from the audit feed, or the webhook delivery fails, so a known
+      change cannot be reconciled.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: entry-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Repudiation]
+    attack:
+    - id: T1685.002
+      tactic: Defense Impairment
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Gaps in audit coverage let unauthorized HR changes go unnoticed.
+      weakness: Audit scope and delivery that nobody reconciles against known changes.
+      attack_path: Make a change in an area the audit feed does not cover.
+      impact: Payroll or access changes that cannot be traced.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: SAML puts workforce sign-in under the IdP, its MFA and its offboarding.
     basis: Microsoft documents UKG Pro SAML app configuration with UKG-assisted service-side binding.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/ultipro-tutorial
-      configuration: Compare the Entra enterprise app's single-sign-on method with the approved UKG integration. Verify
-        the binding in the change case. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
+      configuration: Compare the Entra enterprise app's single-sign-on method with the approved UKG integration. Verify the
+        binding in the change case. Compare the minimized capture with a separately approved baseline for the same case, owner,
+        tenant, parent and subject.
       functional: Review a retained sign-in disposition linked to the intended UKG workforce population.
       trigger: After IdP changes and monthly.
       failure: The assigned app's sign-in method differs from policy.
-      unknown: Configuration does not confirm UKG accepted the assertion or mapped the intended account. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Configuration does not confirm UKG accepted the assertion or mapped the intended account. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-ukg-1-1-entra-saml-method
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Microsoft confirms one enterprise app binding. This does not verify the guide's multi-provider routing
-      semantics.
-    d3fend: []
+    coverage_notes:
+      t1: Each population signs in through its own approved IdP and no other.
+    basis: Microsoft confirms one enterprise app binding. This does not verify the guide's multi-provider routing semantics.
+    d3fend:
+    - id: D3-APA
+      fit: 'Closest fit: routing rules decide which IdP each user population may use.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/ultipro-tutorial
       configuration: Obtain a UKG-confirmed population-to-IdP routing manifest for this HCM environment.
@@ -177,205 +229,228 @@ controls:
       unknown: No public multi-provider precedence or reliable tenant readback was established.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Single logout ends the UKG Pro session when the IdP session ends.
     basis: The public integration reference establishes sign-in but does not establish service-side logout behavior.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/saas-apps/ultipro-tutorial
-      configuration: Retain the approved logout scope and provider-confirmed session termination behavior for this
-        subscription.
+      configuration: Retain the approved logout scope and provider-confirmed session termination behavior for this subscription.
       functional: Review existing paired IdP and UKG termination dispositions from the same session lifecycle case.
       trigger: At SSO changes and quarterly.
       failure: Existing evidence confirms a governed session continued beyond the approved termination boundary.
       unknown: Only an IdP sign-out or an unverified UKG SLO capability is unknown.
       status: gap
   '1.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Signed SAML responses make a forged or altered assertion fail.
     basis: Entra distinguishes signing the response, assertion or both. UKG acceptance is separate.
     d3fend:
-    - D3-APA
+    - id: D3-MAN
+      fit: 'Closest fit: the SAML response or assertion is signed and checked before sign-in.'
+    public_use: []
     monitoring:
       source: https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options
-      configuration: Retain only the signing option for the UKG Pro enterprise application under independent federation
-        approval. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Review vendor-side validation evidence and certificate rollover owner separately; do not retain
-        assertions or keys.
+      configuration: Retain only the signing option for the UKG Pro enterprise application under independent federation approval.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Review vendor-side validation evidence and certificate rollover owner separately; do not retain assertions
+        or keys.
       trigger: On SAML or certificate rotation and monthly.
       failure: Signing option differs from the approved integration profile.
-      unknown: Unknown UKG-side validation or unconfirmed active certificate prevents an effectiveness conclusion.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: Unknown UKG-side validation or unconfirmed active certificate prevents an effectiveness conclusion. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-ukg-1-4-entra-signing-option
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Roles give each user only the HCM rights their job needs.
     basis: HCM role administration controls Web Access Rights for the Developer Console in UKG Authentication environments.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.ukg.com/proplatform/docs/developer-console-quick-start
-      configuration: Retain the presence of the Developer Console access right on one named HCM role. Compare the
-        minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      configuration: Retain the presence of the Developer Console access right on one named HCM role. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the role's effective holders and actual duties with the security owner separately.
       trigger: After role changes and quarterly.
       failure: The role's console right differs from the approved duty.
-      unknown: WFM access profiles and non-UKG Authentication environments are outside this observation. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: WFM access profiles and non-UKG Authentication environments are outside this observation. An incomplete or
+        stale capture is UNKNOWN.
       status: pack
       technique: monitor-ukg-2-1-hcm-console-right
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Few administrators hold service account and Webhooks rights.
     basis: In Pro HCM the Add permission for Add/Edit Service Accounts can confer Webhooks administration.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.ukg.com/proplatform/docs/ukg-webhooks-user-guide
-      configuration: Review the Add right of a confirmed role for this specific HCM administration function. Compare
-        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
-      functional: Reconcile all actual privileged holders, MFA and approval evidence separately. No vendor headcount
-        limit was verified.
+      configuration: Review the Add right of a confirmed role for this specific HCM administration function. Compare the minimized
+        capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile all actual privileged holders, MFA and approval evidence separately. No vendor headcount limit
+        was verified.
       trigger: On admin turnover and monthly.
       failure: The Add right differs from the role owner's approved decision.
-      unknown: Other admin roles and effective membership are outside this limited review. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: Other admin roles and effective membership are outside this limited review. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-ukg-2-2-hcm-admin-right
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: UKG documents different console authorization paths in HCM and WFM; HCM security rights cover Developer
-      Console administration.
+    coverage_notes:
+      t2: System settings and Developer Console rights sit with a small named group.
+    basis: UKG documents different console authorization paths in HCM and WFM; HCM security rights cover Developer Console
+      administration.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developer.ukg.com/proplatform/docs/developer-console-quick-start
       configuration: Retain approved HCM configuration owners and a release-specific review of all applicable settings.
       functional: Review existing configuration-change approvals and their authors against the owner roster.
       trigger: After each release or administrator change.
       failure: A confirmed configuration change lacks approval from the responsible owner.
-      unknown: The public Developer Console reference is narrower than the full System Settings Security tab; its
-        complete evidence schema is unverified.
+      unknown: The public Developer Console reference is narrower than the full System Settings Security tab; its complete
+        evidence schema is unverified.
       status: gap
   '3.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: UKG's Pro Suite implementation document addresses security roles and analytics implementation. It does
-      not document a complete field-level HCM permission schema.
+    coverage_notes:
+      t2: Data access rights limit which employee records and fields a role reaches.
+    basis: UKG's Pro Suite implementation document addresses security roles and analytics implementation. It does not document
+      a complete field-level HCM permission schema.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.ukg.com/sites/default/files/2026-04/UKG-Pro-Suite-Standard-SOW-2026-04-03-English.pdf
-      configuration: Request a data-owner review by field category and role; retain only the access decision and role
-        alias.
+      configuration: Request a data-owner review by field category and role; retain only the access decision and role alias.
       functional: Check retained entitlement decisions for the relevant population without employee values or reports.
       trigger: On role or field changes and quarterly.
       failure: A confirmed role permits access to a category outside the approved data scope.
-      unknown: A role name alone cannot establish field-level restrictions; a current edition-specific readback remains
-        unverified.
+      unknown: A role name alone cannot establish field-level restrictions; a current edition-specific readback remains unverified.
       status: gap
   '3.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Report access is limited to the roles that need each report.
     basis: The People Analytics implementation scope includes role setup for the applicable WFM data package.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://www.ukg.com/sites/default/files/2026-04/UKG-Pro-Suite-Standard-SOW-2026-04-03-English.pdf
-      configuration: Retain an approved report audience, scheduling/export permissions and edition from its report
-        owner.
+      configuration: Retain an approved report audience, scheduling/export permissions and edition from its report owner.
       functional: Review existing distribution dispositions by role, without reports, recipients or HR data.
       trigger: At reporting changes and quarterly.
       failure: An authorized review confirms an audience or export privilege outside its approval.
       unknown: Public role setup documentation does not verify a per-report export or distribution readback.
       status: gap
   '4.1':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: detects
-    basis: UKG documents limits to Webhooks delivery. It is a separate signal from the personnel audit feed named
-      in the guide.
-    d3fend: []
+    coverage_notes:
+      t4: Reviewing the audit feed and webhook delivery shows when an expected change is missing.
+    basis: UKG documents limits to Webhooks delivery. It is a separate signal from the personnel audit feed named in the guide.
+    d3fend:
+    - id: D3-DAM
+      fit: 'Closest fit: account and setting changes are watched in UKG''s audit feed rather than a directory.'
+    public_use: []
     monitoring:
       source: https://developer.ukg.com/proplatform/docs/ukg-webhooks-user-guide
-      configuration: Retain source entitlement, covered change classes and retention approved by the HCM audit owner.
-        Exclude all personnel records.
+      configuration: Retain source entitlement, covered change classes and retention approved by the HCM audit owner. Exclude
+        all personnel records.
       functional: Reconcile a known authorized change to a retained event and its downstream receipt separately.
       trigger: Daily within retention and after audit collector changes.
       failure: A known covered change lacks a record after the confirmed delivery window.
-      unknown: Public evidence did not establish personnel audit coverage for every listed event class. Webhook counts
-        cannot substitute.
+      unknown: Public evidence did not establish personnel audit coverage for every listed event class. Webhook counts cannot
+        substitute.
       status: gap
   '5.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: The HCM Add/Edit Service Accounts permission is documented. That right does not describe a legacy account's
-      resource and method grants.
+    coverage_notes:
+      t3: Each web service account gets only the resources and methods its integration uses.
+    basis: The HCM Add/Edit Service Accounts permission is documented. That right does not describe a legacy account's resource
+      and method grants.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://developer.ukg.com/proplatform/docs/ukg-webhooks-user-guide
-      configuration: Retain a redacted per-integration legacy grant review with methods, purpose and rotation owner;
-        exclude all keys.
+      configuration: Retain a redacted per-integration legacy grant review with methods, purpose and rotation owner; exclude
+        all keys.
       functional: Compare current approved integration duties and evidence of decommissioning with the grant review.
       trigger: On ownership or interface changes and monthly.
       failure: A confirmed legacy service account retains a grant or owner outside approval.
       unknown: Legacy resource/method readback was not verified. Developer Console permission sets cannot be substituted.
       status: gap
   '5.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
-    basis: UKG documents that revoking the access token alone leaves the associated refresh token unaffected on the
-      described flow.
-    d3fend: []
+    coverage_notes:
+      t3: Revoking refresh tokens as well as access tokens ends a retired integration's access.
+    basis: UKG documents that revoking the access token alone leaves the associated refresh token unaffected on the described
+      flow.
+    d3fend:
+    - id: D3-CR
+    public_use: []
     monitoring:
       source: https://developer.ukg.com/talk/docs/authentication-and-security-doc
-      configuration: Retain nonsecret lifecycle evidence specifying grant family, revocation scope and responsible
-        integration owner.
+      configuration: Retain nonsecret lifecycle evidence specifying grant family, revocation scope and responsible integration
+        owner.
       functional: Reconcile existing issuer-side termination disposition for the refresh family; record no token values.
       trigger: At retirement, ownership loss or compromise review.
       failure: Documented closure only covers an access token when family termination was required.
       unknown: No family-status readback for the guide's WFM deployment was confirmed. Endpoint success alone is insufficient.
       status: gap
   '5.3':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: An inventory of every authentication mechanism shows grants with no current owner.
     basis: Developer Console documents the audience for the client-credentials mechanism; this is one inventory component.
-    d3fend: []
+    d3fend:
+    - id: D3-CI
+      fit: 'Closest fit: every way an integration can authenticate is inventoried with an owner.'
+    public_use: []
     monitoring:
       source: https://developer.ukg.com/proplatform/docs/obtaining-bearer-tokens
-      configuration: Project only the observed audience as an opaque alias for one approved console organization.
-        Omit credentials, tokens and URLs. Compare the minimized capture with a separately approved baseline for the
-        same case, owner, tenant, parent and subject.
+      configuration: Project only the observed audience as an opaque alias for one approved console organization. Omit credentials,
+        tokens and URLs. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
+        parent and subject.
       functional: Reconcile the full integration register, including separately identified legacy HCM and WFM routes.
       trigger: At onboarding or retirement and quarterly.
       failure: Observed audience alias differs from the registered integration boundary.
-      unknown: An unknown alias or absent inventory for other mechanisms leaves organization-wide coverage unknown.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: An unknown alias or absent inventory for other mechanisms leaves organization-wide coverage unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-ukg-5-3-console-audience
 guide_gaps:

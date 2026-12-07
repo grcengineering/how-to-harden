@@ -6,9 +6,9 @@ slug: "bright-security"
 tier: "1"
 category: "Security"
 description: "Harden the Bright cloud organization, roles, project inventory and audit access."
-version: "0.1.1"
+version: "0.1.2"
 maturity: ["ai-drafted"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 ## Overview
@@ -55,6 +55,8 @@ Stage federated sign-in where entitled and review organization-wide two-factor a
 
 - A separate Bright administrator credential may expose sensitive project or workflow controls if weakly authenticated.
 
+**Attack Prevented:** Credential stuffing, password-only administrator takeover
+
 #### Prerequisites
 
 Organization administrator, enrolled admins and tested recovery. The vendor documents that all administrators must enroll before setting mandatory 2FA.
@@ -100,6 +102,8 @@ Use minimum scopes, project-specific identities where suitable, and separate inv
 **Why This Matters:**
 
 - An overpowered key can administer unrelated projects or trigger actions it was never intended for.
+
+**Attack Prevented:** Over-scoped API key abuse, unintended actions on unrelated projects
 
 #### Prerequisites
 
@@ -149,6 +153,8 @@ Compare the projects visible to the audit key to the intended scope, with tenant
 
 - An overbroad inventory key can see unrelated projects; an overly narrow key can hide expected coverage.
 
+**Attack Prevented:** Hidden project exposure, unnoticed scan coverage gaps
+
 #### Prerequisites
 
 Authorized Bright tenant, restricted inventory key and expected project inventory.
@@ -194,6 +200,8 @@ Review organizational audit activity for critical changes and correlate the reco
 **Why This Matters:**
 
 - A personal audit view is not an organization audit and may omit other actors.
+
+**Attack Prevented:** Unattributed administrative changes, unnoticed API key misuse
 
 #### Prerequisites
 
@@ -242,6 +250,7 @@ The pack calls only the documented read-only project list on the default Bright 
 
 | Date | Version | Maturity | Changes | Author |
 |---|---|---|---|---|
+| 2026-12-07 | 0.1.2 | ai-drafted | Add Attack Prevented rationale to 1.1 to 2.2 for the Threat & Control Model. | Claude Code |
 | 2026-12-06 | 0.1.1 | ai-drafted | Link offline monitoring Code Packs for sections 1.1, 1.2, 2.2. | Codex |
 | 2026-11-27 | 0.1.0 | ai-drafted | Initial tenant hardening controls and read-only verification | How to Harden Community |
 

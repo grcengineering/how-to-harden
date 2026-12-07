@@ -11,6 +11,14 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 KINDS = {"actor", "identity", "entry", "boundary", "service", "asset"}
 EFFECTS = {"blocks", "limits", "detects"}
 ZONE_STYLES = {"external", "tenant", "vendor", "boundary", "operations"}
+STRIDE = ("Spoofing", "Tampering", "Repudiation", "Information disclosure", "Denial of service",
+          "Elevation of privilege")
+# PHANTOM-B 1.0 (Shostack): letters only, the framework has no ids.
+PHANTOM_B = {"P": "Prompt injection", "H": "Hallucination", "A": "Anthropomorphization",
+             "N": "Non-explainable answers", "T": "Training issues and poisoning", "O": "Over-reliance on a model",
+             "M": "Missing security engineering", "B": "Biases"}
+PASTA = "threat_analysis weakness attack_path impact"
+SOURCE_DATE = re.compile(r"((Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) )?(19|20)\d\d")
 
 
 def require(condition, message):
@@ -32,12 +40,17 @@ def point(value):
     return isinstance(value, list) and len(value) == 2 and all(map(number, value))
 
 
+def drawn(edge):
+    return not (isinstance(edge, dict) and edge.get("drawn") is False)
+
+
 def edge_ends(name, edge, nodes):
     """An edge is [from, to], [from, to, label] or a mapping with drawing hints.
     drawn: false marks a hop that only attack paths use; it is not drawn as a flow."""
     if isinstance(edge, dict):
         fields(edge, "from to", name, "label drawn points label_at")
         ends = [edge["from"], edge["to"]]
+        require(string(edge.get("label")) or edge.get("drawn") is False, f"{name}: a drawn flow needs a label")
         require(edge.get("label") is None or string(edge["label"]), f"{name}: invalid edge label")
         require(edge.get("drawn", True) in (True, False), f"{name}: drawn must be true or false")
         points = edge.get("points")
@@ -48,7 +61,8 @@ def edge_ends(name, edge, nodes):
                                and at[2] in {"start", "middle", "end"}), f"{name}: label_at must be [x, y, anchor]")
     else:
         require(isinstance(edge, list) and len(edge) in (2, 3), f"{name}: expected directed pair of known nodes")
-        require(len(edge) == 2 or string(edge[2]), f"{name}: invalid edge label")
+        require(len(edge) == 3, f"{name}: a drawn flow needs a label")
+        require(string(edge[2]), f"{name}: invalid edge label")
         ends = edge[:2]
     require(all(string(n) and n in nodes for n in ends) and ends[0] != ends[1],
             f"{name}: expected directed pair of known nodes")
@@ -56,15 +70,18 @@ def edge_ends(name, edge, nodes):
 
 
 def validate_layout(model, nodes):
-    styles = model.get("zone_styles")
-    if styles is not None:
-        require(isinstance(styles, dict) and set(styles) <= set(model["zones"])
-                and all(v in ZONE_STYLES for v in styles.values()), "invalid zone_styles")
+    styles = model["zone_styles"]
+    require(isinstance(styles, dict) and set(styles) == set(model["zones"])
+            and all(v in ZONE_STYLES for v in styles.values()), "zone_styles must give every zone a known style")
     layout = model.get("layout")
     if layout is None:
         require(not any({"col", "row"} & set(n) for n in nodes.values()), "node col and row need a layout")
         return
-    fields(layout, "columns rows", "layout", "node_height size")
+    fields(layout, "columns rows", "layout", "node_height size zones")
+    boxes = layout.get("zones", {})
+    require(isinstance(boxes, dict) and set(boxes) <= set(model["zones"])
+            and all(isinstance(b, list) and len(b) in (4, 6) and all(map(number, b)) for b in boxes.values()),
+            "layout: zones must map zone names to [x, y, width, height] or [x, y, width, height, label x, label y]")
     columns, rows = layout["columns"], layout["rows"]
     require(isinstance(columns, list) and columns and all(map(point, columns)), "layout: columns must be [x, width] pairs")
     require(isinstance(rows, list) and rows and all(map(number, rows)), "layout: rows must be y values")
@@ -122,30 +139,72 @@ def load_yaml(text):
     return yaml.load(text, Loader=UniqueLoader)
 
 
-def mappings(ids, allowed, catalogs):
-    require(isinstance(ids, list) and len(ids) == len(set(ids)), "invalid mapping list")
-    for identifier in ids:
-        entry = catalogs.get(identifier, {})
-        require(entry.get("catalog") in allowed and entry.get("status") == "active",
-                f"unverified or retired taxonomy ID {identifier}")
+def framework_rows(rows, catalog, catalogs, where, optional=""):
+    """[{id, tactic}] rows whose id is active in the named catalog and whose tactic is one of its tactics."""
+    require(isinstance(rows, list), f"{where}: expected a list")
+    seen = set()
+    for row in rows:
+        fields(row, "id tactic", where, optional)
+        entry = catalogs.get(row["id"], {})
+        require(entry.get("catalog") == catalog and entry.get("status") == "active",
+                f"{where}: unverified or retired taxonomy ID {row['id']}")
+        require(row["tactic"] in entry.get("tactics", []),
+                f"{where}: {row['id']} is not in tactic {row['tactic']!r} (catalog: {entry.get('tactics')})")
+        require((row["id"], row["tactic"]) not in seen, f"{where}: duplicate {row['id']}")
+        seen.add((row["id"], row["tactic"]))
+
+
+def sourced(rows, keys, sources, where):
+    """Incidents and public use: each row cites a model source by key."""
+    require(isinstance(rows, list), f"{where}: expected a list")
+    for row in rows:
+        fields(row, keys, where)
+        require(all(map(string, row.values())) and row["source"] in sources, f"{where}: unknown or empty source")
+    return {row["source"] for row in rows}
 
 
 def taxonomy(docs):
     data = load_yaml((docs / "_data/threat_control_taxonomy.yml").read_text())
     hosts = {"attack": "attack.mitre.org", "atlas": "atlas.mitre.org", "d3fend": "d3fend.mitre.org"}
     for identifier, item in data["techniques"].items():
-        fields(item, "catalog name url status", identifier)
+        fields(item, "catalog name tactics url status", identifier)
         url = urlsplit(item["url"])
         require(string(item["name"]) and item["catalog"] in hosts and url.scheme == "https"
-                and url.netloc == hosts[item["catalog"]], f"{identifier}: invalid native taxonomy reference")
-    return data["techniques"]
+                and url.netloc == hosts[item["catalog"]] and isinstance(item["tactics"], list),
+                f"{identifier}: invalid native taxonomy reference")
+    techniques = dict(data["techniques"])
+    for identifier, item in (data.get("campaigns") or {}).items():
+        fields(item, "name url first_seen last_seen techniques", identifier)
+        require(re.fullmatch(r"C\d{4}", identifier) and item["url"] == f"https://attack.mitre.org/campaigns/{identifier}/",
+                f"{identifier}: invalid campaign reference")
+        techniques[identifier] = {**item, "catalog": "campaign", "status": "active"}
+    return techniques
 
 
 def validate(model, guide, catalogs=None):
     if catalogs is None:
         catalogs = taxonomy(DOCS)
-    fields(model, "scope caveats zones nodes edges threats controls guide_gaps", "model", "zone_styles layout")
+    fields(model, "scope caveats ai_components sources zones zone_styles nodes edges threats controls guide_gaps",
+           "model", "layout campaign parts_label diagram_description")
+    for key in ("parts_label", "diagram_description"):
+        if key in model:
+            require(string(model[key]), f"{key} must be text")
     require(string(model["scope"]), "missing scope")
+    ai = model["ai_components"]
+    require(ai in (True, False), "ai_components must be true or false")
+    sources = model["sources"]
+    require(isinstance(sources, dict), "sources must be a mapping")
+    for key, source in sources.items():
+        fields(source, "title date by url", f"source {key}")
+        require(re.fullmatch(r"[a-z0-9][a-z0-9-]*", key) and all(map(string, source.values()))
+                and SOURCE_DATE.search(source["date"]) and re.fullmatch(r"https://[^\s]+", source["url"]),
+                f"source {key}: needs a title, a date with a year, who published it and an https URL")
+    campaign = model.get("campaign")
+    if campaign is not None:
+        fields(campaign, "id note", "campaign")
+        require(catalogs.get(campaign["id"], {}).get("catalog") == "campaign" and string(campaign["note"]),
+                f"campaign: {campaign['id']} is not a verified ATT&CK campaign")
+    cited = set()
     for key in ("zones", "caveats"):
         items = model[key]
         require(isinstance(items, list) and items and all(map(string, items)), f"invalid {key}")
@@ -153,9 +212,9 @@ def validate(model, guide, catalogs=None):
     require(isinstance(model["guide_gaps"], list) and all(map(string, model["guide_gaps"])), "invalid guide gaps")
     nodes = records(model, "nodes", r"[a-z][a-z0-9-]*")
     for name, node in nodes.items():
-        fields(node, "label kind zone", name, "sub col row")
-        require(string(node["label"]) and node["kind"] in KINDS and node["zone"] in model["zones"]
-                and ("sub" not in node or string(node["sub"])), f"{name}: invalid node")
+        fields(node, "label sub kind zone", name, "col row")
+        require(string(node["label"]) and string(node["sub"]) and node["kind"] in KINDS and node["zone"] in model["zones"],
+                f"{name}: invalid node")
     validate_layout(model, nodes)
     edges = {name: edge_ends(name, edge, nodes)
              for name, edge in records(model, "edges", r"[a-z][a-z0-9-]*").items()}
@@ -167,15 +226,42 @@ def validate(model, guide, catalogs=None):
         reachable.update(more)
     threats = records(model, "threats", r"t[1-9][0-9]*")
     for name, threat in threats.items():
-        fields(threat, "title impact target path mappings", name, "description marker")
-        mappings(threat["mappings"], {"atlas", "attack"}, catalogs)
+        fields(threat, "title impact description target marker path stride attack atlas phantom_b pasta incidents",
+               name, "ai_note")
         require(string(threat["title"]) and string(threat["impact"]) and threat["target"] in nodes
-                and ("description" not in threat or string(threat["description"])), f"{name}: invalid threat")
+                and string(threat["description"]), f"{name}: invalid threat")
         try:
             validate_path(threat, edges, nodes)
-            if "marker" in threat:
-                on_path = {edges[threat["path"][0]][0], *(edges[e][1] for e in threat["path"])}
-                require(threat["marker"] in on_path, f"marker {threat['marker']!r} is not on the attack path")
+            on_path = {edges[threat["path"][0]][0], *(edges[e][1] for e in threat["path"])}
+            on_path |= {e for e in threat["path"] if drawn(model["edges"][e])}
+            require(threat["marker"] in on_path, f"marker {threat['marker']!r} is not a part or drawn flow on the attack path")
+            stride = threat["stride"]
+            require(isinstance(stride, list) and stride and len(set(stride)) == len(stride)
+                    and all(s in STRIDE for s in stride), f"stride must list categories from {STRIDE}")
+            require(isinstance(threat["attack"], list) and threat["attack"], "needs at least one ATT&CK technique")
+            framework_rows(threat["attack"], "attack", catalogs, "attack", "campaign")
+            for row in threat["attack"]:
+                if "campaign" in row:
+                    require(row["campaign"] is True and campaign
+                            and row["id"] in catalogs[campaign["id"]]["techniques"],
+                            f"attack: ATT&CK does not record {row['id']} for the model's campaign")
+            framework_rows(threat["atlas"], "atlas", catalogs, "atlas")
+            letters = threat["phantom_b"]
+            require(isinstance(letters, list), "phantom_b must be a list")
+            for row in letters:
+                fields(row, "letter why", "phantom_b")
+                require(row["letter"] in PHANTOM_B and string(row["why"]), f"phantom_b: unknown letter {row['letter']!r}")
+            require(len({r["letter"] for r in letters}) == len(letters), "phantom_b: duplicate letter")
+            if not ai:
+                require(not threat["atlas"] and not letters and "ai_note" not in threat,
+                        "a model with no AI components shows ATLAS and PHANTOM-B as not applicable")
+            else:
+                require(bool(threat["atlas"]) == bool(letters), "atlas and phantom_b are both filled or both empty")
+                require(bool(threat["atlas"]) != string(threat.get("ai_note")),
+                        "an AI model needs ATLAS and PHANTOM-B rows, or an ai_note saying why neither applies")
+            fields(threat["pasta"], PASTA, "pasta")
+            require(all(map(string, threat["pasta"].values())), "pasta: every stage needs text")
+            cited |= sourced(threat["incidents"], "source summary", sources, "incidents")
         except ValueError as error:
             raise ValueError(f"{name}: {error}") from error
     require(reachable == nodes.keys(), f"disconnected model nodes: {sorted(nodes.keys() - reachable)}")
@@ -192,11 +278,30 @@ def validate(model, guide, catalogs=None):
         if re.search(r"^\*\*Profile Level:\*\*", section[2], re.M):
             require(section[1] not in published, f"duplicate guide control {section[1]}")
             published.add(section[1])
+            # The model's guideline panel shows these two parts of the guide text.
+            require(re.search(r"^\*\*Why This Matters:\*\*", section[2], re.M),
+                    f"{section[1]}: guide control lacks **Why This Matters:**")
+            require(re.search(r"^\*\*Attack Prevented:\*\*\s*\S", section[2], re.M),
+                    f"{section[1]}: guide control lacks **Attack Prevented:**")
     controls = records(model, "controls", r"[1-9]\d*\.[1-9]\d*")
     for number, control in controls.items():
         require(number in published, f"{number}: no published guide control")
-        fields(control, "at coverage basis d3fend monitoring", number, "coverage_notes")
-        mappings(control["d3fend"], {"d3fend"}, catalogs)
+        fields(control, "at coverage coverage_notes basis d3fend monitoring public_use", number,
+               "d3fend_note changed_since_guide")
+        countermeasures = control["d3fend"]
+        require(isinstance(countermeasures, list), f"{number}: d3fend must be a list")
+        for row in countermeasures:
+            fields(row, "id", f"{number} d3fend", "fit")
+            entry = catalogs.get(row["id"], {})
+            require(entry.get("catalog") == "d3fend" and entry.get("status") == "active",
+                    f"{number}: unverified or retired taxonomy ID {row['id']}")
+            require("fit" not in row or string(row["fit"]), f"{number}: empty d3fend fit note")
+        require(len({r["id"] for r in countermeasures}) == len(countermeasures), f"{number}: duplicate d3fend id")
+        require(bool(countermeasures) != string(control.get("d3fend_note")),
+                f"{number}: map D3FEND techniques, or give a d3fend_note saying why none fits")
+        require("changed_since_guide" not in control or string(control["changed_since_guide"]),
+                f"{number}: empty changed_since_guide")
+        cited |= sourced(control["public_use"], "source company summary", sources, f"{number} public_use")
         require(string(control["basis"]), f"{number}: missing coverage evidence")
         signal = control["monitoring"]
         require(isinstance(signal, dict) and signal.get("status") in {"pack", "gap"}, f"{number}: invalid monitoring status")
@@ -213,10 +318,22 @@ def validate(model, guide, catalogs=None):
         require(isinstance(coverage, dict) and coverage
                 and all(t in threats and effect in EFFECTS for t, effect in coverage.items()),
                 f"{number}: invalid coverage")
-        notes = control.get("coverage_notes", {})
-        require(isinstance(notes, dict) and set(notes) <= set(coverage) and all(map(string, notes.values())),
-                f"{number}: coverage_notes must explain threats in coverage")
+        notes = control["coverage_notes"]
+        require(isinstance(notes, dict) and set(notes) == set(coverage) and all(map(string, notes.values())),
+                f"{number}: coverage_notes must explain every threat in coverage")
     require(published == set(controls), f"published controls missing: {sorted(published - set(controls))}")
+    require(cited == set(sources), f"sources not cited by any incident or public use: {sorted(set(sources) - cited)}")
+
+
+def catalog_index(path):
+    """Authoring aid: check ids against a whole-catalog index from build_threat_control_taxonomy.py --index,
+    before the taxonomy is regenerated. CI always checks against the committed taxonomy."""
+    import json
+    data = json.loads(Path(path).read_text())
+    out = dict(data["techniques"])
+    for identifier, item in data["campaigns"].items():
+        out[identifier] = {**item, "catalog": "campaign"}
+    return out
 
 
 def guide_index(docs):
@@ -295,7 +412,7 @@ def check_linkage(slug, model, guide, source_dir, generated):
     return len(expected)
 
 
-def inventory(docs, full=False):
+def inventory(docs, full=False, only=None, index=None):
     guides = guide_index(docs)
     files = {}
     for file in sorted((docs / "_data/threat_control_models").iterdir()):
@@ -313,8 +430,10 @@ def inventory(docs, full=False):
             data = load_yaml(file.read_text()) or {}
             if any("monitoring" in types for types in data.values()):
                 raise ValueError(f"orphan generated monitoring pack {file.stem}")
-    catalogs = taxonomy(docs)
+    catalogs = taxonomy(docs) if index is None else catalog_index(index)
     for slug, file in files.items():
+        if only and slug not in only:
+            continue
         try:
             model = load_yaml(file.read_text())
             validate(model, guides[slug], catalogs)
@@ -337,8 +456,11 @@ def main():
     group.add_argument("--incremental", action="store_true", help="validate all authored models and pack links")
     group.add_argument("--full", action="store_true", help="also require a model for every guide slug")
     parser.add_argument("--list-missing", action="store_true", help="print remaining slugs in incremental mode")
+    parser.add_argument("--only", help="comma-separated guide slugs to validate (for authoring; CI checks all)")
+    parser.add_argument("--catalog-index", help="check ids against a catalog index JSON instead of the taxonomy")
     args = parser.parse_args()
-    missing = inventory(DOCS, full=args.full)
+    missing = inventory(DOCS, full=args.full, only=set(args.only.split(",")) if args.only else None,
+                        index=args.catalog_index)
     if args.list_missing:
         print("\n".join(missing))
 

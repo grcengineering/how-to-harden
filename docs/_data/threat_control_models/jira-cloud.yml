@@ -1,238 +1,294 @@
+ai_components: false
+sources:
+  securityweek-jira-2019:
+    title: JIRA Misconfiguration Leaks Data of Fortune 500 Companies
+    date: Aug 2019
+    by: SecurityWeek
+    url: https://www.securityweek.com/jira-misconfiguration-leaks-data-fortune-500-companies/
+  hellcat-jira-2025:
+    title: HellCat hackers go on a worldwide Jira hacking spree
+    date: Mar 2025
+    by: BleepingComputer
+    url: https://www.bleepingcomputer.com/news/security/hellcat-hackers-go-on-a-worldwide-jira-hacking-spree/amp/
 scope: Jira Cloud site permissions, shared space schemes, guest access and cloud automation.
 caveats:
-- Company-managed schemes and Free-plan capabilities differ. Atlassian organization policy is assessed in the separate
-  Atlassian model.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- Company-managed schemes and Free-plan capabilities differ. Atlassian organization policy is assessed in the separate Atlassian
+  model.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Jira Cloud, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside the approved Jira space
+    label: Outside principal
+    sub: User, guest or visitor
     kind: actor
     zone: Caller
   boundary-1:
-    label: Permission scheme and work item security
+    label: Space permissions
+    sub: Schemes, security levels
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Restricted work items
+    sub: Tickets, attachments
     kind: asset
     zone: Product
   boundary-2:
-    label: Global grants and guest assignment
+    label: Global, guest grants
+    sub: Site-wide rights, guests
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Site administration and collaboration
+    label: Site admin and spaces
+    sub: Settings, users, boards
     kind: asset
     zone: Product
   boundary-3:
-    label: Rule scope and destination controls
+    label: Automation scope
+    sub: Rule scope, web requests
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Outgoing automation metadata
+    label: Automation output
+    sub: Data sent by rules
     kind: asset
     zone: Product
   entry-1:
     label: Space membership
+    sub: Browse, edit grants
     kind: entry
     zone: Control boundary
   entry-2:
     label: Site identity
+    sub: Account or guest
     kind: entry
     zone: Control boundary
   entry-3:
     label: Automation trigger
+    sub: Rule event or schedule
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, joins space]
+  reach-1: [boundary-1, asset-1, shows]
+  cross-2: [actor, entry-2, signs in]
+  reach-2: [boundary-2, asset-2, administers]
+  cross-3: [actor, entry-3, fires rule]
+  reach-3: [boundary-3, asset-3, sends]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, granted by]
+  apply-3: [entry-3, boundary-3, scoped by]
 threats:
   t1:
     title: Work visible outside its intended audience
     impact: A broad browse grant or missing item-level restriction can expose a work item.
+    description: Browse granted to Public or to every logged-in user, or a sensitive item with no security level, lets people
+      outside the space read it. Public spaces can be indexed by search engines.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings: []
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1593.002
+      tactic: Reconnaissance
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Jira holds roadmaps, staff names and security tickets, and broad sharing exposes them quietly.
+      weakness: Permission schemes shared across spaces with Public or all-user browse grants.
+      attack_path: Find exposed spaces or items through search engines or a plain account, then read them.
+      impact: Disclosure of project plans, people and unreleased work.
+    incidents:
+    - source: securityweek-jira-2019
+      summary: Filters and dashboards shared with everyone exposed staff names, emails and project details at hundreds of
+        companies and agencies, and search engines indexed them.
   t2:
     title: Site access beyond approved duties
     impact: Broad global grants or an unintended guest assignment can extend access beyond the intended workspace.
+    description: A stolen employee or contractor login, a broad global permission or a guest placed in the wrong space gives
+      access across the site rather than to one approved space.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1078.004
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Jira is central to engineering work, so a valid login reaches code details, customer data and plans.
+      weakness: Long-valid credentials, site-wide grants to large groups, and loosely placed guests.
+      attack_path: Sign in with infostealer-harvested or third-party credentials and browse everything the account reaches.
+      impact: Bulk theft of tickets, attachments and internal documents.
+    incidents:
+    - source: hellcat-jira-2025
+      summary: HellCat signed in to Jira at Jaguar Land Rover, Ascom and other firms with stolen credentials, in one case
+        a contractor's login exposed for years, and took internal data.
   t3:
     title: Automation shares data outside approval
     impact: A rule may act outside the approved space or send information to an unintended destination.
+    description: An automation rule with a broad scope acts across spaces, or a Send web request action posts work item data
+      to an endpoint nobody approved.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure, Tampering]
+    attack:
+    - id: T1020
+      tactic: Exfiltration
+    - id: T1567
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Automation runs with its own authority and can move data without anyone watching.
+      weakness: Global or multi-space rules, and web requests to any destination.
+      attack_path: Create or edit a rule that sends item fields to an outside endpoint whenever it fires.
+      impact: Ongoing, automated leak of work item data.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Least-privilege permission schemes grant browse and edit only to the groups that need each space.
     basis: A shared permission scheme grants operations to specified holders and may affect several spaces.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.atlassian.com/jira-cloud-administration/docs/grant-or-revoke-permissions-in-a-scheme/
-      configuration: Review the holder aliases for one permission and its named scheme against the owner's approved
-        record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Reconcile grants with group and project-role membership and an existing permission decision for
-        one assigned space.
+      configuration: Review the holder aliases for one permission and its named scheme against the owner's approved record.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile grants with group and project-role membership and an existing permission decision for one assigned
+        space.
       trigger: Weekly and after scheme changes.
-      failure: A complete scoped review shows a deviation from the approved holder aliases for one permission and
-        its named scheme.
-      unknown: Missing holder resolution or unknown scheme associations prevent an effective-access conclusion. An
-        incomplete or stale capture is UNKNOWN.
+      failure: A complete scoped review shows a deviation from the approved holder aliases for one permission and its named
+        scheme.
+      unknown: Missing holder resolution or unknown scheme associations prevent an effective-access conclusion. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-jira-cloud-1-1-scheme-holders
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Security levels hide sensitive work items from space members outside the named level.
     basis: Security levels narrow visibility for individual work items within a space.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.atlassian.com/jira-cloud-administration/docs/create-a-new-work-item-security-scheme-and-security-levels/
-      configuration: Review the security-level member aliases for the selected scheme and level against the owner's
-        approved record. Compare the minimized capture with a separately approved baseline for the same case, owner,
-        tenant, parent and subject.
-      functional: Review existing redacted metadata that binds a restricted work item to that level and review current
-        membership.
+      configuration: Review the security-level member aliases for the selected scheme and level against the owner's approved
+        record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Review existing redacted metadata that binds a restricted work item to that level and review current membership.
       trigger: After level, default or scheme binding changes and weekly.
-      failure: A complete scoped review shows a deviation from the approved security-level member aliases for the
-        selected scheme and level.
-      unknown: A configured level cannot establish its assignment to every sensitive item. An incomplete or stale
-        capture is UNKNOWN.
+      failure: A complete scoped review shows a deviation from the approved security-level member aliases for the selected
+        scheme and level.
+      unknown: A configured level cannot establish its assignment to every sensitive item. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-jira-cloud-1-2-level-members
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Removing Public from Browse spaces stops unauthenticated visitors and search engines seeing the space.
     basis: Granting Browse spaces to Public can permit unauthenticated space visibility.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.atlassian.com/jira-cloud-administration/docs/use-permissions-to-make-a-space-publicly-visible/
-      configuration: Review the Public holder on the selected Browse spaces permission against the owner's approved
-        record. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Reconcile space binding and item-level restrictions using existing access-review evidence; retain
-        no work item contents.
+      configuration: Review the Public holder on the selected Browse spaces permission against the owner's approved record.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
+      functional: Reconcile space binding and item-level restrictions using existing access-review evidence; retain no work
+        item contents.
       trigger: After scheme changes and weekly.
-      failure: A complete scoped review shows a deviation from the approved public holder on the selected Browse spaces
-        permission.
-      unknown: Unknown scheme type or binding precludes a public exposure conclusion. An incomplete or stale capture
-        is UNKNOWN.
+      failure: A complete scoped review shows a deviation from the approved public holder on the selected Browse spaces permission.
+      unknown: Unknown scheme type or binding precludes a public exposure conclusion. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-jira-cloud-1-3-public-browse
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Site-wide rights such as Administer Jira and Browse users stay with small named groups.
     basis: Global permissions apply across Jira rather than just the selected space.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.atlassian.com/jira-cloud-administration/docs/manage-global-permissions/
-      configuration: Review the group assignments for one named global permission against the owner's approved record.
-        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
-        and subject.
+      configuration: Review the group assignments for one named global permission against the owner's approved record. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Correlate an existing privileged decision with effective group membership at the same time.
       trigger: After group changes and monthly.
-      failure: A complete scoped review shows a deviation from the approved group assignments for one named global
-        permission.
-      unknown: A grant list cannot establish inherited group membership or actual use. An incomplete or stale capture
-        is UNKNOWN.
+      failure: A complete scoped review shows a deviation from the approved group assignments for one named global permission.
+      unknown: A grant list cannot establish inherited group membership or actual use. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-jira-cloud-2-1-global-grants
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Guests stay in their one approved space, so an outside collaborator cannot reach the rest of the site.
     basis: Guest collaboration depends on the assigned space and its access configuration.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://support.atlassian.com/jira-cloud-administration/docs/manage-guest-access-in-jira/
-      configuration: Review the guest’s approved space assignment and current access review against the owner's approved
-        record.
+      configuration: Review the guest’s approved space assignment and current access review against the owner's approved record.
       functional: Reconcile guest lifecycle and space permissions against the external engagement and expiry.
       trigger: At invitation, offboarding and monthly.
-      failure: A complete scoped review shows a deviation from the approved guest’s approved space assignment and
-        current access review.
+      failure: A complete scoped review shows a deviation from the approved guest’s approved space assignment and current
+        access review.
       unknown: Missing guest status, plan support or lifecycle record leaves effective access unknown.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Rules limited to their own space, with web requests to approved destinations only, keep data from leaving through
+        automation.
     basis: An outgoing web request action crosses the Jira automation trust boundary.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.atlassian.com/cloud-automation/docs/jira-automation-actions/
       configuration: Review the automation rule scope, actor and approved destination class; exclude headers and payloads
         against the owner's approved record.
       functional: Reconcile an existing rule execution to an approved destination receipt using metadata only.
       trigger: After rule edits and weekly.
-      failure: A complete scoped review shows a deviation from the approved automation rule scope, actor and approved
-        destination class.
+      failure: A complete scoped review shows a deviation from the approved automation rule scope, actor and approved destination
+        class.
       unknown: Dynamic destinations, missing actor context or incomplete audit history prevent an end-to-end verdict.
       status: gap
 guide_gaps:
 - Assurance gap for automation delivery. An automation audit entry is not an acknowledgement by the authorized recipient.
   https://support.atlassian.com/cloud-automation/docs/what-is-the-automation-audit-log/
-- Missing numbered coverage for retention and export of Jira site administration audit records. The automation audit
-  log and organization-level log have different scopes. https://support.atlassian.com/jira-cloud-administration/docs/audit-activities-in-jira-applications
+- Missing numbered coverage for retention and export of Jira site administration audit records. The automation audit log and
+  organization-level log have different scopes. https://support.atlassian.com/jira-cloud-administration/docs/audit-activities-in-jira-applications

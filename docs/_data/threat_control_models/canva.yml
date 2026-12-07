@@ -1,125 +1,158 @@
+ai_components: false
+sources: {}
 scope: Managed Canva team sign-in, external design links and Enterprise organization inventory.
 caveats:
-- The Admin API is organization-scoped. Enterprise audit exports distinguish actor, target, action and outcome. Remove
-  design content, names, email addresses and client details before review.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Canva, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- The Admin API is organization-scoped. Enterprise audit exports distinguish actor, target, action and outcome. Remove design
+  content, names, email addresses and client details before review.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Unapproved Canva identity
+    label: Unapproved identity
+    sub: Leaver, outside viewer
     kind: actor
     zone: Caller
   boundary-1:
     label: SAML login controls
+    sub: SSO required for domain
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Managed design session
+    sub: Team designs, brand kit
     kind: asset
     zone: Product
   boundary-2:
-    label: Team sharing permission
+    label: Sharing permission
+    sub: Who can share outside
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: Externally shared designs
+    label: Shared designs
+    sub: Public and email links
     kind: asset
     zone: Product
   boundary-3:
-    label: Membership reconciliation
+    label: Roster reconciliation
+    sub: Admin API user list
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Organization access
+    sub: Teams, seats, roles
     kind: asset
     zone: Product
   entry-1:
     label: Managed email domain
+    sub: Verified domain login
     kind: entry
     zone: Control boundary
   entry-2:
     label: Team sharing decision
+    sub: Share link or invite
     kind: entry
     zone: Control boundary
   entry-3:
     label: Organization directory
+    sub: Organization user list
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens]
+  cross-2: [actor, entry-2, shares a design]
+  reach-2: [boundary-2, asset-2, exposes]
+  cross-3: [actor, entry-3, stays listed]
+  reach-3: [boundary-3, asset-3, keeps]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, allowed by]
+  apply-3: [entry-3, boundary-3, compared by]
 threats:
   t1:
     title: A managed user signs in outside the IdP
     impact: An alternate login route can preserve access to team designs outside the organization’s identity policy.
+    description: A managed member keeps signing in with a Canva password or a social login instead of the company IdP, so
+      the IdP's MFA and offboarding don't apply to that session.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: entry-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    - id: T1110
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Team designs hold brand assets, drafts and client material.
+      weakness: Login controls not enforced, or the managed domain not covered.
+      attack_path: Use a retained password or social login after the IdP account is disabled.
+      impact: Team design access outside the organization's identity policy.
+    incidents: []
   t2:
     title: Design links cross the intended audience
     impact: A broadly enabled link-sharing permission or group exception can extend the audience for team designs.
+    description: Members create public view links or share with outside email addresses, or an exception group lets more people
+      do so than approved. Links made before a policy change stay live.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: A shared design link can be forwarded and opened by anyone who has it.
+      weakness: External sharing open to all members, broad exception groups and old links never reviewed.
+      attack_path: Obtain a forwarded or leaked link and open the design without a team account.
+      impact: Unreleased designs and client material seen outside the intended audience.
+    incidents: []
   t3:
     title: A departed user remains on the roster
     impact: An unreconciled member can retain an assignment after its business approval ends.
+    description: A person who left or moved on is still in the Canva organization because offboarding missed it or provisioning
+      drifted. The account keeps team access and a seat.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - T1078.004
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Leftover accounts are unwatched ways into shared team content.
+      weakness: No regular comparison of the organization roster with the approved directory.
+      attack_path: Keep using an account that should have been removed.
+      impact: Access to team designs after business approval ended.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Required SAML sends managed members through the IdP, closing the password and social login routes.
     basis: Login controls can require SSO for managed users in the intended domain.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.canva.dev/docs/audit-logs/actions/users/
       configuration: 'The team admin reviews the verified domain, enforcement mode and recovery accounts. Vendor configuration
         reference: https://www.canva.com/help/sso-login-controls/'
-      functional: For a previously approved managed user, compare a permitted LOGIN event’s login_type with the required
-        method in the same organization.
+      functional: For a previously approved managed user, compare a permitted LOGIN event’s login_type with the required method
+        in the same organization.
       trigger: After domain or enforcement changes and monthly.
       failure: The sampled successful login for the covered user uses a different method.
       unknown: An anonymous, failed or unidentified login cannot establish the user’s sign-in route. One SAML login cannot
@@ -127,37 +160,43 @@ controls:
       status: pack
       technique: monitor-canva-1-1-managed-login
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Restricting external-link sharing narrows who may create externally accessible links. Group grants can expand
-      the role-based audience.
+    coverage_notes:
+      t2: Restricting who may create external links narrows new public and email sharing. Existing links need separate review.
+    basis: Restricting external-link sharing narrows who may create externally accessible links. Group grants can expand the
+      role-based audience.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://www.canva.dev/docs/audit-logs/actions/permissions-and-settings/
-      configuration: 'The team owner reviews external links, sharing to external email addresses and exception groups
-        separately. Vendor configuration reference: https://www.canva.com/help/restrict-design-sharing/'
-      functional: Match an existing team permission change for external links to the approved team, resulting role and
-        explicit exception-group set.
+      configuration: 'The team owner reviews external links, sharing to external email addresses and exception groups separately.
+        Vendor configuration reference: https://www.canva.com/help/restrict-design-sharing/'
+      functional: Match an existing team permission change for external links to the approved team, resulting role and explicit
+        exception-group set.
       trigger: At sharing-policy changes and quarterly.
       failure: The identified event records a wider or otherwise unapproved role or group set.
-      unknown: Missing group details leave effective exceptions unknown. The event does not enumerate existing links,
-        access by email or subsequent changes.
+      unknown: Missing group details leave effective exceptions unknown. The event does not enumerate existing links, access
+        by email or subsequent changes.
       status: pack
       technique: monitor-canva-2-1-link-permission
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: A complete roster comparison flags organization members who no longer have approval.
     basis: Comparing a complete organization user listing with the approved directory detects membership drift.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+      fit: 'Closest fit: it records who holds access so the roster can be compared. D3FEND has no account reconciliation technique.'
+    public_use: []
     monitoring:
       source: https://www.canva.dev/docs/admin/api-reference/users/list-users/
-      configuration: The directory owner supplies a nonempty approved roster and confirms organization provenance for
-        an unfiltered admin:user:read capture. Keep IDs only.
+      configuration: The directory owner supplies a nonempty approved roster and confirms organization provenance for an unfiltered
+        admin:user:read capture. Keep IDs only.
       functional: Reconcile a discrepancy with provisioning history and membership at the departure or transfer date.
       trigger: After onboarding or offboarding and weekly.
       failure: The complete sampled organization roster differs from the approved roster.
@@ -166,5 +205,5 @@ controls:
       status: pack
       technique: monitor-canva-3-1-organization-roster
 guide_gaps:
-- The permission catalog separately documents copying content to another team. The published external-sharing control
-  does not separately review cross-team copies.
+- The permission catalog separately documents copying content to another team. The published external-sharing control does
+  not separately review cross-team copies.

@@ -1,177 +1,217 @@
+ai_components: false
+sources: {}
 scope: Kanban Tool account privileges, personal two-factor enrollment and API v3 user identity.
 caveats:
-- Special account privileges differ from board sharing. A current-user response does not enumerate all board grants
-  or demonstrate account-wide MFA.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Kanban Tool, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Special account privileges differ from board sharing. A current-user response does not enumerate all board grants or demonstrate
+  account-wide MFA.
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Account member or holder of a user token
+    label: Member or token holder
+    sub: Member or API token
     kind: actor
     zone: Caller
   boundary-1:
-    label: Special account privileges
+    label: Account privileges
+    sub: Owner and admin rights
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Board administration
+    sub: Boards, people, settings
     kind: asset
     zone: Product
   boundary-2:
-    label: Personal authentication boundary
+    label: User authentication
+    sub: Token tied to one user
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: User-authorized board operations
+    label: Board operations
+    sub: Tasks and board data
     kind: asset
     zone: Product
   boundary-3:
-    label: Personal two-factor authentication
+    label: Personal 2FA
+    sub: Per-user 2FA in profile
     kind: boundary
     zone: Control boundary
   asset-3:
     label: Account management
+    sub: Users, billing, rights
     kind: asset
     zone: Product
   entry-1:
     label: Account member
+    sub: Web sign-in
     kind: entry
     zone: Control boundary
   entry-2:
     label: User credential
+    sub: API v3 user token
     kind: entry
     zone: Control boundary
   entry-3:
     label: Privileged user
+    sub: Owner or admin sign-in
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, administers]
+  cross-2: [actor, entry-2, calls API]
+  reach-2: [boundary-2, asset-2, acts as user]
+  cross-3: [actor, entry-3, signs in]
+  reach-3: [boundary-3, asset-3, manages account]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, bound to]
+  apply-3: [entry-3, boundary-3, checked by]
 threats:
   t1:
     title: Account privileges exceed the board owner's intent
     impact: Broad account privileges can extend administrative access across boards.
+    description: A member given an account-wide special privilege can create, change or delete boards and people beyond the
+      boards their owners shared with them.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Elevation of privilege]
+    attack:
+    - id: T1078.004
+      tactic: Privilege Escalation
+    - id: T1098.003
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: One compromised account with special privileges reaches every board in the account.
+      weakness: Special account privileges granted widely and assumed to follow board sharing.
+      attack_path: Take over or misuse a privileged member, then administer boards and people.
+      impact: Account-wide changes, deletions and data access.
+    incidents: []
   t2:
     title: A retained credential represents a different or insufficiently protected identity
     impact: An integration can act with the current user's permissions.
+    description: An API token kept by an integration acts with the full permissions of the user it belongs to, which may be
+      a different or more privileged person than intended.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Spoofing, Elevation of privilege]
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    - id: T1550.001
+      tactic: Lateral Movement
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Personal API tokens in scripts and integrations work without a second factor.
+      weakness: Tokens issued under personal or admin users instead of a dedicated identity.
+      attack_path: Take a token from a script or config, then call API v3 as that user.
+      impact: Every board and task that user can reach.
+    incidents: []
   t3:
     title: A privileged sign-in lacks an expected factor
     impact: A privileged identity can access account settings with a weaker sign-in policy.
+    description: An account owner or privileged user signs in with only a password, so a phished or reused password opens
+      account settings, users and billing.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings:
-    - T1078.004
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Owner accounts control users and privileges, so they are the account's highest-value login.
+      weakness: 2FA is set per user and not enforced for privileged users.
+      attack_path: Phish or stuff the owner password, then sign in without a second factor.
+      impact: Control of the whole Kanban Tool account.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Fewer members hold special privileges, so fewer accounts can administer every board.
     basis: Kanban Tool distinguishes account owner and project privileges from a board's sharing settings.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://kanbantool.com/support/account-management/what-user-privileges-are-available
-      configuration: From the full People roster holding one approved special privilege in the selected account, with
-        identities aliased, retain only privileged_members. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the full People roster holding one approved special privilege in the selected account, with identities
+        aliased, retain only privileged_members. Replace identities and resource identifiers with case-local aliases. Compare
+        the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Review board-specific access and individual ownership separately.
       trigger: Review monthly and after ownership or board sharing changes.
       failure: The complete observation differs from the approved privileged_members for this subject.
-      unknown: A partial People view or mixed privilege categories leaves membership unknown. An incomplete or stale
-        capture is UNKNOWN.
+      unknown: A partial People view or mixed privilege categories leaves membership unknown. An incomplete or stale capture
+        is UNKNOWN.
       status: pack
       technique: monitor-kanban-tool-1-1-privileged-members
   '1.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: A stolen password alone no longer opens a privileged account that has 2FA turned on.
     basis: Two-factor authentication is configured in the individual user's profile.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://kanbantool.com/support/account-management/how-to-set-up-two-factor-authentication
       configuration: From one privileged user's My profile two-factor authentication status, with all factor and recovery
-        details discarded, retain only two_factor_enabled. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+        details discarded, retain only two_factor_enabled. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: Reconcile the privileged population and independent recent sign-in or recovery records.
       trigger: Review monthly and when a privileged user enrolls or recovers access.
       failure: The complete observation differs from the approved two_factor_enabled for this subject.
-      unknown: A profile alone cannot establish a tenant-wide enrollment requirement. An incomplete or stale capture
-        is UNKNOWN.
+      unknown: A profile alone cannot establish a tenant-wide enrollment requirement. An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-kanban-tool-1-2-two-factor-enabled
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Confirming the token's user shows whose permissions an integration really holds.
     basis: The current-user resource identifies the user represented by the credential.
-    d3fend: []
+    d3fend:
+    - id: D3-AM
+      fit: 'Closest fit: it records which identity and permissions each integration credential maps to.'
+    public_use: []
     monitoring:
       source: https://kanbantool.com/developer/api-v3
-      configuration: From the id from a successful v3 current-user response on the approved account subdomain mapped
-        to one case-local alias, retain only identity_alias. Replace identities and resource identifiers with case-local
-        aliases. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
+      configuration: From the id from a successful v3 current-user response on the approved account subdomain mapped to one
+        case-local alias, retain only identity_alias. Replace identities and resource identifiers with case-local aliases.
+        Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent and subject.
       functional: The integration owner reviews actual grants and other outstanding credentials separately.
       trigger: Review monthly and after provisioning or token replacement.
       failure: The complete observation differs from the approved identity_alias for this subject.
-      unknown: A cached response for another subdomain or ambiguous identifier cannot identify the intended principal.
-        An incomplete or stale capture is UNKNOWN.
+      unknown: A cached response for another subdomain or ambiguous identifier cannot identify the intended principal. An
+        incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-kanban-tool-2-1-identity-alias
 guide_gaps:
-- The vendor describes account-owner recovery for users locked out of 2FA. Recovery authorization is not a separate
-  numbered control. https://kanbantool.com/support/account-management/how-to-recover-an-account-locked-down-with-2fa
+- The vendor describes account-owner recovery for users locked out of 2FA. Recovery authorization is not a separate numbered
+  control. https://kanbantool.com/support/account-management/how-to-recover-an-account-locked-down-with-2fa

@@ -1,172 +1,215 @@
+ai_components: false
+sources: {}
 scope: Enterprise organization authentication, content sharing and workspace inventory.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Coda, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Managed domains, workspace membership and individual document grants are independent boundaries.
-- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized
-  configuration or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review
-  time. Acquisition, authenticity and effective operation require independent evidence.
-zones:
-- Caller
-- Control boundary
-- Product
+- A custodian selects a complete, authorized observation and retains the original in its evidence case. Only minimized configuration
+  or audit metadata is compared locally. A matching fixture demonstrates the evaluator at its review time. Acquisition, authenticity
+  and effective operation require independent evidence.
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside the approved Coda organization scope
+    label: Out-of-scope principal
+    sub: Outsider or alt login
     kind: actor
     zone: Caller
   boundary-1:
-    label: Managed-domain sign-in methods
+    label: Domain sign-in rules
+    sub: SAML for managed domains
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Workspace session
+    sub: Docs and Packs access
     kind: asset
     zone: Product
   boundary-2:
-    label: Organization content-sharing rule
+    label: Sharing policy
+    sub: Org content-sharing rule
     kind: boundary
     zone: Control boundary
   asset-2:
-    label: External collaboration
+    label: External sharing
+    sub: Docs, Packs shared out
     kind: asset
     zone: Product
   boundary-3:
-    label: Administrative inventory
+    label: Admin inventory
+    sub: Admin API workspace list
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Governed workspace population
+    label: Governed workspaces
+    sub: Reviewed roster
     kind: asset
     zone: Product
   entry-1:
     label: Member login
+    sub: SSO, Google or password
     kind: entry
     zone: Control boundary
   entry-2:
     label: Document share
+    sub: Link, invite or publish
     kind: entry
     zone: Control boundary
   entry-3:
     label: Workspace creation
+    sub: New workspace
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, opens session]
+  cross-2: [actor, entry-2, shares doc]
+  reach-2: [boundary-2, asset-2, exposes]
+  cross-3: [actor, entry-3, creates]
+  reach-3: [boundary-3, asset-3, governs]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, checked by]
+  apply-3: [entry-3, boundary-3, listed by]
 threats:
   t1:
     title: Alternate login outside workforce policy
     impact: A valid cloud identity can retain an unmanaged route to a workspace.
+    description: A member signs in with a password or social login instead of SAML, so IdP MFA and offboarding don't apply
+      to that route.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    - id: T1566
+      tactic: Initial Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Alternate logins outlive IdP offboarding and skip its MFA.
+      weakness: SAML enabled without turning off other sign-in methods for managed domains.
+      attack_path: Use a reused or phished password on the non-SSO route.
+      impact: Workspace access outside workforce policy, including after an exit.
+    incidents: []
   t2:
     title: Unapproved external audience
     impact: A newly shared document or custom Pack can reach an unintended audience.
+    description: A doc or custom Pack is shared publicly or with an outside domain, exposing its data to people outside the
+      organization.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings: []
+    marker: entry-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1567
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Shared docs and Packs often carry internal data, and sometimes credentials, to outsiders.
+      weakness: Sharing outside the org allowed by default, with older public docs left in place.
+      attack_path: Share or publish a doc, then read it from outside the org.
+      impact: Internal data exposed to the public or to other companies.
+    incidents: []
   t3:
     title: Workspace omitted from review
     impact: A workspace outside the reviewed roster can escape access and sharing oversight.
+    description: A workspace created outside the reviewed roster is never checked for members, sharing or SSO coverage, and
+      data collects there unseen.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: entry-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Repudiation]
+    attack:
+    - id: T1537
+      tactic: Exfiltration
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Unreviewed workspaces become places where data and access drift out of sight.
+      weakness: No regular reconciliation of workspaces against the organization's list.
+      attack_path: Create or use a workspace no admin reviews and keep data there.
+      impact: Data and access outside sharing and access oversight.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Enterprise administrators can enable SAML for managed domains while other authentication methods may remain
-      available.
+    coverage_notes:
+      t1: SAML routes managed-domain sign-in through the IdP. Other methods still need turning off.
+    basis: Enterprise administrators can enable SAML for managed domains while other authentication methods may remain available.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.coda.io/hc/en-us/articles/39629608416013-Set-up-SSO-for-your-org
-      configuration: For the managed organization retain the full enabled authentication-method set as approved aliases.
-        Confirm the relevant domain before capture. Compare the minimized capture with a separately approved baseline
-        for the same case, owner, tenant, parent and subject.
+      configuration: For the managed organization retain the full enabled authentication-method set as approved aliases. Confirm
+        the relevant domain before capture. Compare the minimized capture with a separately approved baseline for the same
+        case, owner, tenant, parent and subject.
       functional: Review an existing fresh sign-in for the intended IdP route and resolve prior sessions separately.
       trigger: At managed-domain or IdP changes and weekly.
       failure: An enabled route differs from the security owner's authorized methods.
-      unknown: Missing domain coverage or an existing session leaves actual sign-in assurance unknown. An incomplete
-        or stale capture is UNKNOWN.
+      unknown: Missing domain coverage or an existing session leaves actual sign-in assurance unknown. An incomplete or stale
+        capture is UNKNOWN.
       status: pack
       technique: monitor-coda-1-1-login-methods
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
-    basis: Content sharing policies control future sharing. Previously public objects and approved exceptions require
-      separate review.
+    coverage_notes:
+      t2: The sharing policy blocks new external shares. Older public docs need separate review.
+    basis: Content sharing policies control future sharing. Previously public objects and approved exceptions require separate
+      review.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.coda.io/hc/en-us/articles/39555789441805-Control-sharing-of-docs-and-Packs
-      configuration: Retain the selected policy for one content class such as custom Packs. Keep trusted-domain rules
-        and exceptions in the protected case. Compare the minimized capture with a separately approved baseline for
-        the same case, owner, tenant, parent and subject.
+      configuration: Retain the selected policy for one content class such as custom Packs. Keep trusted-domain rules and
+        exceptions in the protected case. Compare the minimized capture with a separately approved baseline for the same case,
+        owner, tenant, parent and subject.
       functional: Review existing externally accessible objects and approved recipients for the same class.
       trigger: At rule changes and weekly.
       failure: The policy mode differs from the approved class-specific setting.
-      unknown: A custom rule without its domain list or unresolved legacy shares leaves effective external access
-        unknown. An incomplete or stale capture is UNKNOWN.
+      unknown: A custom rule without its domain list or unresolved legacy shares leaves effective external access unknown.
+        An incomplete or stale capture is UNKNOWN.
       status: pack
       technique: monitor-coda-2-1-sharing-mode
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: The Admin API workspace list shows workspaces missing from the reviewed roster.
     basis: An Enterprise Admin API workspace inventory identifies workspaces for an organization.
-    d3fend: []
+    d3fend:
+    - id: D3-DI
+      fit: 'Closest fit: it inventories the workspaces that hold organization data.'
+    public_use: []
     monitoring:
       source: https://docs.superhuman.com/developers/apis/admin/v1
-      configuration: From an existing successful organization workspace list retain aliases for every workspace across
-        all pages. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant,
-        parent and subject.
-      functional: Reconcile the resulting set with an independently maintained ownership register and investigate
-        missing or unexpected entries.
+      configuration: From an existing successful organization workspace list retain aliases for every workspace across all
+        pages. Compare the minimized capture with a separately approved baseline for the same case, owner, tenant, parent
+        and subject.
+      functional: Reconcile the resulting set with an independently maintained ownership register and investigate missing
+        or unexpected entries.
       trigger: After workspace moves and monthly.
       failure: The fully paged roster differs from approved ownership.
-      unknown: Unresolved pagination, an inaccessible organization or ambiguous aliases leave inventory unknown. An
-        incomplete or stale capture is UNKNOWN.
+      unknown: Unresolved pagination, an inaccessible organization or ambiguous aliases leave inventory unknown. An incomplete
+        or stale capture is UNKNOWN.
       status: pack
       technique: monitor-coda-3-1-workspace-inventory
 guide_gaps:

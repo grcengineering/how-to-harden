@@ -1,67 +1,200 @@
+ai_components: false
+sources:
+  intercept-un-trello:
+    title: United Nations Accidentally Exposed Passwords and Sensitive Information to the Whole Internet
+    date: Sep 2018
+    by: The Intercept
+    url: https://theintercept.com/2018/09/24/united-nations-trello-jira-google-docs-passwords/
 scope: Managed Atlassian account sign-in and visibility of boards in Trello Workspaces and Enterprise.
 caveats:
-  - Guard Standard handles managed-account authentication. An Enterprise link and account claim do not themselves grant a Trello license or enforce SAML.
-  - Paid Workspace admins may view private boards. Public boards can be viewed by link even though Trello documents that search engines do not index them.
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against Trello, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
+- Guard Standard handles managed-account authentication. An Enterprise link and account claim do not themselves grant a Trello
+  license or enforce SAML.
+- Paid Workspace admins may view private boards. Public boards can be viewed by link even though Trello documents that search
+  engines do not index them.
 zones: [Audience, Trello access, Board content]
+zone_styles:
+  Audience: external
+  Trello access: boundary
+  Board content: tenant
 nodes:
-  actor: {label: Outside approval, kind: actor, zone: Audience}
-  login: {label: Managed sign-in, kind: entry, zone: Trello access}
-  member: {label: Member access, kind: identity, zone: Trello access}
-  workspace: {label: Workspace audience, kind: boundary, zone: Trello access}
-  public: {label: Public link, kind: entry, zone: Trello access}
-  board: {label: Board and cards, kind: asset, zone: Board content}
+  actor:
+    label: Outside approval
+    sub: Users, guests, the web
+    kind: actor
+    zone: Audience
+  login:
+    label: Managed sign-in
+    sub: Atlassian account, SAML
+    kind: entry
+    zone: Trello access
+  member:
+    label: Member access
+    sub: Board and Workspace
+    kind: identity
+    zone: Trello access
+  workspace:
+    label: Workspace audience
+    sub: Visibility setting
+    kind: boundary
+    zone: Trello access
+  public:
+    label: Public link
+    sub: Anyone with the URL
+    kind: entry
+    zone: Trello access
+  board:
+    label: Board and cards
+    sub: Tasks, notes, files
+    kind: asset
+    zone: Board content
 edges:
-  signin: [actor, login]
-  membership: [login, member]
-  view: [member, board]
-  scope: [actor, workspace]
-  visible: [workspace, board]
-  opening: [actor, public]
-  publish: [public, board]
+  signin: [actor, login, signs in]
+  membership: [login, member, maps to member]
+  view: [member, board, opens board]
+  scope: [actor, workspace, joins Workspace]
+  visible: [workspace, board, sees board]
+  opening: [actor, public, opens link]
+  publish: [public, board, shows board]
 threats:
-  t1: {title: Managed identity outside SAML enforcement, impact: A compromised account can retain access to assigned boards outside its approved identity policy., target: board, path: [signin, membership, view], mappings: [T1078.004]}
-  t2: {title: Sensitive board visible to a broader Workspace, impact: A Workspace audience can see a board intended for individually approved viewers., target: board, path: [scope, visible], mappings: []}
-  t3: {title: Public disclosure from an Enterprise board, impact: Someone with the link can view board content without joining its Workspace., target: board, path: [opening, publish], mappings: []}
+  t1:
+    title: Managed identity outside SAML enforcement
+    impact: A compromised account can retain access to assigned boards outside its approved identity policy.
+    description: A managed account signs in with a password instead of the IdP, so a phished or reused password opens every
+      board that account can see.
+    target: board
+    marker: login
+    path: [signin, membership, view]
+    stride: [Spoofing]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.004
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Boards collect plans, credentials and customer notes, so one account opens a lot of context.
+      weakness: Managed accounts allowed to sign in without SAML.
+      attack_path: Reuse a breached password on the Atlassian login.
+      impact: Every board and card the account can see.
+    incidents: []
+  t2:
+    title: Sensitive board visible to a broader Workspace
+    impact: A Workspace audience can see a board intended for individually approved viewers.
+    description: A board meant for a few named people is set to Workspace visible, so every Workspace member can open its
+      cards.
+    target: board
+    marker: workspace
+    path: [scope, visible]
+    stride: [Information disclosure]
+    attack:
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Insiders and compromised members can browse every Workspace-visible board.
+      weakness: Sensitive boards left at Workspace visibility.
+      attack_path: Browse the Workspace with any member account and open the board.
+      impact: Sensitive cards read by members who were never approved.
+    incidents: []
+  t3:
+    title: Public disclosure from an Enterprise board
+    impact: Someone with the link can view board content without joining its Workspace.
+    description: A board is set to public, and anyone who finds or is given its link reads the cards, including credentials
+      or internal notes posted there.
+    target: board
+    marker: public
+    path: [opening, publish]
+    stride: [Information disclosure]
+    attack:
+    - id: T1593
+      tactic: Reconnaissance
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: The Intercept reported in 2018 that public UN Trello boards exposed passwords and internal documents.
+      weakness: Boards made public by members with no review of what they hold.
+      attack_path: Search the web for public board pages, then read their cards.
+      impact: Passwords and internal material exposed to anyone.
+    incidents:
+    - source: intercept-un-trello
+      summary: A researcher found 60 public United Nations Trello boards holding server and account credentials and internal
+        documents, found through web searches.
 controls:
   '1.1':
     at: [login]
-    coverage: {t1: limits}
-    basis: The Guard authentication policy can require managed accounts to use the IdP. Unmanaged guests remain a separate access population.
-    d3fend: [D3-APA]
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Managed accounts must sign in through the IdP, so a password alone no longer works.
+    basis: The Guard authentication policy can require managed accounts to use the IdP. Unmanaged guests remain a separate
+      access population.
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://support.atlassian.com/trello/docs/configure-sso-for-trello-with-atlassian-guard/
-      configuration: The organization administrator records the claimed domain, assigned SAML policy, managed users and applicable Enterprise linkage.
-      functional: Reconcile a prior managed user's Trello sign-in with the corresponding IdP transaction. Record only route, result and time.
+      configuration: The organization administrator records the claimed domain, assigned SAML policy, managed users and applicable
+        Enterprise linkage.
+      functional: Reconcile a prior managed user's Trello sign-in with the corresponding IdP transaction. Record only route,
+        result and time.
       trigger: On Enterprise linking, domain claims or authentication policy changes.
       failure: An in-scope managed account lacks the required SAML policy.
-      unknown: A linked Enterprise or licensed user alone cannot establish SAML enforcement or the sign-in route of an external guest.
+      unknown: A linked Enterprise or licensed user alone cannot establish SAML enforcement or the sign-in route of an external
+        guest.
       status: gap
   '2.1':
     at: [workspace, public]
-    coverage: {t2: limits, t3: limits}
+    coverage:
+      t2: limits
+      t3: limits
+    coverage_notes:
+      t2: Sensitive boards are set to private so only their members can see them.
+      t3: Private boards cannot be opened by link from outside.
     basis: Private board visibility narrows the audience to members and applicable paid Workspace administrators.
-    d3fend: [D3-APA]
+    d3fend:
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://developer.atlassian.com/cloud/trello/rest/api-group-boards/
-      configuration: The board administrator supplies a current minimized board read. The data owner independently identifies the sensitive board and its expected Workspace.
-      functional: Reconcile an existing access review for that board with direct members and paid Workspace administrators. The visibility field cannot establish the actual viewer list.
+      configuration: The board administrator supplies a current minimized board read. The data owner independently identifies
+        the sensitive board and its expected Workspace.
+      functional: Reconcile an existing access review for that board with direct members and paid Workspace administrators.
+        The visibility field cannot establish the actual viewer list.
       trigger: On a board move, visibility change or sensitivity reclassification and during access review.
       failure: The expected board in the expected Workspace has a documented visibility broader than private.
-      unknown: Wrong board or Workspace, missing preferences, an unfamiliar visibility or stale evidence leaves the check unresolved.
+      unknown: Wrong board or Workspace, missing preferences, an unfamiliar visibility or stale evidence leaves the check
+        unresolved.
       status: pack
       technique: monitor-trello-2-1-board-visibility
   '2.2':
     at: [public]
-    coverage: {t3: detects}
+    coverage:
+      t3: detects
+    coverage_notes:
+      t3: The Enterprise dashboard lists public boards so unapproved ones can be made private.
     basis: The Enterprise dashboard enumerates public boards in Enterprise Workspaces for comparison with approved releases.
-    d3fend: []
+    d3fend:
+    - id: D3-DI
+      fit: 'Closest fit: the dashboard inventories which boards are public.'
+    public_use: []
     monitoring:
       source: https://support.atlassian.com/trello/docs/managing-public-boards-within-an-enterprise/
-      configuration: The Enterprise administrator records the dashboard inventory and the disclosure approval for each listed board.
-      functional: For a previously remediated board, compare a later individual board read with its approved audience and dated remediation record.
+      configuration: The Enterprise administrator records the dashboard inventory and the disclosure approval for each listed
+        board.
+      functional: For a previously remediated board, compare a later individual board read with its approved audience and
+        dated remediation record.
       trigger: Following an Enterprise Workspace claim or board publication and at quarterly disclosure review.
-      failure: A listed public board lacks current approval or its later board read still shows public visibility after required remediation.
+      failure: A listed public board lacks current approval or its later board read still shows public visibility after required
+        remediation.
       unknown: Personal-space boards are omitted. A blank dashboard alone cannot establish absence of public boards elsewhere.
       status: gap
 guide_gaps:
-  - This guide identifies personal-space boards as outside the Enterprise dashboard. It has no separate control to reconcile them with the organization's asset inventory.
+- This guide identifies personal-space boards as outside the Enterprise dashboard. It has no separate control to reconcile
+  them with the organization's asset inventory.

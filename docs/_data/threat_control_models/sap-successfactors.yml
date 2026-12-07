@@ -1,171 +1,222 @@
+ai_components: false
+sources: {}
 scope: SAP SuccessFactors HCM platform, Identity Authentication and selected Employee Central integrations.
 caveats:
+- ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
+  against SAP SuccessFactors, so no campaign badge shows.
+- ATLAS and PHANTOM-B cover AI and LLM parts. This model has none, so both show as not applicable.
 - Controls apply within the named instance, module and authentication route. The SF-HXM identifiers and legacy installation
   cutoff remain guide references pending independent baseline-table confirmation.
-zones:
-- Caller
-- Control boundary
-- Product
+zones: [Caller, Control boundary, Product]
+zone_styles:
+  Caller: external
+  Control boundary: boundary
+  Product: tenant
 nodes:
   actor:
-    label: Principal outside the approved HCM scope
+    label: Outside principal
+    sub: Outside HCM scope
     kind: actor
     zone: Caller
   boundary-1:
-    label: Identity and transaction policy
+    label: Identity and policy
+    sub: IAS, RBP, verification
     kind: boundary
     zone: Control boundary
   asset-1:
     label: Protected HCM change
+    sub: Pay, bank, personal
     kind: asset
     zone: Product
   boundary-2:
-    label: API identity and role grant
+    label: API identity, roles
+    sub: OAuth, OIDC, API user
     kind: boundary
     zone: Control boundary
   asset-2:
     label: OData resources
+    sub: Employee Central data
     kind: asset
     zone: Product
   boundary-3:
-    label: Privacy and audit scope
+    label: Privacy and audit
+    sub: Retention, read audit
     kind: boundary
     zone: Control boundary
   asset-3:
-    label: Retained records and audit trail
+    label: Records, audit trail
+    sub: Personal data, logs
     kind: asset
     zone: Product
   boundary-4:
-    label: Application security settings
+    label: App security settings
+    sub: CSP, framing, scans
     kind: boundary
     zone: Control boundary
   asset-4:
-    label: HCM session and content
+    label: HCM session, content
+    sub: Pages users see
     kind: asset
     zone: Product
   entry-1:
     label: Interactive sign-in
+    sub: IAS or password
     kind: entry
     zone: Control boundary
   entry-2:
     label: Integration client
+    sub: OData API caller
     kind: entry
     zone: Control boundary
   entry-3:
-    label: Employee data operation
+    label: Employee data access
+    sub: Read, change, purge
     kind: entry
     zone: Control boundary
   entry-4:
-    label: Browser or integration input
+    label: Browser or input
+    sub: Pages, links, fields
     kind: entry
     zone: Control boundary
 edges:
-  cross-1:
-  - actor
-  - entry-1
-  reach-1:
-  - boundary-1
-  - asset-1
-  cross-2:
-  - actor
-  - entry-2
-  reach-2:
-  - boundary-2
-  - asset-2
-  cross-3:
-  - actor
-  - entry-3
-  reach-3:
-  - boundary-3
-  - asset-3
-  cross-4:
-  - actor
-  - entry-4
-  reach-4:
-  - boundary-4
-  - asset-4
-  apply-1:
-  - entry-1
-  - boundary-1
-  apply-2:
-  - entry-2
-  - boundary-2
-  apply-3:
-  - entry-3
-  - boundary-3
-  apply-4:
-  - entry-4
-  - boundary-4
+  cross-1: [actor, entry-1, signs in]
+  reach-1: [boundary-1, asset-1, changes]
+  cross-2: [actor, entry-2, requests token]
+  reach-2: [boundary-2, asset-2, queries]
+  cross-3: [actor, entry-3, reads data]
+  reach-3: [boundary-3, asset-3, retains]
+  cross-4: [actor, entry-4, loads content]
+  reach-4: [boundary-4, asset-4, renders]
+  apply-1: [entry-1, boundary-1, checked by]
+  apply-2: [entry-2, boundary-2, scoped by]
+  apply-3: [entry-3, boundary-3, audited by]
+  apply-4: [entry-4, boundary-4, filtered by]
 threats:
   t1:
     title: An account reaches a sensitive transaction outside its assigned context
     impact: Unapproved changes to employee records become possible.
+    description: An account signs in with a weak local password or a shared session, or holds a role over too wide a population,
+      and changes pay, bank or personal data without a second check.
     target: asset-1
-    path:
-    - cross-1
-    - apply-1
-    - reach-1
-    mappings:
-    - T1078.004
+    marker: boundary-1
+    path: [cross-1, apply-1, reach-1]
+    stride: [Spoofing, Elevation of privilege, Tampering]
+    attack:
+    - id: T1078.004
+      tactic: Initial Access
+    - id: T1110.003
+      tactic: Credential Access
+    - id: T1657
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: HCM systems hold bank details and pay data, so changing them diverts money.
+      weakness: Local passwords, concurrent sessions and role groups with wide target populations.
+      attack_path: Sign in as an employee or admin and change bank or pay details.
+      impact: Diverted pay and altered employee records.
+    incidents: []
   t2:
     title: An integration retains broader API authority than approved
     impact: A client could act beyond its business purpose.
+    description: An OData client keeps Basic authentication, a long-lived token or an API user role broader than its purpose,
+      so its credential reads or changes more employee data than needed.
     target: asset-2
-    path:
-    - cross-2
-    - apply-2
-    - reach-2
-    mappings:
-    - T1550.001
+    marker: boundary-2
+    path: [cross-2, apply-2, reach-2]
+    stride: [Elevation of privilege, Information disclosure]
+    attack:
+    - id: T1550.001
+      tactic: Lateral Movement
+    - id: T1528
+      tactic: Credential Access
+    - id: T1213
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Integration users often hold broad read access to employee records.
+      weakness: Basic authentication on OData, shared API users and wide role grants.
+      attack_path: Use a leaked integration credential or token to query OData.
+      impact: Bulk export or change of employee data.
+    incidents: []
   t3:
     title: A sensitive operation falls outside the retention or evidence boundary
     impact: Personal data may remain accessible or its use may go unreviewed.
+    description: Personal data stays past its retention period, or sensitive reads and API calls are not audited or exported,
+      so misuse goes unreviewed.
     target: asset-3
-    path:
-    - cross-3
-    - apply-3
-    - reach-3
-    mappings: []
+    marker: boundary-3
+    path: [cross-3, apply-3, reach-3]
+    stride: [Information disclosure, Repudiation]
+    attack:
+    - id: T1213
+      tactic: Collection
+    - id: T1078.004
+      tactic: Stealth
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Old employee records are a large, quiet store of personal data.
+      weakness: No retention rules, and read and API audit left off or kept only in the tenant.
+      attack_path: Read retained personal data with valid access and rely on no audit trail.
+      impact: Personal data exposure that nobody can reconstruct.
+    incidents: []
   t4:
     title: Client content crosses an unreviewed application boundary
     impact: Users may encounter unapproved content or session behavior.
+    description: Pages load scripts or frames from unapproved origins, or users follow unwarned external links, so injected
+      content or clickjacking acts inside an HCM session.
     target: asset-4
-    path:
-    - cross-4
-    - apply-4
-    - reach-4
-    mappings: []
+    marker: boundary-4
+    path: [cross-4, apply-4, reach-4]
+    stride: [Tampering, Spoofing]
+    attack:
+    - id: T1059.007
+      tactic: Execution
+    - id: T1185
+      tactic: Collection
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Users trust the HCM domain, so content running there inherits that trust.
+      weakness: No CSP, framing allowed from any site and active content not scanned.
+      attack_path: Inject script through an input field, or frame the page from another site.
+      impact: Actions or data theft in the user's session.
+    incidents: []
 controls:
   '1.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
-    basis: Identity Authentication mediates sign-in for a migrated instance. MFA strength also depends on its upstream
-      policy.
+    coverage_notes:
+      t1: Sign-in goes through Identity Authentication and its MFA.
+    basis: Identity Authentication mediates sign-in for a migrated instance. MFA strength also depends on its upstream policy.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/successfactors-platform/setting-up-sap-successfactors-with-identity-authentication-and-identity-provisioning-services/migration-to-sap-cloud-identity-services-identity-authentication-service
-      configuration: Identity owner compares the instance trust and assigned corporate IdP and factor rules to approved
-        routes.
+      configuration: Identity owner compares the instance trust and assigned corporate IdP and factor rules to approved routes.
       functional: Correlate a previously recorded sign-in with the IdP factor decision for the same application and route.
       trigger: After migration or policy changes and monthly.
       failure: An in-scope route omits the required factor.
       unknown: An IAS trust record alone lacks challenge and exception evidence.
       status: gap
   '1.2':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Role permissions limit what each user can do, and to which employees.
     basis: Role assignments constrain actions and, where applicable, the population on which a user may act.
     d3fend:
-    - D3-UAP
+    - id: D3-UAP
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/successfactors-compensation/implementing-and-managing-variable-pay/what-are-role-based-permissions
-      configuration: HCM security owner reconciles role permissions, granted groups and target populations to approved
-        job scope.
+      configuration: HCM security owner reconciles role permissions, granted groups and target populations to approved job
+        scope.
       functional: Review an existing effective-permissions report for a representative role and target population without
         worker identifiers.
       trigger: After group or role changes and quarterly.
@@ -173,13 +224,15 @@ controls:
       unknown: Group assignment alone cannot establish dynamic population membership.
       status: gap
   '1.3':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Critical transactions ask for another factor even inside a valid session.
     basis: Transactional verification adds a separate factor decision to supported critical transactions.
     d3fend:
-    - D3-MFA
+    - id: D3-MFA
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/successfactors-platform/setting-up-sap-successfactors-with-identity-authentication-and-identity-provisioning-services/enable-transactional-verification-for-critical-transactions-using-multi-factor-authentication
       configuration: Identity owner records covered transaction types, IAS binding and enrollment prerequisites.
@@ -189,13 +242,15 @@ controls:
       unknown: An ordinary login challenge does not establish a transaction challenge.
       status: gap
   '2.1':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Only strong authentication is accepted, and the API user holds only the permissions it needs.
     basis: The accepted OData authentication method and the API user's role jointly bound access.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/successfactors-platform/sap-successfactors-api-reference-guide-odata-v2/authentication
       configuration: Integration owner records the selected method and entity permissions for each approved client.
@@ -205,13 +260,15 @@ controls:
       unknown: Authentication documentation alone does not enumerate effective grants for the instance.
       status: gap
   '2.2':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: Tokens are issued only to registered clients with valid assertions.
     basis: SAP issues a token to an authenticated client. Registration and assertion controls govern its use.
     d3fend:
-    - D3-APA
+    - id: D3-APA
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/successfactors-platform/sap-successfactors-hcm-suite-sfapi-developer-guide/requesting-access-token
       configuration: API owner reconciles the registered client, owner and assertion validity with its integration approval.
@@ -222,82 +279,97 @@ controls:
       unknown: A token response cannot prove exclusivity, revocation or client retirement.
       status: gap
   '2.3':
-    at:
-    - boundary-2
+    at: [boundary-2]
     coverage:
       t2: limits
+    coverage_notes:
+      t2: OIDC replaces stored API passwords with registered client credentials.
     basis: OIDC API authentication depends on the application's registration in Identity Authentication.
-    d3fend: []
+    d3fend:
+    - id: D3-TBA
+      fit: 'Closest fit: OIDC issues signed tokens to a registered client in place of a password.'
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/successfactors-platform/sap-successfactors-api-reference-guide-odata-v2/accessing-apis-using-openid-connect-through-identity-authentication
-      configuration: Identity administrator reconciles the approved application registration and SuccessFactors instance
-        binding.
-      functional: Review an existing identity-provider issuance record and associated successful API audit outcome for
-        the selected integration.
+      configuration: Identity administrator reconciles the approved application registration and SuccessFactors instance binding.
+      functional: Review an existing identity-provider issuance record and associated successful API audit outcome for the
+        selected integration.
       trigger: After migration, registration changes and monthly.
       failure: A migrated client still relies on a prohibited legacy route.
       unknown: An IAS registration alone cannot prove the method used on a historical API request.
       status: gap
   '3.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: limits
+    coverage_notes:
+      t3: Retention rules purge supported personal data when its period ends.
     basis: Data retention time management can purge supported data classes according to the configured rules.
     d3fend: []
+    d3fend_note: D3FEND has no technique for data retention or deletion.
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/successfactors-platform/implementing-and-managing-data-protection-and-privacy/data-retention-time-management
-      configuration: Privacy owner reviews retention periods, eligible data classes, territorial exceptions and approved
-        holds.
-      functional: Compare a completed historical purge report with eligible counts and holds, retaining aggregate counts
-        only. Review disclosure and consent separately.
+      configuration: Privacy owner reviews retention periods, eligible data classes, territorial exceptions and approved holds.
+      functional: Compare a completed historical purge report with eligible counts and holds, retaining aggregate counts only.
+        Review disclosure and consent separately.
       trigger: After policy updates and each scheduled purge.
       failure: Eligible records exceeded approved retention without a hold, or held data entered a purge.
       unknown: A purge schedule alone cannot verify completion, masking or consent.
       status: gap
   '4.1':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Read Audit records who viewed the configured sensitive fields.
     basis: Read Audit covers selected sensitive-data reads in its configured scope.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: read audit supplies the records that access-pattern analysis needs.'
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/successfactors-platform/implementing-and-managing-data-protection-and-privacy/setting-up-read-audit
       configuration: Privacy administrator records enabled read-audit coverage and any technical-account exclusions.
-      functional: Review a previously retained read-audit record for the expected class, channel and review interval
-        without recording personal values.
+      functional: Review a previously retained read-audit record for the expected class, channel and review interval without
+        recording personal values.
       trigger: After audit-scope changes and weekly.
       failure: An independently evidenced in-scope read is absent beyond the agreed delivery interval.
       unknown: No prior qualifying read or an unresolved exclusion prevents a coverage verdict.
       status: gap
   '4.2':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: Audit logs exported to the SIEM stay under your retention and alerting.
     basis: SuccessFactors can expose audit data through SAP Audit Log Service. Delivery to a SIEM adds a separate boundary.
     d3fend: []
+    d3fend_note: D3FEND has no technique for exporting SaaS audit logs to a SIEM.
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/successfactors-platform/implementing-and-managing-data-protection-and-privacy/accessing-audit-logs-through-sap-audit-log-service
       configuration: Monitoring owner records the BTP subaccount, module categories, destination and expected delay.
-      functional: Match an existing source event to a retained destination event using redacted correlation metadata
-        and arrival times.
+      functional: Match an existing source event to a retained destination event using redacted correlation metadata and arrival
+        times.
       trigger: Daily and after routing or entitlement changes.
       failure: A known eligible event misses its approved delivery deadline.
       unknown: Source access alone supplies no independent SIEM receipt or completeness evidence.
       status: gap
   '5.1':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: Stronger password rules slow guessing against local passwords.
     basis: Password policy settings constrain local password authentication within their applicable scope.
-    d3fend: []
+    d3fend:
+    - id: D3-SPP
+    public_use: []
     monitoring:
       source: https://userapps.support.sap.com/sap/support/knowledge/en/2420640
-      configuration: Platform owner compares the configured minimum length for the selected local policy to the approved
-        value; review other complexity and lockout settings separately.
+      configuration: Platform owner compares the configured minimum length for the selected local policy to the approved value;
+        review other complexity and lockout settings separately.
       functional: Review a historical local-policy decision for an account covered by that policy.
       trigger: After password-policy changes and monthly.
       failure: Configured minimum differs from the approved local requirement, or an existing decision contradicts it.
@@ -305,16 +377,21 @@ controls:
       status: pack
       technique: monitor-sap-successfactors-5-1-local-password-minimum
   '5.2':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: CSP blocks scripts and resources from unapproved origins.
     basis: Content Security Policy restricts resources allowed by the site's browser policy.
-    d3fend: []
+    d3fend:
+    - &id001
+      id: D3-ACH
+      fit: 'Closest fit: it hardens the application''s browser security settings; D3FEND has no CSP or framing technique.'
+    public_use: []
     monitoring:
       source: https://userapps.support.sap.com/sap/support/knowledge/en/2863021
-      configuration: Application owner reviews the enforcing CSP response header on a previously captured selected HCM
-        page against its approved static policy. Retain no cookies or nonce values.
+      configuration: Application owner reviews the enforcing CSP response header on a previously captured selected HCM page
+        against its approved static policy. Retain no cookies or nonce values.
       functional: Review existing browser policy decisions for the same page and resource class.
       trigger: After policy or allowlist changes and monthly.
       failure: The enforcing static header differs from the approved policy.
@@ -322,12 +399,15 @@ controls:
       status: pack
       technique: monitor-sap-successfactors-5-2-enforcing-static-csp
   '5.3':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Only approved origins can frame HCM pages, which stops clickjacking.
     basis: The clickjacking filter controls which origins may frame the HCM page.
-    d3fend: []
+    d3fend:
+    - *id001
+    public_use: []
     monitoring:
       source: https://userapps.support.sap.com/sap/support/knowledge/en/2088904
       configuration: Platform owner records the selected frame policy mode and separately reviews any trusted domains.
@@ -338,16 +418,19 @@ controls:
       status: pack
       technique: monitor-sap-successfactors-5-3-frame-policy-mode
   '5.4':
-    at:
-    - boundary-1
+    at: [boundary-1]
     coverage:
       t1: limits
+    coverage_notes:
+      t1: One session per user stops a stolen session being used alongside the real one.
     basis: Disallowing concurrent login sessions limits simultaneous use within the documented platform session scope.
-    d3fend: []
+    d3fend:
+    - id: D3-ST
+      fit: 'Closest fit: a new sign-in ends or blocks the concurrent session.'
+    public_use: []
     monitoring:
       source: https://userapps.support.sap.com/sap/support/knowledge/en/2524768
-      configuration: Platform owner reviews the concurrent login setting for the instance. Assess career-site sessions
-        separately.
+      configuration: Platform owner reviews the concurrent login setting for the instance. Assess career-site sessions separately.
       functional: Review existing overlapping session and termination records for the same pseudonymous account and channel.
       trigger: After session-policy changes and monthly.
       failure: Concurrent login is allowed where the approved instance policy disallows it.
@@ -355,16 +438,20 @@ controls:
       status: pack
       technique: monitor-sap-successfactors-5-4-concurrent-login-setting
   '5.5':
-    at:
-    - boundary-3
+    at: [boundary-3]
     coverage:
       t3: detects
+    coverage_notes:
+      t3: API audit logs record eligible OData operations for review.
     basis: OData API audit logging makes eligible API operations available for review.
-    d3fend: []
+    d3fend:
+    - id: D3-RAPA
+      fit: 'Closest fit: API audit logs supply the records that access-pattern analysis needs.'
+    public_use: []
     monitoring:
       source: https://help.sap.com/docs/successfactors-platform/sap-successfactors-api-reference-guide-odata-v2/enabling-api-audit-logs
-      configuration: API administrator compares the OData API Audit Log switch with the approved state, separately from
-        other API or payload logging.
+      configuration: API administrator compares the OData API Audit Log switch with the approved state, separately from other
+        API or payload logging.
       functional: Reconcile one previously recorded eligible OData operation with its redacted audit metadata.
       trigger: After audit changes and weekly.
       failure: The OData audit switch differs from the approved state or an eligible known call lacks its expected record.
@@ -372,31 +459,38 @@ controls:
       status: pack
       technique: monitor-sap-successfactors-5-5-odata-audit-setting
   '5.6':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
+    coverage_notes:
+      t4: Redirect warnings and active content detection stop users following or running unreviewed content.
     basis: Active Content Detection and external redirect warnings address different content boundaries.
-    d3fend: []
+    d3fend:
+    - id: D3-UA
+      fit: 'Closest fit: redirect warnings check outbound links before users follow them.'
+    - id: D3-CV
+    public_use: []
     monitoring:
       source: https://userapps.support.sap.com/sap/support/knowledge/en/3348060
       configuration: Platform owner records Active Content Detection and separately reviews interstitial policy and allowed
         destinations.
-      functional: Review existing content disposition and redirect-warning records independently for their respective
-        flows.
+      functional: Review existing content disposition and redirect-warning records independently for their respective flows.
       trigger: After content or redirect policy changes and monthly.
       failure: A required detection setting is off or a confirmed unapproved destination bypassed the warning.
       unknown: The active-content setting supplies no evidence of a redirect warning or disposition.
       status: pack
       technique: monitor-sap-successfactors-5-6-active-content-setting
   '5.7':
-    at:
-    - boundary-4
+    at: [boundary-4]
     coverage:
       t4: limits
-    basis: SAP documents input scanning for supported user inputs. Apply the published guide's legacy-system condition
-      only after confirming applicability.
-    d3fend: []
+    coverage_notes:
+      t4: Input scanning rejects script in supported fields on older systems.
+    basis: SAP documents input scanning for supported user inputs. Apply the published guide's legacy-system condition only
+      after confirming applicability.
+    d3fend:
+    - id: D3-CV
+    public_use: []
     monitoring:
       source: https://userapps.support.sap.com/sap/support/knowledge/en/2792663
       configuration: Platform owner confirms instance eligibility and records Security Scan of User Inputs under Application

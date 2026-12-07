@@ -6,12 +6,15 @@
   details panel, coverage matrix). All diagram and panel content is drawn by
   assets/js/threat-control-model.js from the model JSON below.
 {% endcomment %}
+{% comment %} Only the catalog entries this model cites, with the catalog versions the panel names. {% endcomment %}
+{% assign tm_tax = site.data.threat_control_taxonomy %}
+{% capture tm_taxonomy %}{"versions":{"attack":{{ tm_tax.catalogs.attack.version | jsonify }},"atlas":{{ tm_tax.catalogs.atlas.version | jsonify }},"d3fend":{{ tm_tax.catalogs.d3fend.version | jsonify }}},"campaign":{% if threat_model.campaign %}{{ tm_tax.campaigns[threat_model.campaign.id] | jsonify }}{% else %}null{% endif %},"techniques":{ {% for t in threat_model.threats %}{% for r in t[1].attack %}{{ r.id | jsonify }}:{{ tm_tax.techniques[r.id] | jsonify }},{% endfor %}{% for r in t[1].atlas %}{{ r.id | jsonify }}:{{ tm_tax.techniques[r.id] | jsonify }},{% endfor %}{% endfor %}{% for c in threat_model.controls %}{% for r in c[1].d3fend %}{{ r.id | jsonify }}:{{ tm_tax.techniques[r.id] | jsonify }},{% endfor %}{% endfor %}"":null}}{% endcapture %}
 {% capture tm_prev_icon %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>{% endcapture %}
 {% capture tm_next_icon %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>{% endcapture %}
 <dialog id="tm-dialog" class="tm-modal" aria-labelledby="tm-title" aria-describedby="tm-scope" data-mview="d"
         data-guide="{{ page.slug | escape }}" data-name="{{ page.vendor | escape }}"
         data-model="{{ threat_model | jsonify | escape }}"
-        data-taxonomy="{{ site.data.threat_control_taxonomy.techniques | jsonify | escape }}">
+        data-taxonomy="{{ tm_taxonomy | strip | escape }}">
   <div class="tm-head">
     <div><h2 id="tm-title">{{ page.vendor | escape }} Threat &amp; Control Model</h2><p id="tm-scope">{{ threat_model.scope | escape }}</p></div>
     <div class="tm-head-r">
