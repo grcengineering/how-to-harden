@@ -151,7 +151,7 @@ Changelog entries must attribute authors accurately:
 
 ## Guide Version Registry
 
-Last updated: 2026-11-27 — 297 guides. Every one is `ai-drafted`; seventeen (Asana, Atlassian, AWS IAM Identity Center, Buildkite, Cloudflare, Dropbox, GitHub, GitLab, LangChain, Linear, Notion, Okta, Ona, Replit, Snyk, Square, Stripe) additionally hold `ai-validated`. **No guide holds any `ni-*` status** — the whole natural-intelligence half of the matrix is currently empty.
+Last updated: 2026-12-04 — 299 guides. The rows below reflect each guide's declared maturity; listing is not a validation claim.
 
 > **This table is derived, not authored.** Every cell comes from a guide's own YAML frontmatter — `title` (minus the trailing "Hardening Guide"), `tier`, `version`, `maturity`, `last_updated` — which is the source of truth. Hand-patching one row is how this registry fell 76 guides behind between 2025-12-27 and 2026-08-20 while every guide file was individually correct. Rebuild the whole thing from frontmatter rather than editing rows; this dumps the inputs:
 
@@ -396,7 +396,9 @@ A guide is listed here because it exists on disk — presence in this table is b
 | [Adobe Marketo](docs/_guides/marketo.md) | v0.2.0 | ai-drafted | 2026-08-08 |
 | [ADP](docs/_guides/adp.md) | v0.2.0 | ai-drafted | 2026-08-08 |
 | [Amazon Bedrock](docs/_guides/amazon-bedrock.md) | v0.1.0 | ai-drafted | 2026-11-27 |
-| [AWS](docs/_guides/aws.md) | v0.1.0 | ai-drafted | 2026-11-27 |
+| [Amazon Elastic Container Registry](docs/_guides/amazon-ecr.md) | v0.1.0 | ai-drafted | 2026-12-04 |
+| [AWS IAM Credential Broker](docs/_guides/aws-iam-credential-broker.md) | v0.1.0 | ai-drafted | 2026-12-04 |
+| [AWS Organizations and CloudTrail](docs/_guides/aws.md) | v0.1.2 | ai-drafted | 2026-12-07 |
 | [Bito](docs/_guides/bito.md) | v0.1.0 | ai-drafted | 2026-11-27 |
 | [Box](docs/_guides/box.md) | v0.2.1 | ai-drafted | 2026-08-08 |
 | [Celonis](docs/_guides/celonis.md) | v0.1.0 | ai-drafted | 2026-11-27 |

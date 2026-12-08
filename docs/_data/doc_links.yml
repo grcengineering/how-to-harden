@@ -1583,3 +1583,15 @@ anodot:
   api_docs: https://support.anodot.com/reference/api-reference
   hardening_docs: https://support.anodot.com/docs/role-based-access-control-rbac
   code_pack: https://github.com/grcengineering/how-to-harden/tree/main/packs/anodot
+
+amazon-ecr:
+  product_docs: https://docs.aws.amazon.com/AmazonECR/latest/userguide/concept-and-components.html
+  api_docs: https://docs.aws.amazon.com/AmazonECR/latest/APIReference/API_Operations.html
+  hardening_docs: https://docs.aws.amazon.com/eks/latest/best-practices/image-security.html
+  code_pack: https://github.com/grcengineering/how-to-harden/tree/main/packs/amazon-ecr
+
+aws-iam-credential-broker:
+  product_docs: https://docs.aws.amazon.com/IAM/latest/UserGuide/credential-broker.html
+  api_docs: https://docs.aws.amazon.com/credentialbroker-control/latest/APIReference/
+  hardening_docs: https://docs.aws.amazon.com/IAM/latest/UserGuide/credential-broker-security.html
+  code_pack: https://github.com/grcengineering/how-to-harden/tree/main/packs/aws-iam-credential-broker

@@ -53,6 +53,10 @@ jobs:
       - name: Require complete guide coverage
         if: github.event_name == 'pull_request' || github.event_name == 'push' || inputs.full_model_coverage
         run: python3 scripts/validate_threat_control_models.py --full
+      - name: AWS ECR and Credential Broker pack safety tests (offline)
+        run: |
+          python3 scripts/test-amazon-ecr-packs.py
+          python3 scripts/test-aws-credential-broker-packs.py
       - name: Source-discovery fixture integrity (offline)
         run: make test-source-discovery-fixtures
       - name: GitHub signature policy pack tests (offline)

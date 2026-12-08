@@ -274,6 +274,8 @@
 |--------|--------|----------|-------------------------|-----------------|
 | Inspect (Ramp) | None found in reviewed public catalog | — | Public REST API and repository-native policy config; third-party MCP clients are not an Inspect CLI. This is a bounded documentation finding, not proof that no private tool exists. | [API](https://docs.inspect.com/api), [complete documentation index](https://docs.inspect.com/llms.txt), [Inspect MCP clients](https://docs.inspect.com/settings/developer/inspect-mcp) |
 
+| 120 | Amazon ECR | GA-Official | `aws ecr` | AWS CLI v2 | Yes — private repository, registry scanning and lifecycle policy | https://docs.aws.amazon.com/cli/latest/reference/ecr/ |
+| 121 | AWS IAM Credential Broker | GA-Official CLI with preview service models | `aws credentialbroker-control` | AWS CLI v2 | Yes — pool and provider management; distinguish control from credential retrieval | https://docs.aws.amazon.com/cli/latest/reference/credentialbroker-control/ |
 
 ---
 

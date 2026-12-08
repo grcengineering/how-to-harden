@@ -1,0 +1,391 @@
+ai_components: false
+sources:
+  ecr-tag-mutability:
+    title: Preventing image tags from being overwritten in Amazon ECR
+    date: Accessed 2026-12-07
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html
+  ecr-enhanced-scanning:
+    title: Amazon ECR enhanced scanning
+    date: Accessed 2026-12-07
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning-enhanced.html
+  ecr-repository-policy:
+    title: Setting a private Amazon ECR repository policy
+    date: Accessed 2026-12-07
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/AmazonECR/latest/userguide/set-repository-policy.html
+  ecr-lifecycle-policy:
+    title: Creating an Amazon ECR lifecycle policy
+    date: Accessed 2026-12-07
+    by: Amazon Web Services
+    url: https://docs.aws.amazon.com/AmazonECR/latest/userguide/lp_creation.html
+scope: Private Amazon ECR release repositories, regional scan policy, build inputs and rollback images.
+caveats:
+- Repository configuration is not evidence that the deployed digest was approved, that scanning completed, or that a
+  caller had effective access.
+- Third-party deployments, pull-through caches and scanner modes have different evidence. This model covers the guide’s
+  private release repositories.
+zones:
+- Actor
+- Enforcement
+- AWS evidence
+zone_styles:
+  Actor: external
+  Enforcement: boundary
+  AWS evidence: tenant
+nodes:
+  actor:
+    label: Unapproved registry actor
+    sub: Identity outside approved use
+    kind: actor
+    zone: Actor
+  entry-1:
+    label: Image publication
+    sub: Approved control-plane surface
+    kind: entry
+    zone: Enforcement
+  boundary-1:
+    label: Repository write policy
+    sub: Policy and scoped evidence
+    kind: boundary
+    zone: Enforcement
+  asset-1:
+    label: Approved release image
+    sub: Protected asset or record
+    kind: asset
+    zone: AWS evidence
+  entry-2:
+    label: Release candidate
+    sub: Approved control-plane surface
+    kind: entry
+    zone: Enforcement
+  boundary-2:
+    label: Regional scanning and release review
+    sub: Policy and scoped evidence
+    kind: boundary
+    zone: Enforcement
+  asset-2:
+    label: Production workload
+    sub: Protected asset or record
+    kind: asset
+    zone: AWS evidence
+  entry-3:
+    label: Image retrieval
+    sub: Approved control-plane surface
+    kind: entry
+    zone: Enforcement
+  boundary-3:
+    label: Build secret handling
+    sub: Policy and scoped evidence
+    kind: boundary
+    zone: Enforcement
+  asset-3:
+    label: Build credential
+    sub: Protected asset or record
+    kind: asset
+    zone: AWS evidence
+  entry-4:
+    label: Lifecycle update
+    sub: Approved control-plane surface
+    kind: entry
+    zone: Enforcement
+  boundary-4:
+    label: Retention review
+    sub: Policy and scoped evidence
+    kind: boundary
+    zone: Enforcement
+  asset-4:
+    label: Rollback image
+    sub: Protected asset or record
+    kind: asset
+    zone: AWS evidence
+edges:
+  request-1:
+  - actor
+  - entry-1
+  - submits request
+  eval-1:
+  - entry-1
+  - boundary-1
+  - evaluates scope
+  reach-1:
+  - boundary-1
+  - asset-1
+  - reaches asset
+  request-2:
+  - actor
+  - entry-2
+  - submits request
+  eval-2:
+  - entry-2
+  - boundary-2
+  - evaluates scope
+  reach-2:
+  - boundary-2
+  - asset-2
+  - reaches asset
+  request-3:
+  - actor
+  - entry-3
+  - submits request
+  eval-3:
+  - entry-3
+  - boundary-3
+  - evaluates scope
+  reach-3:
+  - boundary-3
+  - asset-3
+  - reaches asset
+  request-4:
+  - actor
+  - entry-4
+  - submits request
+  eval-4:
+  - entry-4
+  - boundary-4
+  - evaluates scope
+  reach-4:
+  - boundary-4
+  - asset-4
+  - reaches asset
+threats:
+  t1:
+    title: A previously approved tag points to a different image
+    impact: A write principal can change what a release tag resolves to when no immutability guarantee applies.
+    description: 'Artifact substitution: A write principal can change what a release tag resolves to when no immutability
+      guarantee applies.'
+    target: asset-1
+    marker: entry-1
+    path:
+    - request-1
+    - eval-1
+    - reach-1
+    stride:
+    - Tampering
+    attack:
+    - id: T1525
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Test the approved trust boundary for artifact substitution.
+      weakness: A write principal can change what a release tag resolves to when no immutability guarantee applies.
+      attack_path: Build publisher → Image publication → Repository write policy → Approved release image.
+      impact: A previously approved tag points to a different image.
+    incidents: []
+  t2:
+    title: A compromised release image reaches a workload without useful scan evidence
+    impact: A repository can be outside scan filters or the review can cover a different digest.
+    description: 'Unsafe image promotion: A repository can be outside scan filters or the review can cover a different
+      digest.'
+    target: asset-2
+    marker: entry-2
+    path:
+    - request-2
+    - eval-2
+    - reach-2
+    stride:
+    - Tampering
+    attack:
+    - id: T1525
+      tactic: Persistence
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Test the approved trust boundary for unsafe image promotion.
+      weakness: A repository can be outside scan filters or the review can cover a different digest.
+      attack_path: Image publisher → Release candidate → Regional scanning and release review → Production workload.
+      impact: A compromised release image reaches a workload without useful scan evidence.
+    incidents: []
+  t3:
+    title: A secret embedded in an image reaches someone permitted to pull it
+    impact: A build embeds a credential in filesystem layers or metadata; repository access and secret handling are separate
+      controls.
+    description: 'Build credential disclosure: A build embeds a credential in filesystem layers or metadata; repository
+      access and secret handling are separate controls.'
+    target: asset-3
+    marker: entry-3
+    path:
+    - request-3
+    - eval-3
+    - reach-3
+    stride:
+    - Information disclosure
+    attack:
+    - id: T1552.001
+      tactic: Credential Access
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Test the approved trust boundary for build credential disclosure.
+      weakness: A build embeds a credential in filesystem layers or metadata; repository access and secret handling are
+        separate controls.
+      attack_path: Image recipient → Image retrieval → Build secret handling → Build credential.
+      impact: A secret embedded in an image reaches someone permitted to pull it.
+    incidents: []
+  t4:
+    title: Unreviewed expiration removes the retained rollback image
+    impact: A lifecycle rule can match an active or recovery digest that was meant to remain available.
+    description: 'Lost rollback artifact: A lifecycle rule can match an active or recovery digest that was meant to remain
+      available.'
+    target: asset-4
+    marker: entry-4
+    path:
+    - request-4
+    - eval-4
+    - reach-4
+    stride:
+    - Denial of service
+    attack:
+    - id: T1485
+      tactic: Impact
+    atlas: []
+    phantom_b: []
+    pasta:
+      threat_analysis: Test the approved trust boundary for lost rollback artifact.
+      weakness: A lifecycle rule can match an active or recovery digest that was meant to remain available.
+      attack_path: Repository policy operator → Lifecycle update → Retention review → Rollback image.
+      impact: Unreviewed expiration removes the retained rollback image.
+    incidents: []
+controls:
+  '1.1':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Immutable mode prevents replacement of existing release tags; digest deployment separately binds the selected
+        artifact.
+    basis: Immutable mode prevents replacement of existing release tags; digest deployment separately binds the selected
+      artifact.
+    d3fend: []
+    monitoring:
+      source: https://docs.aws.amazon.com/cli/latest/reference/ecr/describe-repositories.html
+      configuration: Project exact repository imageTagMutability and exclusion count from a verified describe response
+        into the redacted capture. Baseline must require IMMUTABLE and zero exclusions.
+      functional: Reconcile release approval and the workload’s independent recorded digest.
+      trigger: Daily for release repositories and after a mutability change.
+      failure: Known release repository is not IMMUTABLE or contains any exclusion.
+      unknown: UNKNOWN on incomplete, stale or mismatched evidence, malformed or contradictory fields, or a missing approved
+        baseline. Functional outcome remains independently assessed.
+      status: pack
+      technique: monitor-amazon-ecr-1-1-tag-mutability
+    public_use: []
+    d3fend_note: No sufficiently precise mapping was verified for this specific vendor control.
+  '1.2':
+    at:
+    - boundary-1
+    coverage:
+      t1: limits
+    coverage_notes:
+      t1: Repository and identity authorization restrict which principals can introduce or read release images.
+    basis: Repository and identity authorization restrict which principals can introduce or read release images.
+    d3fend:
+    - id: D3-UAP
+      fit: Repository and identity authorization restrict which principals can introduce or read release images.
+    monitoring:
+      source: https://docs.aws.amazon.com/AmazonECR/latest/userguide/set-repository-policy.html
+      configuration: Compare repository policy plus applicable identity and organization policy to an approved principal/action
+        inventory.
+      functional: Review observed push/pull decisions and justified cross-account grants.
+      trigger: After access changes and weekly.
+      failure: A scope-matched principal has an unapproved write grant.
+      unknown: Resource policy presence or statement counts cannot establish effective authorization.
+      status: gap
+    public_use: []
+  '2.1':
+    at:
+    - boundary-2
+    coverage:
+      t2: detects
+    coverage_notes:
+      t2: Automatic scan coverage makes findings available for eligible releases; it does not block unsafe images.
+    basis: Automatic scan coverage makes findings available for eligible releases; it does not block unsafe images.
+    d3fend: []
+    monitoring:
+      source: https://docs.aws.amazon.com/cli/latest/reference/ecr/batch-get-repository-scanning-configuration.html
+      configuration: Project the registry scanType and exact repository’s scanFrequency and scanOnPush from successful,
+        complete, scope-matched captures. Review chooses minimum SCAN_ON_PUSH or CONTINUOUS_SCAN.
+      functional: Correlate scan status and findings for recently released digests.
+      trigger: Daily and after registry mode or repository-filter changes.
+      failure: A release repository has manual or unsupported scan coverage for policy.
+      unknown: UNKNOWN on incomplete, stale or mismatched evidence, malformed or contradictory fields, or a missing approved
+        baseline. Functional outcome remains independently assessed.
+      status: pack
+      technique: monitor-amazon-ecr-2-1-effective-scan-mode
+    public_use: []
+    d3fend_note: No sufficiently precise mapping was verified for this specific vendor control.
+  '2.2':
+    at:
+    - boundary-2
+    coverage:
+      t2: limits
+    coverage_notes:
+      t2: Promotion review for the exact recorded digest can stop a known unacceptable artifact from progressing.
+    basis: Promotion review for the exact recorded digest can stop a known unacceptable artifact from progressing.
+    d3fend: []
+    monitoring:
+      source: https://docs.aws.amazon.com/cli/latest/reference/ecr/describe-image-scan-findings.html
+      configuration: Compare the retained scan of the deployment digest and platform variants with the release severity
+        policy and dated exceptions.
+      functional: Reconcile the recorded release decision against the deployed digest and relevant timestamp.
+      trigger: Each promotion and when a new result changes the risk decision.
+      failure: A known disallowed finding remains on the approved release without a valid exception.
+      unknown: Failed, expired or absent scans, platform mismatch, or missing release decision.
+      status: gap
+    public_use: []
+    d3fend_note: No sufficiently precise mapping was verified for this specific vendor control.
+  '2.3':
+    at:
+    - boundary-3
+    coverage:
+      t3: limits
+    coverage_notes:
+      t3: Build secret mounts and runtime injection keep approved credentials out of persistent image layers.
+    basis: Build secret mounts and runtime injection keep approved credentials out of persistent image layers.
+    d3fend:
+    - id: D3-CH
+      fit: Build secret mounts and runtime injection keep approved credentials out of persistent image layers.
+    monitoring:
+      source: https://docs.docker.com/build/building/secrets/
+      configuration: Review scoped build provenance and the use of temporary secret mounts without collecting secret
+        content.
+      functional: Use independent, redacted evidence from the release pipeline for the exact digest; vulnerability scan
+        results do not establish absence of embedded credentials.
+      trigger: Each build definition change and before promotion.
+      failure: A confirmed credential appears in persistent build or image metadata.
+      unknown: No artifacts or redacted signals were authorized or lineage is unverified.
+      status: gap
+    public_use: []
+  '3.1':
+    at:
+    - boundary-4
+    coverage:
+      t4: limits
+    coverage_notes:
+      t4: Preview evidence and documented exclusions reduce unintended deletion of recovery artifacts.
+    basis: Preview evidence and documented exclusions reduce unintended deletion of recovery artifacts.
+    d3fend: []
+    monitoring:
+      source: https://docs.aws.amazon.com/AmazonECR/latest/userguide/lpp_creation.html
+      configuration: Compare the approved lifecycle revision and preview with the active and rollback digest inventory.
+      functional: Reconcile retained images with actual referenced rollback deployments.
+      trigger: Before lifecycle edits and after retention or replication changes.
+      failure: An active or recovery digest appears as a candidate for expiration.
+      unknown: A rule-count excerpt is not preview or recovery proof; missing digest inventory prevents adjudication.
+      status: gap
+    public_use: []
+    d3fend_note: No sufficiently precise mapping was verified for this specific vendor control.
+guide_gaps:
+- The guide discusses at-rest encryption, but has no numbered control to verify the repository encryption type or key
+  governance. https://docs.aws.amazon.com/AmazonECR/latest/userguide/encryption-at-rest.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-12-04'
+  result: none
+  sources:
+  - ecr-tag-mutability
+  - ecr-enhanced-scanning
+  - ecr-repository-policy
+  - ecr-lifecycle-policy
