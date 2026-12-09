@@ -1,5 +1,11 @@
 ai_components: true
 sources:
+  vc-workspaceupdates-googleblog-com-afa0ed:
+    title: 'Google Workspace Updates: November 2026 (post: Simplifying agent access while keeping organizations in control:
+      MCP servers, CLI, standardized usage tiers, and admin policies, Nov 24, 2026)'
+    date: Nov 2026
+    by: Google
+    url: https://workspaceupdates.googleblog.com/2026/11/
   gtig-drift:
     title: Widespread Data Theft Targets Salesforce Instances via Salesloft Drift
     date: Aug 2025
@@ -416,6 +422,14 @@ controls:
       status: pack
       technique: monitor-google-workspace-4-2-block-external
   '4.3':
+    changed_since_guide:
+    - note: On Nov 24, 2026 Google announced admin policies for AI agent access to Workspace through MCP servers and a CLI, managed
+        under Security > API controls, with human-in-the-loop confirmations and agent audit logs; direct REST agent access is
+        to be enforced from Feb 1, 2027. Step 4 of this control covers agents only via the AI control center and the OAuth app
+        process.
+      date: Nov 2026
+      sources:
+      - vc-workspaceupdates-googleblog-com-afa0ed
     at: [boundary-3]
     coverage:
       t3: limits
@@ -464,3 +478,9 @@ controls:
 guide_gaps:
 - Directory account suspension is a separate offboarding control. The numbered identity controls do not reconcile suspended
   status against an independent leaver roster. https://developers.google.com/workspace/admin/directory/reference/rest/v1/users
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-12'
+  result: changes
+  sources:
+  - vc-workspaceupdates-googleblog-com-afa0ed

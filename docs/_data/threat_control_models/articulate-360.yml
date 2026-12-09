@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-articulatesupport-com-25dc43:
+    title: 'Articulate 360 Teams: Single Sign-On'
+    date: Undated, read Dec 2026
+    by: Articulate
+    url: https://www.articulatesupport.com/article/Articulate-360-Teams-Single-Sign-On
+  vc-articulatesupport-com-404281:
+    title: 'Reach 360: Manage API Keys'
+    date: Undated, read Dec 2026
+    by: Articulate
+    url: https://www.articulatesupport.com/article/Reach-360-Manage-API-Keys
 scope: Articulate team sign-in and membership, and separately one Reach 360 training role.
 caveats:
 - Creators and admins use a team sign-in arrangement. Reach learner SSO and group scope have separate settings.
@@ -167,3 +177,10 @@ controls:
 guide_gaps:
 - Reach supports a separate API key per integration and exposes last use. Key inventory and revocation review are outside
   the named-user role check. https://www.articulatesupport.com/article/Reach-360-Manage-API-Keys
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-articulatesupport-com-25dc43
+  - vc-articulatesupport-com-404281

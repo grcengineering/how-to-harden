@@ -1,5 +1,15 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-niteshift-dev-e04be4:
+    title: Services (environment configuration)
+    date: Undated, read Dec 2026
+    by: Niteshift
+    url: https://docs.niteshift.dev/environment-configuration/services
+  vc-docs-niteshift-dev-13031d:
+    title: Automations
+    date: Undated, read Dec 2026
+    by: Niteshift
+    url: https://docs.niteshift.dev/automations
 scope: Niteshift GitHub App installation, repository-defined environments, services, browser state and automation governance.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -365,3 +375,10 @@ controls:
 guide_gaps:
 - The services documentation explains that a stable tunnel URL must be handled as a credential. Revoking previously distributed
   tunnel addresses has no independent numbered lifecycle control. https://docs.niteshift.dev/environment-configuration/services
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-18'
+  result: none
+  sources:
+  - vc-docs-niteshift-dev-e04be4
+  - vc-docs-niteshift-dev-13031d

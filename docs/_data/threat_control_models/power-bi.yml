@@ -1,5 +1,20 @@
 ai_components: false
 sources:
+  vc-learn-microsoft-com-e5e0a6:
+    title: What is Microsoft Fabric admin?
+    date: Sep 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/fabric/admin/admin-overview
+  vc-learn-microsoft-com-75cf80:
+    title: Developer tenant settings
+    date: Sep 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-developer
+  vc-learn-microsoft-com-d73c0e:
+    title: Export and sharing tenant settings
+    date: Undated, read Dec 2026
+    by: Microsoft Power BI (Fabric)
+    url: https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-export-sharing
   nokod-techradar:
     title: Microsoft Power BI is apparently exposing user data online
     date: Jun 2024
@@ -201,6 +216,14 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Microsoft's Fabric admin docs (updated Sep 2026) now reach tenant settings through OneLake catalog > Govern > Configurations
+        > Tenant settings, or Settings > OneLake Catalog | Govern. Settings > Admin portal is now described only as a fallback
+        where Govern has not rolled out. The Admin portal path used in 1.1 and 2.1-2.6 may not match newer tenants.
+      date: Sep 2026
+      sources:
+      - vc-learn-microsoft-com-e5e0a6
+      - vc-learn-microsoft-com-75cf80
     at: [boundary-1]
     coverage:
       t1: limits
@@ -424,3 +447,11 @@ controls:
 guide_gaps:
 - Fabric documents an independent Publish to web switch for anonymous publication. The embed-token control does not explicitly
   review existing public embed codes. https://learn.microsoft.com/en-us/fabric/admin/service-admin-portal-export-sharing
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-learn-microsoft-com-e5e0a6
+  - vc-learn-microsoft-com-75cf80
+  - vc-learn-microsoft-com-d73c0e

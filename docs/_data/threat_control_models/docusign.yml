@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-community-docusign-com-f80257:
+    title: 'Docusign eSignature 26.3.02.00 Release Notes: November 2026'
+    date: Oct 2026
+    by: Docusign
+    url: https://community.docusign.com/product-updates/docusign-esignature-26-3-02-00-release-notes-november-2026-27909
+  vc-community-docusign-com-3382bb:
+    title: 'eSignature 26.2.02.00 Release Notes: August 2026'
+    date: Undated, read Dec 2026
+    by: Docusign
+    url: https://community.docusign.com/product-updates/esignature-26-2-02-00-release-notes-august-2026-27367
 scope: Organization identity administration and one eSignature account, its senders, recipients and retained envelope evidence.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -258,6 +268,13 @@ controls:
       status: pack
       technique: monitor-docusign-2-2-document-field-purge
   '2.3':
+    changed_since_guide:
+    - note: Docusign's November 2026 eSignature release adds Apple Wallet mobile driver's licences as an ID Verification method
+        and updates ID Verification configuration in eSignature Admin. Step 1 lists only email, access code, phone, SMS and KBA;
+        ID Verification is now a stronger recipient-authentication option for sensitive envelopes.
+      date: Oct 2026
+      sources:
+      - vc-community-docusign-com-f80257
     at: [boundary-2]
     coverage:
       t2: limits
@@ -382,3 +399,10 @@ controls:
 guide_gaps:
 - The account API distinguishes field and metadata purge from document retention. The guide has no separate numbered field-purge
   review.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2025-02-05'
+  result: changes
+  sources:
+  - vc-community-docusign-com-f80257
+  - vc-community-docusign-com-3382bb

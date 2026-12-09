@@ -1,5 +1,10 @@
 ai_components: false
 sources:
+  vc-mongodb-com-6a01da:
+    title: Atlas Changelog (September 2026)
+    date: Sep 2026
+    by: MongoDB
+    url: https://www.mongodb.com/docs/atlas/release-notes/changelog/
   mongodb-2023-incident:
     title: MongoDB Security Incident Post Event Summary, January 23, 2024
     date: Jan 2024
@@ -364,6 +369,13 @@ controls:
       unknown: Unknown certificate management mode or renewal inventory leaves client authentication unknown.
       status: gap
   '2.4':
+    changed_since_guide:
+    - note: Since October 2026, with SAML federation, invited users whose email domain matches a verified IdP domain join the
+        organization as active members at once, without accepting the invitation. An invitation now grants its roles immediately,
+        so role choice at invite time matters more.
+      date: Oct 2026
+      sources:
+      - vc-mongodb-com-6a01da
     at: [boundary-2]
     coverage:
       t2: limits
@@ -499,6 +511,13 @@ controls:
       status: pack
       technique: monitor-mongodb-atlas-3-4-backup-pitr-requirement
   '4.1':
+    changed_since_guide:
+    - note: 'In September 2026 MongoDB announced the end of life of Push-Based Log Export: it stopped taking new configurations
+        on Oct 30, 2026 and ends on Feb 4, 2027. MongoDB directs customers to export logs through external log sinks instead,
+        so new log pipelines in step 2 should use that path.'
+      date: Sep 2026
+      sources:
+      - vc-mongodb-com-6a01da
     at: [boundary-5]
     coverage:
       t5: limits
@@ -524,6 +543,13 @@ controls:
       status: pack
       technique: monitor-mongodb-atlas-4-1-database-auditing
   '4.2':
+    changed_since_guide:
+    - note: Since September 2026 Atlas can stream Project Activity Feed events to AWS S3, Azure Blob Storage, Datadog, Google
+        Cloud Storage, Splunk or any OpenTelemetry destination, and Organization Activity Feed events to OpenTelemetry destinations.
+        This native export can feed the monitoring this control describes.
+      date: Sep 2026
+      sources:
+      - vc-mongodb-com-6a01da
     at: [boundary-5]
     coverage:
       t5: detects
@@ -546,3 +572,9 @@ controls:
       status: gap
 guide_gaps:
 - Cluster termination protection warrants separate lifecycle review beyond backup retention and recovery. https://www.mongodb.com/docs/atlas/cluster-additional-settings/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-mongodb-com-6a01da

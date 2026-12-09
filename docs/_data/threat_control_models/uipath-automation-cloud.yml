@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-uipath-com-34c1c9:
+    title: Audit logs (Automation Cloud API guide)
+    date: Undated, read Dec 2026
+    by: UiPath
+    url: https://docs.uipath.com/automation-cloud/automation-cloud/latest/api-guide/audit-logs
+  vc-docs-uipath-com-5bebc5:
+    title: Restricting access by IP
+    date: Undated, read Dec 2026
+    by: UiPath
+    url: https://docs.uipath.com/automation-cloud/automation-cloud/latest/admin-guide/restricting-access-by-ip
+  vc-docs-uipath-com-7b4ecd:
+    title: 2026 release notes for Automation Cloud
+    date: Undated, read Dec 2026
+    by: UiPath
+    url: https://docs.uipath.com/automation-cloud/automation-cloud/latest/release-notes/2026
 scope: UiPath Automation Cloud organization identity, trusted network access and Unified Audit.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -173,3 +188,11 @@ controls:
 guide_gaps:
 - UiPath retains configured trusted ranges when Allow all IPs is selected. No separate numbered control reconciles dormant
   entries before restrictions are re-enabled. https://docs.uipath.com/automation-cloud/automation-cloud/latest/admin-guide/restricting-access-by-ip
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-uipath-com-34c1c9
+  - vc-docs-uipath-com-5bebc5
+  - vc-docs-uipath-com-7b4ecd

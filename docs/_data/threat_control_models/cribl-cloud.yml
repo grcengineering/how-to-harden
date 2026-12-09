@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-cribl-io-1ce9ca:
+    title: Authenticate with the Cribl API
+    date: Undated, read Dec 2026
+    by: Cribl
+    url: https://docs.cribl.io/cribl-as-code/api-auth/
+  vc-docs-cribl-io-05bcff:
+    title: Cloud Identity Event Logs
+    date: Undated, read Dec 2026
+    by: Cribl
+    url: https://docs.cribl.io/iam/cloud-identity-event-logs/
+  vc-docs-cribl-io-ba5116:
+    title: SSO on Cribl.Cloud (4.19)
+    date: Undated, read Dec 2026
+    by: Cribl
+    url: https://docs.cribl.io/iam/4.19/sso-cloud/
 scope: Organization API credentials, federated workspaces and Cloud identity evidence.
 caveats:
 - Entitlements affect available permissions. Cloud identity reporting covers documented event classes.
@@ -215,3 +230,11 @@ controls:
 guide_gaps:
 - Independent custody and approval of organization Owner grants deserve review beyond federated group mapping. Only an Owner
   can assign the organization Owner permission. https://docs.cribl.io/iam/permissions/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-cribl-io-1ce9ca
+  - vc-docs-cribl-io-05bcff
+  - vc-docs-cribl-io-ba5116

@@ -1,5 +1,20 @@
 ai_components: true
 sources:
+  vc-servicenow-com-bba803:
+    title: Introducing Identifier-First Login in the Brazil Release
+    date: Nov 2026
+    by: ServiceNow (employee post on ServiceNow's community security blog)
+    url: https://www.servicenow.com/community/platform-privacy-security-blog/introducing-identifier-first-login-in-the-brazil-release/ba-p/3618341
+  vc-downloads-docs-servicenow-com-16bca4:
+    title: Brazil Release Notes (PDF)
+    date: Nov 2026
+    by: ServiceNow
+    url: https://downloads.docs.servicenow.com/pdf/enus/servicenow-brazil-release-notes-enus.pdf
+  vc-raw-githubusercontent-com-0b0af2:
+    title: MFA enforcement FAQ (ServiceNowDocs, australia)
+    date: Undated, read Dec 2026
+    by: ServiceNow
+    url: https://raw.githubusercontent.com/ServiceNow/ServiceNowDocs/australia/markdown/platform-security/authentication/faq-mfa-enforcement
   appomni-a2a:
     title: 'When AI Turns on Its Team: Exploiting Agent-to-Agent Discovery via Prompt Injection'
     date: Nov 2025
@@ -259,6 +274,14 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: 'The Brazil release (GA Nov 2026) adds identifier-first, policy-based login in Multi-Provider SSO: users enter a username
+        first and ordered policies route them to a specific IdP or to password login. It is on by default for new Brazil instances
+        and must be enabled on upgraded ones, so review these policies alongside 1.1''s local-login restrictions.'
+      date: Nov 2026
+      sources:
+      - vc-servicenow-com-bba803
+      - vc-downloads-docs-servicenow-com-16bca4
     at: [boundary-1]
     coverage:
       t1: limits
@@ -478,3 +501,11 @@ controls:
 guide_gaps:
 - Clone exclusion lists govern which records move to a target instance. The published instance-hardening review has no dedicated
   clone-exclusion control. https://www.servicenow.com/docs/r/platform-administration/clone-options.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-downloads-docs-servicenow-com-16bca4
+  - vc-raw-githubusercontent-com-0b0af2
+  - vc-servicenow-com-bba803

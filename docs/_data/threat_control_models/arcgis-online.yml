@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-doc-esri-com-e9943c:
+    title: What's new (ArcGIS Online, November 2026 update)
+    date: Undated, read Dec 2026
+    by: Esri
+    url: https://doc.esri.com/en/arcgis-online/latest/reference/whats-new.html
+  vc-doc-arcgis-com-7e8b2f:
+    title: Manage member logins
+    date: Undated, read Dec 2026
+    by: Esri
+    url: https://doc.arcgis.com/en/arcgis-online/administer/manage-logins.htm
   murray-irrigation:
     title: Murray Irrigation landholder data accidentally leaked
     date: Dec 2025
@@ -147,3 +157,10 @@ controls:
 guide_gaps:
 - The guide calls for reviewing existing public items and intentional exceptions. It has no separate control for expiring
   public-release approvals.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-doc-esri-com-e9943c
+  - vc-doc-arcgis-com-7e8b2f

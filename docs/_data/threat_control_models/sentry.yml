@@ -1,5 +1,35 @@
 ai_components: false
-sources: {}
+sources:
+  vc-sentry-io-08fa71:
+    title: Filter data with more precision using Custom Inbound Filters
+    date: Nov 2026
+    by: Sentry
+    url: https://sentry.io/changelog/custom-inbound-filters/
+  vc-docs-sentry-io-e5d8a2:
+    title: Single Sign-On (SSO)
+    date: Undated, read Dec 2026
+    by: Sentry
+    url: https://docs.sentry.io/organization/authentication/sso/
+  vc-docs-sentry-io-5f93e7:
+    title: Require 2FA
+    date: Undated, read Dec 2026
+    by: Sentry
+    url: https://docs.sentry.io/accounts/require-2fa/
+  vc-docs-sentry-io-59c5dd:
+    title: Auth Tokens
+    date: Undated, read Dec 2026
+    by: Sentry
+    url: https://docs.sentry.io/product/accounts/auth-tokens/
+  vc-sentry-io-33abd0:
+    title: Sentry Changelog
+    date: Undated, read Dec 2026
+    by: Sentry
+    url: https://sentry.io/changelog/
+  vc-sentry-io-bd51a1:
+    title: Organization-level Data Forwarding is now available
+    date: Undated, read Dec 2026
+    by: Sentry
+    url: https://sentry.io/changelog/organization-level-data-forwarding-is-now-available/
 scope: Organization authentication, team and project grants, ingestion settings and audit evidence.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -361,6 +391,13 @@ controls:
       status: pack
       technique: monitor-sentry-3-2-client-key-active
   '3.3':
+    changed_since_guide:
+    - note: Sentry added Custom Inbound Filters (Business and Enterprise) under Project Settings > Inbound Filters > Add Filter.
+        A filter can match an ip_address condition with CIDR ranges, plus country, release, error and log message, and shows how
+        much it dropped in the last 30 days. This gives 3.3's vague IP-filter steps a concrete native setting.
+      date: Nov 2026
+      sources:
+      - vc-sentry-io-08fa71
     at: [boundary-3]
     coverage:
       t3: limits
@@ -429,3 +466,14 @@ controls:
       technique: monitor-sentry-4-1-audit-window-count
 guide_gaps:
 - Granular replay access and its per-member list have no dedicated guide control. https://docs.sentry.io/api/organizations/update-an-organization/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-sentry-io-e5d8a2
+  - vc-docs-sentry-io-5f93e7
+  - vc-docs-sentry-io-59c5dd
+  - vc-sentry-io-33abd0
+  - vc-sentry-io-08fa71
+  - vc-sentry-io-bd51a1

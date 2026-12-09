@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-techdocs-akamai-com-2270c3:
+    title: Identity and Access Management API v3 overview
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/iam-api/reference/api
+  vc-techdocs-akamai-com-ead7be:
+    title: Identity and Access Management API changelog
+    date: Undated, read Dec 2026
+    by: Akamai
+    url: https://techdocs.akamai.com/iam-api/changelog
 scope: Account-scoped Control Center IAM and EdgeGrid clients.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -196,3 +206,10 @@ controls:
       technique: monitor-akamai-control-center-2-2-client-grants
 guide_gaps:
 - Account switch keys need an independent cross-account lifecycle review beyond per-account client grants. https://techdocs.akamai.com/iam-api/reference/api-summary
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-techdocs-akamai-com-2270c3
+  - vc-techdocs-akamai-com-ead7be

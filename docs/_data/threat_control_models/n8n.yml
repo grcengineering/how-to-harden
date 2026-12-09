@@ -1,5 +1,30 @@
 ai_components: false
 sources:
+  vc-docs-n8n-io-baca0a:
+    title: n8n Release notes (3.4, 3.4.1)
+    date: Nov 2026
+    by: n8n
+    url: https://docs.n8n.io/changelog/release-notes
+  vc-docs-n8n-io-ce9a16:
+    title: Node Type Policy (n8n API)
+    date: Undated, read Dec 2026
+    by: n8n
+    url: https://docs.n8n.io/connect/n8n-api/instance-settings/node-type-policy
+  vc-docs-n8n-io-0ffaac:
+    title: v3.0 Breaking changes
+    date: Nov 2026
+    by: n8n
+    url: https://docs.n8n.io/changelog/v30-breaking-changes
+  vc-docs-n8n-io-26e8ab:
+    title: Release notes 2.x (archived)
+    date: Undated, read Dec 2026
+    by: n8n
+    url: https://docs.n8n.io/changelog/release-notes-2.x
+  vc-docs-n8n-io-00e4f5:
+    title: Manage security policies
+    date: Undated, read Dec 2026
+    by: n8n
+    url: https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/manage-security-policies
   register-n8n-kev:
     title: CISA warns max-severity n8n bug is being exploited in the wild
     date: Mar 2026
@@ -178,6 +203,13 @@ controls:
       status: pack
       technique: monitor-n8n-1-1-require-2fa
   '2.1':
+    changed_since_guide:
+    - note: 'n8n 3.0 removed the external secrets project-role setting: project editors and admins now get access to a project-shared
+        vault by default. Sharing a vault to a project (step 3) therefore exposes it to all of that project''s editors and admins,
+        so project membership needs review.'
+      date: Nov 2026
+      sources:
+      - vc-docs-n8n-io-0ffaac
     at: [boundary-2]
     coverage:
       t2: limits
@@ -200,6 +232,15 @@ controls:
       status: pack
       technique: monitor-n8n-2-1-vault-scope
   '2.2':
+    changed_since_guide:
+    - note: n8n 3.4 added a Nodes tab to the instance policy page for allowing or restricting individual node types instance-wide,
+        and 3.4.1 shows a review of affected workflows before a restriction applies. A preview Node Type Policy API also exists.
+        Node limits are no longer only a startup setting. n8n 3.0 also stops loading unverified community packages by default.
+      date: Nov 2026
+      sources:
+      - vc-docs-n8n-io-baca0a
+      - vc-docs-n8n-io-ce9a16
+      - vc-docs-n8n-io-0ffaac
     at: [boundary-2]
     coverage:
       t2: limits
@@ -224,6 +265,12 @@ controls:
       status: pack
       technique: monitor-n8n-2-2-excluded-nodes
   '3.1':
+    changed_since_guide:
+    - note: 'In n8n 3.0 (stable as 3.4.1 on Nov 26, 2026) the default SSRF block list gained four ranges: ::/128, 100.64.0.0/10,
+        2002::/16 and 64:ff9b::/96. Workflows that legitimately reach those ranges now need an explicit allow entry.'
+      date: Nov 2026
+      sources:
+      - vc-docs-n8n-io-0ffaac
     at: [boundary-2]
     coverage:
       t2: limits
@@ -293,3 +340,13 @@ controls:
 guide_gaps:
 - Recent n8n releases support environment-managed instance security policy. No standalone guide control reconciles ownership
   conflicts between environment and UI. https://docs.n8n.io/deploy/host-n8n/configure-n8n/security/manage-security-policies
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-12'
+  result: changes
+  sources:
+  - vc-docs-n8n-io-baca0a
+  - vc-docs-n8n-io-26e8ab
+  - vc-docs-n8n-io-0ffaac
+  - vc-docs-n8n-io-ce9a16
+  - vc-docs-n8n-io-00e4f5

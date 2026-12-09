@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-knowbe4-com-1c88b4:
+    title: KnowBe4 Security Awareness Training (KSAT) Change Log
+    date: Undated, read Dec 2026
+    by: KnowBe4
+    url: https://support.knowbe4.com/hc/en-us/articles/115009454228-KnowBe4-Security-Awareness-Training-KSAT-Change-Log
+  vc-support-knowbe4-com-85fd42:
+    title: Announcements (KnowBe4 Support)
+    date: Undated, read Dec 2026
+    by: KnowBe4
+    url: https://support.knowbe4.com/hc/en-us/sections/360000154747-Announcements
+  vc-support-knowbe4-com-3553b0:
+    title: Security Roles Guide
+    date: Undated, read Dec 2026
+    by: KnowBe4
+    url: https://support.knowbe4.com/hc/en-us/articles/115015389767-Security-Roles-Guide
 scope: KnowBe4 KSAT account sign-in, delegated administration, campaign reporting and audit review.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -302,3 +317,16 @@ controls:
 guide_gaps:
 - KSAT documents SAML certificate rollover separately from initial sign-in configuration. There is no separately numbered
   rollover control. https://support.knowbe4.com/hc/en-us/articles/12769050560403-KnowBe4-Console-Account-Settings-Account-Integrations
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: unchecked
+  sources:
+  - vc-support-knowbe4-com-1c88b4
+  - vc-support-knowbe4-com-85fd42
+  - vc-support-knowbe4-com-3553b0
+  reason: No official source covering changes after 2026-08-08 could be read. The KSAT Change Log was served only with 2016-2019
+    entries, the Announcements section rendered no article list, and the API Change Log, the KnowBe4 Platform FAQ and 'The
+    New KnowBe4 Platform Experience' articles all failed at the site. Search results show KnowBe4 is migrating customers to
+    a new KnowBe4 Platform (there is a 'Platform Migration Scheduler' article), which may move console paths this guide uses,
+    but it could not be read, so no change is claimed.

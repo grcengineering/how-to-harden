@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-assembled-com-44fbfc:
+    title: Assembled API documentation (Changelog, Event changes)
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://docs.assembled.com/
+  vc-support-assembled-com-33cac0:
+    title: Roles and permissions
+    date: Undated, read Dec 2026
+    by: Assembled
+    url: https://support.assembled.com/hc/en-us/articles/4414692774285-Roles-and-permissions
 scope: Assembled Workforce Management roles, scheduling, BPO sites, report exports and optional Chrome tracking. Report access,
   workforce restrictions and a destination spreadsheet each have their own controls.
 caveats:
@@ -284,3 +294,10 @@ controls:
 guide_gaps:
 - Time-off rules can automatically decide requests. The WFM guide has no dedicated control covering approval criteria and
   their owners. https://support.assembled.com/hc/en-us/articles/30676117185421-Time-off-rules
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-16'
+  result: none
+  sources:
+  - vc-docs-assembled-com-44fbfc
+  - vc-support-assembled-com-33cac0

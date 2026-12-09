@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-linear-app-c551cf:
+    title: 'Changelog (Dec 3, 2026: Team-scoped MCP access)'
+    date: Dec 2026
+    by: Linear
+    url: https://linear.app/changelog
+  vc-linear-app-5c456a:
+    title: MCP server
+    date: Undated, read Dec 2026
+    by: Linear
+    url: https://linear.app/docs/mcp
+  vc-linear-app-95a528:
+    title: Security & access
+    date: Undated, read Dec 2026
+    by: Linear
+    url: https://linear.app/docs/security-and-access
+  vc-linear-app-de0b59:
+    title: Security
+    date: Undated, read Dec 2026
+    by: Linear
+    url: https://linear.app/docs/security
 scope: Linear workspace authentication, team boundaries, integration privileges, audit history and the region selected for
   workspace data.
 caveats:
@@ -296,6 +316,14 @@ controls:
       status: pack
       technique: monitor-linear-2-3-user-admin
   '3.1':
+    changed_since_guide:
+    - note: Linear's MCP connection can now be limited to selected teams when it is authorized, so AI tools reach only those teams'
+        data (workspace-level data stays visible). The MCP docs also describe a Security setting, 'Claude-issued authentication
+        for MCP', that admins should review alongside app approvals. The guide covers neither.
+      date: Dec 2026
+      sources:
+      - vc-linear-app-c551cf
+      - vc-linear-app-5c456a
     at: [app]
     coverage:
       t4: limits
@@ -374,3 +402,12 @@ controls:
 guide_gaps:
 - Choosing a data region does not establish residency for every integration or subprocessor. The guide has no separate downstream-residency
   control.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-10-02'
+  result: changes
+  sources:
+  - vc-linear-app-c551cf
+  - vc-linear-app-95a528
+  - vc-linear-app-de0b59
+  - vc-linear-app-5c456a

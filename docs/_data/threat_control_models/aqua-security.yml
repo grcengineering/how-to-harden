@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-aquasec-com-e9d77e:
+    title: SaaS Update Releases (Aqua Support Portal)
+    date: Undated, read Dec 2026
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/articles/16000177744-saas-update-releases
+  vc-support-aquasec-com-b09147:
+    title: Release Information (Aqua Support Portal)
+    date: Undated, read Dec 2026
+    by: Aqua Security
+    url: https://support.aquasec.com/support/solutions/folders/16000099177
 scope: Aqua SaaS CSPM organization, connected cloud accounts and review of existing assessment metadata.
 caveats:
 - The public SaaS helper is illustrative. A cloud-account record is distinct from an Aqua user API credential. Self-hosted
@@ -187,3 +197,14 @@ controls:
 guide_gaps:
 - Compliance summaries can be scoped to a scan and program. Program selection and report lineage have no separately numbered
   control. https://raw.githubusercontent.com/aquasecurity/saas-api-samples/master/sample-python/helpers/aqua.py
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: unchecked
+  sources:
+  - vc-support-aquasec-com-e9d77e
+  - vc-support-aquasec-com-b09147
+  reason: Aqua publishes its SaaS release notes and admin docs (SSO, API keys, CSPM) on the Aqua Platform Documentation Portal
+    (docs.aquasec.com), which requires a customer login and returned nothing to search. The public support portal only points
+    to that portal; its Release Information folder's newest article is July 2026, so changes after 2026-11-27 could not be
+    checked.

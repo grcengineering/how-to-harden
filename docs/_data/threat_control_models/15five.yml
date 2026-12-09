@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-success-15five-com-934259:
+    title: Set up SAML Single Sign-On (SSO) in 15Five
+    date: Undated, read Dec 2026
+    by: 15Five
+    url: https://success.15five.com/hc/en-us/articles/50988921314331-Set-up-SAML-Single-Sign-On-SSO-in-15Five
+  vc-success-15five-com-6e3097:
+    title: 'Manage API Keys: Expiration, Rotation, and Security'
+    date: Undated, read Dec 2026
+    by: 15Five
+    url: https://success.15five.com/hc/en-us/articles/50988716008347-Manage-API-Keys-Expiration-Rotation-and-Security
+  vc-success-15five-com-d56f01:
+    title: What's new in 15Five - Product releases
+    date: Undated, read Dec 2026
+    by: 15Five
+    url: https://success.15five.com/hc/en-us/articles/36062624232219-What-s-New-in-15Five-Product-Releases
 scope: Workforce sign-in, company Public API credentials and one person's account state in a 15Five company.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -192,3 +207,11 @@ controls:
 guide_gaps:
 - The published user-state control covers a selected person. A company-wide reconciliation of product-specific permissions
   has no dedicated control here.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-success-15five-com-934259
+  - vc-success-15five-com-6e3097
+  - vc-success-15five-com-d56f01

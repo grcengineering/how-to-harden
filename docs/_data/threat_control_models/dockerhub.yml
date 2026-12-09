@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-docs-docker-com-f0daeb:
+    title: Accounts and admin release notes (2026-10-16)
+    date: Oct 2026
+    by: Docker
+    url: https://docs.docker.com/platform-release-notes/
+  vc-docs-docker-com-0611de:
+    title: Docker Hub release notes
+    date: Undated, read Dec 2026
+    by: Docker
+    url: https://docs.docker.com/docker-hub/release-notes/
   docker-trivy:
     title: 'Trivy supply chain compromise: What Docker Hub users should know'
     date: Mar 2026
@@ -243,6 +253,13 @@ controls:
       unknown: SSO settings do not establish the factor used or token access.
       status: gap
   '1.2':
+    changed_since_guide:
+    - note: Since 15 Oct 2026, personal access tokens can carry an 'Allow Cloud Sandboxes access' (sandbox:use) permission, alone
+        or with one repository permission, and can be created with no repository access. The guide's table lists only Read, Write
+        and Delete.
+      date: Oct 2026
+      sources:
+      - vc-docs-docker-com-f0daeb
     at: [boundary-1]
     coverage:
       t1: limits
@@ -262,6 +279,13 @@ controls:
       unknown: A token listing cannot show storage or consumer migration.
       status: gap
   '1.3':
+    changed_since_guide:
+    - note: Since 16 Oct 2026, a user with a custom role holding both 'Manage repositories' and 'Manage organization access tokens'
+        can create an organization access token scoped to all repositories. The guide says only organization owners create and
+        manage OATs, so audit which custom roles carry these permissions.
+      date: Oct 2026
+      sources:
+      - vc-docs-docker-com-f0daeb
     at: [boundary-1]
     coverage:
       t1: limits
@@ -545,3 +569,10 @@ controls:
       status: gap
 guide_gaps:
 - Repository webhook destinations and their ownership lack a dedicated numbered review. https://docs.docker.com/docker-hub/repos/manage/webhooks/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-docker-com-0611de
+  - vc-docs-docker-com-f0daeb

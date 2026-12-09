@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-coveo-com-260619:
+    title: Manage API keys
+    date: Undated, read Dec 2026
+    by: Coveo
+    url: https://docs.coveo.com/en/1718/manage-an-organization/manage-api-keys
+  vc-docs-coveo-com-796d31:
+    title: Content security
+    date: Undated, read Dec 2026
+    by: Coveo
+    url: https://docs.coveo.com/en/1779/index-content/content-security
 scope: Coveo search organization, its built-in Administrators group, indexed source permission mode and one administrative
   API key.
 caveats:
@@ -169,3 +179,10 @@ controls:
       technique: monitor-coveo-3-1-allowed-networks-privileges
 guide_gaps:
 - SAML provider configuration and its certificate lifecycle are independent of the published group membership review. https://docs.coveo.com/en/1979/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-coveo-com-260619
+  - vc-docs-coveo-com-796d31

@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-proofpoint-com-a90e0d:
+    title: Proofpoint Security Advisories
+    date: Undated, read Dec 2026
+    by: Proofpoint
+    url: https://www.proofpoint.com/us/security/security-advisories
+  vc-help-proofpoint-com-cb7bac:
+    title: Threat Insight Dashboard API Documentation
+    date: Undated, read Dec 2026
+    by: Proofpoint
+    url: https://help.proofpoint.com/Threat_Insight_Dashboard/API_Documentation
+  vc-help-proofpoint-com-0ba650:
+    title: SIEM API - Threat Insight Dashboard
+    date: Undated, read Dec 2026
+    by: Proofpoint
+    url: https://help.proofpoint.com/Threat_Insight_Dashboard/API_Documentation/SIEM_API
+  vc-help-proofpoint-com-70d063:
+    title: Threat API - Threat Insight Dashboard
+    date: Undated, read Dec 2026
+    by: Proofpoint
+    url: https://help.proofpoint.com/Threat_Insight_Dashboard/API_Documentation/Threat_API
 scope: Proofpoint on Demand administrative access, email policy and licensed Threat Insight reporting.
 caveats:
 - On Demand, Essentials and Threat Insight have different administration surfaces. Essentials sources describe only that edition.
@@ -304,3 +324,12 @@ controls:
 guide_gaps:
 - Proofpoint Essentials documents an Emergency Inbox for continuity. No numbered continuity control exists and its licensing
   cannot be inferred for Enterprise. https://www.proofpoint.com/sites/default/files/ppe_emergency_inbox_customer-a4-cm.pdf
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-proofpoint-com-a90e0d
+  - vc-help-proofpoint-com-cb7bac
+  - vc-help-proofpoint-com-0ba650
+  - vc-help-proofpoint-com-70d063

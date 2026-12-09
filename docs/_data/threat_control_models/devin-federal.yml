@@ -1,5 +1,10 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-devin-ai-1ce1f5:
+    title: Devin Federal changelog (Nov 13, 2026, v1.100.0)
+    date: Nov 2026
+    by: Cognition
+    url: https://docs.devin.ai/federal/changelog
 scope: Devin Federal connected multi-tenant portal and separately administered air-gapped Desktop and CLI installations.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -159,6 +164,17 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Since v1.100.0, personal API keys can no longer be used for scripts or other automation; administrators must create
+        a service key instead. Any automation still running on a user's personal key will stop working.
+      date: Nov 2026
+      sources:
+      - vc-docs-devin-ai-1ce1f5
+    - note: Since v1.102.0, an account pre-provisioned through SCIM or by an administrator can only be claimed by signing in with
+        a verified email address; sign-ins with an unverified email are refused.
+      date: Nov 2026
+      sources:
+      - vc-docs-devin-ai-1ce1f5
     at: [boundary-1]
     coverage:
       t1: limits
@@ -180,6 +196,12 @@ controls:
       unknown: Evidence from an offline license cannot establish portal access.
       status: gap
   '1.2':
+    changed_since_guide:
+    - note: Since v1.104.0, Enterprise Portal superadmins can block or unblock ACU usage for a whole team, including members who
+        have their own individual limits. This gives a team-wide stop beyond per-user and per-group ACU limits.
+      date: Dec 2026
+      sources:
+      - vc-docs-devin-ai-1ce1f5
     at: [boundary-1]
     coverage:
       t1: limits
@@ -246,6 +268,13 @@ controls:
       status: pack
       technique: monitor-devin-federal-2-2-version
   '3.1':
+    changed_since_guide:
+    - note: 'Since v1.100.0, the air-gapped models file accepts a "role": "tab_completion" entry to serve tab completion from
+        a local OpenAI-compatible server. Older Desktop and CLI builds reject a models file that contains the role field, so the
+        file and client versions must match.'
+      date: Nov 2026
+      sources:
+      - vc-docs-devin-ai-1ce1f5
     at: [boundary-3]
     coverage:
       t3: limits
@@ -269,6 +298,12 @@ controls:
       status: pack
       technique: monitor-devin-federal-3-1-endpoints
   '3.2':
+    changed_since_guide:
+    - note: Since v1.104.0, Devin Desktop sign-in honors HTTP and HTTPS proxies even when editor proxy support is off, including
+        host:port values in proxy environment variables. Proxy reviews should cover these environment variables for sign-in traffic.
+      date: Dec 2026
+      sources:
+      - vc-docs-devin-ai-1ce1f5
     at: [boundary-3]
     coverage:
       t3: limits
@@ -338,3 +373,9 @@ controls:
 guide_gaps:
 - Air-gapped OIDC can explicitly allow additional discovery hosts. Issuer selection alone does not review that additional
   trust boundary as a numbered control. https://docs.devin.ai/federal/air-gapped/sso
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: changes
+  sources:
+  - vc-docs-devin-ai-1ce1f5

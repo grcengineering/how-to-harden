@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-cloud-google-com-20694d:
+    title: Manage baseline constraints
+    date: Undated, read Dec 2026
+    by: Google Cloud
+    url: https://docs.cloud.google.com/resource-manager/docs/manage-baseline-constraints
+  vc-docs-cloud-google-com-a7d44b:
+    title: Resource Manager release notes
+    date: Undated, read Dec 2026
+    by: Google Cloud
+    url: https://docs.cloud.google.com/resource-manager/docs/release-notes
+  vc-docs-cloud-google-com-b5a8dd:
+    title: IAM release notes
+    date: Undated, read Dec 2026
+    by: Google Cloud
+    url: https://docs.cloud.google.com/iam/docs/release-notes
+  vc-docs-cloud-google-com-480b40:
+    title: Cloud Logging release notes
+    date: Undated, read Dec 2026
+    by: Google Cloud
+    url: https://docs.cloud.google.com/logging/docs/release-notes
+  vc-docs-cloud-google-com-cd875e:
+    title: Aggregated sinks overview
+    date: Undated, read Dec 2026
+    by: Google Cloud
+    url: https://docs.cloud.google.com/logging/docs/export/aggregated_sinks
 scope: Google Cloud organization, ancestor IAM and organization-owned aggregated logging sinks.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -217,3 +242,13 @@ controls:
       technique: monitor-google-cloud-2-1-organization-sink
 guide_gaps:
 - Intercepting descendant sinks changes routing beyond aggregation; review this flag and its scope separately. https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/organizations.sinks
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-cloud-google-com-20694d
+  - vc-docs-cloud-google-com-a7d44b
+  - vc-docs-cloud-google-com-b5a8dd
+  - vc-docs-cloud-google-com-480b40
+  - vc-docs-cloud-google-com-cd875e

@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-imanage-com-378dd9:
+    title: Public Content Access feature rollout - iManage Control Center help (last modified Nov 4, 2026)
+    date: Undated, read Dec 2026
+    by: iManage
+    url: https://docs.imanage.com/cloud/cc-help/en-US/Public_Content_Access_feature_rollout.html
+  vc-docs-imanage-com-31ba1c:
+    title: SAML Single Sign-On (SSO) - iManage Control Center help (last modified Apr 22, 2026)
+    date: Undated, read Dec 2026
+    by: iManage
+    url: https://docs.imanage.com/cloud/cc-help/en-US/SAML_Single_Sign-On_%28SSO%29.html
 scope: iManage Work Cloud workforce sign-in, library role privileges, application access and SAML cutover metadata.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -183,3 +193,10 @@ controls:
 guide_gaps:
 - Trusted IP ranges can restrict application-specific service account sign-in. No numbered control addresses this setting.
   https://docs.imanage.com/cloud/cc-help/en-US/Service_Accounts.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-imanage-com-378dd9
+  - vc-docs-imanage-com-31ba1c

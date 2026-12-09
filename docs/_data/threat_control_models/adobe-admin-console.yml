@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-helpx-adobe-com-7583ac:
+    title: Access administrative data (Adobe Admin Console)
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/business/enterprise/admin-apis/access-administrative-data.html
+  vc-helpx-adobe-com-0a0e02:
+    title: Adobe Admin Console overview
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://helpx.adobe.com/business/enterprise/setup-onboarding/explore-adobe-admin-console/adobe-admin-console-overview.html
 scope: Adobe enterprise directory identity, delegated product administration and organization audit evidence.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -175,3 +185,10 @@ controls:
 guide_gaps:
 - Missing numbered coverage for independent review of the Admin APIs developer role that grants administrative data access.
   https://helpx.adobe.com/business/enterprise/admin-apis/access-administrative-data.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-helpx-adobe-com-7583ac
+  - vc-helpx-adobe-com-0a0e02

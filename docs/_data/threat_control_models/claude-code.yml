@@ -1,5 +1,10 @@
 ai_components: true
 sources:
+  vc-code-claude-com-9b0bea:
+    title: Claude Code changelog (2.1.330, 2.1.336)
+    date: Dec 2026
+    by: Anthropic
+    url: https://code.claude.com/docs/en/changelog
   snyk-nx:
     title: Weaponizing AI Coding Agents for Malware in the Nx Malicious Package Security Incident
     date: Aug 2025
@@ -283,6 +288,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Version 2.1.330 added sign-in to organizations managed in Anthropic's Enterprise Admin Console, after which Claude
+        Code applies that organization's settings, and 2.1.336 added the allowedAdminConsoleOrgUUIDs managed setting, which unlike
+        forceLoginOrgUUID still allows API keys. The control still lists four delivery mechanisms and neither of these.
+      date: Dec 2026
+      sources:
+      - vc-code-claude-com-9b0bea
     at: [boundary-1]
     coverage:
       t1: limits
@@ -396,6 +408,19 @@ controls:
       status: pack
       technique: monitor-claude-code-2-1-managed-servers
   '2.2':
+    changed_since_guide:
+    - note: From a release on or after November 30, 2026, marketplaces listed in managed extraKnownMarketplaces auto-update by
+        default; an entry needs autoUpdate set to false to opt out. The marketplace step tells admins to review auto-update behavior
+        but does not say the managed default changed or how to pin a reviewed marketplace.
+      date: Nov 2026
+      sources:
+      - vc-code-claude-com-9b0bea
+    - note: In 2.1.328 managed PostToolUse hooks stopped firing for tool calls refused before they ran, so they leave no log entry,
+        rewrite or block there, and Code Mode no longer runs UserPromptSubmit hooks on script output. Hook-based audit or redaction
+        set up under this control now has gaps it does not mention.
+      date: Nov 2026
+      sources:
+      - vc-code-claude-com-9b0bea
     at: [boundary-2]
     coverage:
       t2: limits
@@ -419,6 +444,13 @@ controls:
       status: pack
       technique: monitor-claude-code-2-2-hook-source
   '3.1':
+    changed_since_guide:
+    - note: Since 2.1.328, a shell command that a PermissionRequest hook rewrites into a sandbox-excluded command runs outside
+        the sandbox. The sandbox control does not warn that hooks can move commands out of the sandbox this way, so hook and exclusion
+        lists should be reviewed together.
+      date: Nov 2026
+      sources:
+      - vc-code-claude-com-9b0bea
     at: [boundary-3]
     coverage:
       t3: limits
@@ -616,3 +648,9 @@ controls:
 guide_gaps:
 - Claude Code feedback bundles have provider-dependent handling. Separate approval for retaining and sharing diagnostic archives
   is outside the numbered incident-response procedure. https://code.claude.com/docs/en/data-usage
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-16'
+  result: changes
+  sources:
+  - vc-code-claude-com-9b0bea

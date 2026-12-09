@@ -1,5 +1,10 @@
 ai_components: true
-sources: {}
+sources:
+  vc-factory-com-70bcdd:
+    title: Factory acquires Mentlio (announcement)
+    date: Undated, read Dec 2026
+    by: Mentlio (Factory)
+    url: https://factory.com/news/mentlio
 scope: Mentlio dashboard membership, desktop processing, provider integrations and managed usage limits.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -225,3 +230,13 @@ controls:
 guide_gaps:
 - Mentlio documents reviewing dashboard metrics over consistent reporting windows. No separate numbered control validates
   reporting-window comparability. https://www.mentlio.com/docs
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: unchecked
+  sources:
+  - vc-factory-com-70bcdd
+  reason: Mentlio's only product docs (mentlio.com/docs) render client-side; the fetch tool got page metadata only, with no
+    section text or update date, and a direct download was refused by the network proxy. Web search finds no other official
+    Mentlio page or changelog. Factory's Oct 9, 2026 announcement (before baseline, already cited by the guide) says nothing
+    new about the product. Needs a real-browser read.

@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developer-ukg-com-42b3ec:
+    title: UKG Pro WFM Authentication and security
+    date: Undated, read Dec 2026
+    by: UKG
+    url: https://developer.ukg.com/wfm/docs/authentication-and-security-doc
+  vc-developer-ukg-com-21c049:
+    title: UKG Pro HCM Web service account
+    date: Undated, read Dec 2026
+    by: UKG
+    url: https://developer.ukg.com/hcm/docs/web-service-account
 scope: UKG Pro HCM workforce federation, administrative duties, reporting and integration authentication. WFM token lifecycle
   is a separate control plane.
 caveats:
@@ -456,3 +466,10 @@ controls:
 guide_gaps:
 - UKG supports authorizing Webhooks Editors and Viewers separately. No numbered requirement reconciles their module-specific
   membership and delivery exceptions. https://developer.ukg.com/proplatform/docs/ukg-webhooks-user-guide
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-developer-ukg-com-42b3ec
+  - vc-developer-ukg-com-21c049

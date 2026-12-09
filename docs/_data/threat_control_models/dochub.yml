@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-dochub-com-149e81:
+    title: 'DocHub Help: SSO (Single Sign-On)'
+    date: Undated, read Dec 2026
+    by: DocHub
+    url: https://help.dochub.com/knowledge-base/account-settings/sso-single-sign-on
+  vc-help-dochub-com-e529ce:
+    title: 'DocHub Help: Organization roles and permissions'
+    date: Undated, read Dec 2026
+    by: DocHub
+    url: https://help.dochub.com/knowledge-base/organizations/organization-roles-and-permissions
 scope: DocHub organization domain verification, organization roles, document recipients and sign requests.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -235,3 +245,10 @@ controls:
       technique: monitor-dochub-2-2-request-expiration
 guide_gaps:
 - No numbered control covers voiding a pending sign request when authorization is withdrawn before inactivity expiry. https://help.dochub.com/knowledge-base/document-signing-and-sign-requests/void-sign-request
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-dochub-com-149e81
+  - vc-help-dochub-com-e529ce

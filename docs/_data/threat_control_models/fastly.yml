@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-fastly-com-ac317f:
+    title: Manage organizations with the new Organizations APIs
+    date: Nov 2026
+    by: Fastly
+    url: https://www.fastly.com/documentation/reference/changes/2026/11/add-organizations-apis/
+  vc-fastly-com-9ae51d:
+    title: Setting up single sign-on for organizations
+    date: Undated, read Dec 2026
+    by: Fastly
+    url: https://www.fastly.com/documentation/guides/organizations-and-accounts/organization-settings/setting-up-single-sign-on-for-organizations/
+  vc-fastly-com-42bbdf:
+    title: Enabling organization-wide two-factor authentication
+    date: Undated, read Dec 2026
+    by: Fastly
+    url: https://www.fastly.com/documentation/guides/organizations-and-accounts/organization-settings/enabling-organization-wide-two-factor-authentication/
+  vc-fastly-com-9d40ae:
+    title: Managing account-level API tokens
+    date: Undated, read Dec 2026
+    by: Fastly
+    url: https://www.fastly.com/documentation/guides/organizations-and-accounts/account-members-and-permissions/managing-account-level-api-tokens/
+  vc-fastly-com-2b0fd7:
+    title: Fastly Changelog
+    date: Undated, read Dec 2026
+    by: Fastly
+    url: https://www.fastly.com/documentation/reference/changes/updated/
 scope: Fastly organization sign-in, customer-account member permissions and account-level automation tokens.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -116,6 +141,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Fastly added an Organizations API in November 2026 that can read and update organization options requiring SSO or
+        2FA for every member. Organization-tier enforcement can now be read directly through the API, not only in the control
+        panel, which the guide treats as the only evidence source.
+      date: Nov 2026
+      sources:
+      - vc-fastly-com-ac317f
     at: [login]
     coverage:
       t1: limits
@@ -138,6 +170,12 @@ controls:
       status: pack
       technique: monitor-fastly-1-1-customer-2fa
   '1.2':
+    changed_since_guide:
+    - note: The same November 2026 Organizations API lists organization members, filterable by role, and can change roles or remove
+        members, so the organization user review in step 3 can now be done or evidenced through the API as well as the console.
+      date: Nov 2026
+      sources:
+      - vc-fastly-com-ac317f
     at: [roles]
     coverage:
       t2: limits
@@ -196,3 +234,13 @@ controls:
       status: gap
 guide_gaps:
 - The guide does not cover an independently managed WAF console. Its roles and recovery paths require a separate inventory.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-fastly-com-9ae51d
+  - vc-fastly-com-42bbdf
+  - vc-fastly-com-9d40ae
+  - vc-fastly-com-ac317f
+  - vc-fastly-com-2b0fd7

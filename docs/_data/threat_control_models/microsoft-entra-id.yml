@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-learn-microsoft-com-ce7dcd:
+    title: What's new in Microsoft Entra ID (General Availability - PIM custom extensions)
+    date: Nov 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/entra/fundamentals/whats-new
+  vc-techcommunity-microsoft-com-bb70b1:
+    title: 'Azure AD Graph API retirement: action required for older versions of Azure CLI and Azure PowerShell'
+    date: Oct 2026
+    by: Microsoft Azure Tools
+    url: https://techcommunity.microsoft.com/blog/azuretoolsblog/azure-ad-graph-api-retirement-action-required-for-older-versions-of-azure-cli-an/4562225
   ms-midnight-blizzard:
     title: 'Midnight Blizzard: Guidance for responders on nation-state attack'
     date: Jan 2024
@@ -172,6 +182,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Passkeys for internal guest users became generally available in Oct 2026. Internal guests can use a passkey only if
+        they are included in the Passkey (FIDO2) method of the Authentication methods policy, so the method targeting in Step
+        1 should cover them.
+      date: Oct 2026
+      sources:
+      - vc-learn-microsoft-com-ce7dcd
     at: [boundary-1]
     coverage:
       t1: limits
@@ -340,6 +357,13 @@ controls:
       status: pack
       technique: monitor-microsoft-entra-id-2-6-policy-state
   '3.1':
+    changed_since_guide:
+    - note: 'PIM custom extensions became generally available in Nov 2026: PIM can call your own REST API during role activation
+        to check a ticket, HR rule or compliance requirement before access is granted. This goes beyond the free-text ''Require
+        ticket information'' option in Step 2.'
+      date: Nov 2026
+      sources:
+      - vc-learn-microsoft-com-ce7dcd
     at: [boundary-2]
     coverage:
       t2: limits
@@ -443,6 +467,13 @@ controls:
         this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '4.3':
+    changed_since_guide:
+    - note: Microsoft says the Azure AD Graph shutdown completed on July 1, 2025, and that from Oct 6, 2026 it is progressively
+        disabling the remaining legacy access over about two months. Azure CLI before 2.37.0 and Az.Resources before 5.1.0 still
+        call Azure AD Graph, so the inventory in Step 1 should cover old admin tooling too.
+      date: Oct 2026
+      sources:
+      - vc-techcommunity-microsoft-com-bb70b1
     at: [boundary-2]
     coverage:
       t2: limits
@@ -507,3 +538,10 @@ controls:
 guide_gaps:
 - Microsoft documents emergency access sign-in alerts. No separate numbered control covers alert routing specifically for
   emergency accounts. https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-learn-microsoft-com-ce7dcd
+  - vc-techcommunity-microsoft-com-bb70b1

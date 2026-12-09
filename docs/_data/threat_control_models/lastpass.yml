@@ -1,5 +1,20 @@
 ai_components: false
 sources:
+  vc-lastpass-com-4d5a50:
+    title: LastPass - Release Notes (Admin Console v08.13.2026)
+    date: Aug 2026
+    by: LastPass
+    url: https://lastpass.com/releasenotes.php
+  vc-community-lastpass-com-2faed0:
+    title: LastPass Business Recommended Policies Guide
+    date: Undated, read Dec 2026
+    by: LastPass
+    url: https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
+  vc-support-lastpass-com-f3c773:
+    title: LastPass Admin Console consolidation overview (returned only a loading shell)
+    date: Undated, read Dec 2026
+    by: LastPass
+    url: https://support.lastpass.com/s/document-item?language=en_US&bundleId=lastpass&topicId=LastPass%2Fnew_admin_console_rollout_timeline.html
   lastpass-2023-update:
     title: '03-01-2023: Security Incident Update and Recommended Actions'
     date: Mar 2023
@@ -250,6 +265,13 @@ controls:
       status: pack
       technique: monitor-lastpass-2-1-minimum-length
   '2.2':
+    changed_since_guide:
+    - note: LastPass's Admin Console release of 18 Aug 2026 introduced a new policy, Prohibit shared folder creation. Since this
+        control routes all sharing through shared folders, the new policy lets admins also restrict who can create those folders;
+        the guide does not mention it.
+      date: Aug 2026
+      sources:
+      - vc-lastpass-com-4d5a50
     at: [boundary-2]
     coverage:
       t2: limits
@@ -292,6 +314,13 @@ controls:
         this control. Missing independent outcome evidence leaves effectiveness unknown.
       status: gap
   '2.4':
+    changed_since_guide:
+    - note: Admin Console releases in Aug and Oct 2026 added new permissions that can be granted to custom admins (for example
+        invitation email templates, company profile, and Add & edit users). The guide's role list covers only Super Admin, Admin,
+        Helpdesk Admin and User and does not mention custom admins, which now carry the finer-grained least-privilege options.
+      date: Aug 2026
+      sources:
+      - vc-lastpass-com-4d5a50
     at: [boundary-2]
     coverage:
       t2: limits
@@ -441,3 +470,11 @@ controls:
 guide_gaps:
 - LastPass documents a separate domain restriction for business usernames. No numbered control governs which domains may be
   used to create or update usernames. https://community.lastpass.com/kb/articles/77-lastpass-business-recommended-policies-guide
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-lastpass-com-4d5a50
+  - vc-community-lastpass-com-2faed0
+  - vc-support-lastpass-com-f3c773

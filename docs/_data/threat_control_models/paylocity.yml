@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developer-paylocity-com-24c78e:
+    title: 'Paylocity Developer Portal: Authentication'
+    date: Undated, read Dec 2026
+    by: Paylocity
+    url: https://developer.paylocity.com/integrations/reference/authentication
+  vc-developer-paylocity-com-5af612:
+    title: Paylocity Developer Portal home
+    date: Undated, read Dec 2026
+    by: Paylocity
+    url: https://developer.paylocity.com/
+  vc-developer-paylocity-com-b4f660:
+    title: 'Paylocity Developer Portal: Changelog (v2026-08-11 to v2026-11-17 releases; titles only)'
+    date: Undated, read Dec 2026
+    by: Paylocity
+    url: https://developer.paylocity.com/integrations/changelog
 scope: Paylocity HR & Payroll company access, manager permissions, reporting and integration credentials.
 caveats:
 - The public FAQ confirms SAML and default Company Administrator MFA. Additional MFA options vary. Company-set administrators
@@ -397,3 +412,11 @@ controls:
 guide_gaps:
 - The Webhooks API documents subscription event types, delivery destinations and status. No published numbered control covers
   review of these subscriptions. https://developer.paylocity.com/integrations/reference/webhook-subscriptions
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-developer-paylocity-com-24c78e
+  - vc-developer-paylocity-com-5af612
+  - vc-developer-paylocity-com-b4f660

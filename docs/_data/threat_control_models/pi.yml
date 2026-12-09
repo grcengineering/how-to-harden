@@ -1,5 +1,25 @@
 ai_components: true
-sources: {}
+sources:
+  vc-pi-dev-484457:
+    title: Pi 1.6.0 release notes
+    date: Nov 2026
+    by: Earendil (pi.dev)
+    url: https://pi.dev/changelog/releases/1.6.0
+  vc-pi-dev-c74967:
+    title: Pi 1.6.1 release notes
+    date: Nov 2026
+    by: Earendil (pi.dev)
+    url: https://pi.dev/changelog/releases/1.6.1
+  vc-docs-pi-dev-d925f7:
+    title: CLI - Pi docs (latest)
+    date: Undated, read Dec 2026
+    by: Earendil (Pi coding agent)
+    url: https://docs.pi.dev/latest/cli
+  vc-github-com-e4326b:
+    title: Releases - earendil-works/pi (GitHub; only a stale October copy was returned)
+    date: Undated, read Dec 2026
+    by: Earendil (Pi coding agent)
+    url: https://github.com/earendil-works/pi/releases
 scope: Earendil Pi coding agent, the guide's 1.5.2 candidate, its dedicated agent directory and an owner-controlled launch
   profile. OhMyPi and host-level isolation are separate.
 caveats:
@@ -174,6 +194,14 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Pi 1.6.0 (20 Nov 2026) and 1.6.1 (25 Nov 2026) have shipped since the guide pinned 1.5.2. 1.6.0 updates the bundled
+        undici HTTP library for six security advisories and has two breaking changes (find-tool path patterns, extension render
+        output), so the 1.5.2-only version gate should be reviewed against the current release.
+      date: Nov 2026
+      sources:
+      - vc-pi-dev-484457
+      - vc-pi-dev-c74967
     at: [boundary-1]
     coverage:
       t1: limits
@@ -394,3 +422,12 @@ controls:
 guide_gaps:
 - Review the sessionShareDestination setting separately when sharing is permitted. Selecting a destination is distinct from
   authorizing any session for disclosure. https://docs.pi.dev/latest/settings
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-15'
+  result: changes
+  sources:
+  - vc-pi-dev-484457
+  - vc-pi-dev-c74967
+  - vc-docs-pi-dev-d925f7
+  - vc-github-com-e4326b

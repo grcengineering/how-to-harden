@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-brightsec-com-c60bd3:
+    title: 'Changelog - Bright DAST docs (latest: Release of November 17, 2026)'
+    date: Undated, read Dec 2026
+    by: Bright Security
+    url: https://docs.brightsec.com/changelog
+  vc-docs-brightsec-com-06514d:
+    title: Managing your organization - Bright docs
+    date: Undated, read Dec 2026
+    by: Bright Security
+    url: https://docs.brightsec.com/docs/manage-your-organization
+  vc-docs-brightsec-com-5758d6:
+    title: Managing the audit log - Bright docs
+    date: Undated, read Dec 2026
+    by: Bright Security
+    url: https://docs.brightsec.com/docs/managing-audit-log
 scope: Bright organization, roles, project access and administrative audit.
 caveats:
 - Organization, personal and project API keys have different scope boundaries. An administrative inventory says nothing about
@@ -191,3 +206,11 @@ controls:
 guide_gaps:
 - Bright documents organization restrictions on authorized hosts. The guide has no numbered control for administration of
   that boundary. https://docs.brightsec.com/docs/manage-your-organization
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-brightsec-com-c60bd3
+  - vc-docs-brightsec-com-06514d
+  - vc-docs-brightsec-com-5758d6

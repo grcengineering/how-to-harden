@@ -188,6 +188,8 @@ a.tm-fw-id:hover { border-color: var(--tm-border-strong); }
 .tm-panel p.tm-ev-none { margin-top: 0; }
 .guide-body p.tm-chg { font-family: var(--tm-font-ui); font-size: .875rem; color: var(--tm-text-body); background: var(--tm-surface-inset); border-left: 3px solid var(--tm-limit-solid); border-radius: 6px; padding: 8px 12px; }
 .guide-body p.tm-chg strong { color: var(--tm-text-strong); }
+.guide-body p.tm-chg .tm-chg-src { display: block; margin-top: 2px; font-size: .8125rem; color: var(--tm-text-muted); }
+.guide-body p.tm-chg .tm-chg-src a { overflow-wrap: anywhere; }
 .tm-mon-state { display: inline-block; font-family: var(--tm-font-ui); font-size: .75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
 .tm-mon-pack { color: var(--tm-pass-fg); background: var(--tm-pass-bg); } .tm-mon-gap { color: var(--tm-risk-fg); background: var(--tm-risk-bg); }
 .tm-p-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }

@@ -1,5 +1,30 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-grok-com-8a9965:
+    title: Organization (SSO, domain association, SCIM roles) - Grok docs, last updated Nov 23, 2026
+    date: Undated, read Dec 2026
+    by: SpaceXAI (Grok Business / Enterprise)
+    url: https://docs.grok.com/grok/organization
+  vc-docs-grok-com-6a2293:
+    title: Connector Management - Grok docs, last updated Nov 23, 2026
+    date: Undated, read Dec 2026
+    by: SpaceXAI (Grok Business / Enterprise)
+    url: https://docs.grok.com/grok/connector-management
+  vc-docs-grok-com-fd15ad:
+    title: User Guide (workspaces, sharing, retention) - Grok docs, last updated Nov 23, 2026
+    date: Undated, read Dec 2026
+    by: SpaceXAI (Grok Business / Enterprise)
+    url: https://docs.grok.com/grok/user-guide
+  vc-docs-grok-com-87149c:
+    title: Release Notes - Grok docs
+    date: Undated, read Dec 2026
+    by: SpaceXAI (Grok Business / Enterprise)
+    url: https://docs.grok.com/developers/release-notes
+  vc-x-ai-d3647f:
+    title: SpaceXAI news
+    date: Undated, read Dec 2026
+    by: SpaceXAI (Grok Business / Enterprise)
+    url: https://x.ai/news
 scope: Enterprise organization SSO and SCIM, licensed Grok team workspaces and member-authorized connectors. Consumer Grok
   and X have separate account controls.
 caveats:
@@ -353,3 +378,13 @@ controls:
       status: gap
 guide_gaps:
 - Team resource sharing ceilings for conversations, projects and skills lack a dedicated numbered control. https://docs.x.ai/grok/management
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: none
+  sources:
+  - vc-docs-grok-com-8a9965
+  - vc-docs-grok-com-6a2293
+  - vc-docs-grok-com-fd15ad
+  - vc-docs-grok-com-87149c
+  - vc-x-ai-d3647f

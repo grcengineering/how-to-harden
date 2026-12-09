@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developers-heap-io-aa12a3:
+    title: Heap Developers home (changelog index)
+    date: Undated, read Dec 2026
+    by: Heap (Contentsquare)
+    url: https://developers.heap.io/
+  vc-developers-heap-io-22e7fc:
+    title: heap.js 5 changelog (5.3.15 to 5.3.19, Aug to Nov 2026)
+    date: Undated, read Dec 2026
+    by: Heap (Contentsquare)
+    url: https://developers.heap.io/docs/heapjs-5-changelog
 scope: Heap workspace identity, project permissions, governed definitions and SDK collection boundaries.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -354,3 +364,10 @@ controls:
       technique: monitor-heap-3-3-ingest-origin
 guide_gaps:
 - SCIM deprovisioning for directory-managed teammates has no dedicated numbered lifecycle control. https://help.heap.io/hc/en-us/articles/37271969367953-SCIM-Provisioning-Okta
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-developers-heap-io-aa12a3
+  - vc-developers-heap-io-22e7fc

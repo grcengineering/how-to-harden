@@ -1,5 +1,25 @@
 ai_components: true
 sources:
+  vc-docs-grok-com-2a888d:
+    title: Cloud Agents settings | SpaceXSI Docs
+    date: Nov 2026
+    by: Cursor (SpaceXSI)
+    url: https://docs.grok.com/build/agents-window/cloud-agent/settings
+  vc-cursor-com-be75c4:
+    title: 'Cursor Changelog: Multiplayer Agents Everywhere you Work'
+    date: Dec 2026
+    by: Cursor (SpaceXSI)
+    url: https://cursor.com/changelog/multiplayer-slack
+  vc-docs-grok-com-88e524:
+    title: Hooks | SpaceXSI Docs
+    date: Undated, read Dec 2026
+    by: Cursor (SpaceXSI)
+    url: https://docs.grok.com/build/agents-window/hooks
+  vc-cursor-com-1aae3b:
+    title: Sign-in domains (Cursor Help)
+    date: Undated, read Dec 2026
+    by: Cursor (SpaceXSI)
+    url: https://cursor.com/help/troubleshooting/sign-in-domains
   thn-curxecute:
     title: Cursor AI Code Editor Fixed Flaw Allowing Attackers to Run Commands via Prompt Injection
     date: Aug 2025
@@ -674,6 +694,19 @@ controls:
       status: pack
       technique: monitor-cursor-5-2-domains
   '5.3':
+    changed_since_guide:
+    - note: The Team Followups setting now offers Disabled, On Service Account Agents and On All Team Member Agents. Enterprise
+        teams default to On Service Account Agents; all other teams default to On All Team Member Agents. Step 2 should use these
+        names and check the non-Enterprise default.
+      date: Nov 2026
+      sources:
+      - vc-docs-grok-com-2a888d
+    - note: Agents started from Slack, Teams, Linear, GitHub or Jira now run under team-owned service accounts and no longer load
+        personal secrets, files or skills. Shared follow-ups need Team Followups turned on. The guide's warning about steering
+        another user's secrets now applies mainly to personal agents.
+      date: Dec 2026
+      sources:
+      - vc-cursor-com-be75c4
     at: [boundary-3]
     coverage:
       t3: limits
@@ -1015,3 +1048,12 @@ controls:
       technique: monitor-cursor-11-4-permitted-teams
 guide_gaps:
 - US-only data residency requires team enrollment and is separate from Privacy Mode or model selection. https://cursor.com/docs/enterprise/privacy-and-data-governance
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-12'
+  result: changes
+  sources:
+  - vc-cursor-com-be75c4
+  - vc-docs-grok-com-2a888d
+  - vc-docs-grok-com-88e524
+  - vc-cursor-com-1aae3b

@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-envoy-help-cb5358:
+    title: Setting up SAML - Envoy Help Center
+    date: Undated, read Dec 2026
+    by: Envoy
+    url: https://envoy.help/en/articles/3450163-setting-up-saml
+  vc-envoy-help-040689:
+    title: Admin roles & permissions - Envoy Help Center
+    date: Undated, read Dec 2026
+    by: Envoy
+    url: https://envoy.help/en/articles/6778712-admin-roles-permissions
+  vc-envoy-help-9504a8:
+    title: Data retention policy - Envoy Help Center
+    date: Undated, read Dec 2026
+    by: Envoy
+    url: https://envoy.help/en/articles/12356182-data-retention-policy
+  vc-developers-envoy-com-eadc62:
+    title: Scopes - Envoy Developers
+    date: Undated, read Dec 2026
+    by: Envoy
+    url: https://developers.envoy.com/hub/docs/scopes
+  vc-changelog-envoy-com-3d109c:
+    title: Envoy changelog
+    date: Undated, read Dec 2026
+    by: Envoy
+    url: https://changelog.envoy.com/
 scope: Envoy workforce sign-in, visitor privacy and location audit coverage.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -192,3 +217,13 @@ guide_gaps:
 - Employee registration data needs a separate retention review where Workplace is in use. A visitor-flow decision does not
   establish that coverage. https://envoy.help/en/articles/12356182-data-retention-policy
 - Visitor block-list decisions are outside the numbered identity, retention and inventory controls. https://envoy.help/en/articles/4119706-block-list-for-visitors
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-envoy-help-cb5358
+  - vc-envoy-help-040689
+  - vc-envoy-help-9504a8
+  - vc-developers-envoy-com-eadc62
+  - vc-changelog-envoy-com-3d109c

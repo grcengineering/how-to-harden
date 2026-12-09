@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-clickup-com-5aa1d7:
+    title: Activate and manage two-factor authentication
+    date: Undated, read Dec 2026
+    by: ClickUp
+    url: https://help.clickup.com/hc/en-us/articles/6327741965591
+  vc-help-clickup-com-9a3288:
+    title: Configure advanced Workspace security permissions
+    date: Undated, read Dec 2026
+    by: ClickUp
+    url: https://help.clickup.com/hc/en-us/articles/6309213140375
+  vc-help-clickup-com-03492a:
+    title: Audit logs
+    date: Undated, read Dec 2026
+    by: ClickUp
+    url: https://help.clickup.com/hc/en-us/articles/21929900448535-Audit-logs
+  vc-help-clickup-com-f4743e:
+    title: Audit Logs feature availability and limits
+    date: Undated, read Dec 2026
+    by: ClickUp
+    url: https://help.clickup.com/hc/en-us/articles/25324213764119-Audit-Logs-feature-availability-and-limits
+  vc-feedback-clickup-com-4c353e:
+    title: ClickUp changelog
+    date: Undated, read Dec 2026
+    by: ClickUp
+    url: https://feedback.clickup.com/changelog
 scope: Local ClickUp sign-in, shared attachments, app authorization and Workspace audit history.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -204,3 +229,13 @@ controls:
 guide_gaps:
 - Blocking new public links leaves existing shares to reconcile separately. The guide has no separately numbered link-expiry
   review.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-clickup-com-5aa1d7
+  - vc-help-clickup-com-9a3288
+  - vc-help-clickup-com-03492a
+  - vc-help-clickup-com-f4743e
+  - vc-feedback-clickup-com-4c353e

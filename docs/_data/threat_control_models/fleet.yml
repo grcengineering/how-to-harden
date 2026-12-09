@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-fleetdm-com-87fe85:
+    title: Fleet newsletter December 2026 (4.95.0 and 4.96.0 released Nov 2026; 5.0 planned)
+    date: Undated, read Dec 2026
+    by: Fleet Device Management
+    url: https://fleetdm.com/newsletters/newsletter-2026-12
+  vc-fleetdm-com-ba6957:
+    title: Fleet 4.94.0 release
+    date: Undated, read Dec 2026
+    by: Fleet Device Management
+    url: https://fleetdm.com/releases/fleet-4-94-0
 scope: Fleet server administrator SSO, global and fleet-level roles, API-only users and global activities.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -197,3 +207,10 @@ controls:
 guide_gaps:
 - Fleet's server configuration distinguishes end-user device SSO from administrator SSO; end-user enrollment authentication
   has no separate numbered control. https://fleetdm.com/docs/deploy/single-sign-on-sso
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-fleetdm-com-87fe85
+  - vc-fleetdm-com-ba6957

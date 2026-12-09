@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-anodot-com-bf002e:
+    title: SAML SSO Authentication
+    date: Undated, read Dec 2026
+    by: Anodot (Glassbox)
+    url: https://support.anodot.com/docs/saml-sso-authentication
+  vc-support-anodot-com-861dad:
+    title: Role-Based Access Control (RBAC)
+    date: Undated, read Dec 2026
+    by: Anodot (Glassbox)
+    url: https://support.anodot.com/docs/role-based-access-control-rbac
+  vc-support-anodot-com-9811c6:
+    title: Managing Users and Groups
+    date: Undated, read Dec 2026
+    by: Anodot (Glassbox)
+    url: https://support.anodot.com/docs/managing-users-and-groups
+  vc-anodot-com-acae4e:
+    title: What's new for December 28th
+    date: Undated, read Dec 2026
+    by: Anodot (Glassbox)
+    url: https://www.anodot.com/whats-new/whats-new-for-december-28th
 scope: Anodot cloud anomaly monitoring. Workforce sign-in, stream and channel RBAC, public dashboard distribution and upstream
   collector authority have different owners.
 caveats:
@@ -224,3 +244,12 @@ controls:
 guide_gaps:
 - The Activity Log records changes to supported assets. Reviewing those changes independently of the current access roster
   has no dedicated numbered control. https://support.anodot.com/docs/anodot-activity-log
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-anodot-com-bf002e
+  - vc-support-anodot-com-861dad
+  - vc-support-anodot-com-9811c6
+  - vc-anodot-com-acae4e

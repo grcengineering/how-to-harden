@@ -1,5 +1,20 @@
 ai_components: true
 sources:
+  vc-docs-cloud-google-com-0439de:
+    title: Gemini Enterprise release notes
+    date: Undated, read Dec 2026
+    by: Google Cloud
+    url: https://docs.cloud.google.com/gemini/enterprise/docs/release-notes
+  vc-docs-cloud-google-com-26fa5f:
+    title: Configure IAM policy for apps
+    date: Undated, read Dec 2026
+    by: Google Cloud
+    url: https://docs.cloud.google.com/gemini/enterprise/docs/iam-policy-for-apps
+  vc-docs-cloud-google-com-b29918:
+    title: Manage observability settings
+    date: Undated, read Dec 2026
+    by: Google Cloud
+    url: https://docs.cloud.google.com/gemini/enterprise/docs/manage-observability-settings
   geminijack:
     title: Google Patches Gemini Enterprise Vulnerability Exposing Corporate Data
     date: Dec 2025
@@ -284,3 +299,11 @@ controls:
 guide_gaps:
 - Customer-managed encryption keys must be registered and applied when creating eligible apps or connectors. Existing app
   IAM and connector modes do not prove CMEK coverage. https://docs.cloud.google.com/gemini/enterprise/docs/cmek
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-cloud-google-com-0439de
+  - vc-docs-cloud-google-com-26fa5f
+  - vc-docs-cloud-google-com-b29918

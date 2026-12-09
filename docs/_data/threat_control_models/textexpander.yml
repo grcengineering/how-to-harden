@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-textexpander-com-b6e4ca:
+    title: 'TextExpander: Publishing Snippets on the web'
+    date: Undated, read Dec 2026
+    by: TextExpander
+    url: https://textexpander.com/learn/using/share/publishing-snippets
+  vc-textexpander-com-467cad:
+    title: 'TextExpander: Setting up SSO'
+    date: Undated, read Dec 2026
+    by: TextExpander
+    url: https://textexpander.com/learn/accounts/installing-textexpander/sso/setup-sso
 scope: Enterprise federation, public individual snippets and the macOS desktop update route.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -208,3 +218,10 @@ controls:
 guide_gaps:
 - User provisioning and removal through SCIM require their own lifecycle evidence. Mandatory SSO alone does not reconcile
   team membership. https://textexpander.com/learn/accounts/installing-textexpander/sso/setup-sso
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-textexpander-com-b6e4ca
+  - vc-textexpander-com-467cad

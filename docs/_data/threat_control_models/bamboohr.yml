@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-documentation-bamboohr-com-a8b78a:
+    title: Past Changes to the API - BambooHR API docs (latest entry 2026.09.25)
+    date: Undated, read Dec 2026
+    by: BambooHR
+    url: https://documentation.bamboohr.com/docs/past-changes-to-the-api
+  vc-documentation-bamboohr-com-a70e0e:
+    title: Webhooks - BambooHR API docs (last updated May 26, 2026)
+    date: Undated, read Dec 2026
+    by: BambooHR
+    url: https://documentation.bamboohr.com/docs/webhooks
 scope: BambooHR sign-in, access levels, integrations, employee-field disclosure, reports and access reviews.
 caveats:
 - Access-level exports and webhook reads are scoped to the account and caller. Use pseudonyms and field names only. A receiver-side
@@ -364,3 +374,10 @@ controls:
 guide_gaps:
 - BambooHR documents a separate MCP grant. The guide has no dedicated numbered review for assistant access and its intersection
   with user permissions. https://documentation.bamboohr.com/docs/mcp-server
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-documentation-bamboohr-com-a8b78a
+  - vc-documentation-bamboohr-com-a70e0e

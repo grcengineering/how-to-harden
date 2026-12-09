@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-wrike-com-5bf510:
+    title: Invitation Settings
+    date: Undated, read Dec 2026
+    by: Wrike
+    url: https://help.wrike.com/hc/en-us/articles/1500005127661-Invitation-Settings
+  vc-help-wrike-com-067e0c:
+    title: SAML SSO Implementation Guide
+    date: Undated, read Dec 2026
+    by: Wrike
+    url: https://help.wrike.com/hc/en-us/articles/209605769-SAML-SSO-Implementation-Guide
 scope: Wrike Enterprise sign-in, invitation authority and the current US API caller’s profile in one account.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -212,3 +222,10 @@ controls:
 guide_gaps:
 - The separate Enterprise user access report can review other members. The published caller-profile control cannot establish
   an account-wide access review.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-wrike-com-5bf510
+  - vc-help-wrike-com-067e0c

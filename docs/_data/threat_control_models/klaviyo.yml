@@ -1,5 +1,15 @@
 ai_components: true
 sources:
+  vc-developers-klaviyo-com-693792:
+    title: 'Klaviyo API Changelog: revision 2026-10-15.pre'
+    date: Oct 2026
+    by: Klaviyo
+    url: https://developers.klaviyo.com/en/docs/changelog_
+  vc-developers-klaviyo-com-d0b3c2:
+    title: Klaviyo MCP server (last updated 2026-09-04)
+    date: Undated, read Dec 2026
+    by: Klaviyo
+    url: https://developers.klaviyo.com/en/docs/klaviyo_mcp_server
   klaviyo-2022:
     title: Klaviyo security incident
     date: Aug 2022
@@ -355,6 +365,13 @@ controls:
       status: pack
       technique: monitor-klaviyo-1-3-organization-role
   '2.1':
+    changed_since_guide:
+    - note: Klaviyo's 2026-10-15.pre beta API revision includes an API Keys API using the credentials:read and credentials:write
+        scopes. The guide's Automation line says the API has no endpoint that lists, creates, scopes or deletes keys; that holds
+        for the GA revision but a beta interface now exists.
+      date: Oct 2026
+      sources:
+      - vc-developers-klaviyo-com-693792
     at: [boundary-2]
     coverage:
       t2: limits
@@ -451,6 +468,12 @@ controls:
       status: pack
       technique: monitor-klaviyo-3-1-profile-export
   '3.2':
+    changed_since_guide:
+    - note: Klaviyo's 2026-10-15.pre beta API revision adds a Managed DNS API and continues a beta Sending Domains API. The guide's
+        Automation line says there is no sending-domain endpoint; that holds for the GA revision only.
+      date: Oct 2026
+      sources:
+      - vc-developers-klaviyo-com-693792
     at: [boundary-6]
     coverage:
       t6: limits
@@ -497,3 +520,10 @@ controls:
       technique: monitor-klaviyo-4-1-audit-window-count
 guide_gaps:
 - The guide has no distinct control for authorizing account linkage into an organization. https://help.klaviyo.com/hc/en-us/articles/53645875708955
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-10-04'
+  result: changes
+  sources:
+  - vc-developers-klaviyo-com-693792
+  - vc-developers-klaviyo-com-d0b3c2

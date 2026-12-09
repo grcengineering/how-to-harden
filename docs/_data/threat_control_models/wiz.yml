@@ -311,3 +311,11 @@ controls:
 guide_gaps:
 - Guide gap for field minimization and destination-specific eligibility on individual integrations. Jira routing does not
   define a universal tenant export policy. https://www.wiz.io/integrations/jira
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2025-12-14'
+  result: unchecked
+  sources: []
+  reason: Wiz's admin documentation at docs.wiz.io could not be fetched (the site refused the request); it is a customer documentation
+    portal, and the guide's own 0.1.2 changelog row records the same block. No other official Wiz source documents the settings
+    these controls use.

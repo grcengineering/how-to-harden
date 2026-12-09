@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-learn-microsoft-com-292f70:
+    title: What's new in Microsoft Intune
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/intune/whats-new/
+  vc-learn-microsoft-com-458474:
+    title: Use Multi Admin Approval in Intune
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/intune/fundamentals/role-based-access-control/multi-admin-approval
   bc-stryker-cisa:
     title: CISA urges US orgs to secure Microsoft Intune systems after Stryker breach
     date: Mar 2026
@@ -453,3 +463,10 @@ controls:
 guide_gaps:
 - Azure Monitor diagnostic destinations require their own retention and access review, which has no separate numbered Intune
   destination-governance control. https://learn.microsoft.com/en-us/intune/governance/integrate-azure-monitor
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-12'
+  result: none
+  sources:
+  - vc-learn-microsoft-com-292f70
+  - vc-learn-microsoft-com-458474

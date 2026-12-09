@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-dynatrace-com-238e6c:
+    title: OAuth clients - Dynatrace Docs
+    date: Undated, read Dec 2026
+    by: Dynatrace
+    url: https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients
+  vc-docs-dynatrace-com-76b8e6:
+    title: Account Management audit logs - Dynatrace Docs
+    date: Undated, read Dec 2026
+    by: Dynatrace
+    url: https://docs.dynatrace.com/docs/manage/account-management/audit-logs
+  vc-docs-dynatrace-com-0ae89c:
+    title: Group management - Dynatrace Docs
+    date: Undated, read Dec 2026
+    by: Dynatrace
+    url: https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-group-management
+  vc-docs-dynatrace-com-6bb4ae:
+    title: What's new in Dynatrace SaaS
+    date: Undated, read Dec 2026
+    by: Dynatrace
+    url: https://docs.dynatrace.com/docs/whats-new/saas
+  vc-docs-dynatrace-com-f9aef9:
+    title: What's new in Dynatrace SaaS 1.351
+    date: Undated, read Dec 2026
+    by: Dynatrace
+    url: https://docs.dynatrace.com/docs/whats-new/saas/sprint-351
 scope: Dynatrace account federation, group permissions and OAuth client administration.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -216,3 +241,13 @@ controls:
       technique: monitor-dynatrace-1-3-client-permissions
 guide_gaps:
 - A non-federated emergency account has a separate ownership and lifecycle review beyond the staged SAML control. https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-dynatrace-com-238e6c
+  - vc-docs-dynatrace-com-76b8e6
+  - vc-docs-dynatrace-com-0ae89c
+  - vc-docs-dynatrace-com-6bb4ae
+  - vc-docs-dynatrace-com-f9aef9

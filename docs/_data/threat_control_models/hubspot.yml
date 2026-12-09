@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-developers-hubspot-com-67237b:
+    title: 'Legacy APIs and Apps: What''s Going Unsupported and When'
+    date: Sep 2026
+    by: HubSpot
+    url: https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when
+  vc-developers-hubspot-com-715b66:
+    title: HubSpot Developer Changelog
+    date: Undated, read Dec 2026
+    by: HubSpot
+    url: https://developers.hubspot.com/changelog
   hubspot-2022:
     title: Information About HubSpot's March 18, 2022 Security Incident
     date: Mar 2022
@@ -311,6 +321,13 @@ controls:
       unknown: A connection entry alone cannot establish downstream copies or use.
       status: gap
   '3.1':
+    changed_since_guide:
+    - note: HubSpot ended creation of legacy private apps (new accounts Sep 28, existing accounts Oct 26, 2026); existing ones
+        must move to Projects-based private apps by September 2027, and Service Keys are now the recommended path for new internal
+        integrations. Step 1's Settings > Integrations > Private Apps creation flow no longer applies to new apps.
+      date: Sep 2026
+      sources:
+      - vc-developers-hubspot-com-67237b
     at: [boundary-2]
     coverage:
       t2: limits
@@ -332,6 +349,13 @@ controls:
       status: pack
       technique: monitor-hubspot-3-1-private-app-scopes
   '3.2':
+    changed_since_guide:
+    - note: HubSpot will stop shipping fixes, including security updates, for v1 to v3 API endpoints in September 2027 (v4 by
+        March 30, 2027) and directs integrations to its date-based versioned APIs; the rate-limit guidance in this control applies
+        to integrations that will need that migration.
+      date: Sep 2026
+      sources:
+      - vc-developers-hubspot-com-67237b
     at: [boundary-2]
     coverage:
       t2: limits
@@ -436,3 +460,10 @@ controls:
       status: gap
 guide_gaps:
 - HubSpot documents restricting logins to trusted IP addresses. That network restriction has no numbered control here. https://knowledge.hubspot.com/account-security/limit-logins-to-trusted-ip-addresses
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-developers-hubspot-com-715b66
+  - vc-developers-hubspot-com-67237b

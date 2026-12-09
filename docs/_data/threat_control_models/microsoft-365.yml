@@ -1,5 +1,25 @@
 ai_components: false
 sources:
+  vc-techcommunity-microsoft-com-62c69c:
+    title: Reject Direct Send now Generally Available in Exchange Online
+    date: Nov 2026
+    by: Microsoft Exchange Team
+    url: https://techcommunity.microsoft.com/blog/exchange/reject-direct-send-now-generally-available-in-exchange-online/4573787
+  vc-learn-microsoft-com-2b7a3d:
+    title: IT Admins - Manage external meetings and chat with people and organizations using Microsoft identities
+    date: Nov 2025
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/microsoftteams/trusted-organizations-external-meetings-chat
+  vc-learn-microsoft-com-dbb814:
+    title: Deprecation of Exchange Web Services in Exchange Online
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/exchange/clients-and-mobile-in-exchange-online/deprecation-of-ews-exchange-online
+  vc-techcommunity-microsoft-com-2eb0f3:
+    title: Updated Exchange Online SMTP AUTH Basic Authentication Deprecation Timeline
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://techcommunity.microsoft.com/blog/exchange/updated-exchange-online-smtp-auth-basic-authentication-deprecation-timeline/4489835
   msft-midnight-blizzard-2024:
     title: 'Midnight Blizzard: Guidance for responders on nation-state attack'
     date: Jan 2024
@@ -519,6 +539,14 @@ controls:
       status: pack
       technique: monitor-microsoft-365-5-2-enabled
   '8.1':
+    changed_since_guide:
+    - note: Reject Direct Send became generally available in Nov 2026 (not in GCC High or DoD). Microsoft is turning it on by
+        default, with no opt-out, for new Exchange Online tenants; existing tenants stay opt-in. A GA Change Optics Report (Reports
+        > Mail flow) now shows Direct Send examples, which simplifies Step 1's discovery. Partner inbound connectors are the stated
+        exception path.
+      date: Nov 2026
+      sources:
+      - vc-techcommunity-microsoft-com-62c69c
     at: [boundary-4]
     coverage:
       t4: limits
@@ -587,6 +615,14 @@ controls:
       status: pack
       technique: monitor-microsoft-365-8-3-dmarc-policy
   '9.1':
+    changed_since_guide:
+    - note: Microsoft's External access labels now read 'People in my organization can communicate with unmanaged Teams accounts'
+        and 'Allow users in my organization to communicate with Skype users', not the labels in Step 2. Trial tenants are governed
+        by -ExternalAccessWithTrialTenants (default Blocked). The doc update predates the baseline, but the guide still shows
+        the old labels.
+      date: Nov 2025
+      sources:
+      - vc-learn-microsoft-com-2b7a3d
     at: [boundary-4]
     coverage:
       t4: limits
@@ -611,3 +647,12 @@ controls:
 guide_gaps:
 - SharePoint and OneDrive can expire guest access after an administrator-selected interval. Section 4.2 covers sharing audiences
   and domains but omits the guest expiry interval and renewal review. https://learn.microsoft.com/en-us/sharepoint/turn-external-sharing-on-or-off
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-learn-microsoft-com-dbb814
+  - vc-techcommunity-microsoft-com-2eb0f3
+  - vc-techcommunity-microsoft-com-62c69c
+  - vc-learn-microsoft-com-2b7a3d

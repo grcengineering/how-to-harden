@@ -1,5 +1,20 @@
 ai_components: false
 sources:
+  vc-docs-mixpanel-com-4fee53:
+    title: Single Sign-On (Mixpanel Docs)
+    date: Undated, read Dec 2026
+    by: Mixpanel
+    url: https://docs.mixpanel.com/docs/access-security/single-sign-on
+  vc-docs-mixpanel-com-1cfd1b:
+    title: Access Security (Mixpanel Docs)
+    date: Undated, read Dec 2026
+    by: Mixpanel
+    url: https://docs.mixpanel.com/docs/access-security
+  vc-docs-mixpanel-com-5dd553:
+    title: Two-Factor Authentication (Mixpanel Docs)
+    date: Undated, read Dec 2026
+    by: Mixpanel
+    url: https://docs.mixpanel.com/docs/access-security/two-factor-authentication
   mixpanel-smishing:
     title: Our response to a recent security incident
     date: Nov 2025
@@ -240,6 +255,14 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Mixpanel's SSO docs, which are undated, say SSO needs a Growth plan or above (SCIM needs Enterprise), which settles
+        the guide's unverified Enterprise note. Require Single Sign-On leaves Owners and Admins able to use passwords unless a
+        separate Require Single Sign-On for administrators toggle is also on. The guide's SSO doc link no longer resolves; SSO
+        now lives under Access Security.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-mixpanel-com-4fee53
     at: [boundary-1]
     coverage:
       t1: limits
@@ -435,3 +458,11 @@ controls:
       technique: monitor-mixpanel-4-1-audit-event-origin
 guide_gaps:
 - Continuous audit log streaming to a customer-controlled destination has no dedicated configuration control. https://docs.mixpanel.com/docs/access-security/audit-log-streaming
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-mixpanel-com-1cfd1b
+  - vc-docs-mixpanel-com-4fee53
+  - vc-docs-mixpanel-com-5dd553

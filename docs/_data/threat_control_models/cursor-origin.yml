@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-cursor-com-be75c4:
+    title: Cursor Changelog
+    date: Undated, read Dec 2026
+    by: Cursor (SpaceXSI)
+    url: https://cursor.com/changelog/multiplayer-slack
+  vc-docs-grok-com-9cd36a:
+    title: Origin | SpaceXSI Docs
+    date: Undated, read Dec 2026
+    by: Cursor (SpaceXSI)
+    url: https://docs.grok.com/build/agents-window/origin
+  vc-docs-grok-com-cede26:
+    title: Origin settings | SpaceXSI Docs
+    date: Undated, read Dec 2026
+    by: Cursor (SpaceXSI)
+    url: https://docs.grok.com/build/agents-window/origin/settings
+  vc-docs-grok-com-a3d8d2:
+    title: Origin API | SpaceXSI Docs
+    date: Undated, read Dec 2026
+    by: Cursor (SpaceXSI)
+    url: https://docs.grok.com/build/agents-window/api/origin
 scope: Origin team namespaces, codebases, repositories and installed Origin apps.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -344,3 +364,12 @@ controls:
 guide_gaps:
 - Origin supports repository merge-method preferences independently of merge rulesets. Review consistency after migration.
   https://cursor.com/docs/api/origin
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: none
+  sources:
+  - vc-cursor-com-be75c4
+  - vc-docs-grok-com-9cd36a
+  - vc-docs-grok-com-cede26
+  - vc-docs-grok-com-a3d8d2

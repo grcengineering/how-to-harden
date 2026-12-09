@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-qualtrics-com-47d669:
+    title: Organization Settings - Qualtrics Support
+    date: Undated, read Dec 2026
+    by: Qualtrics XM
+    url: https://www.qualtrics.com/support/survey-platform/sp-administration/organization-settings/
+  vc-qualtrics-com-7902f9:
+    title: Security Tab - Qualtrics Support
+    date: Undated, read Dec 2026
+    by: Qualtrics XM
+    url: https://www.qualtrics.com/support/survey-platform/sp-administration/security-tab/
+  vc-developer-docs-qualtrics-com-1de57e:
+    title: Managing Users - Qualtrics API Docs
+    date: Undated, read Dec 2026
+    by: Qualtrics XM
+    url: https://developer-docs.qualtrics.com/docs/public-api/guides/common-tasks/managing-users/
 scope: Qualtrics XM brand authentication, proxy login settings and account-specific division and expiration review.
 caveats:
 - Brand configuration, federated policy, respondent identity and per-user permissions have different owners and populations.
@@ -174,3 +189,11 @@ controls:
 guide_gaps:
 - The Security tab documents idle session timeout and maximum concurrent sessions. No numbered control separately reviews
   brand session limits. https://www.qualtrics.com/support/survey-platform/sp-administration/security-tab/
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-qualtrics-com-47d669
+  - vc-qualtrics-com-7902f9
+  - vc-developer-docs-qualtrics-com-1de57e

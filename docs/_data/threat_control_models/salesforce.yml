@@ -2,6 +2,26 @@
 # Framework ids are checked against the catalogs in docs/_data/threat_control_taxonomy.yml.
 ai_components: false
 sources:
+  vc-salesforce-com-f06213:
+    title: 'Winter ''27 Release Architect Highlights: Security, Agentic Architecture, and Governance'
+    date: Oct 2026
+    by: Salesforce
+    url: https://www.salesforce.com/blog/winter-27-release-architect-highlights/
+  vc-developer-salesforce-com-c8b3c2:
+    title: The Salesforce Developer's Guide to the Winter '27 Release
+    date: Oct 2026
+    by: Salesforce
+    url: https://developer.salesforce.com/blogs/2026/10/developers-guide-to-the-winter-27-release
+  vc-help-salesforce-com-54db9c:
+    title: 'Security-Related Product Updates to the Salesforce Platform: User Identity, Data Protection, and Access Controls'
+    date: Undated, read Dec 2026
+    by: Salesforce
+    url: https://help.salesforce.com/s/articleView?id=005317465&language=en_US&type=1
+  vc-help-salesforce-com-55ca55:
+    title: Migrate All Connected Apps to External Client Apps (Release Update) (page did not render for the fetch tool)
+    date: Undated, read Dec 2026
+    by: Salesforce
+    url: https://help.salesforce.com/s/articleView?id=release-notes.rn_security_migrate_all_connected_apps.htm&amp=&release=264&amp=&type=5
   okta23:
     title: Okta support system breach
     date: Sep to Oct 2023
@@ -675,6 +695,13 @@ controls:
       unknown: A profile export alone does not establish which users inherit the schedule.
       status: gap
   '3.1':
+    changed_since_guide:
+    - note: Salesforce says support for connected apps ends by Summer '27 and recommends migrating to External Client Apps, which
+        are closed by default. The guide's note that existing Connected Apps keep working, and its Connected Apps setup paths,
+        now need a migration deadline.
+      date: Oct 2026
+      sources:
+      - vc-salesforce-com-f06213
     at: [apps]
     coverage:
       t7: blocks
@@ -700,6 +727,13 @@ controls:
       unknown: Configured scopes alone cannot establish underlying user permissions.
       status: gap
   '3.2':
+    changed_since_guide:
+    - note: From 4 Nov 2026, production refresh tokens expire after 30 days of inactivity platform-wide. A per-app 'Expire after
+        30 days' refresh token policy is still stricter (absolute), but the 'valid indefinitely' risk the step warns about is
+        now partly capped by default.
+      date: Oct 2026
+      sources:
+      - vc-salesforce-com-f06213
     at: [apps]
     coverage:
       t6: blocks
@@ -721,6 +755,13 @@ controls:
       unknown: A refresh policy alone does not establish immediate invalidation of an existing session.
       status: gap
   '3.3':
+    changed_since_guide:
+    - note: From 1 Dec 2026, every user who authenticates with SOAP API login() needs the new Use Any API Auth permission, and
+        SOAP login() in API versions 31.0 to 64.0 retires in Summer '27. Add Use Any API Auth to the permission audit alongside
+        Use Any API Client.
+      date: Oct 2026
+      sources:
+      - vc-developer-salesforce-com-c8b3c2
     at: [apps, api]
     coverage:
       t4: blocks
@@ -740,6 +781,13 @@ controls:
       unknown: Missing org-level enablement or exception inventory leaves coverage unresolved.
       status: gap
   '3.4':
+    changed_since_guide:
+    - note: Salesforce restricts the OAuth 2.0 device flow from 30 Nov 2026 and retires the username-password, user-agent and
+        hybrid user-agent OAuth flows on 20 Feb 2027. Review which of the authorization paths this control hardens still apply
+        in your org.
+      date: Oct 2026
+      sources:
+      - vc-salesforce-com-f06213
     at: [identity, apps, logs]
     coverage:
       t4: blocks
@@ -816,3 +864,12 @@ controls:
 guide_gaps:
 - The guide covers app policy and event monitoring. Response ownership and revocation after a confirmed integration compromise
   lack a dedicated leveled control.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-03'
+  result: changes
+  sources:
+  - vc-salesforce-com-f06213
+  - vc-developer-salesforce-com-c8b3c2
+  - vc-help-salesforce-com-54db9c
+  - vc-help-salesforce-com-55ca55

@@ -1,5 +1,10 @@
 ai_components: true
 sources:
+  vc-help-openai-com-3f5977:
+    title: 'ChatGPT Enterprise and Edu release notes: Dots for Enterprise, Edu, and Healthcare'
+    date: Nov 2026
+    by: OpenAI
+    url: https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes
   zombieagent:
     title: 'ZombieAgent: New ChatGPT Vulnerabilities Let Data Theft Continue (and Spread)'
     date: Jan 2026
@@ -299,6 +304,13 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: OpenAI's release notes say dots became generally available for Enterprise, Edu and Healthcare with an admin preview
+        that ended on November 18, 2026, after which dots are available to members by default unless the workspace opted out.
+        The guide still treats Use dots as off by default, so admins who did nothing may already have it on.
+      date: Nov 2026
+      sources:
+      - vc-help-openai-com-3f5977
     at: [boundary-1]
     coverage:
       t1: limits
@@ -732,3 +744,9 @@ guide_gaps:
   cleanup decision is not measured by the role switch. https://learn.chatgpt.com/docs/enterprise/dots-security
 - There is no separate administrator switch for proactive research. The numbered role controls do not independently govern
   that behavior. https://help.openai.com/en/articles/20001554-managing-dots-in-chatgpt-workspaces
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-14'
+  result: changes
+  sources:
+  - vc-help-openai-com-3f5977

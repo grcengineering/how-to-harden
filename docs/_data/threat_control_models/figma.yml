@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developers-figma-com-c11b3f:
+    title: Figma REST API changelog (August 10, 2026)
+    date: Aug 2026
+    by: Figma
+    url: https://developers.figma.com/docs/rest-api/changelog/
+  vc-figma-com-dc8ced:
+    title: Figma product news and release notes
+    date: Undated, read Dec 2026
+    by: Figma
+    url: https://www.figma.com/release-notes/
 scope: Figma organization sign-in, roles, managed networks, design-file sharing and Enterprise activity records.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -282,6 +292,13 @@ controls:
       status: pack
       technique: monitor-figma-1-4-idle-timeout-setting-change
   '2.1':
+    changed_since_guide:
+    - note: On August 10, 2026, Figma added folders endpoints for plans with nested folders and deprecated the v1 team-projects,
+        project-files and project-meta endpoints in favour of them. Any review of project-level access built on those endpoints
+        should move to the folders endpoints (folders:read scope).
+      date: Aug 2026
+      sources:
+      - vc-developers-figma-com-c11b3f
     at: [boundary-2]
     coverage:
       t2: limits
@@ -553,3 +570,10 @@ controls:
 guide_gaps:
 - A personal token deletion and a plan access token revocation are separate activity types. The guide has no separately numbered
   plan-token lifecycle control.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-developers-figma-com-c11b3f
+  - vc-figma-com-dc8ced

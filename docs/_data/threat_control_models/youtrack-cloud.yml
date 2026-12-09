@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-jetbrains-com-842826:
+    title: Require Two-factor Authentication (YouTrack Cloud 2026.3 Help)
+    date: Undated, read Dec 2026
+    by: JetBrains (YouTrack Cloud)
+    url: https://www.jetbrains.com/help/youtrack/cloud/require-two-factor-authentication.html
+  vc-jetbrains-com-6200c2:
+    title: Manage Auth Modules (YouTrack Cloud 2026.3 Help)
+    date: Undated, read Dec 2026
+    by: JetBrains (YouTrack Cloud)
+    url: https://www.jetbrains.com/help/youtrack/cloud/managing-auth-modules.html
 scope: YouTrack Cloud Hub authentication policies and account-level offboarding.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -172,3 +182,10 @@ controls:
 guide_gaps:
 - JetBrains permits users to belong to multiple groups. Reviewing the full membership of a 2FA-required group after group
   changes has no separate numbered control. https://www.jetbrains.com/help/youtrack/cloud/require-two-factor-authentication.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-jetbrains-com-842826
+  - vc-jetbrains-com-6200c2

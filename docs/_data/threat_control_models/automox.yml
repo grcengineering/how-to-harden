@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-automox-com-20a981:
+    title: Managing Keys (Organization API Keys) - Automox Docs
+    date: Undated, read Dec 2026
+    by: Automox
+    url: https://docs.automox.com/product/Product_Documentation/Settings/Managing_Keys.htm
+  vc-docs-automox-com-ff1e79:
+    title: Automox Script Signing - Automox Docs
+    date: Undated, read Dec 2026
+    by: Automox
+    url: https://docs.automox.com/product/Product_Documentation/Script_Signing/Automox_Script_Signing.htm
+  vc-help-automox-com-a1176e:
+    title: Auditing Console and API Activity - Automox Help
+    date: Undated, read Dec 2026
+    by: Automox
+    url: https://help.automox.com/hc/en-us/articles/40735766296340-Auditing-Console-and-API-Activity
 scope: Automox account and global role administration, organization API keys, custom Worklet policy assignment and organization
   activity extracts. Windows signing evidence has its own device and enrollment boundary.
 caveats:
@@ -200,3 +215,11 @@ controls:
       technique: monitor-automox-2-2-audit-window-count
 guide_gaps:
 - Console authentication policy, including two-factor authentication, lacks a dedicated numbered control in this guide. https://docs.automox.com/product/Product_Documentation/Settings/Security.htm
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-docs-automox-com-20a981
+  - vc-docs-automox-com-ff1e79
+  - vc-help-automox-com-a1176e

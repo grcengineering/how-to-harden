@@ -18,6 +18,7 @@ PHANTOM_B = {"P": "Prompt injection", "H": "Hallucination", "A": "Anthropomorphi
              "N": "Non-explainable answers", "T": "Training issues and poisoning", "O": "Over-reliance on a model",
              "M": "Missing security engineering", "B": "Biases"}
 PASTA = "threat_analysis weakness attack_path impact"
+ISO_DAY = re.compile(r"20\d\d-[01]\d-[0-3]\d")
 SOURCE_DATE = re.compile(r"((Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) )?(19|20)\d\d")
 
 
@@ -163,6 +164,13 @@ def sourced(rows, keys, sources, where):
     return {row["source"] for row in rows}
 
 
+def cited_keys(keys, sources, where):
+    """Vendor-check pages and changed-since notes cite model sources by key."""
+    require(isinstance(keys, list) and all(k in sources for k in keys) and len(set(keys)) == len(keys),
+            f"{where}: sources must be distinct keys of the model's sources")
+    return set(keys)
+
+
 def taxonomy(docs):
     data = load_yaml((docs / "_data/threat_control_taxonomy.yml").read_text())
     hosts = {"attack": "attack.mitre.org", "atlas": "atlas.mitre.org", "d3fend": "d3fend.mitre.org"}
@@ -184,7 +192,7 @@ def taxonomy(docs):
 def validate(model, guide, catalogs=None):
     if catalogs is None:
         catalogs = taxonomy(DOCS)
-    fields(model, "scope caveats ai_components sources zones zone_styles nodes edges threats controls guide_gaps",
+    fields(model, "scope caveats ai_components sources zones zone_styles nodes edges threats controls guide_gaps vendor_check",
            "model", "layout campaign parts_label diagram_description")
     for key in ("parts_label", "diagram_description"):
         if key in model:
@@ -283,11 +291,32 @@ def validate(model, guide, catalogs=None):
                     f"{section[1]}: guide control lacks **Why This Matters:**")
             require(re.search(r"^\*\*Attack Prevented:\*\*\s*\S", section[2], re.M),
                     f"{section[1]}: guide control lacks **Attack Prevented:**")
+    check = model["vendor_check"]
+    fields(check, "checked_on baseline result sources", "vendor_check", "reason")
+    require(all(isinstance(check[k], str) and ISO_DAY.fullmatch(check[k]) for k in ("checked_on", "baseline"))
+            and check["baseline"] <= check["checked_on"],
+            "vendor_check: checked_on and baseline must be quoted YYYY-MM-DD dates, baseline first")
+    require(check["result"] in {"changes", "none", "unchecked"}, "vendor_check: result must be changes, none or unchecked")
+    require((check["result"] == "unchecked") == string(check.get("reason")),
+            "vendor_check: give a reason exactly when the result is unchecked")
+    require(check["result"] == "unchecked" or check["sources"],
+            "vendor_check: list the official vendor pages that were read")
+    cited |= cited_keys(check["sources"], sources, "vendor_check")
+    changed = False
     controls = records(model, "controls", r"[1-9]\d*\.[1-9]\d*")
     for number, control in controls.items():
         require(number in published, f"{number}: no published guide control")
         fields(control, "at coverage coverage_notes basis d3fend monitoring public_use", number,
                "d3fend_note changed_since_guide")
+        changes = control.get("changed_since_guide", [])
+        require(isinstance(changes, list) and ("changed_since_guide" not in control or changes),
+                f"{number}: changed_since_guide must be a non-empty list of sourced notes")
+        for change in changes:
+            fields(change, "note date sources", f"{number} changed_since_guide")
+            require(string(change["note"]) and SOURCE_DATE.search(str(change["date"])) and change["sources"],
+                    f"{number}: a changed-since note needs text, a date with a year and an official source")
+            cited |= cited_keys(change["sources"], sources, f"{number} changed_since_guide")
+        changed |= bool(changes)
         countermeasures = control["d3fend"]
         require(isinstance(countermeasures, list), f"{number}: d3fend must be a list")
         for row in countermeasures:
@@ -299,8 +328,6 @@ def validate(model, guide, catalogs=None):
         require(len({r["id"] for r in countermeasures}) == len(countermeasures), f"{number}: duplicate d3fend id")
         require(bool(countermeasures) != string(control.get("d3fend_note")),
                 f"{number}: map D3FEND techniques, or give a d3fend_note saying why none fits")
-        require("changed_since_guide" not in control or string(control["changed_since_guide"]),
-                f"{number}: empty changed_since_guide")
         cited |= sourced(control["public_use"], "source company summary", sources, f"{number} public_use")
         require(string(control["basis"]), f"{number}: missing coverage evidence")
         signal = control["monitoring"]
@@ -321,8 +348,10 @@ def validate(model, guide, catalogs=None):
         notes = control["coverage_notes"]
         require(isinstance(notes, dict) and set(notes) == set(coverage) and all(map(string, notes.values())),
                 f"{number}: coverage_notes must explain every threat in coverage")
+    require(changed == (check["result"] == "changes"),
+            "vendor_check: result is changes exactly when a control has a changed_since_guide note")
     require(published == set(controls), f"published controls missing: {sorted(published - set(controls))}")
-    require(cited == set(sources), f"sources not cited by any incident or public use: {sorted(set(sources) - cited)}")
+    require(cited == set(sources), f"sources not cited by any incident, public use or vendor check: {sorted(set(sources) - cited)}")
 
 
 def catalog_index(path):

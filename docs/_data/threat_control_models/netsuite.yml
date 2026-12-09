@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-docs-oracle-com-e1019d:
+    title: NetSuite 2026.2 Release Notes - Authentication (2FA Required for All Roles in NetSuite 2027.1)
+    date: Sep 2026
+    by: Oracle NetSuite
+    url: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_158921905537.html
+  vc-docs-oracle-com-58186e:
+    title: NetSuite Version 2026.2 (release notes index)
+    date: Undated, read Dec 2026
+    by: Oracle NetSuite
+    url: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/chapter_N3944673.html
   appomni-netsuite-2024:
     title: 'Potential Widespread Data Exposure Analysis: Oracle NetSuite'
     date: Aug 2024
@@ -189,6 +199,19 @@ threats:
         and phone numbers, because record and field access did not require permission.
 controls:
   '1.1':
+    changed_since_guide:
+    - note: Since Sep 21, 2026 NetSuite offers a Require 2FA for All Roles option covering Employee, Vendor and Partner roles
+        (not Customer Center). In 2027.1 it will be switched on automatically, and admins can turn it off. Step 1 should point
+        to this feature and say it will become the default.
+      date: Sep 2026
+      sources:
+      - vc-docs-oracle-com-e1019d
+    - note: As of 2026.2, a FIDO2-compliant passkey can be used as the second factor at login (admins can disable this), and since
+        Jul 13, 2026 any user can log in with a passkey instead of a password. Step 1's method list (authenticator app, SMS, email)
+        omits passkeys, the phishing-resistant option.
+      date: Jul 2026
+      sources:
+      - vc-docs-oracle-com-e1019d
     at: [boundary-1]
     coverage:
       t1: limits
@@ -268,6 +291,13 @@ controls:
       status: pack
       technique: monitor-netsuite-1-4-login-notification
   '2.1':
+    changed_since_guide:
+    - note: The 2026.2 release notes (undated) add that existing TBA integrations keep working only until TBA final end of support,
+        tentatively 2028.2, and that the 2027.1 block on new TBA integrations covers both the IssueToken endpoint and the three-step
+        TBA flow. The guide gives existing TBA no end date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-oracle-com-e1019d
     at: [boundary-2]
     coverage:
       t2: limits
@@ -391,6 +421,13 @@ controls:
       status: pack
       technique: monitor-netsuite-3-1-installed-suiteapp-version
   '3.2':
+    changed_since_guide:
+    - note: The NetSuite 2026.2 release notes (undated) say all integrations that authenticate to RESTlets with NLAuth will stop
+        working in 2027.1 and should move to OAuth 2.0. RESTlet hardening should include finding and migrating NLAuth callers;
+        the guide does not mention NLAuth.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-docs-oracle-com-e1019d
     at: [boundary-3]
     coverage:
       t3: limits
@@ -476,3 +513,10 @@ controls:
 guide_gaps:
 - The integration record has a separate consent policy, including administrator autoapproval. No dedicated numbered control
   reconciles consent exceptions. https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_157771733782.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-docs-oracle-com-58186e
+  - vc-docs-oracle-com-e1019d

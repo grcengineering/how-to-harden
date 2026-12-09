@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-developer-rippling-com-4f3e01:
+    title: API tokens
+    date: Undated, read Dec 2026
+    by: Rippling
+    url: https://developer.rippling.com/documentation/rest-api/essentials/api-tokens
+  vc-developer-rippling-com-af9a36:
+    title: Rippling Developer Documentation index (llms.txt)
+    date: Undated, read Dec 2026
+    by: Rippling
+    url: https://developer.rippling.com/llms.txt
 scope: Rippling workforce identity, app provisioning, device management, API tokens, payroll data and activity review.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -264,6 +274,13 @@ controls:
       status: pack
       technique: monitor-rippling-2-2-mdm-enrollment
   '2.3':
+    changed_since_guide:
+    - note: Rippling's API token docs now say tokens are created under Developer > API credentials with New API token, and name
+        the two permission levels Manage the API Tokens app (admin, all tokens) and Create and manage API Tokens (own tokens only).
+        The Tools > Developer > API Tokens path used in 2.3 and 2.4 no longer matches. The page shows no date.
+      date: Undated, read Dec 2026
+      sources:
+      - vc-developer-rippling-com-4f3e01
     at: [boundary-3]
     coverage:
       t3: limits
@@ -387,3 +404,10 @@ controls:
 guide_gaps:
 - The Activity Log also distinguishes proxy/support actors. The guide has no dedicated approval or review control for support-mediated
   access. https://developer.rippling.com/documentation/rest-api/reference/get-activity-log
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-developer-rippling-com-4f3e01
+  - vc-developer-rippling-com-af9a36

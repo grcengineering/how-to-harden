@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-document360-com-51a48e:
+    title: November 2026 - 12.11.4
+    date: Nov 2026
+    by: Document360
+    url: https://docs.document360.com/docs/november-2026-12-11-4
+  vc-docs-document360-com-cc6644:
+    title: Release notes
+    date: Undated, read Dec 2026
+    by: Document360
+    url: https://docs.document360.com/docs/release-notes
+  vc-changelog-document360-com-8f4bc6:
+    title: Document360 updates (changelog site, stale copy only)
+    date: Undated, read Dec 2026
+    by: Document360
+    url: https://changelog.document360.com/
 scope: Document360 project portal administration, v3 credentials, knowledge base visibility and team auditing.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -161,6 +176,13 @@ controls:
       status: pack
       technique: monitor-document360-1-1-editor-roles
   '1.2':
+    changed_since_guide:
+    - note: Release 12.11.4 adds MCP API keys, a separate key type for AI agents and services. A user-type key inherits the generating
+        user's portal role and content permissions; a reader-type key sees only published articles. Keys must be enabled in MCP
+        settings and have their own expiry and tool-access settings, so key reviews should cover them as well as v3 API keys.
+      date: Nov 2026
+      sources:
+      - vc-docs-document360-com-51a48e
     at: [boundary-1]
     coverage:
       t1: limits
@@ -231,3 +253,11 @@ controls:
       technique: monitor-document360-2-2-audit-categories
 guide_gaps:
 - Signed drive-asset URL validity on enhanced keys has its own setting, separate from key expiry and site visibility. https://docs.document360.com/docs/api-keys
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-docs-document360-com-cc6644
+  - vc-docs-document360-com-51a48e
+  - vc-changelog-document360-com-8f4bc6

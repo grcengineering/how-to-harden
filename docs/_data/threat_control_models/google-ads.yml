@@ -1,5 +1,30 @@
 ai_components: false
 sources:
+  vc-developers-google-com-e7619b:
+    title: Google Ads API release notes
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://developers.google.com/google-ads/api/docs/release-notes
+  vc-developers-google-com-b05f5c:
+    title: Manage user access (Google Ads API)
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://developers.google.com/google-ads/api/docs/account-management/managing-users
+  vc-support-google-com-8a0cc9:
+    title: 'Google Ads Help: manager account security settings'
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://support.google.com/google-ads/answer/12865295?hl=en
+  vc-support-google-com-88c77c:
+    title: 'Secure your Google Ads account: Introduction'
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://support.google.com/google-ads/answer/2375456?hl=en
+  vc-support-google-com-0a11f0:
+    title: About account activity change logs
+    date: Undated, read Dec 2026
+    by: Google
+    url: https://support.google.com/google-ads/answer/17046805
   ads-heist:
     title: 'The great Google Ads heist: criminals ransack advertiser accounts via fake Google ads'
     date: Jan 2025
@@ -227,3 +252,13 @@ controls:
 guide_gaps:
 - The guide calls for reviewing pending invitations but has no separate control for withdrawing unapproved invitations before
   acceptance. https://developers.google.com/google-ads/api/docs/account-management/managing-users
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-developers-google-com-e7619b
+  - vc-developers-google-com-b05f5c
+  - vc-support-google-com-8a0cc9
+  - vc-support-google-com-88c77c
+  - vc-support-google-com-0a11f0

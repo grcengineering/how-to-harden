@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-anaplan-com-b28542:
+    title: Release notes
+    date: Undated, read Dec 2026
+    by: Anaplan
+    url: https://help.anaplan.com/release-notes-f0a5a653-4b25-42bf-a4c1-e0e453541191
+  vc-support-anaplan-com-6e4ba7:
+    title: Release calendar
+    date: Undated, read Dec 2026
+    by: Anaplan
+    url: https://support.anaplan.com/release-calendar-714beab2-4944-43cf-a591-693679004876
+  vc-help-anaplan-com-0ed3c5:
+    title: IP allowlist
+    date: Undated, read Dec 2026
+    by: Anaplan
+    url: https://help.anaplan.com/ip-allowlist-90adad3e-aa57-44c1-8ec4-71ca1a25a563
+  vc-help-anaplan-com-0c2cca:
+    title: Audit
+    date: Undated, read Dec 2026
+    by: Anaplan
+    url: https://help.anaplan.com/audit-034cf52f-8ccf-49e0-a545-96861b12a645
 scope: Default tenant login policy, model roles and tenant audit review.
 caveats:
 - Visiting users fall outside the tenant IP allowlist. Model roles and selective access are separate decisions.
@@ -207,3 +227,12 @@ controls:
       technique: monitor-anaplan-1-3-audit-window-count
 guide_gaps:
 - Missing dedicated review of privileged administration role assignments. https://help.anaplan.com/administration-roles-84718424-a9ea-4d55-a25b-a1ee2e73e7f4
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-anaplan-com-b28542
+  - vc-support-anaplan-com-6e4ba7
+  - vc-help-anaplan-com-0ed3c5
+  - vc-help-anaplan-com-0c2cca

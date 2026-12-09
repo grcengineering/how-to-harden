@@ -1,5 +1,10 @@
 ai_components: true
-sources: {}
+sources:
+  vc-docs-factory-com-5dc0d8:
+    title: Release notes (CLI/Desktop v1.18.0 and v1.21.0)
+    date: Nov 2026
+    by: Factory
+    url: https://docs.factory.com/changelog/release-notes
 scope: Factory enterprise organizations, groups, Droid clients, integrations, delegated runs and customer or Factory-managed
   compute.
 caveats:
@@ -301,6 +306,13 @@ controls:
       unknown: The identity provider's desired roster alone cannot establish removal.
       status: gap
   '1.3':
+    changed_since_guide:
+    - note: Since late November a personal Factory API key acts with its owner's current role and stops working where the owner
+        has none, and Owners can now list every personal API key in the organization, with Settings showing each key's last use.
+        These native views can feed the inactive-credential review in this control.
+      date: Nov 2026
+      sources:
+      - vc-docs-factory-com-5dc0d8
     at: [boundary-1]
     coverage:
       t1: limits
@@ -343,6 +355,13 @@ controls:
       unknown: One group snapshot cannot establish the final setting.
       status: gap
   '2.1':
+    changed_since_guide:
+    - note: Factory v1.28.0 says a subagent now starts or resumes with the tool limits its session currently has, and an SDK session
+        applies subagent instruction inheritance or fails rather than silently dropping it. Validation of subagent caps should
+        use v1.28.0 or later.
+      date: Dec 2026
+      sources:
+      - vc-docs-factory-com-5dc0d8
     at: [boundary-2]
     coverage:
       t2: limits
@@ -364,6 +383,13 @@ controls:
       status: pack
       technique: monitor-factory-2-1-maximum-subagent
   '2.2':
+    changed_since_guide:
+    - note: 'Factory v1.26.0 changed command allowlist matching: a command run through sudo is allowed only by an allowlist entry
+        that also uses sudo, and commands inside newer Bash substitutions now ask for approval instead of running on an allowlist
+        grant. Re-test rule samples against these semantics.'
+      date: Dec 2026
+      sources:
+      - vc-docs-factory-com-5dc0d8
     at: [boundary-2]
     coverage:
       t2: limits
@@ -495,6 +521,12 @@ controls:
       status: pack
       technique: monitor-factory-2-7-disable-auto-update
   '3.1':
+    changed_since_guide:
+    - note: Factory v1.17.0 lets admins add MCP servers for a user group on top of the organization allowlist. An empty org allowlist
+        therefore no longer guarantees that no server is admitted for every user; group-level MCP additions must also be reviewed.
+      date: Nov 2026
+      sources:
+      - vc-docs-factory-com-5dc0d8
     at: [boundary-3]
     coverage:
       t3: limits
@@ -700,6 +732,12 @@ controls:
       status: pack
       technique: monitor-factory-4-2-allow-all-factory-models-allow-custom-models
   '4.3':
+    changed_since_guide:
+    - note: Factory v1.16.0 says plans outside Enterprise can no longer turn session contents sync off, and the setting reads
+        as locked. Disabling cloud session sync as this control recommends is now possible only on Enterprise.
+      date: Nov 2026
+      sources:
+      - vc-docs-factory-com-5dc0d8
     at: [boundary-4]
     coverage:
       t4: limits
@@ -785,6 +823,12 @@ controls:
       status: pack
       technique: monitor-factory-5-1-log-message-content
   '5.2':
+    changed_since_guide:
+    - note: Factory v1.25.0 says the Enterprise controls change history now reports the channel that recorded a change, when known,
+        which adds a field to review in managed policy history.
+      date: Dec 2026
+      sources:
+      - vc-docs-factory-com-5dc0d8
     at: [boundary-5]
     coverage:
       t5: detects
@@ -830,3 +874,9 @@ controls:
 guide_gaps:
 - Factory documents restrictMemberVisibility for organization member discovery. No dedicated numbered control in this guide
   covers the directory visibility setting. https://docs.factory.com/enterprise/hierarchical-settings-and-org-control
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-14'
+  result: changes
+  sources:
+  - vc-docs-factory-com-5dc0d8

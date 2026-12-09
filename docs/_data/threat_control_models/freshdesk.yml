@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-freshworks-com-3e71be:
+    title: Freshdesk product updates
+    date: Undated, read Dec 2026
+    by: Freshworks (Freshdesk)
+    url: https://www.freshworks.com/freshdesk/new-features/
+  vc-support-freshdesk-com-9c0572:
+    title: Restrict access to your support portal using IP address
+    date: Undated, read Dec 2026
+    by: Freshworks (Freshdesk)
+    url: https://support.freshdesk.com/support/solutions/articles/195168-restrict-access-to-your-support-portal-using-ip-address
+  vc-support-freshdesk-com-ee57f1:
+    title: Track helpdesk changes using audit log
+    date: Undated, read Dec 2026
+    by: Freshworks (Freshdesk)
+    url: https://support.freshdesk.com/support/solutions/articles/235745-track-helpdesk-changes-using-audit-log
 scope: Agent sign-in, ticket authorization, source network and administrative change history in Freshdesk.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -265,3 +280,11 @@ controls:
       status: gap
 guide_gaps:
 - Freshdesk also documents a separate choice for customer portal IP restriction. The guide numbers agent ingress only.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-freshworks-com-3e71be
+  - vc-support-freshdesk-com-9c0572
+  - vc-support-freshdesk-com-ee57f1

@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-bird-com-9600e2:
+    title: Authentication & API keys - Bird Docs
+    date: Undated, read Dec 2026
+    by: Bird
+    url: https://bird.com/docs/guides/authentication
+  vc-bird-com-415e89:
+    title: Sending domains - Bird Docs
+    date: Undated, read Dec 2026
+    by: Bird
+    url: https://bird.com/docs/guides/email/sending-domains
 scope: Bird workspace workload keys and email sending-domain authorization.
 caveats:
 - Bird domain ownership and sending capability are separate. Tracking capability and delivery outcomes need independent evidence.
@@ -153,3 +163,10 @@ controls:
 guide_gaps:
 - Bird documents signing of webhook notifications. Verification of notification provenance has no dedicated published control.
   https://bird.com/docs/guides/webhooks
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-bird-com-9600e2
+  - vc-bird-com-415e89

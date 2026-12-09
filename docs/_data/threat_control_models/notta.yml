@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-notta-ai-c71428:
+    title: What's New in Notta (changelog)
+    date: Undated, read Dec 2026
+    by: Notta
+    url: https://notta.ai/en/changelog
+  vc-support-notta-ai-635ea9:
+    title: How to restrict sharing with external users
+    date: Undated, read Dec 2026
+    by: Notta
+    url: https://support.notta.ai/hc/en-us/articles/21585484873499-How-to-restrict-sharing-with-external-users
+  vc-support-notta-ai-2175b9:
+    title: How to configure SAML SSO
+    date: Undated, read Dec 2026
+    by: Notta
+    url: https://support.notta.ai/hc/en-us/articles/19844526077211-How-to-configure-SAML-SSO
 scope: Notta Web workspace membership, transcript visibility and file retention. Enterprise-only controls require the owning
   workspace and eligible plan.
 caveats:
@@ -259,3 +274,11 @@ controls:
 guide_gaps:
 - The Enterprise roster workflow also handles removed members' files. The guide does not separately govern ownership transfer
   on removal. https://support.notta.ai/hc/en-us/articles/41864234547099-Unified-management-based-on-member-list-Invite-Remove-and-Update
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-notta-ai-c71428
+  - vc-support-notta-ai-635ea9
+  - vc-support-notta-ai-2175b9

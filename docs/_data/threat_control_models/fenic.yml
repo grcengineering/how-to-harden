@@ -1,5 +1,15 @@
 ai_components: true
-sources: {}
+sources:
+  vc-github-com-21e2bd:
+    title: Releases - typedef-ai/fenic (GitHub)
+    date: Undated, read Dec 2026
+    by: Typedef (Fenic)
+    url: https://github.com/typedef-ai/fenic/releases
+  vc-docs-fenic-ai-26b3eb:
+    title: Session configuration reference (docs.fenic.ai, latest)
+    date: Undated, read Dec 2026
+    by: Typedef (Fenic)
+    url: https://docs.fenic.ai/latest/reference/fenic/api/session/config/
 scope: Fenic v0.13.0 application-local session config, one OpenRouter language-model profile and the application's own MCP
   service.
 caveats:
@@ -194,3 +204,10 @@ controls:
 guide_gaps:
 - The released SessionConfig provides a db_path for persistent local storage. File permissions and backup retention for that
   catalog have no dedicated numbered control. https://github.com/typedef-ai/fenic/blob/v0.13.0/src/fenic/api/session/config.py
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-05'
+  result: none
+  sources:
+  - vc-github-com-21e2bd
+  - vc-docs-fenic-ai-26b3eb

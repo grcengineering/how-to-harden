@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-front-com-2b8450:
+    title: 'Front Help Center: SAML single sign-on'
+    date: Undated, read Dec 2026
+    by: Front
+    url: https://help.front.com/en/articles/2280
+  vc-help-front-com-e15bb4:
+    title: 'Front Help Center: Audit log'
+    date: Undated, read Dec 2026
+    by: Front
+    url: https://help.front.com/en/articles/2925696
+  vc-help-front-com-29f8b9:
+    title: 'Front Help Center: How to block, re-enable, or delete a teammate'
+    date: Undated, read Dec 2026
+    by: Front
+    url: https://help.front.com/en/articles/2082
 scope: Front company workforce authentication, administrative events and teammate access state.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -180,3 +195,11 @@ controls:
 guide_gaps:
 - Blocking, releasing a license and permanent deletion have different consequences. Separate retention and disposition approval
   for a former teammate is outside the numbered controls. https://help.front.com/en/articles/2082
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-help-front-com-2b8450
+  - vc-help-front-com-e15bb4
+  - vc-help-front-com-29f8b9

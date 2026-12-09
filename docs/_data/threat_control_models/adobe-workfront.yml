@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-experienceleague-adobe-com-54fcef:
+    title: Fourth Quarter 2026 Administrator enhancements
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/product-announcements/product-releases/release-26-q4/26-q4-admin-and-setup
+  vc-experienceleague-adobe-com-60f367:
+    title: Migrate from Workfront OAuth2 applications to Adobe Developer Console
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/configure-integrations/migrate-oauth2-to-developer-console
+  vc-experienceleague-adobe-com-6c465c:
+    title: View and Export Audit Logs
+    date: Undated, read Dec 2026
+    by: Adobe
+    url: https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/add-users/create-manage-users/view-and-export-audit-logs
 scope: Workfront instances administered in Adobe Admin Console, Workfront access levels, API technical identities and supported
   audit events.
 caveats:
@@ -238,3 +253,11 @@ controls:
 guide_gaps:
 - Missing dedicated coverage for retiring the legacy OAuth application after confirming the new integration identity and approved
   access. https://experienceleague.adobe.com/en/docs/workfront/using/administration-and-setup/configure-integrations/migrate-oauth2-to-developer-console
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-experienceleague-adobe-com-54fcef
+  - vc-experienceleague-adobe-com-60f367
+  - vc-experienceleague-adobe-com-6c465c

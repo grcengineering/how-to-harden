@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-support-gainsight-com-83ffd5:
+    title: Gainsight CS Release Notes Q3 October 2026
+    date: Undated, read Dec 2026
+    by: Gainsight (CS)
+    url: https://support.gainsight.com/v1/docs/gainsight-cs-release-notes-q3-october-2026
+  vc-support-gainsight-com-264e2a:
+    title: Release Notes - Gainsight Inc. (Gainsight CS index)
+    date: Undated, read Dec 2026
+    by: Gainsight (CS)
+    url: https://support.gainsight.com/gainsight_nxt/Release_Notes
   helpnet-gainsight:
     title: 'Gainsight breach: Salesforce details attack window, issues investigation guidance'
     date: Nov 2025
@@ -257,3 +267,10 @@ controls:
       status: gap
 guide_gaps:
 - Approval, expiry and reconciliation of vendor support access have no dedicated numbered control. https://support.gainsight.com/gainsight_nxt/Administration_and_Permissions/Gainsight_Product_Support/Grant_Support_Access_to_Your_Org
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-gainsight-com-83ffd5
+  - vc-support-gainsight-com-264e2a

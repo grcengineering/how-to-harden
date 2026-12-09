@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-canva-com-d65f01:
+    title: Set up Single Sign-On (SSO) and Just-in-Time (JIT) login and signup settings
+    date: Undated, read Dec 2026
+    by: Canva
+    url: https://www.canva.com/help/sso-login-controls/
+  vc-canva-dev-5fa4aa:
+    title: 'Canva Admin API: List users'
+    date: Undated, read Dec 2026
+    by: Canva
+    url: https://www.canva.dev/docs/admin/api-reference/users/list-users/
+  vc-canva-dev-c9f280:
+    title: Canva Admin API changelog
+    date: Undated, read Dec 2026
+    by: Canva
+    url: https://www.canva.dev/docs/admin/changelog
 scope: Managed Canva team sign-in, external design links and Enterprise organization inventory.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -207,3 +222,11 @@ controls:
 guide_gaps:
 - The permission catalog separately documents copying content to another team. The published external-sharing control does
   not separately review cross-team copies.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-canva-com-d65f01
+  - vc-canva-dev-5fa4aa
+  - vc-canva-dev-c9f280

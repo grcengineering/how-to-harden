@@ -1,5 +1,15 @@
 ai_components: true
-sources: {}
+sources:
+  vc-kernel-sh-dd1ed8:
+    title: Kernel Changelog (Scoped API keys entry)
+    date: Oct 2026
+    by: Kernel
+    url: https://www.kernel.sh/docs/changelog
+  vc-kernel-sh-49eef9:
+    title: API keys
+    date: Undated, read Dec 2026
+    by: Kernel
+    url: https://www.kernel.sh/docs/info/api-keys
 scope: Kernel organization and project administration, managed authentication, browser policy and audit delivery. Key policy,
   storage and browser sessions each have distinct effective scope.
 caveats:
@@ -198,6 +208,14 @@ threats:
     incidents: []
 controls:
   '1.1':
+    changed_since_guide:
+    - note: 'Kernel added policy-scoped API keys: an org or project key can carry a policy limiting it to specific actions and
+        resources, optionally with source_ip CIDR conditions, and service account keys always have one project and an explicit
+        policy. The guide describes only org and project scopes.'
+      date: Oct 2026
+      sources:
+      - vc-kernel-sh-dd1ed8
+      - vc-kernel-sh-49eef9
     at: [boundary-1]
     coverage:
       t1: limits
@@ -220,6 +238,12 @@ controls:
       status: pack
       technique: monitor-kernel-1-1-key-scope-project-alias
   '1.2':
+    changed_since_guide:
+    - note: Key creation now also accepts an exact expires_at timestamp as an alternative to days_to_expire (1 to 3650). The guide
+        mentions only days_to_expire.
+      date: Oct 2026
+      sources:
+      - vc-kernel-sh-dd1ed8
     at: [boundary-1]
     coverage:
       t1: limits
@@ -437,6 +461,13 @@ controls:
       status: pack
       technique: monitor-kernel-3-4-save-changes
   '4.1':
+    changed_since_guide:
+    - note: Kernel's Chrome policy support now accepts DeveloperToolsAvailability values 0 and 1, which allow DevTools or CDP
+        attachment to a policy-installed extension's service worker. Pools meant to block DevTools should be checked so they do
+        not use those values.
+      date: Oct 2026
+      sources:
+      - vc-kernel-sh-dd1ed8
     at: [boundary-3]
     coverage:
       t3: limits
@@ -591,6 +622,12 @@ controls:
       status: pack
       technique: monitor-kernel-5-2-destination-status
   '5.3':
+    changed_since_guide:
+    - note: Telemetry is now on by default for sessions created from the dashboard, and the docs state telemetry events are retained
+        for 30 days. The guide says telemetry is enabled per session through the telemetry field at creation.
+      date: Sep 2026
+      sources:
+      - vc-kernel-sh-dd1ed8
     at: [boundary-4]
     coverage:
       t4: detects
@@ -615,3 +652,10 @@ controls:
 guide_gaps:
 - Kernel separately documents key-level IP restrictions and resource/action policies. Neither has a dedicated numbered control
   in the guide. https://www.kernel.sh/docs/info/api-keys
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-11'
+  result: changes
+  sources:
+  - vc-kernel-sh-dd1ed8
+  - vc-kernel-sh-49eef9

@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-securitydocs-cisco-com-6ae69e:
+    title: 'Cisco Umbrella SIG User Guide: Update API Key'
+    date: Nov 2026
+    by: Cisco
+    url: https://securitydocs.cisco.com/docs/umbrella-sig/olh/150851.dita
+  vc-securitydocs-cisco-com-9dd376:
+    title: 'Cisco Umbrella SIG User Guide: Manage Authentication'
+    date: Undated, read Dec 2026
+    by: Cisco
+    url: https://securitydocs.cisco.com/docs/umbrella-sig/olh/150879.dita
+  vc-cisco-com-ef547d:
+    title: End-of-Sale and End-of-Life Announcement for the Cisco Umbrella SIG and DNS
+    date: Undated, read Dec 2026
+    by: Cisco
+    url: https://www.cisco.com/c/en/us/products/collateral/security/security-cloud/umbrella-sig-dns-eol.html
 scope: Cisco Umbrella dashboard identity, organization API credentials, network identities and reporting.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -123,6 +138,13 @@ controls:
       unknown: Migration documentation does not establish mandatory SAML enforcement for every login route.
       status: gap
   '1.2':
+    changed_since_guide:
+    - note: Umbrella's API key page (last updated Nov 22, 2026, before the baseline) shows each key under Admin > API Keys can
+        carry Network Restrictions, a list of allowed IP addresses and CIDRs, besides scopes and an expiry date. Step 1 sets only
+        name, scopes and expiry, so a collector key can be left usable from any network.
+      date: Nov 2026
+      sources:
+      - vc-securitydocs-cisco-com-6ae69e
     at: [boundary-1]
     coverage:
       t1: limits
@@ -192,3 +214,11 @@ controls:
 guide_gaps:
 - Dynamic address registration also depends on the updater remaining current. Its lifecycle has no separate numbered control.
   https://www.cisco.com/c/en/us/support/docs/security/umbrella/224730-maintain-networks-with-dynamic-ip.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: changes
+  sources:
+  - vc-securitydocs-cisco-com-6ae69e
+  - vc-securitydocs-cisco-com-9dd376
+  - vc-cisco-com-ef547d

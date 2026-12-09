@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-learn-microsoft-com-bc869f:
+    title: Azure DevOps remote MCP Server generally available and new audit events (Sprint 278 Update)
+    date: Aug 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/devops/release-notes/2026/sprint-278-update
+  vc-learn-microsoft-com-dc05c4:
+    title: Azure DevOps Released Features (features timeline)
+    date: Undated, read Dec 2026
+    by: Microsoft
+    url: https://learn.microsoft.com/en-us/azure/devops/release-notes/features-timeline-released
   ms-storm-3068:
     title: 'Beyond source code: A path to the keys to the kingdom'
     date: Sep 2026
@@ -496,6 +506,19 @@ controls:
       unknown: Template text cannot establish that the conditional group check was deployed or applied to the run.
       status: gap
   '6.1':
+    changed_since_guide:
+    - note: Since Sprint 278 (Aug 20, 2026), Azure DevOps authorizes Azure Monitor Logs audit streams with the configuring user's
+        Microsoft Entra identity, checked through Azure Resource Manager; the Workspace ID and Shared Key method is being deprecated.
+        Admins creating or re-enabling such a stream need Azure permissions on the workspace and may be asked to sign in to Azure.
+      date: Aug 2026
+      sources:
+      - vc-learn-microsoft-com-bc869f
+    - note: Sprint 278 (Aug 20, 2026) added audit events for changes to service hook subscriptions (create, delete, configuration,
+        subscribed events, enable or disable, throttling), available in the audit UI, streams and APIs. Service hooks can now
+        be covered by audit review and SIEM alerting.
+      date: Aug 2026
+      sources:
+      - vc-learn-microsoft-com-bc869f
     at: [boundary-5]
     coverage:
       t5: detects
@@ -520,3 +543,10 @@ controls:
 guide_gaps:
 - Separate reconciliation of resource-check bypass decisions with their initiating administrator lacks a dedicated numbered
   control. https://learn.microsoft.com/en-gb/azure/devops/pipelines/process/approvals?view=azure-devops
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-learn-microsoft-com-dc05c4
+  - vc-learn-microsoft-com-bc869f

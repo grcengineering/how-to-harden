@@ -1,5 +1,25 @@
 ai_components: false
-sources: {}
+sources:
+  vc-docs-gusto-com-e79996:
+    title: Changelog - Gusto App Integrations (index, entries Aug to Dec 2026)
+    date: Undated, read Dec 2026
+    by: Gusto
+    url: https://docs.gusto.com/app-integrations/changelog
+  vc-docs-gusto-com-20037a:
+    title: v2026-12-01 - Gusto App Integrations changelog
+    date: Undated, read Dec 2026
+    by: Gusto
+    url: https://docs.gusto.com/app-integrations/changelog/v2026-12-01
+  vc-docs-gusto-com-a75496:
+    title: November, 2026 - Gusto App Integrations changelog
+    date: Undated, read Dec 2026
+    by: Gusto
+    url: https://docs.gusto.com/app-integrations/changelog/november-2026
+  vc-docs-gusto-com-627b1c:
+    title: API Versioning - Gusto App Integrations docs
+    date: Undated, read Dec 2026
+    by: Gusto
+    url: https://docs.gusto.com/app-integrations/docs/api-versioning
 scope: Gusto company administration, app integrations, payroll permissions, tax documents and payroll change history.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -366,3 +386,12 @@ controls:
 guide_gaps:
 - Gusto distinguishes the company Signatory from administrative roles. No dedicated numbered control reviews signatory succession.
   https://support.gusto.com/article/114138050100000/manage-roles-and-permissions-in-gusto-for-primary-admins
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-docs-gusto-com-e79996
+  - vc-docs-gusto-com-20037a
+  - vc-docs-gusto-com-a75496
+  - vc-docs-gusto-com-627b1c

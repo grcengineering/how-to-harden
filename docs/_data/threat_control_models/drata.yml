@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-help-drata-com-332905:
+    title: Drata MCP Setup & Usage Guide
+    date: Undated, read Dec 2026
+    by: Drata
+    url: https://help.drata.com/en/articles/13379899-drata-mcp-setup-usage-guide
+  vc-drata-com-466308:
+    title: Product Updates
+    date: Undated, read Dec 2026
+    by: Drata
+    url: https://drata.com/updates
+  vc-help-drata-com-ca7119:
+    title: Set up OAuth for the Drata API
+    date: Undated, read Dec 2026
+    by: Drata
+    url: https://help.drata.com/en/articles/13521519-set-up-oauth-for-the-drata-api
 scope: Drata organization identity, workspace integrations, delegated API and MCP access, and compliance monitoring in the
   New Experience. Cloud examples are restricted to AWS Organizations and identity synchronization examples to Okta.
 caveats:
@@ -387,6 +402,13 @@ controls:
       status: pack
       technique: monitor-drata-2-4-client-scopes
   '2.5':
+    changed_since_guide:
+    - note: 'The MCP guide now lists more write scopes than this control names: create, update and delete for risks, controls,
+        evidence and vendors, plus personnel document upload and create-restricted:personnel (Admin and Workspace Administrator
+        only). New scopes reach a client only after it disconnects and reconnects. The page shows no exact date for this change.'
+      date: Undated, read Dec 2026
+      sources:
+      - vc-help-drata-com-332905
     at: [boundary-2]
     coverage:
       t2: limits
@@ -547,3 +569,11 @@ controls:
 guide_gaps:
 - Drata documents policy approval overrides in the approval card and version history. A dedicated review of override authority
   and override records has no numbered control. https://help.drata.com/en/articles/13549900-understanding-the-approval-process
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-drata-com-466308
+  - vc-help-drata-com-332905
+  - vc-help-drata-com-ca7119

@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-developer-zendesk-com-b11489:
+    title: Security and authentication (Zendesk API reference)
+    date: Undated, read Dec 2026
+    by: Zendesk
+    url: https://developer.zendesk.com/api-reference/introduction/security-and-auth/
+  vc-developer-zendesk-com-b6725a:
+    title: Audit Logs (Zendesk API reference)
+    date: Undated, read Dec 2026
+    by: Zendesk
+    url: https://developer.zendesk.com/api-reference/ticketing/account-configuration/audit_logs/
   securityweek-zendesk-2022:
     title: Zendesk Hacked After Employees Fall for Phishing Attack
     date: Jan 2023
@@ -334,3 +344,10 @@ controls:
 guide_gaps:
 - Comment and attachment redaction have distinct audit types. A recorded comment redaction supplies no evidence that a related
   attachment was removed.
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-developer-zendesk-com-b11489
+  - vc-developer-zendesk-com-b6725a

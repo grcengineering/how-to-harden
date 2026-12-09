@@ -523,3 +523,12 @@ controls:
 guide_gaps:
 - Secrets Hub target-store registration order and existing synchronization-policy reconciliation have no dedicated control.
   https://knowledgebase.paloaltonetworks.com/KCSArticleDetail?id=kA1hj00000014XrCAI&lang=en_US&refURL=http%3A%2F%2Fknowledgebase.paloaltonetworks.com%2FKCSArticleDetail
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: unchecked
+  sources: []
+  reason: 'Every docs.cyberark.com page tried (Privilege Cloud hardening overview, What''s new, release notes v15.0, the cross-product
+    What''s new portal, and the Identity Setup-space authentication page) failed: WebFetch returned a client error and the
+    egress proxy refused direct connections to docs.cyberark.com. No other official source for post-August 2026 changes was
+    found.'

@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-developer-squareup-com-d7013e:
+    title: 'Release Notes: Square APIs and SDKs'
+    date: Undated, read Dec 2026
+    by: Square (Block)
+    url: https://developer.squareup.com/docs/changelog/connect
+  vc-developer-squareup-com-19106c:
+    title: OAuth API overview
+    date: Undated, read Dec 2026
+    by: Square (Block)
+    url: https://developer.squareup.com/docs/oauth-api/overview
   block-8k-2022:
     title: Block, Inc. Form 8-K, Item 8.01 Other Events
     date: Apr 2022
@@ -356,3 +366,10 @@ controls:
 guide_gaps:
 - Authority to contact Square Support as an authorized representative has a separate lifecycle from Full access. There is
   no dedicated control for reconciling support representation. https://squareup.com/help/us/en/article/6316-add-an-administrator-or-authorized-representative
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-09-30'
+  result: none
+  sources:
+  - vc-developer-squareup-com-d7013e
+  - vc-developer-squareup-com-19106c

@@ -1,5 +1,15 @@
 ai_components: false
 sources:
+  vc-duo-com-913461:
+    title: Duo Policy Guide (last updated Dec 3, 2026)
+    date: Undated, read Dec 2026
+    by: Cisco Duo
+    url: https://duo.com/docs/policy
+  vc-duo-com-202141:
+    title: Duo Trust Monitor (last updated Aug 20, 2026)
+    date: Undated, read Dec 2026
+    by: Cisco Duo
+    url: https://duo.com/docs/trust-monitor
   cisa-aa22-074a:
     title: Russian State-Sponsored Cyber Actors Gain Network Access by Exploiting Default Multifactor Authentication Protocols
       and "PrintNightmare" Vulnerability
@@ -498,3 +508,10 @@ controls:
 guide_gaps:
 - Separate lifecycle review of outstanding bypass codes, including expiry and reuse limits, has no distinct published heading.
   https://duo.com/docs/adminapi
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: none
+  sources:
+  - vc-duo-com-913461
+  - vc-duo-com-202141

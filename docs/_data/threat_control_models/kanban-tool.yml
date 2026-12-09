@@ -1,5 +1,20 @@
 ai_components: false
-sources: {}
+sources:
+  vc-kanbantool-com-2dc01c:
+    title: Security and reliability (Kanban Tool support)
+    date: Undated, read Dec 2026
+    by: Kanban Tool
+    url: https://kanbantool.com/support/security-and-reliability
+  vc-kanbantool-com-bb485f:
+    title: What user privileges are available? (Kanban Tool support)
+    date: Undated, read Dec 2026
+    by: Kanban Tool
+    url: https://kanbantool.com/support/account-management/what-user-privileges-are-available
+  vc-kanbantool-com-37c2d0:
+    title: Kanban Tool API v3 (developer docs)
+    date: Undated, read Dec 2026
+    by: Kanban Tool
+    url: https://kanbantool.com/developer/api-v3
 scope: Kanban Tool account privileges, personal two-factor enrollment and API v3 user identity.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -215,3 +230,11 @@ controls:
 guide_gaps:
 - The vendor describes account-owner recovery for users locked out of 2FA. Recovery authorization is not a separate numbered
   control. https://kanbantool.com/support/account-management/how-to-recover-an-account-locked-down-with-2fa
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-kanbantool-com-2dc01c
+  - vc-kanbantool-com-bb485f
+  - vc-kanbantool-com-37c2d0

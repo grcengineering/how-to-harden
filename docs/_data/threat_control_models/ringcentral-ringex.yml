@@ -1,5 +1,15 @@
 ai_components: false
-sources: {}
+sources:
+  vc-support-ringcentral-com-528399:
+    title: RingEX Core Release Notes
+    date: Undated, read Dec 2026
+    by: RingCentral
+    url: https://support.ringcentral.com/release-notes/ringex/ringex-core.html
+  vc-developers-ringcentral-com-1c63b4:
+    title: Audit Trail - RingCentral Developer Guide
+    date: Undated, read Dec 2026
+    by: RingCentral
+    url: https://developers.ringcentral.com/guide/account/audit-trail
 scope: RingEX account sign-in policy, user extensions and audit records.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -212,3 +222,10 @@ controls:
       technique: monitor-ringcentral-ringex-2-1-audit-window-count
 guide_gaps:
 - Trusted-device MFA exception duration warrants separate review for accounts using native MFA. https://support.ringcentral.com/ca/en/release-notes/ringex/ringex-core/release-notes-april-2025.html
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-11-27'
+  result: none
+  sources:
+  - vc-support-ringcentral-com-528399
+  - vc-developers-ringcentral-com-1c63b4

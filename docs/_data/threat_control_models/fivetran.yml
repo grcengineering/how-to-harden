@@ -1,5 +1,30 @@
 ai_components: false
-sources: {}
+sources:
+  vc-fivetran-com-e04318:
+    title: 'Fivetran Release Notes: October 2026'
+    date: Oct 2026
+    by: Fivetran
+    url: https://fivetran.com/docs/changelog/2026/october-2026
+  vc-fivetran-com-67f1e3:
+    title: Fivetran Release Notes (December 2026)
+    date: Undated, read Dec 2026
+    by: Fivetran
+    url: https://fivetran.com/docs/changelog
+  vc-fivetran-com-246870:
+    title: 'Fivetran Release Notes: September 2026'
+    date: Undated, read Dec 2026
+    by: Fivetran
+    url: https://fivetran.com/docs/changelog/2026/september-2026
+  vc-fivetran-com-9ff6f7:
+    title: 'Fivetran Release Notes: November 2026'
+    date: Undated, read Dec 2026
+    by: Fivetran
+    url: https://fivetran.com/docs/changelog/2026/november-2026
+  vc-fivetran-com-a8bbbe:
+    title: 'Fivetran docs: External Secret Managers'
+    date: Undated, read Dec 2026
+    by: Fivetran
+    url: https://fivetran.com/docs/core-concepts/features/external-secret-managers
 scope: Fivetran account identity, delegated data movement, connection configuration and sync evidence.
 caveats:
 - ATT&CK, ATLAS and D3FEND ids are checked against ATT&CK 20.1, ATLAS 2026.11 and D3FEND 1.6.0. ATT&CK records no campaign
@@ -364,6 +389,13 @@ controls:
       status: pack
       technique: monitor-fivetran-3-2-network-method
   '3.3':
+    changed_since_guide:
+    - note: Snowflake destinations now support Workload Identity Federation, letting Fivetran authenticate with a workload identity
+        instead of long-lived credentials (AWS only, SaaS Deployment only for now). This is a built-in alternative to the stored
+        service-account credentials in step 1.
+      date: Oct 2026
+      sources:
+      - vc-fivetran-com-e04318
     at: [boundary-3]
     coverage:
       t3: limits
@@ -404,6 +436,13 @@ controls:
       status: pack
       technique: monitor-fivetran-3-4-secret-provider
   '3.5':
+    changed_since_guide:
+    - note: 'Fivetran is changing the Hybrid Deployment Agent hostnames: gateway.fivetran.com replaces ldp.orchestrator.fivetran.com
+        and hdt.gateway.fivetran.com replaces hdt.orchestrator.fivetran.com. The old names retire on January 31, 2027, so agent
+        egress rules must allow the new hostnames.'
+      date: Oct 2026
+      sources:
+      - vc-fivetran-com-e04318
     at: [boundary-3]
     coverage:
       t3: limits
@@ -488,3 +527,13 @@ controls:
 guide_gaps:
 - The account API can identify the system key used by an integration. Inventory of account-level system keys is separate from
   the guide’s connector credential controls. https://github.com/fivetran/go-fivetran/blob/main/account/account_info.go
+vendor_check:
+  checked_on: '2026-12-07'
+  baseline: '2026-08-08'
+  result: changes
+  sources:
+  - vc-fivetran-com-67f1e3
+  - vc-fivetran-com-246870
+  - vc-fivetran-com-e04318
+  - vc-fivetran-com-9ff6f7
+  - vc-fivetran-com-a8bbbe
