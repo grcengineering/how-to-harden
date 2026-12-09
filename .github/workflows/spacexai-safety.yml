@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/spacexai-safety.yml'
+      - '.github/actions/setup-terraform-verified/**'
       - 'scripts/test-spacexai-refresh-packs.ts'
       - 'scripts/test-grok-build-packs.ts'
       - 'packs/cursor/**'
@@ -17,6 +18,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/spacexai-safety.yml'
+      - '.github/actions/setup-terraform-verified/**'
       - 'scripts/test-spacexai-refresh-packs.ts'
       - 'scripts/test-grok-build-packs.ts'
       - 'packs/cursor/**'
@@ -72,10 +74,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+      # HCSEC-2026-64: checksum-verified install instead of hashicorp/setup-terraform.
+      - uses: ./.github/actions/setup-terraform-verified
         with:
           terraform_version: '1.17.1'
-          terraform_wrapper: false
       - name: Check native Terraform formatting
         run: terraform -chdir=packs/${{ matrix.product }}/terraform fmt -check -recursive
       - name: Initialize pinned cursor/cursor 0.8.0 schema

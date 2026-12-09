@@ -1,0 +1,49 @@
+name: Set up Terraform (checksum-verified)
+description: >-
+  Installs an exact Terraform CLI release from releases.hashicorp.com and stops
+  the job unless the archive matches a SHA-256 reviewed into this file.
+  Replaces hashicorp/setup-terraform after HCSEC-2026-64 (HashiCorp CI
+  compromise, 2026-12-05), so a tampered release cannot reach CI unnoticed.
+inputs:
+  terraform_version:
+    description: Exact Terraform version. It must have a reviewed hash below.
+    required: false
+    default: '1.17.1'
+runs:
+  using: composite
+  steps:
+    - name: Install checksum-verified Terraform
+      shell: bash
+      env:
+        TF_VERSION: ${{ inputs.terraform_version }}
+      run: |
+        set -euo pipefail
+        case "${RUNNER_OS}/${RUNNER_ARCH}" in
+          Linux/X64) platform=linux_amd64 ;;
+          Linux/ARM64) platform=linux_arm64 ;;
+          *) echo "::error::Unsupported runner ${RUNNER_OS}/${RUNNER_ARCH}"; exit 1 ;;
+        esac
+        # Hashes were taken from releases.hashicorp.com SHA256SUMS and
+        # cross-checked against hashicorp/homebrew-tap commit 95a4c58
+        # (2026-10-28), recorded before the 2026-12-05 incident. Add a new
+        # version only after the same two-source check.
+        case "${TF_VERSION}/${platform}" in
+          1.17.1/linux_amd64) expected=4638628058e71a55212b1c563712eac03b902128f40740f3dc8174df12135061 ;;
+          1.17.1/linux_arm64) expected=988e950a1c23058093b0e66ab2d5fb53fc18345ecfbd5871acf51dbac9325edd ;;
+          *) echo "::error::No reviewed SHA-256 for Terraform ${TF_VERSION} (${platform}); refusing to install."; exit 1 ;;
+        esac
+        dest="${RUNNER_TEMP}/terraform-${TF_VERSION}"
+        mkdir -p "${dest}"
+        archive="${dest}/terraform.zip"
+        curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 --retry 3 \
+          --output "${archive}" \
+          "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_${platform}.zip"
+        echo "${expected}  ${archive}" | sha256sum --check --strict -
+        unzip -q -o "${archive}" terraform -d "${dest}"
+        rm -f "${archive}"
+        chmod 0755 "${dest}/terraform"
+        installed="$("${dest}/terraform" version -json | jq -r '.terraform_version')"
+        if [ "${installed}" != "${TF_VERSION}" ]; then
+          echo "::error::Installed Terraform reports ${installed}, expected ${TF_VERSION}"; exit 1
+        fi
+        echo "${dest}" >> "${GITHUB_PATH}"

@@ -6,6 +6,7 @@ on:
       - 'packs/vercel/**'
       - 'scripts/test-vercel-packs.py'
       - '.github/workflows/vercel-pack-safety.yml'
+      - '.github/actions/setup-terraform-verified/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,10 +23,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+      # HCSEC-2026-64: checksum-verified install instead of hashicorp/setup-terraform.
+      - uses: ./.github/actions/setup-terraform-verified
         with:
           terraform_version: '1.17.1'
-          terraform_wrapper: false
       - run: terraform -chdir=packs/vercel/terraform fmt -check
       - run: terraform -chdir=packs/vercel/terraform init -backend=false -input=false
       - run: terraform -chdir=packs/vercel/terraform validate
